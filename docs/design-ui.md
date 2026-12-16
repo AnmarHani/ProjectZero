@@ -1,69 +1,62 @@
 ---
 name: design-ui
-description: Interface design for the internal project management and request platform built on Plane
+description: Interface design for the internal project management and request platform, as an extension of Plane's own pages
 project: ClickUp
 type: design
 status: proposed
-version: 1.0
+version: 2.0
 ---
 
 # Interface design
 
-This document decides how the product looks, reads and behaves. It extends Plane's design system and adds only what the 30 features need. Architecture and data are in [design.md](design.md). The way the product sounds is in [voice.md](voice.md). A working picture of five screens is in [mockups/key-screens.html](mockups/key-screens.html).
+This document decides how the product looks, reads and behaves. Version 2.0 replaces the navigation of version 1.0. The owner's decision is NFR-15: every feature extends Plane's pages, navigation and components, a new page or component exists only where nothing in Plane fits, and nothing is built twice.
 
-Paths are relative to the repository root. `propel` means the published package `@makeplane/propel` 0.9.7, which `packages/tailwind-config/index.css:16` imports. Its token file is `node_modules/@makeplane/propel/dist/styles/variables.css`, cited below as `variables.css`. New web code goes in `apps/web/orgdesk/` and `apps/web/app/(orgdesk)/`, as `design.md` section 4 decides.
+Architecture and data are in [design.md](design.md). The way the product sounds is in [voice.md](voice.md). Pictures of the design, made from the running app, are in [mockups/integrated.html](mockups/integrated.html).
+
+Paths are relative to the repository root. `C/` means `apps/web/components/`. `W/` means `apps/web/app/(all)/[workspaceSlug]/`. `propel` means the published package `@makeplane/propel` 0.9.7. Its token file is `node_modules/@makeplane/propel/dist/styles/variables.css`, cited as `variables.css`. New web code goes in `apps/web/orgdesk/`, as `design.md` section 4 decides.
 
 ## 1. Design direction
 
-The subject is office paperwork: a request leaves a desk, collects signatures in order, and comes back done. The one thing an employee wants to know is where their request is on that path. The design therefore has one signature element, the approval route, and keeps everything around it as quiet as Plane already is.
+The product is Plane. A person who knows Plane finds every page where it was. A person who has never seen Plane sees one product, not Plane with a second product beside it.
+
+The subject is office paperwork: a request leaves a desk, collects signatures in order, and comes back done. What an employee wants to know is where their request is on that path. So the design has one element of its own, the approval route, and it is placed inside Plane's work item page. Everything around it is Plane's.
 
 ```
-DESIGN SYSTEM — RECOMMENDED: "Routing slip"            target: internal work and request platform
-  Pattern/layout : Plane's shell (rail, sidebar, main). Search-first portal, list-detail inbox for approvals.
-                   why: one question on the first screen; a decision never needs a page change
-  Style          : Minimal / Swiss, native to Plane     best for: dense work tools   perf/a11y: no new CSS framework, AA by token
-  Colors         : primary: derived from the admin's colour (default seed #0B6B6B) · surface #FFFFFF / #141415
-                   bg #F2F2F3 / #0F0F10 · text #0F0F10 / #E4E6E7
-                   semantic: success #25743B · warning #973C00 · danger #A5261D (light values) · WCAG AA checked, section 2
+DESIGN SYSTEM — "Plane, extended"                      target: internal work and request platform
+  Pattern/layout : Plane's shell unchanged: top bar, one sidebar, main area, peek view, item page.
+                   why: NFR-15; one product, cheap upstream merges, nothing to learn twice
+  Style          : Plane's own (propel 0.9.7). No second card kit, radius scale or icon set.
+  Colors         : primary: derived from the admin's colour (default seed #0B6B6B) · Plane's surfaces and text
+                   semantic and status colours: Plane's label families · WCAG AA checked, section 2
   Typography     : Inter Variable (Latin) / IBM Plex Sans Arabic (Arabic)   scale: Plane's, Arabic one step larger
-                   mood: plain, exact, unhurried
-  Effects        : Plane's raised and overlay shadows · 150 to 250 ms · one orchestrated motion: the route draws itself once
-  Avoid          : tile grids of categories · large brand-coloured areas · status by colour alone · centred hero · carousels
-  Sections/pages : 1. Portal home  2. Request detail with route  3. My approvals  4. Department queue  5. Dashboards
+  Effects        : Plane's shadows and 150 to 250 ms motion. Nothing added.
+  Avoid          : a second navigation · pages that repeat a Plane page · status by colour alone · promotions of Plane
+  Signature      : the approval route, shown in the item page, the peek view and the New work item window
 ```
 
-```
-DESIGN SYSTEM — ALTERNATIVE: "Service counter"         target: the same product, treated as a consumer help desk
-  Pattern/layout : A separate full-width portal outside Plane's shell. Hero search over a bento grid of category tiles.
-                   why: friendly first impression, large touch targets
-  Style          : Soft cards, 16 px radius, illustrations   best for: public help centres   perf/a11y: extra images, second shell
-  Colors         : primary: the admin's colour as a filled header band and tile accents · surface #FFFFFF · bg tinted with the brand
-                   semantic: as recommended · AA depends on the chosen colour, because text sits on it
-  Typography     : Readex Pro for headings (Latin and Arabic in one family) / Inter and IBM Plex Sans Arabic for body
-  Effects        : soft shadows, tile hover lift, page transitions
-  Avoid          : dense tables on portal pages
-  Sections/pages : 1. Portal landing  2. Category page  3. Request wizard  4. "Track my request"  5. Staff area in Plane's shell
-```
+**Rejected: version 1.0, "Routing slip" with its own areas.** It added an app rail, a portal page, a My approvals page and a My work page. The owner saw it and asked for the features to be part of Plane's pages. It also built three things Plane already has: a list beside a detail (Plane's peek view), a page of my things (Your work) and a create page (the New work item window).
 
-**Why the recommendation wins.**
+**Rejected: put requests into Plane's Intake.** Intake is one free-text box per project with one accept or decline step, and every project member reads every item. Requests need forms, several approval steps and per-request readers (FR-04.6, FR-09, FR-12). Section 10 says what happens to Intake.
 
-1. Upstream merges stay cheap. The recommended direction uses propel's components and tokens unchanged and adds components in our own folder. The alternative needs a second shell, a second radius scale and a card kit that must be kept in step with Plane by hand.
-2. The main colour is unknown until an admin picks it. The alternative puts text on large areas of that colour, so readability and taste both depend on a value we do not control. The recommended direction uses the colour only in small roles whose contrast is calculated (section 2.2).
-3. It scales. Forty request types in a list stay scannable, mirror cleanly in Arabic and filter as you type. Forty tiles are a wall.
-4. People with two roles are not sent between two products. An approver who also requests, or a resolver who also manages a project, stays in one shell.
+**Rules that keep the product one product.**
 
-**Where the design is ours.** Plane has no equivalent of six surfaces, and the character of the product is spent there. Everything else stays plain Plane.
+1. A feature first looks for a Plane page of the same kind. A list of things goes into Plane's list layout. A thing with a status opens in Plane's item page and peek view. Settings go into Plane's settings pages. Numbers go into Analytics. Things that are mine go into Your work.
+2. A new tab, section, chip or row is made from Plane's own component for it. Section 6 names the few components Plane does not have.
+3. No page repeats another. If two places could show the same rows, one of them links to the other.
+4. Nothing on screen advertises Plane or links to its sites (FR-01.6, section 7).
+5. Additions use Plane's colour, type and spacing variables only, so dark mode and the brand colour apply without extra work.
 
-| Surface | What makes it ours |
-|---|---|
-| Portal home | A question addressed to the person by name, one search field, and their own requests with the next move stated. No tiles. |
-| Request detail | The approval route as the first thing under the title, with a status sentence that names who has it. |
-| My approvals | One request at a time beside the list, the same route in small, and a decision bar that never scrolls away. |
-| Dashboards | Fixed, validated chart colours that do not follow the brand, direct labels, and a plain note when totals cover only what the person can open. |
-| Sign-in | A band in the organization's exact colour with its logo and name, beside one plain sign-in panel. The only large area of brand colour in the product. |
-| PDF reports | The same band on the cover, the client's logo beside it, status and health shown as icon plus word exactly as on screen, and a timeline that repeats task names on every page. |
+**Where the design is ours.** Five things have no equivalent in Plane, and the character of the product is spent there.
 
-**What was changed after reviewing the first plan.** The first plan had a tile grid on the portal and a filled brand header. Both are what any service desk template ships. They were replaced by a question, a search field and a plain list, and the brand colour was reduced to small checked roles. Monospace item codes were dropped for Plane's own identifier style with tabular figures.
+| Element | Where it appears | What makes it ours |
+|---|---|---|
+| Approval route | Item page, peek view, New work item window | A path with a status sentence that names who has the request now |
+| Decision bar | Item page and peek view, for the approver | Three decisions that stay in reach while the request is read |
+| "Who can read this" | Item page, New work item window | The readers by name or role, before sending and after |
+| Dashboards | A tab in Analytics | Fixed chart colours that do not follow the brand, direct labels, and a plain note when totals cover only what the person can open |
+| AI proposals | New work item window, command menu | A list the person edits and confirms. Nothing is saved before that |
+
+Sign-in keeps the brand band from version 1.0, and PDF reports keep their cover. Both are in section 8.
 
 ## 2. Tokens
 
@@ -131,7 +124,7 @@ The pressed state of the dark fill drops to 2.7 to 1 against a raised card. It l
 
 ### 2.3 Status colour families
 
-Statuses use propel's `Badge` variants, which map to the label tokens. Every pair passes in both themes.
+On screen a status is Plane's own chip: the icon takes the family's icon colour (`--label-<family>-icon`) and the words stay in the neutral text colour, so the icon carries the colour and the words carry the meaning. Emails and PDFs, which have no chips, use propel's `Badge` variants below. Every pair passes in both themes.
 
 | Family | `Badge` variant | Light text on background | Dark text on background |
 |---|---|---|---|
@@ -157,17 +150,17 @@ Both sets pass the palette validator on our surfaces (`#FFFFFF` and `#141415`) f
 
 | Style (propel name) | Use | Latin: size / line height | Arabic: size / line height |
 |---|---|---|---|
-| `text-h2-semibold` | Portal question, sign-in title | 28 / 1.2 | 28 / 1.45 |
+| `text-h2-semibold` | Home request question, sign-in title | 28 / 1.2 | 28 / 1.45 |
 | `text-h4-semibold` | Page title | 20 / 1.2 | 21 / 1.45 |
 | `text-h6-semibold` | Dialog title, card value label | 16 / 1.3 | 17 / 1.45 |
 | `text-body-sm-semibold` | Section heading | 14 / 1.54 | 15 / 1.7 |
-| `text-body-sm-regular` | Portal, forms, all phone layouts | 14 / 1.54 | 15 / 1.7 |
+| `text-body-sm-regular` | Request forms, all phone layouts | 14 / 1.54 | 15 / 1.7 |
 | `text-body-xs-regular` | Dense work screens: tables, queues, settings | 13 / 1.54 | 14 / 1.7 |
 | `text-caption-md-regular` | Metadata, help text | 12 / 1.2 (1.5 when it wraps) | 13 / 1.5 |
-| `text-caption-sm-medium` | Rail labels only | 11 / 1.2 | 12 / 1.5 |
+| `text-caption-sm-medium` | Counts and key hints | 11 / 1.2 | 12 / 1.5 |
 
 - **Latin** stays Inter Variable, self-hosted through Fontsource as today (`apps/web/app/root.tsx:30-33`). The Arabic typeface is bundled the same way, so no page asks another server for a font, image or script (NFR-06). Weights are propel's: 450 regular, 500 medium, 600 semibold.
-- **Arabic** is IBM Plex Sans Arabic, weights 400, 500 and 600. Its licence is the SIL Open Font License 1.1, which allows self-hosting and embedding in PDFs. It was chosen over Noto Sans Arabic for three reasons: its vertical proportions were drawn to sit beside a Latin sans, which suits Plane's 28 px controls; it ships as static files, which the PDF renderer chosen in `design.md` (ADR-011) can register; and IBM Plex Mono from the same family is already bundled. Noto Sans Arabic is the fallback if the M1 rendering test fails (section 12).
+- **Arabic** is IBM Plex Sans Arabic, weights 400, 500 and 600. Its licence is the SIL Open Font License 1.1, which allows self-hosting and embedding in PDFs. It was chosen over Noto Sans Arabic for three reasons: its vertical proportions were drawn to sit beside a Latin sans, which suits Plane's 28 px controls; it ships as static files, which the PDF renderer chosen in `design.md` (ADR-011) can register; and IBM Plex Mono from the same family is already bundled. Noto Sans Arabic is the fallback if the M1 rendering test fails (section 16).
 - The font stack in Arabic is `"Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif`. Latin letters and digits inside Arabic text come from Inter, Arabic letters from Plex.
 - Arabic rules: one step larger than Latin up to 20 px; never below 12 px; letter spacing always 0; no italics and no uppercase, so emphasis is weight or colour; headings are at most 600.
 - Numbers use `tabular-nums` in table columns and time targets only.
@@ -178,7 +171,7 @@ Both sets pass the palette validator on our surfaces (`#FFFFFF` and `#141415`) f
 | | Values | Source |
 |---|---|---|
 | Spacing | 4 px base: 4, 8, 12, 16, 24, 32, 48. Page padding 21.6 px desktop, 16 px phone. Header 52 px. | Tailwind scale; `--padding-page`, `--height-header` in `variables.css` |
-| Control height | 24, 28 (default), 32, 36, 40 px. Phone: 44 px for every tappable control in the portal, request detail and approvals. | `--control-height-*`; 44 px is new, applied by a `touch` size on our components |
+| Control height | 24, 28 (default), 32, 36, 40 px. Phone: 44 px for every tappable control in request forms, the request page and the decision bar. | `--control-height-*`; 44 px is new, applied by a `touch` size on our components |
 | Radius | 4 px small controls, 6 px controls, 8 px cards and panels, 12 px dialogs, 16 px top corners of a phone bottom sheet, full for avatars. | `--control-radius-*`, `rounded-lg`, `rounded-xl` |
 | Elevation | Borders separate; shadows only lift. `shadow-raised-200` for a selected segment or dragged card, `shadow-overlay-100` for popovers, `shadow-overlay-200` for dialogs. | `--shadow-*` |
 | Motion | 150 ms colour change on hover and press. 200 to 250 ms ease-out for popovers, drawers, toasts. One orchestrated motion: on opening a request, the completed part of the route draws once in 450 ms. Nothing else moves by itself. With `prefers-reduced-motion`, nothing moves. | propel `--animate-*`; the route animation is new |
@@ -195,47 +188,58 @@ Arabic and right-to-left are new to this codebase: there is no `ar` locale in `p
 6. **Numbers and codes.** Digits are Western (0 to 9) in both languages, with `ar-u-nu-latn-ca-gregory` passed to `Intl`, so amounts, dates and codes look the same in both. Item codes such as IT-142 are always wrapped in `<bdi dir="ltr">` by the `ItemCode` atom; without it the code would display as 142-IT inside Arabic text. File names, email addresses, web addresses, server names and formulas are isolated the same way.
 7. **Left-to-right islands.** Inputs for email, web address, server, port and formulas keep `dir="ltr"` and left alignment in Arabic. The formula editor is always left to right.
 8. **Mixed text.** Anything a person typed (titles, comments, answers, names) is rendered with `dir="auto"` by the `UserText` atom, and inline values inside a sentence are wrapped in `<bdi>`. Sentences are never built by joining fragments; each string is a whole sentence with named placeholders.
-9. **Tables, boards, forms and navigation mirror.** The first column, the rail and the sidebar are on the right. Board columns run right to left.
-10. **Time axes do not mirror.** FR-07 keeps Gantt time running left to right. The same rule applies to every plotted time axis (line charts, workload, Gantt), so the product never has two time directions. In the Gantt, the task list moves to the right and the timeline scrolls as before. Chart titles, legends and labels are in Arabic and aligned to the start. Bar lists made of rows mirror, because they are tables. This is to be confirmed with Arabic readers (section 10).
+9. **Tables, boards, forms and navigation mirror.** The first column and the sidebar are on the right. Board columns run right to left.
+10. **Time axes do not mirror.** FR-07 keeps Gantt time running left to right. The same rule applies to every plotted time axis (line charts, workload, Gantt), so the product never has two time directions. In the Gantt, the task list moves to the right and the timeline scrolls as before. Chart titles, legends and labels are in Arabic and aligned to the start. Bar lists made of rows mirror, because they are tables. This is to be confirmed with Arabic readers (section 14).
 11. **PDFs and emails** use the report's or recipient's language, the same two typefaces embedded, and the same rules 6 to 8.
 
-## 3. Information architecture
+## 3. Navigation
 
-### 3.1 The shell
+There is one navigation: Plane's. Nothing permanent is added to the top bar. A running timer shows there while it runs (FR-25). The sidebar gains one section. The picture is in the mockup, section 1.
 
-Plane's shell is kept: a rail of areas at the start edge, a sidebar for the current area, and the main surface (`apps/web/app/(all)/[workspaceSlug]/(projects)/layout.tsx:18-25`). The rail exists but is switched off and holds one item, Projects (`apps/web/lib/app-rail/provider.tsx:25`, `apps/web/components/navigation/app-rail-hoc.tsx:24-31`). We switch it on and add our areas through the same list. On phones the rail and sidebar are replaced by a bottom tab bar (section 7).
+### 3.1 The sidebar
 
-A rail item appears only when the person has something in that area. The order never changes.
-
-| Rail item | Appears for | Sidebar | Pages |
+| Entry | State | What it opens | Who sees it |
 |---|---|---|---|
-| **Requests** | Everyone | New request, Home, My requests, Drafts. For resolvers and department managers: Queues, one per department. For department managers, under each queue: Request types, Time targets, Automation, Department settings | Portal home, request form, request detail, department queue, request type builder |
-| **Approvals** (with a count) | Anyone who is an approver in a published request type, is a stand-in, or has a decision waiting | None; the page is a list beside a detail | My approvals |
-| **My work** | Everyone | None; sections on one page | My work, personal tasks, timesheet |
-| **Projects** | Members of at least one project, and anyone who may create one | Plane's project sidebar (`apps/web/app/(all)/[workspaceSlug]/(projects)/sidebar.tsx:35`), plus Clients, Project health, Workload, Templates | Plane's project screens, Gantt, clients, reports |
-| **Dashboards** | Anyone with a dashboard, or who may create one | My dashboards, Shared with me | Dashboard, card editor |
-| **Settings** (bottom, as today at `apps/web/components/navigation/app-rail-root.tsx:58-66`) | Everyone | Me: Profile, Language and theme, Notifications, Leave and stand-in. Organization, for org admins only: Overview, People, Groups, Departments, Roles, Audit log, Branding, Email, Sign-in, Background jobs, About | Settings pages |
+| New work item (button) | Extended | Plane's window. Its picker also lists request types and "Personal task" (8.2). For a person who can create only requests, the label is "New request". | Everyone |
+| Home | Extended | Widgets: New request, Waiting for you, Shortcuts, Quicklinks, Recents, Stickies (8.1) | Everyone |
+| Drafts | Extended | Plane's drafts, plus request drafts | Everyone |
+| Your work | Extended | Tabs: Summary, Personal tasks, Assigned, Requests, To resolve, Approvals, Created, Subscribed, Activity, Time (8.3). A count shows decisions and confirmations waiting for the person. | Everyone |
+| Stickies | Unchanged | Plane's stickies | Everyone |
+| Workspace: Projects | Extended | Plane's project list, plus a table layout with health and budget (FR-27.2) | Project members |
+| Workspace: More: Views, Analytics, Archives | Extended | Views gain nested filters. Analytics gains Dashboards and Workload. | As Plane, plus dashboard audiences |
+| Workspace: More: Clients | New | Client list and client page | People with the client permission |
+| Workspace: More: Active cycles | Changed | Plane shows an offer for its paid plan here. The entry is removed (section 7). | Nobody |
+| **Departments** (section) | New section, Plane's component | One row per department the person resolves for or manages. Each opens to Requests (the queue, 8.5), Views and, for managers, Request types. | Resolvers and department managers |
+| Projects (section) | Unchanged | Plane's project tree: Work items, Cycles, Modules, Views, Pages, Intake | Project members |
+| Edition badge "Community" | Removed | It opens Plane's paid plans. | Nobody |
+
+**Why there is no "Requests" entry for everyone.** A page that lists my requests would repeat the Requests tab of Your work, and FR-29.4 forbids a second page. A page that lists request types would repeat the picker of the New work item window. An employee reaches both from Home, where "New request" is the first widget, and from the button at the top of the sidebar, which is on every page.
+
+**Why Departments is a section and not projects in the Projects list.** `design.md` gives each department a queue project that has no members. Showing queues among projects would mix two kinds of thing and two sets of rules under one heading. A separate section with the same component keeps the behaviour Plane's users know: collapse, reorder, the same sub-items.
 
 ### 3.2 What each person sees
 
-| Person | Rail | First screen | Where their main job is |
-|---|---|---|---|
-| Employee who only requests | Requests, My work, Settings | Portal home | Portal home |
-| Approver | adds Approvals | Portal home with a strip "3 requests are waiting for your decision" | My approvals |
-| Resolver | adds a queue under Requests | Their department queue | Department queue, then request detail |
-| Department manager | as resolver, plus builder pages and usually Dashboards | Their department queue | Queue, Request types, Dashboards |
-| Project manager | adds Projects, Dashboards | Projects | Project screens, Gantt, Reports |
-| Org admin | adds Organization in Settings | Whatever their other roles give | Settings, Organization |
+| Person | Sidebar | Your work tabs |
+|---|---|---|
+| Employee who only sends requests | New request, Home, Drafts, Your work, Stickies | Summary, Personal tasks, Requests, Activity |
+| Approver | The same | Adds Approvals with a count |
+| Resolver | Adds Departments with their departments | Adds To resolve with a count |
+| Project member | Adds Projects and the Workspace section | Adds Assigned, Created, Subscribed |
+| Department manager | Departments rows also show Request types and a settings entry | As resolver |
+| Org admin | Workspace settings gains the organization pages (section 5.4) | As their other roles |
 
-The first screen after the very first sign-in is the portal home. After that, a person lands on the area they used last. An org admin with no other role sees the same three rail items as an employee, plus Organization in Settings; nothing in the shell suggests they can read content.
+Tabs that would be empty for good are not shown. A person who has never had an approval step has no Approvals tab; once they have had one, the tab stays and can be empty.
 
-### 3.3 Decisions
+### 3.3 Top bar
 
-- **Org admin pages live in the web app, under Settings, Organization.** `design.md` keeps Plane's admin app at `/god-mode` as the emergency console only (ADR-015). Its existing Email and Authentication pages stay as they are (`apps/admin/app/(all)/(dashboard)/email/email-config-form.tsx:64-108`), so an admin who is locked out by a wrong sign-in or SMTP setting can still fix it there. Rejected: all admin pages in the admin app, because it needs a second sign-in for daily work and cannot link into departments and projects.
-- **Department manager pages live with the queue,** not in Settings, because a manager thinks "my department", not "configuration".
-- **Project-level set-up stays in Plane's project settings** (`packages/constants/src/settings/project.ts:34-106`), with four added entries: Work item types, Custom fields, Automation, Budget.
-- **My approvals is its own rail item,** not a tab of My work, so a waiting decision is one click from anywhere and carries a visible count (FR-14.1). My work repeats the count and links to it (FR-29.4).
-- **Plane's workspace Members page is replaced by People.** No one is a Plane workspace admin (`design.md` section 1), so the old page has no user.
+| Part | State | Notes |
+|---|---|---|
+| Workspace switcher | Changed | Shows the organization's logo and name (FR-01). "Create workspace" and the invitations list are removed: there is one workspace (`design.md`). |
+| Search commands | Extended | Command menu, 8.8 |
+| Inbox icon | Extended | Plane's notifications page also lists request and approval notices (8.7) |
+| Help menu | Changed | Links set by org admins (FR-01.7), keyboard shortcuts, About. Plane's documentation, forum, "What's new" and version link are removed. |
+| "Star us on GitHub" | Removed | FR-01.6 |
+| User menu | Unchanged | Settings, sign out |
 
 ## 4. Status language
 
@@ -254,7 +258,7 @@ One rule covers every screen, email and PDF: **the text says the status, the ico
 | Rejected | `CloseCircleOutline`; ring with a cross | Crimson: stopped by a decision | Shown with the reason |
 | Cancelled | `BlockingOutline`; ring with a slash | Grey: nobody | |
 
-**Approval steps.** While a request waits for approval, the badge is followed by a sentence in the same line: "Waiting for approval", then "Step 2 of 3: IT budget. Waiting for Huda Al-Sayed since Tuesday." In a table cell or email subject, where there is one line, it is written as FR-13.2 has it: "Waiting for approval (step 2 of 3: IT budget)". Lists add the `MiniRoute`, a row of short marks: filled for a finished step, an outlined taller mark for the current one, a thin outline for the rest.
+**Approval steps.** While a request waits for approval, the status is followed by the step. In a list chip it is one phrase, "Waiting for approval (step 2 of 3: IT budget)". On the item page it is a sentence in the same line: "Waiting for approval", then "Step 2 of 3: IT budget. Waiting for Huda Al-Sayed since Tuesday." In a table cell or email subject, where there is one line, it is written as FR-13.2 has it: "Waiting for approval (step 2 of 3: IT budget)". Lists add the `MiniRoute`, a row of short marks: filled for a finished step, an outlined taller mark for the current one, a thin outline for the rest.
 
 **The approval route.** The full `ApprovalRoute` is an ordered list of stops: Submitted, each approval step, the department's work, Done. It runs along the top of request detail on wide screens and down the page on narrow ones.
 
@@ -273,229 +277,264 @@ Further marks on a stop: "Sara for Omar" when a stand-in decided (FR-16.4); a wa
 
 **Time targets.** `TimeTargetMeter` is an icon and a short text: clock and "1d 3h left"; warning triangle and "35m left" in warning text from 80% (FR-15.5); alert circle and "Late by 1h 20m" in danger text, semibold; pause and "Paused"; check and "Target met". **Project health** (FR-27.3) uses the same pattern: check and "On track" (emerald), warning triangle and "At risk" (yellow), alert circle and "Late" (crimson).
 
-## 5. Component inventory
+## 5. Integration map: every Plane page
 
-"Existing" means used as it is. "Extended" means a Plane or propel part gains a variant or a wrapper. "New" lives in `apps/web/orgdesk/components/`.
+All 64 pictures of Plane v1.5.2 in `tmp/plane-screens/` were looked at, and the pages were opened in the running app. Each row says what the page does today, what this design adds, changes or removes, the file to extend, and who sees the result. "Unchanged" means the page stays exactly as Plane ships it, apart from the removals in section 7.
 
-### Atoms
+State words: **Extended** gains something. **Changed** loses or swaps something. **Unchanged**. **Removed**.
 
-| Component | Status | Built from | FR |
+### 5.1 The shell
+
+| Plane part | Today | Add, change or remove | File to extend | Who sees it |
+|---|---|---|---|---|
+| Top bar | Workspace switcher, command search, inbox, help, "Star us on GitHub", user menu | **Changed.** Remove the GitHub link. Logo and name from branding. | `C/navigation/top-navigation-root.tsx:94-95` | Everyone |
+| Sidebar, top list | New work item, Home, Drafts, Your work, Stickies | **Extended.** Count on Your work. Button label by what the person can create. | `C/workspace/sidebar/sidebar-menu-items.tsx:31`, `packages/constants/src/workspace.ts:201-281` | Everyone |
+| Sidebar, Workspace section | Projects, More: Views, Analytics, Active cycles, Archives | **Changed.** Add Clients. Remove Active cycles and the upgrade badges. | Same constants file; `C/workspace/sidebar/extended-sidebar-item.tsx:27`, `workspace-menu-item.tsx:21` | As section 3 |
+| Sidebar, Projects section | Collapsible tree of joined projects | **Extended.** The same component renders a second section, Departments. | `C/workspace/sidebar/projects-list.tsx:38`, `projects-list-item.tsx`, `project-navigation.tsx` | Resolvers, department managers |
+| Sidebar, bottom | "Community" badge that opens paid plans | **Removed.** | `C/sidebar/sidebar-wrapper.tsx:87`, `C/workspace/edition-badge.tsx:19` | Nobody |
+| Workspace menu | Switch workspace, create workspace, invitations, settings, sign out | **Changed.** One workspace: remove create and invitations. | `C/workspace/sidebar/workspace-menu-root.tsx` | Everyone |
+| Help menu | Documentation, forum, "What's new", shortcuts, version | **Changed.** Org admin links (FR-01.7), shortcuts, About (FR-01.5). | `C/workspace/sidebar/help-section/root.tsx:61-73` | Everyone |
+| Command menu | Create, navigate, help and account commands | **Extended.** New request, New personal task, Go to approvals, Ask AI. Remove New workspace, Open a workspace and the help commands that open Plane's sites. | `C/power-k/config/commands.ts`, `creation/`, `navigation/`, `help-commands.ts:40-63` | Everyone; AI commands only when AI is on |
+| New work item window | Project picker, title, description with Plane's AI buttons, property chips, Create more, Discard, Save | **Extended.** Picker lists request types and Personal task. A request type swaps the body for its form. AI help and the proposal list (section 9). | `C/issues/issue-modal/form.tsx:371`, `components/project-select.tsx:22`, `components/description-editor.tsx:246-290` | Everyone |
+| Peek view | A work item beside the list it came from | **Extended.** Shows a request with route and decision bar. Opens from Your work and from a queue. Needs direction-neutral edges for Arabic. | `C/issues/peek-overview/view.tsx:48,133,289` | Everyone who can open the item |
+
+### 5.2 Workspace pages
+
+| Plane page | Today | Add, change or remove | File to extend | Who sees it |
+|---|---|---|---|---|
+| Home | Greeting, "Your quickstart guide" about Plane, Quicklinks, Recents, Stickies, Manage widgets | **Changed.** Remove the quickstart guide. Add widgets New request, Waiting for you, Shortcuts. | `C/home/home-dashboard-widgets.tsx:22` (the widget list), `C/home/root.tsx`, `C/home/widgets/` | Everyone. Shortcuts are set by org admins. |
+| Drafts | Half-written work items | **Extended.** Also lists request drafts, with the request type as the first chip. | `W/(projects)/drafts/`, `C/issues/workspace-draft/` | Everyone |
+| Your work, own page | Tabs Summary, Assigned, Created, Subscribed, Activity; person panel | **Extended.** Tabs Personal tasks, Requests, To resolve, Approvals, and Time in M6. A "Waiting for you" row on Summary. | `W/(projects)/profile/[userId]/navbar.tsx:25`, `mobile-header.tsx`, `packages/constants/src/profile.ts:10,19`, `C/profile/` | The person only |
+| Your work, someone else's page | The same tabs for another person | **Extended.** No private tabs. An Access tab says why this person can read what they can (FR-04.5). | Same files; `C/profile/sidebar.tsx` | Access tab: org admins and that person's managers |
+| Stickies | Personal notes | **Unchanged.** | | Everyone |
+| Inbox (notifications) | Notices about work items; All and Mentions | **Extended.** Request and approval notices in the same list, opening the peek view. A filter "Requests and approvals". | `W/(projects)/notifications/`, `C/workspace-notifications/root.tsx`, `notification-card/` | Everyone |
+| Projects | Cards of projects, create project | **Extended.** Table layout with health, budget, manager, client (FR-27.2). Create project asks for manager and client. | `W/(projects)/projects/`, `C/project/` | Project members, project managers |
+| Views (workspace) | Saved filters over all work items, in a table | **Extended.** Nested filter groups, share with an audience (FR-10). | `W/(projects)/workspace-views/`, `C/rich-filters/filters-row.tsx:34` | As Plane, plus audiences |
+| Analytics | Tabs Overview and Work items; project picker | **Extended.** Tabs Dashboards and Workload. Overview shows counts only to org admins who cannot open the items (FR-04.8). | `C/analytics/tabs.tsx:11`, `use-analytics-tabs.tsx`, `C/analytics/overview/` | Dashboards by audience. Workload: managers. |
+| Active cycles | An offer for Plane's paid plan | **Removed** with its sidebar entry. | `W/(projects)/active-cycles/page.tsx:23`, `C/active-cycles/workspace-active-cycles-upgrade.tsx:77` | Nobody |
+| Archives | Archived projects' items | **Unchanged.** | | As Plane |
+
+### 5.3 Project pages, also used by a department's queue
+
+| Plane page | Today | Add, change or remove | File to extend | Who sees it |
+|---|---|---|---|---|
+| Work items: list, board, calendar, table, timeline | Plane's layouts with filters and Display | **Extended.** Custom field columns and filters, work item type as a property, nested filters. The same layouts show a department's requests. | `C/issues/issue-layouts/list/base-list-root.tsx:50`, `roots/`, `filters/`, `properties/` | Project members; resolvers and managers for a queue |
+| Timeline layout | Bars by start and due date | **Extended.** Dependency lines, baseline, milestones, day view (FR-22). | `C/gantt-chart/root.tsx:40`, `chart/main-content.tsx:48` | Project members |
+| Work item page | Title, property row, description, toolbar, activity and comments, Properties panel | **Extended.** Custom fields in the Properties panel, time logged, linked request. For a request: route, answers, readers, decision bar (8.4). | `C/issues/issue-detail/main-content.tsx`, `sidebar.tsx`, `sidebar-sections.tsx`, `issue-activity/` | Whoever can open the item |
+| Cycles, Modules | Plane's cycles and modules | **Unchanged.** Hidden for a department. | | Project members |
+| Views (project) | Saved filters of one project | **Extended.** Nested filters, audiences. A department has them too. | `C/views/`, `C/rich-filters/` | Project members; resolvers |
+| Pages and the page editor | Documents with Plane's AI menu | **Extended.** AI menu uses our server (section 9). Hidden for a department. | `C/pages/editor/ai/menu.tsx`, `ask-pi-menu.tsx` | Project members |
+| Intake | A suggestion box with accept and decline, off by default | **Unchanged**, off by default. Its settings text says to use a request type for requests to a department (section 10). | `C/project/settings/features-list.tsx:20` | Project members, when a project turns it on |
+| Project archives | Archived items | **Unchanged.** | | Project members |
+
+### 5.4 Settings
+
+| Plane page | Today | Add, change or remove | File to extend | Who sees it |
+|---|---|---|---|---|
+| Workspace: General | Logo, name, size, address, timezone, delete workspace | **Changed.** Becomes the branding page: name, logos, favicon, main colour with preview, support contact, default language. Remove company size and delete. | `W/(settings)/settings/(workspace)/page.tsx`, `C/workspace/settings/workspace-details.tsx` | Org admins with the branding permission |
+| Workspace: Members | Members and three fixed roles, invite | **Changed.** People: manager, departments, groups, roles, invitations, deactivate (FR-02). Plane's role column is replaced by ours. | `W/(settings)/settings/(workspace)/members/` | Org admins with the people permission |
+| Workspace: Billing and plans | Offers for paid plans | **Removed.** | `W/(settings)/settings/(workspace)/billing/`, `packages/constants/src/settings/workspace.ts:44-47` | Nobody |
+| Workspace: Exports | Export work items | **Extended.** Imports and exports: CSV import as a wizard (FR-28). | `W/(settings)/settings/(workspace)/exports/` | Holders of the import or export permission |
+| Workspace: Webhooks, Integrations | Outgoing calls to other systems | **Removed** from the menu while their endpoints are off (`design.md`). | `packages/constants/src/settings/workspace.ts` | Nobody |
+| Workspace: new entries | | **New pages:** Departments and groups, Roles and access, Audit log (section 6). | `packages/constants/src/settings/workspace.ts` | Org admins by permission |
+| Project: General | Name, description, cover, identifier, network | **Extended.** Client, manager, budget, health (FR-21, FR-27). | `W/(settings)/settings/projects/[projectId]/page.tsx` | Project managers |
+| Project: Members | Members, project lead, default assignee | **Changed.** Members come from people and audiences. For a department: resolvers and managers. | `.../members/` | Project managers, department managers |
+| Project: Features | Switches for Cycles, Modules, Views, Pages, Intake, with upgrade badges | **Changed.** Remove the upgrade badges and paid rows. | `C/project/settings/features-list.tsx:20` | Project managers |
+| Project: States | States in five groups | **Extended.** For a department these are its working statuses (FR-13.5). The fixed request statuses are shown locked. | `.../states/` | Project and department managers |
+| Project: Labels, Estimates | Plane's labels and estimates | **Unchanged.** Estimates loses its documentation link and upgrade badge. | `C/estimates/root.tsx`, `create/stage-one.tsx:55` | Project managers |
+| Project: Automations | Auto-archive and auto-close | **Extended.** Rules with conditions and actions, and repeating tasks (FR-17, FR-24). | `.../automations/` | Project and department managers |
+| Project: new entries | | **New pages:** Work item types (for a department: Request types), Custom fields, Templates (section 6). | `packages/constants/src/settings/project.ts` | Project and department managers |
+| Profile: Profile, Security, Activity | Name, picture, password, own activity | **Unchanged.** Password hidden when single sign-on is the only method. | | Everyone |
+| Profile: Preferences | Theme, timezone, language, first day of week | **Extended.** Arabic in the language list. Leave and stand-in (FR-16). | `(all)/settings/profile/[profileTabId]/page.tsx`, `C/profile/` | Everyone |
+| Profile: Notifications | Email switches for work items | **Extended.** Switches for requests, approvals and time targets (FR-14). | Same | Everyone |
+| Profile: Personal access tokens | API tokens | **Removed** from the menu while the endpoint is off. | `packages/constants/src/settings/profile.ts` | Nobody |
+
+### 5.5 Sign-in, errors and the admin console
+
+| Plane page | Today | Add, change or remove | File to extend | Who sees it |
+|---|---|---|---|---|
+| Sign-in | Email, password or code, other providers, links to Plane's terms | **Changed.** Brand band with logo and name, the organization's sign-in methods, no links to Plane. No sign-up. | `C/auth-screens/auth-base.tsx:17`, `C/account/terms-and-conditions.tsx:17-18` | Everyone |
+| Onboarding, create workspace, workspace invitations | Plane's first-run pages | **Removed.** Invitations land on sign-in and then on Home. | `(all)/workspace-invitations/page.tsx`, `(all)/create-workspace/`, `(all)/onboarding/` | Nobody |
+| Error and not-found pages | "Something went wrong" with links to Plane's support, status page and social account | **Changed.** Plain text, Reload, Go to home, the organization's support contact. Not-found says the same for "does not exist" and "not yours" (FR-04). | `apps/web/app/error/prod.tsx:18-28` | Everyone |
+| Admin console: General | Instance name, telemetry switch | **Changed.** Remove the telemetry text and link. | `apps/admin/app/(all)/(dashboard)/general/form.tsx` | Console account |
+| Admin console: Email | Mail server form, send test | **Extended.** Password never shown, deleted when the server changes, delivery failures list (FR-30). | `apps/admin/app/(all)/(dashboard)/email/email-config-form.tsx:64-108`, `test-email-modal.tsx:36` | See section 10, point 3 |
+| Admin console: Authentication | Codes, passwords, Google, GitHub, GitLab, Gitea | **Extended.** The organization's single sign-on, allowed domain, test (FR-05). | `apps/admin/app/(all)/(dashboard)/authentication/` | See section 10, point 3 |
+| Admin console: Artificial intelligence | OpenAI model name and key, links to OpenAI and to Plane's sales | **Changed.** Our AI server form (9.1). | `apps/admin/app/(all)/(dashboard)/ai/form.tsx` | See section 10, point 3 |
+| Admin console: Workspaces, Images in Plane | Workspace list; Unsplash key | **Removed** from the menu. One workspace; no outside image service (NFR-06). | `apps/admin/app/(all)/(dashboard)/sidebar-menu.tsx` | Nobody |
+| Public pages (`apps/space`) | Published views and public intake forms | **Removed.** `design.md` turns the public address off. | Proxy and gate, not the interface | Nobody |
+
+**Count.** 53 Plane pages and shell parts are listed. 38 are extended or changed in place, 7 are unchanged, and 8 are removed or hidden. 7 new pages remain (section 6).
+
+## 6. What is truly new
+
+### 6.1 New pages
+
+Each of these was first tried against a Plane page. The reason says why none fits. All seven use Plane's settings layout or list page layout, so none brings a new frame.
+
+| # | Page | Where it lives | Why nothing in Plane fits | FR |
+|---|---|---|---|---|
+| 1 | Work item types and forms (for a department: Request types) | Project settings, under Work structure | Plane CE has one fixed form for every work item. There is no form builder and no ordered approval steps. One builder serves both projects and departments, with tabs Form, Approval, Time targets, Help links. | 09, 12, 15, 18 |
+| 2 | Custom fields | Project settings, under Work structure | Plane CE has no fields beyond its fixed properties. Labels cannot hold a number, a date or a formula. | 08, 19 |
+| 3 | Templates | Project settings, under Work structure | Plane CE has no work item or project templates. | 24 |
+| 4 | Departments and groups | Workspace settings | Plane knows members and projects only. It has no organization structure to attach managers, queues and audiences to. | 03 |
+| 5 | Roles and access | Workspace settings | Plane has three fixed roles. Editable roles and grants need a page of their own. | 04 |
+| 6 | Audit log | Workspace settings | Plane records activity per work item only. There is no organization-wide record, and none of sign-ins or settings. | 06 |
+| 7 | Clients: list and client page | Sidebar, Workspace, More | Plane has no client. A module or a label cannot carry contacts, logos for reports, or a list of that client's projects. | 21 |
+
+Things that were pages in version 1.0 and are now part of a Plane page: the portal (Home widget and the New work item window), My approvals and My work (tabs of Your work), dashboards and workload (tabs of Analytics), the queue (Plane's work item layouts), branding, people, email, sign-in methods and AI settings (Plane's settings pages), time targets (a tab of the builder), leave and stand-in (profile preferences), timesheet (a tab of Your work), reports and CSV import (windows opened from a project and from Exports).
+
+### 6.2 New components
+
+"New" lives in `apps/web/orgdesk/components/`. Everything else on a screen is Plane's or propel's component, used as it is or wrapped.
+
+| Component | Why Plane has nothing for it | Used in | FR |
 |---|---|---|---|
-| Button, IconButton, TextButton, SplitButton | Existing | propel `components/button` and siblings; variants `primary`, `secondary`, `ghost`, `danger`, `danger-outline` | all |
-| InputField, TextAreaField, NumberField, Select, Combobox, Checkbox, Radio group, Switch, Calendar | Existing | propel `components/*-field`, `select`, `combobox`, `switch`, `calendar` | all forms |
-| Badge | Existing | propel `components/badge`, 13 variants | 13, 27 |
-| Avatar, AvatarGroup, Tooltip, Popover, Menu, Skeleton, LinearProgress, Banner, Toast | Existing | propel | all |
-| RequestStatusBadge, HealthBadge | New (thin wrapper) | Badge plus the table in section 4 | 13.1, 13.2, 13.5, 27.3 |
-| ItemCode | Extended | `apps/web/components/issues/issue-detail/identifier-text.tsx:28` plus `<bdi dir="ltr">` | 07 |
-| UserText, DirIcon | New | `dir="auto"` wrapper; mirroring list | 07.2, 07.4 |
-| TimeTargetMeter | New | Icon and text | 15.5 |
-| RatingInput | New | Radio group of five stars | 08.1, 18.3 |
-| MiniRoute | New | Part of ApprovalRoute | 13.2 |
-| StatTile | Extended | `apps/web/components/analytics/insight-card.tsx` | 20.2 |
+| **ApprovalRoute**, with a small form MiniRoute | Plane has no ordered multi-step progress. Its state groups are unordered categories. | Item page, peek view, New work item window, list chips | 11, 12, 13, 16 |
+| **DecisionBar** | Plane has no action that needs a reason and is final. | Item page and peek view | 12.7 to 12.10 |
+| **FormBuilder** and **FormRenderer** | No form builder in CE. | Types and forms page; New work item window | 09, 11 |
+| **ApprovalChainEditor** | No approval steps in Plane. | Types and forms page | 12 |
+| **AudiencePicker** | Plane's member picker chooses people only, not departments, groups, roles or "manager of". | Every share and step setting | 03.5 |
+| **AccessExplainer** | Plane never explains why someone can see something. | Access tab on a person; "Who can read this" | 04.5, 11.7 |
+| **FormulaEditor** | No formulas in Plane. | Custom fields page | 19.6 |
+| **DashboardGrid**, **DashboardCard**, **CardEditor** | Plane's analytics are fixed charts. Its chart parts are reused inside the cards (`packages/blocks/src/charts/`). | Analytics, Dashboards tab | 20 |
+| **WorkloadGrid** | No capacity view in CE. | Analytics, Workload tab | 26 |
+| **Timer** and **TimesheetGrid** | No time tracking in CE. | Item page; Your work, Time tab | 25 |
+| **ReportBuilder** with **PaperPreview** | Plane exports data files, not a designed PDF. | A window opened from a project | 23 |
+| **CsvImportWizard** | Plane's import is for other tools' exports and is a paid feature in parts. | Workspace settings, Imports and exports | 28 |
+| **BrandPreview** with **ContrastNotice** | Plane's theme editor is per person and does not check contrast. | Workspace settings, General | 01 |
+| **AiProposalList** | Plane's AI returns text only. | New work item window, item page | 32 |
 
-### Components
+Extended, not new: the status chip and property row (Plane's state and property buttons with our status table from section 4), the time target chip (Plane's date chip with an icon and a sentence), the condition builder (Plane's rich filters with OR groups), field inputs (Plane's property selects, plus inputs for money, rating, progress, link and file), the comment box with a private note mode, the timeline with dependency lines, the AI popover and the page editor's AI menu.
 
-| Component | Status | Built from | FR |
-|---|---|---|---|
-| **ApprovalRoute** (a stepper) | New | none | 11.2, 11.4, 12.4, 12.9, 12.11, 13.2, 16.4 |
-| **DecisionBar** | New | Button, TextAreaField | 12.7, 12.8, 12.10, 14.1, 16.4 |
-| **AudiencePicker** | New | propel Combobox with typed chips | 03.5, 09.6, 10.3, 12.2, 20.9 |
-| **AccessExplainer** | New | propel Drawer, List | 04.5, 11.7 |
-| **FormRenderer** | New | propel fields, FieldInput | 09.3, 09.4, 11.2 to 11.5 |
-| **FormBuilder** | New | `packages/blocks/src/common/sortable/sortable.tsx:67` | 09.2 to 09.5 |
-| **ApprovalChainEditor** | New | Sortable, AudiencePicker, ConditionBuilder | 12.1 to 12.3, 12.9, 15.6 |
-| **ConditionBuilder** (nested groups) | Extended | `apps/web/components/rich-filters/filters-row.tsx:34`; the store already models groups but accepts only AND (`packages/shared-state/src/store/rich-filters/filter-helpers.ts:255-259`) | 10.1, 10.2, 09.3, 12.9, 17.1, 20.6 |
-| **FormulaEditor** | New | none | 19.6 |
-| FieldEditor | New | propel Dialog, BilingualField | 08.1 to 08.3 |
-| FieldInput (one per field type) | Extended | `packages/blocks/src/property-select/` for date, person, dropdown, labels; new inputs for money, rating, progress, link, file, relation | 08.1, 08.4 |
-| BilingualField | New | Two InputFields with a language tab | 07.3 |
-| **DashboardGrid, DashboardCard, CardEditor** | New | Charts from `packages/blocks/src/charts/` (`bar-chart/root.tsx:28`, `line-chart/root.tsx:26`, `pie-chart/root.tsx:16`) | 20 |
-| BrandPreview, ContrastNotice | New | `packages/blocks/src/common/color-picker/color-picker.tsx:16` for the picker | 01.3, 01.4 |
-| EmergencyAccessDialog | New (composition) | propel AlertDialog, TextAreaField; the banner is propel Banner | 04.11 |
-| Comment box, activity list | Extended | `packages/blocks/src/comment-box/comment-box.tsx:33`, `packages/blocks/src/activity/timeline.tsx`; adds a "Private note" mode | 11.4, 13.6 |
-| Personal task row and quick add | Extended | `apps/web/components/issues/issue-layouts/quick-add` | 29.1 |
-| Gantt: dependency line, baseline bar, milestone marker, day view, MoveImpactDialog | Extended | `apps/web/components/gantt-chart/root.tsx:40`, views in `apps/web/components/gantt-chart/views/` | 22 |
-| ReportBuilder, PaperPreview | New | propel fields | 23 |
-| CsvImportWizard | New | propel Table, Select | 28.1, 28.3 |
-| RuleEditor | New | ConditionBuilder, Select | 17.1 to 17.3 |
-| Timer, TimesheetGrid | New | propel Table, NumberField | 25 |
-| WorkloadGrid (a heat map) | New | none | 26 |
-| BottomTabBar, StickyActionBar | New | none | 11.6, NFR-10 |
-| Empty states | Existing | `packages/blocks/src/empty-state/detailed-empty-state.tsx:29`, `compact-empty-state.tsx:28` | all |
-| Confirm dialogs | Existing | `packages/blocks/src/dialog/confirm-dialog.tsx`, `type-to-confirm-dialog.tsx` | 02.6, 08, 29.5 |
+Dropped from version 1.0: the app rail, the bottom tab bar, the list-beside-detail template, the portal home, the separate status badge.
 
-Truly new, in short: ApprovalRoute, DecisionBar, AudiencePicker, AccessExplainer, FormBuilder, FormRenderer, ApprovalChainEditor, FormulaEditor, the dashboard trio, BrandPreview with ContrastNotice, ReportBuilder with PaperPreview, CsvImportWizard, RuleEditor, Timer and TimesheetGrid, WorkloadGrid, BottomTabBar with StickyActionBar, and seven small atoms.
+## 7. Promotions and outside links to remove (FR-01.6)
 
-### Templates
+Every place found where the product advertises Plane, offers a paid plan, or links to a site outside the organization. The About entry in the help menu keeps the licence and the link to the source code, as FR-01.5 and the licence require. That is the one exception.
 
-| Template | Status | Source | Used by |
-|---|---|---|---|
-| App shell: rail, sidebar, main | Extended | `layout.tsx:18-25`, `app-rail-root.tsx:27` | every signed-in page |
-| Detail page: main column and details column | Existing | `apps/web/components/issues/issue-detail/root.tsx:241-253` | request detail, task detail, client page |
-| Settings page | Existing | `apps/web/components/settings/content-wrapper.tsx:19`, `heading.tsx:22`, `control-item.tsx:17`, `sidebar/item.tsx:47`, `mobile/nav.tsx:22` | all Organization and Me pages |
-| Work item views: list, board, calendar, table, timeline | Existing | `apps/web/components/issues/issue-layouts/` | project tasks, saved views (FR-10.4) |
-| List beside detail | New | none | My approvals |
-| Builder: palette, canvas, inspector | New | none | request type form, dashboard editing |
-| Sign-in page with brand band | Extended | `apps/web/components/auth-screens/auth-base.tsx:17`, `packages/blocks/src/auth/oauth/oauth-options.tsx:27` | sign-in |
-| PDF page set: cover, section, table, timeline | New | in the live renderer | reports, dashboard export |
-| Email frame with brand header | Extended | Plane's email templates | FR-14.5 |
+| What the person sees | File | What happens to it |
+|---|---|---|
+| "Star us on GitHub" in the top bar | `C/navigation/top-navigation-root.tsx:95`, `W/(projects)/star-us-link.tsx:16-40`, text in `packages/i18n/src/locales/en/home.json:67` | Removed |
+| "Community" badge and the paid plans window | `C/sidebar/sidebar-wrapper.tsx:87`, `C/workspace/edition-badge.tsx:19,29`, `C/license/modal/` | Removed |
+| "Your quickstart guide": "Make Plane yours" and three more cards | `C/home/home-dashboard-widgets.tsx`, `C/home/widgets/empty-states/`, `packages/i18n/src/locales/en/home.json:4-30` | Replaced by Shortcuts that org admins set (FR-01.7) |
+| Help menu: Documentation, Forum, "What's new" | `C/workspace/sidebar/help-section/root.tsx:61,70,73`, `C/global/product-updates/`, `C/common/latest-feature-block.tsx:23` | Replaced by org admin links, shortcuts, About |
+| Command menu: open documentation, join the forum, report a bug | `C/power-k/config/help-commands.ts:40,53,63` | Removed |
+| Active cycles page that offers the Pro plan | `W/(projects)/active-cycles/page.tsx:23`, `C/active-cycles/workspace-active-cycles-upgrade.tsx:77` | Page and sidebar entry removed |
+| Billing and plans page | `W/(settings)/settings/(workspace)/billing/`, `C/workspace/billing/`, `packages/constants/src/settings/workspace.ts:44-47`, `packages/constants/src/payment.ts` | Removed |
+| "Pro" and upgrade badges beside features | `C/workspace/upgrade-badge.tsx`, used in `C/project/settings/features-list.tsx:20`, `C/workspace/sidebar/extended-sidebar-item.tsx:27`, `workspace-menu-item.tsx:21`, `C/estimates/create/stage-one.tsx:55`; `C/common/pro-icon.tsx` | Removed. A feature we do not offer is not listed. |
+| Upgrade banner when several work items are selected | `C/issues/bulk-operations/root.tsx:38` | Replaced by our bulk actions (FR-32.6 uses the same bar) |
+| Documentation links on settings pages | `packages/constants/src/settings/docs.ts`, `C/estimates/root.tsx` | Removed |
+| Project settings empty page linking to plane.so | `W/(settings)/settings/projects/page.tsx:38` | Link removed |
+| Workspace invitations page with links to Plane | `apps/web/app/(all)/workspace-invitations/page.tsx:141,148` | Page removed |
+| Error page: Contact Support, Status Page, a social account | `apps/web/app/error/prod.tsx:18,23,28` | Replaced by the organization's support contact |
+| Links to Plane's terms and privacy policy on sign-in | `C/account/terms-and-conditions.tsx:17-18` | Removed, or the organization's own policy link |
+| Page metadata that names app.plane.so | `apps/web/app/root.tsx:93`, `packages/constants/src/metadata.ts`, `packages/constants/src/endpoints.ts` | Organization name and its own address |
+| Admin console: help links to documentation, forum, GitHub | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx` | Removed |
+| Admin console, AI page: links to OpenAI and "get in touch with us" | `apps/admin/app/(all)/(dashboard)/ai/form.tsx` | Removed with the old form |
+| Admin console, General: telemetry text and link | `apps/admin/app/(all)/(dashboard)/general/form.tsx`, `apps/admin/components/instance/setup-form.tsx` | Removed. Telemetry is off (NFR-06). |
+| Admin console: "Images in Plane", an Unsplash key | `apps/admin/app/(all)/(dashboard)/image/form.tsx` | Page hidden |
+| Admin console: "Redirect to Plane", page metadata naming plane.so | `apps/admin/app/(all)/(dashboard)/sidebar.tsx`, `apps/admin/app/root.tsx` | "Back to" the organization's name |
 
-Pages are listed with their features in section 9.
+**FR-01.7.** Org admins set the help menu links and the Home shortcuts on the branding page (Workspace settings, General). Each has a title, an address, and a switch to hide it. An empty list hides the group.
 
-## 6. Key screens
+**FR-01.8.** The list above was built by searching the source for Plane's sites, plan names and these phrases. It is a starting list, not proof. The automated check that FR-01.8 asks for should fail on any address outside an allow list and on the words "upgrade", "Pro", "Business", "Enterprise", "Star us" and "What's new" in rendered text, in both apps, so that an upstream merge cannot bring a promotion back unnoticed.
 
-Wireframes show the left-to-right layout. Arabic is the mirror image except where section 2.7 says otherwise. "No access" always means the same page as "not found" (FR-04, edge cases): "This page does not exist, or you do not have access to it." with a link to the person's first screen.
+## 8. Screens
 
-### 6.1 Portal home (FR-11.1, 11.4, 13.7, 18.3)
+Each screen names the Plane page it extends, then only what is added. Pictures are in the mockup under the section number given. States use the words of [voice.md](voice.md).
 
-```
-[rail] [sidebar        ] | Requests > Home                              (search) (bell) (me)
-       [+ New request  ] |
-       Home              |  What do you need, Sara?
-       My requests   3   |  [ (search) Search, for example laptop or leave              ]
-       Drafts        1   |
-                         |  Your requests            See all 7 |  All request types
-                         |  +--------------------------------+ |  IT ------------------------------------
-                         |  | IT-142 New laptop for design.. | |  (i) New device                 Up to 3 approvals  >
-                         |  | [Waiting for approval] [=|-]   | |      A laptop, monitor, phone or accessory
-                         |  | Step 2 of 3: IT budget.        | |  (i) Something is broken        No approval needed >
-                         |  | Waiting for Huda Al-Sayed.     | |  HR ------------------------------------
-                         |  +--------------------------------+ |  (i) Leave                      1 approval         >
-                         |  | FAC-31 Replace my desk lamp    | |  ...
-                         |  | [Resolved]  Is it fixed?       | |
-                         |  | [Yes, close it] [Reopen]       | |
-```
+### 8.1 Home (FR-11.1, 11.4, 13.7, 14.1, 01.7) · mockup 6
 
-Phone:
+Extends Plane's Home and its widget list. A widget is a heading with one action button over one card, exactly as Quicklinks is today. "Manage widgets" still shows, hides and orders them.
 
-```
-(O) OrgDesk                 (bell)(me)
-What do you need, Sara?
-[ (search) Search ...              ]
-Your requests              See all 7
-[ IT-142 New laptop ...            ]
-[ FAC-31 ... [Yes, close it][Reopen]]
-All request types
-IT
- (i) New device                    >
-     A laptop, monitor, phone ...
-     Up to 3 approvals
-[Requests]   [My work]   [More]
-```
+- **New request.** The question "What do you need, Sara?", a search field, the six request types the person used most or, for a new person, the six most used. "All request types" opens the New work item window with the picker open. Typing filters all types by name and keywords in both languages. Choosing one opens the window on that type. **Empty:** "No request types are open to you yet. Ask {support contact}."
+- **Waiting for you.** At most five rows: decisions to make, and resolved requests asking "Is it fixed?". A decision row has one button, "Read and decide", which opens the peek view. It has no Approve button: a decision is final and needs the request in front of the person (FR-12.12). A confirmation row has "Yes, close it" and "Reopen". **Empty:** the widget is not shown.
+- **Shortcuts.** Cards with a title, one line and a link, set by org admins (FR-01.7). They use the markup of the cards Plane's quickstart guide used. **Empty:** not shown.
+- **Loading:** each widget shows Plane's widget skeleton. **Error:** "Could not load this. Retry." inside the widget; the others still work.
+- **Chosen:** widgets in Plane's Home. **Rejected:** a portal page with its own layout, because it would be a second landing page.
 
-- **Chosen:** a question, a search field, then two columns in reading order: the person's own requests first and narrow, all request types second and wide. On a phone the same order stacks. **Rejected:** a grid of category tiles, because it needs a second click to reach any type, mirrors poorly and looks like every help desk template.
-- The search filters the list as the person types, in both languages at once. A request that needs the requester's answer (resolved, or changes requested) shows its buttons in the card.
-- **Empty:** no requests yet: "You have not asked for anything yet. Pick a request type to start." No types available: "No request types are open to you yet. Ask {support contact}." Search with no match: "No request type matches that. Try another word, or write to {support contact}."
-- **Loading:** three skeleton cards and six skeleton rows. **Error:** "The list did not load." with Retry; the person's own requests and the types load separately, so one can fail alone.
+### 8.2 New work item window (FR-09.3, 11.2, 11.3, 11.5, 11.7, 12.4, 18.2, 29.1) · mockup 5
 
-### 6.2 Request form (FR-09.3, 11.2, 11.3, 11.5, 11.7, 12.4, 18.2)
+Extends Plane's window. One window creates a work item, a request or a personal task.
 
-```
-Requests > New device                                                     Draft saved 10:42
-New device                                              |  What happens after you send
-For: [ Me (Sara Haddad)            v ]                  |   o Manager approval    Omar Khalil
-Before you ask                                          |   o IT budget           Huda Al-Sayed
-  > How to check if your laptop is under warranty       |   o Finance             only above 1,500 USD
-Device *              ( ) Laptop ( ) Monitor ( ) Phone  |   o IT does the work    target 3 working days
-Estimated price *     [ 1,850      ] USD                |
-Needed by             [ 5 Jan 2027 ]                    |  Who will be able to read this
-Reason *              [                              ]  |   You, Omar Khalil, Huda Al-Sayed,
-Attachment            [ Add a file ]  quote.pdf  x      |   Finance approvers (4), IT resolvers and managers (8)
-                                                        |   Org admins cannot read it.
-[ Send request ]  [ Save draft ]                        |
-```
+- **The picker.** Plane's project chip opens a searchable list in three groups: Projects, Requests (types by department, each with "IT, up to 3 approvals"), and "Only for you" with Personal task. It opens on the group that matches the page the person is on. A person with no projects sees no Projects group.
+- **A request type is chosen.** The title of the window becomes "New request". Two chips show department and type. The body shows the type's questions from the FormRenderer in place of the description, with help links above them (FR-18.2). Plane's property chips are replaced by two blocks: "What happens after you send", which is the route for this request with the people named where they are known (FR-12.4), and "Who will be able to read this" (FR-11.7). The footer has "Save draft" and "Send request". "Create more" is not shown.
+- **Conditional questions** appear in place when their condition is met. Required questions have an asterisk and are checked on Send, with the message under the field and focus on the first one.
+- **Personal task is chosen.** Title, an optional note, due date, repeat. One line says "Only you can see this." Save.
+- **States.** Sending: the button reads "Sending…" and is disabled; a second press does nothing (FR-11.5). Sent: the window closes and a toast says "Request IT-142 sent. Waiting for Mona Aziz." with "Open". Failed: the window stays, the answers stay, and a line above the footer says "Not sent. Check your connection and send again." A type that was closed while the form was open: "This request type is no longer open. Your answers are saved as a draft."
+- **Phone.** The window is full screen, one column; the two blocks are collapsed rows above the footer.
 
-- **Chosen:** one page with sections, the route and the readers list beside it and updating as answers change (a price above the limit adds the Finance stop). **Rejected:** a step-by-step wizard, because it hides how long the form is and cannot show a question appearing because of an earlier answer.
-- On a phone the two side panels become two collapsed rows above a sticky bar with Send request. Required questions are marked with an asterisk and the word "required" for screen readers. A hidden question is not required (FR-09, edge case).
-- After sending, the person lands on request detail with a banner: "Sent. Your request is IT-142." The route there is the "what happens next" of FR-11.2. Send request is disabled while sending and shows "Sending…", so two presses make one request.
-- **Empty:** none. **Loading:** skeleton fields. **Error:** each wrong answer has its message under the field, and a summary above the buttons says "2 answers need fixing" with links. A refused file says "quote.pdf is 31 MB. The limit is 25 MB." If saving fails: "Not sent. Your answers are still here. Try again."
-- **No access:** a type that was retired or closed to the person shows "This request type is no longer available." with a link to the portal.
+### 8.3 Your work (FR-29, 12.7, 12.8, 13.3, 14.1, 16, 25.3) · mockup 2 and 12
 
-### 6.3 Request detail, as each person sees it (FR-04.6, 04.10, 11.3, 11.4, 12, 13, 15, 16, 18.3, 25.1)
+Extends Plane's profile page on the person's own address. New tabs use Plane's list layout, with its layout switch, filter and Display controls in the header. Every row opens Plane's peek view, so reading and deciding never leaves the list.
 
-```
-Requests > My requests > IT-142
-IT-142  New device, IT                                             [Add a comment] [Cancel request]
-New laptop for design work
-[Waiting for approval]  Step 2 of 3: IT budget. Waiting for Huda Al-Sayed since Tuesday.
-+-----------------------------------------------------------------------------------------------+
-| (v)------------(v)------------(o)- - - - - - o - - - - - - - o - - - - - - - o                |
-| Submitted     Approval 1     Approval 2     Approval 3      IT does         Done              |
-| Mon 14 Dec    Manager        IT budget      Finance         the work        Closes after      |
-| by you        Omar Khalil    Huda Al-Sayed  Any one of      Target: 3       you confirm       |
-|               Approved Tue   Waiting 2 days Finance appr.   working days                      |
-+-----------------------------------------------------------------------------------------------+
-Your answers                                          | Who can read this
- Device           Laptop, 16-inch, 32 GB memory       |  You; Omar Khalil, Huda Al-Sayed; Finance approvers (4);
- Estimated price  1,850 USD                           |  IT resolvers and managers (8)
- Reason           My current laptop is five years ... |  (lock) Org admins cannot read it. Share with org admins
-Conversation                                          | Details
- (OK) Omar Khalil approved step 1 ...                 |  Sent Mon 14 Dec 2026 · Priority Medium
- [ Write a comment ...                    ] [Send]    |  Time target: starts when approved
-```
+| Tab | Rows | Groups | Row content | Empty |
+|---|---|---|---|---|
+| Summary | | | A "Waiting for you" row of three cards before Overview: decisions, requests to resolve, personal tasks due today. Each opens its tab. | Cards with 0 are not shown |
+| Personal tasks | The person's own tasks (FR-29.1) | Overdue, Today, Next 7 days, Later, No date, Done | Tick box, title, due date, repeat, priority. Plane's add row at the end of each group. A line under the tabs: "Only you can see your personal tasks. Managers and org admins cannot." | "Nothing here yet. Add a task only you can see." |
+| Assigned | Plane's tab | | Unchanged | Plane's |
+| Requests | Requests the person sent | Needs your answer, Under way, Closed | Code, title, status with the step in words, who has it. "Needs your answer" rows carry their buttons. A link "2 drafts" opens Drafts. | "You have not sent a request yet." with "New request" |
+| To resolve | Requests assigned to the person, then unassigned ones in their departments | Assigned to you, Unassigned in {department} | Status, requester, time target, priority, and Take on unassigned rows | "Nothing to resolve." |
+| Approvals | Steps waiting for the person, oldest first | Waiting for your decision, For {person}, on leave until {date} | Requester, the step as a small route and words, how long it has waited. No decision buttons in the row. A "Decided" filter shows past decisions. | "No decisions waiting." |
+| Created, Subscribed, Activity | Plane's tabs | | Unchanged | Plane's |
+| Time (M6) | The week's logged time | | TimesheetGrid | "No time logged this week." |
 
-| Part | Requester | Approver | Resolver and department manager |
-|---|---|---|---|
-| Header actions | Add a comment, Cancel request (until resolved) | None in the header | Take or Assign, status, priority; managers also Reassign |
-| Bottom of the page | When resolved: "Is it fixed?" with Yes, close it and Reopen, then the rating (1 to 5 stars and an optional comment, changeable for 7 days) | The DecisionBar, pinned: Approve, Send back, Reject (section 6.4) | Comment box with two tabs: Reply to requester, Private note |
-| Route | Full | Full, with earlier decisions and comments | Full |
-| Answers | "Your answers"; editable only in Changes requested | "What Sara asked for", read-only | Read-only, plus the department's own fields |
-| Conversation | Public comments and events | Public comments and events | Public and private. A private note has a lock icon, a dashed border and the line "Private note. The requester and approvers never see it." |
-| Side column | Who can read this, Share with org admins, Details | Who can read this, Details | Time targets (two meters: respond, resolve), Linked tasks, Time logged, Who can read this |
-| After their part | Keeps the page for good | Keeps read access to requests they decided | Sees it while it is in their queue |
+- **Deciding.** The peek view shows the request (8.4) with the DecisionBar pinned to its bottom edge. After a decision the next row opens, and a toast says what was recorded. When the list is done: "No decisions waiting."
+- **Counts.** Approvals and To resolve show a count in the tab. The sidebar's Your work shows their sum plus confirmations.
+- **Another person's page.** The private tabs are absent. Org admins and the person's managers see an Access tab with the AccessExplainer (8.12).
+- **Loading:** Plane's list skeleton. **Error:** "Could not load this list. Retry." **Stand-in:** a banner on Approvals while the person is on leave: "You are on leave until 24 Dec. Omar Khalil decides for you." with "End leave".
+- **Chosen:** tabs in Your work with the peek view. **Rejected:** a mail-style page with a list and a reading pane, because the peek view already is that.
 
-- **Chosen:** a full page with the route as the first thing under the title. **Rejected:** Plane's side peek (`apps/web/components/issues/peek-overview/view.tsx:133`) as the main view, because at half width the route and the conversation fight for space. The peek stays for a quick look from the queue.
-- Phone: the route runs down the page under the status line; answers become stacked label and value; header actions move to a sticky bar; the side column follows the conversation.
-- **Empty:** a request with no comments says "No comments yet." **Loading:** skeleton for title, route and two blocks. **Error:** per block with Retry. A comment that fails to send stays in the box with "Not sent. Try again." **No access:** the not-found page. A requester who lost access to the type still opens their own requests (FR-11, edge case).
+### 8.4 A request in the item page and peek view (FR-04.6, 04.10, 11.3, 11.4, 12, 13, 15, 16, 18.3, 25.1) · mockup 4
 
-### 6.4 My approvals (FR-12.7, 12.8, 12.10, 14.1, 14.4, 16.2 to 16.5)
+Extends Plane's work item page. The peek view shows the same blocks in one column, with the route running downward.
 
-```
-[rail]  My approvals                          | IT-142  Step 2 of 3: IT budget
-        3 waiting for your decision,          | New laptop for design work
-        oldest first                          | (SH) Sara Haddad   Waiting 2 days   [=|-]
-        +----------------------------------+  |
-        | IT-142 New laptop for design ... |  | What Sara asked for
-        | (SH) Sara Haddad    1,850 USD    |  |  Device           Laptop, 16-inch, 32 GB memory
-        | [=|-] Step 2 of 3   Waiting 2 d  |  |  Estimated price  1,850 USD
-        +----------------------------------+  |  Reason           My current laptop is five years old ...
-        | IT-145 Renew the design softw... |  | Earlier decisions
-        | FIN-58 Stand at the spring ...   |  |  (OK) Omar Khalil approved step 1 ...
-        |        [For Omar Khalil]         |  | --------------------------------------------------------
-                                              | Comment (optional when you approve)   [                ]
-                                              | Your decision is final and is recorded with your name.
-                                              | [Reject] [Send back]                          [Approve]
-```
+| Block, top to bottom | Plane's part | What a request shows |
+|---|---|---|
+| Breadcrumb | Project, Work items, code | Department, Requests, code |
+| Title | Editable title | The same. Read-only after sending, except for the requester while changes are requested. |
+| Property row | State, priority, assignee, start, due | Status with icon and words, priority, resolver or "Not assigned yet", sent date, needed-by date. Cells size to their text and wrap. |
+| Route | None | ApprovalRoute in a bordered panel, with the status sentence above it (section 4). Across at 640 px or more, downward below that. |
+| Description | Rich text | The answers of the form as labels and values, attachments as file chips. Under it one line: "Answers cannot be changed while approvers decide." |
+| Toolbar | Add sub-work item, relations, link, attachment | "Create a linked task" opens the New work item window with the request linked. Relations, link and attachment stay. |
+| Activity and comments | Tabs All, Activity, Comments; comment box | Lines for sent, each decision with its reason, sent back, taken, resolved, reopened. The comment box gains "Private note", visible to resolvers and managers only, marked with a lock and a tinted background. |
+| Properties panel | Details, Project structure, meta lines | Request type, Department, Requester; Time targets: Respond and Resolve as sentences with the TimeTargetMeter; "Who can read this" as a list of people and roles, ending with "Org admins cannot read it." or the opposite; "Sent by" in the meta lines. |
+| Bottom edge | None | DecisionBar for the current approver. For the requester of a resolved request: "Is it fixed?" with "Yes, close it" and "Reopen", then the rating (FR-18.3). |
 
-Phone: the list fills the screen as cards. Tapping a card opens the detail full screen with a back button; the DecisionBar is a sticky bar with three 44 px buttons in the same order.
+- **By person.** Requester: Cancel request in the page menu, Edit and send again while changes are requested. Approver: DecisionBar. Resolver: the status cell is Plane's state dropdown with the department's working statuses, plus Take, Assign, Resolve. Manager: also Reassign. Each sees at most two actions that are theirs.
+- **DecisionBar.** "Your decision on step 2, IT budget. It is final and is recorded with your name." Reject, Send back, Approve. Approve is the main button at the end edge. Reject and Send back open a reason field in the bar and a confirm button that names the action, "Reject request". Approve has no confirmation (section 14, conflict 2). Deciding for someone on leave shows "You decide for Omar Khalil."
+- **States.** Loading: Plane's item skeleton, route as grey stops. Error: Retry. No access and not found: the same not-found page. Decided by someone else while open: the bar is replaced by "Omar Khalil approved this step a moment ago." Emergency access (FR-04.11): read-only, with a banner that stays (8.13).
+- **Chosen:** Plane's item page. **Rejected:** a request page of our own, because comments, activity, attachments, links, the peek view and keyboard shortcuts would all be built twice.
 
-- **Chosen:** a list beside the selected request, so deciding the next one needs no page change, with the decision pinned under the content. **Rejected:** a table with Approve in each row, because it invites deciding without reading, and a decision cannot be undone (A-08).
-- **DecisionBar.** Approve acts at once; the next request is selected and a toast says where the request went ("Approved. IT-142 moves to step 3, Finance."). Send back and Reject first swap the bar for a required text field ("What needs to change?" or "Why are you rejecting it?"), an explanation of the consequence, and a confirm button named for the action ("Send back to Sara", "Reject request"). Reject sits at the start edge and Approve at the end edge, apart.
-- A stand-in sees a note above the content: "You are deciding for Omar Khalil, who is on leave until 24 Dec. The record will say 'Huda Al-Sayed for Omar Khalil'." A person never sees their own request here (FR-12.10).
-- A link in an email opens this page with that request selected, after sign-in (FR-14.4).
-- **Empty:** "Nothing is waiting for you. New requests that need your decision appear here and in your email." **Loading:** skeleton list and detail. **Error:** if someone else decided first: "Omar Khalil already approved this step. Nothing more is needed from you." and the item leaves the list. If the requester cancelled: the item disappears with a toast "IT-142 was cancelled by Sara Haddad." **No access:** not-found page.
+### 8.5 A department's queue (FR-13.3, 13.4, 13.5, 15.5) · mockup 3
 
-### 6.5 Department queue (FR-13.3, 13.4, 13.5, 15.5)
+Extends Plane's work item page for a project: the same header, five layouts, filter, Display and Analytics buttons. Reached from the sidebar's Departments section.
 
-```
-Requests > IT queue
-IT queue                                                                          [Filter]
-8 open requests. 1 is late and 2 are close to their time target.
-( Unassigned 3 | Assigned to me 1 | [All open 8] | Waiting for approval 5 )
-Request                             Requester      Status            Priority  Assigned to   Time target
-IT-139 Laptop will not start        Yousef Nasser  [Open]            Urgent    [Take]        (!) Late by 1h 20m
-IT-144 VPN access for a new joiner  Lina Mansour   [Open]            High      [Take]        (/!\) 35m left to respond
-IT-141 Replace a cracked monitor    Khalid Rahman  [In progress]     Medium    Mona Aziz     (clock) 1d 3h left
-IT-130 Shared printer keeps jamming Omar Khalil    [Waiting for supplier] Medium Tariq Saleh (/!\) 2h left
-IT-137 Email stopped syncing ...    Omar Khalil    [Waiting for requester] Medium Huda A.    (pause) Paused
-```
+- **Rows.** Code, title, then chips in Plane's chip style: status with the step in words, requester, time target, Take when unassigned, priority, resolver. Time target chips read "6h left to respond", "35m left to respond" in warning colour with a triangle, "Late by 1h 20m" in danger colour with a filled icon, "Paused", "Target met".
+- **Grouping** is by status by default. Display offers request type, resolver, priority and requester. The board layout has one column per status; a card moves only where the lifecycle allows, and a refused move says why. Table adds the form's fields as columns.
+- **Header.** "New request" opens the window on this department's types. Saved views appear under Views in the sidebar, for example "Unassigned" and "Late".
+- **No add row.** A request always starts from a request type.
+- **States.** Empty: "No requests in this view." Loading: Plane's skeleton. Error: Retry. A request the resolver may not read, such as one restricted to managers, is absent, and the count does not include it.
 
-- **Chosen:** a table sorted by time left, with a segmented control for the four views a resolver needs. **Rejected:** a board as the default, because columns hide the time target, which is the queue's ordering. Board and saved views remain available from the view menu (FR-10.4).
-- "Waiting for approval" appears only for department managers (FR-13.3). Take assigns the request to the person at once; if someone was faster, the row updates and a toast says "Mona Aziz took IT-139 a moment ago."
-- Phone: each row is a card with code, title, status, time target and Take. The segmented control scrolls sideways.
-- **Empty:** "The queue is clear." For a view: "No unassigned requests." **Loading:** skeleton rows. **Error:** "The queue did not load." with Retry. **No access:** not-found page; a resolver never learns that requests are waiting for approval.
+### 8.6 Drafts (FR-11.5)
 
-### 6.6 Request type builder (FR-04.9, 07.3, 09, 12.1 to 12.3, 12.9, 15.1, 15.6, 18.1)
+Plane's Drafts page lists request drafts beside work item drafts. A request draft shows its type as the first chip and opens the New work item window on that type. `design.md` version 1.2 keeps request drafts out of this page; section 15 lists that difference.
+
+### 8.7 Inbox (FR-14.1 to 14.4)
+
+Plane's notifications page shows request and approval notices in the same list as work item notices. A notice reads as a sentence: "Sara Haddad sent IT-142 and it needs your approval." It opens the peek view. Notices that need an action stay bold until the action is done, not until they are read. The filter row gains "Requests and approvals". The mail for the same event links to the same address.
+
+### 8.8 Command menu (FR-32.4, 32.11) · mockup 8
+
+Extends Plane's menu. Create gains "New request" (N then R) and "New personal task" (N then T). Navigate gains "Go to approvals" (G then A) and "Go to a department". A group "Ask AI" appears when AI is on (9.3). "New workspace", "Open a workspace" and the help commands that open Plane's sites are removed. Search results include requests the person can open, by code and title.
+
+### 8.9 Analytics: Workload (FR-26)
+
+A tab of Analytics for managers. The WorkloadGrid shows people by days or weeks, each cell with hours as a number and a fill. Over capacity has a danger outline and the text "9h of 8h". Work the viewer cannot open is one grey row, "Other work", without details. The dashboard tab is 8.19.
+
+### 8.10 Request type builder (FR-04.9, 07.3, 09, 12.1 to 12.3, 12.9, 15.1, 15.6, 18.1)
+
+**Lives in:** Project settings, Work item types; for a department, Request types. New page 1 in section 6.1.
 
 ```
 Requests > IT > Request types > New device            Draft of version 4      [Preview] [Publish]
@@ -531,7 +570,9 @@ People tab:
 - Below 768 px the builder is read-only, with the line "Open this on a larger screen to edit."
 - **Empty:** a new form shows "Add your first question from the list." **Loading:** skeleton panes. **Error:** unsaved changes stay in the page with "Not saved. Try again." **No access:** not-found page.
 
-### 6.7 Audience picker (FR-03.5)
+### 8.11 Audience picker (FR-03.5)
+
+**Lives in:** every share, step and visibility setting. A component, not a page.
 
 ```
 Who can request
@@ -552,7 +593,9 @@ Who can request
 - The same component is used for the four lists of a request type, shared views, dashboards, grants and step approvers. In a step it also offers the two roles "Requester's manager" and "Department manager" (FR-12.2).
 - **Empty:** "Nobody yet." **No match:** "No person, group or department matches 'xyz'." **Loading:** a spinner in the list after 1 second. **Error:** "The list did not load. Try again." Deactivated people are not offered.
 
-### 6.8 "Why does this person have access" (FR-04.5, 11.7)
+### 8.12 "Why does this person have access" (FR-04.5, 11.7)
+
+**Lives in:** the Access tab on a person's Your work page, and "Who can read this" on a request.
 
 ```
 Access                                                     [x]
@@ -570,10 +613,12 @@ Because:
 - **Chosen:** a sentence per reason with the path through a group or department. **Rejected:** a permission matrix, because it answers "what" but not "why".
 - **Empty:** "Lina has no access to the IT department." **Loading:** skeleton lines. **Error:** Retry. **No access:** the drawer is offered only to people who may manage access in that place.
 
-### 6.9 Org admin overview and emergency access (FR-04.7, 04.8, 04.11, 04.12)
+### 8.13 Org admin overview and emergency access (FR-04.7, 04.8, 04.11, 04.12)
+
+**Lives in:** Analytics, Overview tab, for org admins who cannot open the items. Emergency access opens from the audit log.
 
 ```
-Settings > Organization > Overview
+Analytics > Overview, for an org admin
 Requests, counts only                                   You see numbers, not content.
 Department   Request type        Waiting  Open  In progress  Resolved   Older than 7 days
 IT           New device              5      3        4          21             2
@@ -599,10 +644,12 @@ Open one item with emergency access   [ IT-142      ] [ Continue ]
 - When an admin gives themselves access through a role, group or department, the save dialog says before saving: "This gives you access to IT requests. The IT department managers will be told." (FR-04.12).
 - **Empty:** "No requests yet." **Loading:** skeleton table. **Error:** Retry. Unknown number, or a number the admin may already open: "No item with that number needs emergency access." **No access:** the page exists only for org admins.
 
-### 6.10 Branding with preview (FR-01)
+### 8.14 Branding with preview (FR-01)
+
+**Lives in:** Workspace settings, General. Plane's page, changed.
 
 ```
-Settings > Organization > Branding                                   [Discard] [Save]
+Workspace settings > General                                   [Discard] [Save]
 Product name   [ OrgDesk          ] (EN | AR)    | Preview   ( Sign-in | Navigation | Email | PDF )  (Light | Dark)
 Logo, light    [ Upload ]  logo.svg  x           | +--------------------------------------------+
 Logo, dark     [ Upload ]                        | | [band] (logo) OrgDesk |  Sign in to OrgDesk |
@@ -619,10 +666,12 @@ The About page always shows the licence and a link to the source code.
 - Without a logo the preview shows the product name as text. An SVG with scripts is refused: "This SVG contains scripts and cannot be used. Export it again without scripts, or upload a PNG."
 - **Empty:** defaults are shown as values, not as blanks. **Loading:** skeleton form. **Error:** "Not saved." with the reason; the form keeps its values. **No access:** org admins only.
 
-### 6.11 Email relay (FR-30, FR-14.6, NFR-09)
+### 8.15 Email relay (FR-30, FR-14.6, NFR-09)
+
+**Lives in:** Plane's Email page of the admin console (section 10, point 3).
 
 ```
-Settings > Organization > Email                              [Send a test email] [Save]
+Admin console > Email                                        [Send a test email] [Save]
 Server *        [ smtp.example.org      ]      Port * [ 587 ]
 Security        (o) TLS  ( ) SSL  ( ) None
 Username        [                       ]  optional
@@ -642,7 +691,9 @@ lina@example.org       IT-144 needs your decision       3 times  Mailbox full   
 - **Chosen:** test result inline under the form with the relay's reply in plain words and the raw reply as a detail. **Rejected:** a toast, because the admin needs the text while fixing the setting.
 - **Empty:** no relay yet shows a Banner: "Email is not set up. Until it is, copy invitation links and send them yourself." The failure list says "Every email was delivered." **Loading:** skeleton. **Error:** per field. **No access:** org admins only.
 
-### 6.12 Custom field editor (FR-08, FR-07.3)
+### 8.16 Custom field editor (FR-08, FR-07.3)
+
+**Lives in:** Project settings, Custom fields. New page 2.
 
 ```
 +-- New field --------------------------------------------------------------+
@@ -664,7 +715,9 @@ lina@example.org       IT-144 needs your decision       3 times  Mailbox full   
 - Deleting a field with values asks through a confirm dialog: "Delete 'Estimated price'? 214 items have a value. The field is hidden now and removed for good after 30 days." Changing a type that would lose values is refused in place: "A Number field cannot become a Date field, because 214 values would be lost."
 - **Empty:** the field list says "No custom fields yet. Add one to hold what your department tracks." **Loading:** skeleton rows. **Error:** per field. **No access:** the Add button is absent; restricted fields are simply not listed.
 
-### 6.13 Formula editor (FR-19.6)
+### 8.17 Formula editor (FR-19.6)
+
+**Lives in:** the custom field editor.
 
 ```
 Formula
@@ -681,7 +734,9 @@ Try it on  [ PRJ-12 Website renewal v ]        Result: (none yet)        Result 
 - Refusals in plain words: "This formula uses itself through 'Total cost'.", "Money in USD and EUR cannot be added." A result that is empty because of division by zero shows "Empty (divided by zero)", not 0.
 - **Empty:** a ghost example. **Loading:** the result shows a spinner after 1 second. **Error:** as above. **No access:** fields the author may not see are not offered.
 
-### 6.14 Nested filters and saved views (FR-10)
+### 8.18 Nested filters and saved views (FR-10)
+
+**Lives in:** Plane's filter row on every work item layout, and Views.
 
 ```
 Filters                                                              [Clear] [Save as view]
@@ -701,7 +756,9 @@ Filters                                                              [Clear] [Sa
 - Save as view asks for a name, the layout and who it is shared with (AudiencePicker), and says: "Sharing a view does not give anyone access to the items in it."
 - **Empty:** "No filters. Everything you can open is shown." A view using a deleted field opens with a Banner: "The field 'Cost centre' was deleted. That condition is ignored." **Loading:** results keep their last state at reduced opacity. **Error:** Retry. **No access:** restricted fields are absent from the field list.
 
-### 6.15 Dashboard and card editor (FR-20)
+### 8.19 Dashboard and card editor (FR-20)
+
+**Lives in:** Analytics, Dashboards tab. Mockup 7.
 
 ```
 Dashboards > Requests overview                               [Refresh] [Export PDF] [Edit]
@@ -731,26 +788,9 @@ Card editor (a drawer at the end side, with the card live behind it):
 - The left-out note is a neutral line with a lock icon (FR-20.10). It appears whenever the dashboard or a card covers a department or project where the person cannot read everything. It never gives a number and does not depend on the data, because either would reveal that hidden items exist (`design.md` section 15, conflict 3). A person never sees a total they could not rebuild from items they can open.
 - **Empty:** "This dashboard has no cards yet. Add the first one." A card with no data: "Nothing matches these filters." **Loading:** on first load, skeleton cards; on refresh, cards keep their last picture at reduced opacity. **Error:** per card: "The field 'Cost centre' was deleted. Choose another field." or "This card took too long. Narrow its filters." **No access:** not-found page.
 
-### 6.16 My work and personal tasks (FR-29, FR-25.3)
+### 8.20 Gantt (FR-22)
 
-```
-My work                                              ( Today | Next 7 days | All )   ( Tasks | Timesheet )
-Waiting for your decision   3                                             Open My approvals >
-Personal tasks  (lock) Only you can see these
- [ ] Book flights for the March fair            Today        High
- [ ] Read the new travel policy                 Fri 18 Dec   Low      (repeat) weekly
- [ + Add a personal task ...                                 ]
-Assigned to me
- [ ] PRJ-212 Draft the home page copy           Website renewal      Mon 21 Dec
-Requests to resolve
- IT-137 Email stopped syncing on my phone       [Waiting for requester]   (pause) Paused
-```
-
-- **Chosen:** one page in four sections in a fixed order, with a quick-add row for personal tasks. **Rejected:** four tabs, because the point of the page is to see the day in one look. Sections with nothing in them collapse to their heading.
-- A personal task opens in a side panel with title, notes, due date, priority, checklist, reminder and repeat. It has no assignee field and no share control. "Move to a project" asks: "Move 'Book flights' to Website renewal? Its 14 members will see it. You cannot make it personal again." with Cancel and Move task.
-- **Empty:** personal tasks: "Nothing here yet. Add your own tasks; nobody else can see them." **Loading:** each section loads by itself with skeleton rows. **Error:** per section with Retry. **No access:** does not apply; the page shows only the person's own things.
-
-### 6.17 Gantt (FR-22)
+**Lives in:** Plane's timeline layout.
 
 ```
 Website renewal > Timeline                 ( Day | Week | Month | Quarter )   [Baseline: 1 Dec v] [Today]
@@ -767,9 +807,11 @@ No dates (2)              |                 |  today
 - A dependency is drawn by dragging from a task's end handle, or from the task menu ("Add dependency", then type and delay), so no action needs a drag. A link that would form a loop is refused: "This would make 'Design' depend on itself."
 - Moving a task opens MoveImpactDialog before anything changes: "Moving 'Wireframes' by 3 days also moves 4 tasks." with the list and Move all, Move only this task, Cancel.
 - **Chosen:** time runs left to right in both languages, with the task list on the start side. **Rejected:** mirroring time in Arabic, see section 2.7 rule 10.
-- Below 768 px the timeline is read-only and opens in week view. **Empty:** "No tasks have dates yet. Give a task a start and an end to see it here." **Loading:** skeleton bars. **Error:** Retry. **No access:** a task in a project the person cannot open shows as a hatched bar labelled "Task you cannot open", with no title, people or link (section 10, conflict 9).
+- Below 768 px the timeline is read-only and opens in week view. **Empty:** "No tasks have dates yet. Give a task a start and an end to see it here." **Loading:** skeleton bars. **Error:** Retry. **No access:** a task in a project the person cannot open shows as a hatched bar labelled "Task you cannot open", with no title, people or link (section 14, conflict 9).
 
-### 6.18 PDF report builder (FR-23, FR-07.5)
+### 8.21 PDF report builder (FR-23, FR-07.5)
+
+**Lives in:** a window opened from a project's page menu, "Report".
 
 ```
 Website renewal > Reports > New report                                     [Create PDF]
@@ -792,10 +834,12 @@ Earlier reports
 - The PDF itself: a cover with the brand band, the product logo and the client logo; page headers with project and date; tables in the type scale of section 2.5 at print sizes; a timeline that repeats task names on each page; Arabic reports mirror the page with the timeline still running left to right.
 - **Empty:** "No reports yet." **Loading:** the preview shows a skeleton page. **Error:** "The report could not be created. Try again." with the job kept in the list as Failed. **No access:** not-found page; money options are absent for people who may not see money (FR-27.4).
 
-### 6.19 People and invitations (FR-02, FR-03, FR-04.5)
+### 8.22 People and invitations (FR-02, FR-03, FR-04.5)
+
+**Lives in:** Workspace settings, Members. Plane's page, changed.
 
 ```
-Settings > Organization > People                                   [Import CSV] [Invite people]
+Workspace settings > Members                                       [Import CSV] [Invite people]
 ( People 248 | Invitations 6 | Deactivated 12 )      [ (search) Name or email ]
 Name              Email                 Manager        Departments     Roles                 Last seen
 Sara Haddad       sara@example.org      Omar Khalil    Design          Member                today      ...
@@ -816,56 +860,160 @@ Huda Al-Sayed     huda@example.org      Mona Aziz      IT              Departmen
 - **Chosen:** a table with three tabs. **Rejected:** an organization chart as the main view, because admins search by name far more often than they browse the tree.
 - **Empty:** Invitations: "No open invitations." **Loading:** skeleton rows. **Error:** CSV import shows a preview with a problem list before anything is saved: "Row 14: 'hr-team' is not a group." **No access:** org admins only. Department managers get the same table limited to their department's members (FR-03.4).
 
-### 6.20 Other screens
+### 8.23 Other screens
 
-Each is built from existing templates. The layout decision is in the last column.
+**Lives in:** as each row says.
+
+Each row names the Plane page it extends or the new page it is. The layout decision is in the last column.
 
 | Screen | FR | Built from | Decision |
 |---|---|---|---|
 | Sign-in | 01.2, 05 | Sign-in template with brand band | Two panes: the band with logo, name and support contact; the sign-in buttons. Refusals say what to do: "This Google account is not on example.org. Use your work account." and "You have not been invited yet. Ask {support contact}." |
-| Groups, Departments | 03 | Settings page, propel Table, AudiencePicker | List beside members. Deleting a group in use is refused with the list of places that use it. |
-| Roles and grants | 04.1 to 04.4, 04.14 | Settings page | A role is a checklist of permissions grouped by area. A grant row reads as a sentence: "IT support are Resolvers in the IT department." For everyone except org admins, permissions the person lacks are disabled with the reason. Org admins are the one exception (`design.md` section 15, conflict 1); when they grant themselves access the dialog of section 6.9 appears. |
-| Audit log | 06 | propel Table, Plane's filter row | Columns: when, who, what, where from, before and after. Items appear as codes only. For an item the admin cannot open, the row shows the time, action, department and code, and hides who acted and the details (`design.md` section 15, conflict 2). "Open" is offered only if the admin may open the item, otherwise "Open with emergency access". Export from the header. No edit or delete control exists. |
-| Sign-in methods | 05.6, 05.7 | Settings page; the console's pages stay (`apps/admin/app/(all)/(dashboard)/authentication/`) | One card per method with a switch and "Test". The last working method's switch is disabled with the reason. |
-| Background jobs | NFR-09, 14.6 | propel Table | Failed jobs with Retry. A Banner in Settings, Organization shows while any job keeps failing. |
+| Departments and groups | 03 | New page in Workspace settings; propel Table, AudiencePicker | List beside members. Deleting a group in use is refused with the list of places that use it. |
+| Roles and access | 04.1 to 04.4, 04.14 | New page in Workspace settings | A role is a checklist of permissions grouped by area. A grant row reads as a sentence: "IT support are Resolvers in the IT department." For everyone except org admins, permissions the person lacks are disabled with the reason. Org admins are the one exception (`design.md` section 15, conflict 1); when they grant themselves access the dialog of section 8.13 appears. |
+| Audit log | 06 | New page in Workspace settings; propel Table, Plane's filter row | Columns: when, who, what, where from, before and after. Items appear as codes only. For an item the admin cannot open, the row shows the time, action, department and code, and hides who acted and the details (`design.md` section 15, conflict 2). "Open" is offered only if the admin may open the item, otherwise "Open with emergency access". Export from the header. No edit or delete control exists. |
+| Sign-in methods | 05.6, 05.7 | Plane's Authentication page of the admin console (`apps/admin/app/(all)/(dashboard)/authentication/`) | One card per method with a switch and "Test". The last working method's switch is disabled with the reason. |
+| Background jobs | NFR-09, 14.6 | propel Table | Failed jobs with Retry. A banner in Workspace settings shows while any job keeps failing. |
 | Notifications, and Leave and stand-in | 14.2, 14.3, 16.1 | Plane's notifications page (`apps/web/components/workspace-notifications/root.tsx:30`); Settings page | Notification switches are grouped as "Needs your action" (always on, disabled) and "For your information". Leave is two dates and one person. |
-| Automation rules | 17 | RuleEditor, ConditionBuilder | A rule reads top to bottom: When, Only if, Then. No approve, reject or skip action is offered (FR-17.5). Each rule shows its last runs and failures. |
+| Automation rules | 17 | Plane's Automations page with the condition builder | A rule reads top to bottom: When, Only if, Then. No approve, reject or skip action is offered (FR-17.5). Each rule shows its last runs and failures. |
 | Help links | 18.1, 18.2 | Tab of the request type builder | Rows of title (EN, AR) and an https address. |
-| Rating | 18.3 | RatingInput on request detail | Five stars as a radio group with the words "1 of 5" to "5 of 5", and an optional comment. |
-| Clients | 21 | Detail page template | Client page: projects with progress, contacts, past reports. Contacts are hidden from people without a project of that client. Archive, never delete, when projects exist. |
-| Templates and recurring tasks | 24 | Plane's project create dialog; a "Repeat" row in task and personal task detail | "Save as template" lists what is and is not copied. Creating from a template asks only for the new start date. |
-| Time tracking | 25 | Timer in the top bar; TimesheetGrid on My work | One running timer, visible on every page. The timesheet is a week table of items by days. A timer left 12 hours stops and asks for the right time. |
-| Workload | 26 | WorkloadGrid | People by days or weeks; each cell shows hours as a number and a fill. Over capacity has a danger outline and the text "9h of 8h". "Other work" is one grey row without details. |
-| Budgets and project health | 27 | propel Table, HealthBadge | One table of projects with health, progress, dates, budget and manager. Money columns are absent for people without permission. Changing health asks for a reason. |
+| Rating | 18.3 | RatingInput on the request page | Five stars as a radio group with the words "1 of 5" to "5 of 5", and an optional comment. |
+| Clients | 21 | New page; Plane's item page layout | Client page: projects with progress, contacts, past reports. Contacts are hidden from people without a project of that client. Archive, never delete, when projects exist. |
+| Templates and recurring tasks | 24 | New page Templates; Plane's Automations page; Plane's project create dialog; a "Repeat" row in task and personal task detail | "Save as template" lists what is and is not copied. Creating from a template asks only for the new start date. |
+| Time tracking | 25 | Timer on the item page, shown in the top bar while it runs; TimesheetGrid in Your work, Time tab | One running timer, visible on every page. The timesheet is a week table of items by days. A timer left 12 hours stops and asks for the right time. |
+| Workload | 26 | Analytics, Workload tab; WorkloadGrid | People by days or weeks; each cell shows hours as a number and a fill. Over capacity has a danger outline and the text "9h of 8h". "Other work" is one grey row without details. |
+| Budgets and project health | 27 | Plane's Projects page, table layout | One table of projects with health, progress, dates, budget and manager. Money columns are absent for people without permission. Changing health asks for a reason. |
 | CSV import and export | 28 | CsvImportWizard; Plane's exporter (`apps/web/components/exporter/export-modal.tsx:47`) | Three steps on one page: match columns, preview with problems, import. "Undo import" stays on the result for 24 hours. |
-| About | 01.5 | Settings page | Product name, version, licence (AGPL-3.0) and the source code link. Branding cannot hide it. |
+| About | 01.5 | A dialog from the help menu | Product name, version, licence (AGPL-3.0) and the source code link. Branding cannot hide it. |
 
-## 7. Responsive rules and the phone design
+## 9. AI screens (FR-31, FR-32) · mockup 9
 
-Breakpoints come from where content breaks, measured on the app's container.
+The organization's server is small. A first answer can take a minute while the model loads, and a long one several minutes. Every AI screen is designed around four moments: waiting, writing, stopping and failing. Three rules hold everywhere.
 
-| Width | What changes |
+1. **Nothing is sent without a press.** Only the selected text and the instruction go to the server (FR-31.9). A line in the popover says so and names the organization.
+2. **Nothing is inserted or saved without a second press.** Text needs "Replace selection" or "Insert below" (FR-31.10). Proposals need "Create" (FR-32.7).
+3. **When AI is off, no AI button, command or menu entry exists** (FR-31.8). There are no disabled buttons and no hints.
+
+### 9.1 Settings
+
+Extends Plane's AI page in the admin console (`apps/admin/app/(all)/(dashboard)/ai/form.tsx`), which today holds an OpenAI model name and key. Section 10, point 3 says who can open it.
+
+| Field | Behaviour | FR |
+|---|---|---|
+| "AI help is on" switch | Off hides every AI button at once. The other fields stay filled. | 31.8 |
+| Server address | Any address that speaks the OpenAI format. On blur the address is checked. If it is on the public internet, the field gets a warning border and "This address is on the public internet. Text people send will leave your network." Saving then asks once to confirm. | 31.1, 31.13 |
+| Access key, if the server asks for one | Optional. A saved key shows as "Saved. Type a new key to replace it." and is never shown again. Changing the address deletes the key, and the help text says so before it happens. | 31.2, 31.6, 31.12 |
+| Model | A list read from the server, with "Read the list again". If the server gives no list, the field takes a typed name. If the saved model is gone, the field has a danger border and "The server no longer has this model. Choose another one.", and AI buttons are hidden until it is fixed. | 31.3 |
+| Stop waiting after | Seconds, default 120. Help: "A slow server needs a long wait. People can stop sooner." | 31.14, review |
+| Each person can ask | Times an hour, default 30. | review |
+| Send a test | Sends one short question. Result in a panel under the buttons: "It works. {model} answered in 14 seconds. The first words arrived after 9 seconds." or a plain failure: "The server did not answer. Nothing is listening at {address}. Check the address and that the AI server is running, then send the test again." Other failures: wrong key, model not found, answer cut off. While it runs: "Waiting for the server… 9 seconds", with Stop. | 31.4 |
+| Save changes | "Changes apply at once. No restart." | 31.5 |
+| Foot line | "Changes on this page go to the audit log. The text people send does not." | 31.11 |
+
+Removed from the page: the heading "OpenAI", the links to OpenAI, and the banner that asks to contact Plane.
+
+### 9.2 AI help while writing (FR-31.7 to 31.10, 31.14)
+
+Extends the two places where Plane already has AI: the AI button in the description box of the New work item window and of the item page (`C/core/modals/gpt-assistant-popover.tsx`), and the AI menu of the page editor (`C/pages/editor/ai/menu.tsx`). Plane's "I'm feeling lucky" button opens the same popover with the instruction filled in, so it no longer writes into the description by itself.
+
+The popover, top to bottom: the selected text, clamped to two lines, with its word count; ready-made instructions as chips (Improve the writing, Make it shorter, Fix spelling, Translate to Arabic or to English, whichever the text is not); the instruction field; the line about where the text goes; the response area; the buttons. Plane's sentence about "a 3rd party service" is replaced, because the server is the organization's own.
+
+| Moment | Response area | Buttons |
+|---|---|---|
+| Before | Empty | Close, Generate |
+| Waiting | A spinner and "Waiting for the AI server. 12 seconds so far." After 10 seconds a second line: "The first answer after a pause can take a minute while the model loads." If others are ahead: "2 people are ahead of you." | Stop |
+| Writing | "Response, still being written. 34 seconds so far." and the text as it arrives, with a caret. The area grows to 8 lines, then scrolls and follows the last line unless the person scrolls up. | Stop |
+| Done | "Response. Took 51 seconds." and the text | Discard, Try again, Insert below, Replace selection |
+| Stopped | "You stopped it after 34 seconds. This is what was written." | Discard, Try again, Insert below |
+| Failed | "The AI server did not answer within 2 minutes. Your text has not been changed. Try again, or ask the person who looks after the server." | Close, Try again |
+| Too long | "This is too much text for the AI server: about 9,400 words, and it takes 6,000. Select less text and try again." The check runs before anything is sent. | Close |
+| Limit reached | "You have asked 30 times this hour. Try again after 14:00." | Close |
+
+- The answer is plain text and simple formatting only. HTML and images in an answer are removed, and the model's reasoning is never shown (FR-31 edge cases).
+- Closing the popover while it writes stops the request. Escape asks nothing; the text was never inserted.
+- The response area is a live region that announces "Writing" once and "Done" once, not every word.
+- In Arabic the popover mirrors, and an English answer inside it keeps its own direction.
+
+### 9.3 The assistant and its proposal list (FR-32)
+
+The assistant has no page. It opens from four places Plane already has (FR-32.11).
+
+| Where | Entry | What it does | FR |
+|---|---|---|---|
+| New work item window | The AI button offers "Turn these notes into work items" when the description has several lines | The body becomes the proposal list | 32.1 |
+| Item page | AI button in the toolbar: "Propose sub-work items", "Summarize" | Proposal list in a dialog; summary in the popover of 9.2, with "Add as comment" | 32.2, 32.3 |
+| Command menu | "Ask about your work", "Turn notes into work items" | A question becomes a filter and its result; notes open the window | 32.4, 32.1 |
+| Page editor | AI menu: "Turn this into work items" | Opens the window with the selection as notes | 32.1 |
+| Cycle and project headers | "Summarize" in the page menu | Summary in the popover | 32.3 |
+| Bulk bar of a list | "Propose changes" | Proposal list of changes | 32.6 |
+| Home, New request widget (M3) | Typing a need and pressing "Suggest" | Chooses a request type and fills the form as a draft, marked "Filled in by AI. Check every answer." | 32.5 |
+
+**The proposal list** (AiProposalList) replaces the title and description of the New work item window.
+
+- At the top, the notes in a quiet box, clamped to two lines, with "Edit notes".
+- A header: "5 proposals" and "Nothing is saved until you press Create."
+- One row per proposal: a tick box, the title as an editable field, then Plane's own chips for priority, person and date. Each chip opens Plane's own dropdown.
+- A value the assistant could not match is left empty and marked: the chip has a warning border and a line beside it says why, "Nobody called \"sam\" in this project." A guess is marked the same way: "Your note had a question mark. Confirm the person." (FR-32 edge cases).
+- A row can be unticked, edited or removed. "Add a row" adds an empty one.
+- Footer: "4 of 5 selected. 2 need a person from you." and "Create 4 work items". Rows that still need a required value block Create, and focus moves to the first of them.
+- After Create, a toast lists the new codes. Each item's activity says "Made with AI help" (FR-32.10).
+
+| Moment | What the person sees |
 |---|---|
-| 1000 px and more | Full layout: rail, sidebar, main; the route runs across; detail pages have a side column. |
-| 640 to 999 px | The sidebar becomes an overlay as Plane does today (`apps/web/components/sidebar/resizable-sidebar.tsx:214`). The route runs down the page. Side columns move under the main column. Dashboard cards are half or full width. |
-| Under 640 px | Phone layout, below. |
+| Waiting | The notes box and "Reading your notes. 12 seconds so far." with Stop |
+| Arriving | Rows appear one at a time. A status row under them: "Writing proposal 4. 48 seconds so far. You can already edit the ones above." with Stop. Create is enabled for the rows that are there. |
+| Stopped | The rows that arrived stay. |
+| Slow | After 60 seconds: "This is taking long. You can close this window and carry on. You will be told when the proposals are ready." Closing keeps the run; a notice in the inbox opens the list again. |
+| Malformed answer | "The AI server's answer could not be read, so nothing was proposed. Your notes are unchanged." with Try again. Nothing is saved. |
+| Notes too long | "The AI server read the first 2,100 of your 3,400 words. Proposals cover that part only." above the list |
+| Failed | The same message as 9.2 |
 
-**Phone layout.** It is designed for one thumb and one task per screen. It is not the desktop layout squeezed.
+**A question in the command menu.** The answer is one of Plane's filters, shown as filter chips that can be changed, then the count and the first rows. "Open in the IT queue" and "Save as a view" are the two buttons. One line says: "The filter gives the result, not the AI. It shows only requests you can open." If the question cannot be turned into a filter: "This could not be turned into a filter. Try naming a status, a person or a date."
 
-- **Navigation.** The rail and sidebar are replaced by a `BottomTabBar` with at most four destinations: Requests, Approvals (only for people who have the rail item), My work, More. More opens the sidebar as a full-height sheet. The top bar holds the logo and product name, notifications and the person's avatar.
-- **Targets and text.** Every tappable control in the portal, request detail and approvals is 44 px high with at least 8 px between neighbours. Body text is 14 px (Arabic 15 px); inputs are 16 px.
-- **Portal home.** Question, search, the person's three most recent requests, then all request types. Requests that need an answer show their buttons in the card.
-- **Request form.** One column. "What happens after you send" and "Who will be able to read this" are two collapsed rows above a `StickyActionBar` with Send request; Save draft is in the top bar menu. File upload offers the camera and the files of the phone.
-- **Request detail.** Title, status sentence, the route running downward, answers as stacked label and value, conversation, then details. Actions sit in the sticky bar. The comment field opens as a bottom sheet with the keyboard.
-- **My approvals.** A list of cards. A card opens the request full screen with a back button, and the three decision buttons in a sticky bar. Send back and Reject open the reason field in the same bar.
-- **Queue, My work, dashboards.** Tables become cards; segmented controls scroll sideways; dashboard cards stack in one column, with charts keeping their table view.
-- **Read-only on phones.** The request type builder, dashboard editing, the formula editor and Gantt editing need 768 px. Below that they show their content read-only with one line saying so. NFR-10 asks only that submitting a request works on a phone; approving and resolving do too.
-- **Safe areas.** Sticky bars and the tab bar add the bottom safe-area inset. Sticky bars never cover a focused field: pages set `scroll-padding-bottom` to the bar's height.
-- The page itself never scrolls sideways; a wide table scrolls inside its own frame.
+**What the assistant never offers** (FR-32.9): approving, rejecting, sending back, sending a request, deleting, or changing people, roles and settings. These are not in any list, not even disabled. A bulk proposal that would need one of them says: "The assistant cannot do this. You can do it yourself from the request."
 
-## 8. Interaction states, keyboard and accessibility
+## 10. What does not integrate cleanly, and what the system design must give
 
-### 8.1 States
+These are the places where "use Plane's page" needs more than markup. Each says what the interface needs. `design.md` decides how.
+
+1. **Plane's list, board, table and peek view read from Plane's stores.** They are keyed by project and expect that project's members, states and labels to be loaded (review finding M12). `design.md` closes queue projects to Plane's own endpoints. So a queue, and the request tabs of Your work, need a store adapter fed by our endpoints that gives Plane's row shape, the group values, and the rule for who can be assigned. Without it the queue would be a look-alike list, which is the redundancy NFR-15 forbids. The same adapter serves the peek view and the item page for a request.
+2. **Routes.** A queue needs its own addresses, and `mergeRoutes` matches by file, not by address (`apps/web/app/routes/helper.ts:15-76`, review finding M13). The design asks for addresses of the same shape as a project's, mounting Plane's layout components.
+3. **The admin console has its own sign-in.** Email, Authentication and AI are Plane's pages in the console, and `design.md` keeps the console for one emergency account. Org admins need those three forms. Either org admins with the right permission may open those console pages, or the same form components are mounted in workspace settings and the console pages are removed. The interface is the same form either way, and there must be only one of each. `design.md` version 1.2 puts AI in a workspace settings tab; this design follows whichever is chosen and asks only that the old console page does not stay beside it.
+4. **Plane pages whose endpoints are turned off.** Workspace members, project members, exports, webhooks and API tokens still have pages (review finding M13). Each must be replaced in place or leave the menu. Section 5.4 says which.
+5. **The inbox lists only work item notices.** Request and approval notices must arrive through the same list and count, or a second inbox appears.
+6. **Home widgets are a fixed list** with keys stored per person (`C/home/home-dashboard-widgets.tsx:22`). Three new keys must be accepted by the server.
+7. **Your work tabs are constants** (`packages/constants/src/profile.ts`) and the page also serves other people. The tabs need per-person visibility and counts from one small endpoint.
+8. **Drafts.** Plane's drafts are work items in a project. Request drafts are ours. The Drafts page needs both in one list.
+9. **Intake stays, and it resembles requests.** It is a project's suggestion box, off by default. Two inboxes for "things people ask for" can confuse. Removing Intake would cut a working Plane feature and make merges harder. The design keeps it off by default and words its settings text to point to request types. If the owner prefers, hiding it is one constant.
+10. **Arabic.** Plane has no Arabic language file and no right-to-left mode. With the page direction set, most of the layout mirrors. Found so far that does not: the peek view is fixed to the right edge (`C/issues/peek-overview/view.tsx:133`), the item page's panel border (`:289`), the search field's icon in the top bar, and the active tab mark, which is positioned from the left. A full pass of every page is needed in M1.
+11. **Hard-coded English.** Many Plane components carry English text outside the language files (review finding M14), including the old AI popover. Every page in section 5 needs its strings moved before Arabic can be complete.
+12. **Streaming.** The AI screens need an endpoint that streams, reports the place in line, stops when the browser disconnects, and can finish a proposal run after the window closes and raise a notice.
+
+## 11. Responsive rules and the phone
+
+Plane's own responsive behaviour is kept. Nothing replaces its navigation on a phone. The pictures are in the mockup, section 12.
+
+| Width | What Plane does | What the additions do |
+|---|---|---|
+| 1000 px and more | Sidebar, main area, side panels | The route runs across. The peek view takes half the main area. |
+| 768 to 999 px | The sidebar overlays the page (`C/sidebar/resizable-sidebar.tsx:214`). Side panels move under the main column. | The route runs downward. Dashboard cards are half or full width. |
+| Under 768 px | Tab strips become a menu. List rows wrap their chips under the title. The peek view is full width. The sidebar keeps its last state: if it was left open it takes two thirds of a 390 px screen. | Below. The design asks that the sidebar starts closed at this width. |
+
+- **Your work.** Plane's tab menu lists the new tabs with their counts. Summary puts "Waiting for you" first.
+- **Lists.** Rows are Plane's wrapped rows: code and title, then chips. No table is squeezed.
+- **Deciding.** The peek view is the full screen. The DecisionBar stacks: the sentence, then three buttons of equal width, 44 px high. Reject and Send back open the reason field above the buttons.
+- **New request.** The window is full screen in one column. The route and the readers are collapsed rows above the footer. File questions offer the camera and the phone's files.
+- **Targets and text.** Every control added by this design is 44 px high on a phone with 8 px between neighbours. Inputs use 16 px text so the page does not zoom.
+- **AI.** The popover becomes a bottom sheet. The proposal list is one column; chips wrap under each title.
+- **Read-only on phones.** The types and forms builder, dashboard editing, the formula editor and timeline editing need 768 px. Below that they show their content read-only with one line saying so. NFR-10 asks that sending a request works on a phone; deciding and reading also do.
+- **Safe areas.** The DecisionBar and window footers add the bottom safe-area inset and never cover a focused field.
+- The page never scrolls sideways. A wide table scrolls inside its own frame.
+
+**Dropped from version 1.0:** the bottom tab bar. It was a second navigation.
+
+## 12. Interaction states, keyboard and accessibility
+
+### 12.1 States
 
 | Element | Default | Hover | Focus (keyboard) | Pressed | Disabled | Loading | Error |
 |---|---|---|---|---|---|---|---|
@@ -878,19 +1026,19 @@ Breakpoints come from where content breaks, measured on the app's container.
 
 Feedback rules: a press shows its state within 100 ms; an action that takes more than 1 second shows a spinner in the control; lists and pages use skeletons, never a blank area; a success that is visible on screen gets no toast; a toast is used when the changed thing leaves the screen (an approved request, a taken request). Toasts are announced through a polite live region and stay 6 seconds.
 
-### 8.2 Keyboard
+### 12.2 Keyboard
 
-- Tab order follows reading order: skip link, rail, sidebar, top bar, page title, page content, sticky bar. In Arabic the same order runs from the right.
-- **Portal home:** the search field has focus on arrival on desktop. Down arrow moves into the results; Enter opens a type.
+- Tab order follows reading order: skip link, sidebar, top bar, page title, page content, sticky bar. In Arabic the same order runs from the right.
+- **Home, New request widget:** the search field has focus on arrival on desktop. Down arrow moves into the results; Enter opens a type.
 - **Request form:** fields in order, then Send request, then Save draft. After a failed send, focus moves to the error summary.
 - **Request detail:** title, status, route (one stop per Tab, each read with its state), answers, conversation, comment box, actions.
-- **My approvals:** Up and Down arrows move through the list and show the request; Tab moves into the detail and reaches the comment and the three buttons in visual order. After a decision, focus goes to the next request in the list. Send back and Reject move focus into the reason field; Escape returns to the three buttons. There is no single-key shortcut for a decision.
+- **Your work, Approvals:** Up and Down arrows move through the list and Enter opens the request in the peek view; Tab moves into the peek view and reaches the comment and the three buttons in visual order. After a decision, focus goes to the next request in the list. Send back and Reject move focus into the reason field; Escape returns to the three buttons. There is no single-key shortcut for a decision.
 - **Queue:** arrow keys move between rows, Enter opens, T takes the focused request. Single-letter shortcuts follow Plane's existing shortcut setting and can be turned off.
 - **Dialogs and drawers** trap focus, close on Escape and return focus to what opened them. Destructive dialogs put focus on Cancel.
 - **Comboboxes, menus, tabs and segmented controls** follow the WAI-ARIA patterns as propel's Base UI parts implement them, with arrow keys reversed in right-to-left.
 - **Dragging** always has a second way: sortable lists have "Move up" and "Move down" in the row menu; dashboard cards and Gantt bars have menu commands.
 
-### 8.3 Accessibility checks for every new screen (NFR-11, WCAG 2.2 AA)
+### 12.3 Accessibility checks for every new screen (NFR-11, WCAG 2.2 AA)
 
 1. Text contrast at least 4.5 to 1, large text and control boundaries at least 3 to 1, in both themes, checked from tokens (section 2).
 2. Nothing is told by colour alone: statuses, time targets, health, chart series, required fields and errors all carry text or shape.
@@ -906,58 +1054,63 @@ Feedback rules: a press shows its state within 100 ms; an action that takes more
 12. Language is set on `<html>`, and on any text in the other language.
 13. Each screen is tested with the keyboard alone, with one screen reader per platform, in Arabic and English, light and dark.
 
-## 9. Coverage and review
+## 13. Coverage and review
 
-### 9.1 Every feature and its screens
+### 13.1 Every feature and where it lives
 
-| FR | Screens |
+| FR | Plane page it extends, or the new page |
 |---|---|
-| FR-01 Branding | Branding (6.10), Sign-in, About (6.20); applied in the shell, emails and PDFs |
-| FR-02 People, managers, invitations | People and invitations (6.19) |
-| FR-03 Groups and departments | Groups, Departments (6.20), Audience picker (6.7), Department settings |
-| FR-04 Roles and access | Roles and grants (6.20), Access drawer (6.8), Overview and emergency access (6.9), "Who can read this" and Share with org admins (6.3), the admin-read switch (6.6), the not-found page |
-| FR-05 Sign-in | Sign-in, Sign-in methods (6.20); emergency console, unchanged |
-| FR-06 Audit log | Audit log (6.20) |
-| FR-07 Arabic and right-to-left | Every screen; rules in 2.5 and 2.7; BilingualField in builders; Language and theme in Settings |
-| FR-08 Custom fields | Custom field editor (6.12), field inputs in forms, lists and filters |
-| FR-09 Work item types and forms | Request type builder (6.6); Work item types in project settings uses the same Form tab |
-| FR-10 Filters and saved views | Nested filters and saved views (6.14); Plane's list, board, calendar, table and timeline |
-| FR-11 Request portal | Portal home (6.1), Request form (6.2), Request detail (6.3) |
-| FR-12 Approval chains | Approval tab (6.6), route (section 4), My approvals (6.4) |
-| FR-13 Queue and lifecycle | Department queue (6.5), Request detail as resolver (6.3), working statuses in Department settings |
-| FR-14 Notifications and approvals inbox | My approvals (6.4), Notifications (6.20), emails |
-| FR-15 Time targets | Time targets tab (6.6), TimeTargetMeter in queue and detail, working hours in Department settings |
-| FR-16 Stand-ins | Leave and stand-in (6.20), stand-in note and record wording (6.4, section 4) |
-| FR-17 Automation | Automation rules (6.20) |
-| FR-18 Help links and ratings | Help links tab, links above the form (6.2), rating (6.3) |
-| FR-19 Formulas | Formula editor (6.13) |
-| FR-20 Dashboards | Dashboard and card editor (6.15) |
-| FR-21 Clients | Clients (6.20) |
-| FR-22 Gantt | Gantt (6.17) |
-| FR-23 PDF reports | PDF report builder (6.18) |
-| FR-24 Templates and recurring tasks | Templates and recurring tasks (6.20), repeat on personal tasks (6.16) |
-| FR-25 Time tracking | Timer, timesheet (6.20, 6.16), Time logged on request and task detail |
-| FR-26 Workload | Workload (6.20) |
-| FR-27 Budgets and health | Budgets and project health (6.20) |
-| FR-28 CSV | CSV import and export (6.20) |
-| FR-29 Personal tasks | My work and personal tasks (6.16) |
-| FR-30 Email relay | Email relay (6.11) |
+| FR-01 Branding, no promotions | Workspace settings, General (8.14); sign-in; help menu and About; section 7 |
+| FR-02 People, managers, invitations | Workspace settings, Members (8.22) |
+| FR-03 Groups and departments | New page Departments and groups; AudiencePicker (8.11); a department's settings in Plane's project settings layout |
+| FR-04 Roles and access | New page Roles and access; Access tab on a person (8.12); Analytics Overview and emergency access (8.13); "Who can read this" (8.4); not-found page |
+| FR-05 Sign-in | Sign-in page; admin console Authentication |
+| FR-06 Audit log | New page Audit log (8.23) |
+| FR-07 Arabic and right-to-left | Every page; rules in 2.5 and 2.7; section 10, points 10 and 11 |
+| FR-08 Custom fields | New page Custom fields (8.16); Plane's Properties panel, list columns and filters |
+| FR-09 Work item types and forms | New page Work item types and forms (8.10); New work item window (8.2) |
+| FR-10 Filters and saved views | Plane's filter row and Views (8.18) |
+| FR-11 Requests | Home widget (8.1); New work item window (8.2); item page (8.4); Your work, Requests (8.3); Drafts (8.6) |
+| FR-12 Approval chains | Approval tab of the builder (8.10); route in the item page (8.4); Your work, Approvals (8.3) |
+| FR-13 Queue and lifecycle | Department queue in Plane's layouts (8.5); Plane's States page for working statuses |
+| FR-14 Notifications | Plane's inbox (8.7); Your work counts; Home widget; profile Notifications |
+| FR-15 Time targets | Time targets tab of the builder; chips in the queue and Properties panel |
+| FR-16 Stand-ins | Profile, Preferences; group and banner in Your work, Approvals |
+| FR-17 Automation | Plane's Automations page, extended (8.23) |
+| FR-18 Help links and ratings | Builder tab; links in the New work item window; rating on the item page |
+| FR-19 Formulas | Formula editor in the custom field editor (8.17) |
+| FR-20 Dashboards | Analytics, Dashboards tab (8.19) |
+| FR-21 Clients | New page Clients (8.23); project General |
+| FR-22 Gantt | Plane's timeline layout (8.20) |
+| FR-23 PDF reports | Report window from a project (8.21) |
+| FR-24 Templates and recurring tasks | New page Templates; Automations; repeat on personal tasks |
+| FR-25 Time tracking | Item page; Your work, Time tab |
+| FR-26 Workload | Analytics, Workload tab (8.9) |
+| FR-27 Budgets and health | Projects page table layout; project General |
+| FR-28 CSV | Workspace settings, Imports and exports |
+| FR-29 Personal tasks | Your work, Personal tasks (8.3); New work item window |
+| FR-30 Email relay | Admin console, Email (8.15) |
+| FR-31 Own AI server | Admin console, AI (9.1); Plane's AI popover and page editor menu (9.2) |
+| FR-32 AI assistant | New work item window, item page, command menu, page editor (9.3) |
+| NFR-15 Extend, do not duplicate | Sections 5 and 6 |
 
-No feature is without an interface. Parts with no interface of their own include FR-03.6 (membership takes effect within a minute), FR-08.4 and NFR-03 (server checks), FR-19.5 and FR-19.7 (recalculation and the parser), FR-28.4 (safe export cells).
+No feature is without a place. Parts with no interface of their own include FR-03.6, FR-08.4 and NFR-03, FR-19.5 and FR-19.7, FR-28.4 and FR-01.8.
 
-### 9.2 UX-law review of the five most used screens
+### 13.2 UX-law review of the five most used screens
 
-| Law | Portal home | Request form | Request detail | My approvals | Department queue |
+| Law | Home | New work item window as a request | Request in the item page | Your work, Approvals | Department queue |
 |---|---|---|---|---|---|
-| Fitts: big and near | Search is the largest target and has focus | Send request is in a sticky bar on phones | Actions sit beside the title, or in the thumb zone | Approve is the largest button at the end edge; Reject is at the other edge | Take is in the row it acts on |
-| Hick: few choices | One question, one field; types are filtered, not browsed | One page, sections, only questions that apply | At most two actions per role | Three decisions, one of them primary | Four views, one sort |
-| Jakob: follow conventions | Plane's shell and list rows | Plain labelled fields, asterisk for required | Plane's detail page with a details column | The list-beside-detail pattern of mail apps | A sortable table like Plane's |
-| Miller: chunk | Types grouped by department | Sections; long forms get a section list | Route, answers, conversation, details | One request at a time | One line per request, summary sentence above |
-| Proximity and common region | A request's buttons are inside its card | Help sits under its field | The route is in one bordered panel | The decision bar is one region under the content | Time target sits at the row end, where the eye lands |
-| Doherty: answer within 400 ms | Filtering is instant, in the browser | Draft saved shows a time; Send shows "Sending…" | Comment appears at once, marked "Sending" | Approve moves to the next request at once | Take updates the row at once |
-| Prevent errors | Only types the person may submit are shown | Conditional questions; "who can read" before sending; double send is one request | Cancel request asks first | Reject and Send back need a reason and a named confirm; no row-level approve | A taken request cannot be taken twice |
+| Fitts: big and near | The search field is the first and widest control | Send request is the main button at the end edge of a fixed footer | The DecisionBar stays at the bottom edge | The whole row opens the request; Approve is the largest button | Take is in the row it acts on |
+| Hick: few choices | One question; six types, the rest by search | Only the questions that apply; two footer buttons | At most two actions per person | Three decisions, one of them the main one | Plane's five layouts, one default grouping |
+| Jakob: follow conventions | Plane's widgets | Plane's window and chips | Plane's item page | Plane's list and peek view | Plane's project list |
+| Miller: chunk | Three widgets | Questions, then route, then readers | Route, answers, conversation, properties | Two groups: yours, and those you cover | Groups by status |
+| Proximity and common region | A row's buttons are in the row | Help sits under its field | The route is one bordered panel | The decision bar is one region | The time target sits beside the requester |
+| Doherty: answer within 400 ms | Filtering types is instant | "Sending…" at once; toast on success | A comment appears at once, marked "Sending" | The next request opens at once | Take updates the row at once |
+| Prevent errors | No Approve on Home | "Who will read this" before sending; a double press sends once | Reject and Send back need a reason and a named confirm | No decision buttons in rows | A taken request cannot be taken twice |
 
-## 10. Conflicts found in the requirements
+**Review against the frontend-design guidance.** The first plan of version 2.0 still had a "Requests" entry in the sidebar and status pills in our own colours. Both were cut: the entry repeated a tab, and the pills were the one element on the page that did not look like Plane. Statuses now use Plane's chip with a coloured icon and plain text. The approval route is the only shape Plane does not have, and it is drawn with Plane's accent, border and text variables only.
+
+## 14. Conflicts found in the requirements
 
 1. **FR-13.1 calls Changes requested an exit, and FR-12.8 lets the requester edit and send again.** The interface treats it as a waiting state that belongs to the requester (orange), not as an end. If it should be an end, the "Edit and send again" button has no place.
 2. **A decision is final (A-08, FR-12.12), and approvers must decide quickly.** A one-press Approve cannot be undone. The design does not add a confirmation to Approve, because that would slow every decision to prevent a rare one; it separates the buttons and requires a typed reason for the two harsher decisions. An undo window of a few seconds would need FR-12.12 to allow a decision to be withdrawn before it is stored.
@@ -968,21 +1121,33 @@ No feature is without an interface. Parts with no interface of their own include
 7. **FR-04.11 needs the admin to name the item, and the overview may not show titles or people.** An admin can only open what they know by number, from the audit log or from being told. This is intended, but it means "find the request of the manager who left" is not possible from the overview alone; the deactivation dialog (FR-02.6) is where those numbers are listed.
 8. **FR-20.6 lets each card add filters.** Cards on one page can then count different things. The design marks such cards with a "Filtered" chip that states the difference.
 9. **FR-22 labels a dependency on a task the viewer cannot open "Private task", and the glossary lists "private task" as a wrong name for a personal task.** A reader could take the bar for someone's personal task, which never appears on a Gantt. The design labels it "Task you cannot open". FR-22's wording should follow, or the glossary should allow the phrase.
+10. **NFR-15 says to extend existing pages, and Plane's pages for email, sign-in methods and AI are in the admin console, which `design.md` reserves for one emergency account.** Section 10, point 3 gives the two ways out.
+11. **FR-29.4 asks for the person's requests in Your work, and NFR-10 asks that a phone user can send a request quickly.** With no sidebar entry for requests, the path on a phone is Home, which is the landing page, or the New work item button. Both are one tap from anywhere once the sidebar is open. If testing shows people do not find it, the fix is the Home widget's place, not a new page.
+12. **FR-32.11 names four places for the assistant, and FR-32.5 fills a request form.** A request form is in the New work item window, so 32.5 is reached from the Home widget and that window. It is listed in 9.3.
 
-## 11. Where this differs from design.md
+## 15. Where this differs from design.md
 
-`design.md` was finished while this document was being written. Four points need one of the two documents to change. Each is a look-and-wording decision, so this document's choice is stated; the first two touch code that `design.md` plans.
+`design.md` version 1.2 is being revised for NFR-15 while this is written. These points need the two documents to agree.
 
-1. **Applying the main colour.** `design.md` section 11.3 applies it with Plane's `applyCustomTheme`. That function does not guarantee contrast (section 2.2). This document replaces that one call with `applyBrand`; the fetch, caching and versioning in `design.md` stay as they are.
-2. **When the colour warning appears.** `design.md` section 10 returns a warning "when contrast is below 4.5:1". The exact test here is the seed against the app background `#F2F2F3`, which also guarantees white text on the seed at 5.0 to 1 or more. `suggested_color` is the light fill from section 2.2.
-3. **Arabic typeface.** `design.md` lists Noto Sans Arabic as the font to bundle. This document chooses IBM Plex Sans Arabic and keeps Noto Sans Arabic as the fallback (section 2.5). Both are under the Open Font License, so the choice changes one dependency line and no design.
-4. **The Gantt placeholder label.** `design.md` builds the "Private task" placeholder as FR-22 words it. This document keeps the placeholder and changes only its label (section 10, conflict 9).
+1. **No "Requests" sidebar item.** `design.md` section 5 adds one new sidebar item with a catalogue. This design has none: the catalogue is the picker of the New work item window and the Home widget, the person's requests are a tab of Your work, and queues are under Departments (section 3.1).
+2. **Request drafts appear in Plane's Drafts page.** `design.md` open question 7 says no. Section 8.6 and section 10, point 8.
+3. **Where AI, email and sign-in settings live.** `design.md` 11.11 uses a tab in workspace settings. This design extends Plane's existing pages and asks for one place only (section 10, point 3).
+4. **Applying the main colour.** `design.md` section 11.3 applies it with Plane's `applyCustomTheme`, which does not guarantee contrast. This document uses `applyBrand` (section 2.2).
+5. **When the colour warning appears.** The exact test is the seed against the app background `#F2F2F3` (section 2.2).
+6. **Arabic typeface.** IBM Plex Sans Arabic, with Noto Sans Arabic as the fallback (section 2.5).
+7. **The Gantt placeholder label** is "Task you cannot open" (section 14, conflict 9).
+8. **Patch register.** These files are touched by this design and should be in the register if they are not: `C/navigation/top-navigation-root.tsx`, `C/sidebar/sidebar-wrapper.tsx`, `C/workspace/sidebar/projects-list.tsx`, `C/workspace/sidebar/help-section/root.tsx`, `C/home/home-dashboard-widgets.tsx`, `W/(projects)/profile/[userId]/navbar.tsx`, `packages/constants/src/profile.ts`, `C/analytics/tabs.tsx`, `C/issues/peek-overview/view.tsx`, `C/issues/issue-modal/form.tsx`, `C/issues/issue-modal/components/project-select.tsx`, `C/issues/issue-detail/main-content.tsx`, `C/issues/issue-detail/sidebar.tsx`, `C/power-k/config/`, `apps/web/app/error/prod.tsx`, and the removals in section 7.
 
-## 12. Not verified
+## 16. Not verified
 
-- **Rendering.** Nothing was rendered in a browser while builds were running. Contrast was calculated; the mockup was checked by reading it and by running its drawing and colour functions in Node for both languages, both themes and every state. Layout at real sizes, Arabic line heights in 28 px controls, and focus rings need a visual pass.
-- **Arabic typeface.** IBM Plex Sans Arabic is not installed here, so the mockup falls back to system fonts. Its vertical fit in Plane's controls, and correct letter joining in the PDF renderer named in `design.md` (ADR-011), must be shown by a test page in M1. Noto Sans Arabic is the fallback.
-- **Arabic copy.** The Arabic in the mockup and in `voice.md` was written directly in Modern Standard Arabic, not translated, but has not been read by a native reviewer. FR-07.6 needs that review.
-- **Icon glyphs.** Icon names in section 4 were taken from propel's export list; the shapes were not seen. `BlockingOutline` for Cancelled is the least certain.
-- **CSS conversion for right-to-left.** Whether the conversion in `design.md` (ADR-009) respects `dir="ltr"` islands was not tested.
-- **Agreement with `design.md`.** It was read in full only for the parts that touch the interface (sections 4, 10, 11.2, 11.3, 15). Section 11 lists the differences found. Others may exist.
+- **The pictures are not the product.** The mockup changes live Plane pages in the browser. No code was changed, nothing is wired to data, and no hover, focus, keyboard or screen-reader behaviour was exercised.
+- **The admin console.** This work had no sign-in for it. The AI page picture uses Plane's own screenshot as its frame. The Email and Authentication pages were read in source and in screenshots only.
+- **Layouts of a queue other than the list.** Board, table, calendar and timeline were not captured with requests. Whether Plane's board and table accept rows from an adapter is the main technical risk (section 10, point 1).
+- **Arabic.** The right-to-left pictures set the page direction on two pages. No other page was checked. IBM Plex Sans Arabic is not installed here; the pictures use Noto Sans Arabic. The Arabic text was written directly, not translated, and has not been read by a native reviewer (FR-07.6).
+- **The page editor's AI menu and the item page's AI button** are hidden in the running app, because no AI server is set. The AI button in the pictures was placed where Plane's code renders it.
+- **Streaming.** No real stream was run against the interface. Times in the pictures are examples.
+- **Phone.** One width, 390 px, was captured. The New work item window, the AI popover and the builder pages were not captured at phone width.
+- **The promotions list** in section 7 comes from a search of the source. Text that is built at run time, and pages behind feature switches, may hold more.
+- **The count in section 5** depends on what is called a page. Dialogs and menus are counted only where they are listed.
+- **Agreement with `design.md`.** It was read for the parts that touch the interface. Section 15 lists the differences found. Others may exist.
+- **Carried over from version 1.0 and still open:** icon shapes in section 4 were taken from propel's export list and not all were seen; the CSS conversion for right-to-left in `design.md` (ADR-009) was not tested against `dir="ltr"` islands.
