@@ -25,6 +25,9 @@ requires: [FR-02, FR-06]
 - **FR-31.9** The system shall send the AI server only the text the person is working on and their instruction, and only after they press an AI button.
 - **FR-31.10** The system shall put an AI answer into a work item or page only after the person accepts it.
 - **FR-31.11** The system shall record changes to these settings in the audit log, and shall not record the text people send or the answers.
+- **FR-31.12** WHEN the server address changes, the system shall delete the stored API key and ask for it again, so the old key is never sent to a new server.
+- **FR-31.13** IF the address is on the public internet, THEN the system shall warn the admin that text will leave the organization, before saving.
+- **FR-31.14** The system shall show the answer as it is being written and let the person stop it.
 
 ## Edge cases
 

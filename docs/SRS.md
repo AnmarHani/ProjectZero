@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.1
+version: 1.2
 ---
 
 # Software requirements
@@ -33,14 +33,14 @@ Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 31 features in section 5.
+**In:** the 32 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
 - Selling the tool to other organizations
 - Native mobile apps (the website works on phones)
 - Chat and whiteboards
-- AI beyond writing help (FR-31), such as AI that approves, assigns or answers requests
+- AI that decides on requests or changes anything without the person confirming it (FR-32)
 - A built-in knowledge base (request types link to existing articles instead)
 - An asset register for laptops, licences and similar
 
@@ -88,6 +88,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-29](specs/FR-29-personal-tasks.md) | Personal tasks | Should | M2 |
 | [FR-30](specs/FR-30-email-delivery.md) | Email delivery through an SMTP relay | Must | M1 |
 | [FR-31](specs/FR-31-ai-server.md) | Our own AI server for writing help | Should | M1 |
+| [FR-32](specs/FR-32-ai-task-assistant.md) | AI task assistant | Should | M2 |
 
 ## 6. Milestones
 
@@ -95,7 +96,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 |---|---|---|
 | **M0** Setup | Plane running safely, these requirements | You approve this document |
 | **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
-| **M2** Fields and types | FR-08 to FR-10, FR-29 | A department manager builds a "New device" form without a developer |
+| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32 | A department manager builds a "New device" form without a developer |
 | **M3** Requests | FR-11 to FR-16, FR-18 | A request passes two steps, is sent back, resubmitted, approved, resolved and rated |
 | **M4** Dashboards and automation | FR-17, FR-19, FR-20 | A dashboard shows average resolution time and spend by department |
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | A project manager exports a branded client PDF |
@@ -120,6 +121,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | NFR-12 | Maintainability | Every permission rule and approval outcome shall have an automated test. |
 | NFR-13 | Compatibility | The system shall support the current and previous versions of Chrome, Edge, Firefox and Safari. |
 | NFR-14 | Security | The system shall trust forwarded visitor addresses only from the load balancers named in its settings, and shall enforce sign-in and permissions even when a firewall or IAP sits in front. |
+| NFR-15 | Integration | Every feature shall extend Plane's existing pages, navigation and components. A new page or component is allowed only where Plane has none that fits, and the design names the reason. No feature shall duplicate something Plane already has. |
 
 ## 8. Must be true before anyone else gets access
 
@@ -152,6 +154,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-12-17 | At the owner's request: features are built into Plane's existing pages (NFR-15, FR-29.4), Plane's promotions are removed (FR-01.6 to 01.8), and an AI task assistant is added (FR-32). Review findings added FR-31.12 to 31.14. |
 | 1.1 | 2026-12-17 | Added our own AI server for writing help (FR-31, M1), asked for by the owner. AI was out of scope before. |
 | 1.0 | 2026-12-17 | Approved by the owner, including emergency access. |
 | 0.2 | 2026-12-17 | Org admins no longer read content by default (FR-04, FR-06). Added personal tasks (FR-29) and SMTP settings (FR-30). Hosting sits behind the owner's firewall or IAP. |

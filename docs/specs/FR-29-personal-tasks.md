@@ -17,7 +17,7 @@ requires: [FR-04]
 - **FR-29.1** The system shall let each person keep personal tasks with a title, notes, due date, priority, checklist, reminder and repeat schedule.
 - **FR-29.2** A personal task shall be visible only to its owner. Nobody else shall see it or its existence, including managers and org admins, and emergency access shall not apply to it.
 - **FR-29.3** Personal tasks shall be left out of every count, dashboard, workload and export except the owner's own.
-- **FR-29.4** The system shall show a "My work" page combining the person's personal tasks, assigned tasks, requests to resolve and pending approvals.
+- **FR-29.4** The system shall bring the person's work together in Plane's existing "Your work" page, as tabs beside the ones already there: personal tasks, assigned work items, their requests, requests to resolve and pending approvals. It shall not add a second page for this.
 - **FR-29.5** The system shall let the owner move a personal task into a project they can add to, after warning that its members will see it.
 
 ## Edge cases

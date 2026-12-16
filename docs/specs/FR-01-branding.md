@@ -19,6 +19,9 @@ requires: []
 - **FR-01.3** The system shall show a preview before saving.
 - **FR-01.4** IF a chosen colour makes text hard to read, THEN the system shall warn the admin and suggest the nearest readable shade.
 - **FR-01.5** The About page shall show the licence and a link to the source code, and branding shall not remove them.
+- **FR-01.6** The system shall not show Plane's own promotions: "Star us on GitHub", upgrade and paid-plan offers, "What's new", and links to Plane's website, sales, forum or social accounts. FR-01.5 is the only exception.
+- **FR-01.7** The system shall let org admins set or hide the links in the help menu and the shortcuts on the home page.
+- **FR-01.8** IF a Plane update brings a new promotion or outside link, THEN an automated check shall fail before that update is released.
 
 ## Edge cases
 
