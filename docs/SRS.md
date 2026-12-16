@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.2
+version: 1.3
 ---
 
 # Software requirements
@@ -144,7 +144,7 @@ Reviewed by you on 2026-12-17. A-03, A-04, A-06 and A-07 carry your answers; you
 | A-07 | **Confirmed.** Two people looking at the same dashboard may see different totals, because each sees only items they can open. |
 | A-08 | An approver's decision is final. A mistake is corrected by a new request, or by someone with access to it cancelling it. |
 | A-09 | Request types link to help articles kept elsewhere. |
-| A-10 | Records are kept until an admin deletes them. |
+| A-10 | Records are kept until an admin deletes them. Deleting a request removes its content and decisions and leaves the audit entry with its number. |
 
 ## 10. Traceability
 
@@ -154,6 +154,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3 | 2026-12-17 | Design review 1: conflicts between criteria resolved by rewording FR-02.6, FR-04.6, FR-04.13, FR-04.14, FR-06.3, FR-09.6, FR-13.3, FR-13.6, FR-14.1, FR-16.1, FR-17.4, FR-20.10, FR-29.3 and A-10. No privacy rule was loosened and no owner decision changed. |
 | 1.2 | 2026-12-17 | At the owner's request: features are built into Plane's existing pages (NFR-15, FR-29.4), Plane's promotions are removed (FR-01.6 to 01.8), and an AI task assistant is added (FR-32). Review findings added FR-31.12 to 31.14. |
 | 1.1 | 2026-12-17 | Added our own AI server for writing help (FR-31, M1), asked for by the owner. AI was out of scope before. |
 | 1.0 | 2026-12-17 | Approved by the owner, including emergency access. |

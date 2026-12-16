@@ -19,7 +19,7 @@ requires: []
 - **FR-02.3** IF a person registers with a password, THEN the system shall require the secret link from their invitation.
 - **FR-02.4** Invitations shall expire after 7 days and be cancellable.
 - **FR-02.5** The system shall record at most one manager per person and shall refuse reporting loops.
-- **FR-02.6** WHEN a person is deactivated, the system shall end their sessions at once, keep their history, and list the open requests, approvals and request types that still depend on them.
+- **FR-02.6** WHEN a person is deactivated, the system shall end their sessions at once, keep their history, and show how many open requests and approvals depend on them, by department and request type. The managers of each department shall see which ones.
 
 ## Edge cases
 

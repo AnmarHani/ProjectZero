@@ -14,7 +14,7 @@ requires: [FR-12]
 
 ## Acceptance criteria
 
-- **FR-16.1** The system shall let a person set leave dates and one stand-in, and let org admins set it for them.
+- **FR-16.1** The system shall let a person set leave dates and one stand-in, and let org admins set it for them. An org admin who names themselves is giving themselves access (FR-04.12).
 - **FR-16.2** WHILE an approver is on leave, the system shall send their new and pending approvals to the stand-in as well.
 - **FR-16.3** The first decision by either of them shall count.
 - **FR-16.4** The record shall show "Sara for Omar" style wording, naming who decided and for whom.

@@ -23,7 +23,7 @@ requires: [FR-10, FR-19]
 - **FR-20.7** Sources shall include projects, requests, time targets, approval times, ratings, logged time and budgets.
 - **FR-20.8** WHEN a person clicks a number or bar, the system shall list the items behind it.
 - **FR-20.9** Dashboards shall be private or shared with an audience to view or edit.
-- **FR-20.10** Totals shall include only items the viewer may open, and the card shall say when some are left out.
+- **FR-20.10** Totals shall include only items the viewer may open. WHERE a card covers a place in which the viewer cannot open everything, it shall say "Shows only items you can open", whether or not anything was left out.
 - **FR-20.11** The system shall show when the data was last updated.
 - **FR-20.12** The system shall export a dashboard as PDF and a card's data as CSV.
 

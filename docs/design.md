@@ -4,20 +4,24 @@ description: System design for the internal project management and request platf
 project: ClickUp
 type: design
 status: proposed
-version: 1.0
+version: 1.1
 ---
 
 # System design
 
-This document answers [SRS.md](SRS.md) and the 30 feature specs in [specs/](specs/). Terms follow [GLOSSARY.md](../GLOSSARY.md). Look and layout are in `design-ui.md` and are not decided here. Each significant decision has an ADR in the vault under `50 Decisions/ClickUp/`.
+This document answers [SRS.md](SRS.md) 1.3 and the 32 feature specs in [specs/](specs/). Terms follow [GLOSSARY.md](../GLOSSARY.md). Look and layout are in `design-ui.md` and are not decided here; section 4.3 lists what that document needs from this one. Each significant decision has an ADR in the vault under `50 Decisions/ClickUp/`.
+
+Version 1.1 answers [reviews/design-review-1.md](reviews/design-review-1.md) and the owner's rule that this product extends Plane and is not a second platform beside it (NFR-15). Section 18 lists what changed.
 
 Citations such as `plane/app/permissions/base.py:79-93` are relative to `apps/api/` unless they start with `apps/` or `packages/`. They were read in the `v1.5.2` tree on 2026-12-17.
 
 ## 1. Overview
 
-We keep Plane as the engine for projects and tasks, and we add one new Python package beside it, called `orgdesk`, which holds everything the requirements add: people and departments, access, requests and approvals, custom fields, formulas, dashboards, clients, reports, and the settings pages for org admins.
+We extend Plane. Every feature is built into a page, tab, store, component, table or endpoint that Plane already has, and something new is added only where Plane has nothing that fits (NFR-15). Section 4.1 names the Plane part each feature extends, and section 4.2 lists the few things that stay separate, with the reason for each.
 
-Five ideas carry the design.
+The server code the requirements add lives in one Python package, `orgdesk`, which Plane's own code calls at registered places. It holds people and departments, access, requests and approvals, custom fields, formulas, dashboards, clients, reports and AI help.
+
+Six ideas carry the design.
 
 1. **Grants decide access, and Plane's roles only copy them.** A grant gives an audience a role in a place. Our access module answers every "may this person do this here?" question. It also writes Plane's own membership tables, so Plane's existing screens keep working, but nobody edits those tables by hand any more.
 
@@ -27,9 +31,11 @@ Five ideas carry the design.
 
 4. **Routes are denied unless somebody decided otherwise.** Every address the server answers must have a written access decision. An address without one returns "not found". After a Plane update, any new address stays closed until we classify it, and a test fails until we do.
 
-5. **Our code sits beside Plane's, not inside it.** New Django apps, new tables with an `od_` prefix, our own settings file and our own route file. Plane's files are changed only in the 26 registered places listed in section 12. That keeps Plane's security updates mergeable.
+5. **Our code is kept in our own files, and it is shown inside Plane's screens.** On the server: new Django apps, new tables with an `od_` prefix, our own settings file and our own route file. Where a Plane endpoint must behave differently, our route file answers the *same address* with a view of ours that returns Plane's response shape, so Plane's page keeps working and no Plane file changes. On the web: a Plane file is changed by one import and one call into `apps/web/orgdesk/`, and each change is in the register in section 12. The register is larger than in version 1.0, because real integration costs patches, and it is written so that each patch stays small enough to merge.
 
-What stays the same: Docker Compose, PostgreSQL, Valkey, RabbitMQ with Celery, the S3-compatible file store, the React web app and the live server. We add one small container that makes backups. We remove Plane's public "space" app, because clients never sign in.
+6. **The AI model only proposes.** Our own AI server writes text and drafts lists. It has no tools and no access to data. Fixed code checks every proposal, the person edits and confirms it, and Plane's normal endpoints save it with that person's permissions (section 11.11).
+
+What stays the same: Docker Compose, PostgreSQL, Valkey, RabbitMQ with Celery, the S3-compatible file store, the React web app and the live server. We add one small container that makes backups. We remove Plane's public "space" app, because clients never sign in. The AI server is the owner's and is not part of our compose file.
 
 ## 2. System view
 
@@ -38,7 +44,7 @@ flowchart LR
   user([Person's browser]) -->|HTTPS| lb[Load balancer or IAP<br/>owner's, ends HTTPS]
   lb -->|HTTP, forwarded headers| proxy[proxy: Caddy<br/>trusts only named load balancers]
 
-  proxy -->|"/"| web[web: React app<br/>Plane screens + orgdesk screens]
+  proxy -->|"/"| web[web: React app<br/>Plane screens, extended]
   proxy -->|"/god-mode"| admin[admin: emergency console]
   proxy -->|"/api, /auth"| api[api: Django<br/>plane + orgdesk]
   proxy -->|"/live"| live[live: Node<br/>page editing + PDF renderer]
@@ -63,9 +69,10 @@ flowchart LR
   backup --> s3
   backup --> offsite[(off-server backup target)]
   api -->|sign-in only| google[(Google)]
+  api -->|text a person chose to send| ai[(owner's AI server<br/>OpenAI-compatible)]
 ```
 
-Outbound connections are limited to the SMTP relay, the sign-in provider and the backup target. Plane's telemetry and version check are switched off (section 11.9).
+Outbound connections are limited to the SMTP relay, the sign-in provider, the backup target and the AI server the org admin entered. Plane's telemetry, version check, link previews and image search are switched off (section 11.9).
 
 ## 3. Decisions at a glance
 
@@ -73,12 +80,12 @@ Outbound connections are limited to the SMTP relay, the sign-in provider and the
 |---|---|---|---|
 | 1 | Where requests live | Plane `Issue` row in a memberless department queue project, plus a one-to-one `od_req_request` row. Personal tasks in their own table. | ADR-001 |
 | 2 | Access model | Grants are the only source. Plane's integer roles are written from grants. No workspace admins. | ADR-002 |
-| — | Fail-closed guard | Route gate with default deny, six database guards, a canary sweep test. | ADR-003 |
+| — | Fail-closed guard | Route gate with default deny that also checks membership and write level, six database guards, a canary sweep test. | ADR-003 |
 | 3 | Approvals | Immutable published versions, one row lock per request, append-only decisions. | ADR-004 |
 | 4 | Custom field values | One typed value table with per-type indexes. | ADR-005 |
 | 5 | Formulas | Our own parser and interpreter, results stored as ordinary values. | ADR-006 |
-| 6 | Dashboards | Card specs compiled through the ORM over a queryset the access module has already scoped. Cache per viewer. | ADR-007 |
-| 7 | Code placement | `orgdesk` package, own settings and URL files, patch register, scripted merge routine. | ADR-008 |
+| 6 | Dashboards | Card specs compiled through the ORM over a queryset the access module has already scoped. No cache until the load test asks for one. | ADR-007 |
+| 7 | Code placement | Extend Plane's pages and endpoints. `orgdesk` package, same-address views, one-call patches, patch register, scripted merge routine. | ADR-008 |
 | 8 | Languages | Arabic added as a Plane locale; our own strings in a separate English and Arabic catalogue; right-to-left by converting compiled CSS to logical properties. | ADR-009 |
 | 9 | Branding | One branding record read at run time by web, admin, emails and PDFs. | ADR-010 |
 | 10 | PDF | `@react-pdf/renderer` in the live server, fed a finished report model by Django. | ADR-011 |
@@ -86,6 +93,7 @@ Outbound connections are limited to the SMTP relay, the sign-in provider and the
 | 12 | Audit log | Append-only table guarded by a database trigger, content hidden at read time. | ADR-013 |
 | 13 | Deployment | Own compose file and Caddyfile, one trusted-proxy setting, backup container. | ADR-014 |
 | — | Identity | Match the provider's permanent ID first. Emergency sign-in is the admin console with a second factor. | ADR-015 |
+| — | AI | Plane's AI buttons and settings keys, pointed at our own server. Streamed text, proposals checked by code, nothing saved without the person. | ADR-016 |
 
 ### 3.1 Additions to the stack
 
@@ -97,31 +105,116 @@ The stack is Plane's and is not reopened. These are the only additions, each tie
 | Logical-property PostCSS plugin (our own, about 60 lines) | Web build | FR-07.2 | Editing 550 classes in Plane's source: conflicts at every merge |
 | Noto Sans Arabic font | Web and live | FR-07.5, FR-23 | None: no Arabic font is bundled |
 | `backup` container (PostgreSQL client and an S3 copy tool) | Compose | NFR-07, NFR-08 | Host cron: breaks "everything runs with Docker Compose" |
-| Playwright with `axe` | Development only | NFR-10, NFR-11, FR-07.2 | Manual checks: not repeatable |
+| Playwright with `axe` | Development only. Chromium in M1; Firefox and WebKit before launch | NFR-10, NFR-11, NFR-13, FR-07.2 | Manual checks: not repeatable |
 | `python3-saml` | API, M7 | FR-05.1 | None that validates signed XML safely |
 
-Nothing else is added: no search engine, no second database, no new queue, no PDF service.
+Nothing else is added: no search engine, no second database, no new queue, no PDF service. AI help adds no package: the `openai` client 1.63.2 and `httpx` 0.28.1 are already installed (`apps/api/pyproject.toml`).
 
 ## 4. Modules
 
-`orgdesk` is one Python package at `apps/api/orgdesk/` with seven Django apps. Dependencies point downward only: an app may import the ones above it in this table and never the ones below.
+`orgdesk` is one Python package at `apps/api/orgdesk/` with eight Django apps. Dependencies point downward only: an app may import the ones above it in this table and never the ones below.
 
 | App (table prefix) | Responsibility | Public interface | Must not |
 |---|---|---|---|
 | `core` (`od_core_`) | Organization settings, branding, working calendars, audit log, durable jobs, email sending and its failure list, bilingual text helper, health checks | `audit.record()`, `jobs.enqueue()`, `mail.send()`, `calendar.add_working_time()`, `branding.current()` | Know about requests or projects |
 | `org` (`od_org_`) | People, managers, groups, departments, audiences, roles, grants, invitations, identities, the route gate, the projector that writes Plane's membership tables | `access.can()`, `access.permissions()`, `access.explain()`, `access.visible_*()`, `access.grant()`, `audience.members()` | Be bypassed: no other app queries grant tables directly |
-| `items` (`od_items_`) | Work item types, custom fields and values, formulas, filter/sort/group extension, saved views, personal tasks, recurrence, CSV | `fields.visible_fields()`, `values.set()`, `formulas.check()`, `query.items()` | Decide who may open an item (asks `org.access`) |
+| `items` (`od_items_`) | Work item types, custom fields and values, formulas, the extension of Plane's filter, sort and group functions, sharing of Plane's saved views, personal tasks, recurrence, the extension of Plane's exporter, CSV import | `fields.visible_fields()`, `values.set()`, `formulas.check()`, `query.items()` | Decide who may open an item (asks `org.access`) |
 | `req` (`od_req_`) | Request types and versions, portal, approval engine, queue lifecycle, time targets, stand-ins, ratings, help links | `service.submit()`, `service.decide()`, `service.transition()`, `service.take()` | Let anything but `service` change a request's status |
 | `ins` (`od_ins_`) | Dashboards and cards, the card compiler, the org admin overview | `cards.compute()`, `overview.counts()` | Build a queryset itself: it receives scoped ones |
 | `auto` (`od_auto_`) | Automation rules and runs | `rules.on_event()` | Call `req.service.decide()` |
 | `proj` (`od_proj_`) | Clients, Gantt dependencies and baselines, templates, time entries, rates, budgets, health, PDF report jobs | `reports.request()`, `schedule.preview_move()` | Read money fields without `project.money.read` |
+| `ai` (no tables) | Connection to the AI server, prompt building within a size budget, streaming, checking of proposals | `client.stream()`, `write.run()`, `propose.run()` | Read data on its own, or save anything: it receives text from the caller and returns text or a checked proposal |
 
 Two boundaries matter most.
 
 - **`org.access` is a deep module.** Its interface is the handful of functions above. Everything about audiences, roles, grants, request visibility, emergency access and the projection into Plane's tables is hidden behind it.
 - **`req.service` is the only writer of request state.** Endpoints, automation rules and scheduled jobs all call the same commands, so the rules of the approval engine cannot be skipped by choosing another door.
 
-On the web side our code lives in `apps/web/orgdesk/` (components, stores, services, catalogues) and `apps/web/app/(orgdesk)/` (route files), registered through the empty extension point `apps/web/app/routes/extended.ts:9`, which `apps/web/app/routes.ts:20` already merges. The PDF renderer lives in `apps/live/src/orgdesk/`.
+On the web side our code lives in `apps/web/orgdesk/` (components, stores, services, catalogues) and `apps/web/app/(orgdesk)/` (route files). Routes are registered through the empty extension point `apps/web/app/routes/extended.ts:9`, which `apps/web/app/routes.ts:20` already merges. The merge joins children that share a layout file (`apps/web/app/routes/helper.ts:15-76`), so a new tab is added inside Plane's existing layout. It cannot replace a Plane page, because it matches by file and not by address; a Plane page that must change is patched. Our components are built from Plane's own: `@plane/propel` and `@plane/ui` controls, Plane's settings layout, list rows, work item layouts, editor and charts. The PDF renderer and the page access re-check live in `apps/live/src/orgdesk/`.
+
+### 4.1 Where each feature lives in Plane (NFR-15)
+
+`C/` means `apps/web/components/` and `K/` means `packages/constants/src/`. "Same address" means our route file answers Plane's address with our view, which returns Plane's response shape (section 11.1).
+
+| Feature | Plane screen it extends | Plane data and endpoints it uses | What is new, and why nothing in Plane fits |
+|---|---|---|---|
+| FR-01 branding | Workspace settings, new tab "Branding". Plane's logo components, page title and theme function | `od_core_branding`; Plane's instance endpoint, wrapped | The tab. Plane has no branding settings |
+| FR-01.6 to 01.8 promotions | Top bar, help menu, sidebar, command menu, settings list, console | — | Nothing is added. Things are removed (11.3) |
+| FR-02 people | Workspace settings "Members" page, its invite window and its pending list (`C/workspace/settings/members-list.tsx:24`, `C/workspace/members/invite-modal.tsx:27`) | Same addresses `…/members/` and `…/invitations/`. Plane's `workspace_member_invites` row plus one extension row | Columns for manager and departments |
+| FR-03 groups, departments | Workspace settings, new tabs "Groups" and "Departments". A department opens as a page with its own tabs | `od_org_*` | Both. Plane CE has neither |
+| FR-04 roles and grants | Project settings "Members" page: the role list comes from our catalogue, and groups and departments can be added like people. Workspace settings tab "Roles". "Why" opens from a member row | Grants. The projector writes Plane's membership tables | Plane has three fixed levels and no audiences |
+| FR-04.8 overview | Analytics page, new tab "Organization" | Fixed count queries | — |
+| FR-05 sign-in | Plane's sign-in pages and console sign-in form. Workspace settings tab "Sign-in" | Plane's `accounts` table and encrypted configuration table | The tab (see 4.2, row 3) |
+| FR-06 audit log | Workspace settings tab "Audit log" | `od_core_audit` | Plane CE keeps a history per work item and no log for the organization |
+| FR-07 Arabic | Plane's translation package and language pickers | `packages/i18n` | — |
+| FR-08 custom fields | Project settings tab "Types and fields". Values appear in Plane's create window, item page, list columns, filter bar and display options, through the stubs Plane left for them (`C/issues/issue-modal/provider.tsx:37-54`, `adapter.ts:170`) | Plane's `issue_types` table; our value table; Plane's filter backend hooks | Plane CE ships the stubs and not the feature |
+| FR-09 types and forms | Work item types: the same tab. Request types: a tab on the department page | Plane's `issue_types`; `od_req_type` | The form designer. Plane has no forms |
+| FR-10 filters and views | Plane's filter bar, display options, five layouts and saved views pages. Plane's view form gets the access choice it lacks today | Plane's `issue_views` table and views endpoints; `od_items_view_share` for audiences | — |
+| FR-11 portal | One new sidebar item, "Requests": catalogue and form | Our request endpoints | The catalogue. Plane's Intake was weighed: one free-text form per project, no approvals, and every project member reads every item |
+| FR-12, FR-14.1 approvals | "Your work", new tab "Approvals". Plane's notification inbox | `req.service` | The approval steps panel on the request page |
+| FR-13 queue | "Requests", tab "Queue", drawn by Plane's work item layouts (list, board, table, calendar), filter bar and display options, through a new store type beside the existing ones (`packages/types/src/issues/issue.ts:29-43`) | `/api/od/queues/…` returns Plane's row shape. Plane's states, labels, comments, files and history tables | The endpoint (see 4.2, row 1) |
+| Request page | Plane's work item detail parts: title and description editor, properties sidebar, comments, attachments, activity | Plane's `issues`, `issue_comments`, `issue_activities` and `file_assets` tables, written by `req.service` | — |
+| FR-14 notifications | Plane's bell, inbox page and notification preferences page | Plane's `notifications` table, same address for the list | — |
+| FR-15 time targets | Request page, queue columns, department page tab | `od_req_target` | Plane has no time targets |
+| FR-16 stand-ins | Profile settings, Preferences, new section "Leave and stand-in" | `od_org_leave` | — |
+| FR-17 automation | Project settings "Automations" page, under Plane's auto-archive and auto-close. Department page tab | `od_auto_*` | Plane's two automations are fixed switches |
+| FR-19 formulas | A field type in the field editor | 8.2 | — |
+| FR-20 dashboards | Analytics page, new tab "Dashboards". Charts from `@plane/blocks/charts`, which Plane's analytics already uses | Card compiler | Plane's analytics endpoints compute fixed measures and know no custom fields. Plane's `dashboard.store.ts` is dead code and is not built on |
+| FR-21 clients | Projects page, tab "Clients". Client shown in project settings "General" | `od_proj_client*` | Plane CE has no clients |
+| FR-22 Gantt | Plane's timeline layout. A dependency is a Plane relation and appears in the item's Relations section | Plane's `issue_relations` row plus one extension row | Delay and the start-to-finish type, which Plane's relation lacks |
+| FR-23 PDF | Project tab "Reports", added through Plane's unused hook `additionalNavigationItems` (`C/workspace/sidebar/project-navigation.tsx:46, 150`) | Plane's PDF exporter in the live server | — |
+| FR-24 templates, recurring | Plane's create project window; a "Repeats" row in item properties | `od_proj_template`, `od_items_recurrence` | Plane CE has neither |
+| FR-25 time | Item page properties and activity. Plane's project switch `is_time_tracking_enabled` | `od_proj_time_entry` | Plane CE has the switch and no entries |
+| FR-26 workload | Analytics page, tab "Workload" | Query over time entries, calendars and leave | — |
+| FR-27 budget and health | Project tab "Budget", same hook as Reports | `od_proj_budget` and siblings | — |
+| FR-28 CSV | Export: an "Export" action on any view; the file and its history appear in Plane's Exports page. Import: project settings tab "Import" | Same address for Plane's export endpoint; Plane's export task and formats (`plane/bgtasks/export_task.py`, `plane/utils/porters`) | The importer. Plane CE's importer pages are dead code |
+| FR-29 personal tasks | "Your work", new tabs, drawn with Plane's list rows and quick-add | `od_items_personal_task` | The table (see 4.2, row 2). Plane's Stickies were weighed: no due date, priority, checklist or reminder |
+| FR-30 email | Workspace settings tab "Email" | Plane's configuration keys and send path | The tab (see 4.2, row 3) |
+| FR-31 AI server | Plane's two AI buttons on the work item description and Plane's AI menu in the page editor. Workspace settings tab "AI" | Plane's `LLM_*` configuration keys and the `has_llm_configured` flag | Plane's AI endpoint cannot reach our server (11.11) |
+| FR-32 AI assistant | Command menu, new work item window, work item page, page editor | Plane's normal create and update endpoints save what the person confirms | The proposal list |
+
+### 4.2 What stays separate, and why
+
+Each of these could not be folded into the Plane part beside it. Each looks and behaves like that part.
+
+| # | Separate thing | Reason in one line | How it matches Plane |
+|---|---|---|---|
+| 1 | Request endpoints under `/api/od/` | Plane decides by project membership; a request is decided person by person (FR-04.6) | They return Plane's row, comment, activity and file shapes, so Plane's layouts and detail components draw them |
+| 2 | Personal task table | FR-29.2 asks that no Plane query, count, search or export can reach them | Same list row, quick-add, priority and date controls as work items; one click moves a task into a project |
+| 3 | Settings tabs for email, sign-in and AI, although Plane's instance console has such forms | The console needs its own password sign-in and knows nothing of our roles or audit log | Same storage as the console, so both show the same values. Same settings layout and form controls as the tabs beside them |
+| 4 | Dashboard card queries | Plane's analytics has fixed measures and no custom fields (FR-20.3, 20.5) | Same charts, same Analytics page |
+| 5 | Emails about requests | Plane's email task reads the item again with no access check (`plane/bgtasks/email_notification_task.py:159-290`) | Same base template and sender as Plane's emails |
+| 6 | Audit log | FR-06.5 needs entries nobody can change; Plane's item history is ordinary rows | Listed in Plane's settings layout with Plane's table and filter controls |
+| 7 | Job table | NFR-09 needs retries and a failure list that survive a restart; a plain Celery task has neither | Run by Plane's Celery worker and beat |
+| 8 | Queue projects are not shown as Plane projects | Every project screen calls project endpoints, which stay closed for a queue (5.2) | The queue page uses Plane's project work item layouts |
+
+### 4.3 For the interface design
+
+`design-ui.md` is being revised against Plane's screens. This design fixes the following and assumes the rest.
+
+**Navigation this design relies on.**
+
+- **Sidebar:** one new item, "Requests", after "Your work". Nothing else is added at workspace level before M5.
+- **"Your work"** (Plane's profile page, `K/profile.ts:19-44`): new tabs "Personal tasks", "My requests", "To resolve" and "Approvals", shown only on the person's own profile. Plane's "Assigned" tab is the list of assigned work items that FR-29.4 asks for. "Created", "Subscribed" and "Activity" stay.
+- **Workspace settings:** "General" gains default language, time zone and currency. "Members" is the people list. New tabs: Groups, Departments, Roles, Branding, Sign-in, Email, AI, Audit log, Background jobs. "Exports" stays. "Billing" is removed. "Webhooks" and "API tokens" are switched off and hidden, not deleted: Plane's code and data stay, and they can return in a version that respects access once the owner asks for them.
+- **Department page**, opened from the Departments tab: Members, Request types, Statuses, Targets and calendar, Automation.
+- **Project settings:** "Members" extended, new "Types and fields" (M2), "Automations" extended (M4), new "Import" (M5).
+- **Analytics:** new tabs Organization (M1, org admins), Dashboards (M4), Workload (M6).
+- **Notification inbox:** a notice about a request opens the request in the right pane, where Plane shows the work item.
+- **Profile settings:** "Leave and stand-in" under Preferences; switches for request notices on the Notifications page.
+- **Help menu:** links set by org admins, and "About".
+
+**Addresses.** `/:workspaceSlug/requests/` (catalogue), `/requests/new/:typeId`, `/requests/queue/:departmentCode`, `/requests/:number` (for example `IT-142`); `/profile/:userId/personal-tasks`, `/my-requests`, `/to-resolve`, `/approvals`; `/settings/groups`, `/departments`, `/departments/:code/…`, `/roles`, `/branding`, `/sign-in`, `/email`, `/ai`, `/audit-log`, `/jobs`; `/analytics/organization`, `/dashboards`, `/workload`.
+
+**Answers needed from the interface design.**
+
+1. Is the request form a page built from Plane's form controls, or Plane's create window? FR-11.6 asks for full use on a phone. The server serves both; this design assumes the page.
+2. Does the request page use Plane's work item detail layout with an added approval panel, or a variant of it? The server returns comments, history and files in Plane's shapes either way.
+3. Where does an org admin open "Why does this person have access?" This design assumes the member row menu.
+4. Where do Clients go in M5? This design assumes a tab on the Projects page.
+5. In which of Plane's two project navigation modes (accordion and tabs, `C/navigation/use-navigation-items.ts:42-103`) do "Reports" and "Budget" appear? This design assumes both.
+6. Names and icons for the AI actions, and where the proposal list opens. This design assumes Plane's existing popover for text and a list step inside Plane's create window for proposed items.
+7. Should Plane's "Drafts" page also list request drafts? This design says no: they are under "My requests", because Plane's drafts table holds project work items only.
 
 ## 5. Requests and personal tasks: storage and isolation
 
@@ -145,26 +238,32 @@ A fails FR-04.6 and FR-13.3 outright. B satisfies isolation but contradicts the 
 2. The queue project has **no `ProjectMember` rows**. A database trigger refuses any (guard G3).
 3. Every project has `network = 0` (secret). A check constraint refuses anything else (guard G2). Plane's default is 2, public (`plane/db/models/project.py:76`).
 4. No `WorkspaceMember` row has role 20. A check constraint refuses it (guard G1). The workspace is owned by a system bot account, and bots cannot sign in (`plane/authentication/adapter/base.py:337-342`).
-5. The route gate answers 404 to any Plane endpoint whose `project_id` is a queue project, whatever the caller's membership.
+5. The route gate answers 404 to any Plane endpoint that names a queue project, whatever the caller's membership. It recognises the three ways Plane names a project in an address: `project_id`, `pk` on project routes, and `project_identifier` in item addresses such as `work-items/IT-142/`.
 6. Publishing is impossible: the gate disables the deploy-board routes and all of `/api/public/`, and a trigger refuses `deploy_boards` rows (guard G4).
 
 ### 5.3 Our own paths fail closed too
 
 `Request.objects` and `PersonalTask.objects` are managers whose plain `get_queryset()` raises `UnscopedAccess`. The only ways to get rows are `Request.objects.visible_to(person)`, `PersonalTask.objects.owned_by(person)` and `Request.objects.system(reason)`. A test compares every `.system(` call site with a short allowlist (overview counts, the job runner, the projector), so an unscoped read cannot be added quietly.
 
+The same manager is on our child tables that hold request content: steps, assignments, decisions, targets, ratings and links. A request's answers are in `od_items_value`, and its text is in Plane's `issues` and `issue_comments`, which have no such manager. So a second test fails if any file in `orgdesk` outside `org.access` and `req.service` names `Issue.objects`, `IssueComment.objects` or `Value.objects` directly. Everything else receives querysets that `org.access` has already scoped.
+
 `visible_to(person)` is one SQL predicate. A request is visible when any line is true:
 
 | Reason shown by "why" | Condition |
 |---|---|
-| Requester | `requester = me` or `submitted_by = me` |
-| Approver | an `od_req_assignment` for this request has `approver = me`, in any state except `removed` (so an approver keeps access after deciding) |
-| Stand-in | an assignment has `stand_in = me` and is waiting, or I decided it |
-| Resolver | status is Open or later, and I am in the type's resolver audience or hold `dept.requests.resolve` in the department |
-| Listed viewer | I am in the type's viewer audience |
-| Department manager | I hold `dept.requests.read_all` in the department |
-| Org admin, switch on | `admins_can_read` was true when the request was submitted, and I hold `org.admin` |
-| Org admin, shared | `shared_with_admins_at` is set, and I hold `org.admin` |
-| Emergency or fallback | an unexpired `od_org_item_access` row for me and this item |
+| Requester | `requester = me` or `submitted_by = me`. This is the only line that is true for a draft |
+| Approver | an `od_req_assignment` for this request has `approver = me` and its state is `waiting`, `decided` or `superseded`. An approver keeps access after deciding. An `upcoming` assignment, for a step that has not started, gives none |
+| Stand-in | an assignment has `stand_in = me` and is `waiting`, or I decided it |
+| Resolver | `opened_at` is set, I am in the type's resolver audience, and I hold `dept.requests.resolve` in the department. A request that was rejected or cancelled before it opened never reaches a resolver |
+| Listed viewer | `submitted_at` is set, and I am in the type's viewer audience |
+| Department manager | `submitted_at` is set, and I hold `dept.requests.read_all` in the department |
+| Org admin, switch on | `admins_can_read` was true when the request was submitted, and I hold `org.requests.read_shared` |
+| Org admin, shared | `shared_with_admins_at` is set, and I hold `org.requests.read_shared` |
+| Emergency | an unexpired `od_org_item_access` row for me and this item |
+
+A draft is visible to its requester and submitter only, and it is left out of every count, including the overview. A fallback approver needs no line of their own: their assignment is the Approver line.
+
+**Private notes.** A private note is returned only to a person who can open the request through the Resolver or Department manager line, and never to a person who is the requester, the submitter or an approver of that same request, whatever else they are (FR-13.6). The same rule applies to a file attached to a private note.
 
 The person's audiences (self, groups, departments, everyone) and permission sets are loaded once per HTTP request and kept on the request object. Nothing is cached across requests, so a membership change takes effect on the next call (FR-03.6).
 
@@ -180,20 +279,22 @@ The inventory was made by reading all view classes, background tasks and seriali
 | Global search, entity search, item search | `plane/app/views/search/base.py:98-108, 449-459`, `plane/app/views/search/issue.py:112-121` | Membership filter | Not an `Issue` |
 | Analytics and charts | `plane/app/views/analytic/base.py:268-274`, `plane/utils/date_utils.py:154-160` | Membership filter | Not an `Issue` |
 | Project statistics for workspace admins | `plane/app/views/analytic/base.py:410-487` | No workspace admins exist (G1); route disabled | Not a project |
-| CSV and zip exports | `plane/bgtasks/export_task.py:150-161` | Task re-filters by membership; route disabled in favour of ours (FR-28) | Not an `Issue` |
-| Files | `plane/db/models/asset.py:107-180` | Request files carry the queue project, and access needs an active member. Our file endpoint checks `visible_to` and signs a link for 60 seconds | Personal tasks have no files |
-| Relations and "expand relations" | `plane/app/views/issue/relation.py:81-83, 195-210, 265-314`, `plane/app/serializers/issue.py:886-936` | **Leak in Plane:** returns name, state and assignees of items in projects the caller cannot open, and accepts any item ID. Closed by patch P8 (filter through `access`), and guard G6 refuses relation rows that touch a queue project | Not an `Issue` |
+| CSV and zip exports | `plane/bgtasks/export_task.py:150-161` | The task filters by membership again. Plane's export route stays, answered at the same address by our view, which adds the view's filters and the caller's visible fields (FR-28). A queue is exported through our own endpoint, from `visible_to()` | Not an `Issue` |
+| Files | `plane/db/models/asset.py:107-180` | Request files carry the queue project, and access needs an active member. Our file endpoint checks `visible_to`, and the note's `access` for a file on a private note, and signs a link for 60 seconds. Files of ours that are not on a request (report PDFs, file fields, logos) carry our own entity types, which Plane's asset routes refuse at the gate | Personal tasks have no files |
+| Relations, "expand relations" and relation history | `plane/app/views/issue/relation.py:81-83, 195-210, 265-314`, `plane/app/serializers/issue.py:886-936`, `plane/app/serializers/base.py:78-80, 113-127, 157-161` | **Leak in Plane:** returns name, state and assignees of items in projects the caller cannot open, and accepts any item ID. A second path, `?expand=issue_relation`, reads relations through the two relation serializers. Closed by patch P8, which filters inside those two serializers, so both paths are covered. The history line that names the other item's number is rewritten to "a private item" for readers who cannot open it, by our view at the same address as Plane's activity list. Guard G6 refuses relation rows that touch a queue project | Not an `Issue` |
 | Notifications and notification emails | `plane/bgtasks/notification_task.py:191-675`, `plane/bgtasks/email_notification_task.py:159-290` | Plane's tasks start only from Plane's views, which requests never pass through (`Issue.save()` sends nothing, `plane/db/models/issue.py:180-222`). Request notices are written by `core.notify()`, which checks access when writing and again when sending | Reminders go to the owner only |
 | Webhooks and webhook logs | `plane/app/views/webhook/base.py:20-39`, `plane/bgtasks/webhook_task.py:444-477` | **Leak in Plane:** ignores project membership. Needs a workspace admin, of which there are none (G1). Routes disabled as well | Not an `Issue` |
 | Public boards and public intake | `plane/space/views/issue.py:107-122, 694-873`, `plane/space/views/intake.py:57` | `/api/public/` disabled at the gate and absent from the proxy; no deploy boards (G4) | Not an `Issue` |
 | Token API `/api/v1/` | `plane/api/views/issue.py`, `plane/api/views/project.py:735-769` | Whole prefix disabled. No requirement needs API tokens | Same |
-| Live server | `apps/live/src/lib/auth.ts:18, 70` | Serves project pages only, and asks the API for page access | Not a page |
+| Live server | `apps/live/src/lib/auth.ts:18, 70` | Serves project pages only, and asks the API for page access. It asks only when a connection opens, so patch L2 asks again every 60 seconds and closes that one connection when the answer is no | Not a page |
+| Per-person caches | `plane/app/views/workspace/label.py:21`, `plane/app/views/workspace/estimate.py:24` | Two lists are cached for two hours per person. The projector clears both keys for a person whenever their memberships change, with Plane's own invalidation helper (`plane/utils/cache.py:54`) | Hold no items |
+| Plane's AI endpoints | `plane/app/views/external/base.py:147-213` | They take any prompt and return it as unclean HTML. Disabled at the gate; ours replace them (11.11) | Same |
 | Recent visits, favourites | `plane/app/serializers/workspace.py:325-350`, `plane/app/serializers/favorite.py:70-99` | Entity re-checked by membership | Not an entity Plane knows |
 | Project lists and counts | `plane/app/views/project/base.py:102-224` | Lists show member projects only once nobody is a workspace admin. A queue's name is the department's name, which is not private | No project exists for them |
 | Self-join | `plane/app/views/project/invite.py:144-201` | Needs a workspace admin for secret projects; route disabled; trigger G3 | — |
 | Instance console | `plane/license/api/views/workspace.py:40-56, 71-97` | Lists the workspace with its project and member totals only. Workspace creation, which would insert a role 20 row, is disabled and refused by G1 | Counted nowhere |
 | Raw SQL | — | None reads issues (`connection.cursor()` appears only for the sequence lock and pages) | — |
-| Stored notices after access is lost | `plane/app/views/notification/base.py:64-66` | The projector deletes a person's stored notices and unsent emails for a place when their access to it ends | — |
+| Stored notices after access is lost | `plane/app/views/notification/base.py:64-66` | The projector deletes a person's stored notices and unsent emails for a place when their access to it ends. When a person leaves an audience of a request type, the same is done item by item for the requests they can no longer open | — |
 
 Two Plane behaviours are closed for ordinary projects as a side effect: workspace admins reading any project, and relations leaking across projects.
 
@@ -205,25 +306,42 @@ Two Plane behaviours are closed for ordinary projects as a side effect: workspac
 |---|---|
 | `open` | No session needed: health, public branding, sign-in start and callback |
 | `signed_in` | Plane endpoint without a project; Plane's own checks apply |
-| `project` | Plane endpoint with `project_id`; 404 if the project is a queue; may name an extra permission from our catalogue (for example `org.project.create`) |
-| `od` | Our endpoint; the view must declare its access rule, and a test checks that it does |
+| `project` | Plane endpoint that names a project. See below |
+| `od` | Our endpoint, including one that answers a Plane address; the view must declare its access rule, and a test checks that it does |
 | `console` | Instance admin console |
 | `disabled` | Always 404 |
 
-A route with no decision is treated as `disabled` and logged. Disabled in M1: `/api/v1/**`, `/api/public/**`, webhooks, Plane's invitations and member management, self-join, deploy boards, Plane's exporter, workspace creation, API tokens, and the sign-in methods we do not offer (GitHub, GitLab, Gitea, magic code, space sign-in).
+A route with no decision is treated as `disabled` and logged.
 
-**Database guards.** One SQL file, `orgdesk/core/sql/guards.sql`, is applied by a migration and by a test fixture (Plane's test run uses `--nomigrations`, `apps/api/pytest.ini`).
+**What the `project` decision does, before Plane's view runs.**
+
+1. It finds the project from `project_id`, `pk` or `project_identifier`.
+2. If the project does not exist, is a queue, or the caller has no active membership row in it, it answers 404 with one fixed body. Plane's own answers differ here (403 from `plane/app/permissions/base.py:96-99`, 403 against 404 in `plane/app/views/project/base.py:227-245` and `plane/app/views/issue/base.py:1220-1232`), and that difference would tell a caller that a project exists. After this step a 403 from Plane can only reach a member, and tells them nothing new.
+3. It checks the **write level**. Plane lets its lowest level, 5, add comments, reactions, attachments, files, intake items and saved views (for example `plane/app/views/issue/comment.py:68-93`). Our Viewer role must change nothing (FR-04.2), so every method other than `GET` on a project route needs level 15, except a short list of routes that store only the caller's own state: read marks, favourites, display settings and recent visits.
+4. It may require one more permission from our catalogue, for example `project.manage` to delete a project.
+5. It removes keys a caller must not set. For project updates these are `network` (guard G2 would refuse it with a server error) and `guest_view_all_features` (turning it off would hide other people's items from Viewers).
+6. After a successful write on a route marked for it, it writes the audit entry: who, from where, which project or item, which action (FR-06.1). Deleting a project or a work item and asking for an export in Plane's screens are recorded this way.
+
+Each decision also records whether the route returns data, which the canary sweep reads (11.10), and whether a change made through it may be marked as AI-assisted (11.11).
+
+**Disabled in M1:** `/api/v1/**`, `/api/public/**`, webhooks, self-join, deploy boards, workspace creation and deletion, API tokens, "delete my account" (it deactivates a person outside our service), Plane's two AI endpoints, the Unsplash image search, and the sign-in methods we do not offer (GitHub, GitLab, Gitea, magic code, space sign-in). The project identifier check (`plane/app/views/project/base.py:445-455`) returns project IDs to any signed-in person; our view at the same address returns only whether the code is taken.
+
+**Answered by our views at Plane's address in M1:** workspace members and invitations, project creation, project members, the notification list, the activity list and the instance read. Section 10 has the full list.
+
+**Database guards.** One SQL file, `orgdesk/core/sql/guards.sql`, is applied by a migration. Our tests run against their own database, created with migrations, so the guards are present there. Plane's own test suite keeps its database without them: 86 of its test files create workspace admins, and would fail under G1.
 
 | Guard | Rule |
 |---|---|
 | G1 | `workspace_members.role < 20` |
 | G2 | `projects.network = 0` |
-| G3 | No `project_members` row for a queue project |
+| G3 | No `project_members` row for a queue project, and a queue project cannot be marked deleted. Added in M3 with the first queue |
 | G4 | No `deploy_boards` rows |
-| G5 | `od_core_audit`, `od_req_decision` and `od_req_type_version` refuse `UPDATE` and `DELETE` |
-| G6 | No `issue_relations` row touches an item in a queue project |
+| G5 | `od_core_audit`, `od_req_decision` and `od_req_type_version` refuse `UPDATE` and `DELETE`, unless the transaction has set `orgdesk.purge`, which only the purge command does (9.6) |
+| G6 | No `issue_relations` row touches an item in a queue project. Added in M3 |
 
 A guard turns a forgotten check into a server error instead of a leak.
+
+The migration that applies G1, G2 and G4 first makes the data fit: every project becomes secret, existing webhooks and API tokens are deactivated, and existing public boards are deleted. Workspace admins are turned into members by the projector's migration, which then applies G1.
 
 **Option rejected: PostgreSQL row-level security.** It would also fail closed, but Plane connects as the table owner, which bypasses policies unless forced; it needs a session variable on pooled connections; Plane's background tasks would silently see nothing; and the test run skips migrations, so the protection would be untested. The gate, guards and sweep test give the same property with parts we can test.
 
@@ -231,7 +349,7 @@ A guard turns a forgotten check into a server error instead of a leak.
 
 ### 6.1 Pieces
 
-- **Permission**: a fixed key in code, for example `dept.requests.read_all`. Each belongs to one place type: organization, department or project. The catalogue has about 30 keys and is the list org admins choose from for custom roles (FR-04.3).
+- **Permission**: a fixed key in code, for example `dept.requests.read_all`. Each belongs to one place type: organization, department or project. The catalogue in 6.5 has 38 keys and is the list org admins choose from for custom roles (FR-04.3).
 - **Role**: a named set of permissions for one place type. Six are built in (FR-04.2). Project roles also carry a **tier**, which is the Plane integer they map to: Viewer 5, Member 15, Project manager 20. A custom project role picks one tier and adds extras such as `project.money.read`.
 - **Audience**: people, groups, departments or everyone (FR-03.5). One table, one picker, used for grants, request type lists, shared views and dashboards.
 - **Grant**: audience + role + place. There are no deny rules; a person's permissions in a place are the union over their grants (FR-04.4).
@@ -245,12 +363,18 @@ The **projector** keeps Plane's tables equal to what the grants say:
 | Plane table | Written as |
 |---|---|
 | `workspace_members` | One active row with role 15 for every active person. Never 20. |
-| `project_members` | For each ordinary project, one row per person holding any grant there, with the highest tier among their roles. Removed (soft-deleted) when the last grant goes. Never for a queue project. |
+| `project_members` | For each ordinary project, one row per person holding any grant there, with the highest tier among their roles. When the last grant goes, the row is **deactivated** (`is_active = false`), and the same row is reactivated if a grant returns. Never for a queue project. |
 | `instance_admins` | One row for the emergency account only. |
 
-Projects are created with `guest_view_all_features = true`, so tier 5 means "reads everything, changes nothing" instead of Plane's "sees only own items" (`plane/app/permissions/base.py:106-141`).
+**A membership row is never soft-deleted.** Plane's soft delete sets only `deleted_at` (`plane/db/mixins.py:47-52`) and leaves `is_active` true. Plane removes a member by setting `is_active = false` (`plane/app/views/workspace/member.py:174-176`), and of its roughly 80 membership joins of the form `project__project_projectmember__is_active=True`, the review counted 66 that never test `deleted_at`, because a join does not pass through the model manager. A soft-deleted row would therefore keep giving access. Reusing one row also keeps the pair unique: the unique index covers only rows whose `deleted_at` is null (`plane/db/models/project.py:296-301`), so delete-and-add would leave two rows and double every count. The minute reconcile also deactivates any membership row it finds with `deleted_at` set, which covers rows that Plane's own cascade soft-deleted.
 
-The projector runs inside the transaction that changes a grant or membership, for the people affected, and a Celery beat job reconciles everything once a minute. Plane's own endpoints that write these tables are disabled at the gate, so there is one writer. This meets FR-03.6 without anyone signing in again, because Plane reads these rows on every request.
+**Viewer.** Projects are created with `guest_view_all_features = true`, so tier 5 sees every item instead of Plane's "only own items" (`plane/app/permissions/base.py:106-141` hides items from a guest when the flag is off). That helper makes nothing read-only. "Changes nothing" is enforced by the gate's write level (5.5).
+
+**One writer.** The projector runs inside the transaction that changes a grant or membership, for the people affected, and a Celery beat job reconciles everything once a minute. Plane's endpoints that write these tables are answered by our views, which change grants and let the projector write the rows. This meets FR-03.6 without anyone signing in again, because Plane reads these rows on every request. The two lists Plane caches per person for two hours are cleared by the projector (5.4), and an open page connection is checked again within 60 seconds (patch L2).
+
+**Creating a project.** Plane's create window and address are kept. Our view at that address requires `org.project.create`, calls Plane's serializer with `network = 0`, copies the organization's time zone, and gives the creator a grant of the Project manager role, from which the projector writes the membership row. Plane's own view would create a public project and write a membership row with no grant behind it (`plane/app/views/project/base.py:259-284`), which the reconcile would remove a minute later.
+
+**Project members.** Plane's project "Members" page is kept. Its addresses are answered by our views: the list returns the projected rows plus the groups and departments that hold a grant, adding a member creates a grant, changing a role replaces a grant, and removing a member revokes the person's direct grants. A person who has access only through a group is shown with that group, and is removed by changing the group.
 
 ### 6.3 How org admins lose content access
 
@@ -260,21 +384,82 @@ The Org admin role holds only `org.*` permissions: people, roles, departments, b
 
 **Overview (FR-04.8).** `ins.overview.counts()` runs fixed aggregate queries and returns numbers keyed by department, request type, status and age band, plus each project's name, managers and task count. It never selects a title, answer, comment, file or person from a request.
 
-**Giving oneself access (FR-04.12).** Before and after every change to grants, roles, groups or department membership, the service computes the acting person's permissions. If they grew, the change is recorded with the reason "self-granted" and the managers of each affected department or project are notified.
+**Giving oneself access (FR-04.12).** Permissions are not the only way to reach content. A person also reaches requests by being in a group or department that an audience or an approval step names, by being someone's manager, and by being someone's stand-in. So the service compares the acting person's **reach** before and after every change they make. Reach is four sets:
 
-**Emergency access (FR-04.11).** `POST /api/od/items/{id}/emergency-access` with a reason creates an `od_org_item_access` row that expires after 24 hours, writes the audit entry and notifies the managers. The item is then shown through our read-only item view, for requests and for project tasks alike, because Plane's own endpoints cannot show one item of a project to a non-member. Personal tasks have no such endpoint (FR-29.2).
+| Set | Grows when the person |
+|---|---|
+| Permissions in each place | gains a grant, or a role they hold gains a permission |
+| Groups and departments they belong to, and audience entries that name them | adds themselves to a group or department, or to a request type's lists |
+| People they manage | makes themselves someone's manager |
+| People they stand in for | names themselves as someone's stand-in |
 
-**Granting (FR-04.14).** A person needs `access.grant` in the place and may only grant roles whose permissions they hold there. Org admins are the stated exception (section 15, conflict 1).
+The change service is the one place that edits grants, roles, groups, department membership, audiences, managers and leave, so it computes reach before and after inside its transaction. If any set grew for the acting person, the change is refused without a written reason. With one, it is recorded as "self-granted" with that reason, and the managers of each affected department or project are notified; for a manager or stand-in change the person concerned is notified as well. Group and department membership counts even when the group confers nothing today, because it may tomorrow.
+
+**Emergency access (FR-04.11).** `POST /api/od/items/{number}/emergency-access` with a reason creates an `od_org_item_access` row that expires after 24 hours, writes the audit entry and notifies the managers. It takes the number an org admin sees in the audit log, such as `IT-142`. The item is then shown through our read-only item view, for requests and for project tasks alike, because Plane's own endpoints cannot show one item of a project to a non-member. Personal tasks have no such endpoint (FR-29.2).
+
+**Granting (FR-04.14).** A person needs the grant permission of the place (`dept.access.grant` or `project.access.grant`) and may only grant roles whose permissions they hold there. The same limit applies to **membership**: a person who adds someone to a group or department must hold every permission that the group or department confers through its grants, in each place. Without this, the manager of a department that holds a strong role could hand that role to anyone by adding them. Two further rules keep this simple: organization roles can be granted to named people only, never to a group, a department or everyone; and holders of `org.access.manage` are the stated exception to the limit, with FR-04.12 as the safeguard (section 15, conflict 1).
 
 ### 6.4 "Why does this person have access?" (FR-04.5)
 
 `access.explain(person, place_or_item)` returns one line per reason: the grant, the audience entry that matched the person (directly, group G, department D, or everyone), and for a request the item-level reasons from the table in 5.3. The same function backs "who will be able to read this" on the request form (FR-11.7), run for the request type before submission.
 
+Explaining a **place** needs `org.access.manage` or the grant permission of that place. Explaining an **item** also requires that the caller can open the item. Otherwise the answer would tell an org admin who requested and who approves, which FR-04.8 forbids.
+
+### 6.5 Permission catalogue
+
+Tiers in brackets are the Plane level a project permission needs. Built-in roles: OA Org admin, DM Department manager, RS Resolver, PM Project manager, ME Member, VI Viewer.
+
+| Key | Allows | Built-in roles |
+|---|---|---|
+| **Organization** | | |
+| `org.people.manage` | Invite, edit and deactivate people; set managers; set leave for others | OA |
+| `org.groups.manage` | Create and edit groups and their members | OA |
+| `org.departments.manage` | Create departments and name their managers | OA |
+| `org.roles.manage` | Create and edit custom roles | OA |
+| `org.access.manage` | Grant and revoke any role in any place; the exception in FR-04.14 | OA |
+| `org.settings.manage` | Organization settings, branding, help links, shared views left by people who are gone | OA |
+| `org.signin.manage` | Sign-in methods | OA |
+| `org.email.manage` | Email relay and the failure list | OA |
+| `org.ai.manage` | AI server | OA |
+| `org.audit.read` | Read and export the audit log | OA |
+| `org.overview.read` | The overview counts | OA |
+| `org.requests.read_shared` | Read requests that a department opened to org admins (FR-04.9, FR-04.10) | OA |
+| `org.emergency.use` | Emergency access to one item | OA |
+| `org.jobs.read` | Background jobs and backup status | OA |
+| `org.project.create` | Create a project | OA |
+| `org.clients.manage` | Clients (M5) | OA |
+| **Department** | | |
+| `dept.settings.manage` | Statuses, calendar, time targets, automation rules | DM |
+| `dept.members.manage` | Add and remove department members | DM |
+| `dept.types.manage` | Request types, forms, approval chains, publishing, the "org admins can read" switch | DM |
+| `dept.access.grant` | Grant department roles, within FR-04.14 | DM |
+| `dept.requests.read_all` | Read every submitted request of the department | DM |
+| `dept.requests.assign` | Assign, reassign and change priority | DM |
+| `dept.requests.resolve` | Be listed as a resolver of a request type | DM, RS |
+| `dept.requests.submit_for` | Submit a request for someone else (FR-11.5) | DM |
+| `dept.requests.share` | Share one request with org admins | DM |
+| **Project** | | |
+| `project.read` [5] | Read the project and its work items | PM, ME, VI |
+| `project.items.write` [15] | Create and edit work items, comments, files, views | PM, ME |
+| `project.manage` [20] | Project settings, states, labels, deleting the project | PM |
+| `project.access.grant` [20] | Add members and grant project roles, within FR-04.14 | PM |
+| `project.fields.manage` | Work item types and custom fields | PM |
+| `project.automation.manage` | Automation rules | PM |
+| `project.import` | CSV import and undo | PM |
+| `project.baseline.manage` | Save and delete baselines | PM |
+| `project.reports.create` | Create PDF reports | PM |
+| `project.time.log` | Log own time | PM, ME |
+| `project.time.manage` | Edit others' time, lock periods | PM |
+| `project.money.read` | See rates, costs and budgets | PM |
+| `project.money.manage` | Set rates, budgets and expenses | PM |
+
+A custom project role picks one tier and any of the keys without a tier. A custom department or organization role picks any keys of its place type.
+
 ## 7. Approval engine
 
 ### 7.1 Definitions are versioned
 
-A request type has a working draft and zero or more published versions. Publishing validates the draft (at least one resolver, FR-09.7; conditions refer to existing questions) and writes a new immutable `od_req_type_version` row holding the form, the chain and the time targets. A request points at the version it was submitted under and never changes it (FR-09.5, FR-15 edge). The three audiences (who can request, who resolves, who can also view) are live, because the specs expect a resolver who leaves to lose their requests at once.
+A request type has a working draft and zero or more published versions. Publishing validates the draft (at least one resolver, FR-09.7; conditions refer to existing questions) and writes a new immutable `od_req_type_version` row holding the form, the chain and the time targets. A request points at the version it was submitted under and never changes it (FR-09.5, FR-15 edge). The three audiences (who can request, who resolves, who can also view) are live, because the specs expect a resolver who leaves to lose their requests at once. The resolver list counts only people who hold `dept.requests.resolve` in the department: the Resolver role makes a person eligible, and the type's list decides which requests they see (FR-09.6).
 
 Conditions on questions, steps and chains (FR-09.3, FR-12.9) are small JSON trees of field, operator and value joined by "and" and "or". They are built by the form designer and evaluated by one function. They are never text and never code (NFR-05).
 
@@ -290,8 +475,8 @@ stateDiagram-v2
   state WaitingForApproval {
     [*] --> StepActive
     StepActive --> StepActive: step complete, next step applies
-    StepActive --> StepBlocked: no active approver even after fallback
-    StepBlocked --> StepActive: an approver becomes available
+    StepActive --> StepBlocked: no eligible approver even after fallback
+    StepBlocked --> StepActive: the minute check finds an eligible approver
   }
 
   WaitingForApproval --> Open: last step complete
@@ -306,6 +491,8 @@ stateDiagram-v2
   Open --> Cancelled
   InProgress --> WaitingForRequester
   WaitingForRequester --> InProgress
+  WaitingForRequester --> Open: resolver leaves the resolver list
+  WaitingForRequester --> Cancelled: requester cancels
   InProgress --> Resolved
   InProgress --> Open: resolver leaves the resolver list
   InProgress --> Cancelled
@@ -318,22 +505,36 @@ stateDiagram-v2
 
 Reopening a closed request creates a new draft of the same type, filled with the old answers and linked to the old request (FR-13 edge). It goes through approval like any other.
 
-The ten statuses are rows of `od_req_status`. Each points at a Plane state in the queue project so that filters, dashboards and `completed_at` work as for tasks. Department managers may rename and add statuses whose standard status is Open, In progress, Waiting for requester or Resolved (FR-13.5). When a person leaves a type's resolver audience, the membership change calls `service.release()` for their open requests, which returns each to Open and unassigned (FR-13 edge). `service.transition()` accepts a manual move only when both the current and the target status are in that set, so approval statuses change only through decisions (FR-12.13) and automation rules cannot skip a step (FR-17.5).
+The ten statuses are rows of `od_req_status`. Each points at a Plane state in the queue project so that filters, dashboards and `completed_at` work as for tasks. Department managers may rename and add statuses whose standard status is Open, In progress, Waiting for requester or Resolved (FR-13.5). When a person leaves a type's resolver audience, the membership change calls `service.release()` for their requests that are In progress or Waiting for requester, which returns each to Open and unassigned (FR-13 edge). `service.assign()` and `service.set_priority()` need `dept.requests.assign`; a resolver may take an unassigned request and may hand their own request back (FR-13.4). `service.transition()` accepts a manual move only when both the current and the target status are in that set, so approval statuses change only through decisions (FR-12.13) and automation rules cannot skip a step (FR-17.5).
 
 ### 7.3 Working out approvers
 
-At submission the engine builds every step of the chain and shows the result to the requester (FR-12.4). For each step:
+At submission the engine works out every step of the chain and shows the result to the requester (FR-12.4). Assignments of the first step that applies are created `waiting`. Assignments of later steps are created `upcoming`: they are shown to the requester, they are not in anyone's "Approvals" tab, and they give no access to the request (FR-14.1, FR-16.5).
 
-1. If its condition is false, mark it skipped with the reason.
-2. Expand named people, groups, "requester's manager" and "department manager" into people.
-3. Drop inactive people. Merge duplicates, keeping all sources.
-4. Remove the requester and the person who submitted on their behalf (FR-12.10). If one was named, or the role pointed at them, add their own manager. If they were in a group, the other members decide; if there are none, their manager does.
-5. If nobody is left, use the department's managers, then org admins, never the requester, and flag the step (FR-12.11). A fallback approver's assignment is what gives them access to this one request.
-6. If still nobody is left, the step is **blocked**. The request waits, and org admins are told that a request of that type in that department has no approver. They are not shown the request.
+One function, `approvers.resolve(step)`, is used at submission, when a step starts, and by the repair command below. It runs in this order:
 
-When a step becomes active, step 3 is repeated for its assignments and step 5 follows if the set is empty (FR-12.5). People already worked out stay even if their group changed.
+1. **Condition.** If the step's condition is false, mark it skipped with the reason.
+2. **Expand** named people, groups, "requester's manager" and "department manager" into people. "Department manager" means a manager of the department that owns the request type, whichever departments the requester belongs to.
+3. **Substitute.** Remove the requester and the person who submitted on their behalf (FR-12.10). If one of them was named, or a role pointed at them, put their own manager in their place. If they were in a group, the other members decide; if there are none, their manager does.
+4. **Drop** everyone who is not eligible. Eligible means active, and neither the requester nor the submitter. Substitutes added in step 3 pass through this test like everyone else.
+5. **Merge** duplicates, keeping all sources. This runs last, so a substitute who was already in the step becomes one assignment and the unique pair `(step_id, approver_id)` cannot be violated.
+6. **Fallback.** If nobody is left, use the managers of the department that owns the type, then the holders of `org.access.manage`, each passed through steps 4 and 5. A fallback step always uses the rule "any", whatever the step said, so one decision is enough. The step is flagged (FR-12.11). The assignment is what gives a fallback approver access to this one request.
+7. **Blocked.** If still nobody is left, the step is blocked. The request waits, and org admins are told that a request of that type in that department has no approver. They are not shown the request.
 
-**Stand-ins (FR-16).** When a step becomes active, and each morning, and whenever leave is saved, the engine sets `stand_in` on every waiting assignment whose approver is on leave. The stand-in is the person the approver chose, unless that person is the requester or is also on leave; then it is the approver's manager. The approver can still decide. The first decision by either counts, and the decision row stores both `decided_by` and `on_behalf_of`, which renders as "Sara for Omar". If the stand-in already has an assignment in the same "all" step, one decision closes both and lists the second in `also_counts_for`.
+When a step starts, its `upcoming` assignments are worked out again with the same function and become `waiting` (FR-12.5). People already worked out stay even if their group changed since.
+
+**A step that is already active is repaired, not left waiting (FR-12.11).** `service.repair_step(request)` takes the request's lock, marks the assignment of every approver who is no longer eligible as `removed`, runs steps 6 and 7 if no `waiting` or `decided` assignment remains, and then checks whether the step is now complete: under "all", the remaining decisions may already be enough. It is called from three places:
+
+- **Deactivation.** Deactivating a person writes one job per request in which they hold a `waiting` or `upcoming` assignment. Jobs are used, and not one large transaction, so that each request is changed under its own lock.
+- **The minute check.** It runs the command for every active step that has an approver who is no longer eligible, and for every blocked step. This also closes the race in which a submission and a deactivation commit at the same moment and neither sees the other.
+- **Leaving a group** does not call it: FR-12.5 keeps people who were already worked out.
+
+**Stand-ins (FR-16).** One function, `standins.refresh(assignment)`, sets and clears `stand_in`. It runs for `waiting` assignments only, when a step starts, when leave is saved, changed or cancelled, each morning, and at the end of the minute check. An `upcoming` assignment never has a stand-in, so nobody can open a request before they are asked to decide.
+
+- If the approver is not on leave today, `stand_in` is cleared. A stand-in who has not decided loses access at that moment (FR-16.2).
+- If the approver is on leave, the stand-in is the first eligible person among: the person the approver chose, the approver's manager, then the fallback of step 6. Eligible here adds "not on leave" to the test of step 4. If nobody is eligible the assignment keeps no stand-in and the approver can still decide.
+- The approver can always decide. The first decision by either counts, and the decision row stores both `decided_by` and `on_behalf_of`, which renders as "Sara for Omar".
+- **One decision closes every assignment in the step in which the decider is the approver or the stand-in.** So a person who stands in for two approvers of an "all" step, or who is an approver and a stand-in, decides once. The others are listed in `also_counts_for`.
 
 ### 7.4 Concurrency and immutability
 
@@ -343,7 +544,9 @@ Every command (`submit`, `decide`, `take`, `assign`, `transition`, `cancel`, `re
 - **Two resolvers take one request:** the second gets `409 already_taken`.
 - **Submit pressed twice:** the client sends an `Idempotency-Key`; `(submitted_by, idempotency_key)` is unique, and the second call returns the first result.
 
-`od_req_decision` has one row per decided assignment, a unique constraint on the assignment, and guard G5. There is no endpoint that edits or deletes a decision (FR-12.12, A-08).
+`od_req_decision` has one row per decided assignment, a unique constraint on the assignment, and guard G5. There is no endpoint that edits or deletes a decision (FR-12.12, A-08). A decision can be removed only together with its whole request, by the purge command in 9.6.
+
+Saving a draft creates the Plane work item, so it uses up a number such as `IT-142`. A draft that is never submitted leaves a gap in the numbers. This is accepted.
 
 ## 8. Custom fields, formulas, dashboards
 
@@ -371,13 +574,27 @@ Every command (`submit`, `decide`, `take`, `assign`, `transition`, `cancel`, `re
 | Relation | `value_item` | Shown as "Private item" when the viewer cannot open the target |
 | Formula | Column of its result type | `computed = true` |
 
-Indexes are `(field_id, value_number)`, `(field_id, value_date)`, `(field_id, value_datetime)`, `(field_id, value_option_id)`, `(field_id, value_person_id)`, `(field_id, lower(left(value_text, 64)))` and `(issue_id, field_id)`. At 100,000 items and ten fields this is about one million narrow rows.
+Indexes are `(field_id, value_number)`, `(field_id, value_date)`, `(field_id, value_datetime)`, `(field_id, value_option_id)`, `(field_id, value_person_id)`, `(field_id, value_bool)`, `(field_id, value_item_id)`, `(field_id, lower(left(value_text, 64)))` and `(issue_id, field_id)`. Each per-type index also carries `issue_id` (`INCLUDE (issue_id)`), so a grouped total is answered from the index without a second read per row. At 100,000 items and ten fields this is about one million narrow rows.
 
-**Integration with Plane's lists.** Plane's filter backend already has empty hooks for this (`plane/utils/filters/filter_backend.py:129-140, 218-233`), and the web filter adapter already accepts keys that start with `customproperty_` (`packages/shared-state/src/store/work-item-filters/adapter.ts:170`). We subclass the backend, turn each custom condition into an `EXISTS` on the value table, and export the subclass from `plane/utils/filters/__init__.py` (patch P6), which all eight issue views import. Sorting, grouping and returned values go through four central functions (`plane/utils/order_queryset.py:159`, `plane/utils/grouper.py:28, 93, 144`; patch P7) used at 48 call sites. The queue endpoint calls the same functions on a queryset from `visible_to()`, so tasks and requests share one query engine.
+A multi-value field has several rows per item. A filter on one is an `EXISTS`, and a card that groups by one and totals another field first reduces each field to one row per item, so that two multi-value fields in one card cannot multiply rows and inflate a sum.
+
+**Integration with Plane's lists.** Plane's filter backend already has empty hooks for this (`plane/utils/filters/filter_backend.py:129-140, 218-233`), and the web filter adapter already accepts keys that start with `customproperty_` (`packages/shared-state/src/store/work-item-filters/adapter.ts:170`). We subclass the backend, turn each custom condition into an `EXISTS` on the value table, and export the subclass from `plane/utils/filters/__init__.py` (patch P6), which all eight issue views import. Sorting, grouping and returned values go through four central functions (`plane/utils/order_queryset.py:159`, `plane/utils/grouper.py:28, 93, 144`; patch P7) used at 46 call sites in the app. The queue endpoint calls the same functions on a queryset from `visible_to()`, so tasks and requests share one query engine.
+
+**A queue has no members, and three parts of Plane's list engine look members up.** Grouping by assignee lists the project's members (`plane/utils/grouper.py`, `issue_group_values`), the assignee list in each row is filtered by project membership, and Plane's create serializer drops assignees who are not members. For a queue all three would return nobody. So the P7 hooks take the group values and the assignee rule from the caller: the queue endpoint passes the resolvers of the department, and requests are written and read with our own serializer, which returns Plane's row shape. Nobody should "fix" an empty assignee group by adding members to a queue project; guard G3 refuses it.
+
+**Saved views (FR-10.3, 10.5).** A saved view is a row in Plane's `issue_views` table, made and listed by Plane's views pages. Plane already stores private and public views (`plane/db/models/view.py:66`), but its form offers no choice (`apps/web/components/views/form.tsx:57, 107`); we add the choice. Sharing with an audience is one more table, `od_items_view_share`, and our view at the address of Plane's list adds "shared with an audience I am in" to Plane's rule "mine or public" (`plane/app/views/view/base.py:73`). A view carries filters and no access: its rows always come from the viewer's own scope. A shared view whose owner is gone can be deleted by a holder of `org.settings.manage`, since nobody is a workspace admin.
+
+**Conditions people expect (FR-10.2).** Our filter backend resolves three kinds of value when the query runs: relative dates such as "in the next 7 days", in the organization's time zone; "me"; and "my department", which is every department the viewer belongs to.
 
 **Deleted fields.** A saved view or card that names a field that no longer exists still opens: the condition is dropped and the response lists it under `ignored`, so the screen can show a notice (FR-10 edge). A card whose measure is gone returns an error that says so instead of zero (FR-20 edge).
 
-**Restrictions (FR-08.3).** `fields.visible_fields(person, place)` is applied in four places: the value serializer, the filter backend (a condition on a hidden field is rejected like an unknown field), exports, and the card compiler.
+**Restrictions (FR-08.3).** A restricted field must not leak through a side door, so `fields.visible_fields(person, place)` is applied **inside** the functions that read values, not in their callers:
+
+- the value serializer;
+- the filter backend: a condition on a hidden field is rejected like an unknown field;
+- the two P7 hooks: sorting by a hidden field would rank people by salary without showing it, and grouping by it would print the values as headings, so both are rejected the same way;
+- the exporter and the card compiler;
+- the formula checker, the PDF report model and automation conditions, each with the access of the person they run for: the caller, the report's creator and the rule's author.
 
 **Validation (FR-08.4).** Each type has a validator class on the server. A type change is allowed only along a list of lossless conversions.
 
@@ -385,7 +602,7 @@ Indexes are `(field_id, value_number)`, `(field_id, value_date)`, `(field_id, va
 
 **Grammar.** Spreadsheet-like expressions: numbers, quoted text, `TRUE`/`FALSE`, field references written `{Field name}` and stored as field IDs, `+ - * /`, `&` for joining text, comparisons, parentheses, and function calls. Functions are a fixed table: `ROUND`, `ROUNDUP`, `ROUNDDOWN`, `ABS`, `MIN`, `MAX`, `IF`, `AND`, `OR`, `NOT`, `ISBLANK`, `TODAY`, `DAYS`, `WORKDAYS`, `DATEADD`, `CONCAT`, `SUMCHILDREN`, and the built-in inputs start date, due date, estimate, logged time, priority and status group.
 
-**Parser and interpreter.** A hand-written precedence-climbing parser in Python produces a JSON tree. A type checker gives every node a type (number, money with a currency, date, date-time, checkbox, text, option) and rejects mixed currencies. A small interpreter walks the tree. Nothing is passed to `eval`, the database or a template (NFR-05, FR-19.7). Limits: 2,000 characters, 500 nodes, depth 32. There is one implementation; the editor calls `POST /api/od/formulas/check` as the person types and gets positions, plain-language messages and the result for a sample item (FR-19.6).
+**Parser and interpreter.** A hand-written precedence-climbing parser in Python produces a JSON tree. A type checker gives every node a type (number, money with a currency, date, date-time, checkbox, text, option) and rejects mixed currencies. A small interpreter walks the tree. Nothing is passed to `eval`, the database or a template (NFR-05, FR-19.7). Limits: 2,000 characters, 500 nodes, depth 32. There is one implementation; the editor calls `POST /api/od/formulas/check` as the person types and gets positions, plain-language messages and the result for a sample item (FR-19.6). The caller must be able to open the sample item and to see every field the formula reads; otherwise the check answers without a sample result.
 
 **Dependencies.** `od_items_formula_dep` records each field or built-in a formula reads, and whether it reads it across sub-items. Saving a formula walks this graph and refuses a cycle.
 
@@ -393,12 +610,15 @@ Indexes are `(field_id, value_number)`, `(field_id, value_date)`, `(field_id, va
 
 | Trigger | What runs | Where |
 |---|---|---|
-| A value or built-in on item X changes | X's formulas that depend on it, in dependency order | Same transaction, so the new result is there when the save returns |
+| A custom value on item X changes | X's formulas that depend on it, in dependency order | Same transaction, so the new result is there when the save returns |
+| A built-in on item X changes (dates, estimate, priority, state) | The same formulas | Job, normally within a second. Built-ins are changed by Plane's views, which raise no event, so a database trigger reports the change (11.5) |
 | X has a parent and a formula totals that field across sub-items | The parent's formulas, then its parent's | Job, normally within a second |
 | A formula's definition changes | Every item in its scope, in batches of 1,000 | Job |
 | Midnight in the organization's time zone | Every item with a formula that uses `TODAY` | Job; only changed results are written |
 
 Because results are stored as ordinary values, filters, sorting, grouping, exports and dashboards treat formulas like any other field, including ones that use `TODAY` (FR-19.4). An error or an empty input stores no value and a short error code; it is never zero.
+
+Recalculation is not a change made by a person. It emits an automation event only for a field that a rule watches, and the midnight run skips closed items, so one night cannot start thousands of rule runs.
 
 **Restrictions.** A formula's viewers are the intersection of the viewers of everything it reads, recomputed when any of those change.
 
@@ -424,26 +644,31 @@ flowchart LR
 - **Drill-down (FR-20.8)** sends the card's filters plus the clicked group to the ordinary item list endpoint, so it is scoped the same way.
 - **Twelve cards (NFR-02).** The browser asks for each card separately and in parallel, so one slow card does not hold the others.
 
-**Cache.** The key is `(card id, card version, hash of filters, viewer id)` and it lives 30 seconds in Valkey. A result is never stored under a key that another person can read, so it cannot leak between viewers. `computed_at` is stored with it and shown on the card (FR-20.11). Sharing results between viewers with equal access would save work, but one mistake in "equal" would be a leak, and 50 active people do not need it.
+**No cache.** Each card is computed when asked, and `computed_at` is returned and shown on the card (FR-20.11). If the load test at the end of M4 misses NFR-02, a 30-second cache keyed by `(card id, card version, hash of filters, viewer id)` is added; a result would never be stored under a key another person can read.
+
+**Personal tasks** are not a card source, for anyone (FR-29.3). The owner sees their own in "Your work".
+
+**Card data as CSV (FR-20.12)** is the same result written through the exporter's cell formatter.
 
 **"Some items are left out" (FR-20.10)** is decided from the card's scope, not from data. See section 15, conflict 3.
 
 ## 9. Data model
 
-All tables are new, live in our own migrations, and have a UUID key, `created_at` and `updated_at` unless stated. Foreign keys into Plane's tables are one-way: no Plane table gains a column. Names that admins or managers enter are stored as two columns, `name_en` and `name_ar`, with a check that at least one is filled (FR-07.3).
+The tables below are new, live in our own migrations, and have a UUID key, `created_at` and `updated_at` unless stated. Foreign keys into Plane's tables are one-way: no Plane table gains a column. Where Plane already has a table for something, we use it and add at most one extension row beside it: work items, comments, history, files, states, saved views, relations, invitations, notifications, sign-in accounts and encrypted settings are all Plane's tables. Section 9.6 says what happens to our rows when a Plane row is deleted. Names that admins or managers enter are stored as two columns, `name_en` and `name_ar`, with a check that at least one is filled (FR-07.3).
 
 ### 9.1 `core`
 
 | Table | Key columns | Constraints and indexes |
 |---|---|---|
 | `od_core_org_settings` | `default_locale`, `timezone`, `currency`, `default_calendar_id`, `source_url` | One row |
-| `od_core_branding` | `product_name`, `logo_light_id`, `logo_dark_id`, `favicon_id`, `primary_color`, `support_label`, `support_target`, `version` | One row; colour matches `#RRGGBB` |
+| `od_core_branding` | `product_name`, `logo_light_id`, `logo_dark_id`, `favicon_id`, `primary_color`, `support_label`, `support_target`, `help_links`, `home_shortcuts`, `version` | One row; colour matches `#RRGGBB`. The two link lists hold title in both languages and an `https` address (FR-01.7) |
 | `od_core_calendar` | `name_en/ar`, `timezone`, `week` (seven lists of start–end pairs) | |
 | `od_core_holiday` | `calendar_id`, `on_date`, `name_en/ar` | Unique `(calendar_id, on_date)` |
-| `od_core_audit` | `id` (bigint), `at`, `actor_id`, `actor_name`, `rule_id`, `action`, `target_type`, `target_id`, `target_ref`, `department_id`, `project_id`, `private`, `ip`, `user_agent`, `before`, `after`, `reason` | Guard G5. Indexes `(at)`, `(actor_id, at)`, `(action, at)`, `(target_type, target_id)` |
+| `od_core_audit` | `id` (bigint), `at`, `actor_id`, `actor_name`, `rule_id`, `action`, `target_type`, `target_id`, `target_ref`, `department_id`, `project_id`, `private`, `ai_assisted`, `ip`, `user_agent`, `before`, `after`, `reason` | Guard G5. All IDs are plain values with no foreign key. Indexes `(at)`, `(actor_id, at)`, `(action, at)`, `(target_type, target_id)` |
 | `od_core_job` | `kind`, `payload`, `run_at`, `state` (queued, running, done, failed), `attempts`, `max_attempts`, `last_error`, `dedupe_key` | Unique `dedupe_key` where not null. Index `(state, run_at)` |
 | `od_core_task_failure` | `task_name`, `task_id`, `error`, `failed_at` | For Plane's own Celery tasks |
-| `od_core_email` | `recipient`, `kind`, `locale`, `message` (stored MIME), `state`, `attempts`, `last_error_plain`, `last_error_raw`, `sent_at` | Index `(state, created_at)`. The admin list shows recipient, kind, time and error only |
+| `od_core_email` | `recipient`, `kind`, `locale`, `message` (stored MIME, emptied on delivery), `state`, `attempts`, `last_error_plain`, `last_error_raw`, `sent_at` | Index `(state, created_at)`. The admin list shows recipient, kind, time and error only. The body is kept only while the email is undelivered. An invitation email is never stored with its link: a retry issues a new secret |
+| `od_core_notify_pref` | `user_id`, `kind`, `in_app`, `email` | Unique `(user_id, kind)`. Kinds that need an action cannot be switched off (FR-14.3) |
 | `od_core_backup_run` | `kind` (backup, restore test), `started_at`, `finished_at`, `ok`, `detail` | |
 
 ### 9.2 `org`
@@ -458,12 +683,12 @@ All tables are new, live in our own migrations, and have a UUID key, `created_at
 | `od_org_audience`, `od_org_audience_entry` | `audience_id`, `kind` (everyone, person, group, department), `user_id`, `group_id`, `department_id` | Check that the column matching `kind` is the only one set. Unique entry |
 | `od_org_role` | `key` (built-in only), `name_en/ar`, `place_type`, `permissions` (text array), `tier`, `is_builtin` | Built-in rows cannot be edited or deleted |
 | `od_org_grant` | `role_id`, `audience_id`, `place_type`, `department_id`, `project_id`, `created_by`, `revoked_at` | Check that the place columns match `place_type`. Indexes on `department_id`, `project_id`, `audience_id` |
-| `od_org_item_access` | `issue_id`, `user_id`, `kind` (emergency, fallback approver), `reason`, `granted_by`, `expires_at` | Index `(user_id, issue_id)` |
-| `od_org_invitation` | `email` (lower case), `token_hash`, `expires_at`, `cancelled_at`, `accepted_at`, `preset` (manager, groups, departments, grants), `invited_by` | Unique `email` while open. Only the hash of the secret is stored |
+| `od_org_item_access` | `issue_id`, `user_id`, `reason`, `granted_by`, `expires_at` | Emergency access only. Index `(user_id, issue_id)` |
+| `od_org_invitation` | `invite_id` (key, one-to-one with Plane's `workspace_member_invites`), `token_hash`, `expires_at`, `preset` (manager, groups, departments, grants) | Plane's row holds the email, the inviter and the accepted mark, and is unique per email (`plane/db/models/workspace.py:244-249`), so Plane's Members page lists pending invitations by itself. Plane's own `token` column is filled with a random value that is never sent; only the hash of our secret is stored. Inviting an address again renews the same row with a new secret and expiry |
 | `od_org_provider` | `provider`, `enabled`, `allowed_domains`, `settings`, `last_test_at`, `last_test_ok` | Unique `provider`. Secrets stay in Plane's encrypted configuration table |
 | `od_org_totp` | `user_id` (key), `secret_encrypted`, `confirmed_at`, `recovery_hashes`, `last_step` | |
 
-A **department manager** is a person who holds the built-in Department manager role in that department through any audience. There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a group) checks inside its transaction that at least one active manager remains (FR-03.3). A **project manager** is a holder of `project.manage`.
+A **department manager** is a person who holds the built-in Department manager role in that department through any audience. There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a group) first locks the department's row and then checks inside its transaction that at least one active manager remains (FR-03.3). The lock makes two such changes wait for each other, so two people cannot each remove one of the last two managers. A **project manager** is a holder of `project.manage`.
 
 Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_account_id`; `plane/authentication/adapter/oauth.py:101-130`).
 
@@ -478,7 +703,7 @@ Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_
 | `od_items_value` | See 8.1; `position` (0 for single values), `computed`, `error` | Check exactly one owner. Unique `(field_id, issue_id, position)` and `(field_id, client_id, position)` |
 | `od_items_formula` | `field_id` (key), `source`, `tree`, `result_type`, `uses_today`, `uses_children` | |
 | `od_items_formula_dep` | `formula_field_id`, `dep_field_id`, `dep_builtin`, `via_children` | |
-| `od_items_view` | `owner_id`, place columns, `name`, `layout`, `query`, `audience_id` | A shared view carries no access (FR-10.5): its rows come from the viewer's own scope |
+| `od_items_view_share` | `view_id` (Plane's `issue_views`), `audience_id` | Unique pair. The view itself is Plane's row. A shared view carries no access (FR-10.5): its rows come from the viewer's own scope |
 | `od_items_personal_task` | `owner_id`, `title`, `notes`, `due_on`, `priority`, `checklist`, `remind_at`, `recurrence_id`, `done_at` | Manager requires an owner. Index `(owner_id, done_at, due_on)` |
 | `od_items_recurrence` | `owner_id`, `frequency`, `interval`, `by_day`, `day_of_month`, `after_done_days`, `next_run_at`, `target` | Built in M2 for personal tasks, reused in M5 for project tasks |
 | `od_items_import` | `user_id`, `project_id`, `mapping`, `state`, `created_ids`, `undone_at` | |
@@ -488,13 +713,13 @@ Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_
 | Table | Key columns | Constraints and indexes |
 |---|---|---|
 | `od_req_type` | `item_type_id`, `department_id`, `state` (draft, published, retired), `draft`, `current_version_id`, `requester_audience_id`, `resolver_audience_id`, `viewer_audience_id`, `admins_can_read` | |
-| `od_req_type_version` | `type_id`, `number`, `definition` (form, chain, targets), `published_by`, `published_at` | Unique `(type_id, number)`. Guard G5 |
+| `od_req_type_version` | `type_id`, `number`, `definition` (form, chain, targets), `published_by`, `published_at` | Unique `(type_id, number)`. Guard G5. `published_by` is a plain value with no foreign key |
 | `od_req_help_link` | `type_id`, `url`, `title_en/ar` | `url` starts with `https://` |
 | `od_req_status` | `department_id`, `standard`, `name_en/ar`, `state_id` (Plane state), `is_system` | Unique `state_id` |
-| `od_req_request` | `issue_id` (key), `type_version_id`, `department_id`, `requester_id`, `submitted_by`, `status_id`, `cycle`, `admins_can_read`, `shared_with_admins_at`, `shared_by`, `idempotency_key`, `submitted_at`, `opened_at`, `resolved_at`, `closed_at`, `reopened_from_id`, `blocked` | Unique `(submitted_by, idempotency_key)`. Indexes `(department_id, status_id)`, `(requester_id)` |
+| `od_req_request` | `issue_id` (key), `type_id`, `type_version_id`, `department_id`, `requester_id`, `submitted_by`, `status_id`, `cycle`, `admins_can_read`, `shared_with_admins_at`, `shared_by`, `idempotency_key`, `submitted_at`, `opened_at`, `resolved_at`, `closed_at`, `reopened_from_id`, `blocked` | Unique `(submitted_by, idempotency_key)`. Indexes `(department_id, status_id)`, `(type_id, opened_at)`, `(requester_id)` |
 | `od_req_step` | `request_id`, `cycle`, `number`, `name_en/ar`, `rule` (all, any), `state`, `skip_reason`, `flagged_fallback`, `activated_at`, `completed_at`, `remind_at`, `escalate_at` | Unique `(request_id, cycle, number)` |
-| `od_req_assignment` | `step_id`, `approver_id`, `sources`, `stand_in_id`, `state` (waiting, decided, superseded, removed, cancelled) | Unique `(step_id, approver_id)`. Indexes `(approver_id, state)`, `(stand_in_id, state)` for "My approvals" |
-| `od_req_decision` | `request_id`, `step_id`, `assignment_id`, `decided_by`, `on_behalf_of`, `decision`, `comment`, `also_counts_for`, `decided_at` | Unique `assignment_id`. Comment required unless approving. Guard G5 |
+| `od_req_assignment` | `request_id`, `step_id`, `approver_id`, `sources`, `stand_in_id`, `state` (upcoming, waiting, decided, superseded, removed, cancelled) | Unique `(step_id, approver_id)`. Indexes `(approver_id, state)`, `(stand_in_id, state)` for the "Approvals" tab, and `(request_id)` for the visibility check |
+| `od_req_decision` | `request_id`, `step_id`, `assignment_id`, `decided_by`, `on_behalf_of`, `decision`, `comment`, `also_counts_for`, `decided_at` | Unique `assignment_id`. Comment required unless approving. Guard G5. All IDs are plain values with no foreign key |
 | `od_req_target` | `request_id`, `kind` (response, resolution), `minutes`, `calendar_id`, `started_at`, `due_at`, `warn_at`, `paused_at`, `remaining_minutes`, `warned_at`, `breached_at`, `completed_at`, `met` | Unique `(request_id, kind)`. Partial indexes on `warn_at` and `due_at` for unfinished targets |
 | `od_req_rating` | `request_id` (key), `score`, `comment`, `rated_at`, `editable_until` | `score` between 1 and 5 |
 | `od_req_link` | `request_id`, `task_id` | Unique pair. Each side is shown only to people who can open it |
@@ -510,7 +735,7 @@ Form answers are custom field values on the request's item, so a "price" answer 
 | `od_auto_rule` | place columns, `author_id`, `state` (on, paused, off), `trigger`, `conditions`, `actions`, `consecutive_failures` | |
 | `od_auto_run` | `rule_id`, `issue_id`, `chain_id`, `depth`, `outcome`, `error`, `started_at` | Index `(rule_id, started_at)`. Kept 90 days |
 | `od_proj_client`, `od_proj_client_contact`, `od_proj_client_project` | `name`, `logo_id`, `notes`, `archived_at`; contact details; link | Unique `(client_id, project_id)`. A client with projects cannot be deleted |
-| `od_proj_dependency` | `predecessor_id`, `successor_id`, `type` (FS, SS, FF, SF), `lag_days` | Unique pair, not self. Loops refused under a per-project lock |
+| `od_proj_dependency` | `relation_id` (key, one-to-one with Plane's `issue_relations`), `type` (FS, SS, FF, SF), `lag_days` | The link itself is Plane's relation row, so it shows in the item's Relations section: finish-to-start is Plane's `blocked_by`, start-to-start is `start_before`, finish-to-finish is `finish_before` (`plane/db/models/issue.py:272-290`). Plane has no start-to-finish type; it is stored as `relates_to` and this row holds the real type. Loops refused under a per-project lock |
 | `od_proj_baseline`, `od_proj_baseline_item` | `project_id`, `name`, `taken_by`; `issue_id`, `start_date`, `target_date`, `progress` | |
 | `od_proj_template` | `name`, `payload` (tasks with day offsets, fields, dependencies, views, dashboards) | No comments, files or people |
 | `od_proj_time_entry` | `issue_id`, `user_id`, `started_at`, `ended_at`, `minutes`, `note`, `entry_date` | Unique `user_id` where `ended_at` is null: one running timer |
@@ -523,6 +748,21 @@ Form answers are custom field values on the request's item, so a "price" answer 
 A client's page and contact details are served only to people who can open at least one of its projects, and its lists of projects and reports are cut to those the viewer can open (FR-21.3, FR-21 edge).
 
 Plane has no time-tracking model in this edition, only a project switch (`plane/db/models/project.py:100`), so `od_proj_time_entry` is new.
+
+### 9.6 Deleting, and links into Plane's tables
+
+Plane purges rows that were soft-deleted more than 60 days ago, every night, in a fixed list of deletes with no error handling (`plane/bgtasks/deletion_task.py:114-175`). If one delete in that list raises an error, every delete after it is skipped, every night. So nothing of ours may be able to stop a Plane delete.
+
+| Our rows | Link | When the Plane row is deleted |
+|---|---|---|
+| Request, steps, assignments, targets, rating, request links, field values, time entries, dependency rows, emergency access | Foreign key to `issues` | Deleted with it (`CASCADE`) |
+| Fields, types, rules, baselines, budgets, reports of a project | Foreign key to `projects` | Deleted with it (`CASCADE`) |
+| Authorship columns such as `created_by`, `invited_by`, `set_by` | Foreign key to `users` | Set to empty (`SET NULL`). People are deactivated, never deleted: "delete my account" is disabled at the gate |
+| Person record, leave, memberships, direct audience entries, personal tasks | Foreign key to `users` | Deleted with it (`CASCADE`), which only the purge command below can cause |
+| Audit entries, decisions, type versions | No foreign key at all | Untouched. A cascade cannot reach a guarded table |
+| Department's queue project | Foreign key to `projects`, `PROTECT` | A queue project cannot be deleted through Plane (the gate answers 404), and guard G3 also refuses to mark it deleted |
+
+**Purge (A-10).** "Records are kept until an admin deletes them" is met by one management command, `od_purge`, run on the server. It can delete one request, the closed requests of a department before a date, or a deactivated person's account with their personal tasks (FR-29 edge). It sets `orgdesk.purge` for its transaction, which guard G5 accepts, deletes the request's decisions, and then deletes the work item, which removes the rest. It writes an audit entry with the number, who ran it and the reason. Audit entries are never purged, so the log still shows that `IT-142` existed and was deleted, and nothing of its content.
 
 ## 10. API contracts
 
@@ -537,18 +777,39 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 - Bilingual names are returned as `{"en": "...", "ar": "..."}` plus `label`, already resolved for the caller with fallback.
 - No path contains the word `instances`: Plane's session middleware switches to the admin cookie for any path that does (`plane/authentication/middleware/session.py:23`).
 
+**Plane addresses answered by our views.** The page that calls each address is Plane's and is unchanged unless section 12 lists it. Each view returns Plane's response shape, with extra keys where noted. Addresses are under `/api/workspaces/{slug}/` unless they start with `/api/`.
+
+| Plane address | What our view does | From |
+|---|---|---|
+| `members/` `GET`, `PATCH`, `DELETE` | Lists people, with `manager`, `departments` and `org_roles` added. Editing needs `org.people.manage`. Removing a member is deactivation (11.8) | M1 |
+| `invitations/` `GET`, `POST`, `DELETE` | Creates Plane's invitation row and our extension row. Accepts `manager`, `groups[]`, `departments[]`, `grants[]`, `locale`, or a CSV file. Answers `201 {id, expires_at, link}`; the link is returned once, so it can be copied when no relay is set (FR-30 edge) | M1 |
+| `projects/` `POST` | Creates a secret project and the creator's grant (6.2). Needs `org.project.create` | M1 |
+| `project-identifiers/` `GET` | Answers `{exists: 0 or 1}` and no IDs | M1 |
+| `projects/{id}/members/…`, `project-members/…` | List, add, change role, remove, all through grants (6.2). `role` may be a tier number, as Plane sends, or one of our role IDs | M1 |
+| `users/notifications/` `GET` | Plane's list also returns our notices, which Plane's own query leaves out while its unread count includes them (`plane/app/views/notification/base.py:64-66, 207-217`) | M1 |
+| `projects/{id}/issues/{id}/history/` and the activity lists | Rewrites the number of an item the reader cannot open to "a private item" (5.4) | M1 |
+| `/api/instances/` `GET` | Removes the instance ID and email list; sets `has_llm_configured` from our AI settings, uncached (11.11) | M1 |
+| `views/` and `projects/{id}/views/` `GET`, `POST`, `PATCH`, `DELETE` | Adds audience sharing and the delete rule for views whose owner is gone (8.1) | M2 |
+| `export-issues/` `POST` | Passes the view's filters and the caller's visible fields to Plane's export task. Recorded in the audit log | M5 |
+| `quick-links/` `GET` | Adds the organization's shortcuts, read-only (FR-01.7) | M1 |
+
 **People and access**
 
 | Call | Body or query | Result |
 |---|---|---|
-| `POST /api/od/invitations/` | `{email, manager, groups[], departments[], grants[{role, place}], locale}` or a CSV file | `201 {id, expires_at, link}`. The link is returned once, so it can be copied when no relay is set (FR-30 edge) |
-| `DELETE /api/od/invitations/{id}/` | | `204` |
-| `POST /api/od/grants/` | `{role, audience, place}` | `201`; `403 cannot_grant_more_than_you_hold` |
+| `GET /api/od/me/` | | The caller's permissions by place, departments, language, and which settings tabs to show |
+| `GET`, `PATCH /api/od/people/{id}/` | `{manager, locale, departments[], groups[]}` | `409 manager_loop`; `422 reason_required` when the change widens the caller's own reach (6.3) |
+| `POST /api/od/people/{id}/deactivate` | `{confirm}` | Without `confirm`: `200 {depends: [{department, request_type, open_requests, pending_approvals}]}`, counts only. With it: deactivates. `409 last_org_admin`. The managers of each department are sent the list of what is affected (FR-02.6) |
+| `GET`, `POST /api/od/groups/`, `…/{id}/members/` | | `403 confers_more_than_you_hold` (6.3) |
+| `GET /api/od/groups/{id}/usage` | | Where the group is used: grants, request type lists, approval steps, shared views, dashboards. Names where the caller may see the place, counts otherwise (FR-03 edge) |
+| `GET`, `POST /api/od/departments/`, `…/{id}/members/` | | Members are managed with `dept.members.manage` (FR-03.4). The department row is locked first, so two people cannot each remove one of its last two managers. `409 last_manager` |
+| `GET`, `POST`, `PATCH /api/od/roles/` | `{name, place_type, permissions[], tier}` | `409 builtin_role` |
+| `POST /api/od/grants/`, `DELETE …/{id}/` | `{role, audience, place, reason}` | `201`; `403 cannot_grant_more_than_you_hold`; `422 reason_required` |
 | `GET /api/od/access/explain` | `?person=&place=` or `?person=&item=` | `{reasons: [{kind, role, via, since}]}` |
-| `POST /api/od/people/{id}/deactivate` | | `200 {open_requests, pending_approvals, request_types}` listing what still depends on them; `409 last_org_admin` |
-| `POST /api/od/items/{id}/emergency-access` | `{reason}` | `201 {expires_at}` |
-| `GET /api/od/items/{id}/` | | Read-only item with the fields, comments and files the caller may see |
-| `GET /api/od/overview/` | | `{requests: [{department, type, status, age_band, count}], projects: [{name, managers, task_count}]}` |
+| `POST /api/od/items/{number}/emergency-access` | `{reason}` | `201 {expires_at}` |
+| `GET /api/od/items/{number}/` | | Read-only item with the fields, comments and files the caller may see |
+| `GET /api/od/overview/` | | `{requests: [{department, type, status, age_band, count}], projects: [{name, managers, task_count}]}`. Drafts are not counted |
+| `GET /api/od/audit/`, `…/export` | `actor`, `action`, `target`, `from`, `to`, `ip` | Entries, redacted where needed. A filter on a hidden column leaves redacted rows out (11.6) |
 
 **Requests**
 
@@ -559,13 +820,18 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `POST /api/od/requests/` | `{type, for, answers}` | `201` draft |
 | `POST /api/od/requests/{id}/submit` | Header `Idempotency-Key` | `200 {number, status, steps: [{number, name, rule, state, skip_reason, approvers[], flagged}], next}`; `422` with per-question errors |
 | `GET /api/od/requests/{id}/` | | Status label such as "Waiting for approval (step 2 of 3: IT budget)", who it waits for, answers, public comments; private notes only for resolvers and managers |
-| `GET /api/od/approvals/mine/` | | Waiting assignments, oldest first |
+| `GET /api/od/approvals/mine/` | | Assignments in state `waiting` where the caller is approver or stand-in, oldest first |
 | `POST /api/od/approvals/{assignment}/decide` | `{decision: approve, reject or send_back, comment}` | `200`; `409 already_decided {by, at}`; `403 own_request` |
 | `GET /api/od/queues/{department}/items` | `filters`, `group_by`, `order_by`, `cursor` | Same row shape as Plane's task lists, plus `fields` |
 | `POST /api/od/requests/{id}/take` | | `200`; `409 already_taken {by}` |
 | `POST /api/od/requests/{id}/status` | `{status}` | `200`; `409 not_a_working_status` |
 | `POST /api/od/requests/{id}/{resolve, confirm, reopen, cancel, share-with-admins}` | | `200` |
-| `POST /api/od/requests/{id}/comments` | `{body, private}` | `201` |
+| `POST /api/od/requests/{id}/assign`, `…/priority` | `{resolver}`, `{priority}` | `200`. Needs `dept.requests.assign` (FR-13.4) |
+| `POST /api/od/requests/{id}/comments` | `{body, private}` | `201`. A mention of a person who cannot open the request is saved as plain text |
+| `GET /api/od/requests/{id}/mention-candidates` | `?q=` | Only people who can open this request (FR-14.2) |
+| `POST /api/od/requests/{id}/files` | `{name, size, type, comment}` | A signed upload in the shape of Plane's asset upload. Size and type limits are Plane's settings (FR-11.3) |
+| `POST`, `DELETE /api/od/requests/{id}/links` | `{task}` | The caller must be able to open the task (FR-13.8) |
+| `GET /api/od/request-types/{id}/draft/form`, `POST …/copy` | | The unpublished form for preview (FR-09.4); a copy as a new draft type (FR-09 edge) |
 | `POST /api/od/requests/{id}/rating` | `{score, comment}` | `200`; `409 rating_closed` after 7 days |
 
 **Fields, formulas, dashboards, reports**
@@ -573,6 +839,7 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | Call | Body | Result |
 |---|---|---|
 | `PUT /api/od/items/{id}/values` | `{field_id: value}` | `200` with values and recomputed formulas; `422` per field |
+| `GET /api/od/dashboards/{id}/cards/{card}/data.csv` | `filters` | The card's groups and values as CSV (FR-20.12) |
 | `POST /api/od/formulas/check` | `{source, scope, sample_item}` | `{ok, result_type, sample_result, errors: [{from, to, message}]}` |
 | `POST /api/od/dashboards/{id}/cards/{card}/data` | `{filters}` | `{computed_at, groups: [{key, label, values[], empty_count}], scope_notice, error}` |
 | `POST /api/od/projects/{id}/reports` | `{kind, sections, from, to, locale, page, orientation, client, fields, preview}` | `202 {id}`; `GET` returns state and a signed download link |
@@ -582,11 +849,17 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | Call | Note |
 |---|---|
 | `GET /api/od/branding/` | Open to everyone, including the sign-in page. Name, logo links, colour, support contact, version |
-| `PUT /api/od/settings/branding/` | Returns `warning` and `suggested_color` when contrast is below 4.5:1 (FR-01.4) |
+| `PUT /api/od/settings/branding/` | Returns `warning` and `suggested_color` when contrast is below 4.5:1 (FR-01.4). The page previews name, logo and colour in the browser before saving, with the same theme function, so no preview call is needed (FR-01.3) |
+| `GET`, `PUT /api/od/settings/organization/` | Default language, time zone, currency (FR-07.1). Shown on Plane's "General" settings page. The time zone is copied to Plane's workspace record, which nobody can edit otherwise |
 | `GET /api/od/settings/email/` | Returns `password_set: true or false`, never the password (FR-30.4) |
-| `PUT /api/od/settings/email/` | A missing `password` keeps the stored one |
+| `PUT /api/od/settings/email/` | A missing `password` keeps the stored one, unless the server, port or security setting changed. Then the stored password is deleted and must be entered again, so it is never sent to a different server |
 | `POST /api/od/settings/email/test` | `{to}` gives `{ok, explanation, relay_reply}` |
 | `GET /api/od/settings/email/failures/`, `POST …/{id}/retry` | FR-30.5 |
+| `GET`, `PUT /api/od/settings/sign-in/{provider}/`, `POST …/test` | Settings without secrets, `secret_set`, last test result. `409 untested` when switching on; `409 last_method` when switching off |
+| `GET`, `PUT /api/od/settings/ai/`, `POST …/models`, `POST …/test` | 11.11 |
+| `GET /api/od/jobs/failed/`, `POST …/{id}/retry`, `GET /api/od/backups/` | Failed jobs and Celery tasks; last backup and restore test (NFR-09, NFR-07) |
+| `GET`, `PUT /api/od/me/notification-preferences/` | FR-14.3. Shown on Plane's notification preferences page |
+| `GET`, `PUT /api/od/me/leave/` | FR-16.1. Shown in Plane's profile preferences |
 | `GET /api/od/health/live`, `/ready` | Open. `ready` checks the database, cache and broker |
 
 ## 11. Cross-cutting strategy
@@ -596,13 +869,19 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | Concern | Where it lives | Plane file touched |
 |---|---|---|
 | Django apps | `apps/api/orgdesk/` | None. `orgdesk/settings/production.py` starts with `from plane.settings.production import *` and adds our apps, middleware, template directory, email backend and URL file. `DJANGO_SETTINGS_MODULE` is set in our compose file; Plane's entry points only use `setdefault` (`apps/api/manage.py:10`, `plane/wsgi.py:16`, `plane/asgi.py:13`, `plane/celery.py:20`) |
-| URLs | `orgdesk/urls.py` lists ours, a few overrides, then `include("plane.urls")` | None |
+| URLs | `orgdesk/urls.py` lists ours, then the Plane addresses our views answer (section 10), then `include("plane.urls")`. Django uses the first match, so no Plane file changes | None |
 | Migrations | `orgdesk/*/migrations/` | None. Plane's lockfile command only lists apps whose name starts with `plane.` (`plane/db/management/commands/makemigrations.py:43-47`), so ours never appear in `migrations_lockfile.txt` |
-| Scheduled jobs | `orgdesk/core/apps.py` adds entries to `app.conf.beat_schedule` and removes `push-instance-metrics` | None |
+| Scheduled jobs | `orgdesk/core/apps.py` adds entries to `app.conf.beat_schedule` and removes `push-instance-metrics`. Because the scheduler keeps its jobs in the database, a migration also deletes the stored row. Two Plane tasks that call other sites are replaced by tasks of the same name that do nothing (11.9) | None |
 | Email templates | `orgdesk/templates/emails/…`, listed first in `TEMPLATES["DIRS"]` | None |
 | Tests | `apps/api/orgdesk/tests/`; markers registered in our `conftest.py` | None |
 | Deployment | `deployments/orgdesk/docker-compose.yml`, `apps/proxy/Caddyfile.orgdesk`, `apps/api/bin/docker-entrypoint-api-orgdesk.sh` | None |
 | Web | `apps/web/orgdesk/`, `apps/web/app/(orgdesk)/` | Section 12 |
+
+**Three ways to change what Plane does, in order of preference.**
+
+1. **Use what Plane left open:** the route extension file, the empty filter hooks, the stubs for work item types and custom properties, the unused navigation hook, configuration keys, template directories. No patch.
+2. **Answer the same address** with our view (server only). No patch, and Plane's page keeps working because the response shape is Plane's. The route decision test fails if Plane changes or removes an address we answer, so a merge cannot silently bypass one of our views.
+3. **Patch the Plane file,** as one import and one call into `orgdesk` wherever possible: a patched component asks ours for extra rows, columns, tabs or a replacement child, and keeps its own code otherwise. A patch that would rewrite most of a Plane file is a sign to wrap the component instead.
 
 **Patch register.** `docs/PATCHES.md` lists every change to a Plane file with its reason and requirement. Each change is wrapped in `ORGDESK-PATCH(Pn)` comments. A test counts the markers in the tree and fails if the register and the code disagree.
 
@@ -614,7 +893,8 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 4. Run the canary sweep, the access matrix and the guard tests.
 5. Run `pnpm --filter=@plane/i18n sync:check`. New English keys fail it until they have Arabic.
 6. Run Plane's migrations and ours on a copy of production data.
-7. Read Plane's release notes for new background tasks and new outbound calls, and update the gate decisions and section 11.9 if needed.
+7. Run the promotions check (11.3). A new outside link, upgrade offer or "what's new" entry fails it until it is removed or allowed with a reason (FR-01.8).
+8. Read Plane's release notes for new background tasks and new outbound calls, and update the gate decisions and section 11.9 if needed.
 
 ### 11.2 Languages and right-to-left
 
@@ -635,12 +915,18 @@ Chosen: the third.
 
 **Right-to-left.**
 
-- `<html lang dir>` is set when the app starts and when the language changes. Today `lang` is fixed to `en` and `dir` is never set (`apps/web/app/root.tsx:58`, `packages/i18n/src/core/set-language.ts:16`).
+- `<html lang dir>` is set when the app starts and when the language changes. Today the page is served with `lang="en"` (`apps/web/app/root.tsx:58`), Plane updates `lang` when the language changes (`packages/i18n/src/core/set-language.ts:16`), and `dir` is never set.
 - The component library already supports it: `@makeplane/propel` 0.9.7 uses logical classes and ships a `DirectionProvider`, which we mount at the root.
 - Plane's own code has about 550 physical classes such as `ml-2` and `text-left` (456 in web). Rewriting them in source would conflict with every merge. Instead, a small PostCSS plugin of ours runs after Tailwind and rewrites physical declarations in the compiled stylesheet to logical ones: `margin-left` to `margin-inline-start`, `left` to `inset-inline-start`, `text-align: left` to `start`, and so on. In left-to-right the result is identical. In right-to-left everything mirrors. A subtree marked `dir="ltr"` stays unmirrored, which is how the Gantt chart, code and item codes such as `IT-142` are kept left to right (FR-07 edges).
 - What the plugin cannot fix is found by a screenshot sweep of the main screens in Arabic and patched one by one: horizontal transforms, direction arrows, and JavaScript that computes positions.
 - New code uses logical classes only; a lint rule enforces it in `apps/web/orgdesk/`.
-- Mixed text (FR-07.4): values typed by people are rendered with `dir="auto"`, and codes and numbers are wrapped in `<bdi>`.
+- Mixed text (FR-07.4): Plane's own titles, descriptions and comments need this as much as our screens, so one global style rule gives text elements `unicode-bidi: plaintext`, which lets each paragraph take the direction of its first strong letter without a patch per component. In our own screens, values typed by people use `dir="auto"` on an inner element (on an element with margins it would flip the margins too), and codes and numbers are wrapped in `<bdi>`.
+
+**Text that is not in Plane's catalogue (FR-07.1, FR-01.2).** Translating the catalogue does not make Plane Arabic. Plane also has English written directly in its components: about 200 lines with a literal toast title and about 100 text nodes in `apps/web`, and the error texts its API returns.
+
+- **Toasts** are all raised through one function (`packages/blocks/src/toast/index.ts:7`). One patch there passes the title and message through a second catalogue, `literals/{en,ar}.json`, keyed by the English text. A build script collects every literal `title:` and `message:` in the web code, and the check fails when one has no Arabic, so a Plane update that adds a toast is caught the same way as a new catalogue key. Known API error texts are in the same catalogue; an unknown one is shown in English.
+- **Text nodes** on the screens of the M1 acceptance path are moved into the catalogue one by one. Each is a patch and is counted in the register (W20).
+- The product name is replaced at the same two places, so "Plane" in a toast or a moved text is covered.
 
 **Bilingual names (FR-07.3).** Two columns in our tables; the serializer returns both and a resolved `label`. Plane's own names (project and state names) stay single-valued; request statuses get both languages through `od_req_status`.
 
@@ -650,8 +936,8 @@ One row, `od_core_branding`, with a `version` that goes up on every save.
 
 | Surface | How it reads the brand |
 |---|---|
-| Web | Fetches `/api/od/branding/` before first paint (it already waits for `/api/instances/`, `apps/web/lib/wrappers/instance-wrapper.tsx:25-29`). Sets the title, favicon and manifest link, and applies the colour with Plane's existing `applyCustomTheme` (`packages/utils/src/theme/theme-application.ts:94-144`), on the sign-in page too. Plane's two logo components render the uploaded logo, or the name as text |
-| Text that says "Plane" | An i18next post-processor replaces the word "Plane" with the product name in every translated string, so the 106 English occurrences need no edits |
+| Web | Fetches `/api/od/branding/` before first paint (it already waits for `/api/instances/`, `apps/web/lib/wrappers/instance-wrapper.tsx:25-29`). Sets the title, favicon and manifest link, and applies the colour with Plane's existing `applyCustomTheme` (`packages/utils/src/theme/theme-application.ts:94-144`), on the sign-in page too. That function also takes a neutral colour and a light or dark mode and recolours the greys; we pass Plane's default neutral for the person's mode, so only the accent changes. Plane's two logo components render the uploaded logo, or the name as text |
+| Text that says "Plane" | An i18next post-processor replaces the word "Plane" with the product name in every translated string, so the 106 English occurrences in the catalogue need no edits. The same replacement runs in the toast function. The remaining places where the word is written in a component (53 lines in `apps/web`) are patched with the text nodes above |
 | Admin console | Same endpoint for title and logo |
 | Emails | Our base template reads the row when rendering; the logo is attached inline, not loaded from another site |
 | PDFs | The report model carries the name, colour and logo |
@@ -660,7 +946,35 @@ Saving needs no restart because every surface reads the row, at most 60 seconds 
 
 Logos may be PNG, JPEG, WebP or SVG. An SVG is parsed with `lxml` (already installed) against a list of allowed elements and attributes and is refused if anything else is found. Logos are only ever shown through `<img>`.
 
-The About page is one of our routes. It shows the licence, the `source_url` from organization settings and "based on Plane", and it has no branding switch (FR-01.5).
+The About page is one of our routes, opened from the help menu. It shows the licence, the `source_url` from organization settings and "based on Plane", and it has no branding switch (FR-01.5).
+
+**Removing Plane's promotions (FR-01.6).** These are removed at the place that mounts them, so the component files themselves stay untouched and merge cleanly:
+
+| What | Where it is mounted | Change |
+|---|---|---|
+| "Star us on GitHub" | `apps/web/components/navigation/top-navigation-root.tsx:95` (component in `star-us-link.tsx`) | Mount removed |
+| Help menu: docs, contact sales, what's new, forum | `apps/web/components/workspace/sidebar/help-section/root.tsx:61-73` | The menu lists the organization's links and "About" instead (FR-01.7) |
+| "What's new" window | `apps/web/components/global/product-updates/modal.tsx:22`, opened from the help menu | No longer opened |
+| "Community" badge and upgrade window | `apps/web/components/sidebar/sidebar-wrapper.tsx:87` (`edition-badge.tsx`, `license/modal/upgrade-modal.tsx`) | Mount removed |
+| Billing and plans | `packages/constants/src/settings/workspace.ts:44` | Settings entry removed. Webhooks (`:58`) is hidden, not deleted, until a version that respects access exists |
+| Command menu: docs, forum, report a bug on GitHub | `apps/web/components/power-k/config/help-commands.ts:40-66` | Commands removed |
+| Invitation page: GitHub and forum links | `apps/web/app/(all)/workspace-invitations/page.tsx:141, 148` | Links removed |
+| Paid-feature advert | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx:23` | Page shows "not found" |
+| Other links to Plane's site | Error page, projects settings page, estimates, terms line, maintenance message, `packages/constants/src/endpoints.ts:27-33`, `metadata.ts:13, 22`, `settings/docs.ts:10-20` | Removed or pointed at the organization's support contact |
+| Admin console | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx:33-43`, `general/form.tsx:118`, `components/instance/setup-form.tsx:324`; AI page entry in `apps/admin/hooks/use-sidebar-menu/core.ts:46-51` | Links removed. The AI entry is removed because AI is set in workspace settings |
+| Emails | `apps/api/templates/emails/**` | Every Plane template that can still be sent has a replacement of the same name in our template directory |
+
+Plane's home page has no active promotion: its "new at Plane" and tutorial widgets have no component and the API skips them (`apps/web/components/home/home-dashboard-widgets.tsx:22-54`, `plane/app/views/workspace/home.py:31-35`).
+
+**The promotions check (FR-01.8).** `scripts/orgdesk/check-promotions` runs in CI and in the merge routine. It fails when:
+
+1. a source file in `apps/web`, `apps/admin`, `packages` (English and Arabic catalogues only) or our email templates contains an address on another site, or one of a list of promotion words ("upgrade", "star us", "what's new", "Pro", "Business", "Enterprise" as plan names), that is not in `docs/outside-links.json` with a reason;
+2. a component on the "must not be mounted" list (star link, edition badge, upgrade window, product updates, billing, upgrade badge, bulk-operations upgrade banner, latest-feature block) is imported by any file other than the ones allowed;
+3. a Plane email template has no replacement and is not listed as never sent.
+
+The allowlist starts with the About page's source link, the sign-in provider's addresses, and standards addresses such as XML namespaces. A Plane update that adds a banner therefore fails the merge until someone looks at it.
+
+**First visit.** Plane sends a new person to `/onboarding` until `is_onboarded` is true (`apps/web/lib/wrappers/authentication-wrapper.tsx:61-65, 147`). Our sign-in hook sets it, with `last_workspace_id`, so nobody sees Plane's onboarding or its workspace creation step.
 
 ### 11.4 PDF
 
@@ -701,18 +1015,22 @@ A timeline is cut by Django into pages of N columns by M rows; each page repeats
 
 Jobs that use it: target warnings and breaches, approval reminders and escalations, closing five working days after resolution, stand-in refresh, recurring and reminder jobs for tasks, formula recalculation, the daily `TODAY` run, emergency access expiry, field purge after 30 days, report rendering, emails, automation runs, backup age checks.
 
-**Automation (FR-17).** A change to an item emits an event with a `chain_id` and a `depth`. A matching rule becomes a job. Its actions call the same services as people do, as the rule's author: each action re-checks `access.can(author, …)` and stays within the rule's department or project. Changes made by a rule emit events with `depth + 1`; at depth 10 the chain stops and is reported. Ten failures in a row switch the rule off and notify the author. When the author is deactivated, their rules are paused. The action list is a fixed enumeration with no approval action.
+**Changes made through Plane's own endpoints.** Project tasks are still created and edited by Plane's views. Those views raise no event we could listen to: Plane has no signals on its work item model, requests are not wrapped in a transaction, and several paths use `bulk_update`, which skips `save()` (`plane/app/views/issue/base.py:1183`, `plane/app/views/issue/sub_issue.py:266`, `plane/app/views/issue/archive.py:341`, `plane/bgtasks/issue_automation_task.py:72, 135`). So one database trigger on `issues`, `issue_assignees` and `issue_labels` writes a row to the job table for every insert, update and delete, with the item and the columns that changed. Because it is a trigger, it is in the same transaction as the change and it also sees bulk updates and background tasks. The job runs formula recalculation and automation for that item, normally within a second. Who did it and from where is recorded by the gate (5.5), which is the part a trigger cannot know.
 
-**Notifications (FR-14).** `core.notify(event, recipients)` checks that each recipient may open the item, then writes a row in Plane's `notifications` table, so there is one bell. The row holds only what that recipient may see, so a private note never reaches the requester. Emails are jobs: "you must act" is sent at once; other updates for the same person and item are merged into one email after five minutes, through the job's `dedupe_key`. Access is checked again when the email is sent.
+**Automation (FR-17).** A change to an item emits an event with a `chain_id` and a `depth`: from our services directly, and from the trigger above for changes made through Plane. A matching rule becomes a job. Its actions call the same services as people do, as the rule's author: each action re-checks `access.can(author, …)` and stays within the rule's department or project. Changes made by a rule emit events with `depth + 1`; at depth 10 the chain stops and is reported. Ten failures in a row switch the rule off and notify the author. When the author is deactivated, their rules are paused. The action list is a fixed enumeration with no approval action. "Create a linked task" creates the task in a project where the rule's author may add tasks, which for a department's rule is a project outside the department (FR-17.4 as amended). "Add a person to follow" writes Plane's own subscriber row.
 
-**Email delivery (FR-30).** `EMAIL_BACKEND` is set to our subclass of Django's SMTP backend. Plane sends every email through `get_connection(...)`, which uses that setting, so every email, Plane's included, passes one place. It applies the sender name, replaces "Plane" in subjects, records the result in `od_core_email`, and on failure stores the relay's reply. `core.mail.explain()` turns `smtplib` errors into plain sentences. Settings are read from the database for each send (`plane/license/utils/instance_value.py:17-59`), so a change needs no restart. If the secret key changed and the password no longer decrypts, the settings page says so and asks for it again.
+**Notifications (FR-14).** `core.notify(event, recipients)` checks that each recipient may open the item, then writes a row in Plane's `notifications` table, so there is one bell and one inbox. The row holds only what that recipient may see, so a private note never reaches the requester. Plane's list query returns only rows whose `entity_name` is "issue", while its unread count includes everything (`plane/app/views/notification/base.py:64-66, 207-217`), so our view at that address lists our notices too, and patch W13 lets Plane's notice card draw them: a title, one line of text and what to open. Notices not about an item (self-granted access, a finished report) use the same card. This is needed in M1, for FR-04.11 and FR-04.12. A person switches kinds of notice off on Plane's notification preferences page; kinds that need their action cannot be switched off (FR-14.3). Emails are jobs: "you must act" is sent at once; other updates for the same person and item are merged into one email after five minutes, through the job's `dedupe_key`. Access is checked again when the email is sent.
+
+**Email delivery (FR-30).** `EMAIL_BACKEND` is set to our subclass of Django's SMTP backend. Plane sends every email through `get_connection(...)`, which uses that setting, so every email, Plane's included, passes one place. It applies the sender name, replaces "Plane" in subjects, records the result in `od_core_email`, and on failure stores the relay's reply. `core.mail.explain()` turns `smtplib` errors into plain sentences. The stored body is emptied once an email is delivered. Settings are read from the database for each send (`plane/license/utils/instance_value.py:17-59`), so a change needs no restart. If the secret key changed and the password no longer decrypts, the settings page says so and asks for it again.
 
 ### 11.6 Audit log
 
 - **Writing.** `core.audit.record(action, actor, target, before, after, reason)` is called by the services, inside their transactions. `action` is an enumeration, and each action has a schema of keys allowed in `before` and `after`. Schemas contain identifiers and setting names, never titles, answers, comments or file names. Keys marked secret are dropped (FR-06.7).
 - **References.** An entry about a request, task or project stores its ID and its number, for example `IT-142`. An approval entry points at the decision row and does not copy the comment.
 - **Immutability.** There is no update or delete endpoint, the model refuses to save an existing row, and guard G5 refuses the SQL. A hash chain was considered and left out: FR-06.5 is about the product, and the spec accepts that database access is outside its scope.
-- **Reading (FR-06.3).** The list endpoint requires `org.audit.read`. For each entry about a private item it asks `access.can_open(viewer, item)`. If not, the entry shows the time, the action, the place and the number, and hides the actor and details (section 15, conflict 2).
+- **Changes made in Plane's screens.** The gate writes the entry after a successful write on a route marked for it: deleting a project or work item, asking for an export, changing project settings (5.5). The entry carries `ai_assisted` when the change was confirmed from an AI proposal (11.11).
+- **Reading (FR-06.3).** The list endpoint requires `org.audit.read`. For each entry about a private item it asks `access.can_open(viewer, item)`. If not, the entry shows the time, the action, the place and the number, and hides the actor, the address, the reason and the details (section 15, conflict 2).
+- **Filtering must not undo the redaction.** If an org admin filters by a person and gets redacted rows back, every row is known to be that person's. So a filter on any hidden column (actor, address, reason) leaves out the rows that would be redacted for this reader, in the list and in the export. Filters on time, action, place and number apply to all rows. A test covers this.
 - **Always with a reason.** Emergency access, sharing with org admins and self-granted access cannot be recorded without `reason` (FR-06.4).
 - **Other.** `actor_name` is copied at write time, so a deactivated person still appears. `rule_id` names an automation rule. Exporting the log is itself recorded.
 
@@ -731,6 +1049,10 @@ Jobs that use it: target warnings and breaches, approval reminders and escalatio
 
 **Health checks.** `/api/od/health/live` and `/ready` are open and reveal nothing. Load balancers call them directly.
 
+**Workers.** Plane's image starts one or two API processes by default (`.env.example:57`). Our compose file sets the number from the server's cores.
+
+**Long answers.** AI text is streamed for as long as a slow model writes, which can be minutes. The owner's load balancer must allow a response that long; many cut a response after 30 or 60 seconds by default. The stream sends a keep-alive line every 10 seconds, and the deployment guide names the setting to raise.
+
 **Backups (NFR-07, NFR-08).** A `backup` container runs once a day:
 
 1. `pg_dump` in custom format.
@@ -744,8 +1066,9 @@ Jobs that use it: target warnings and breaches, approval reminders and escalatio
 
 - **Matching (FR-05.3).** `identity.resolve_user()` replaces Plane's lookup by email alone (`plane/authentication/adapter/base.py:315`). It looks for an `accounts` row with the provider and the provider's permanent ID. If there is none, it accepts a verified email on a domain approved for that provider and links it. If the account found by email is already linked to a different permanent ID at that provider, it refuses and notifies org admins: the address has been given to someone new.
 - **Google domain (FR-05.2).** The provider passes on Google's `hd` value; a mismatch is refused. Plane already refuses unverified emails (`plane/authentication/provider/oauth/google.py:112-116`).
-- **Invitations (FR-02.3, SRS section 8.1).** Plane lets anyone register an invited address, because it only checks that an invitation exists (`plane/authentication/adapter/base.py:108`). `invitations.may_register()` replaces that check: password registration must present the invitation's secret, and single sign-on must match an open invitation. We use our own invitation table; Plane's invitation routes are disabled. On first sign-in the presets are applied in one transaction (FR-02.2).
-- **Deactivation (FR-02.6).** Sessions are rows with an indexed `user_id` (`plane/db/models/session.py:17-20`), so they are deleted at once. The account is made inactive and the projector removes its memberships; history stays.
+- **Invitations (FR-02.3, SRS section 8.1).** Plane lets anyone register an invited address, because it only checks that an invitation exists (`plane/authentication/adapter/base.py:108`). `invitations.may_register()` replaces that check: password registration must present the invitation's secret, and single sign-on must match an open invitation. An invitation is Plane's own row with our extension row beside it (9.2), created through Plane's Members page, whose addresses our views answer. The link carries our secret, of which only the hash is stored, and it expires. On first sign-in the presets are applied in one transaction (FR-02.2).
+- **First sign-in.** `invitations.on_sign_in()` applies the presets, and sets `is_onboarded` and `last_workspace_id` so Plane's onboarding pages are skipped (11.3).
+- **Deactivation (FR-02.6).** Sessions are rows with an indexed `user_id` (`plane/db/models/session.py:17-20`), so they are deleted at once. The account is made inactive and the projector deactivates its memberships; history stays. An open page connection is closed within 60 seconds (patch L2). One job per affected request repairs approval steps the person was in (7.3), their open requests as a resolver return to Open, and their automation rules are paused. Before confirming, the org admin sees how many open requests and approvals depend on the person, by department and request type; the managers of each department are told which ones. Plane's own "delete my account" is disabled at the gate.
 - **Testing a method (FR-05.6).** A test sign-in runs the provider round trip with a marker in the state and reports the result without starting a session. A method can be switched on only after a passing test of its current settings. The last enabled method cannot be switched off.
 - **Emergency sign-in (FR-05.7).** One local account can enter the admin console at `/god-mode` with a password and a time-based code (`pyotp`, new, required by this criterion). Our sign-in view wraps Plane's. The account has no grants and is not a workspace member, so it can repair sign-in and email settings and read nothing else.
 - **M7.** OpenID Connect reuses the Google path with a discovery document. SAML adds `python3-saml`. Both feed the same `resolve_user()`.
@@ -758,7 +1081,13 @@ Jobs that use it: target warnings and breaches, approval reminders and escalatio
 | Scout APM loaded in production | `plane/settings/production.py:17` | Removed from the app list in our settings |
 | Version check against GitHub at every API start | `plane/license/management/commands/register_instance.py:35-46` | Our entry script calls a subclass of the command that skips it |
 | Email templates load images from other sites | `apps/api/templates/emails/**` | Our templates attach images |
-| The instance endpoint tells anonymous callers the instance ID and email allowlist | `plane/license/api/serializers/instance.py:16` | A wrapper view in our URL file removes those fields |
+| The instance endpoint tells anonymous callers the instance ID and email allowlist | `plane/license/api/serializers/instance.py:16` | Our view at the same address removes those fields |
+| The server fetches the title and icon of every link a person adds to a work item | `plane/bgtasks/work_item_link_task.py:113, 215, 263` | The task is replaced by one of the same name that does nothing. Links keep the title the person typed |
+| Image search at Unsplash | `plane/app/views/external/base.py:216-246` | Route disabled. The cover picker offers upload only |
+| AI calls to OpenAI's cloud | `plane/app/views/external/base.py:131` | Routes disabled. AI help calls only the server the org admin entered (11.11) |
+| Usage metrics queued again at each API start | Plane's start command | The telemetry flag is forced off, and the task does nothing when it is off |
+
+The only outbound calls that remain are the email relay, the sign-in provider, the backup target and the AI server.
 
 ### 11.10 Errors, logging and tests
 
@@ -771,97 +1100,234 @@ Jobs that use it: target warnings and breaches, approval reminders and escalatio
 | Test | What it proves | Fails when |
 |---|---|---|
 | **Route decisions** | Every URL pattern the server resolves has exactly one gate decision, and every `od` view declares an access rule | An endpoint is added, by us or by Plane, without an access decision; or a decision is left behind |
-| **Canary sweep** | A fixture creates a request, a personal task and a private project task whose every text field holds a unique marker. Nine personas (org admin with no other grant, unrelated employee, requester, approver, stand-in, resolver of another type, manager of another department, member of another project, anonymous) call every allowed `GET` route with IDs from the fixture. No response may contain a marker unless the persona is on that item's allow list, and a refusal must be a 404 | Any route, old or new, shows content to the wrong person |
+| **Canary sweep** | A fixture creates a request, a draft request, a personal task and a private project task whose every text field holds a unique marker, and a restricted custom field with a marker value. Fourteen personas call every route the gate marks as returning data, `GET` or `POST` (card data and the formula checker are `POST`), with IDs from the fixture: org admin with no other grant, unrelated employee, requester, approver, approver of a later step, stand-in, resolver of another type, department member who is not a resolver, manager of another department, member of another project, Viewer, a member without access to the restricted field, a person removed from the project, and a deactivated person, plus an anonymous caller. No response may contain a marker unless the persona is on that item's allow list, and a refusal must be the one 404 body. Markers cannot catch a wrong total, so for every route that returns counts the sweep also compares each persona's totals with the totals of a persona who sees nothing: they must be equal unless the persona is on the allow list. The fixture exists from the first gate ticket and grows with every ticket | Any route, old or new, shows content or a count to the wrong person |
+| **Promotions** | The check in 11.3 | A Plane update brings a new promotion or outside link (FR-01.8) |
 | **Access matrix** | A table of permission × role × place, with at least one allow and one deny case per permission in the catalogue | A permission is added without tests (NFR-12) |
 | **Requirement coverage** | Tests carry `@pytest.mark.fr("FR-12.7")`. A meta-test reads the criteria of FR-04, FR-12, FR-13 and FR-16 from `docs/specs/` and fails if one has no test | An approval outcome or access rule lacks a test (NFR-12) |
 | **Approval engine** | Table-driven tests for every transition and every edge in the specs, and two-connection tests for the races in 7.4 | |
-| **Guards** | Each of G1–G6 refuses the forbidden write | |
+| **Guards** | Each of G1–G6 refuses the forbidden write. Run in our own test database, which is built with migrations; Plane's suite keeps its own database without guards | |
 | **Patch register** | Markers in code equal entries in `docs/PATCHES.md` | |
 | **Formulas** | Golden files for parse, type and evaluate; random input never raises anything but a formula error and never exceeds the limits | |
 | **Languages** | Plane's sync check and our catalogue check | A string exists in one language only (FR-07.6) |
-| **Screens** | Playwright (new, development only) drives the milestone acceptance path in English and Arabic on a phone-sized and a desktop window, with `axe` checks (NFR-10, NFR-11) and Arabic screenshots | |
-| **Load** | A command seeds 250 people, 100,000 items and ten fields each; a script replays the 20 most-used calls with 50 concurrent sessions and reports the 95th percentile, and the time for a 12-card dashboard | NFR-01 or NFR-02 is missed. Run at the end of M2 and M4 |
+| **Screens** | Playwright (new, development only) drives the milestone acceptance path in English and Arabic on a phone-sized and a desktop window, with `axe` checks (NFR-10, NFR-11) and Arabic screenshots. Chromium in M1; Firefox and WebKit are added before launch (NFR-13) | |
+| **Load** | A command seeds 250 people, 100,000 items and ten fields each; a script replays the 20 most-used calls with 50 concurrent sessions and reports the 95th percentile. It includes sorting and grouping a large list by a custom field, and a 12-card dashboard | NFR-01 or NFR-02 is missed. Run at the end of M2 and M4 |
+| **AI** | A fake AI server in the test stack answers slowly, wrongly, with HTML, with injected instructions and with broken lines. Tests check streaming, stop, the size budget, cleaning, and that nothing is saved without a confirmed call (FR-31, FR-32) | |
 | **Restore** | `restore-test.sh` | NFR-07 |
+
+### 11.11 AI help (FR-31, FR-32)
+
+**What Plane has today.**
+
+| Part | State in `v1.5.2` |
+|---|---|
+| Endpoints | Two, `…/ai-assistant/` (`plane/app/urls/external.py:15, 20`). Fixed cloud model names (`plane/app/views/external/base.py:42-66`), a key is mandatory (`:103`), and the client is built as `OpenAI(api_key=…)` with no address (`:131`), so it cannot reach our server. No streaming, no time limit. The answer is returned as HTML made by replacing line breaks |
+| Settings | Keys `LLM_API_KEY`, `LLM_PROVIDER`, `LLM_MODEL` in Plane's encrypted configuration table (`plane/utils/instance_config_variables/core.py:216-242`). The flag `has_llm_configured` is `bool(LLM_API_KEY)`, on an endpoint cached for two hours (`plane/license/api/views/instance.py:34, 139`) |
+| Work item description | Two buttons, shown when the flag is true (`apps/web/components/issues/issue-modal/components/description-editor.tsx:247, 266`). "I'm feeling lucky" inserts the answer with no accept step (`:111-135`). "AI" opens a popover that has one, "Use this response" (`apps/web/components/core/modals/gpt-assistant-popover.tsx:172-183`) |
+| Page editor | An AI menu that is disconnected in four places: `"ai"` is in the disabled list (`apps/web/hooks/use-editor-flagging.ts:35-48`); the menu component is rendered nowhere (`packages/editor/src/components/menus/ai-menu.tsx:18`); its one item returns early (`apps/web/components/pages/editor/ai/menu.tsx:42-48`); and its service calls `/rephrase-grammar/`, which the API does not have (`apps/web/services/ai.service.ts:37-43`). It already has the buttons "Replace selection" and "Add to next line" (`menu.tsx:233-249`) |
+
+We keep Plane's buttons, menu, flag and settings keys, and replace what stands behind them.
+
+**The server we design for.** The owner's server was tried from the API container with the installed `openai` 1.63.2: llama.cpp, a 4-billion-parameter model, a context of 4,096 tokens, no key. Listing models and a streamed chat answer work. It wrote about one word every seven seconds. Output forced to a JSON schema and tool calling could not be confirmed: those calls timed out. The design therefore assumes a small, slow model with a short context, and follows six rules.
+
+1. Every answer is streamed and can be stopped.
+2. Prompts are small and have a size budget.
+3. No tool calling. The model never fetches anything.
+4. One small proposal at a time, checked by code line by line.
+5. Code does everything that needs no model: matching names, reading dates, building filters, counting, checking access.
+6. Nothing is saved until the person confirms it.
+
+**Settings (FR-31.1 to 31.6, 31.11 to 31.13).** A tab "AI" in workspace settings, for holders of `org.ai.manage`. Values are stored in Plane's configuration table: Plane's `LLM_API_KEY` (encrypted) and `LLM_MODEL`, and three new keys, `LLM_BASE_URL`, `LLM_ENABLED` and `LLM_CONTEXT_TOKENS` (default 4,096). Our settings service creates the new keys, because Plane's configuration endpoint only updates keys that exist (`plane/license/api/views/configuration.py:43-59`). Every call reads them from the database, so a change needs no restart.
+
+| Call | Behaviour |
+|---|---|
+| `GET /api/od/settings/ai/` | `{enabled, address, model, key_set, context_tokens, last_test}`. Never the key |
+| `PUT /api/od/settings/ai/` | Saving a different address deletes the stored key, so a key is never sent to a new server. Returns `warning: public_address` when the host resolves to an address on the public internet. Refuses link-local addresses, such as cloud metadata, and anything that is not `http` or `https`. The change is audited without the key |
+| `POST /api/od/settings/ai/models` | The models the server reports, for the address and key typed, before saving. The org admin may also type a name |
+| `POST /api/od/settings/ai/test` | Sends one short question limited to a few words. Answers in plain words: whether the server answered, whether the model exists, the time to the first word, words per second, and whether a three-line proposal came back in a readable form. The server's raw reply is never shown; each failure has a fixed explanation |
+
+No key is needed: the client sends a placeholder when none is set. Redirects are refused. Time limits: 30 seconds to connect, two minutes to the first word (a model may still be loading), ten minutes in total.
+
+**Streaming and stopping (FR-31.14).** `POST /api/od/ai/write` and `POST /api/od/ai/propose` answer with an event stream: `waiting` (place in line), `delta` (text) or `item` (one checked proposal row), `done`, `error`, and a keep-alive line every ten seconds. Plane's API already runs under an asynchronous server (`apps/api/bin/docker-entrypoint-api.sh:38`) and already streams a response through the same middleware (`plane/app/views/page/base.py:514`). The view is asynchronous and uses the client's asynchronous form, so a slow answer holds no worker thread. "Stop" closes the browser's connection; the view then closes its connection to the AI server, which stops writing.
+
+**Load.** One run per person at a time, and `LLM_PARALLEL` runs in total (default 1), counted in Valkey with an expiry. A person who must wait sees their place in line. A run lives in the web app's store, not on the server, so the person can close the window and keep working, and is told with a toast when it is ready. Leaving or reloading the app cancels the run; nothing was saved, so nothing is lost but time.
+
+**Size budget.** The server cannot count tokens for an unknown model, so it estimates: one token per three Latin characters and one per two Arabic characters. Instructions take at most 300 tokens. For writing help the text may fill 40% of the context and the answer gets the rest. A longer selection is refused before anything is sent, with "Select a shorter passage" (FR-31 edge). Where the server assembles the input itself, it trims by a fixed rule and says how much was used, for example "12 of 40 comments" (FR-32 edge).
+
+**What is sent (FR-31.9).** The fixed instruction for the chosen action, in English or Arabic, and the text the person selected or typed. No names, IDs or other fields. Nothing is sent until the person presses a button. Nothing sent or received is stored or logged; the audit log records setting changes only (FR-31.11).
+
+**Cleaning the answer (FR-31 edge).** While streaming, the server drops the model's reasoning (the separate reasoning field, and anything between `<think>` tags), removes HTML with `nh3`, which is already installed, removes images, and removes any link whose address was not in the text that was sent. The editor inserts the result as text, and only after the person accepts it (FR-31.10).
+
+**Writing help on the web (FR-31.7, 31.8).**
+
+- The instance view at Plane's address sets `has_llm_configured` to "AI is switched on and an address and model are set", uncached. Plane's buttons already obey this flag, so they disappear when AI is off.
+- **Work item description.** Both buttons stay where they are. "I'm feeling lucky" now opens the same popover with its instruction filled in, so nothing is inserted without "Use this response". The popover streams, has "Stop", and offers fixed actions: improve, fix spelling and grammar, shorter, longer, translate to Arabic or English, and a free instruction.
+- **Page editor.** Plane's menu is mounted, `"ai"` leaves the disabled list when the flag is true, and its actions call our stream. "Replace selection" and "Add to next line" are the accept step.
+- Both use one hook in `apps/web/orgdesk/ai/`.
+
+**The assistant (FR-32).**
+
+```mermaid
+sequenceDiagram
+  participant P as Person
+  participant W as Web app (Plane screen)
+  participant A as ai.propose
+  participant M as AI server
+  participant G as Gate + Plane endpoints
+  P->>W: notes or a question, in a Plane screen
+  W->>A: POST /api/od/ai/propose (kind, text, where)
+  A->>A: load only what this person can open, build a small prompt
+  A->>M: one streamed request, no tools
+  M-->>A: lines of text
+  A->>A: check each line, match names and dates by code
+  A-->>W: checked proposal rows, one by one
+  P->>W: edits, unticks, confirms
+  W->>G: Plane's normal create and update calls, marked AI-assisted
+  G->>G: the person's own permissions, then the audit entry
+```
+
+**Proposal format.** The model is asked for one short JSON object per line. Each line is parsed and checked on its own. A line that cannot be read is dropped and counted; if none can be read, the person sees "The AI server's answer could not be read. Nothing was changed." (FR-32 edge). When the settings test found that the server can force JSON output, the request asks for it; the design never depends on it.
+
+| Feature | What the model gets | What it returns | What code does |
+|---|---|---|---|
+| FR-32.1 Notes into work items or personal tasks | The notes, trimmed to the budget | Per line: a title, and optional words for details, due date, priority, assignee and labels | Reads the date words (today, tomorrow, weekdays, "in 3 days", dates; English and Arabic). Matches assignee and label words against the members and labels of the project the person chose. Unknown or ambiguous words are left empty and marked. The project is never chosen by the model |
+| FR-32.2 Sub-tasks | Title and description of the open work item | Per line: a title | Sets the parent. Saved through Plane's sub-item endpoint |
+| FR-32.3 Summaries | A work item: its description and its newest comments within the budget, loaded with the person's access. A cycle or project for a period: a fact sheet that code computes (counts by state, finished, late, added, and as many titles as fit) | Plain text, streamed | Says how much was used. The summary is text on the screen; the person may insert it as a comment or into a page |
+| FR-32.4 Questions | The question and the names of the fields this person can filter by | One line: conditions as field, operator and words | Checks the fields against the person's visible fields, turns words into values, builds Plane's filter, and opens Plane's own list with that filter in the filter bar. Results come from Plane's normal list endpoint. The model never sees an item, so it cannot count or mention one the person cannot open |
+| FR-32.5 Request type and form (M3) | First: the sentence and up to eight request types the person may submit, picked by code from shared words. Then: the sentence and the chosen type's questions | First a number, then per line a question number and answer words | Answers pass the field validators; a failing one is left empty and marked. Saved as a draft by the person. Never submitted |
+| FR-32.6 Bulk changes | The instruction and the names of fields that can be changed | One line: the fields to set, as words | The items are those in the list the person is looking at, at most 50, never chosen by the model. Code computes before and after for each and shows the table. Each confirmed row is saved through Plane's normal update |
+
+Plane's multi-select is switched off in this edition (`apps/web/hooks/use-bulk-operation-status.ts`), so FR-32.6 uses the current list, and the editable table is where the person chooses (FR-32.7).
+
+**Permissions and injected instructions (FR-32.8, FR-32.9).**
+
+- The only input is what the person typed and the one item or page they have open, loaded with their own access. Names are matched only among the people, projects and labels they can see.
+- Text taken from items, comments and notes is placed after the instruction, inside a marked block, and the instruction says it is content. This makes an injected instruction less likely to be followed. The design does not rely on it.
+- What the design relies on is structure. The model's output can only become proposal rows of a closed shape, and there is no row for approving, rejecting, sending back, submitting, deleting, or changing people, roles, access or settings. Saving is done by the person's browser, through Plane's normal endpoints, with the person's own session and permissions.
+- A saved change carries the header `X-OD-AI-Assisted`. The gate accepts it only on six routes (create a work item, update a work item, create a sub-item, create a personal task, save a request draft, add a comment) and answers 400 anywhere else. On those routes it writes the audit entry under the person's name with `ai_assisted` set and no text (FR-32.10).
+
+**Where it opens (FR-32.11).** All inside Plane's existing places: the command menu ("Create work items from notes", "Ask about work items"), the new work item window ("Split into work items"), the work item page ("Suggest sub-tasks", "Summarize"), the page editor ("Summarize", "Create work items from selection"), a list's header ("Change these"), and in M3 the request catalogue ("Describe what you need").
+
+**Failures.** Each has a fixed message: the server cannot be reached; it is still starting; it took too long; the chosen model is no longer offered (org admins are notified once); the text is too long; the server is busy. A failure never leaves anything half saved, because the model saves nothing.
+
+**For the owner's AI server.** Only the API container should be able to reach it, its prompt logging and its own web page should be off, and the model's "thinking" should be off: at this speed, thinking text that we then throw away costs minutes. These are settings of that server, not of ours, and the deployment guide names them.
 
 ## 12. Plane files to patch
 
-Everything not listed is untouched. New files are not patches.
+Everything not listed is untouched. New files are not patches, and neither are Plane addresses answered by our views (section 10). "Files" counts the files named today; "+" marks an entry whose remaining files are pinned when its ticket is cut. Paths under `apps/web/` are shortened: `C/` is `apps/web/components/`, `K/` is `packages/constants/src/`, `T/` is `packages/types/src/`.
 
-| ID | File | Change | Why | From |
-|---|---|---|---|---|
-| P1 | `apps/api/plane/authentication/adapter/base.py` | Lines 99-117: sign-up check calls `invitations.may_register()`. Line 315: lookup calls `identity.resolve_user()` | FR-02.3, FR-05.3, SRS §8.1 | M1 |
-| P2 | `apps/api/plane/authentication/utils/user_auth_workflow.py` | Lines 8-9: call `invitations.on_sign_in()` | FR-02.2 | M1 |
-| P3 | `apps/api/plane/authentication/provider/oauth/google.py` | Lines 117-126: pass `hd` on | FR-05.2 | M1 |
-| P4 | `apps/api/plane/license/api/serializers/configuration.py` | Lines 15-21: never return a decrypted value; return `is_set` | FR-30.4 | M1 |
-| P5 | `apps/api/plane/license/api/views/configuration.py` | Lines 47-53: an empty value for an encrypted key keeps the stored one | FR-30.4 | M1 |
-| P6 | `apps/api/plane/utils/filters/__init__.py` | Line 8: export our backend subclass | FR-08.5, FR-10.1 | M2 |
-| P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py` | One hook call in each of four functions | FR-08.5 | M2 |
-| P8 | `apps/api/plane/app/views/issue/relation.py`, `apps/api/plane/app/serializers/issue.py` | Related items pass through `access.visible_issue_ids()`; unknown targets answer 404 | FR-04.13, FR-22 edge | M1 |
-| W1 | `apps/web/app/routes/extended.ts` | Our routes | Designed extension point | M1 |
-| W2 | `apps/web/app/root.tsx` | Title, icons, `lang`, `dir` | FR-01.2, FR-07.2 | M1 |
-| W3 | `apps/web/lib/wrappers/instance-wrapper.tsx`, `store-wrapper.tsx` | Load branding, apply colour, mount `DirectionProvider` | FR-01.2, FR-07.2 | M1 |
-| W4 | `apps/web/store/root.store.ts` | Register our root store; sign-out resets to the organization's language (line 143) | FR-07.1 | M1 |
-| W5 | `apps/web/components/workspace/sidebar/sidebar-menu-items.tsx`, `packages/constants/src/workspace.ts` | Navigation entries | FR-11, FR-14, FR-20 | M1 |
-| W6 | `packages/blocks/src/icons/brand/plane-lockup.tsx`, `plane-logo.tsx` | Render the uploaded logo | FR-01.2 | M1 |
-| W7 | `packages/i18n/src/constants/language.ts`, `types/language.ts`, `core/instance.ts`, `core/set-language.ts` | Add `ar`; set `lang` and `dir`; brand post-processor; load our catalogue | FR-07 | M1 |
-| W8 | `packages/tailwind-config/postcss.config.js` | Add the logical-property plugin | FR-07.2 | M1 |
-| W9 | `apps/web/components/settings/profile/content/pages/preferences/language-and-timezone-list.tsx`, `apps/web/components/power-k/ui/pages/preferences/languages-menu.tsx` | Offer English and Arabic | FR-07.1 | M1 |
-| W10 | `apps/web/components/account/auth-forms/auth-header.tsx`, `apps/web/components/core/page-title.tsx` | Product name | FR-01.2 | M1 |
-| W11 | Right-to-left fixes found by the sweep | Each is added to the register when made | FR-07.2 | M1 on |
-| W12 | `packages/types/src/rich-filters/*/extended.ts`, `packages/shared-state/src/store/work-item-filters/adapter.ts`, `apps/web/components/issues/issue-modal/provider.tsx`, column components under `apps/web/components/issues/issue-layouts/` | Custom field conditions, values and columns. The first three are stubs Plane left for this | FR-08.5, FR-10 | M2 |
-| W13 | Plane's notification list item component | Link our notices to our pages | FR-14.2 | M3 |
-| W14 | `apps/web/components/gantt-chart/**`, `apps/web/store/timeline/base-timeline.store.ts` | Draw dependencies, keep the chart left to right. Dependencies are a stub today (`base-timeline.store.ts:85, 344-345`) | FR-22 | M5 |
-| A1 | `apps/admin/components/common/controller-input.tsx` and the email and Google forms | Secrets are write-only | FR-30.4 | M1 |
-| A2 | `apps/admin/app/root.tsx` | Title and logo | FR-01.2 | M1 |
-| A3 | Admin sign-in form | Second factor | FR-05.7 | M1 |
-| L1 | `apps/live` router | Register the PDF route | FR-23 | M5 |
+| ID | File | Change | Why | From | Files |
+|---|---|---|---|---|---|
+| P1 | `apps/api/plane/authentication/adapter/base.py` | Lines 99-117: sign-up check calls `invitations.may_register()`. Line 315: lookup calls `identity.resolve_user()` | FR-02.3, FR-05.3, SRS §8.1 | M1 | 1 |
+| P2 | `apps/api/plane/authentication/utils/user_auth_workflow.py` | Lines 8-9: call `invitations.on_sign_in()` | FR-02.2 | M1 | 1 |
+| P3 | `apps/api/plane/authentication/provider/oauth/google.py` | Lines 117-126: pass `hd` on | FR-05.2 | M1 | 1 |
+| P4 | `apps/api/plane/license/api/serializers/configuration.py` | Lines 15-21: never return a decrypted value; return `is_set` | FR-30.4, FR-31.6 | M1 | 1 |
+| P5 | `apps/api/plane/license/api/views/configuration.py` | Lines 47-53: an empty value for an encrypted key keeps the stored one | FR-30.4 | M1 | 1 |
+| P6 | `apps/api/plane/utils/filters/__init__.py` | Line 8: export our backend subclass | FR-08.5, FR-10.1 | M2 | 1 |
+| P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py` | One hook call in each of four functions; the hooks check field visibility and take group values from the caller | FR-08.3, FR-08.5, FR-13.4 | M2 | 2 |
+| P8 | `apps/api/plane/app/views/issue/relation.py`, `apps/api/plane/app/serializers/issue.py` | Related items pass through `access.visible_issue_ids()` inside the two relation serializers, which also covers `?expand=`; unknown targets answer 404 | FR-04.13, FR-22 edge | M1 | 2 |
+| P9 | `apps/api/plane/utils/porters/` (the module Plane's export task uses) | One hook for extra columns and filters, and a cell formatter that makes formulas safe | FR-28.2, FR-28.4 | M5 | 2+ |
+| W1 | `apps/web/app/routes/extended.ts` | Our routes | Designed extension point | M1 | 1 |
+| W2 | `apps/web/app/root.tsx` | Title, icons, `lang`, `dir`; link to Plane's site removed | FR-01.2, FR-01.6, FR-07.2 | M1 | 1 |
+| W3 | `apps/web/lib/wrappers/instance-wrapper.tsx`, `store-wrapper.tsx` | Load branding, apply colour, mount `DirectionProvider` | FR-01.2, FR-07.2 | M1 | 2 |
+| W4 | `apps/web/store/root.store.ts` | Register our root store; sign-out resets to the organization's language (line 143) | FR-07.1 | M1 | 1 |
+| W5 | `K/workspace.ts`, `C/workspace/sidebar/sidebar-menu-items.tsx`, `sidebar-item.tsx`, `sidebar/helper.tsx` | One sidebar item, "Requests" | FR-11 | M3 | 4 |
+| W6 | `packages/blocks/src/icons/brand/plane-lockup.tsx`, `plane-logo.tsx` | Render the uploaded logo | FR-01.2 | M1 | 2 |
+| W7 | `packages/i18n/src/constants/language.ts`, `types/language.ts`, `core/instance.ts`, `core/set-language.ts` | Add `ar`; set `dir`; brand post-processor; load our catalogue | FR-07 | M1 | 4 |
+| W8 | `packages/tailwind-config/postcss.config.js` | Add the logical-property plugin | FR-07.2 | M1 | 1 |
+| W9 | `C/settings/profile/content/pages/preferences/language-and-timezone-list.tsx`, `C/power-k/ui/pages/preferences/languages-menu.tsx` | Offer English and Arabic; add "Leave and stand-in" (M3) | FR-07.1, FR-16.1 | M1 | 2 |
+| W10 | `C/account/auth-forms/auth-header.tsx`, `C/core/page-title.tsx` | Product name | FR-01.2 | M1 | 2 |
+| W11 | Right-to-left fixes found by the sweep | Each is added to the register when made | FR-07.2 | M1 on | + |
+| W12 | `T/rich-filters/*/extended.ts`, `packages/shared-state/src/store/work-item-filters/adapter.ts`, `C/issues/issue-modal/provider.tsx`, column and property components under `C/issues/` | Custom field conditions, values and columns; nested AND and OR in the filter bar. The first three are stubs Plane left for this | FR-08.5, FR-10 | M2 | 3+ |
+| W13 | `C/workspace-notifications/sidebar/notification-card/item.tsx`, `content.ts` (a stub), `C/workspace-notifications/root.tsx` | Draw our notices and open what they point at | FR-14.2, FR-04.11, FR-04.12 | M1 | 3 |
+| W14 | `C/gantt-chart/**`, `apps/web/store/timeline/base-timeline.store.ts` | Draw dependencies, keep the chart left to right. Dependencies are a stub today (`base-timeline.store.ts:85, 344-345`) | FR-22 | M5 | 1+ |
+| W15 | `T/settings.ts`, `K/settings/workspace.ts`, `C/settings/workspace/sidebar/item-categories.tsx`, `item-icon.tsx`, `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx`, `C/power-k/ui/pages/open-entity/workspace-settings-menu.tsx`, `C/workspace/settings/workspace-details.tsx` | New settings tabs, shown by our permissions (Plane decides by its three levels, in two different places); Billing and Webhooks removed; organization settings on "General" | FR-01 to FR-06, FR-30, FR-31, FR-07.1 | M1 | 7 |
+| W16 | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/members/page.tsx`, `C/workspace/settings/members-list.tsx`, `member-columns.tsx`, `invitations-list-item.tsx`, `C/workspace/invite-modal/fields.tsx` | People list: manager, departments and organization role columns; invitation presets; controls shown by `org.people.manage` | FR-02 | M1 | 5 |
+| W17 | `C/project/settings/member-columns.tsx`, `C/project/send-project-invitation-modal.tsx`, `C/project/member-list.tsx` | Role list from our catalogue; groups and departments as members; "why" | FR-04.1 to 04.5 | M1 | 3 |
+| W18 | `K/profile.ts`, `apps/web/app/(all)/[workspaceSlug]/(projects)/profile/[userId]/navbar.tsx`, `layout.tsx` | "Your work" tabs | FR-29.4, FR-14.1 | M2 | 3 |
+| W19 | `C/navigation/top-navigation-root.tsx`, `C/workspace/sidebar/help-section/root.tsx`, `C/sidebar/sidebar-wrapper.tsx`, `C/power-k/config/help-commands.ts`, `apps/web/app/(all)/workspace-invitations/page.tsx`, `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx`, `apps/web/app/error/prod.tsx`, `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/page.tsx`, `C/estimates/root.tsx`, `C/account/terms-and-conditions.tsx`, `C/instance/maintenance-message.tsx`, `K/endpoints.ts`, `K/metadata.ts`, `K/settings/docs.ts` | Promotions and outside links removed (11.3) | FR-01.6, FR-01.7 | M1 | 14 |
+| W20 | `packages/blocks/src/toast/index.ts`; text nodes on the M1 screens | Toasts pass through the literal catalogue; text moved into the catalogue | FR-07.1, FR-01.2 | M1 | 1+ |
+| W21 | `apps/web/hooks/use-editor-flagging.ts`, `C/issues/issue-modal/components/description-editor.tsx`, `C/core/modals/gpt-assistant-popover.tsx`, `apps/web/services/ai.service.ts`, `packages/editor/src/components/editors/document/page-renderer.tsx`, `C/pages/editor/ai/menu.tsx`, `ask-pi-menu.tsx` | AI buttons stream from our endpoint and always have an accept step; the page editor's menu is mounted | FR-31.7 to 31.10, 31.14 | M1 | 7 |
+| W22 | `C/power-k/config/commands.ts`, `C/issues/issue-modal/form.tsx`, the work item detail root, `apps/web/services/api.service.ts` | Assistant entry points; the AI-assisted header on confirmed calls | FR-32.10, FR-32.11 | M2 | 4 |
+| W23 | `C/analytics/tabs.tsx`, `use-analytics-tabs.tsx` | Tabs "Organization" (M1), "Dashboards" (M4), "Workload" (M6) | FR-04.8, FR-20, FR-26 | M1 | 2 |
+| W24 | `C/views/form.tsx`, `C/workspace/views/form.tsx` | Private, public or an audience | FR-10.3 | M2 | 2 |
+| W25 | `T/issues/issue.ts`, `apps/web/store/issue/root.store.ts`, `apps/web/hooks/store/use-issues.ts`, layout roots under `C/issues/issue-layouts/roots/` | A store type for request queues beside Plane's existing ones | FR-13 | M3 | 3+ |
+| W26 | Plane's notification preferences page | Switches for request notices | FR-14.3 | M3 | 1 |
+| W27 | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx`, `K/settings/project.ts`, `T/settings.ts` (shared with W15) | Rules on the Automations page; project settings tabs "Types and fields" (M2) and "Import" (M5) | FR-08, FR-17, FR-28 | M2 | 2 |
+| W28 | `C/workspace/sidebar/project-navigation.tsx`, `C/navigation/use-navigation-items.ts`, `C/navigation/tab-navigation-utils.ts` | Project tabs "Reports" and "Budget", through the unused hook in the first file | FR-23, FR-27 | M5 | 3 |
+| W29 | `C/project/create-project-modal.tsx`; the header of the work item list | "From template"; "Export" on a view | FR-24, FR-28.2 | M5 | 2 |
+| A1 | `apps/admin/components/common/controller-input.tsx` and the email and Google forms | Secrets are write-only | FR-30.4 | M1 | 3 |
+| A2 | `apps/admin/app/root.tsx` | Title and logo; link to Plane's site removed | FR-01.2, FR-01.6 | M1 | 1 |
+| A3 | Admin sign-in form | Second factor | FR-05.7 | M1 | 1 |
+| A4 | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx`, `general/form.tsx`, `apps/admin/components/instance/setup-form.tsx`, `apps/admin/hooks/use-sidebar-menu/core.ts` | Outside links removed; AI entry removed | FR-01.6, FR-31 | M1 | 4 |
+| L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
+| L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page | FR-02.6, FR-03.6 | M1 | 1 |
 
-That is 26 register entries. Thirty-four files are pinned today; entries W11 to W14 name areas whose exact files are pinned when their tickets are cut.
+**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 44 entries. 75 files are named for M1 and 109 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 130 patched files at the end of M1 and 180 to 200 by M5.
+
+That is the cost of building features into Plane's screens instead of beside them, and three things keep it mergeable:
+
+- **Most patches are one import and one call.** The patched file keeps Plane's code; ours is in `apps/web/orgdesk/`. A conflict is then a two-line fix.
+- **Promotions are removed where they are mounted,** not by editing the promotional components, so Plane can change those freely.
+- **The server side grew by one entry.** Most server integration is done by answering Plane's address, which is not a patch. The files Plane changes most often, its views, stay untouched.
+
+The patch-register test, the route decision test and the promotions check each fail a merge that disturbs one of these, so a patch cannot be lost silently.
 
 ## 13. Milestones
 
 | | Requirements | Notes on sequence |
 |---|---|---|
-| **M1** Foundation | FR-01 to FR-07, FR-30 | See 13.1. The parts of FR-04 and FR-06 that are about requests are built in M3, when requests exist |
-| **M2** Fields and types | FR-08, FR-09 (types, forms, versions, publish), FR-10, FR-29 | The recurrence table is built here for personal tasks. "My work" shows personal and assigned tasks; its request sections arrive in M3 |
-| **M3** Requests | FR-11 to FR-16, FR-18; FR-04.6, 04.9, 04.10, the request side of 04.8 and 04.11; FR-02.6 dependency lists | Working calendars are built here |
-| **M4** Dashboards and automation | FR-17, FR-19, FR-20 | Time and budget sources join in M6 |
+| **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | See 13.1. The parts of FR-04 and FR-06 that are about requests are built in M3, when requests exist. A department is a name, a code and its members until then |
+| **M2** Fields and types | FR-08, FR-09 (types, forms, versions, publish), FR-10, FR-29, FR-32 (work items, sub-tasks, summaries, questions, bulk changes) | The recurrence table is built here for personal tasks. "Your work" gets "Personal tasks"; its request tabs arrive in M3 |
+| **M3** Requests | FR-11 to FR-16, FR-18; FR-04.6, 04.9, 04.10, the request side of 04.8 and 04.11; the request side of FR-02.6; FR-32.5 | Starts with the sealed queue project and guards G3 and G6. Working calendars are built here. The "Requests" sidebar item arrives here |
+| **M4** Dashboards and automation | FR-17, FR-19, FR-20 | Starts with the change trigger (11.5), which formulas and automation both need. Time and budget sources join in M6 |
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | Starts with the PDF spike |
 | **M6** Time and money | FR-25 to FR-27 | Adds sources to dashboards, formulas and reports |
-| **M7** More sign-in | FR-05 OpenID Connect and SAML | |
+| **M7** More sign-in | FR-05 OpenID Connect and SAML | Firefox and WebKit screen runs are added before launch |
 
 ### 13.1 M1 build order
 
-Each line is one ticket. "After" lists what must be finished first. Tickets with the same prerequisites can be worked in parallel.
+Each line is one ticket. "After" lists what must be finished first. Tickets with the same prerequisites can be worked in parallel. Every ticket that adds an endpoint also adds its rows to the canary fixture of ticket 3 and its contract to section 10.
 
 | # | Ticket | Delivers | Serves | After |
 |---|---|---|---|---|
-| 1 | Package skeleton | `orgdesk` package, settings and URL files, compose file, entry script, `docs/PATCHES.md`, marker test, test wiring | NFR-12, SRS §4 | — |
-| 2 | Route gate | Middleware, a decision for every existing route, the route decision test | NFR-03, FR-04.13 | 1 |
-| 3 | Database guards | `guards.sql` with G2 and G4, the migration and test fixture that apply it, guard tests. The migration first sets every existing project to secret | FR-04.13 | 1 |
-| 4 | Proxy and privacy | Trusted-proxy middleware, health endpoints, HTTPS settings, telemetry and version check off, instance endpoint wrapper | NFR-04, NFR-06, NFR-14 | 1 |
-| 5 | Audit log | Table, guard G5, `audit.record()`, schemas, list with redaction, filter, export | FR-06 | 1 |
-| 6 | Jobs and email | Job table and runner, email backend, failure list, retry, Celery failure capture | FR-30.2, FR-30.5, NFR-09 | 1 |
-| 7 | Email settings | Settings and test endpoints, plain-language errors, patches P4, P5, A1 | FR-30.1, .3, .4 | 5, 6 |
-| 8 | People, groups, departments | Bootstrap of the single workspace and its system owner; person record, manager with loop check, groups, departments with a sealed queue project, audiences; guards G3 and G6 | FR-02.5, FR-03 | 3, 5 |
-| 9 | Roles and grants | Catalogue, built-in roles seeded, custom roles, grants, `can`, `permissions`, `explain`, grant limits, self-grant notice; the bootstrap command names the first org admin | FR-04.1–04.5, 04.12, 04.14 | 8 |
-| 10 | Projector | Sync into Plane's tables, minute reconcile, project creation through grants. Its migration turns existing workspace admins into members and then applies guard G1. Every Plane screen used by a member and by a project manager is exercised without a workspace admin | FR-03.6, FR-04.7 | 9 |
-| 11 | Relations patch | P8 and its tests | FR-04.13 | 9 |
-| 12 | Invitations | Table, single and CSV invite, link, expiry, cancel, presets on first sign-in, patches P1 (sign-up) and P2 | FR-02.1–02.4, SRS §8.1 | 9, 6 |
-| 13 | Identity | `resolve_user`, Google domain check, reuse refusal, patches P1 (lookup) and P3, method switches and test, last-method rule | FR-05.1–05.6, SRS §8.3 | 12 |
-| 14 | Emergency sign-in | TOTP enrolment and check on the console, recovery codes, patch A3 | FR-05.7 | 13 |
-| 15 | Deactivation | Sessions ended, last-admin rule, dependency list endpoint | FR-02.6 | 10 |
-| 16 | Emergency access and item view | `od_org_item_access`, read-only item endpoint for project tasks, expiry job, notices | FR-04.11 | 10, 5, 6 |
-| 17 | Branding | Table, endpoints, SVG check, contrast suggestion, email base template, patches W2, W3, W6, W10, A2, About page | FR-01 | 6 |
-| 18 | Right-to-left foundation | `ar` in the language list, `lang` and `dir`, `DirectionProvider`, the CSS plugin and its spike report, patches W4, W7, W8, W9 | FR-07.1, .2, .4 | 1 |
-| 19 | Arabic translation of Plane | `locales/ar` for 28 namespaces, reviewed by an Arabic reader | FR-07.1, .6 | 18 |
-| 20 | Our catalogue | English and Arabic catalogues on web and server, parity check, bilingual name helper | FR-07.3, .5, .6 | 18 |
-| 21 | Org admin screens | People, invitations, groups, departments, roles, grants with "why", audit, branding, email, sign-in, background jobs, overview (projects), patches W1, W5 | FR-02 to FR-06, FR-04.8 | 7–17, 20 |
-| 22 | Right-to-left sweep | Arabic screenshots of the main screens, fixes (W11) | FR-07.2 | 19, 21 |
-| 23 | Backups | Backup container, off-server copy, restore and restore-test scripts, status for org admins, runbook | NFR-07, NFR-08, SRS §8.2 | 4 |
-| 24 | Access tests and baseline | Canary sweep and access matrix complete, requirement-coverage meta-test, load seed and first measurement | NFR-01, NFR-03, NFR-12 | 21 |
+| 1 | Package skeleton | `orgdesk` package, settings and URL files, compose file, entry script, our own test database, the permission catalogue of 6.5 as constants, `docs/PATCHES.md` and the marker test | NFR-12, NFR-15 | — |
+| 2 | Route gate | Middleware; a decision for every existing route; the `project` decision with membership check, one 404 body, write level and key filter; the route decision test | NFR-03, FR-04.2, FR-04.13 | 1 |
+| 3 | Canary fixture and sweep | Fixture with markers, the personas, the sweep over every route that returns data, the comparison of totals. Grows with each later ticket | NFR-03, NFR-12 | 2 |
+| 4 | Database guards | `guards.sql` with G2 and G4 and their tests. The migration first makes every project secret and switches off existing webhooks, API tokens and public boards. Project creation is forced to secret in the same ticket, so creating a project keeps working | FR-04.13 | 2 |
+| 5 | Proxy and privacy | Trusted-proxy middleware, health endpoints, HTTPS settings, worker count; telemetry, version check, link previews and image search off; the instance view | NFR-04, NFR-06, NFR-14 | 2 |
+| 6 | Audit log | Table, guard G5 with the purge switch, `audit.record()`, schemas, the gate's audit hook for changes made in Plane's screens, list with redaction, the filter rule and its test, export | FR-06 | 2 |
+| 7 | Jobs and email delivery | Job table and runner, email backend, failure list, retry, Celery failure capture | FR-30.2, FR-30.5, NFR-09 | 1 |
+| 8 | AI connection and writing help | Begins with a half-day check that a stream passes the proxy and stops when the browser disconnects. Client, size budget, stream endpoint, cleaning, limits, the fake AI server for tests; Plane's two AI endpoints disabled; the flag; patch W21 for the description editor and the page editor. Until ticket 29 the address and model come from the configuration keys | FR-31.7 to 31.10, 31.14 | 2 |
+| 9 | Remove Plane's promotions | Patches W19 and A4, replacements for Plane's email templates, the promotions check with its allowlist | FR-01.6, FR-01.8 | 1 |
+| 10 | Right-to-left foundation | `ar` in the language list, `lang` and `dir`, `DirectionProvider`, the CSS plugin and its spike report, the global rule for mixed text, patches W4, W7, W8, W9 | FR-07.1, .2, .4 | 1 |
+| 11 | Arabic translation of Plane | `locales/ar` for 28 namespaces, reviewed by an Arabic reader | FR-07.1, .6 | 10 |
+| 12 | Our catalogues and Plane's toasts | English and Arabic catalogues on web and server, parity check, bilingual name helper; the literal catalogue, its collector script and the toast patch (W20, first file) | FR-07.1, .3, .5, .6 | 10 |
+| 13 | Notices | `core.notify()`, the notification list at Plane's address, patch W13, preferences table | FR-14.2, FR-04.11, FR-04.12 | 7, 2 |
+| 14 | People, groups, departments | Bootstrap of the single workspace and its system owner; person record, manager with loop check, groups, departments (name, code, members), audiences; the change service | FR-02.5, FR-03 | 4, 6 |
+| 15 | Roles and grants | Built-in roles seeded, custom roles, grants, `can`, `permissions`, `explain`, the grant and membership limits, the reach comparison with its reason and notices; the bootstrap command names the first org admin | FR-04.1 to 04.5, 04.12, 04.14 | 14, 13 |
+| 16 | Projector | Sync into Plane's tables by deactivating and reactivating rows, minute reconcile, clearing of Plane's two per-person caches. Its migration turns existing workspace admins into members and then applies guard G1. Every Plane screen used by a member and by a project manager is exercised without a workspace admin | FR-03.6, FR-04.7 | 15 |
+| 17 | Settings shell | `GET /api/od/me/`, the web access store, settings tabs shown by permission (W15), organization settings on "General" with the default language; Billing, Webhooks and the API tokens entry removed | FR-07.1, NFR-15 | 15, 12 |
+| 18 | Projects and project members | Project creation and the identifier check at Plane's addresses, project members through grants, patch W17 | FR-04.1, FR-04.2 | 16, 17 |
+| 19 | Page connection re-check | Patch L2 and our extension in the live server | FR-02.6, FR-03.6 | 16 |
+| 20 | Relations patch | P8, the activity list at Plane's address, their tests | FR-04.13 | 15 |
+| 21 | Invitations and the Members page | Plane's invitation row with our extension, single and CSV invite, link, expiry, renewal, cancel, presets on first sign-in, onboarding skipped, patches P1 (sign-up), P2 and W16 | FR-02.1 to 02.4, SRS §8.1 | 15, 7, 17 |
+| 22 | Identity and sign-in settings | `resolve_user`, Google domain check, reuse refusal, patches P1 (lookup) and P3, method switches and test, last-method rule, the "Sign-in" tab | FR-05.1 to 05.6, SRS §8.3 | 21 |
+| 23 | Emergency sign-in | TOTP enrolment and check on the console, recovery codes, patch A3 | FR-05.7 | 22 |
+| 24 | Deactivation | Sessions ended, memberships deactivated, last-admin rule, the counts shown before confirming, Plane's account deletion disabled | FR-02.6 | 16, 21 |
+| 25 | Groups, departments and roles tabs | The three tabs, group usage, the department page with its members, "why" from a member row | FR-03, FR-04.3, FR-04.5 | 17 |
+| 26 | Emergency access and item view | `od_org_item_access`, read-only item endpoint for project tasks, expiry job, notices | FR-04.11 | 16, 13 |
+| 27 | Branding | Table, endpoints, SVG check, contrast suggestion, preview, help links and home shortcuts, email base template, patches W2, W3, W6, W10, A2, About page | FR-01.1 to 01.5, 01.7 | 7, 17 |
+| 28 | Email settings tab | Settings and test endpoints, plain-language errors, the password rule, patches P4, P5, A1 | FR-30.1, .3, .4 | 6, 7, 17 |
+| 29 | AI settings tab | Settings, model list and test endpoints, the key and address rules, audit of changes | FR-31.1 to 31.6, 31.11 to 31.13 | 8, 17 |
+| 30 | Audit, jobs and overview tabs | "Audit log" and "Background jobs" tabs; the "Organization" tab in Analytics with project counts (W23) | FR-06.6, FR-04.8, NFR-09 | 6, 7, 17 |
+| 31 | Text outside the catalogue | Text nodes on the M1 screens moved into the catalogue (W20, rest) | FR-07.1, FR-01.2 | 12, 18, 21, 25 |
+| 32 | Right-to-left sweep | Arabic screenshots of the M1 screens, fixes (W11) | FR-07.2 | 11, 31 |
+| 33 | Backups | Backup container, off-server copy, restore and restore-test scripts, status for org admins, runbook | NFR-07, NFR-08, SRS §8.2 | 5 |
+| 34 | Access matrix and baseline | Access matrix complete, requirement-coverage meta-test, load seed and first measurement | NFR-01, NFR-03, NFR-12 | 30 |
 
-M1 is done when an invited person signs in with Google, in Arabic or English, and sees only what their roles allow, with tickets 23 and 24 green.
+Tickets 8 and 9 are placed as early as their real dependencies allow, because the owner asked for both early: each needs only the skeleton or the gate. FR-31 names FR-02 and FR-06 as requirements; those are needed by the settings tab (ticket 29), not by the writing help itself.
+
+M1 is done when an invited person signs in with Google, in Arabic or English, sees only what their roles allow, sees no Plane promotion, and can get AI writing help from the owner's server, with tickets 3, 33 and 34 green.
 
 ## 14. Traceability
 
@@ -869,89 +1335,103 @@ M1 is done when an invited person signs in with Google, in Arabic or English, an
 
 | ID | Component | How |
 |---|---|---|
-| FR-01 | `core.branding`; patches W2, W3, W6, W10, A2 | 11.3 |
-| FR-02 | `org` people and invitations; patches P1, P2 | 9.2, 11.8 |
-| FR-03 | `org` groups, departments, audiences, projector | 6.1, 6.2, 9.2 |
-| FR-04 | `org.access`, gate, guards, `ins.overview`, item access | 5, 6 |
+| FR-01 | `core.branding`; patches W2, W3, W6, W10, A2. Promotions: patches W19, A4 and the promotions check | 11.3 |
+| FR-02 | Plane's Members page and invitation rows, answered by `org`; patches P1, P2, W16 | 4.1, 9.2, 10, 11.8 |
+| FR-03 | `org` groups, departments, audiences, projector; settings tabs through W15 | 6.1, 6.2, 9.2 |
+| FR-04 | `org.access`, gate, guards, `ins.overview`, item access; Plane's project Members page (W17) | 5, 6 |
 | FR-05 | `org.identity`, console TOTP; patches P1, P3, A3 | 11.8 |
 | FR-06 | `core.audit` | 11.6 |
 | FR-07 | `ar` locale, our catalogues, CSS plugin, bilingual columns | 11.2 |
 | FR-08 | `items` fields and values; patches P6, P7, W12 | 8.1 |
 | FR-09 | `items` types, `req` types and versions | 7.1, 9.3, 9.4 |
-| FR-10 | Filter backend subclass, `od_items_view` | 8.1 |
-| FR-11 | `req` portal endpoints | 10, 5.3 |
+| FR-10 | Filter backend subclass; Plane's `issue_views` with `od_items_view_share`; patches W12, W24 | 8.1 |
+| FR-11 | `req` portal endpoints; the "Requests" sidebar item (W5) | 4.1, 10, 5.3 |
 | FR-12 | `req.service` approval engine | 7 |
-| FR-13 | `req.service` lifecycle, `od_req_status`, comments with `access` | 7.2, 9.4 |
-| FR-14 | `core.notify`, "My approvals", email jobs | 11.5 |
+| FR-13 | `req.service` lifecycle, `od_req_status`, comments with `access`; Plane's work item layouts through a queue store type (W25) | 7.2, 8.1, 9.4 |
+| FR-14 | `core.notify` into Plane's notifications table and inbox (W13); "Approvals" tab in "Your work" (W18); preferences (W26); email jobs | 11.5 |
 | FR-15 | `od_req_target`, `core.calendar`, jobs | 11.5 |
-| FR-16 | `od_org_leave`, stand-in logic | 7.3 |
-| FR-17 | `auto` | 11.5 |
+| FR-16 | `od_org_leave`, `standins.refresh()`; leave set in Plane's profile preferences (W9) | 7.3 |
+| FR-17 | `auto`; the change trigger; Plane's Automations page (W27) | 11.5 |
 | FR-18 | `od_req_help_link`, `od_req_rating` | 9.4 |
 | FR-19 | `items.formulas` | 8.2 |
-| FR-20 | `ins` cards and compiler | 8.3 |
+| FR-20 | `ins` cards and compiler; "Dashboards" tab in Plane's Analytics page with Plane's charts (W23) | 8.3 |
 | FR-21 | `proj` clients, shared value table | 9.5, 8.1 |
-| FR-22 | `od_proj_dependency`, baselines; patch W14 | 9.5 |
-| FR-23 | `proj.reports`, live renderer; patch L1 | 11.4 |
+| FR-22 | Plane's `issue_relations` with `od_proj_dependency` beside it, baselines; patch W14 | 9.5 |
+| FR-23 | `proj.reports`, live renderer; patches L1, W28 | 11.4 |
 | FR-24 | `od_proj_template`, `od_items_recurrence`, jobs | 9.5, 11.5 |
 | FR-25 | `od_proj_time_entry`, locks | 9.5 |
 | FR-26 | `proj` workload query over time, calendars and leave | 9.5, 15 |
 | FR-27 | Budgets, rates, expenses, health, `project.money.read` | 9.5 |
-| FR-28 | `items` import and export through the same query and field visibility; cells that start with `=`, `+`, `-` or `@` are prefixed; UTF-8 with a byte-order mark for Excel | 8.1 |
-| FR-29 | `od_items_personal_task` with an owner-required manager | 5.1, 5.3 |
+| FR-28 | Export through Plane's export task and Exports page, extended by patch P9 with the view's filters and the visible fields; cells that start with `=`, `+`, `-` or `@` are prefixed; UTF-8 with a byte-order mark for Excel. Import in `items` | 4.1, 8.1 |
+| FR-29 | `od_items_personal_task` with an owner-required manager; tabs in Plane's "Your work" page (W18) | 4.1, 5.1, 5.3 |
 | FR-30 | `core.mail`, settings endpoints; patches P4, P5, A1 | 11.5 |
+| FR-31 | `ai.client`, `ai.write`; Plane's AI buttons, menu, flag and `LLM_*` keys; patches W21, A4 | 11.11 |
+| FR-32 | `ai.propose`; the gate's AI-assisted rule; Plane's normal endpoints save; patch W22 | 11.11 |
 
 ### 14.2 Quality requirements
 
 | ID | How the design meets it |
 |---|---|
 | NFR-01 | Typed, indexed value table; cursor paging; access context loaded once per request; load test at the end of M2 and M4 |
-| NFR-02 | Cards fetched in parallel, each with a 5-second limit and a 30-second per-viewer cache; aggregates use the per-field indexes |
-| NFR-03 | Default-deny gate, one access module, managers that refuse unscoped reads, database guards, canary sweep over every route |
+| NFR-02 | Cards fetched in parallel, each with a 5-second limit; aggregates answered from per-field indexes that carry the item; a per-viewer cache only if the load test asks for it |
+| NFR-03 | Default-deny gate that checks membership and write level before Plane's code runs, one access module, managers that refuse unscoped reads, database guards, canary sweep over every route that returns data, including counts |
 | NFR-04 | HTTPS ends at the owner's load balancer; secure cookies and HSTS; only the proxy publishes a port |
 | NFR-05 | Formulas and conditions are parsed into trees and interpreted against a fixed function table; filters and cards go through the ORM |
-| NFR-06 | Telemetry, APM and the version check are removed; emails carry their own images; the only outbound calls are the relay, the sign-in provider and the backup target |
+| NFR-06 | Telemetry, APM, the version check, link previews and image search are removed; emails carry their own images; the only outbound calls are the relay, the sign-in provider, the backup target and the AI server the org admin entered |
 | NFR-07 | Daily backup container; `restore-test.sh` before launch and each quarter, recorded and shown to org admins |
 | NFR-08 | Off-server copy each day gives at most 24 hours of loss; a scripted restore onto a fresh server meets four hours, to be timed in the first drill |
 | NFR-09 | Job table with five retries and a failure page; Celery failure signal for Plane's tasks |
-| NFR-10 | The portal is a set of our own routes built for a phone first; checked by the Playwright phone run |
+| NFR-10 | The request catalogue, form and request page are built from Plane's controls and laid out for a phone first; checked by the Playwright phone run |
 | NFR-11 | New screens use the component library's accessible primitives; `axe` runs in the screen tests |
 | NFR-12 | Access matrix and requirement-coverage meta-tests fail when a permission or an approval criterion has no test |
-| NFR-13 | Logical CSS properties and the other techniques used are supported by the current and previous versions of the four browsers; the screen tests run on Chromium, Firefox and WebKit |
+| NFR-13 | Logical CSS properties and the other techniques used are supported by the current and previous versions of the four browsers; the screen tests run on Chromium in M1 and on Firefox and WebKit before launch |
 | NFR-14 | One `TRUSTED_PROXIES` setting for Caddy and Django; forwarded headers from anyone else are replaced; the app's own sign-in and gate apply behind any firewall or IAP |
+| NFR-15 | Section 4.1 names the Plane page, table and endpoint each feature extends; 4.2 lists the eight separate things with a one-line reason each; saved views, invitations, dependencies, notifications, exports and AI settings use Plane's own tables; the patch register shows the cost |
 
 ## 15. Conflicts found in the requirements
 
-Each was resolved with the closest sound design. None was reinterpreted silently.
+Each was resolved with the closest sound design. Where a criterion's wording had to change, the spec was edited and SRS 1.3 records it. No privacy rule was loosened, and nothing the owner decided was changed.
 
-1. **FR-04.14 against FR-04.7 and FR-04.12.** "A person shall not be able to grant permissions they do not have", but org admins do not hold content permissions and are expected to assign roles and even give themselves access. *Design:* the Org admin role is the one exception to the grant limit. The safeguard is FR-04.12: every self-grant is recorded with a reason and the managers are told.
-
-2. **FR-06.1 and FR-06.3 against FR-04.13 and FR-04.8.** The audit log must record approval decisions and refer to requests by number, but an item a person may not see must not be revealed anywhere except the overview counts, and the overview must never show the people involved. *Design:* for a private item the viewer cannot open, the log shows the time, action, department and number, as FR-06.3 says, and hides who acted and all details. The full entry is stored and appears for anyone who can open the item, including through emergency access.
-
-3. **FR-20.10 against FR-04.13.** A card "shall say when some are left out", but saying so because hidden items matched the filter would reveal that they exist. *Design:* the notice is decided from the card's scope alone. If the card covers a department or project where the viewer does not hold the read-all permission, it says "Shows only items you can open". It never says how many, and it does not depend on data.
-
-4. **FR-26.5 and the FR-22 edge against FR-04.13.** "Other work" hours and "Private task" dependencies reveal that hidden work exists, while FR-04.13 names the overview counts as the only exception. *Design:* both are built as written and treated as two more named exceptions. They show hours or a placeholder and nothing that identifies the item or its project.
-
-5. **Milestone order.** FR-04 and FR-06 are in M1 but partly describe requests, which arrive in M3 (FR-04.6, 04.8, 04.9, 04.10, FR-06.1). FR-29 is in M2 but its "My work" page lists requests and approvals. FR-20 is in M4 but lists logged time and budgets from M6. FR-02.6 lists request dependencies in M1. *Design:* M1 builds the mechanisms and each later milestone adds its part, as section 13 states.
-
-6. **FR-04.3 against the engine.** Custom roles are built "from a list of permissions", but Plane's own task features only distinguish three levels. *Design:* a custom project role chooses one of the three levels plus any of our finer permissions. Finer control inside Plane's task screens would need patches across about 150 view classes and is not designed.
-
-7. **NFR-08 against A-03.** One server cannot survive its own loss. *Design:* the daily backup is copied to a target off the server. The owner must provide one before launch.
-
-8. **Glossary against FR-29.2.** The glossary calls a personal task a work item, and every work item has a type. *Design:* a personal task is kept in its own table for secrecy and has no type, custom fields, comments or files. FR-29.1 asks for none of them. It becomes a full work item when moved into a project.
+| # | Conflict | Resolution | Spec changed |
+|---|---|---|---|
+| 1 | **FR-04.14 against FR-04.7 and FR-04.12.** Nobody may grant what they do not hold, but org admins hold no content permissions and are expected to assign roles | Org admins are the one exception to the limit, and FR-04.12 is the safeguard. The limit also covers membership of a group or department (6.3) | FR-04.14 |
+| 2 | **FR-06.1 and FR-06.3 against FR-04.13 and FR-04.8.** The log must record decisions and refer to requests by number, but must not reveal the people involved | For a reader who may not open the item, the entry shows time, action, place and number only, and a filter cannot reveal what is hidden (11.6) | FR-06.3 |
+| 3 | **FR-20.10 against FR-04.13.** Saying "some are left out" because hidden items matched would reveal them | The notice is decided from the card's scope alone, never from data | FR-20.10 |
+| 4 | **FR-26.5 and the FR-22 edge against FR-04.13.** "Other work" hours and "Private task" dependencies reveal that hidden work exists | Both are built as written and named as exceptions. Each shows only what its own requirement names | FR-04.13 |
+| 5 | **FR-02.6 against FR-04.8.** Listing a deactivated person's open requests to an org admin reveals who is involved | The org admin sees counts by department and request type. The managers of each department see which ones | FR-02.6 |
+| 6 | **FR-16.1 against FR-04.7.** An org admin sets a stand-in for anyone and could name himself | Naming oneself is giving oneself access: reason, record and notice (6.3) | FR-16.1 |
+| 7 | **FR-17.3 against FR-17.4.** A department's rule creates "a linked task", but tasks belong to projects | The task may be created in a project where the rule's author may add tasks | FR-17.4 |
+| 8 | **FR-04.6 against FR-11.5.** The person who submits for someone else reads the request but is not in the list of readers | Added to the list | FR-04.6 |
+| 9 | **FR-04.2 against FR-09.6.** A department-wide Resolver role would read every type, while each type has its own resolver list | The type's list decides. The role only makes a person eligible to be listed | FR-09.6 |
+| 10 | **FR-13.6 against FR-04.6.** A resolver may also be the requester or an approver of the same request | Such a person does not see its private notes, whatever else they are | FR-13.6 |
+| 11 | **FR-13.3 against drafts.** "Department managers shall see all of them" would include drafts never submitted | "All submitted requests" | FR-13.3 |
+| 12 | **A-10 against FR-12.12 and FR-06.5.** Records can be deleted, but decisions and audit entries cannot | Deleting a request removes its content and decisions and leaves the audit entry with its number (9.6) | SRS A-10 |
+| 13 | **FR-29.3 against dashboards.** "Except the owner's own" would make personal tasks a dashboard source | Personal tasks are in no count, dashboard or workload, for anyone. Only the owner's own export includes them | FR-29.3 |
+| 14 | **FR-14.1 against FR-29.4.** A "My approvals" page, and no second page beside "Your work" | "My approvals" is a tab of "Your work" | FR-14.1 |
+| 15 | **Glossary against FR-29.2.** The glossary calls a personal task a work item, and every work item has a type | A personal task is kept in its own table and has no type, fields, comments or files. It becomes a work item when moved into a project | None. `GLOSSARY.md` is outside what this revision may edit; the review's wording is recommended: "A private entry that belongs to one Person and that nobody else can see. It becomes a Work item when moved into a Project." |
+| 16 | **Milestone order.** FR-04 and FR-06 are in M1 but partly describe requests (M3). FR-29 is in M2 but its tabs list requests and approvals. FR-20 is in M4 but lists time and budgets from M6 | M1 builds the mechanisms and each later milestone adds its part, as section 13 states | None |
+| 17 | **FR-04.3 against the engine.** Custom roles are built "from a list of permissions", but Plane's task features distinguish three levels | A custom project role chooses one level plus any of our finer permissions (6.5). Finer control inside Plane's task screens would need patches across about 150 view classes and is not designed | None |
+| 18 | **NFR-08 against A-03.** One server cannot survive its own loss | The daily backup is copied off the server. The owner must provide the target before launch | None |
+| 19 | **NFR-15 against FR-04.6 and FR-29.2.** Everything shall extend Plane, but Plane cannot keep a request or a personal task from a project's members | Storage, pages and components are Plane's; the endpoints for requests and the table for personal tasks are ours. Section 4.2 gives the reason for each | None. NFR-15 allows it where the design names the reason |
+| 20 | **FR-32.6 against Plane.** Bulk changes need a selection, and this edition's multi-select is switched off | The proposal covers the list the person is looking at, and they untick rows in it (11.11) | None |
 
 ## 16. Risks
 
 | Risk | Effect | Mitigation |
 |---|---|---|
-| **A Plane path we did not see shows a request or lets an org admin in.** The isolation rests on reading about 385 routes and 30 background tasks correctly, and on re-reading after each merge | The owner's central privacy promise is broken | Four independent layers: no members, gate, guards, canary sweep. Unclassified routes are closed. The sweep runs on every change and merge |
-| **Nobody being a workspace admin breaks a Plane screen or task that assumes one exists** | A needed function disappears, or a task fails | Guard G1 makes it fail loudly, not quietly. Ticket 10 exercises every Plane screen an ordinary member and a project manager use. Fallback: a workspace admin row for the system bot only, which cannot sign in |
-| **The compiled-CSS conversion for right-to-left is unproven here** | Arabic layout slips, or FR-07 costs far more than planned | Ticket 18 begins with a two-day spike and a written result. Fallback: run a codemod from the existing `packages/codemods` after each merge |
+| **A Plane path we did not see shows a request or lets an org admin in.** The isolation rests on reading about 385 routes and 30 background tasks correctly, and on re-reading after each merge | The owner's central privacy promise is broken | Four independent layers: no members, gate, guards, canary sweep. Unclassified routes are closed. The sweep runs on every change and merge, exists from the third ticket, and compares counts as well as text |
+| **Nobody being a workspace admin breaks a Plane screen or task that assumes one exists** | A needed function disappears, or a task fails | Guard G1 makes it fail loudly, not quietly. The review searched every use of the admin level and found nothing that crashes; the three things that stop working (editing the workspace record, deleting a departed person's shared view, deleting one's own account) each have an answer in this version. Ticket 16 exercises every Plane screen an ordinary member and a project manager use |
+| **The patch register grows until merges hurt.** About 130 files in M1 and up to 200 by M5 | A Plane update takes days instead of hours, and security fixes wait | One-call patches, removal at the mount point, same-address views instead of patched views, and three tests that fail when a patch is lost. The first real merge of a Plane release is done during M1, and its time is written down, so the cost is known early |
+| **The small AI model cannot keep to the proposal format** | FR-32 gives unreadable answers; people stop using it | Each line is checked alone, so one bad line does not void the rest. The settings test tells the org admin whether proposals are readable with the chosen model. Writing help (FR-31) does not depend on any format. If the server can force JSON, we ask for it |
+| **A slow AI answer is cut by a proxy or holds resources** | Answers stop half way | Ticket 8 begins by proving a stream through Caddy and its stop. Keep-alive lines, one run per person, a total limit, an asynchronous view. The owner's load balancer needs its response time raised (11.7) |
+| **Same-address views drift from Plane's response shapes after a merge** | A Plane page shows wrong or empty data | Each view subclasses Plane's view or uses Plane's serializer where it can. A contract test per view compares its keys with Plane's. The route decision test fails if Plane moves the address |
+| **The compiled-CSS conversion for right-to-left is unproven here** | Arabic layout slips, or FR-07 costs far more than planned | Ticket 10 begins with a two-day spike and a written result. Fallback: run a codemod from the existing `packages/codemods` after each merge |
 | Arabic in PDFs looks wrong beyond single lines | FR-23 and FR-07.5 slip | M5 starts with a spike that renders and reviews real pages. The report-model boundary lets WeasyPrint replace the renderer without touching Django's side |
-| Sorting and grouping by custom fields is slower than estimated at 100,000 items | NFR-01 missed | Load test at the end of M2. Fallback: a per-item JSON copy of values for sorting, written by the same service |
-| Translating 3,939 Plane strings delays M1 | M1 acceptance in Arabic slips | Ticket 19 runs in parallel from the first week and has a human reviewer |
+| Sorting and grouping by custom fields is slower than estimated at 100,000 items | NFR-01 missed | Load test at the end of M2, with those calls in it. Fallback: a per-item JSON copy of values for sorting, written by the same service |
+| Translating 3,939 Plane strings and about 200 toast texts delays M1 | M1 acceptance in Arabic slips | Tickets 11 and 12 run in parallel from the first week and have a human reviewer |
 | A guard on a Plane table collides with a future Plane migration | A merge needs manual work | Guards are plain constraints and triggers with our prefix, dropped and re-applied by one script in the merge routine |
-| The job runner becomes a bottleneck | Late notices | 15-second sweep with direct dispatch after commit; handlers are small; queue depth is on the jobs page |
-| A design flaw in approver resolution sends a request to the wrong person | Wrong person reads and decides | Every edge in FR-12 and FR-16 has a named test; the requester is shown the approvers before submitting |
+| The job runner becomes a bottleneck, most likely from the change trigger on busy days | Late notices | 15-second sweep with direct dispatch after commit; trigger rows for one item are merged by their `dedupe_key`; queue depth is on the jobs page |
+| A design flaw in approver resolution sends a request to the wrong person | Wrong person reads and decides | Every edge in FR-12 and FR-16 has a named test, including the four stand-in cases and the deactivation case the review found; the requester is shown the approvers before submitting |
 | The emergency account's password and code are lost | No way in when single sign-on fails | Recovery codes printed at enrolment; a management command on the server resets the factor |
 
 ## 17. Not verified
@@ -962,7 +1442,56 @@ These statements come from reading code or from general knowledge and were not r
 - A full right-to-left page from `@react-pdf/renderer`. Only glyph shaping and run order were checked, with `fontkit` directly.
 - That `DJANGO_SETTINGS_MODULE` from the environment overrides `pytest.ini` in Plane's test stack.
 - That Caddy replaces forwarded headers from untrusted peers exactly as described.
-- That extended routes nest under Plane's existing layouts as `apps/web/app/routes/helper.ts:15-76` suggests.
-- That no Plane screen or task needs a workspace member with role 20 to exist.
+- That extended routes nest under Plane's existing layouts. `apps/web/app/routes/helper.ts:15-76` merges children by layout file, which says they should.
+- That an event stream from an asynchronous Django view passes Plane's middleware, gunicorn with uvicorn workers and Caddy without being held back, and that closing the browser's connection stops the AI server. Plane streams one response already; a stream that lasts minutes was not tried. Ticket 8 begins with this.
+- Whether the owner's model keeps to one JSON object per line, and whether its server can force JSON. The coordinator's test confirmed only the model list and a streamed chat answer, at about one word every seven seconds.
+- How much of Plane's page editor AI menu works once it is mounted. It has never been rendered in this edition.
+- That Plane's work item layouts draw correctly from a new store type fed by our endpoint. The enum already has values that Plane maps onto the project store (`packages/types/src/issues/issue.ts:29-43`), which suggests the pattern; no layout was run.
+- That Plane's Members and project Members pages work unchanged against our views. The response shapes were read, not exercised.
+- The citations for web, admin, live and package files come from two read-only surveys of the code, one for version 1.0 and one for this version. They were spot-checked, not re-read in full. The review opened about 73 of the 86 citations in version 1.0 and found three wrong; all three are corrected here.
 - All performance figures. They are estimates until the load test runs.
-- The citations in section 5.4 come from a read-only inventory of the API made for this design, and those for web, admin, live and package files from a second survey. Both were spot-checked, not re-read in full. The API citations in sections 5.2, 6, 8.1, 11 and 12 were opened and read directly.
+
+## 18. Changes since version 1.0
+
+**Review findings.** All three Blockers and all sixteen Majors were checked against Plane's source and found correct. None was rejected.
+
+| Finding | Where it is fixed |
+|---|---|
+| B1 removed member keeps reading | 6.2: memberships are deactivated and reactivated, never soft-deleted; "removed from project" persona in the sweep |
+| B2 org admin reaches requests unnoticed | 6.3: reach comparison over permissions, memberships, managed people and stand-ins |
+| B3 request waits forever | 7.3: `repair_step`, called on deactivation and every minute |
+| M1 no event from Plane's endpoints | 11.5: database trigger for changes; 5.5: gate writes the audit entry |
+| M2 Viewer can write | 5.5: write level in the gate |
+| M3 audit filter reveals the actor | 11.6: filters on hidden columns leave redacted rows out |
+| M4 membership grants more than held | 6.3: the limit covers membership; organization roles go to named people only |
+| M5 refusals differ | 5.5: one 404 before Plane's view; identifier check answers yes or no |
+| M6 access kept after removal | Patch L2 for open pages; projector clears the two caches |
+| M7 drafts visible too early | 5.3: `submitted_at` and `opened_at` conditions |
+| M8 restricted field leaks | 8.1: check inside the hooks; formula checker, reports, rules |
+| M9 stand-ins | 7.3: one function sets and clears; eligible list; `upcoming`; one decision closes all |
+| M10 approver order | 7.3: substitute, drop, merge; fallback is "any"; blocked steps retried |
+| M11 guard stops Plane's purge | 9.6: no foreign keys on guarded tables; purge command |
+| M12 list engine needs members | 8.1: group values and assignee rule passed in; own serializer |
+| M13 dead screens, no project members screen | 4.1, 6.2, 10: Plane's pages kept and answered by our views; tickets 13, 17, 18 |
+| M14 untranslated text | 11.2: literal catalogue at the toast function; ticket 31 for text nodes |
+| M15 sweep misses endpoints | 11.10: `POST` routes, totals, fourteen personas, restricted field |
+| M16 second relation path | 5.4, P8: filter inside the two serializers; history rewritten |
+
+**Minors.** All 22 are fixed: m1 (7.2), m2 (8.2), m3 (9.1), m4 (5.3, 5.4), m5 and m6 (11.9, 11.1), m7 (5.5), m8 (6.4), m9 (5.3), m10 (9.4), m11 (8.1), m12 and m13 (10, 9.2), m14 (10), m15 (6.3), m16 (16), m17 (5.5), m18 (5.5), m19 (5.4), m20 (11.2), m21 (7.4), m22 (6.5). From the review's "not needed yet" list: queue projects with G3 and G6 moved to M3, the fallback kind of item access removed, emails stored only while undelivered, the card cache dropped, and Chromium alone in M1.
+
+**Three citations corrected:** `plane/app/permissions/base.py:106-141` no longer stands for "changes nothing"; `set-language.ts:16` is described as what it is; the call-site count is 46.
+
+**Integration (NFR-15).** Version 1.0 built these beside Plane; this version uses Plane's own:
+
+| Was | Now |
+|---|---|
+| Our own "org admin screens" | Tabs in Plane's workspace settings; Plane's Members and project Members pages |
+| Plane's invitation and member endpoints disabled, our own built | Plane's addresses answered by our views; Plane's invitation rows |
+| `od_items_view` | Plane's `issue_views` and views pages, plus a share table |
+| `od_proj_dependency` as its own link table | Plane's `issue_relations`, plus a row for type and delay |
+| Plane's exporter disabled, our own export | Plane's export task, formats and Exports page, extended |
+| A "My work" page | Tabs in Plane's "Your work" |
+| Our own queue list | Plane's work item layouts through a store type |
+| Dashboards as their own area | A tab in Plane's Analytics, with Plane's charts |
+| Navigation entries for requests, approvals and dashboards | One sidebar item, "Requests" |
+| No AI | Plane's AI buttons, menu, flag and settings keys, on our server |
