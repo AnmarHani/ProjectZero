@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.0
+version: 1.1
 ---
 
 # Software requirements
@@ -33,13 +33,14 @@ Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 30 features in section 5.
+**In:** the 31 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
 - Selling the tool to other organizations
 - Native mobile apps (the website works on phones)
-- Chat, whiteboards and AI features
+- Chat and whiteboards
+- AI beyond writing help (FR-31), such as AI that approves, assigns or answers requests
 - A built-in knowledge base (request types link to existing articles instead)
 - An asset register for laptops, licences and similar
 
@@ -86,13 +87,14 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-28](specs/FR-28-csv.md) | CSV import and export | Should | M5 |
 | [FR-29](specs/FR-29-personal-tasks.md) | Personal tasks | Should | M2 |
 | [FR-30](specs/FR-30-email-delivery.md) | Email delivery through an SMTP relay | Must | M1 |
+| [FR-31](specs/FR-31-ai-server.md) | Our own AI server for writing help | Should | M1 |
 
 ## 6. Milestones
 
 | | Contains | Done when |
 |---|---|---|
 | **M0** Setup | Plane running safely, these requirements | You approve this document |
-| **M1** Foundation | FR-01 to FR-07, FR-30 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
+| **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
 | **M2** Fields and types | FR-08 to FR-10, FR-29 | A department manager builds a "New device" form without a developer |
 | **M3** Requests | FR-11 to FR-16, FR-18 | A request passes two steps, is sent back, resubmitted, approved, resolved and rated |
 | **M4** Dashboards and automation | FR-17, FR-19, FR-20 | A dashboard shows average resolution time and spend by department |
@@ -150,6 +152,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-12-17 | Added our own AI server for writing help (FR-31, M1), asked for by the owner. AI was out of scope before. |
 | 1.0 | 2026-12-17 | Approved by the owner, including emergency access. |
 | 0.2 | 2026-12-17 | Org admins no longer read content by default (FR-04, FR-06). Added personal tasks (FR-29) and SMTP settings (FR-30). Hosting sits behind the owner's firewall or IAP. |
 | 0.1 | 2026-12-17 | First draft. Time tracking, workload and budgets form their own milestone, which moves OpenID and SAML from M6 to M7. |
