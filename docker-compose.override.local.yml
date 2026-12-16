@@ -18,6 +18,8 @@ services:
       - plane-mq
   worker:
     container_name: !reset null
+    # Plane starts one process per CPU core; two are plenty on a development machine
+    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -l info --concurrency=2"
     restart: unless-stopped
     image: orgdesk-api
     depends_on:
@@ -53,6 +55,10 @@ services:
     restart: unless-stopped
   proxy:
     container_name: !reset null
+    # docker-compose.yml does not pass these, and the proxy cannot start without SITE_ADDRESS
+    environment:
+      SITE_ADDRESS: ":80"
+      TRUSTED_PROXIES: 127.0.0.1/32
     restart: unless-stopped
     ports: !override
       - "127.0.0.1:8080:80"
