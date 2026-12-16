@@ -1,0 +1,58 @@
+# Local use only. Loaded on top of docker-compose.yml through COMPOSE_FILE in .env, so
+# `docker compose up -d` is enough. Only the proxy is published, and only on this machine.
+services:
+  web:
+    container_name: !reset null
+    restart: unless-stopped
+  admin:
+    container_name: !reset null
+    restart: unless-stopped
+  space:
+    container_name: !reset null
+    restart: unless-stopped
+  api:
+    container_name: !reset null
+    restart: unless-stopped
+    image: orgdesk-api
+    depends_on:
+      - plane-mq
+  worker:
+    container_name: !reset null
+    restart: unless-stopped
+    image: orgdesk-api
+    depends_on:
+      - plane-mq
+  beat-worker:
+    container_name: !reset null
+    restart: unless-stopped
+    image: orgdesk-api
+    depends_on:
+      - plane-mq
+  migrator:
+    container_name: !reset null
+    image: orgdesk-api
+  live:
+    container_name: !reset null
+    restart: unless-stopped
+    env_file:
+      - ./apps/live/.env
+    depends_on:
+      - api
+      - plane-redis
+  plane-db:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-redis:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-mq:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-minio:
+    container_name: !reset null
+    restart: unless-stopped
+  proxy:
+    container_name: !reset null
+    restart: unless-stopped
+    ports: !override
+      - "127.0.0.1:8080:80"
