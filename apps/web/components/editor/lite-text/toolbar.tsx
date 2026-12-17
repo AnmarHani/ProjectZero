@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import type { IconGlyph } from "@makeplane/propel/components/icon";
+import { omit } from "lodash-es"; // ORGDESK-PATCH(W25)
 
 import { EIssueCommentAccessSpecifier } from "@plane/constants";
 // editor
@@ -41,6 +42,7 @@ type Props = {
   showSubmitButton: boolean;
   editorRef: EditorRefApi | null;
   submitButtonText?: string;
+  hasImages?: boolean; // ORGDESK-PATCH(W25)
 };
 
 type TCommentAccessType = {
@@ -81,6 +83,7 @@ export function IssueCommentToolbar(props: Props) {
     showSubmitButton,
     editorRef,
     submitButtonText = "common.comment",
+    hasImages = true, // ORGDESK-PATCH(W25)
   } = props;
   // State to manage active states of toolbar items
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>({});
@@ -144,7 +147,8 @@ export function IssueCommentToolbar(props: Props) {
                 <ToolbarSeparator />
               </>
             )}
-            {Object.keys(toolbarItems).map((key, index) => (
+            {/* ORGDESK-PATCH(W25): without the button for pictures */}
+            {Object.keys(hasImages ? toolbarItems : omit(toolbarItems, "complex")).map((key, index) => (
               <React.Fragment key={key}>
                 {index > 0 && <ToolbarSeparator />}
                 <ToolbarGroup>

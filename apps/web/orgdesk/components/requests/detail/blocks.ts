@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import { RequestRoute } from "../route/route-block";
 import type { TRequestDetail } from "../types";
+import { OrgdeskCommentsBlock } from "../comments/comments-block";
 import { RequestAnswers } from "./answers";
 import { RequestProperties, RequestPropertyRow, RequestTitle } from "./properties";
 
@@ -23,4 +24,5 @@ export const REQUEST_BLOCKS: TRequestBlock[] = [
   { key: "route", Component: RequestRoute },
   { key: "answers", Component: RequestAnswers },
   { key: "properties", Component: RequestProperties, isAside: true },
+  { key: "comments", Component: OrgdeskCommentsBlock },
 ];

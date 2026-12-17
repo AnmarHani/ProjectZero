@@ -115,7 +115,8 @@ export const CoreEditorExtensions = (args: TArguments): Extensions => {
     TableHeader,
     TableCell,
     TableRow,
-    CustomMentionExtension(mentionHandler),
+    // ORGDESK-PATCH(W25): mentions can be switched off
+    ...(disabledExtensions.includes("mention") ? [] : [CustomMentionExtension(mentionHandler)]),
     CustomPlaceholderExtension({ placeholder, showPlaceholderOnEmpty }),
     CharacterCount,
     CustomColorExtension,
