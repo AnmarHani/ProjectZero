@@ -23,7 +23,8 @@ def methods_of(view):
     view_class = class_of(view)
     if view_class is None:
         return {"GET"}
-    return {method for method in METHODS if hasattr(view_class, method.lower())}
+    allowed = getattr(view, "view_initkwargs", {}).get("http_method_names", view_class.http_method_names)
+    return {method for method in METHODS if method.lower() in allowed and hasattr(view_class, method.lower())}
 
 
 def class_of(view):

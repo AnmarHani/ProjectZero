@@ -89,8 +89,6 @@ _add(
     "signed_in",
     "api/assets/v2/workspaces/<str:slug>/",
     {
-        "": "POST",
-        "<uuid:asset_id>/": "GET PATCH DELETE",
         "restore/<uuid:asset_id>/": "POST",
         "check/<uuid:asset_id>/": "GET",
         "duplicate-assets/<uuid:asset_id>/": "POST",
@@ -344,14 +342,13 @@ _add(
     {"user-favorite-views/": "POST", "user-favorite-views/<uuid:view_id>/": "DELETE"},
     write_exempt=True,
 )
-_add("signed_in", W, {"views/": "GET POST", "views/<uuid:pk>/": "GET PATCH DELETE", "issues/": "GET"})
+_add("signed_in", W, {"views/": "GET POST", "issues/": "GET"})
 
 # plane/app/urls/workspace.py
 _add(
     "signed_in",
     W,
     {
-        "": "GET PATCH",
         "invitations/": "GET POST",
         "invitations/<uuid:pk>/": "PATCH DELETE",
         "members/": "GET",
@@ -372,7 +369,7 @@ _add(
         "user-favorites/<uuid:favorite_id>/": "PATCH DELETE",
         "user-favorites/<uuid:favorite_id>/group/": "GET",
         "draft-issues/": "GET POST",
-        "draft-issues/<uuid:pk>/": "GET PATCH DELETE",
+        "draft-issues/<uuid:pk>/": "PATCH DELETE",
         "draft-to-issue/<uuid:draft_id>/": "POST",
         "quick-links/": "GET POST",
         "quick-links/<uuid:pk>/": "PATCH DELETE",

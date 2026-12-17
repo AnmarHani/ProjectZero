@@ -8,10 +8,11 @@ from django.http import JsonResponse
 from orgdesk.core import audit
 from orgdesk.core.after_commit import tasks_after_commit
 from orgdesk.core.errors import OdError, error_response, not_found_response
+from orgdesk.core.routing import DECLARED, OD_PREFIX
 from orgdesk.org.gate import body, project
 from orgdesk.org.gate.audit_actions import DESCRIBE
 from orgdesk.org.gate.decisions import decision_for
-from orgdesk.org.gate.patterns import class_of
+from orgdesk.org.gate.patterns import class_of, methods_of
 from plane.license.api.permissions import InstanceAdminPermission
 
 logger = logging.getLogger("orgdesk.gate")
@@ -32,7 +33,7 @@ class RouteGateMiddleware:
         if decision is None:
             logger.error("Closed, because it has no decision: %s %s", request.method, route)
             return not_found_response(request)
-        if decision.kind == "disabled":
+        if decision.kind == "disabled" or _takes_away(route, request.method, view):
             return not_found_response(request)
 
         is_open = decision.kind == "open" or getattr(class_of(view), "access_rule", None) == "open"
@@ -57,6 +58,13 @@ class RouteGateMiddleware:
         if decision.audit and decision.kind != "od":
             return _recorded(decision.audit, request, view, args, kwargs)
         return None
+
+
+def _takes_away(route, method, view):
+    """An address of Plane that our view answers, without this method. It is as closed as any other."""
+    if route not in DECLARED or route.startswith(OD_PREFIX):
+        return False
+    return ("GET" if method == "HEAD" else method) not in methods_of(view)
 
 
 def _recorded(action, request, view, args, kwargs):

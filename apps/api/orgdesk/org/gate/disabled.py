@@ -29,7 +29,6 @@ DISABLED = {
     },
     "There is one workspace, created at installation": {
         "api/workspaces/": "GET POST",
-        W: "PUT DELETE",
         "api/workspace-slug-check/": "GET",
         "api/instances/workspaces/": "POST",
         "api/instances/workspace-slug-check/": "GET",
@@ -74,7 +73,7 @@ DISABLED = {
     },
     "Uploads from before Plane's current file store, which a new installation never had": {
         W + "file-assets/": "GET POST DELETE",
-        "api/workspaces/file-assets/<uuid:workspace_id>/<str:asset_key>/": "GET POST DELETE",
+        "api/workspaces/file-assets/<uuid:workspace_id>/<str:asset_key>/": "GET DELETE",
         "api/workspaces/file-assets/<uuid:workspace_id>/<str:asset_key>/restore/": "POST",
         "api/users/file-assets/": "GET POST DELETE",
         "api/users/file-assets/<str:asset_key>/": "GET POST DELETE",
@@ -116,8 +115,6 @@ DISABLED = {
         "api/instances/admins/<uuid:pk>/": "GET POST DELETE",
     },
     "Methods that no page of Plane uses": {
-        "api/assets/v2/workspaces/<str:slug>/": "GET PATCH DELETE",
-        "api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/": "POST",
         "api/assets/v2/user-assets/": "PATCH DELETE",
         "api/assets/v2/user-assets/<uuid:asset_id>/": "POST",
         "api/assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/": "GET PATCH DELETE",
@@ -149,7 +146,8 @@ DISABLED = {
         P + "views/<uuid:pk>/": "PUT",
         P + "user-favorite-views/": "GET",
         W + "projects/<uuid:pk>/": "PUT",
-        W + "views/<uuid:pk>/": "PUT",
+        # Plane refuses it to the author of the draft as well.
+        W + "draft-issues/<uuid:pk>/": "GET",
         W + "users/notifications/<uuid:pk>/": "GET DELETE",
         W + "invitations/<uuid:pk>/": "GET",
         W + "members/<uuid:pk>/": "GET",

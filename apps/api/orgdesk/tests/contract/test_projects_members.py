@@ -191,7 +191,7 @@ class TestWhatAnyoneMayAsk:
             assert client.get(f"{url}web").json() == {"exists": 1}
             assert client.get(f"{url}NEW").json() == {"exists": 0}
         assert sara.get(url).status_code == 400
-        assert send(sara, "DELETE", url, {"name": "NEW"}).status_code == 405
+        assert send(sara, "DELETE", url, {"name": "NEW"}).status_code == 404
 
     def test_the_last_visited_projects_are_those_they_are_still_in(self, sara, web, workspace):
         url = "/api/users/last-visited-workspace/"

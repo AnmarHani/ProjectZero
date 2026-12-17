@@ -150,7 +150,14 @@ COUNT_ROUTES = {
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
+    ("*", "PATCH api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
+    ("*", "DELETE api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/download/<uuid:asset_id>/"): _FILE_ID,
+}
+
+# Method and address of Plane -> what our view lets an org admin do there and other people not.
+ORG_ADMIN_ROUTES = {
+    "PATCH api/workspaces/<str:slug>/": "Changes the workspace and answers with it, which everybody may read",
 }
 
 _UNKNOWN_CYCLE = "Plane fails instead of saying that this project has no such cycle"

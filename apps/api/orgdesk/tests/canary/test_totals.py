@@ -11,7 +11,7 @@ import pytest
 from django.db import transaction
 
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
-from orgdesk.tests.canary.calls import COUNT_ROUTES
+from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
 from orgdesk.tests.canary.sweep import ask_all
 from plane.db.models import Project
 
@@ -74,7 +74,7 @@ def test_an_org_admin_counts_no_more_than_anyone_else(calls, answers):
     create = "POST api/workspaces/<str:slug>/projects/"
     planes = [call for call in calls if not call.route.startswith("api/od/") and call.name != create]
     different = {
-        call.url for call in planes if totals("org_admin_no_other_grant", call) != totals("unrelated_employee", call)
+        call.name for call in planes if totals("org_admin_no_other_grant", call) != totals("unrelated_employee", call)
     }
-    assert different == set()
+    assert different == set(ORG_ADMIN_ROUTES)
     assert any(totals("member", call) != totals("unrelated_employee", call) for call in planes)

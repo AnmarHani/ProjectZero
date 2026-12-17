@@ -279,7 +279,7 @@ The inventory was made by reading all view classes, background tasks and seriali
 | Workspace "all items", profile items, activity, "my" stats | `plane/app/views/view/base.py:182-197`, `plane/app/views/workspace/user.py:68-82` | Filter requires an active project member row | Not an `Issue` |
 | Global search, entity search, item search | `plane/app/views/search/base.py:98-108, 449-459`, `plane/app/views/search/issue.py:112-121` | Membership filter | Not an `Issue` |
 | Analytics and charts | `plane/app/views/analytic/base.py:268-274`, `plane/utils/date_utils.py:154-160` | Membership filter | Not an `Issue` |
-| Project statistics for workspace admins | `plane/app/views/analytic/base.py:410-487` | No workspace admins exist (G1); route disabled | Not a project |
+| Project statistics for workspace admins | `plane/app/views/analytic/base.py:410-487` | No workspace admins exist (G1), so it counts the person's own projects only. The route stays open, because the "Overview" tab of Analytics calls it | Not a project |
 | CSV and zip exports | `plane/bgtasks/export_task.py:150-161` | The task filters by membership again. Plane's export route stays, answered at the same address by our view, which adds the view's filters and the caller's visible fields (FR-28). A queue is exported through our own endpoint, from `visible_to()` | Not an `Issue` |
 | Files | `plane/db/models/asset.py:107-180` | Request files carry the queue project, and access needs an active member. Our file endpoint checks `visible_to`, and the note's `access` for a file on a private note, and signs a link for 60 seconds. Files of ours that are not on a request (report PDFs, file fields, logos) carry our own entity types, which Plane's asset routes refuse at the gate | Personal tasks have no files |
 | Relations, "expand relations" and relation history | `plane/app/views/issue/relation.py:81-83, 195-210, 265-314`, `plane/app/serializers/issue.py:886-936`, `plane/app/serializers/base.py:78-80, 113-127, 157-161` | **Leak in Plane:** returns name, state and assignees of items in projects the caller cannot open, and accepts any item ID. A second path, `?expand=issue_relation`, reads relations through the two relation serializers. Three pieces of code return related items, and patch P8 filters all three through `access.visible_issue_ids()`: the base queryset of the relations list, once, before it is split by type (`relation.py:140`); the entries the list serializer builds by hand for `?expand=issue_relation` (`serializers/issue.py:886-936`); and the two relation serializers used by the item detail. The canary sweep has one relation for each path. The history line that names the other item's number is rewritten to "a private item" for readers who cannot open it, by our view at the same address as Plane's activity list. Guard G6 refuses relation rows that touch a queue project | Not an `Issue` |
@@ -308,7 +308,7 @@ Two Plane behaviours are closed for ordinary projects as a side effect: workspac
 | `open` | No session needed: health, public branding, sign-in start and callback |
 | `signed_in` | Plane endpoint without a project; Plane's own checks apply |
 | `project` | Plane endpoint that names a project. See below |
-| `od` | Our endpoint, including one that answers a Plane address; the view must declare its access rule, and a test checks that it does |
+| `od` | Our endpoint, including one that answers a Plane address; the view must declare its access rule, and a test checks that it does. A method that Plane has at the address and our view does not offer is 404 |
 | `console` | Instance admin console |
 | `disabled` | Always 404 |
 
@@ -821,6 +821,8 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `users/notifications/` `GET` | Plane's list also returns our notices, which Plane's own query leaves out while its unread count includes them (`plane/app/views/notification/base.py:64-66, 207-217`) | M1 |
 | `projects/{id}/issues/{id}/history/` and the activity lists | Rewrites the number of an item the reader cannot open to "a private item" (5.4) | M1 |
 | `/api/instances/` `GET` | Removes the instance ID and email list; sets `has_llm_configured` from our AI settings, uncached (11.11) | M1 |
+| The workspace itself `PATCH`; `/api/assets/v2/workspaces/{slug}/…` for its logo | Name, time zone (saved in the organization settings too) and logo. Needs `org.settings.manage` in place of Plane's workspace admin. Slug and owner stay. `DELETE` is not offered. What Plane asks a workspace admin for elsewhere is in `research/workspace-admin-endpoints.md` | M1 |
+| `views/{id}/` `PATCH`, `DELETE` | Also changes the shared view of someone else, with `org.settings.manage`. Their private view is 404 | M1 |
 | `views/` and `projects/{id}/views/` `GET`, `POST`, `PATCH`, `DELETE` | Adds audience sharing and the delete rule for views whose owner is gone (8.1) | M2 |
 | `export-issues/` `POST` | Passes the view's filters and the caller's visible fields to Plane's export task. Recorded in the audit log | M5 |
 | `home-preferences/` `GET` | Plane's list of Home widgets with our keys added: `od_shortcuts` (M1), `od_new_request` and `od_waiting_for_you` (M3). Plane builds the list from a fixed set (`plane/app/views/workspace/home.py:29-53`); `PATCH` by key is Plane's and needs no change | M1 |
