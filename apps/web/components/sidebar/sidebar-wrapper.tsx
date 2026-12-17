@@ -59,18 +59,19 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
           {/* Workspace switcher and settings */}
 
           <div className="flex items-center justify-between gap-2 px-1">
-            {/* ORGDESK-PATCH(W20) */}
-            <span className="text-body-md-medium text-primary">{title === "Projects" ? t("projects") : title}</span>
-            <div className="flex items-center gap-2">
-              {title === "Projects" && (
-                <IconButton
-                  size="md"
-                  variant="ghost"
-                  icon={<Icon icon={PreferencesOutline} />}
-                  aria-label={t("customize_navigation")}
-                  onClick={() => setIsCustomizeNavDialogOpen(true)}
-                />
-              )}
+            {/* ORGDESK-PATCH(W5) begin: the title is a name, and may be long */}
+            <span className="min-w-0 truncate text-body-md-medium text-primary">
+              <bdi>{title}</bdi>
+            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <IconButton
+                size="md"
+                variant="ghost"
+                icon={<Icon icon={PreferencesOutline} />}
+                aria-label={t("customize_navigation")}
+                onClick={() => setIsCustomizeNavDialogOpen(true)}
+              />
+              {/* ORGDESK-PATCH(W5) end */}
               <AppSidebarToggleButton />
             </div>
           </div>

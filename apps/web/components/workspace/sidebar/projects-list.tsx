@@ -5,6 +5,7 @@
  */
 
 import { useState, useRef, useEffect } from "react";
+import type { ReactNode } from "react"; // ORGDESK-PATCH(W5)
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-scroll/element";
 import { observer } from "mobx-react";
@@ -12,7 +13,6 @@ import { useParams, usePathname } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 import { AddOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -28,14 +28,18 @@ import { CreateProjectModal } from "@/components/project/create-project-modal";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
 import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferences";
+import { useAccess } from "@/orgdesk/store/use-access"; // ORGDESK-PATCH(W5)
 // plane web imports
 import type { TProject } from "@plane/types";
 // local imports
 import { SidebarProjectsListItem } from "./projects-list-item";
 
-export const SidebarProjectsList = observer(function SidebarProjectsList() {
+// ORGDESK-PATCH(W5) begin: the heading is given, and what stands above the projects
+type Props = { title: string; children?: ReactNode };
+
+export const SidebarProjectsList = observer(function SidebarProjectsList({ title, children }: Props) {
+  // ORGDESK-PATCH(W5) end
   // states
   const [isAllProjectsListOpen, setIsAllProjectsListOpen] = useState(true);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
@@ -45,7 +49,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   // store hooks
   const { t } = useTranslation();
   const { toggleCreateProjectModal } = useCommandPalette();
-  const { allowPermissions } = useUserPermissions();
+  const { can } = useAccess(); // ORGDESK-PATCH(W5)
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
   const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar } = useAppTheme();
 
@@ -55,10 +59,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
   const pathname = usePathname();
 
   // auth
-  const isAuthorizedUser = allowPermissions(
-    [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-    EUserPermissionsLevel.WORKSPACE
-  );
+  const isAuthorizedUser = can("org.project.create"); // ORGDESK-PATCH(W5): the server refuses everybody else
 
   // Compute limited projects for main sidebar
   const displayedProjects = projectPreferences.showLimitedProjects
@@ -181,7 +182,8 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
             }
             open={isAllProjectsListOpen}
             onOpenChange={toggleListDisclosure}
-            trigger={<span className="text-body-xs-semibold whitespace-nowrap text-tertiary">{t("projects")}</span>}
+            // ORGDESK-PATCH(W5)
+            trigger={<bdi className="text-body-xs-semibold whitespace-nowrap text-tertiary">{title}</bdi>}
             trailing={
               isAuthorizedUser ? (
                 <span className="hidden text-placeholder group-focus-within/projects-section:inline-flex group-hover/projects-section:inline-flex">
@@ -203,6 +205,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
           >
             <div className="pl-3">
               <div className="flex w-full flex-col gap-px">
+                {children /* ORGDESK-PATCH(W5) */}
                 {loader === "init-loader" && (
                   <Loader className="w-full space-y-1.5">
                     {Array.from({ length: 4 }).map((_, index) => (
@@ -237,7 +240,8 @@ export const SidebarProjectsList = observer(function SidebarProjectsList() {
                     >
                       <Icon icon={MoreHorizontalOutline} />
                       <ListItemLabel>
-                        {isExtendedProjectSidebarOpened ? t("sidebar.hide") : t("sidebar.more")}
+                        {/* ORGDESK-PATCH(W5): "More" alone is the section below */}
+                        {isExtendedProjectSidebarOpened ? t("sidebar.hide") : t("od-shell:navigation.more_projects")}
                       </ListItemLabel>
                     </ListItemButton>
                   </ListItem>

@@ -22,7 +22,9 @@
     }
   },
   "navigation": {
-    "about": "Selected items will always stay visible in your sidebar. You can still find the others anytime from the More menu. These changes are personal to you and won't affect anyone else on your workspace.",
+    "about": "Choose which of your own pages the sidebar shows, and drag to change the order. Only your own sidebar changes.",
+    "nothing_here": "Nothing here yet",
+    "more_projects": "More projects",
     "accordion_about": "Feature tabs will appear as nested items under project and acts as accordion.",
     "tabs_about": "Feature tabs will appear as horizontal tabs inside a project.",
     "at_least_one": "Minimum value is 1"

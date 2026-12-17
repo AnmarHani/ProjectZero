@@ -11,19 +11,21 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 // components
 import { SidebarWrapper } from "@/components/sidebar/sidebar-wrapper";
 import { SidebarFavoritesMenu } from "@/components/workspace/sidebar/favorites/favorites-menu";
-import { SidebarProjectsList } from "@/components/workspace/sidebar/projects-list";
 import { SidebarQuickActions } from "@/components/workspace/sidebar/quick-actions";
 import { SidebarMenuItems } from "@/components/workspace/sidebar/sidebar-menu-items";
 // hooks
 import { useFavorite } from "@/hooks/store/use-favorite";
 import { useUserPermissions } from "@/hooks/store/user";
-// ORGDESK-PATCH(W5): our section
-import { OrgdeskDepartmentsSection } from "@/orgdesk/components/departments/sidebar-section";
+// ORGDESK-PATCH(W5) begin
+import { useWorkspace } from "@/hooks/store/use-workspace";
+import { OrgdeskPlaces } from "@/orgdesk/components/sidebar/places";
+// ORGDESK-PATCH(W5) end
 
 export const AppSidebar = observer(function AppSidebar() {
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { groupedFavorites } = useFavorite();
+  const { currentWorkspace } = useWorkspace(); // ORGDESK-PATCH(W5)
 
   // derived values
   const canPerformWorkspaceMemberActions = allowPermissions(
@@ -34,14 +36,13 @@ export const AppSidebar = observer(function AppSidebar() {
   const isFavoriteEmpty = isEmpty(groupedFavorites);
 
   return (
-    <SidebarWrapper title="Projects" quickActions={<SidebarQuickActions />}>
+    // ORGDESK-PATCH(W5): the name of the organization
+    <SidebarWrapper title={currentWorkspace?.name ?? ""} quickActions={<SidebarQuickActions />}>
       <SidebarMenuItems />
       {/* Favorites Menu */}
       {canPerformWorkspaceMemberActions && !isFavoriteEmpty && <SidebarFavoritesMenu />}
-      {/* ORGDESK-PATCH(W5): the departments a person manages */}
-      <OrgdeskDepartmentsSection />
-      {/* Projects List */}
-      <SidebarProjectsList />
+      {/* ORGDESK-PATCH(W5): the organization with its departments and projects, and "More" */}
+      <OrgdeskPlaces />
     </SidebarWrapper>
   );
 });

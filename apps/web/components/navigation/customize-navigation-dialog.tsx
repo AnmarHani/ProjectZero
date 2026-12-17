@@ -78,8 +78,9 @@ function NavigationSection(props: { title: string; children: ReactNode }) {
 }
 
 function SortableCheckboxRow(props: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
+  // ORGDESK-PATCH(W5): a row without a checkbox can only be moved
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
   children: ReactNode;
 }) {
   const { checked, onCheckedChange, children } = props;
@@ -93,9 +94,11 @@ function SortableCheckboxRow(props: {
       <div className="min-w-0 flex-1">
         <Field>
           <FieldItem>
-            <span className="flex h-5 shrink-0 items-center">
-              <Checkbox checked={checked} onCheckedChange={onCheckedChange} />
-            </span>
+            {onCheckedChange && ( // ORGDESK-PATCH(W5)
+              <span className="flex h-5 shrink-0 items-center">
+                <Checkbox checked={checked} onCheckedChange={onCheckedChange} />
+              </span>
+            )}
             <FieldItemContent size="md">{children}</FieldItemContent>
           </FieldItem>
         </Field>
@@ -127,11 +130,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
     updateShowLimitedProjects,
     updateLimitedProjectsCount,
   } = useProjectNavigationPreferences();
-  const {
-    preferences: workspacePreferences,
-    toggleWorkspaceItem,
-    updateWorkspaceItemOrder,
-  } = useWorkspaceNavigationPreferences();
+  const { preferences: workspacePreferences, updateWorkspaceItemOrder } = useWorkspaceNavigationPreferences();
 
   // local state for limited projects count input
   const [projectCountInput, setProjectCountInput] = useState(projectPreferences.limitedProjectsCount.toString());
@@ -166,14 +165,6 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
     // oxlint-disable-next-line unicorn/no-array-sort
     return items.sort((a, b) => a.sortOrder - b.sortOrder);
   }, [workspaceSlug, allowPermissions, workspacePreferences]);
-
-  // Handle checkbox toggle
-  const handleWorkspaceItemToggle = useCallback(
-    (itemKey: string, checked: boolean) => {
-      toggleWorkspaceItem(itemKey, checked);
-    },
-    [toggleWorkspaceItem]
-  );
 
   // Handle reorder of pinned workspace items
   const handleReorder = useCallback(
@@ -295,22 +286,17 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                 </div>
               </NavigationSection>
 
-              {/* Workspace Section */}
-              <NavigationSection title={t("common.workspace")}>
+              {/* ORGDESK-PATCH(W5): the section "More". It always shows all of its pages */}
+              <NavigationSection title={t("sidebar.more")}>
                 <div className="flex flex-col gap-1 rounded-lg border border-subtle bg-layer-1 px-3 py-2">
-                  {/* Pinned Items - Draggable */}
                   <Sortable
                     data={workspaceItems}
                     onChange={handleReorder}
                     keyExtractor={(item) => item.key}
                     id="workspace-pinned-items"
                     render={(item) => (
-                      <SortableCheckboxRow
-                        checked={!!workspacePreferences.items[item.key]?.is_pinned}
-                        onCheckedChange={(checked) => handleWorkspaceItemToggle(item.key, checked)}
-                      >
-                        {t(item.labelTranslationKey)}
-                      </SortableCheckboxRow>
+                      // ORGDESK-PATCH(W5)
+                      <SortableCheckboxRow>{t(item.labelTranslationKey)}</SortableCheckboxRow>
                     )}
                   />
                 </div>
