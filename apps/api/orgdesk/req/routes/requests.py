@@ -5,7 +5,7 @@ from orgdesk.req.views.requests import CancelView, RequestsView, RequestView, Su
 
 od_urlpatterns = [
     od_path("requests/", RequestsView.as_view(), "requests"),
-    od_path("requests/<uuid:request_id>/", RequestView.as_view(), "request"),
+    od_path("requests/<str:ref>/", RequestView.as_view(), "request"),
     od_path("requests/<uuid:request_id>/submit/", SubmitView.as_view(), "request-submit"),
     od_path("requests/<uuid:request_id>/cancel/", CancelView.as_view(), "request-cancel"),
 ]

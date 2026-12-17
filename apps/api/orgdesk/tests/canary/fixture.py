@@ -12,7 +12,7 @@ from django.utils import timezone
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
-from orgdesk.req import service, types
+from orgdesk.req import queues, service, types
 from orgdesk.tests.give import give
 from plane.db import models as plane
 from plane.license.models import Instance
@@ -79,6 +79,7 @@ def build_canary():
     sent, draft = _requests(canary, request_type)
     for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
         ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
+        ids.request_number, ids.request_draft_number = (queues.number(row.issue) for row in (sent, draft))
     return canary
 
 

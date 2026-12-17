@@ -67,6 +67,24 @@ def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without)
     assert set(COUNT_ROUTES) - places == set(), "No longer needed: remove these from COUNT_ROUTES in calls.py"
 
 
+@pytest.mark.fr("FR-11.2")
+def test_nobody_can_tell_that_a_request_is_being_written(canary, clients, calls, answers):
+    """Not even those who will read it once it is sent."""
+    others = {person: client for person, client in clients.items() if person not in ALLOW["request_draft"]}
+    # A new grant has another ID each time.
+    ours = [call for call in calls if call.route.startswith("api/od/") and call.name != "POST api/od/grants/"]
+    with transaction.atomic():
+        Request.objects.system("test").get(pk=canary.ids["q"].request_draft).issue.delete(soft=False)
+        found = ask_all(others, ours)
+        transaction.set_rollback(True)
+    different = {
+        (person, call.name)
+        for (person, call), answer in found.items()
+        if (answer.status, steady(answer.body)) != (answers[person, call].status, steady(answers[person, call].body))
+    }
+    assert different == set()
+
+
 def without_texts(value):
     """Every number in an answer, and how many entries each list has."""
     if isinstance(value, dict):

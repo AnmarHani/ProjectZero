@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from orgdesk.core import i18n
 from orgdesk.core.views import OdAPIView
-from orgdesk.req import queues, service
+from orgdesk.req import detail, queues, service
 
 
 class Change(serializers.Serializer):
@@ -46,12 +46,19 @@ class RequestsView(OdAPIView):
 
 
 class RequestView(OdAPIView):
+    """By its ID or its number."""
+
     access_rule = "custom"
 
-    def patch(self, request, request_id):
+    def get(self, request, ref):
+        user_id = request.user.id
+        return Response(detail.detail(detail.find(user_id, ref), user_id))
+
+    def patch(self, request, ref):
+        found = detail.find(request.user.id, ref)
         body = Change(data=request.data)
         body.is_valid(raise_exception=True)
-        return _answer(service.save_draft(request.user, request_id, **body.validated_data))
+        return _answer(service.save_draft(request.user, found.pk, **body.validated_data))
 
 
 class SubmitView(OdAPIView):

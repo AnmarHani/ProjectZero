@@ -16,7 +16,9 @@ from orgdesk.org.access import managers
 from orgdesk.org.models import AudienceEntry, Department, Group
 from orgdesk.org.views.members import MEMBER_COUNT
 from orgdesk.req import types
+from orgdesk.req.service.drafts import is_theirs
 
+# Whoever reads a request of somebody else finds the requester in the place of `you`.
 ORDER = ("you", "approvers", "resolvers", "managers", "viewers")
 _groups = {}
 
@@ -37,6 +39,18 @@ def for_type(type):
     """The groups that have somebody in them."""
     found = ((kind, _groups[kind](type)) for kind in ORDER if kind in _groups)
     return [{"kind": kind, "items": items} for kind, items in found if items]
+
+
+def of(request, user_id):
+    """The same for one request, as any person who may open it is told. Once it is sent, it does not depend on the
+    type any more whether the org admins read it."""
+    groups = for_type(request.type)
+    if not is_theirs(request, user_id):
+        groups = [group for group in groups if group["kind"] != "you"]
+    if request.requester and request.requester_id != user_id:
+        groups.insert(0, {"kind": "requester", "items": [item(request.requester.display_name)]})
+    by_switch = request.admins_can_read if request.submitted_at else request.type.admins_can_read
+    return {"groups": groups, "admins_can_read": by_switch or request.shared_with_admins_at is not None}
 
 
 def _you(type):

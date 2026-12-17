@@ -10,12 +10,11 @@ ALLOW = {
     "item_q": set(),
     "own_q": set(),
     # A request type is read where it is managed and where it is sent. What is not published yet stays where it is
-    # managed.
-    "type_published": {"department_manager", "requester"},
+    # managed. A request shows the form that it was written in.
+    "type_published": {"department_manager", "requester", "resolver"},
     "type_draft": {"department_manager"},
-    # No address reads a request yet.
-    "request_open": set(),
-    "request_draft": set(),
+    "request_open": {"requester", "resolver", "department_manager"},
+    "request_draft": {"requester"},
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.

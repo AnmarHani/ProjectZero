@@ -2,5 +2,7 @@
   "not_editable": "This request was sent or cancelled, so its answers stay as they are.",
   "type_closed": "This request type is no longer open. Your answers are saved as a draft.",
   "already_submitted": "This request was already sent.",
-  "cannot_cancel": "Only the person who sent a request can cancel it, and only until it is resolved."
+  "cannot_cancel": "Only the person who sent a request can cancel it, and only until it is resolved.",
+  "yes": "Yes",
+  "no": "No"
 }

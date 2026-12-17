@@ -61,6 +61,25 @@ def test_a_closed_project_looks_like_one_that_does_not_exist(answers):
     assert dict(different) == {}
 
 
+@pytest.mark.fr("FR-04.13")
+def test_a_closed_request_looks_like_one_that_does_not_exist(canary, answers):
+    """Asked for by its ID or its number, read or changed."""
+    body, ids = not_found_response(RequestFactory().get("/")).content.decode(), canary.ids["q"]
+    different, asked = defaultdict(set), set()
+    for (person, call), answer in answers.items():
+        if not call.route.startswith("api/od/requests/<"):
+            continue
+        is_draft = ids.request_draft in call.url or ids.request_draft_number in call.url
+        asked.add((call.name, is_draft))
+        if person in ALLOW["request_draft" if is_draft else "request_open"]:
+            continue
+        expected = answer.status == 401 if person in SIGNED_OUT else (answer.status, answer.body) == (404, body)
+        if not expected:
+            different[call.name].add((person, is_draft, answer.status))
+    assert dict(different) == {}
+    assert len(asked) == 8, "reading, saving, sending and cancelling, each for both requests"
+
+
 def test_no_call_breaks_the_server(answers):
     assert {call.name for (_, call), answer in answers.items() if answer.status >= 500} == set(BROKEN)
 
