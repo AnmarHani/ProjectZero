@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""How much may go to the AI server. Its model is unknown, so tokens can only be estimated."""
+
+import math
+import re
+
+from orgdesk.core.errors import Invalid
+
+INSTRUCTION_TOKENS = 300
+TEXT_SHARE = 0.4
+
+# Latin letters, and the punctuation, digits and spaces that every language uses.
+LATIN = re.compile(r"[\u0000-\u024f\u2000-\u206f]")
+
+
+def estimate(text):
+    """One token per three Latin characters, and one per two characters of Arabic or any other script."""
+    latin = len(LATIN.findall(text))
+    return math.ceil(latin / 3 + (len(text) - latin) / 2)
+
+
+def answer_tokens(instruction, text, context_tokens):
+    """What is left for the answer. Refuses what does not fit."""
+    if estimate(instruction) > INSTRUCTION_TOKENS:
+        raise Invalid("text_too_long", message_key="ai.instruction_too_long")
+    if estimate(text) > context_tokens * TEXT_SHARE:
+        raise Invalid("text_too_long", message_key="ai.text_too_long")
+    return context_tokens - INSTRUCTION_TOKENS - estimate(text)

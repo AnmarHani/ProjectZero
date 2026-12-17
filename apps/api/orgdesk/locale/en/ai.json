@@ -1,0 +1,8 @@
+{
+  "ai_off": "AI help is switched off. Ask an org admin if you need it.",
+  "text_too_long": "This is too much text for the AI server. Select a shorter passage and try again.",
+  "instruction_too_long": "The instruction is too long for the AI server. Shorten it and try again.",
+  "cut_short": "The AI server needed more than 10 minutes, so the answer was cut short. This is what was written.",
+  "ai_unreachable": "The AI server cannot be reached. Your text has not been changed. Try again, or tell an org admin.",
+  "ai_no_answer": "The AI server gave no complete answer. Your text has not been changed. Try again in a minute, or tell an org admin."
+}
