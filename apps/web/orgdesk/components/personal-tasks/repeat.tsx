@@ -5,7 +5,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { NumberField } from "@makeplane/propel/components/number-field";
 import { Toggle } from "@makeplane/propel/components/toggle";
-import { AddOutline, MinusOutline } from "@makeplane/propel/icons";
+import { AddOutline, MinusOutline, RepeatOutline } from "@makeplane/propel/icons";
 import { Select } from "@plane/blocks/select";
 import { useTranslation } from "@plane/i18n";
 import { useUserProfile } from "@/hooks/store/user";
@@ -28,9 +28,15 @@ export const useRepeatText = () => {
 type TUnit = TRepeat["unit"] | "never";
 const UNITS: TUnit[] = ["never", ...REPEAT_UNITS];
 
-type Props = { value: TRepeat | null; onChange: (value: TRepeat | null) => void; disabled: boolean };
+type Props = {
+  value: TRepeat | null;
+  onChange: (value: TRepeat | null) => void;
+  disabled: boolean;
+  /** A property row, or a pill as under the description of a new work item. */
+  variant?: "select-ghost-md" | "pill-md";
+};
 
-export function RepeatSelect({ value, onChange, disabled }: Props) {
+export function RepeatSelect({ value, onChange, disabled, variant = "select-ghost-md" }: Props) {
   const { t } = useTranslation();
   return (
     <Select<TUnit>
@@ -45,7 +51,11 @@ export function RepeatSelect({ value, onChange, disabled }: Props) {
       pinSelected={false}
       disabled={disabled}
     >
-      <Select.Trigger variant="select-ghost-md" className="h-8">
+      <Select.Trigger
+        variant={variant}
+        className={variant === "pill-md" ? "" : "h-8"}
+        prependIcon={variant === "pill-md" ? <RepeatOutline /> : undefined}
+      >
         <Select.Value />
       </Select.Trigger>
     </Select>
@@ -60,7 +70,7 @@ export const RepeatDetails = observer(function RepeatDetails({ value, onChange }
   const { data: profile } = useUserProfile();
   const days = value.days ?? [];
   return (
-    <div className="flex flex-col gap-2 ps-5.5 pb-2">
+    <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 text-body-xs-regular text-secondary">
         <span>{t("od-personal:repeat.interval")}</span>
         <div className="w-24">

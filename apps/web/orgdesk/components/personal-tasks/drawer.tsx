@@ -163,7 +163,9 @@ export const PersonalTaskDrawer = observer(function PersonalTaskDrawer(props: Pr
                   <RepeatSelect value={task.repeat} onChange={(repeat) => onChange({ repeat })} disabled={isDone} />
                 </SidebarPropertyListItem>
                 {task.repeat && !isDone && (
-                  <RepeatDetails value={task.repeat} onChange={(repeat) => onChange({ repeat })} />
+                  <div className="ps-5.5 pb-2">
+                    <RepeatDetails value={task.repeat} onChange={(repeat) => onChange({ repeat })} />
+                  </div>
                 )}
               </div>
             </div>

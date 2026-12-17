@@ -27,6 +27,7 @@ type TIssueTitleInputProps = {
   issueTitleRef: React.MutableRefObject<HTMLInputElement | null>;
   formState: FormState<TIssue>;
   handleFormChange: () => void;
+  tabIndex?: number; // ORGDESK-PATCH(W5)
 };
 
 export const IssueTitleInput = observer(function IssueTitleInput(props: TIssueTitleInputProps) {
@@ -35,6 +36,7 @@ export const IssueTitleInput = observer(function IssueTitleInput(props: TIssueTi
     issueTitleRef,
     formState: { errors },
     handleFormChange,
+    tabIndex, // ORGDESK-PATCH(W5)
   } = props;
   // store hooks
   const { isMobile } = usePlatformOS();
@@ -76,8 +78,9 @@ export const IssueTitleInput = observer(function IssueTitleInput(props: TIssueTi
                 }}
                 ref={issueTitleRef || ref}
                 placeholder={t("title")}
+                // oxlint-disable-next-line jsx-a11y/no-autofocus -- Plane opens this window on its title
                 autoFocus
-                tabIndex={getIndex("name")}
+                tabIndex={tabIndex ?? getIndex("name")} // ORGDESK-PATCH(W5)
               />
             </InputGroup>
           </Field>

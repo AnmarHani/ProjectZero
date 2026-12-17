@@ -24,6 +24,7 @@ import { useModule } from "@/hooks/store/use-module";
 import { useProject } from "@/hooks/store/use-project";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
+import { isForSomethingNew } from "@/orgdesk/components/requests/new-request/use-new-work"; // ORGDESK-PATCH(W5)
 // services
 import { FileService } from "@/services/file.service";
 const fileService = new FileService();
@@ -382,8 +383,9 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
   const handleDuplicateIssueModal = (value: boolean) => setIsDuplicateModalOpen(value);
 
-  // don't open the modal if there are no projects
-  if (!allowedProjectIds || allowedProjectIds.length === 0 || !activeProjectId) return null;
+  // ORGDESK-PATCH(W5) begin: without a project, a window for something new still makes a request or a personal task
+  if (allowedProjectIds?.length ? !activeProjectId : !isForSomethingNew(props)) return null;
+  // ORGDESK-PATCH(W5) end
 
   const commonIssueModalProps: IssueFormProps = {
     issueTitleRef: issueTitleRef,
@@ -396,7 +398,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     onAssetUpload: handleUpdateUploadedAssetIds,
     onClose: handleClose,
     onSubmit: (payload) => handleFormSubmit(payload, isDraft),
-    projectId: activeProjectId,
+    projectId: activeProjectId ?? "", // ORGDESK-PATCH(W5)
     isCreateMoreToggleEnabled: createMore,
     onCreateMoreToggleChange: handleCreateMoreToggleChange,
     isDraft: isDraft,

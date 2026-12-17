@@ -104,8 +104,8 @@ export const FieldInput = observer(function FieldInput({
       );
     case "checkbox":
       return (
-        // The box brings 8 px of its own, which the other fields do not have.
-        <div className="-ms-2">
+        // The box brings 8 px of its own, which the other fields and its error do not have.
+        <div className="[&_[data-slot=field-item]]:-ms-2">
           <CheckboxField
             {...common}
             id={id}

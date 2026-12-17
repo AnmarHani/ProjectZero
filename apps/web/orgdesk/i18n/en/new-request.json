@@ -1,0 +1,72 @@
+{
+  "title": "New request",
+  "choose": "Choose a request type",
+  "type": "Request type",
+  "search": "Search projects, requests",
+  "search_types": "Search request types",
+  "nothing_found": "Nothing is called “{query}”.",
+  "types_failed": "The request types could not be loaded.",
+  "start": "Choose what you need from the list. The questions then appear here.",
+  "groups": {
+    "projects": "Projects",
+    "requests": "Requests",
+    "personal": "Only for you"
+  },
+  "approvals": "{n, plural, =0 {{department}, no approval needed} one {{department}, up to # approval} other {{department}, up to # approvals}}",
+  "personal": {
+    "name": "Personal task",
+    "about": "Nobody else can see it"
+  },
+  "could_not_load": "The questions could not be loaded.",
+  "no_such_type": "This request type does not exist, or it is not open to you.",
+  "no_such_request": "This request does not exist, or you cannot open it.",
+  "was_sent": "This request was already sent or cancelled.",
+  "after": {
+    "title": "What happens after you send",
+    "text": "{n, plural, =0 {No approval is needed. It goes straight to {department}.} one {It needs up to # approval. Then it goes to {department}.} other {It needs up to # approvals, one after the other. Then it goes to {department}.}}"
+  },
+  "readers": {
+    "title": "Who will be able to read this",
+    "you": "You",
+    "requester": "Requester: {names}",
+    "approvers": "Approvers: {names}",
+    "resolvers": "Resolvers: {names}",
+    "managers": "Department managers: {names}",
+    "viewers": "Others who can read it: {names}",
+    "several": "{name} ({n, plural, one {# person} other {# people}})",
+    "admins": "Org admins can read it.",
+    "no_admins": "Org admins cannot read it."
+  },
+  "send": "Send request",
+  "sending": "Sending…",
+  "sent": "Request {number} sent.",
+  "open": "Open",
+  "not_sent": "Not sent. Check your connection and send again.",
+  "not_saved": "Not saved. Check your connection and save again.",
+  "type_closed": "This request type is no longer open. Your answers are saved as a draft.",
+  "not_found": "This request type is no longer open to you, so nothing was sent. Your answers stay here until you close this window.",
+  "draft": {
+    "save": "Save draft",
+    "saving": "Saving…",
+    "saved": "Draft saved.",
+    "where": "It is in Your work, under Requests."
+  },
+  "leave": {
+    "stay": "Keep writing",
+    "draft": {
+      "title": "Save this draft?",
+      "text": "Your answers then stay in Your work, under Requests, until you send the request."
+    },
+    "task": {
+      "title": "Discard this task?",
+      "text": "It is not on your list yet."
+    }
+  },
+  "task": {
+    "note": "Note",
+    "only_you": "Only you can see this.",
+    "add": "Add",
+    "adding": "Adding…",
+    "added": "Added to your personal tasks."
+  }
+}

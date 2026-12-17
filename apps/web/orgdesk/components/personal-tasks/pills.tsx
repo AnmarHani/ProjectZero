@@ -9,7 +9,10 @@ import { PrioritySelect } from "@/components/dropdowns/priority/priority-select"
 import { useUserProfile } from "@/hooks/store/user";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
 
-type Props = { task: TPersonalTask; onChange: (values: TPersonalTaskChange) => void };
+type Props = {
+  task: Pick<TPersonalTask, "due_on" | "priority"> & { done_at?: string | null };
+  onChange: (values: Pick<TPersonalTaskChange, "due_on" | "priority">) => void;
+};
 
 /** Due date and priority, as Plane shows them on a work item. */
 export const PersonalTaskPills = observer(function PersonalTaskPills({ task, onChange }: Props) {

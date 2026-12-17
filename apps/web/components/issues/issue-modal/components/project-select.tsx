@@ -18,21 +18,49 @@ import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 // hooks
 import { useIssueModal } from "@/hooks/context/use-issue-modal";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+// ORGDESK-PATCH(W5) begin
+import { OrgdeskWorkPicker } from "@/orgdesk/components/requests/new-request/work-picker";
+import type { TNewWork } from "@/orgdesk/components/requests/new-request/use-new-work";
+// ORGDESK-PATCH(W5) end
 
 type TIssueProjectSelectProps = {
   control: Control<TIssue>;
   disabled?: boolean;
   handleFormChange: () => void;
+  work: TNewWork; // ORGDESK-PATCH(W5)
 };
 
 export const IssueProjectSelect = observer(function IssueProjectSelect(props: TIssueProjectSelectProps) {
-  const { control, disabled = false, handleFormChange } = props;
+  const { control, disabled = false, handleFormChange, work } = props; // ORGDESK-PATCH(W5)
   // store hooks
   const { isMobile } = usePlatformOS();
   // context hooks
   const { allowedProjectIds } = useIssueModal();
 
   const { getIndex } = getTabIndex(ETabIndices.ISSUE_FORM, isMobile);
+
+  // ORGDESK-PATCH(W5) begin: the same chip, whose list also holds the request types and the personal task
+  if (work.isForAll)
+    return (
+      <Controller
+        control={control}
+        name="project_id"
+        rules={{ required: true }}
+        render={({ field: { value, onChange } }) => (
+          <OrgdeskWorkPicker
+            work={work}
+            projectId={value}
+            onProject={(projectId) => {
+              onChange(projectId);
+              handleFormChange();
+            }}
+            allowedProjectIds={allowedProjectIds}
+            tabIndex={getIndex("project_id")}
+          />
+        )}
+      />
+    );
+  // ORGDESK-PATCH(W5) end
 
   return (
     <Controller

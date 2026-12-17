@@ -20,6 +20,10 @@ import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
+// ORGDESK-PATCH(W5) begin
+import { useUser } from "@/hooks/store/user";
+import { useRequestTypes } from "@/orgdesk/components/requests/new-request/use-request-types";
+// ORGDESK-PATCH(W5) end
 
 export const SidebarQuickActions = observer(function SidebarQuickActions() {
   const { t } = useTranslation();
@@ -43,7 +47,13 @@ export const SidebarQuickActions = observer(function SidebarQuickActions() {
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
     EUserPermissionsLevel.WORKSPACE
   );
-  const disabled = joinedProjectIds.length === 0 || !canCreateIssue;
+  // ORGDESK-PATCH(W5) begin: who has no project can still send a request
+  const { projectsWithCreatePermissions } = useUser();
+  const { data: requestTypes } = useRequestTypes();
+  const isForRequests = !!requestTypes?.length;
+  const isOnlyForRequests = isForRequests && Object.keys(projectsWithCreatePermissions ?? {}).length === 0;
+  const disabled = !isForRequests && (joinedProjectIds.length === 0 || !canCreateIssue);
+  // ORGDESK-PATCH(W5) end
   const workspaceDraftIssue = workspaceSlug ? (storedValue?.[workspaceSlug] ?? undefined) : undefined;
 
   const handleMouseEnter = () => {
@@ -82,7 +92,9 @@ export const SidebarQuickActions = observer(function SidebarQuickActions() {
           label={
             <>
               <AddWorkItemOutline className="size-4" />
-              <span className="max-w-[145px] truncate text-body-sm-medium">{t("sidebar.new_work_item")}</span>
+              <span className="max-w-[145px] truncate text-body-sm-medium">
+                {t(isOnlyForRequests ? "od-new-request:title" : "sidebar.new_work_item") /* ORGDESK-PATCH(W5) */}
+              </span>
             </>
           }
           onClick={() => toggleCreateIssueModal(true)}

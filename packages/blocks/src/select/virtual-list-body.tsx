@@ -227,6 +227,8 @@ export function VirtualListBody<T>(props: VirtualListBodyProps<T>) {
     count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => estimateItemSize,
+    // ORGDESK-PATCH(W5): a search moves rows, and each takes its own height along
+    getItemKey: useCallback((index: number) => rows[index]?.key ?? index, [rows]),
     overscan: 8,
     // The popup mounts and measures in the same frame the panel animates in; seeding a rect keeps
     // the first paint from rendering a single row.

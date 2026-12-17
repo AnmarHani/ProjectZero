@@ -52,6 +52,10 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+// ORGDESK-PATCH(W5) begin
+import { OrgdeskNewWork } from "@/orgdesk/components/requests/new-request/new-work";
+import { isForSomethingNew, useNewWork } from "@/orgdesk/components/requests/new-request/use-new-work";
+// ORGDESK-PATCH(W5) end
 
 export interface IssueFormProps {
   data?: Partial<TIssue>;
@@ -154,6 +158,16 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   } = methods;
 
   const projectId = watch("project_id");
+
+  // ORGDESK-PATCH(W5) begin
+  const work = useNewWork({
+    methods,
+    titleRef: issueTitleRef,
+    isForAll: isForSomethingNew(props),
+    hasProjects: !!projectId,
+    onClose,
+  });
+  // ORGDESK-PATCH(W5) end
 
   const isDisabled = isSubmitting || isApplyingTemplate;
 
@@ -296,7 +310,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   };
 
   const condition =
-    (watch("name") && watch("name") !== "") || (watch("description_html") && watch("description_html") !== "<p></p>");
+    work.isProject && // ORGDESK-PATCH(W5): a request has its own drafts
+    ((watch("name") && watch("name") !== "") || (watch("description_html") && watch("description_html") !== "<p></p>"));
 
   const handleFormChange = () => {
     if (!onChange) return;
@@ -332,7 +347,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     if (isDirty && condition) onChange(watch());
     else onChange(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDirty]);
+  }, [isDirty, work.isProject]); // ORGDESK-PATCH(W5)
 
   useEffect(() => {
     const formElement = formRef?.current;
@@ -358,24 +373,31 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       <div className="flex min-h-0 flex-1 gap-2 bg-transparent">
         <form
           ref={formRef}
-          onSubmit={handleSubmit((data) => handleFormSubmit(data))}
+          // ORGDESK-PATCH(W5): a request shows what is missing in its own way, not in the browser's
+          noValidate={!work.isProject}
+          onSubmit={work.isProject ? handleSubmit((data) => handleFormSubmit(data)) : work.onSubmit}
           className="flex min-h-0 w-full flex-1 flex-col"
         >
-          <DialogMain>
+          {/* ORGDESK-PATCH(W5): for a request, the part below takes the height */}
+          <DialogMain render={work.isProject ? undefined : <div className="shrink-0 pb-0" />}>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{modalTitle}</DialogTitle>
+                <DialogTitle>{work.isProject ? modalTitle : work.heading}</DialogTitle>
               </DialogHeading>
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-x-1">
+                {/* ORGDESK-PATCH(W5) begin */}
+                <div className="flex min-w-0 flex-wrap items-center gap-1">
                   <IssueProjectSelect
                     control={control}
                     disabled={!!data?.id || !!data?.sourceIssueId || isProjectSelectionDisabled}
                     handleFormChange={handleFormChange}
+                    work={work}
                   />
+                  {/* ORGDESK-PATCH(W5) end */}
                 </div>
               </div>
-              {watch("parent_id") && selectedParentIssue && (
+              {/* ORGDESK-PATCH(W5) */}
+              {work.isProject && watch("parent_id") && selectedParentIssue && (
                 <IssueParentTag
                   control={control}
                   selectedParentIssue={selectedParentIssue}
@@ -386,14 +408,22 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
             </DialogHeader>
             {/* Full-width field: outside the header, so it clears the header's close-button end padding and
                 lines up with the description below. */}
-            <IssueTitleInput
-              control={control}
-              issueTitleRef={issueTitleRef}
-              formState={formState}
-              handleFormChange={handleFormChange}
-            />
+            {/* ORGDESK-PATCH(W5) */}
+            {work.choice.kind !== "none" && (
+              <IssueTitleInput
+                control={control}
+                issueTitleRef={issueTitleRef}
+                formState={formState}
+                handleFormChange={handleFormChange}
+                tabIndex={work.isProject ? undefined : 0}
+              />
+            )}
             {/* `-mr-1.5` lets the body reach the title's end edge: the scrollport's x-clip otherwise leaves it a few px short. */}
-            <DialogBody tabIndex={0} render={<div className="vertical-scrollbar -mr-1.5 scrollbar-sm" />}>
+            <DialogBody
+              hidden={!work.isProject} // ORGDESK-PATCH(W5): hidden and not gone, so that coming back finds it as it was
+              tabIndex={0}
+              render={<div className="vertical-scrollbar -mr-1.5 scrollbar-sm" />}
+            >
               <IssueDescriptionEditor
                 control={control}
                 isDraft={isDraft}
@@ -412,10 +442,10 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 setGptAssistantModal={setGptAssistantModal}
                 handleGptAssistantClose={() => reset(getValues())}
                 onAssetUpload={onAssetUpload}
-                onClose={onClose}
+                onClose={work.isProject ? onClose : () => {}} // ORGDESK-PATCH(W5): for the Escape key
               />
             </DialogBody>
-            <div className="shrink-0">
+            <div hidden={!work.isProject /* ORGDESK-PATCH(W5) */} className="shrink-0">
               <IssueDefaultProperties
                 control={control}
                 id={data?.id}
@@ -431,8 +461,9 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
               />
             </div>
           </DialogMain>
+          {!work.isProject && <OrgdeskNewWork work={work} /> /* ORGDESK-PATCH(W5) */}
           {showActionButtons && (
-            <DialogActions>
+            <DialogActions hidden={!work.isProject /* ORGDESK-PATCH(W5) */}>
               {!data?.id && (
                 <label className="inline-flex cursor-pointer items-center gap-1.5" tabIndex={getIndex("create_more")}>
                   <Switch
