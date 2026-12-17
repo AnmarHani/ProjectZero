@@ -6,6 +6,17 @@
   "errors.not_a_date": "Enter a date that exists, as year, month and day, for example 2027-01-31.",
   "errors.unknown_option": "This option is not on offer, or not any more. Choose one from the list.",
   "errors.not_a_checkbox": "This question only takes a tick. Tick the box or leave it empty.",
+  "errors.not_money": "Enter an amount, for example 1200.50. It can have 14 digits before the point.",
+  "errors.too_many_decimals": "This amount has more digits after the point than its currency has. It was not rounded, so correct it here.",
+  "errors.not_a_datetime": "Enter a date that exists with its time and time zone, for example 2027-01-31T09:30+03:00.",
+  "errors.too_many_values": "Choose 20 at most.",
+  "errors.not_a_rating": "Choose a rating from 1 to 5.",
+  "errors.not_a_percentage": "Enter a whole number from 0 to 100.",
+  "errors.not_a_link": "Enter an address that begins with http:// or https://. It can have 2,000 characters.",
+  "errors.not_an_id": "This choice could not be read. Choose again from the list.",
+  "errors.unknown_person": "This person has no active account. Choose somebody else.",
+  "errors.unknown_item": "This work item does not exist, or you do not have access to it.",
+  "errors.unknown_file": "This file is not attached to this item. Attach it first, then choose it.",
   "errors.unsupported_type": "This question cannot take this kind of answer.",
   "errors.field_type_fixed": "The type of a saved question stays as it is, because answers may already use it. Add a new question with the type you need."
 }

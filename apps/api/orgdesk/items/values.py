@@ -2,25 +2,43 @@
 
 """The only module that reads and writes the value table. Who may see or change a value is decided by the caller."""
 
-from datetime import date
-from decimal import Decimal
+from datetime import UTC
 from uuid import UUID
 
 from django.db import transaction
+from django.db.models import OuterRef
 
 from orgdesk.core.errors import Invalid
-from orgdesk.items import fields
+from orgdesk.items import fields, money
 from orgdesk.items.field_models import Value
-from plane.db.models import Issue
+from orgdesk.org import people
+from plane.db.models import FileAsset, Issue
 
 COLUMNS = {
     "text": "value_text",
     "long_text": "value_text",
+    "link": "value_text",
     "number": "value_number",
+    "money": "value_number",
+    "rating": "value_number",
+    "progress": "value_number",
     "date": "value_date",
+    "datetime": "value_datetime",
     "dropdown": "value_option_id",
+    "labels": "value_option_id",
     "checkbox": "value_bool",
+    "person": "value_person_id",
+    "relation": "value_item_id",
+    "file": "value_asset_id",
 }
+
+_on_set = []
+
+
+def on_set(fn):
+    """Call `fn(issue_id, field_ids)` in the transaction of every `set`, after its values are written."""
+    _on_set.append(fn)
+    return fn
 
 
 def set(issue_id, answers, questions, *, check_required):
@@ -28,30 +46,29 @@ def set(issue_id, answers, questions, *, check_required):
 
     `answers` is `{field_id: raw}`. An empty answer removes the value, and a question that is not in `answers` keeps
     the value it has. Answers to anything that is not in `questions` are ignored. `questions` also decide which options
-    are on offer: a published form keeps an option that its next draft no longer has.
+    are on offer: a published form keeps an option that its next draft no longer has. A question may have the `config`
+    of its field. Whether the writer may open a related item is asked by the caller.
     """
     stored = Value.objects.filter(issue=issue_id)
-    new, errors = {}, {}
+    given, errors = {}, {}
     for question in questions:
-        field_id, field_type = question["field_id"], question["type"]
+        field_id = question["field_id"]
         if field_id not in answers:
             continue
         option_ids = [option["id"] for option in question.get("options") or ()]
         try:
-            value = fields.clean(field_type, answers[field_id], option_ids)
+            given[field_id] = fields.clean(question["type"], answers[field_id], option_ids, question.get("config"))
         except fields.Bad as bad:
             errors[field_id] = bad.code
-            continue
-        new[field_id] = (
-            None if value is None else Value(issue_id=issue_id, field_id=field_id, **{COLUMNS[field_type]: value})
-        )
+    types = {question["field_id"]: question["type"] for question in questions}
+    errors |= _unknown(issue_id, {id: value for id, value in given.items() if value is not None}, types)
 
     if check_required:
-        after = {str(value.field_id): value for value in stored} | new
+        # "I have read the rules" is not answered by leaving the box empty.
+        answered = {str(value.field_id) for value in stored if value.value_bool is not False} - given.keys()
+        answered |= {field_id for field_id, value in given.items() if value is not None and value is not False}
         for question in questions:
-            value = after.get(question["field_id"])
-            # "I have read the rules" is not answered by leaving the box empty.
-            if question["required"] and (value is None or value.value_bool is False):
+            if question["required"] and question["field_id"] not in answered:
                 errors.setdefault(question["field_id"], "required")
     if errors:
         raise Invalid("invalid_answers", {"fields": errors}, message_key="fields.errors.invalid_answers")
@@ -59,25 +76,82 @@ def set(issue_id, answers, questions, *, check_required):
     with transaction.atomic():
         # Two saves of one item at the same time take turns.
         Issue.all_objects.select_for_update(no_key=True).only("id").get(id=issue_id)
-        stored.filter(field__in=list(new)).delete()
-        Value.objects.bulk_create(value for value in new.values() if value)
+        stored.filter(field__in=list(given)).delete()
+        Value.objects.bulk_create(
+            Value(issue_id=issue_id, field_id=field_id, position=position, **{COLUMNS[types[field_id]]: each})
+            for field_id, value in given.items()
+            if value is not None
+            for position, each in enumerate(value if types[field_id] in fields.MULTI else [value])
+        )
+        for fn in _on_set:
+            fn(issue_id, list(given))
 
 
-def read(issue_ids):
-    """`{issue_id: {field_id: value}}` for item IDs as UUIDs. Field and option IDs are text, as in the questions."""
+def _unknown(issue_id, given, types):
+    """The codes for people, items and files that are not there, with one query for each kind."""
+    kinds = {
+        "person": (people.active(), "unknown_person"),
+        "relation": (Issue.objects, "unknown_item"),
+        "file": (
+            FileAsset.objects.filter(
+                issue=issue_id, entity_type="ISSUE_ATTACHMENT", is_uploaded=True, is_deleted=False
+            ),
+            "unknown_file",
+        ),
+    }
+    errors = {}
+    for kind, (rows, code) in kinds.items():
+        if wanted := {field_id: id for field_id, id in given.items() if types[field_id] == kind}:
+            found = {*rows.filter(id__in=wanted.values()).values_list("id", flat=True)}
+            errors |= {field_id: code for field_id, id in wanted.items() if id not in found}
+    return errors
+
+
+def read(issue_ids, field_ids=None):
+    """`{issue_id: {field_id: value}}` for item IDs as UUIDs. Field and option IDs are text, as in the questions.
+
+    With `field_ids` nothing of any other field is loaded.
+    """
     found = {issue_id: {} for issue_id in issue_ids}
-    rows = Value.objects.filter(issue__in=list(found)).values("issue_id", "field_id", "field__type", *COLUMNS.values())
-    for row in rows:
-        found[row["issue_id"]][str(row["field_id"])] = _as_json(row[COLUMNS[row["field__type"]]])
+    rows = Value.objects.filter(issue__in=list(found)).order_by("position")
+    if field_ids is not None:
+        rows = rows.filter(field__in=list(field_ids))
+    for row in rows.values("issue_id", "field_id", "field__type", "field__config", *COLUMNS.values()):
+        field_id, field_type = str(row["field_id"]), row["field__type"]
+        # Empty when the type of the field changed at the moment when the value was saved.
+        if (stored := row[COLUMNS[field_type]]) is None:
+            continue
+        value = as_json(field_type, stored, row["field__config"])
+        if field_type in fields.MULTI:
+            found[row["issue_id"]].setdefault(field_id, []).append(value)
+        else:
+            found[row["issue_id"]][field_id] = value
     return found
 
 
-def _as_json(value):
-    match value:
-        case Decimal():
+def as_json(field_type, value, config):
+    """What `fields.clean` gives, or one value of a field with several, as it is sent to the web."""
+    match field_type:
+        case "number":
             return f"{value.normalize():f}"
-        case date():
+        case "money":
+            # A number that became money may have more digits than the currency. They are shown, not rounded away.
+            places = max(money.decimals(config.get("currency")), -value.normalize().as_tuple().exponent)
+            return f"{value:.{places}f}"
+        case "rating" | "progress":
+            return int(value)
+        case "date":
             return value.isoformat()
-        case UUID():
-            return str(value)
-    return value
+        case "datetime":
+            return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    return str(value) if isinstance(value, UUID) else value
+
+
+def count_items(field_id):
+    """How many items hold a value of this field."""
+    return Value.objects.filter(field=field_id, issue__deleted_at=None).values("issue").distinct().count()
+
+
+def for_outer(field_id, outer="pk"):
+    """The values of this field on the item of an outer query, for a subquery: filters, sorting and cards."""
+    return Value.objects.filter(field=field_id, issue=OuterRef(outer))

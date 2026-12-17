@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
+from itertools import product
+from uuid import UUID
 
 import pytest
 from django.db import IntegrityError, transaction
 
 from orgdesk.core import i18n
 from orgdesk.core.errors import Conflict, NotFound
-from orgdesk.items import fields
+from orgdesk.items import fields, money, values
 from orgdesk.items.field_models import Field, FieldOption, ItemType
 from orgdesk.org import changes, departments
 from plane.db.models import IssueType, Project
@@ -17,6 +19,7 @@ ICON = {"in_use": "icon", "icon": {"name": "laptop", "color": "#6d7b8a"}}
 pytestmark = pytest.mark.unit
 
 OPTION, OTHER = "6f0c2a52-0000-4000-8000-000000000001", "6f0c2a52-0000-4000-8000-000000000002"
+MANY = [f"6f0c2a52-0000-4000-8000-0000000001{number:02}" for number in range(21)]
 
 
 @pytest.mark.fr("FR-08.4")
@@ -34,6 +37,17 @@ class TestClean:
             ("dropdown", OPTION, OPTION),
             ("checkbox", True, True),
             ("checkbox", False, False),
+            ("rating", 1, 1),
+            ("rating", "5", 5),
+            ("progress", 0, 0),
+            ("progress", 100, 100),
+            ("datetime", "2027-01-31T09:30:00+03:00", datetime(2027, 1, 31, 6, 30, tzinfo=UTC)),
+            ("datetime", "2027-01-31T23:30-05:00", datetime(2027, 2, 1, 4, 30, tzinfo=UTC)),
+            ("datetime", "2027-01-31T06:30:00.000Z", datetime(2027, 1, 31, 6, 30, tzinfo=UTC)),
+            ("link", " https://example.com/a?b=c#d\n", "https://example.com/a?b=c#d"),
+            ("link", "http://wiki/صفحة", "http://wiki/صفحة"),
+            ("link", "https://" + "x" * 1992, "https://" + "x" * 1992),
+            *((each, OPTION, UUID(OPTION)) for each in ("person", "file", "relation")),
         ],
     )
     def test_good(self, field_type, raw, value):
@@ -59,7 +73,36 @@ class TestClean:
             ("dropdown", [OPTION], "unknown_option"),
             ("checkbox", "yes", "not_a_checkbox"),
             ("checkbox", 1, "not_a_checkbox"),
-            ("money", "5", "unsupported_type"),
+            ("formula", "5", "unsupported_type"),
+            *(("rating", raw, "not_a_rating") for raw in (0, 6, 3.5, "many", True, [4])),
+            *(("progress", raw, "not_a_percentage") for raw in (-1, 101, 0.5, "80%")),
+            *(
+                ("datetime", raw, "not_a_datetime")
+                for raw in (
+                    "2027-01-31T09:30:00",
+                    "2027-01-31",
+                    "2027-02-30T09:30:00Z",
+                    "0001-01-01T00:00:00+03:00",
+                    "tomorrow",
+                    1801377000,
+                )
+            ),
+            *(
+                ("link", raw, "not_a_link")
+                for raw in (
+                    "javascript:alert(1)",
+                    "ftp://x",
+                    "example.com",
+                    "https://",
+                    "https:///path",
+                    "https://a b",
+                    "https://a\x00b",
+                    "https://example.com/\u202egpj.exe",
+                    "https://" + "x" * 1993,
+                    ["https://example.com"],
+                )
+            ),
+            *((each, raw, "not_an_id") for each in ("person", "file", "relation") for raw in ("sara", 7, [OPTION])),
         ],
     )
     def test_bad(self, field_type, raw, code):
@@ -68,10 +111,81 @@ class TestClean:
         assert refused.value.code == code
         assert i18n.t(f"fields.errors.{code}", "ar")
 
-    @pytest.mark.parametrize("field_type", fields.BASIC_TYPES)
+    @pytest.mark.parametrize("field_type", fields.ALL_TYPES)
     @pytest.mark.parametrize("raw", ["", None])
     def test_empty(self, field_type, raw):
         assert fields.clean(field_type, raw) is None
+
+    @pytest.mark.parametrize(
+        "currency, raw, stored",
+        [
+            ("USD", "1200.50", "1200.50"),
+            ("USD", 1200.5, "1200.5"),
+            ("USD", "-5", "-5"),
+            ("USD", "99999999999999.99", "99999999999999.99"),
+            ("USD", 9999999999999.99, "9999999999999.99"),
+            (None, "0.01", "0.01"),
+            ("KWD", "10.005", "10.005"),
+            ("JPY", "10", "10"),
+            ("JPY", 10.0, "10"),
+        ],
+    )
+    def test_money_is_kept_as_typed(self, currency, raw, stored):
+        assert fields.clean("money", raw, config={"currency": currency} if currency else None) == Decimal(stored)
+
+    @pytest.mark.parametrize(
+        "currency, raw, code",
+        [
+            ("USD", "10.005", "too_many_decimals"),
+            ("USD", 10.005, "too_many_decimals"),
+            (None, "10.005", "too_many_decimals"),
+            ("KWD", "10.0005", "too_many_decimals"),
+            ("JPY", "10.5", "too_many_decimals"),
+            *(
+                ("USD", raw, "not_money")
+                for raw in ("1e3", "1,200.50", "$5", "NaN", "100000000000000", "5.", True, ["5"])
+            ),
+            # What is left of a number with sixteen digits is not what was typed.
+            ("USD", 99999999999999.99, "not_money"),
+            ("USD", float("inf"), "not_money"),
+        ],
+    )
+    def test_money_is_refused_and_never_rounded(self, currency, raw, code):
+        with pytest.raises(fields.Bad) as refused:
+            fields.clean("money", raw, config={"currency": currency})
+        assert refused.value.code == code
+        assert i18n.t(f"fields.errors.{code}", "ar")
+
+    def test_labels_are_kept_once_and_in_the_order_of_the_options(self):
+        assert fields.clean("labels", [OTHER, OPTION, OTHER], [OPTION, OTHER]) == [OPTION, OTHER]
+        assert fields.clean("labels", [], [OPTION]) is None
+        assert fields.clean("labels", MANY[:20], MANY) == MANY[:20]
+        for raw, code in [(MANY, "too_many_values"), ([OTHER], "unknown_option"), (OPTION, "unknown_option")]:
+            with pytest.raises(fields.Bad) as refused:
+                fields.clean("labels", raw, [OPTION] if raw == [OTHER] else MANY)
+            assert refused.value.code == code
+            assert i18n.t(f"fields.errors.{code}", "ar")
+
+
+@pytest.mark.parametrize("currency, digits", [("JPY", 0), ("KWD", 3), ("USD", 2), ("SAR", 2), (None, 2)])
+def test_decimals_of_a_currency(currency, digits):
+    assert money.decimals(currency) == digits
+
+
+def test_a_type_becomes_only_one_that_keeps_every_value():
+    types = [*fields.ALL_TYPES, "formula"]
+    assert len(types) == len(Field.Type.choices) == 16
+    assert {(old, new) for old, new in product(types, types) if old != new and fields.can_convert(old, new)} == {
+        ("text", "long_text"),
+        ("link", "text"),
+        ("number", "money"),
+        ("rating", "number"),
+        ("progress", "number"),
+        ("dropdown", "labels"),
+    }
+    for old, new in fields.CONVERSIONS.items():
+        assert values.COLUMNS[old] == values.COLUMNS[new]
+    assert fields.can_convert("text", "text")
 
 
 @pytest.fixture

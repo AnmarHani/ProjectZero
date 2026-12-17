@@ -2,23 +2,45 @@
 
 """Item types, their fields, and what counts as a correct answer to each type of field."""
 
-from datetime import date
+import re
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from uuid import UUID
 
 from django.db import transaction
 from rest_framework import serializers
 
 from orgdesk.core.errors import Conflict, NotFound
+from orgdesk.items import money
 from orgdesk.items.field_models import Field, FieldOption, ItemType
 from orgdesk.org.workspace import the_workspace
 from plane.db.models import IssueType
 
+# What the form builder offers.
 BASIC_TYPES = ("text", "long_text", "number", "date", "dropdown", "checkbox")
+ALL_TYPES = (*BASIC_TYPES, "money", "datetime", "labels", "person", "rating", "progress", "link", "file", "relation")
+# Those with several values on one item.
+MULTI = ("labels",)
+MOST_VALUES = 20
+# The type that a field can get while it holds values. Both keep them in the same column, so no value changes.
+CONVERSIONS = {
+    "text": "long_text",
+    "link": "text",
+    "number": "money",
+    "rating": "number",
+    "progress": "number",
+    "dropdown": "labels",
+}
 
 _TEXTS = {
     "text": serializers.CharField(max_length=255, trim_whitespace=False),
     "long_text": serializers.CharField(max_length=10_000, trim_whitespace=False),
 }
 _NUMBER = serializers.DecimalField(max_digits=20, decimal_places=6)
+_AMOUNT = re.compile(r"-?\d{1,14}(?:\.(\d+))?")
+# The server may be one inside the organization, such as http://wiki/page.
+_LINK = re.compile(r"https?://[^\s/?#]\S*", re.IGNORECASE)
+_LONGEST_LINK = 2000
 
 
 class Bad(ValueError):
@@ -29,33 +51,109 @@ class Bad(ValueError):
         self.code = code
 
 
-def clean(field_type, raw, option_ids=()):
-    """The value to store, or None when there is no answer. `option_ids` are the options one may choose now."""
-    if field_type not in BASIC_TYPES:
+def can_convert(old, new):
+    """Whether a field of one type can become one of the other without losing a value."""
+    return old == new or CONVERSIONS.get(old) == new
+
+
+def clean(field_type, raw, option_ids=(), config=None):
+    """The value to store, or None when there is no answer. `option_ids` are the options one may choose now, in their
+    order. `config` is that of the field.
+
+    Looks at the answer alone: whether a person, an item or a file exists is asked in `values.set`.
+    """
+    if field_type not in ALL_TYPES:
         raise Bad("unsupported_type")
     if raw is None or raw == "":
         return None
     match field_type:
         case "number":
-            try:
-                return _NUMBER.run_validation(raw)
-            except serializers.ValidationError:
-                raise Bad("not_a_number") from None
+            return _number(raw, "not_a_number")
+        case "money":
+            return _money(raw, money.decimals((config or {}).get("currency")))
+        case "rating":
+            return _whole(raw, 1, 5, "not_a_rating")
+        case "progress":
+            return _whole(raw, 0, 100, "not_a_percentage")
         case "date":
             return _date(raw)
+        case "datetime":
+            return _datetime(raw)
         case "dropdown":
             if str(raw) not in map(str, option_ids):
                 raise Bad("unknown_option")
             return str(raw)
+        case "labels":
+            return _options(raw, [str(id) for id in option_ids])
         case "checkbox":
             if not isinstance(raw, bool):
                 raise Bad("not_a_checkbox")
             return raw
+        case "link":
+            return _link(raw)
+        case "person" | "file" | "relation":
+            return _id(raw)
         case _:
             try:
                 return _TEXTS[field_type].run_validation(raw)
             except serializers.ValidationError as error:
                 raise Bad("too_long" if "max_length" in error.get_codes() else "unsupported_type") from None
+
+
+def _number(raw, code):
+    try:
+        return _NUMBER.run_validation(raw)
+    except serializers.ValidationError:
+        raise Bad(code) from None
+
+
+def _whole(raw, least, most, code):
+    value = _number(raw, code)
+    if value != int(value) or not least <= value <= most:
+        raise Bad(code)
+    return value
+
+
+def _money(raw, decimals):
+    """Exactly the amount that was typed. What does not fit the currency is refused and never rounded."""
+    if isinstance(raw, float):
+        raw = int(raw) if raw.is_integer() else repr(raw)
+        # Such a number may have lost digits before it came here: 99999999999999.99 arrives as ….98.
+        if isinstance(raw, str) and len(raw.lstrip("-0.").replace(".", "")) > 15:
+            raise Bad("not_money")
+    amount = None if isinstance(raw, bool) else _AMOUNT.fullmatch(str(raw).strip())
+    if not amount:
+        raise Bad("not_money")
+    if len(amount[1] or "") > decimals:
+        raise Bad("too_many_decimals")
+    return Decimal(amount[0])
+
+
+def _options(raw, option_ids):
+    """Each option once, in the order in which they are offered."""
+    if not isinstance(raw, list):
+        raise Bad("unknown_option")
+    if len(raw) > MOST_VALUES:
+        raise Bad("too_many_values")
+    chosen = {str(id) for id in raw}
+    if chosen - set(option_ids):
+        raise Bad("unknown_option")
+    return [id for id in option_ids if id in chosen] or None
+
+
+def _link(raw):
+    address = raw.strip() if isinstance(raw, str) else ""
+    # `isprintable` also finds the invisible characters that make an address look like another one.
+    if len(address) > _LONGEST_LINK or not address.isprintable() or not _LINK.fullmatch(address):
+        raise Bad("not_a_link")
+    return address
+
+
+def _id(raw):
+    try:
+        return UUID(raw)
+    except (AttributeError, TypeError, ValueError):
+        raise Bad("not_an_id") from None
 
 
 def _date(raw):
@@ -67,6 +165,17 @@ def _date(raw):
     if value.isoformat() != raw:
         raise Bad("not_a_date")
     return value
+
+
+def _datetime(raw):
+    try:
+        value = datetime.fromisoformat(raw)
+        # Without an offset it would be a different moment for each reader.
+        if value.tzinfo:
+            return value.astimezone(UTC)
+    except (OverflowError, TypeError, ValueError):
+        pass
+    raise Bad("not_a_datetime")
 
 
 @transaction.atomic

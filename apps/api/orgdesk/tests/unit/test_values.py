@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from django.db import IntegrityError, transaction
+from django.db.models import Exists
 
 import orgdesk
 from orgdesk.core import i18n
@@ -13,7 +14,7 @@ from orgdesk.items import fields, values
 from orgdesk.items.field_models import Field, FieldOption, Value
 from orgdesk.org import changes, departments
 from orgdesk.tests.unit.test_fields import question
-from plane.db.models import Issue, Project
+from plane.db.models import FileAsset, Issue, Project
 
 ICON = {"in_use": "icon", "icon": {"name": "laptop", "color": "#6d7b8a"}}
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-08.4")]
@@ -140,6 +141,155 @@ def test_an_option_of_another_question_is_refused(laptop, item, form):
     [colour] = fields.sync_questions(laptop, [question("Colour", "dropdown", ["Black"])])
     answer = {form[4]["field_id"]: colour["options"][0]["id"]}
     assert refused(item, answer, [*form, colour]) == {form[4]["field_id"]: "unknown_option"}
+
+
+@pytest.fixture
+def field(project):
+    """A field of the project as `set` gets it: `field("money", config={"currency": "JPY"})`."""
+
+    def make(type, options=(), config=None):
+        row = Field.objects.create(scope_type="project", project=project, type=type, name_en=type, config=config or {})
+        made = [FieldOption.objects.create(field=row, name_en=name, position=at) for at, name in enumerate(options)]
+        return {
+            "field_id": str(row.id),
+            "type": type,
+            "required": False,
+            "options": [{"id": str(option.id)} for option in made],
+            "config": row.config,
+        }
+
+    return make
+
+
+def save(item, *pairs, **kw):
+    """`save(item, (field, raw), …)`: gives back what is read afterwards, in the same order."""
+    asked = [question for question, _ in pairs]
+    answers = {question["field_id"]: raw for question, raw in pairs}
+    values.set(item.id, answers, asked, **{"check_required": False, **kw})
+    found = values.read([item.id])[item.id]
+    return [found.get(question["field_id"]) for question in asked]
+
+
+@pytest.mark.fr("FR-08.1")
+def test_every_other_type_is_read_as_it_was_written(item, field, make_user):
+    sara, other = make_user("sara@example.com"), Issue.objects.create(name="Desk", project=item.project)
+    file = attachment(item)
+    pairs = [
+        (field("money"), "1200.50", "1200.50"),
+        (field("money"), 1200.5, "1200.50"),
+        (field("money", config={"currency": "JPY"}), 1200, "1200"),
+        (field("money", config={"currency": "KWD"}), "10.005", "10.005"),
+        (field("money", config={"currency": "USD"}), "99999999999999.99", "99999999999999.99"),
+        (field("datetime"), "2027-01-31T09:30:00+03:00", "2027-01-31T06:30:00Z"),
+        (field("rating"), 4, 4),
+        (field("progress"), "80", 80),
+        (field("link"), "https://example.com", "https://example.com"),
+        (field("person"), str(sara.id), str(sara.id)),
+        (field("relation"), str(other.id), str(other.id)),
+        (field("file"), str(file.id), str(file.id)),
+    ]
+    assert save(item, *(pair[:2] for pair in pairs)) == [shown for *_, shown in pairs]
+    assert save(item, *((question, None) for question, *_ in pairs)) == [None] * len(pairs)
+    assert not Value.objects.exists()
+
+
+def attachment(item, **kw):
+    given = {"entity_type": "ISSUE_ATTACHMENT", "is_uploaded": True, "asset": "x", "project": item.project, **kw}
+    return FileAsset.objects.create(issue=item, workspace=item.workspace, **given)
+
+
+def test_a_number_that_became_money_is_not_rounded(item, field):
+    price = field("number")
+    save(item, (price, "10.005"))
+    Field.objects.filter(id=price["field_id"]).update(type="money", config={"currency": "USD"})
+    assert values.read([item.id])[item.id] == {price["field_id"]: "10.005"}
+
+
+@pytest.mark.fr("FR-08.6")
+def test_labels(item, field):
+    labels = field("labels", ["Red", "Green", "Blue"])
+    red, green, blue = (option["id"] for option in labels["options"])
+    assert save(item, (labels, [blue, red, green])) == [[red, green, blue]]
+    assert save(item, (labels, [green, green])) == [[green]]
+    assert Value.objects.count() == 1
+    assert save(item, (labels, [blue, green])) == [[green, blue]]
+    FieldOption.objects.filter(id=green).update(name_en="Lime")
+    assert values.read([item.id])[item.id] == {labels["field_id"]: [green, blue]}
+
+    # Archived: no longer on offer, and still read where it was chosen.
+    left = {**labels, "options": [{"id": red}, {"id": blue}]}
+    assert refused(item, {labels["field_id"]: [green]}, [left]) == {labels["field_id"]: "unknown_option"}
+    assert values.read([item.id])[item.id] == {labels["field_id"]: [green, blue]}
+    assert save(item, (labels, [])) == [None]
+
+
+def test_required_labels(item, field):
+    labels = {**field("labels", ["Red"]), "required": True}
+    id = labels["field_id"]
+    assert refused(item, {id: []}, [labels], check_required=True) == {id: "required"}
+    save(item, (labels, [labels["options"][0]["id"]]), check_required=True)
+    values.set(item.id, {}, [labels], check_required=True)
+    assert refused(item, {id: None}, [labels], check_required=True) == {id: "required"}
+
+
+def test_people_items_and_files_that_are_not_there(workspace, item, field, make_user):
+    elsewhere = Issue.objects.create(name="Other", project=item.project)
+    gone = Issue.objects.create(name="Gone", project=item.project)
+    Issue.objects.filter(id=gone.id).delete()
+    files = [
+        attachment(elsewhere),
+        attachment(item, is_uploaded=False),
+        attachment(item, is_deleted=True),
+        attachment(item, entity_type="ISSUE_DESCRIPTION"),
+    ]
+    made_up = uuid.uuid4()
+    wrong = {
+        "unknown_person": ("person", [make_user("left@example.com", is_active=False).id, made_up]),
+        "unknown_item": ("relation", [gone.id, made_up]),
+        "unknown_file": ("file", [*(file.id for file in files), made_up]),
+    }
+    expected, asked, answers = {}, [], {}
+    for code, (type, ids) in wrong.items():
+        for id in ids:
+            asked.append(field(type))
+            answers[asked[-1]["field_id"]] = str(id)
+            expected[asked[-1]["field_id"]] = code
+    assert refused(item, answers, asked) == expected
+
+
+def test_only_the_fields_that_are_asked_for_are_read(item, field):
+    shown, hidden = field("text"), field("text")
+    save(item, (shown, "a"), (hidden, "b"))
+    assert values.read([item.id], field_ids=[shown["field_id"]]) == {item.id: {shown["field_id"]: "a"}}
+    assert values.read([item.id], field_ids=[]) == {item.id: {}}
+
+
+def test_who_waits_for_a_save_is_told_once(item, field, monkeypatch):
+    heard = []
+    monkeypatch.setattr(values, "_on_set", [])
+    values.on_set(lambda issue_id, field_ids: heard.append((issue_id, field_ids, values.read([issue_id])[issue_id])))
+    number, text = field("number"), field("text")
+    ids = [number["field_id"], text["field_id"]]
+    save(item, (number, 1), (text, "x"))
+    assert heard == [(item.id, ids, dict(zip(ids, ["1", "x"])))]
+    refused(item, {ids[0]: "many", ids[1]: "y"}, [number, text])
+    assert len(heard) == 1
+
+
+def test_items_with_a_value_are_counted_and_found(item, field):
+    labels, empty = field("labels", ["Red", "Green"]), field("text")
+    red, green = (option["id"] for option in labels["options"])
+    other = Issue.objects.create(name="Other", project=item.project)
+    save(item, (labels, [red, green]))
+    save(other, (labels, [red]))
+    assert (values.count_items(labels["field_id"]), values.count_items(empty["field_id"])) == (2, 0)
+
+    rows = values.for_outer(labels["field_id"]).filter(value_option=green)
+    assert [found.id for found in Issue.objects.filter(Exists(rows))] == [item.id]
+    children = Issue.objects.filter(Exists(values.for_outer(labels["field_id"], outer="parent")))
+    assert not children.exists()
+    Issue.objects.filter(id=other.id).delete()
+    assert values.count_items(labels["field_id"]) == 1
 
 
 def test_what_the_database_refuses(item, form):
