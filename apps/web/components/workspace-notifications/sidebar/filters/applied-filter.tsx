@@ -38,6 +38,7 @@ export const AppliedFilters = observer(function AppliedFilters(props: TAppliedFi
       [ENotificationFilterType.ASSIGNED]: false,
       [ENotificationFilterType.CREATED]: false,
       [ENotificationFilterType.SUBSCRIBED]: false,
+      [ENotificationFilterType.REQUESTS]: false, // ORGDESK-PATCH(W13)
     });
   };
 

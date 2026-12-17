@@ -1,0 +1,11 @@
+{
+  "title": "Requests and approvals",
+  "description": "Choose where you hear about requests.",
+  "when": "When",
+  "in_app": "In the app",
+  "email": "By email",
+  "always": "You always get these, because they wait for you:",
+  "none": "No notices about requests.",
+  "not_saved": "The change was not saved",
+  "could_not_load": "The choices for requests could not be loaded"
+}

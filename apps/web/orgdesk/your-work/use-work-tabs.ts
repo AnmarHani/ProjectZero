@@ -17,5 +17,5 @@ export function useWorkTabs() {
   // the number in the sidebar would lead nowhere.
   const others = sumBy(data?.tabs, ({ count }) => count ?? 0);
   const tabs = data?.tabs.map(({ key, count }) => ({ key, count: key === "requests" ? sidebarCount - others : count }));
-  return { tabs: tabs ?? [], isLoading: !data && !error, sidebarCount, refresh: () => mutate() };
+  return { tabs: tabs ?? [], isLoading: !data && !error, sidebarCount, refresh: mutate };
 }

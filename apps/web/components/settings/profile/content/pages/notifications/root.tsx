@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { ProfileSettingsHeading } from "@/components/settings/profile/heading";
 import { EmailSettingsLoader } from "@/components/ui/loader/settings/email";
+import { RequestPreferences } from "@/orgdesk/notices/request-preferences"; // ORGDESK-PATCH(W26)
 // services
 import { UserService } from "@/services/user.service";
 // local imports
@@ -38,6 +39,7 @@ export const NotificationsProfileSettings = observer(function NotificationsProfi
       <div className="mt-7">
         <NotificationsProfileSettingsForm data={data} />
       </div>
+      <RequestPreferences /> {/* ORGDESK-PATCH(W26) */}
     </div>
   );
 });

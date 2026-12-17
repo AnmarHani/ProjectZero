@@ -23,6 +23,7 @@ import { useNotificationPreview } from "@/hooks/use-notification-preview";
 // local imports
 import { useNotification } from "@/hooks/store/notifications/use-notification"; // ORGDESK-PATCH(W13)
 import { NoticeDetail } from "@/orgdesk/notices/notice-detail"; // ORGDESK-PATCH(W13)
+import { useWorkTabs } from "@/orgdesk/your-work/use-work-tabs"; // ORGDESK-PATCH(W13)
 import { InboxContentRoot } from "../inbox/content";
 
 type NotificationsRootProps = {
@@ -39,6 +40,7 @@ export const NotificationsRoot = observer(function NotificationsRoot({ workspace
     notificationLiteByNotificationId,
     notificationIdsByWorkspaceId,
     getNotifications,
+    unreadNotificationsCount, // ORGDESK-PATCH(W13)
   } = useWorkspaceNotifications();
   const { fetchUserProjectInfo } = useUserPermissions();
   const { isWorkItem, PeekOverviewComponent, setPeekWorkItem } = useNotificationPreview();
@@ -49,6 +51,10 @@ export const NotificationsRoot = observer(function NotificationsRoot({ workspace
   // ORGDESK-PATCH(W13) begin
   const { asJson: selected } = useNotification(currentSelectedNotificationId);
   const notice = selected?.data?.od;
+  // What a new notice tells, or one that was just read, has often changed what waits in "Your work" too.
+  const { refresh } = useWorkTabs();
+  const unread = unreadNotificationsCount.total_unread_notifications_count;
+  useEffect(() => void refresh(), [unread, refresh]);
   // ORGDESK-PATCH(W13) end
 
   // fetching workspace work item properties

@@ -254,7 +254,6 @@ _add(
         "users/notifications/<uuid:pk>/read/": "POST DELETE",
         "users/notifications/<uuid:pk>/archive/": "POST DELETE",
         "users/notifications/unread/": "GET",
-        "users/notifications/mark-all-read/": "POST",
     },
 )
 _add("signed_in", "api/users/me/", {"notification-preferences/": "GET PATCH"})

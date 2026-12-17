@@ -28,5 +28,17 @@
   "cancelled_title": "أُلغي الطلب {number}",
   "cancelled_text": "إلغاء من {name} للطلب {number}. لم يعد مطلوبًا منك أي إجراء.",
   "no_approver_title": "طلب بلا معتمِد",
-  "no_approver_text": "طلب من نوع {type} في قسم {department} ليس له معتمِد يمكنه اتخاذ القرار."
+  "no_approver_text": "طلب من نوع {type} في قسم {department} ليس له معتمِد يمكنه اتخاذ القرار.",
+  "approval_needed_kind": "طلب بانتظار موافقتك",
+  "changes_requested_kind": "أُعيد إليك طلبك للتعديل",
+  "answer_needed_kind": "طلبك بانتظار إجابتك",
+  "confirm_needed_kind": "تم حل طلبك وهو بانتظار تأكيدك",
+  "assigned_kind": "تم تكليفك بطلب",
+  "no_approver_kind": "طلب بلا معتمِد (لمسؤولي المؤسسة فقط)",
+  "approved_kind": "تمت الموافقة على طلبك",
+  "rejected_kind": "رُفض طلبك",
+  "progress_kind": "تغيرت حالة طلبك",
+  "comment_kind": "تعليق جديد على طلب",
+  "in_queue_kind": "طلب متاح للاستلام",
+  "cancelled_kind": "أُلغي طلب لديك"
 }

@@ -21,18 +21,24 @@ from orgdesk.req.service import comments, lifecycle
 Standard = Status.Standard
 Asked = Assignment.State
 
-notify.register_kind("request.approval_needed", needs_action=True)
-notify.register_kind("request.changes_requested", needs_action=True)
-notify.register_kind("request.rejected")
-notify.register_kind("request.approved")
-notify.register_kind("request.in_queue")
-notify.register_kind("request.assigned", needs_action=True)
-notify.register_kind("request.progress")
-notify.register_kind("request.answer_needed", needs_action=True)
-notify.register_kind("request.confirm_needed", needs_action=True)
-notify.register_kind("request.comment")
-notify.register_kind("request.cancelled")
-notify.register_kind("request.no_approver", needs_action=True, about_item=False)
+
+def _register(name, **rules):
+    notify.register_kind(f"request.{name}", label_key=f"request_notices.{name}_kind", **rules)
+
+
+# The preferences list them in this order.
+_register("approval_needed", needs_action=True)
+_register("changes_requested", needs_action=True)
+_register("answer_needed", needs_action=True)
+_register("confirm_needed", needs_action=True)
+_register("assigned", needs_action=True)
+_register("no_approver", needs_action=True, about_item=False)
+_register("approved")
+_register("rejected")
+_register("progress")
+_register("comment")
+_register("in_queue")
+_register("cancelled")
 
 
 @events.on("step_started")
@@ -61,8 +67,10 @@ def _nobody_can_decide(request, actor, **data):
 
 
 @events.on("decided")
-def _somebody_else_decided(request, actor, step, **data):
+def _decided(request, actor, step, **data):
+    """The others of the step are not needed any more. Whoever decided has done it and can still read the request."""
     _forget(request, Assignment.objects.of(request).filter(step=step, state=Asked.SUPERSEDED))
+    notify.mark_read(actor.id, "request.approval_needed", item_id=request.issue_id)
 
 
 @events.on("changes_requested")

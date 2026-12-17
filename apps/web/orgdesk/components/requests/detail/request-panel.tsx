@@ -26,15 +26,49 @@ type Props = {
 };
 
 /** A request beside the list it was opened from, in the place of Plane's peek of a work item. */
-export function OrgdeskRequestPanel({ number, onClose, onDone }: Props) {
-  const { t } = useTranslation();
-  const { workspaceSlug = "" } = useParams();
-  const { request, isMissing, error, retry } = useRequest(number);
+export function OrgdeskRequestPanel(props: Props) {
+  const { number, onClose } = props;
+  const { request } = useRequest(number);
   const [container, setContainer] = useState<HTMLElement | null>(null);
-  const body = useRef<HTMLDivElement>(null);
   // It is there once the page is drawn.
   useEffect(() => setContainer(document.getElementById("full-screen-portal")), []);
   if (!container) return null;
+  return (
+    <Drawer
+      open
+      swipeDirection="right"
+      onOpenChange={(_open, { reason, event, cancel }) => {
+        const isOn = (what: string) => event.target instanceof Element && !!event.target.closest(what);
+        // Another row of the list changes what the panel shows, and the assistant lies beside it. An open field closes
+        // before the panel does.
+        const isOurs =
+          (reason === "outside-press" && isOn("[data-request-row], [data-prevent-outside-click]")) ||
+          (reason === "escape-key" && isOn("[data-own-escape]"));
+        if (reason === "focus-out" || isOurs) cancel();
+        else onClose();
+      }}
+    >
+      <DrawerPanel variant="inline" side="end" size="md" container={container} aria-label={request?.name ?? number}>
+        <PanelContent {...props} />
+      </DrawerPanel>
+    </Drawer>
+  );
+}
+
+/** The same in a place of its own, such as the one beside the inbox. */
+export function OrgdeskRequestEmbed(props: Props) {
+  return (
+    <div className="flex h-full flex-col gap-6 px-8 py-7">
+      <PanelContent {...props} />
+    </div>
+  );
+}
+
+function PanelContent({ number, onClose, onDone }: Props) {
+  const { t } = useTranslation();
+  const { workspaceSlug = "" } = useParams();
+  const { request, isMissing, error, retry } = useRequest(number);
+  const body = useRef<HTMLDivElement>(null);
 
   const goOn = async () => {
     await onDone?.();
@@ -60,60 +94,45 @@ export function OrgdeskRequestPanel({ number, onClose, onDone }: Props) {
   };
 
   return (
-    <Drawer
-      open
-      swipeDirection="right"
-      onOpenChange={(_open, { reason, event, cancel }) => {
-        const isOn = (what: string) => event.target instanceof Element && !!event.target.closest(what);
-        // Another row of the list changes what the panel shows, and the assistant lies beside it. An open field closes
-        // before the panel does.
-        const isOurs =
-          (reason === "outside-press" && isOn("[data-request-row], [data-prevent-outside-click]")) ||
-          (reason === "escape-key" && isOn("[data-own-escape]"));
-        if (reason === "focus-out" || isOurs) cancel();
-        else onClose();
-      }}
-    >
-      <DrawerPanel variant="inline" side="end" size="md" container={container} aria-label={request?.name ?? number}>
-        <div className="-mx-4 -mt-3 flex shrink-0 items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <IconButton
-              variant="ghost"
-              size="md"
-              aria-label={t("common.close_peek_view")}
-              onClick={onClose}
-              icon={<Icon icon={<ArrowNarrowRightOutline className="rtl:rotate-180" />} />}
-            />
-            {request && (
-              <Tooltip label={t("od-requests:open_as_page")}>
-                <IconButtonElement
-                  variant="ghost"
-                  size="md"
-                  aria-label={t("od-requests:open_as_page")}
-                  render={<Link href={requestHref(workspaceSlug, number)} />}
-                >
-                  <Icon icon={ArrowExpandOutline} />
-                </IconButtonElement>
-              </Tooltip>
-            )}
-          </div>
-          {request && <OrgdeskRequestActions request={request} />}
+    <>
+      <div className="-mx-4 -mt-3 flex shrink-0 items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <IconButton
+            variant="ghost"
+            size="md"
+            aria-label={t("common.close_peek_view")}
+            onClick={onClose}
+            icon={<Icon icon={<ArrowNarrowRightOutline className="rtl:rotate-180" />} />}
+          />
+          {request && (
+            <Tooltip label={t("od-requests:open_as_page")}>
+              <IconButtonElement
+                variant="ghost"
+                size="md"
+                aria-label={t("od-requests:open_as_page")}
+                render={<Link href={requestHref(workspaceSlug, number)} />}
+              >
+                <Icon icon={ArrowExpandOutline} />
+              </IconButtonElement>
+            </Tooltip>
+          )}
         </div>
-        <div
-          ref={body}
-          role="group"
-          aria-label={request?.name ?? number}
-          tabIndex={-1}
-          className="assistant-room vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 outline-none"
-        >
-          {content()}
+        {request && <OrgdeskRequestActions request={request} />}
+      </div>
+      <div
+        ref={body}
+        role="group"
+        aria-label={request?.name ?? number}
+        tabIndex={-1}
+        className="assistant-room vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 outline-none"
+      >
+        {content()}
+      </div>
+      {request && (
+        <div className="-mx-8 -mt-6 -mb-7 shrink-0 empty:hidden">
+          <OrgdeskRequestBar key={request.id} request={request} onDone={goOn} />
         </div>
-        {request && (
-          <div className="-mx-8 -mt-6 -mb-7 shrink-0 empty:hidden">
-            <OrgdeskRequestBar key={request.id} request={request} onDone={goOn} />
-          </div>
-        )}
-      </DrawerPanel>
-    </Drawer>
+      )}
+    </>
   );
 }

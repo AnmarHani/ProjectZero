@@ -78,6 +78,7 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
       assigned: false,
       created: false,
       subscribed: false,
+      requests: false, // ORGDESK-PATCH(W13)
     },
     snoozed: false,
     archived: false,
@@ -141,8 +142,10 @@ export class WorkspaceNotificationStore implements IWorkspaceNotificationStore {
           }
         } else {
           if (this.filters.snoozed) {
+            // oxlint-disable-next-line no-unneeded-ternary -- ORGDESK-PATCH(W13): Plane's own line, checked since this file is patched
             return n.snoozed_till ? true : false;
           } else if (this.filters.archived) {
+            // oxlint-disable-next-line no-unneeded-ternary -- ORGDESK-PATCH(W13): Plane's own line, checked since this file is patched
             return n.archived_at ? true : false;
           } else {
             return true;

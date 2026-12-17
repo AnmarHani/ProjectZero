@@ -17,7 +17,9 @@ import { cn } from "@plane/utils";
 import { Chip } from "./chip";
 import type { TRequestRow, TRequestStatus } from "./types";
 
-const LOOKS: Record<TRequestStatus, { icon: ComponentType<SVGProps<SVGSVGElement>>; color: string }> = {
+export type TLook = { icon: ComponentType<SVGProps<SVGSVGElement>>; color: string };
+
+export const STATUS_LOOKS: Record<TRequestStatus, TLook> = {
   draft: { icon: CircleDashedOutline, color: "text-label-grey-icon" },
   waiting_for_approval: { icon: HourglassOutline, color: "text-label-yellow-icon" },
   changes_requested: { icon: UndoOutline, color: "text-label-orange-icon rtl:-scale-x-100" },
@@ -31,7 +33,7 @@ const LOOKS: Record<TRequestStatus, { icon: ComponentType<SVGProps<SVGSVGElement
 };
 
 export function RequestStatusIcon({ status, className }: { status: TRequestStatus; className?: string }) {
-  const { icon: Glyph, color } = LOOKS[status];
+  const { icon: Glyph, color } = STATUS_LOOKS[status];
   return <Glyph aria-hidden="true" className={cn("size-3.5 shrink-0", color, className)} />;
 }
 

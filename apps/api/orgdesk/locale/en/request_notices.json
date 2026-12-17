@@ -28,5 +28,17 @@
   "cancelled_title": "{number} was cancelled",
   "cancelled_text": "{name} cancelled {number}. Nothing more is needed from you.",
   "no_approver_title": "A request has no approver",
-  "no_approver_text": "A request of the type {type} in {department} has no approver who can decide."
+  "no_approver_text": "A request of the type {type} in {department} has no approver who can decide.",
+  "approval_needed_kind": "A request needs your approval",
+  "changes_requested_kind": "Your request was sent back to you",
+  "answer_needed_kind": "Your request needs your answer",
+  "confirm_needed_kind": "Your request is resolved and waits for your check",
+  "assigned_kind": "A request was assigned to you",
+  "no_approver_kind": "A request has no approver (only for org admins)",
+  "approved_kind": "Your request was approved",
+  "rejected_kind": "Your request was rejected",
+  "progress_kind": "The status of your request changed",
+  "comment_kind": "There is a new comment on a request",
+  "in_queue_kind": "A request can be taken",
+  "cancelled_kind": "A request you work on was cancelled"
 }

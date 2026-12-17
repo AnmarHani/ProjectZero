@@ -5,6 +5,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import type { TOrgdeskNotice } from "@plane/types";
 import { calculateTimeAgo } from "@plane/utils";
+import { OrgdeskRequestEmbed } from "@/orgdesk/components/requests/detail/request-panel";
 
 /** The address of what the notice is about, inside the workspace. */
 const addressOf = (open: TOrgdeskNotice["open"]): string | undefined => {
@@ -16,11 +17,14 @@ const addressOf = (open: TOrgdeskNotice["open"]): string | undefined => {
 
 type Props = { workspaceSlug: string; notice: TOrgdeskNotice; createdAt: string | undefined; onClose: () => void };
 
-/** The whole text of a notice, beside the list. A work item stands here itself instead. */
+/** The whole text of a notice, beside the list. A work item or a request stands here itself instead. */
 export function NoticeDetail({ workspaceSlug, notice, createdAt, onClose }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const address = addressOf(notice.open);
+
+  if (notice.open?.type === "request" && notice.open.number)
+    return <OrgdeskRequestEmbed key={notice.open.number} number={notice.open.number} onClose={onClose} />;
 
   return (
     <article className="flex max-w-2xl flex-col items-start gap-4 p-6">

@@ -23,11 +23,17 @@ export function useRequest(ref: string | undefined) {
   return { request: isMissing ? undefined : data, isMissing, error: error as TOdError | undefined, retry: mutate };
 }
 
+/** Plane's inbox and the number on it: a command may have dealt with what a notice asks for. */
+const IS_INBOX = /^WORKSPACE_(UNREAD_)?NOTIFICATION_/;
+
 /** Loads again what is on screen about requests: the open one, the lists and the counts. Use it after a command. */
 export function useRefreshRequests() {
   const { cache, mutate } = useSWRConfig();
   return useCallback(
-    () => Promise.all([...cache.keys()].filter((key) => key.includes('"od-request')).map((key) => mutate(key))),
+    () =>
+      Promise.all(
+        [...cache.keys()].filter((key) => key.includes('"od-request') || IS_INBOX.test(key)).map((key) => mutate(key))
+      ),
     [cache, mutate]
   );
 }

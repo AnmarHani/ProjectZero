@@ -12,7 +12,7 @@ from orgdesk.core import hooks, jobs, notify
 from orgdesk.core.job_models import Job
 from orgdesk.core.notify_models import NotifyPref
 from orgdesk.tests.unit.test_mail import relay, run_jobs_now  # noqa: F401
-from plane.db.models import EmailNotificationLog, Issue, Notification, Project, State, WorkspaceMember
+from plane.db.models import EmailNotificationLog, Issue, IssueAssignee, Notification, Project, State, WorkspaceMember
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-14.2")]
 
@@ -28,6 +28,7 @@ def kinds(monkeypatch):
     notify.register_kind("place.act", about_item=False, needs_action=True)
     notify.register_kind("item.news")
     notify.register_kind("item.act", needs_action=True)
+    notify.register_kind("ours.asked", about_item=False, label_key="request_notices.approved_kind")
 
 
 @pytest.fixture(autouse=True)
@@ -137,6 +138,33 @@ def test_planes_list_count_and_marks_work_for_both_sorts_of_notice(sara, item):
     assert titles(PAGE + "&read=false") == [] and agree()
 
 
+def test_the_inbox_can_show_only_requests(sara, item):
+    """The filter "Requests and approvals", and "Mark all as read" while it is on."""
+    plane = {"workspace": item.workspace, "receiver": sara, "entity_name": "issue", "entity_identifier": item.id}
+    Notification.objects.create(title="Plane's", sender="in_app:issue_activities:subscribed", **plane)
+    tell("place.news", sara, project="One")
+    tell("ours.asked", sara, project="Two")
+    tell("ours.asked", sara, project="Three")
+    IssueAssignee.objects.create(issue=item, project=item.project, workspace=item.workspace, assignee=sara)
+    requests, all = ["You are now in Three", "You are now in Two"], 4
+
+    def titles(query):
+        return [row["title"] for row in inbox(sara, query)]
+
+    for query in ("?", PAGE + "&"):
+        assert titles(query + "type=requests") == requests
+        assert titles(query + "type=assigned,requests") == [*requests, "Plane's"]
+        assert titles(query + "type=assigned") == ["Plane's"]
+        assert len(titles(query + "type=all")) == all
+    assert titles(PAGE + "&type=requests&mentioned=true") == []
+
+    sara.client.post(INBOX + "mark-all-read/", {"type": "requests", "archived": True}, "application/json")
+    assert len(titles(PAGE + "&read=false")) == all, "the archived ones, and there are none"
+    marked = sara.client.post(INBOX + "mark-all-read/", {"type": "requests"}, "application/json")
+    assert marked.status_code == 200
+    assert titles(PAGE + "&read=false") == ["You are now in One", "Plane's"]
+
+
 def test_only_the_receiver_sees_it(sara, person, make_user):
     tell("place.news", sara)
     assert inbox(person("omar")) == inbox(person("lina"), "") == []
@@ -177,14 +205,16 @@ def test_a_kind_that_needs_action_cannot_be_switched_off(sara):
 def test_the_switches_are_the_persons_own(sara, person):
     switch(sara, "item.news", email=False)
     saved = sara.client.get(PREFERENCES).json()
+    label = "Your request was approved"
     assert saved["results"] == [
-        {"kind": "item.act", "needs_action": True, "in_app": True, "email": True},
-        {"kind": "item.news", "needs_action": False, "in_app": True, "email": False},
-        {"kind": "place.act", "needs_action": True, "in_app": True, "email": True},
-        {"kind": "place.news", "needs_action": False, "in_app": True, "email": True},
+        {"kind": "place.news", "label": None, "needs_action": False, "in_app": True, "email": True},
+        {"kind": "place.act", "label": None, "needs_action": True, "in_app": True, "email": True},
+        {"kind": "item.news", "label": None, "needs_action": False, "in_app": True, "email": False},
+        {"kind": "item.act", "label": None, "needs_action": True, "in_app": True, "email": True},
+        {"kind": "ours.asked", "label": label, "needs_action": False, "in_app": True, "email": True},
     ]
     assert sara.client.put(PREFERENCES, json.dumps(saved), "application/json").json() == saved
-    assert person("omar").client.get(PREFERENCES).json()["results"][1]["email"] is True
+    assert person("omar").client.get(PREFERENCES).json()["results"][2]["email"] is True
     assert Client().get(PREFERENCES).status_code == 401
     unknown = switch(sara, "no.such.kind")
     assert (unknown.status_code, unknown.json()["code"]) == (422, "invalid")

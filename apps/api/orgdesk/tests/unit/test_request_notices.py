@@ -230,6 +230,16 @@ class TestNoLongerTrue:
         press(staff["Huda"], request, decision, "x")
         assert left(staff["Adam"]) == ([], 0)
 
+    @pytest.mark.parametrize("decision", ["approve", "reject", "send_back"])
+    def test_the_own_one_is_read_after_deciding(self, desk, staff, decision):  # noqa: F811
+        """Wherever the person decided. What asks them about another request is still new."""
+        huda = staff["Huda"]
+        request = ask_approval(desk, step("one", person(huda)), step("two", person(staff["Adam"])))
+        ask_approval(desk, step("one", person(huda)))
+        press(huda, request, decision, "x")
+        told = Notification.objects.filter(receiver=huda).order_by("created_at")
+        assert [row.read_at is None for row in told] == [False, True]
+
     def test_the_requester_cancels(self, desk, staff):  # noqa: F811
         steps = step("one", person(staff["Huda"])), step("two", person(staff["Lina"]), person(staff["Adam"]))
         request = ask_approval(desk, *steps)
@@ -270,7 +280,7 @@ class TestSwitches:
 
     def test_all_kinds_are_listed(self, desk):  # noqa: F811
         listed = caller(desk.sara)("GET", PREFERENCES).json()["results"]
-        assert {row["kind"]: row["needs_action"] for row in listed if row["kind"].startswith("request.")} == {
+        assert {row["kind"]: row["needs_action"] for row in listed if row["label"]} == {
             "request.approval_needed": True,
             "request.changes_requested": True,
             "request.rejected": False,

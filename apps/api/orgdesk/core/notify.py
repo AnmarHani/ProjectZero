@@ -18,6 +18,7 @@ from typing import NamedTuple
 from uuid import UUID
 
 from django.db import transaction
+from django.utils import timezone
 
 from orgdesk.core import hooks, i18n, mail
 from orgdesk.core.job_models import Job
@@ -35,15 +36,18 @@ class Kind(NamedTuple):
     about_item: bool
     # Nobody else may learn that there was an email, see `mail.send`.
     private: bool
+    # The name of the kind in a person's preferences, under "Requests and approvals". The filter of the same name in the
+    # inbox shows the kinds that have one.
+    label_key: str | None
 
 
 KINDS = {}
 
 
-def register_kind(kind, *, needs_action=False, about_item=True, private=False):
+def register_kind(kind, *, needs_action=False, about_item=True, private=False, label_key=None):
     if kind in KINDS:
         raise ValueError(f"Notices of kind {kind!r} are already registered")
-    KINDS[kind] = Kind(needs_action, about_item, private)
+    KINDS[kind] = Kind(needs_action, about_item, private, label_key)
 
 
 def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, params=None, open=None):
@@ -52,7 +56,7 @@ def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, par
     `open` says what a click opens: `{"type": "work_item" | "request" | "settings" | "item_view" |
     "personal_task", ...}`, with IDs as text. The place of an item is its project.
     """
-    needs_action, about_item, private = KINDS[kind]
+    needs_action, about_item, private, _ = KINDS[kind]
     if about_item != (item_id is not None):
         raise ValueError(f"{kind}: name the item, or register the kind with about_item=False")
     people = list(User.objects.filter(id__in=list(recipients), is_active=True).select_related("profile"))
@@ -140,6 +144,14 @@ def forget(user_id, *, place=None, item_id=None):
     with transaction.atomic():
         for found in (rows, planes_emails, our_emails):
             found.delete()
+
+
+def mark_read(user_id, kind, *, item_id):
+    """When they have done what a notice asked them to do, wherever they did it."""
+    unread = Notification.objects.filter(
+        receiver_id=user_id, entity_name=ENTITY, entity_identifier=item_id, read_at=None
+    )
+    unread.filter(data__od__kind=kind).update(read_at=timezone.now())
 
 
 def _email(context):

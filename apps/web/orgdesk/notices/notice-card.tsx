@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { Row } from "@plane/blocks/layout";
-import { ClockOutline, SubscribeOutline } from "@makeplane/propel/icons";
+import { ClockOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TOrgdeskNotice } from "@plane/types";
 import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
@@ -11,6 +11,7 @@ import { NotificationOption } from "@/components/workspace-notifications/sidebar
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { useNotification } from "@/hooks/store/notifications/use-notification";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { NOTICE_ICON, REQUEST_NOTICE_ICONS } from "./request-notice";
 
 type Props = { workspaceSlug: string; notificationId: string; notice: TOrgdeskNotice };
 
@@ -25,11 +26,12 @@ export const NoticeCard = observer(function NoticeCard({ workspaceSlug, notifica
 
   const isSelected = currentSelectedNotificationId === notificationId;
   const isUnread = !notification.read_at;
+  const { icon: Glyph, color } = REQUEST_NOTICE_ICONS[notice.kind] ?? NOTICE_ICON;
   const { project, entity_identifier: itemId } = notification;
 
   const open = () => {
     if (isSnoozeMenuOpen || isSnoozeDialogOpen) return;
-    // A work item opens beside the list. Everything else shows its text there, see `NoticeDetail`.
+    // A work item opens beside the list. For everything else see `NoticeDetail`.
     setPeekIssue(
       notice.open?.type === "work_item" && project && itemId
         ? { workspaceSlug, projectId: project, issueId: itemId }
@@ -48,7 +50,7 @@ export const NoticeCard = observer(function NoticeCard({ workspaceSlug, notifica
       {isUnread && <div className="absolute start-2 top-1/2 size-1.5 shrink-0 rounded-full bg-accent-primary" />}
       <div className="flex w-full gap-2">
         <div className="grid size-12 shrink-0 place-items-center rounded-full bg-layer-1">
-          <SubscribeOutline className="size-5 text-tertiary" aria-hidden="true" />
+          <Glyph className={cn("size-5", color)} aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex h-8 items-center gap-3">

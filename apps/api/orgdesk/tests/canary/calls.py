@@ -121,7 +121,8 @@ QUERIES = {
     "/project-stats/": ["project_ids={project}"],
     "/recent-visits/": ["entity_name=issue", "entity_name=page", "entity_name=project"],
     "/live-access/": ["action=view", "action=edit"],
-    "/users/notifications/": ["type=assigned", "type=created", "type=subscribed", "per_page=10&cursor=10:0:0"],
+    "/users/notifications/": [f"type={type}" for type in ("assigned", "created", "subscribed", "requests")]
+    + ["per_page=10&cursor=10:0:0"],
     "/user-activity/<uuid:user_id>/": ["project={project}"],
     "/projects/": ["per_page=10&cursor=10:0:0"],
     "/project-identifiers/": ["name={identifier}"],

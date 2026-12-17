@@ -15,6 +15,7 @@ export enum ENotificationFilterType {
   CREATED = "created",
   ASSIGNED = "assigned",
   SUBSCRIBED = "subscribed",
+  REQUESTS = "requests", // ORGDESK-PATCH(W13)
 }
 
 export enum ENotificationLoader {
@@ -60,6 +61,12 @@ export const FILTER_TYPE_OPTIONS = [
     i18n_label: "notification.filter.subscribed",
     value: ENotificationFilterType.SUBSCRIBED,
   },
+  // ORGDESK-PATCH(W13) begin
+  {
+    i18n_label: "od-request-notices:title",
+    value: ENotificationFilterType.REQUESTS,
+  },
+  // ORGDESK-PATCH(W13) end
 ];
 
 export const NOTIFICATION_SNOOZE_OPTIONS = [

@@ -56,6 +56,7 @@ export enum ENotificationFilterType {
   CREATED = "created",
   ASSIGNED = "assigned",
   SUBSCRIBED = "subscribed",
+  REQUESTS = "requests", // ORGDESK-PATCH(W13)
 }
 
 export enum EFileAssetType {
