@@ -9,16 +9,19 @@ import { PriorityIcon } from "@plane/blocks/icons";
 import { Row } from "@plane/blocks/layout";
 import { ISSUE_PRIORITIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { EIssueLayoutTypes } from "@plane/types";
 import type { TIssuePriorities } from "@plane/types";
 import { cn } from "@plane/utils";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
-import { PersonalTaskAddRow } from "./add-row";
+import { PersonalTaskAdd } from "./add";
+import { PersonalTaskBoard, PersonalTaskColumn } from "./board";
 import { PersonalTaskDrawer } from "./drawer";
-import { PersonalTaskDisplayMenu, usePersonalTaskDisplay } from "./display-menu";
-import { groupTasks } from "./groups";
-import { PersonalTaskRow } from "./row";
+import { changeOnDrop, groupTasks } from "./groups";
+import type { TGroup } from "./groups";
+import { PersonalTaskCard, PersonalTaskRow } from "./task";
 import { usePersonalTasks } from "./use-personal-tasks";
+import { PersonalTaskViewControls, usePersonalTaskDisplay } from "./view-controls";
 
 const isPriority = (key: string): key is TIssuePriorities => ISSUE_PRIORITIES.some((priority) => priority.key === key);
 
@@ -36,6 +39,7 @@ export function PersonalTasksRoot() {
     [change, openId]
   );
 
+  const isBoard = display.layout === EIssueLayoutTypes.KANBAN;
   const groups = groupTasks(tasks ?? [], display, new Date());
   const open = tasks?.find((task) => task.id === openId);
   const nameOf = (key: string) => (isPriority(key) ? t(key) : t(`od-personal:groups.${key}`));
@@ -43,7 +47,7 @@ export function PersonalTasksRoot() {
   const toggle = (key: string) =>
     setCollapsed((keys) => (keys.includes(key) ? keys.filter((other) => other !== key) : [...keys, key]));
 
-  const list = () => {
+  const content = () => {
     if (!tasks && error)
       return (
         <EmptyStateDetailed
@@ -75,12 +79,67 @@ export function PersonalTasksRoot() {
               variant="primary"
               stretch="auto"
               label={t("od-personal:add")}
-              onClick={() => setAdding("today")}
+              onClick={() => setAdding(groups[0].key)}
             />
           }
         />
       );
-    return groups.map(({ key, tasks: inGroup, preset }) => {
+
+    const taskProps = (task: TPersonalTask) => ({
+      task,
+      isOpen: task.id === openId,
+      onOpen: () => setOpenId(task.id),
+      onChange: (values: TPersonalTaskChange) => void change(task.id, values),
+      onDelete: () => setDeleting(task),
+    });
+    const addTo = ({ key, preset }: TGroup) =>
+      preset && (
+        <PersonalTaskAdd
+          isOpen={adding === key}
+          setIsOpen={(isOpen) => setAdding(isOpen ? key : null)}
+          onAdd={(title) => add({ title, ...preset })}
+          isOnBoard={isBoard}
+        />
+      );
+    const heading = ({ key, tasks: inGroup }: TGroup) => (
+      <>
+        {isPriority(key) && <PriorityIcon priority={key} className="size-4" />}
+        <span className="text-body-sm-medium text-primary">{nameOf(key)}</span>
+        <span className="text-body-xs-medium text-tertiary">{inGroup.length}</span>
+      </>
+    );
+
+    if (isBoard)
+      return (
+        <PersonalTaskBoard>
+          {groups.map((group) => {
+            const dropped = (id: string) => {
+              const task = tasks.find((other) => other.id === id);
+              return task && changeOnDrop(task, group);
+            };
+            return (
+              <PersonalTaskColumn
+                key={group.key}
+                label={nameOf(group.key)}
+                header={heading(group)}
+                footer={addTo(group)}
+                canDrop={(id) => !!dropped(id)}
+                onDrop={(id) => {
+                  const values = dropped(id);
+                  if (values) void change(id, values);
+                }}
+              >
+                {group.tasks.map((task) => (
+                  <PersonalTaskCard key={task.id} {...taskProps(task)} />
+                ))}
+              </PersonalTaskColumn>
+            );
+          })}
+        </PersonalTaskBoard>
+      );
+
+    return groups.map((group) => {
+      const { key } = group;
       const isExpanded = !collapsed.includes(key);
       return (
         <section key={key} aria-label={nameOf(key)}>
@@ -96,31 +155,16 @@ export function PersonalTasksRoot() {
                   aria-hidden="true"
                   className={cn("size-3.5 text-tertiary", isExpanded ? "rotate-90" : "rtl:rotate-180")}
                 />
-                {isPriority(key) && <PriorityIcon priority={key} className="size-4" />}
-                <span className="text-body-sm-medium text-primary">{nameOf(key)}</span>
-                <span className="text-body-xs-medium text-tertiary">{inGroup.length}</span>
+                {heading(group)}
               </button>
             </Row>
           )}
           {isExpanded && (
             <>
-              {inGroup.map((task) => (
-                <PersonalTaskRow
-                  key={task.id}
-                  task={task}
-                  isOpen={task.id === openId}
-                  onOpen={() => setOpenId(task.id)}
-                  onChange={(values) => void change(task.id, values)}
-                  onDelete={() => setDeleting(task)}
-                />
+              {group.tasks.map((task) => (
+                <PersonalTaskRow key={task.id} {...taskProps(task)} />
               ))}
-              {preset && (
-                <PersonalTaskAddRow
-                  isOpen={adding === key}
-                  setIsOpen={(isOpen) => setAdding(isOpen ? key : null)}
-                  onAdd={(title) => add({ title, ...preset })}
-                />
-              )}
+              {addTo(group)}
             </>
           )}
         </section>
@@ -135,10 +179,10 @@ export function PersonalTasksRoot() {
         <span className="min-w-0 flex-1">{t("od-personal:only_you")}</span>
         {/* On wider screens it is in the page header, where Plane has it. */}
         <div className="shrink-0 md:hidden">
-          <PersonalTaskDisplayMenu />
+          <PersonalTaskViewControls />
         </div>
       </Row>
-      <div className="vertical-scrollbar scrollbar-lg min-h-0 flex-1 overflow-y-auto">{list()}</div>
+      <div className="vertical-scrollbar scrollbar-lg min-h-0 flex-1 overflow-y-auto">{content()}</div>
       {open && (
         <PersonalTaskDrawer
           key={open.id}

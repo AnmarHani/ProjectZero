@@ -24,7 +24,7 @@ import { ProfileIssuesFilter } from "@/components/profile/profile-issues-filter"
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 // ORGDESK-PATCH(W18) begin
-import { PersonalTaskDisplayMenu } from "@/orgdesk/components/personal-tasks/display-menu";
+import { PersonalTaskViewControls } from "@/orgdesk/components/personal-tasks/view-controls";
 import { PERSONAL_TASKS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
 // ORGDESK-PATCH(W18) end
 
@@ -79,7 +79,7 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
         {/* ORGDESK-PATCH(W18) begin */}
         <div className="hidden md:flex md:items-center">
           {showProfileIssuesFilter && <ProfileIssuesFilter />}
-          {type === PERSONAL_TASKS.i18n_label && <PersonalTaskDisplayMenu />}
+          {type === PERSONAL_TASKS.i18n_label && <PersonalTaskViewControls />}
         </div>
         {/* ORGDESK-PATCH(W18) end */}
         <div className="flex gap-4 md:hidden">

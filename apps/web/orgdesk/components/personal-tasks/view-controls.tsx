@@ -10,7 +10,8 @@ import {
   MenuSubmenuTrigger,
 } from "@makeplane/propel/components/menu";
 import { useTranslation } from "@plane/i18n";
-import { FiltersDropdown } from "@/components/issues/issue-layouts/filters";
+import { EIssueLayoutTypes } from "@plane/types";
+import { FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
 import { DisplayFilterCurrentValue } from "@/components/issues/issue-layouts/filters/header/display-filters/current-value";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { DEFAULT_DISPLAY, GROUP_BY, ORDER_BY } from "./groups";
@@ -57,30 +58,37 @@ function Choice<T extends keyof typeof LABELS>({ label, value, options, onChange
   );
 }
 
-/** Plane's Display menu, with the choices that fit a personal task. */
-export function PersonalTaskDisplayMenu() {
+/** Plane's layout switch and Display menu, with the choices that fit a personal task. */
+export function PersonalTaskViewControls() {
   const { t } = useTranslation();
   const { display, setDisplay } = usePersonalTaskDisplay();
   return (
-    <FiltersDropdown title={t("common.display")} placement="bottom-end">
-      <Choice
-        label={t("common.group_by")}
-        value={display.groupBy}
-        options={GROUP_BY}
-        onChange={(groupBy) => setDisplay({ groupBy })}
+    <div className="flex items-center gap-2">
+      <LayoutSelection
+        layouts={[EIssueLayoutTypes.LIST, EIssueLayoutTypes.KANBAN]}
+        selectedLayout={display.layout}
+        onChange={(layout) => setDisplay({ layout })}
       />
-      <Choice
-        label={t("common.order_by.label")}
-        value={display.orderBy}
-        options={ORDER_BY}
-        onChange={(orderBy) => setDisplay({ orderBy })}
-      />
-      <MenuSeparator />
-      <MenuCheckboxItem
-        label={t("od-personal:show_done")}
-        checked={display.showDone}
-        onCheckedChange={(showDone) => setDisplay({ showDone })}
-      />
-    </FiltersDropdown>
+      <FiltersDropdown title={t("common.display")} placement="bottom-end">
+        <Choice
+          label={t("common.group_by")}
+          value={display.groupBy}
+          options={GROUP_BY}
+          onChange={(groupBy) => setDisplay({ groupBy })}
+        />
+        <Choice
+          label={t("common.order_by.label")}
+          value={display.orderBy}
+          options={ORDER_BY}
+          onChange={(orderBy) => setDisplay({ orderBy })}
+        />
+        <MenuSeparator />
+        <MenuCheckboxItem
+          label={t("od-personal:show_done")}
+          checked={display.showDone}
+          onCheckedChange={(showDone) => setDisplay({ showDone })}
+        />
+      </FiltersDropdown>
+    </div>
   );
 }

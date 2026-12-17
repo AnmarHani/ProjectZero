@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { ISSUE_PRIORITIES } from "@plane/constants";
+import { EIssueLayoutTypes } from "@plane/types";
 import { renderFormattedPayloadDate } from "@plane/utils";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
 
@@ -8,16 +9,22 @@ export const GROUP_BY = ["due_date", "priority", "none"] as const;
 export const ORDER_BY = ["due_date", "priority", "created", "title"] as const;
 
 export type TDisplay = {
+  layout: EIssueLayoutTypes;
   groupBy: (typeof GROUP_BY)[number];
   orderBy: (typeof ORDER_BY)[number];
   showDone: boolean;
 };
-export const DEFAULT_DISPLAY: TDisplay = { groupBy: "due_date", orderBy: "due_date", showDone: true };
+export const DEFAULT_DISPLAY: TDisplay = {
+  layout: EIssueLayoutTypes.LIST,
+  groupBy: "due_date",
+  orderBy: "due_date",
+  showDone: true,
+};
 
 export type TGroup = {
   key: string;
   tasks: TPersonalTask[];
-  /** What a task gets when it is added here. Without it nothing can be added. */
+  /** What a task gets when it is added here or dropped here. Without it nothing can be added. */
   preset?: TPersonalTaskChange;
   /** Shown without tasks as well, so that there is always a place to add one. */
   isAlwaysShown?: boolean;
@@ -49,7 +56,7 @@ function openGroups(tasks: TPersonalTask[], groupBy: TDisplay["groupBy"], now: D
       isAlwaysShown: key === "none",
     }));
 
-  const [today, tomorrow, inAWeek] = [0, 1, 7].map((days) => dayAfter(now, days));
+  const [today, tomorrow, inAWeek, afterThat] = [0, 1, 7, 8].map((days) => dayAfter(now, days));
   const due = (isInGroup: (date: string) => boolean) => tasks.filter(({ due_on }) => due_on && isInGroup(due_on));
   return [
     { key: "overdue", tasks: due((date) => date < today) },
@@ -59,18 +66,31 @@ function openGroups(tasks: TPersonalTask[], groupBy: TDisplay["groupBy"], now: D
       tasks: due((date) => date > today && date <= inAWeek),
       preset: { due_on: tomorrow },
     },
-    { key: "later", tasks: due((date) => date > inAWeek) },
-    { key: "no_date", tasks: tasks.filter((task) => !task.due_on), preset: {}, isAlwaysShown: true },
+    { key: "later", tasks: due((date) => date > inAWeek), preset: { due_on: afterThat } },
+    { key: "no_date", tasks: tasks.filter((task) => !task.due_on), preset: { due_on: null }, isAlwaysShown: true },
   ];
 }
 
-/** The groups to show, with their tasks in order. Finished tasks stand in a group of their own, the last one first. */
+/**
+ * The groups to show, with their tasks in order. Finished tasks stand in a group of their own, the last one first.
+ * A board also shows empty columns, because a card can be dropped there.
+ */
 export function groupTasks(tasks: TPersonalTask[], display: TDisplay, now: Date): TGroup[] {
+  const isBoard = display.layout === EIssueLayoutTypes.KANBAN;
   const open = tasks.filter((task) => !task.done_at);
   open.sort(ORDERS[display.orderBy]);
-  const done = display.showDone ? tasks.filter((task) => task.done_at) : [];
-  done.sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
-  return [...openGroups(open, display.groupBy, now), { key: "done", tasks: done }].filter(
-    (group) => group.tasks.length > 0 || group.isAlwaysShown
-  );
+  const groups = openGroups(open, display.groupBy, now);
+  if (display.showDone) {
+    const done = tasks.filter((task) => task.done_at);
+    done.sort((a, b) => (b.done_at ?? "").localeCompare(a.done_at ?? ""));
+    groups.push({ key: "done", tasks: done, isAlwaysShown: isBoard });
+  }
+  return groups.filter((group) => group.tasks.length > 0 || group.isAlwaysShown || (isBoard && group.preset));
+}
+
+/** What changes when a task is dropped on a group, or nothing when it is there already or cannot go there. */
+export function changeOnDrop(task: TPersonalTask, group: TGroup): TPersonalTaskChange | undefined {
+  if (group.tasks.some(({ id }) => id === task.id)) return undefined;
+  if (group.key === "done") return { done: true };
+  return group.preset && { ...group.preset, ...(task.done_at ? { done: false } : {}) };
 }

@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { TPersonalTask } from "@/orgdesk/services/personal-task.service";
-import { dayAfter, DEFAULT_DISPLAY, groupTasks } from "./groups";
+import { EIssueLayoutTypes } from "@plane/types";
+import { changeOnDrop, dayAfter, DEFAULT_DISPLAY, groupTasks } from "./groups";
 import type { TDisplay } from "./groups";
 
 const NOW = new Date(2026, 11, 28, 23, 30);
@@ -68,4 +69,30 @@ test("by priority, and without groups", () => {
 test("there is always a place to add a task", () => {
   assert.deepEqual(shown([]), ["today: ", "no_date: "]);
   assert.deepEqual(shown([], { groupBy: "priority" }), ["none: "]);
+});
+
+test("a board shows every column that takes a card", () => {
+  const board = { layout: EIssueLayoutTypes.KANBAN };
+  assert.deepEqual(shown([], board), ["today: ", "next_7_days: ", "later: ", "no_date: ", "done: "]);
+  assert.deepEqual(shown([], { ...board, groupBy: "none" }), ["all: ", "done: "]);
+});
+
+test("dropping a card gives it what the column stands for", () => {
+  const open = task("open", { due_on: "2026-12-28", priority: "low" });
+  const late = task("late", { due_on: "2026-12-01" });
+  const done = task("done", { due_on: "2026-12-28", done_at: "2026-12-03T08:00:00Z" });
+  const drop = (card: TPersonalTask, on: string, groupBy: TDisplay["groupBy"] = "due_date") => {
+    const display = { ...DEFAULT_DISPLAY, layout: EIssueLayoutTypes.KANBAN, groupBy };
+    const group = groupTasks([open, late, done], display, NOW).find(({ key }) => key === on);
+    return group && changeOnDrop(card, group);
+  };
+  assert.equal(drop(open, "today"), undefined);
+  assert.equal(drop(open, "overdue"), undefined);
+  assert.deepEqual(drop(open, "next_7_days"), { due_on: "2026-12-29" });
+  assert.deepEqual(drop(open, "later"), { due_on: "2027-01-05" });
+  assert.deepEqual(drop(open, "no_date"), { due_on: null });
+  assert.deepEqual(drop(open, "done"), { done: true });
+  assert.deepEqual(drop(done, "today"), { due_on: "2026-12-28", done: false });
+  assert.deepEqual(drop(open, "urgent", "priority"), { priority: "urgent" });
+  assert.deepEqual(drop(done, "all", "none"), { done: false });
 });
