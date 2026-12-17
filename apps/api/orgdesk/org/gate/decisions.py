@@ -152,7 +152,8 @@ _add(
 )
 
 # plane/app/urls/exporter.py
-_add("signed_in", W, {"export-issues/": "GET POST"})
+_add("signed_in", W, {"export-issues/": "GET"})
+_add("signed_in", W, {"export-issues/": "POST"}, audit="export.requested")
 
 # plane/app/urls/intake.py
 _add(
@@ -160,10 +161,18 @@ _add(
     P,
     {
         "inbox-issues/": "GET POST",
-        "inbox-issues/<uuid:pk>/": "GET PATCH DELETE",
+        "inbox-issues/<uuid:pk>/": "GET PATCH",
         "intake-work-items/<uuid:work_item_id>/description-versions/": "GET",
         "intake-work-items/<uuid:work_item_id>/description-versions/<uuid:pk>/": "GET",
     },
+)
+
+# plane/app/urls/intake.py and issue.py: every way to delete a work item.
+_add(
+    "project",
+    P,
+    {"issues/<uuid:pk>/": "DELETE", "bulk-delete-issues/": "DELETE", "inbox-issues/<uuid:pk>/": "DELETE"},
+    audit="work_item.deleted",
 )
 
 # plane/app/urls/issue.py
@@ -175,10 +184,9 @@ _add(
         "issues/": "GET POST",
         "issues-detail/": "GET",
         "v2/issues/": "GET",
-        "issues/<uuid:pk>/": "GET PATCH DELETE",
+        "issues/<uuid:pk>/": "GET PATCH",
         "issue-labels/": "GET POST",
         "issue-labels/<uuid:pk>/": "PATCH DELETE",
-        "bulk-delete-issues/": "DELETE",
         "bulk-archive-issues/": "POST",
         "issues/<uuid:issue_id>/sub-issues/": "GET",
         "issues/<uuid:issue_id>/issue-links/": "GET POST",
@@ -286,8 +294,9 @@ _add(
     {"projects/<uuid:pk>/": "PATCH"},
     permission="project.manage",
     strip_keys=("network", "guest_view_all_features"),
+    audit="project.settings_changed",
 )
-_add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.manage")
+_add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.manage", audit="project.deleted")
 _add("project", P, {"archive/": "POST DELETE"}, permission="project.manage")
 _add(
     "project",
@@ -384,7 +393,7 @@ _add(
     },
 )
 # The answer is a file with the person's activity.
-_add("signed_in", W, {"user-activity/<uuid:user_id>/export/": "POST"}, returns_data=True)
+_add("signed_in", W, {"user-activity/<uuid:user_id>/export/": "POST"}, returns_data=True, audit="export.requested")
 
 # plane/license/urls.py
 _add("open", "api/instances/", {"admins/sign-in/": "POST", "admins/sign-up/": "POST"})

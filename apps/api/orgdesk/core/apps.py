@@ -14,9 +14,10 @@ class CoreConfig(OdAppConfig):
         from celery.schedules import crontab, schedule
         from django.db.models.signals import post_migrate
 
-        from orgdesk.core import privacy
+        from orgdesk.core import after_commit, privacy
         from plane.celery import app
 
+        after_commit.install(app)
         privacy.silence(app)
         post_migrate.connect(privacy.after_migrate, sender=self)
 
