@@ -9,8 +9,9 @@ import pytest
 from django.test import Client
 
 from orgdesk.org import changes, departments
+from orgdesk.org.models import Person
 from orgdesk.req import service, types
-from orgdesk.req.models import Request, RequestType
+from orgdesk.req.models import Assignment, Request, RequestType
 from orgdesk.tests.give import EVERYONE, give
 
 ICON = {"in_use": "icon", "icon": {"name": "laptop", "color": "#6d7b8a"}}
@@ -93,6 +94,15 @@ def desk(workspace, make_user):
     return SimpleNamespace(it=it, mona=mona, omar=omar, sara=sara, laptop=laptop)
 
 
+@pytest.fixture
+def staff(desk, make_user):
+    """Those whom steps name. Lina manages Sara."""
+    found = {name: make_user(f"{name.lower()}@example.com", display_name=name) for name in ("Lina", "Huda", "Adam")}
+    with changes.automatic():
+        Person.objects.filter(user=desk.sara).update(manager=found["Lina"])
+    return found
+
+
 def field_ids(type):
     """{type of question: ID of its field} in the published form."""
     return {each["type"]: each["field_id"] for each in types.questions_of(types.definition(type))}
@@ -113,10 +123,26 @@ def send(user, type, title="For the new colleague", **given):
     return service.submit(user, write(user, type, title, **given).pk)
 
 
+def ask_approval(desk, *steps):
+    """A request of Sara, under a type of its own that has these steps."""
+    return send(desk.sara, publish(desk.mona, desk.it, form=with_steps(*steps), resolvers=[person(desk.omar)]))
+
+
+def asked(user, request, number=1):
+    """What asks the person at this step, or will, since the request was last sent."""
+    round = again(request).cycle
+    return Assignment.objects.system("test").get(request=request, approver=user, step__number=number, step__cycle=round)
+
+
+def again(request):
+    """The request as it is saved now."""
+    return Request.objects.system("test").get(pk=request.pk)
+
+
 def as_if(request, **columns):
     """The request with other values in its row, for what no command leads to yet."""
     Request.objects.system("test").filter(pk=request.pk).update(**columns)
-    return Request.objects.system("test").get(pk=request.pk)
+    return again(request)
 
 
 def caller(user):

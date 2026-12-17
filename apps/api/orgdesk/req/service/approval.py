@@ -53,8 +53,36 @@ def start_step(request, step, actor):
     events.emit("step_blocked" if found.blocked else "step_started", request, actor, step=step)
 
 
-def move(assignments, state):
-    assignments.update(state=state, updated_at=timezone.now())
+def complete_step(request, step, actor):
+    """Everyone who had to approve has done it. The next step begins, and after the last one the request is open."""
+    step.state, step.completed_at = Step.State.COMPLETE, timezone.now()
+    step.save()
+    later = Step.objects.of(request).filter(cycle=request.cycle, number__gt=step.number)
+    if following := later.order_by("number").first():
+        start_step(request, following, actor)
+    else:
+        set_status(request, Standard.OPEN, actor)
+
+
+def close_open_assignments(request, waiting, active):
+    """Nobody is asked any more. What was waiting gets the state `waiting`, and its step the state `active`."""
+    assignments, steps = Assignment.objects.of(request), Step.objects.of(request)
+    move(assignments.filter(state=State.WAITING), waiting)
+    move(assignments.filter(state=State.UPCOMING), State.CANCELLED)
+    move(steps.filter(state=Step.State.ACTIVE), active)
+    move(steps.filter(state=Step.State.UPCOMING), Step.State.CANCELLED)
+    request.blocked = False
+    request.save(update_fields=["blocked", "updated_at"])
+
+
+@events.on("cancelled")
+def _after_cancelling(request, actor, **data):
+    close_open_assignments(request, State.CANCELLED, Step.State.CANCELLED)
+
+
+def move(rows, state):
+    """Assignments or steps."""
+    rows.update(state=state, updated_at=timezone.now())
 
 
 def _assign(request, step, people, state):

@@ -231,6 +231,7 @@ class TestDetail:
         assert [stop["kind"] for stop in od.pop("route")] == ["submitted", "work", "done"]
         assert od == {
             "form": None,
+            "my_assignment": None,
             "readers": {
                 "groups": [
                     {"kind": "you", "items": [{"label": "Sara", "count": None}]},

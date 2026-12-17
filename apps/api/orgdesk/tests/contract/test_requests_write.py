@@ -243,8 +243,8 @@ class TestOnce:
     def test_two_drafts_with_one_key_at_once(self, desk, monkeypatch):  # noqa: F811
         """Both have looked for the key before either has saved it."""
         submit, barrier = import_module("orgdesk.req.service.submit"), Barrier(2, timeout=10)
-        check = submit._check_answers
-        monkeypatch.setattr(submit, "_check_answers", lambda *given: (check(*given), barrier.wait()))
+        check = submit.check_answers
+        monkeypatch.setattr(submit, "check_answers", lambda *given: (check(*given), barrier.wait()))
         drafts = [write(desk.sara, desk.laptop).pk for _ in range(2)]
         outcome = self.two_at_once(desk.sara, [(pk, "k") for pk in drafts])
         assert outcome[0] == outcome[1]

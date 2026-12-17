@@ -43,7 +43,7 @@ def sent(request):
     else:
         name = i18n.name(department.name_en, department.name_ar, i18n.current_locale())
         after = {"kind": "queue", "department": name}
-    return _answer(request, steps=route.shown(steps), next=after)
+    return _answer(request, steps=route.shown(request, steps), next=after)
 
 
 class RequestsView(OdAPIView):
@@ -74,11 +74,12 @@ class RequestView(OdAPIView):
 
 class SubmitView(OdAPIView):
     access_rule = "custom"
+    command = staticmethod(service.submit)
 
     def post(self, request, request_id):
         once = Once(data={"key": request.headers.get("Idempotency-Key")})
         once.is_valid(raise_exception=True)
-        return sent(service.submit(request.user, request_id, once.validated_data["key"]))
+        return sent(self.command(request.user, request_id, once.validated_data["key"]))
 
 
 class CancelView(OdAPIView):

@@ -59,6 +59,7 @@ PARAMETERS = {
     "ref": "request",
     "number": "item_number",
     "field_id": "field",
+    "assignment_id": "assignment",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -171,6 +172,10 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    "POST api/od/approvals/<uuid:assignment_id>/decide/": [
+        {"decision": "approve"},
+        {"decision": "send_back", "comment": "x"},
+    ],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -183,10 +188,23 @@ _OPENS_IT = "They may open the request that was sent, so it is refused in anothe
 _HAS_ASKED = "They asked for something in this queue"
 _MAY_ASK = "They may send the request type"
 _RESOLVES = "They resolve what is asked for in this queue"
+_IS_ASKED = "They are asked to approve something in this queue"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
 _KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
-_COMMANDS = ("submit", "cancel", "take", "release", "assign", "priority", "status", "resolve", "confirm", "reopen")
 _PRIVATE_ITEM = "Design 8.1: a Relation field says that there is an item they may not open, and nothing about it"
+_COMMANDS = (
+    "submit",
+    "resubmit",
+    "cancel",
+    "take",
+    "release",
+    "assign",
+    "priority",
+    "status",
+    "resolve",
+    "confirm",
+    "reopen",
+)
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -226,6 +244,9 @@ COUNT_ROUTES = {
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
     ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
     ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,
+    ("approver", "GET api/od/me/approvals/"): _IS_ASKED,
+    ("approver", "GET api/od/me/work-tabs/"): _IS_ASKED,
+    ("approver", "POST api/od/approvals/<uuid:assignment_id>/decide/"): _IS_ASKED,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
@@ -297,9 +318,9 @@ def all_calls(canary):
 
 def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
-    requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the type with
-    approval steps, a field that is limited to managers, and those of the other project's content in an address of this
-    project."""
+    requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the
+    assignment of a later step, the type with approval steps, a field that is limited to managers, and those of the
+    other project's content in an address of this project."""
     yield ids
     requests = ("request", "request_draft", "request_waiting", "request_by_resolver")
     numbers = [getattr(ids, f"{name}_number") for name in requests]
@@ -311,6 +332,8 @@ def _variants(route, ids, other):
     if "<str:ref>" in route:
         for number in numbers:
             yield SimpleNamespace(**{**vars(ids), "request": number})
+    if "<uuid:assignment_id>" in route:
+        yield SimpleNamespace(**{**vars(ids), "assignment": ids.later_assignment})
     if "<uuid:type_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "request_type": ids.type_with_steps})
     if "<str:number>" in route:

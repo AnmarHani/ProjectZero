@@ -17,6 +17,7 @@ from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector, roles
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
 from orgdesk.req import queues, service, types
+from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
 from orgdesk.tests.give import give
 from plane.db import models as plane
@@ -85,6 +86,10 @@ def build_canary():
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
     open_field, limited_field = _fields(canary)
+    assignments = [
+        str(Assignment.objects.of(waiting).get(approver=canary.people[name]).pk)
+        for name in ("approver", "approver_of_later_step")
+    ]
     for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
         ids.field, ids.limited_field = str(open_field.id), str(limited_field.id)
         ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
@@ -93,6 +98,7 @@ def build_canary():
         ids.request_by_resolver, ids.request_by_resolver_number = str(of_resolver.pk), queues.number(of_resolver.issue)
         ids.type_with_steps = str(waiting.type_id)
         ids.item_number = f"{ids.identifier}-{ids.number}"
+        ids.assignment, ids.later_assignment = assignments
     return canary
 
 

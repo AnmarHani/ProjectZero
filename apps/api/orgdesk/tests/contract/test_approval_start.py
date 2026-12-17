@@ -11,7 +11,6 @@ from django.test.utils import CaptureQueriesContext
 
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes, groups
-from orgdesk.org.models import Person
 from orgdesk.req import events, service, types, visibility
 from orgdesk.req.models import Assignment, Request, Step
 from orgdesk.tests.desk import (  # noqa: F401
@@ -25,6 +24,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     publish,
     refusal,
     send,
+    staff,
     step,
     with_steps,
     write,
@@ -33,15 +33,6 @@ from orgdesk.tests.give import ORG, give, take
 from plane.db.models import User
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-12.4")]
-
-
-@pytest.fixture
-def staff(desk, make_user):  # noqa: F811
-    """Lina manages Sara. Huda and Adam are asked for their approval."""
-    found = {name: make_user(f"{name.lower()}@example.com", display_name=name) for name in ("Lina", "Huda", "Adam")}
-    with changes.automatic():
-        Person.objects.filter(user=desk.sara).update(manager=found["Lina"])
-    return found
 
 
 @pytest.fixture
@@ -271,7 +262,7 @@ class TestWhoOpensIt:
     def test_an_approver_from_when_it_is_their_turn(self, desk, staff, laptop):  # noqa: F811
         request = send(desk.sara, laptop)
         assert visibility.lines(staff["Lina"].id, request) == {"approver"}
-        assert read(staff["Lina"], request)["od"]["actions"] == []
+        assert read(staff["Lina"], request)["od"]["actions"] == ["comment", "decide"]
         for name in ("Huda", "Adam"):
             assert is_unknown(staff[name], request)
             assert not Assignment.objects.asked(staff[name].id).exists()

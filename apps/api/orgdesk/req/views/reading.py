@@ -13,12 +13,13 @@ class Page(serializers.Serializer):
     per_page = serializers.IntegerField(min_value=1, max_value=100, default=50)
 
 
-def page_of(requests, request):
-    """`{results, next_cursor}` as the address asks for it. There is no next cursor on the last page."""
+def page_of(found, request, shape=rows.rows):
+    """`{results, next_cursor}` as the address asks for it. There is no next cursor on the last page.
+    `shape(found, user_id)` makes the rows, of requests unless something else is listed."""
     page = Page(data=request.query_params)
     page.is_valid(raise_exception=True)
     start, end = page.validated_data["cursor"], page.validated_data["cursor"] + page.validated_data["per_page"]
-    found = rows.rows(requests[start : end + 1], request.user.id)
+    found = shape(found[start : end + 1], request.user.id)
     has_more = len(found) > end - start
     return Response({"results": found[: end - start], "next_cursor": str(end) if has_more else None})
 

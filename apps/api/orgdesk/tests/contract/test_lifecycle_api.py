@@ -293,7 +293,8 @@ class TestDetail:
         assert actions() == nobody | {"omar": ["set_status"], "mona": ["set_status"], "sara": answer}
         for standard in ("waiting_for_approval", "changes_requested", "closed", "rejected", "cancelled"):
             in_status(desk, request, standard)
-            assert {key for found in actions().values() for key in found} <= {"cancel", "edit", "submit"}, standard
+            offered = {key for found in actions().values() for key in found}
+            assert offered <= {"cancel", "edit", "submit", "resubmit"}, standard
 
     def test_what_the_lists_offer(self, desk, people):  # noqa: F811
         request = send(desk.sara, desk.laptop)

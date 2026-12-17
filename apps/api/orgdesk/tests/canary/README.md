@@ -8,6 +8,7 @@ Run it with `deployments/orgdesk/test-api.sh ours orgdesk/tests/canary` (two to 
 |---|---|
 | `test_sweep.py` | A text shown to the wrong person, a refusal that says a project exists, an address nobody calls |
 | `test_totals.py` | Anything in an answer that depends on a project the person cannot open, such as a count |
+| `test_approvals.py` | Anybody but the next approver who learns something when a step is decided |
 
 **Add content.** Create the row in `fixture.py` and fill each text with a marker: in `_content()`, with `text("what it is")`, when it belongs to a project, or in `_own()`, with `private("…")`, when only its author may see it. Return its ID. The queue gets everything from `_content()` too, and nobody may see it there. `test_the_sweep_would_notice` fails until some call returns it to a person who may see it.
 

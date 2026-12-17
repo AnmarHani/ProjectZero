@@ -3,5 +3,10 @@
   "role.department_manager": "Managers of {department}",
   "group_decides": "Approves requests",
   "waiting": "Waiting for approval (step {number} of {of}: {name})",
-  "blocked": "Waiting for approval (step {number} of {of}: {name}). Nobody can decide at this step yet."
+  "blocked": "Waiting for approval (step {number} of {of}: {name}). Nobody can decide at this step yet.",
+  "already_decided": "This step has already been decided.",
+  "no_longer_asked": "This request no longer waits for your decision.",
+  "own_request": "Nobody can decide on their own request.",
+  "comment_required": "Give a reason. The requester will see it.",
+  "not_sent_back": "This request was not sent back for changes, so it cannot be sent again."
 }

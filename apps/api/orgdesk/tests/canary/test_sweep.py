@@ -83,6 +83,10 @@ def test_a_closed_request_looks_like_one_that_does_not_exist(canary, answers):
         if not expected:
             different[call.name].add((person, which, answer.status))
     assert dict(different) == {}
+    for (person, call), answer in answers.items():
+        if call.route.startswith("api/od/approvals/<") and person not in SIGNED_OUT:
+            is_asked = person == "approver" and ids.assignment in call.url
+            assert (answer.status, answer.body) == (404, body) or is_asked and answer.status == 200, (person, call)
     names = {f"{method} {route}" for route, method, _ in swept_routes() if route.startswith("api/od/requests/<")}
     assert asked == {name: set(requests) for name in names}, "each address for each request"
 

@@ -52,6 +52,8 @@ HOLDS = {
     "approves": "request_type",
     "type": "request_type",
     "fields": "fields",
+    "decision": "setting",
+    "decision_id": "decision",
     "keys": "setting",
     "parts": "setting",
     "settings": "setting",

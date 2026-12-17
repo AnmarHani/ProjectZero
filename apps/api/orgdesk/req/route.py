@@ -2,12 +2,15 @@
 
 """Where a request is on its way: sent, each approval step, the work of the department, done (FR-12.4, FR-13.2)."""
 
+from collections import defaultdict
+
 from django.db.models import F, Prefetch
 from django.db.models.functions import Lower
 
 from orgdesk.core import i18n
 from orgdesk.req import chain, detail, readers, rows, types
-from orgdesk.req.models import Assignment, Status, Step
+from orgdesk.req.models import Assignment, Decision, Status, Step
+from plane.db.models import User
 
 Standard = Status.Standard
 Asked = Assignment.State
@@ -40,9 +43,16 @@ def steps_of(*requests):
     return found
 
 
-def shown(steps):
-    """Steps of one request as the web draws them, with everyone who was worked out by name."""
-    return [_step(step, i18n.current_locale()) for step in steps]
+def shown(request, steps):
+    """These steps of the request as the web draws them, with everyone who was worked out by name."""
+    made = list(Decision.objects.of(request).order_by("decided_at"))
+    people = User.objects.in_bulk({decision.decided_by for decision in made})
+    locale, decisions = i18n.current_locale(), defaultdict(list)
+    for each in made:
+        told = {"by": rows.person(people.get(each.decided_by)), "for": None}
+        told |= {"decision": each.decision, "comment": each.comment, "at": each.decided_at}
+        decisions[each.step_id].append(told)
+    return [_step(step, decisions[step.id], locale) for step in steps]
 
 
 def current(steps):
@@ -54,7 +64,7 @@ def waiting_for(step):
     return [rows.person(one.approver) for one in step.assignments.all() if one.state == Asked.WAITING]
 
 
-def _step(step, locale):
+def _step(step, decisions, locale):
     asked = [one for one in step.assignments.all() if one.approver]
     return {
         "number": step.number,
@@ -65,8 +75,11 @@ def _step(step, locale):
         "flagged": step.flagged_fallback,
         "since": step.activated_at,
         "approvers": [{**rows.person(one.approver), "state": one.state} for one in asked],
-        "decisions": [],
-        "progress": {"approved": 0, "of": _needed(step, asked)},
+        "decisions": decisions,
+        "progress": {
+            "approved": len([one for one in decisions if one["decision"] == Decision.Kind.APPROVE]),
+            "of": _needed(step, asked),
+        },
     }
 
 
@@ -111,7 +124,7 @@ def _route(request, steps):
     by = rows.person(request.submitted_by)
     return [
         {"kind": "submitted", "state": "finished", "at": request.submitted_at, "by": by},
-        *({"kind": "step", **step} for step in shown(steps)),
+        *({"kind": "step", **step} for step in shown(request, steps)),
         {"kind": "work", "state": WORK.get(standard, "not_started")},
         {"kind": "done", "state": DONE.get(standard, "not_started")},
     ]

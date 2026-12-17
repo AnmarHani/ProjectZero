@@ -34,14 +34,14 @@ def submit(user, request_id, key=None):
         return _submit(user, request_id, key)
     except IntegrityError:
         # Two drafts, one key, at the same moment. The database let one of them through.
-        if first := _sent_with(user, key):
+        if first := sent_with(user, key):
             return first
         raise
 
 
 def _submit(user, request_id, key):
     with locked(request_id, user.id) as request:
-        if first := _sent_with(user, key):
+        if first := sent_with(user, key):
             return first
         if request.submitted_at:
             raise Conflict("already_submitted", message_key="requests.already_submitted")
@@ -51,14 +51,14 @@ def _submit(user, request_id, key):
         type = types.submittable_by(user.id).filter(id=request.type_id).first()
         if type is None:
             raise Conflict("type_closed", message_key="requests.type_closed")
-        _check_answers(request, type)
+        check_answers(request, types.definition(type))
 
         request.type_version = type.current_version
         request.admins_can_read = type.admins_can_read
         request.submitted_at = timezone.now()
         request.idempotency_key = key
         request.save()
-        _record("request.submitted", request, user)
+        record("request.submitted", request, user)
         events.emit("submitted", request, user)
         approval.start(request, user)
     return request
@@ -70,7 +70,7 @@ def cancel(user, request_id):
             raise Conflict("cannot_cancel", message_key="requests.cannot_cancel")
         # Nothing is recorded about a draft, because nobody else knows of it.
         if request.submitted_at:
-            _record("request.cancelled", request, user)
+            record("request.cancelled", request, user)
         set_status(request, Standard.CANCELLED, user)
     return request
 
@@ -79,24 +79,24 @@ def can_cancel(request, user_id):
     return request.status.standard in CANCELLABLE and is_theirs(request, user_id)
 
 
-def _sent_with(user, key):
+def sent_with(user, key):
     return key and Request.objects.visible_to(user.id).filter(submitted_by=user, idempotency_key=key).first()
 
 
-def _check_answers(request, type):
-    """Everything that is missing or wrong, the title too, by the form as it is published now."""
+def check_answers(request, definition):
+    """Everything that is missing or wrong, the title too, by the form of this version."""
     answers, wrong = values.read([request.pk])[request.pk], {}
     if not request.issue.name.strip():
         wrong["title"] = "required"
     try:
-        values.set(request.pk, answers, types.questions_of(types.definition(type)), check_required=True)
+        values.set(request.pk, answers, types.questions_of(definition), check_required=True)
     except Invalid as refused:
         wrong |= refused.details["fields"]
     if wrong:
         raise Invalid("invalid_answers", {"fields": wrong}, message_key="fields.errors.invalid_answers")
 
 
-def _record(action, request, user):
+def record(action, request, user):
     audit.record(
         action,
         actor=user,
