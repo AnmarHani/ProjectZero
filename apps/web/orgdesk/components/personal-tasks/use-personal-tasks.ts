@@ -52,9 +52,17 @@ export function usePersonalTasks() {
   const change = useCallback(
     (id: string, values: TPersonalTaskChange) => {
       void show((current) => current.map((task) => (task.id === id ? changed(task, values) : task)));
-      return send(personalTaskService.update(id, values));
+      return send(
+        personalTaskService.update(id, values).then(({ due_on, repeat }) => {
+          // The tick adds the next task of one that repeats, or takes it back.
+          if (repeat && values.done !== undefined) return mutate();
+          if (values.due_on === undefined && values.repeat === undefined) return undefined;
+          // The server keeps the date and the repeat together.
+          return show((current) => current.map((task) => (task.id === id ? { ...task, due_on, repeat } : task)));
+        })
+      );
     },
-    [send, show]
+    [mutate, send, show]
   );
 
   const remove = useCallback(
@@ -65,5 +73,8 @@ export function usePersonalTasks() {
     [send, show]
   );
 
-  return { tasks, error, retry: () => mutate(), add, change, remove };
+  /** Take it off the list. It has become a work item. */
+  const forget = useCallback((id: string) => void show((current) => current.filter((task) => task.id !== id)), [show]);
+
+  return { tasks, error, retry: () => mutate(), add, change, remove, forget };
 }

@@ -1,0 +1,6 @@
+{
+  "reminder_title": "Reminder: {title}",
+  "reminder_due": "Your personal task is due on {due}.",
+  "reminder_text": "You asked to be reminded of this personal task.",
+  "done_stays": "A finished task stays in your list. Take the tick away to move it."
+}

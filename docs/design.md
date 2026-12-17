@@ -733,8 +733,8 @@ Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_
 | `od_items_formula` | `field_id` (key), `source`, `tree`, `result_type`, `uses_today`, `uses_children` | |
 | `od_items_formula_dep` | `formula_field_id`, `dep_field_id`, `dep_builtin`, `via_children` | |
 | `od_items_view_share` | `view_id` (Plane's `issue_views`), `audience_id` | Unique pair. The view itself is Plane's row. A shared view carries no access (FR-10.5): its rows come from the viewer's own scope |
-| `od_items_personal_task` | `owner_id`, `title`, `notes`, `due_on`, `priority`, `checklist`, `remind_at`, `recurrence_id`, `done_at` | Manager requires an owner. Index `(owner_id, done_at, due_on)` |
-| `od_items_recurrence` | `owner_id`, `frequency`, `interval`, `by_day`, `day_of_month`, `after_done_days`, `next_run_at`, `target` | Built in M2 for personal tasks, reused in M5 for project tasks |
+| `od_items_personal_task` | `owner_id`, `title`, `notes`, `due_on`, `priority`, `checklist`, `remind_at`, `reminded_at`, `repeat`, `next_id`, `done_at` | Manager requires an owner. Index `(owner_id, done_at, due_on)`. `repeat` is the rule of `items/repeat.py`: `unit`, `every`, `days` or `day`. The tick on a task that repeats makes `next_id`; taking it back deletes that one again, unless its owner has changed it |
+| `od_items_recurrence` | `project_id`, `repeat`, `after_done_days`, `next_run_at`, `template` | Built in M5 for project tasks, with the rule of `items/repeat.py`. A personal task needs no row here: it comes again when it is ticked, and keeps its rule itself |
 | `od_items_import` | `user_id`, `project_id`, `mapping`, `state`, `created_ids`, `undone_at` | |
 
 ### 9.4 `req`
@@ -834,6 +834,8 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 |---|---|---|
 | `GET /api/od/me/` | | The caller's permissions by place, departments, language, and which settings pages to show |
 | `GET /api/od/me/work-tabs/` | | Which "Your work" tabs this person has and the count on each, plus the one count for the sidebar. A tab that would be empty for good is absent. M2 with personal tasks; requests, to resolve and approvals join in M3 |
+| `GET`, `POST /api/od/me/personal-tasks/`; `PATCH`, `DELETE …/{id}/` | `{title, notes, due_on, priority, checklist, remind_at, repeat, done}` | `GET`: everything open and the last 100 finished. `repeat` is `{unit, every, days}`, where 0 is Monday; without a due date it starts today, and without a date it ends |
+| `POST /api/od/me/personal-tasks/{id}/move/` | `{project_id}` | `201 {id, project_id, sequence_id}`. Makes a work item as Plane does, assigned to the owner, with notes and checklist as its description. `404` without `project.read`, `403` without `project.items.write`, `422 task_is_done` |
 | `GET /api/od/home/shortcuts/`, `GET /api/od/home/waiting/`, `GET /api/od/portal/types/?top=6` | | Data for the three Home widgets: shortcuts (M1); at most five decisions and confirmations waiting for the person; the six request types the person used most (both M3) |
 | `GET`, `PATCH /api/od/people/{id}/` | `{manager, locale, departments[], groups[]}` | `locale` is written to Plane's `profiles.language`. `409 manager_loop`; `422 reason_required` when the change widens the caller's own reach (6.3), with `details.grows`: one line each, `{kind: "permissions", place, label, permissions[]}` or `{kind: "group", "department" or "manages", id, label}`. The same refusal comes from every address that changes access, and the same call with a `reason` is accepted. The `label` of a place is null when the caller may not know its name |
 | `POST /api/od/people/{id}/deactivate` | `{confirm}` | Without `confirm`: `200 {open_requests, pending_approvals}`, two totals with no department and no request type, because a name beside a request type would tell who filed what. The preview is recorded in the audit log. With `confirm: true`: deactivates, `204`. `409 last_org_admin`, `last_manager`, `own_account`, `last_console_account`. `POST .../reactivate` opens the account again with the access its grants give today. The managers of each department are sent the list of what is affected in their department (FR-02.6) |
@@ -1309,6 +1311,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W30 | `C/home/home-dashboard-widgets.tsx` (shared with W19), `C/home/widgets/index.ts`, `C/home/widgets/manage/` | Home widgets "Shortcuts" (M1), "New request" and "Waiting for you" (M3) in Plane's widget list | FR-01.7, FR-11.1, FR-14.1 | M1 | 2 |
 | W31 | `C/issues/workspace-draft/` list and row | Request drafts in Plane's Drafts page | FR-11.5 | M3 | 2 |
 | W32 | `C/settings/profile/content/pages/general/form.tsx` | No own change of email address and no own deactivation. An address is how a person is recognised at sign-in; someone who moved it to a private mailbox could reset the password there after leaving | FR-02.6, FR-05.3 | M1 | 1 |
+| W33 | `C/power-k/config/creation/command.ts`, `root.ts` | "New personal task" (N then T). "New request" joins in M3 | FR-29.1, FR-11 | M2 | 1 |
 | D1 | `apps/api/Dockerfile.api` | Copy the `orgdesk` package into the image | NFR-15 | M1 | 1 |
 | G1 | `.gitignore` | Keep `scripts/orgdesk`, which Plane's rule for `scripts/` would ignore | NFR-15 | M1 | 1 |
 | L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |

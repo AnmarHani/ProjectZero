@@ -24,7 +24,13 @@ class PersonalTask(OdModel):
     priority = models.CharField(max_length=6, choices=Issue.PRIORITY_CHOICES, default="none")
     # [{"text": "Passport", "done": false}]
     checklist = models.JSONField(default=list)
+    remind_at = models.DateTimeField(null=True)
+    reminded_at = models.DateTimeField(null=True)
+    # A rule of `orgdesk.items.repeat`. It needs `due_on`.
+    repeat = models.JSONField(null=True)
     done_at = models.DateTimeField(null=True)
+    # The task that was made when this one was done, if it repeats.
+    next = models.OneToOneField("self", null=True, on_delete=models.SET_NULL, related_name="+")
 
     objects = PersonalTaskManager()
 

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { observer } from "mobx-react";
+import { useSearchParams } from "react-router";
 import { Button } from "@makeplane/propel/components/button";
 import { ChevronRightOutline, LockOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -13,26 +15,31 @@ import { EIssueLayoutTypes } from "@plane/types";
 import type { TIssuePriorities } from "@plane/types";
 import { cn } from "@plane/utils";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
+import { useUser } from "@/hooks/store/user";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
 import { PersonalTaskAdd } from "./add";
 import { PersonalTaskBoard, PersonalTaskColumn } from "./board";
 import { PersonalTaskDrawer } from "./drawer";
 import { changeOnDrop, groupTasks } from "./groups";
 import type { TGroup } from "./groups";
+import { MoveDialog } from "./move-dialog";
 import { PersonalTaskCard, PersonalTaskRow } from "./task";
 import { usePersonalTasks } from "./use-personal-tasks";
 import { PersonalTaskViewControls, usePersonalTaskDisplay } from "./view-controls";
 
 const isPriority = (key: string): key is TIssuePriorities => ISSUE_PRIORITIES.some((priority) => priority.key === key);
 
-export function PersonalTasksRoot() {
+export const PersonalTasksRoot = observer(function PersonalTasksRoot() {
   const { t } = useTranslation();
-  const { tasks, error, retry, add, change, remove } = usePersonalTasks();
+  const { tasks, error, retry, add, change, remove, forget } = usePersonalTasks();
+  const { projectsWithCreatePermissions } = useUser();
+  const [params, setParams] = useSearchParams();
   const { display } = usePersonalTaskDisplay();
   const [adding, setAdding] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(["done"]);
   const [openId, setOpenId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<TPersonalTask | null>(null);
+  const [moving, setMoving] = useState<TPersonalTask | null>(null);
 
   const changeOpen = useCallback(
     (values: TPersonalTaskChange) => void (openId && change(openId, values)),
@@ -42,6 +49,21 @@ export function PersonalTasksRoot() {
   const isBoard = display.layout === EIssueLayoutTypes.KANBAN;
   const groups = groupTasks(tasks ?? [], display, new Date());
   const open = tasks?.find((task) => task.id === openId);
+  const addFirst = groups.find(({ preset, isAlwaysShown }) => preset && isAlwaysShown)?.key;
+
+  // A reminder opens its task, and the command menu opens the field for a new one.
+  useEffect(() => {
+    const task = params.get("task");
+    if (task) setOpenId(task);
+    if (params.has("add") && addFirst) {
+      setAdding(addFirst);
+      setCollapsed((keys) => keys.filter((key) => key !== addFirst));
+    }
+    if (task || params.has("add")) setParams({}, { replace: true });
+  }, [params, setParams, addFirst]);
+
+  const canMove = Object.keys(projectsWithCreatePermissions ?? {}).length > 0;
+  const moveOf = (task: TPersonalTask) => (canMove && !task.done_at ? () => setMoving(task) : undefined);
   const nameOf = (key: string) => (isPriority(key) ? t(key) : t(`od-personal:groups.${key}`));
 
   const toggle = (key: string) =>
@@ -91,6 +113,7 @@ export function PersonalTasksRoot() {
       onOpen: () => setOpenId(task.id),
       onChange: (values: TPersonalTaskChange) => void change(task.id, values),
       onDelete: () => setDeleting(task),
+      onMove: moveOf(task),
     });
     const addTo = ({ key, preset }: TGroup) =>
       preset && (
@@ -190,6 +213,17 @@ export function PersonalTasksRoot() {
           onClose={() => setOpenId(null)}
           onChange={changeOpen}
           onDelete={() => setDeleting(open)}
+          onMove={moveOf(open)}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          task={moving}
+          onClose={() => setMoving(null)}
+          onMoved={() => {
+            forget(moving.id);
+            setMoving(null);
+          }}
         />
       )}
       <ConfirmDialog
@@ -207,4 +241,4 @@ export function PersonalTasksRoot() {
       />
     </div>
   );
-}
+});

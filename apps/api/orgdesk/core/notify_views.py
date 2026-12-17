@@ -70,7 +70,7 @@ class NotificationPreferencesView(OdAPIView):
     def get(self, request):
         chosen = {pref.kind: pref for pref in NotifyPref.objects.filter(user=request.user)}
         results = []
-        for kind, (needs_action, _) in sorted(notify.KINDS.items()):
+        for kind, (needs_action, *_) in sorted(notify.KINDS.items()):
             pref = (not needs_action and chosen.get(kind)) or NotifyPref()
             results.append({"kind": kind, "needs_action": needs_action, "in_app": pref.in_app, "email": pref.email})
         return Response({"results": results})

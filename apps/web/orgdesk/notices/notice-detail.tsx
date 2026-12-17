@@ -9,6 +9,7 @@ import { calculateTimeAgo } from "@plane/utils";
 /** The address of what the notice is about, inside the workspace. */
 const addressOf = (open: TOrgdeskNotice["open"]): string | undefined => {
   if (open?.type === "settings") return `/settings/${open.page ?? ""}`;
+  if (open?.type === "personal_task") return `/${open.page ?? ""}`;
   if (open?.type === "item_view") return `/item-view/${open.number}`;
   return undefined;
 };

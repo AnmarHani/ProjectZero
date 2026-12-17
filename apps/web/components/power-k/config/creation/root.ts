@@ -14,6 +14,7 @@ export const usePowerKCreationCommands = (): TPowerKCommandConfig[] => {
   const optionsList: Record<TPowerKCreationCommandKeys, TPowerKCommandConfig> = usePowerKCreationCommandsRecord();
   return [
     optionsList["create_work_item"],
+    optionsList["create_personal_task"], // ORGDESK-PATCH(W33)
     optionsList["create_page"],
     optionsList["create_view"],
     optionsList["create_cycle"],

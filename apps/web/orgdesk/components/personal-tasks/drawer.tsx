@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash-es";
+import { observer } from "mobx-react";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import {
   Drawer,
@@ -15,21 +16,40 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Input } from "@makeplane/propel/components/input";
 import { TextArea } from "@makeplane/propel/components/text-area";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
-import { AddOutline, CloseOutline, DeleteOutline } from "@makeplane/propel/icons";
+import {
+  AddOutline,
+  ClockOutline,
+  CloseOutline,
+  DeleteOutline,
+  DueDateOutline,
+  MovePageOutline,
+  PriorityOutline,
+  RepeatOutline,
+} from "@makeplane/propel/icons";
+import { DateSelect } from "@plane/blocks/property-select";
 import { useTranslation } from "@plane/i18n";
+import { cn, getDate, getIssueDueDateClassName, renderFormattedPayloadDate } from "@plane/utils";
+import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
+import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
+import { useUserProfile } from "@/hooks/store/user";
 import type { TChecklistEntry, TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
-import { PersonalTaskPills } from "./pills";
+import { ReminderSelect } from "./reminder";
+import { RepeatDetails, RepeatSelect } from "./repeat";
 
 type Props = {
   task: TPersonalTask;
   onClose: () => void;
   onChange: (values: TPersonalTaskChange) => void;
   onDelete: () => void;
+  onMove?: () => void;
 };
 
 /** Everything about one task. There is no save button: a change is saved a moment after the last key. */
-export function PersonalTaskDrawer({ task, onClose, onChange, onDelete }: Props) {
+export const PersonalTaskDrawer = observer(function PersonalTaskDrawer(props: Props) {
+  const { task, onClose, onChange, onDelete, onMove } = props;
   const { t } = useTranslation();
+  const { data: profile } = useUserProfile();
+  const isDone = !!task.done_at;
   const [draft, setDraft] = useState({ title: task.title, notes: task.notes });
   const [entries, setEntries] = useState(() => task.checklist.map((entry) => ({ ...entry, id: crypto.randomUUID() })));
   const [newEntry, setNewEntry] = useState("");
@@ -78,6 +98,15 @@ export function PersonalTaskDrawer({ task, onClose, onChange, onDelete }: Props)
             />
           </DrawerHeaderActions>
           <DrawerHeaderActions side="end">
+            {onMove && (
+              <IconButton
+                variant="ghost"
+                size="sm"
+                aria-label={t("od-personal:move.title")}
+                onClick={onMove}
+                icon={<Icon icon={MovePageOutline} />}
+              />
+            )}
             <IconButton
               variant="ghost"
               size="sm"
@@ -102,8 +131,40 @@ export function PersonalTaskDrawer({ task, onClose, onChange, onDelete }: Props)
                 value={draft.title}
                 onChange={(event) => write({ title: event.target.value.replace(/\n/g, " ") })}
               />
-              <div className="flex flex-wrap items-center gap-2">
-                <PersonalTaskPills task={task} onChange={onChange} />
+              <div className="flex flex-col gap-1">
+                <SidebarPropertyListItem icon={DueDateOutline} label={t("common.order_by.due_date")}>
+                  <DateSelect
+                    value={getDate(task.due_on) ?? null}
+                    onChange={(date) => onChange({ due_on: renderFormattedPayloadDate(date) ?? null })}
+                    placeholder={t("common.none")}
+                    tooltipHeading={t("common.order_by.due_date")}
+                    weekStartsOn={profile?.start_of_the_week}
+                    variant="select-ghost-md"
+                    className={cn("h-8", !isDone && getIssueDueDateClassName(task.due_on, "unstarted"))}
+                    clearable
+                  />
+                </SidebarPropertyListItem>
+                <SidebarPropertyListItem icon={PriorityOutline} label={t("common.priority")}>
+                  <PrioritySelect
+                    value={task.priority}
+                    onChange={(priority) => onChange({ priority })}
+                    variant="select-ghost-md"
+                    className="h-8"
+                  />
+                </SidebarPropertyListItem>
+                <SidebarPropertyListItem icon={ClockOutline} label={t("od-personal:reminder.title")}>
+                  <ReminderSelect
+                    value={task.remind_at}
+                    onChange={(remind_at) => onChange({ remind_at })}
+                    disabled={isDone}
+                  />
+                </SidebarPropertyListItem>
+                <SidebarPropertyListItem icon={RepeatOutline} label={t("od-personal:repeat.title")}>
+                  <RepeatSelect value={task.repeat} onChange={(repeat) => onChange({ repeat })} disabled={isDone} />
+                </SidebarPropertyListItem>
+                {task.repeat && !isDone && (
+                  <RepeatDetails value={task.repeat} onChange={(repeat) => onChange({ repeat })} />
+                )}
               </div>
             </div>
 
@@ -173,4 +234,4 @@ export function PersonalTaskDrawer({ task, onClose, onChange, onDelete }: Props)
       </DrawerPanel>
     </Drawer>
   );
-}
+});

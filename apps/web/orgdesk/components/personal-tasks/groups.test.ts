@@ -16,6 +16,8 @@ const task = (title: string, values: Partial<TPersonalTask> = {}): TPersonalTask
   due_on: null,
   priority: "none",
   checklist: [],
+  remind_at: null,
+  repeat: null,
   created_at: "2026-12-01T08:00:00Z",
   done_at: null,
   ...values,

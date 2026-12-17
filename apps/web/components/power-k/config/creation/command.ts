@@ -10,6 +10,7 @@ import {
   DocumentationOutline,
   ModuleOutline,
   PlusSquareOutline,
+  CheckSquareOutline, // ORGDESK-PATCH(W33)
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane imports
@@ -30,7 +31,8 @@ export type TPowerKCreationCommandKeys =
   | "create_cycle"
   | "create_module"
   | "create_project"
-  | "create_workspace";
+  | "create_workspace"
+  | "create_personal_task"; // ORGDESK-PATCH(W33)
 
 /**
  * Creation commands - Create any entity in the app
@@ -40,6 +42,7 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
   const { config } = useInstance();
   const {
     canPerformAnyCreateAction,
+    data: currentUser, // ORGDESK-PATCH(W33)
     permission: { allowPermissions },
   } = useUser();
   const { workspaceProjectIds, getPartialProjectById } = useProject();
@@ -159,5 +162,20 @@ export const usePowerKCreationCommandsRecord = (): Record<TPowerKCreationCommand
       isVisible: () => Boolean(!isWorkspaceCreationDisabled),
       closeOnSelect: true,
     },
+    // ORGDESK-PATCH(W33) begin
+    create_personal_task: {
+      id: "create_personal_task",
+      type: "action",
+      group: "create",
+      i18n_title: "od-personal:new",
+      icon: CheckSquareOutline,
+      keySequence: "nt",
+      action: (ctx) =>
+        ctx.router.push(`/${ctx.params.workspaceSlug?.toString()}/profile/${currentUser?.id}/personal-tasks/?add=1`),
+      isEnabled: (ctx) => Boolean(currentUser && ctx.params.workspaceSlug),
+      isVisible: (ctx) => Boolean(currentUser && ctx.params.workspaceSlug),
+      closeOnSelect: true,
+    },
+    // ORGDESK-PATCH(W33) end
   };
 };

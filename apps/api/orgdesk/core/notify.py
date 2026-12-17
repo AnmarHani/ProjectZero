@@ -33,24 +33,26 @@ class Kind(NamedTuple):
     # The person must act, so the notice cannot be switched off and its email does not wait.
     needs_action: bool
     about_item: bool
+    # Nobody else may learn that there was an email, see `mail.send`.
+    private: bool
 
 
 KINDS = {}
 
 
-def register_kind(kind, *, needs_action=False, about_item=True):
+def register_kind(kind, *, needs_action=False, about_item=True, private=False):
     if kind in KINDS:
         raise ValueError(f"Notices of kind {kind!r} are already registered")
-    KINDS[kind] = Kind(needs_action, about_item)
+    KINDS[kind] = Kind(needs_action, about_item, private)
 
 
 def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, params=None, open=None):
     """Tell people, given by their IDs, about an item or a place such as `{"department": id}`.
 
-    `open` says what a click opens: `{"type": "work_item" | "request" | "settings" | "item_view", ...}`, with IDs as
-    text. The place of an item is its project.
+    `open` says what a click opens: `{"type": "work_item" | "request" | "settings" | "item_view" |
+    "personal_task", ...}`, with IDs as text. The place of an item is its project.
     """
-    needs_action, about_item = KINDS[kind]
+    needs_action, about_item, private = KINDS[kind]
     if about_item != (item_id is not None):
         raise ValueError(f"{kind}: name the item, or register the kind with about_item=False")
     people = list(User.objects.filter(id__in=list(recipients), is_active=True).select_related("profile"))
@@ -67,6 +69,8 @@ def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, par
     link = {"address": f"/{workspace.slug}/notifications/", "label_key": "notices.open_inbox"}
     if about_item and open and open["type"] == "work_item":
         link = {"address": f"/{workspace.slug}/projects/{place_id}/issues/{item_id}/", "label_key": "notices.open_item"}
+    if open and open["type"] == "personal_task":
+        link = {"address": f"/{workspace.slug}/{open['page']}", "label_key": "notices.open_task"}
     chosen = {}
     if not needs_action:
         chosen = {pref.user_id: pref for pref in NotifyPref.objects.filter(kind=kind, user__in=people)}
@@ -100,7 +104,7 @@ def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, par
                     **link,
                 }
                 key = None if needs_action else f"notice:{person.id}:{about}"
-                mail.send(person.email, EMAIL, "notice", context, locale=locale, dedupe_key=key)
+                mail.send(person.email, EMAIL, "notice", context, locale=locale, private=private, dedupe_key=key)
         Notification.objects.bulk_create(rows)
 
 
