@@ -1,0 +1,61 @@
+{
+  "words": [
+    "(?i:\\bupgrad(?:e|es|ing)\\b)",
+    "(?i:\\bstar us\\b)",
+    "(?i:\\bwhat['’]?s new\\b)",
+    "(?i:\\bcontact sales\\b|\\btalk to sales\\b)",
+    "\\b(?:Pro|Business|Enterprise)\\b"
+  ],
+  "not_mounted": [
+    {
+      "name": "StarUsOnGitHubLink",
+      "allowed": ["apps/web/app/(all)/?workspaceSlug?/(projects)/star-us-link.tsx"]
+    },
+    {
+      "name": "WorkspaceEditionBadge",
+      "allowed": ["apps/web/components/workspace/edition-badge.tsx"]
+    },
+    {
+      "name": "PaidPlanUpgradeModal",
+      "allowed": ["apps/web/components/workspace/edition-badge.tsx", "apps/web/components/license/*"]
+    },
+    {
+      "name": "ProductUpdatesModal",
+      "allowed": ["apps/web/components/global/product-updates/*"]
+    },
+    {
+      "name": "BillingRoot",
+      "allowed": [
+        "apps/web/components/workspace/billing/*",
+        "apps/web/app/(all)/?workspaceSlug?/(settings)/settings/(workspace)/billing/*"
+      ]
+    },
+    {
+      "name": "(workspace)/billing/page.tsx",
+      "allowed": []
+    },
+    {
+      "name": "active-cycles/page.tsx",
+      "allowed": []
+    },
+    {
+      "name": "UpgradeBadge",
+      "allowed": [
+        "apps/web/components/workspace/upgrade-badge.tsx",
+        "apps/web/app/(all)/?workspaceSlug?/(projects)/active-cycles/*"
+      ]
+    },
+    {
+      "name": "LatestFeatureBlock",
+      "allowed": ["apps/web/components/common/latest-feature-block.tsx"]
+    },
+    {
+      "name": "TermsAndConditions",
+      "allowed": ["apps/web/components/account/terms-and-conditions.tsx"]
+    },
+    {
+      "name": "NotAWorkspaceMember",
+      "allowed": ["apps/web/components/auth-screens/workspace/not-a-member.tsx"]
+    }
+  ]
+}

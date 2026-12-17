@@ -998,9 +998,9 @@ Logos may be PNG, JPEG, WebP or SVG. An SVG is parsed with `lxml` (already insta
 
 Plane's home page has no active promotion: its "new at Plane" and tutorial widgets have no component and the API skips them (`apps/web/components/home/home-dashboard-widgets.tsx:22-54`, `plane/app/views/workspace/home.py:31-35`).
 
-**The promotions check (FR-01.8).** `scripts/orgdesk/check-promotions` runs in CI and in the merge routine. It fails when:
+**The promotions check (FR-01.8).** `scripts/orgdesk/check_promotions.py` runs with our tests and in the merge routine. It fails when:
 
-1. a source file in `apps/web`, `apps/admin`, `packages` (English and Arabic catalogues only) or our email templates contains an address on another site, or one of a list of promotion words ("upgrade", "star us", "what's new", "Pro", "Business", "Enterprise" as plan names), that is not in `docs/outside-links.json` with a reason;
+1. a source file in `apps/web`, `apps/admin`, `packages` (English and Arabic catalogues only) or our email templates contains an address on another site, or one of a list of promotion words ("upgrade", "star us", "what's new", "Pro", "Business", "Enterprise" as plan names), that is not in `docs/outside-links.json` with a reason and the number of times it occurs;
 2. a component on the "must not be mounted" list (star link, edition badge, upgrade window, product updates, billing, upgrade badge, bulk-operations upgrade banner, latest-feature block) is imported by any file other than the ones allowed;
 3. a Plane email template has no replacement and is not listed as never sent.
 
