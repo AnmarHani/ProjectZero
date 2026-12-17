@@ -118,7 +118,7 @@ function ShownRow({ entry }: { entry: TShownEntry }) {
 
 /** Says no more than the server does: when, what, in which place and the number. */
 function HiddenRow({ entry }: { entry: THiddenEntry }) {
-  const { at, action_label, place, target_ref } = entry;
+  const { at, action, action_label, place, target_ref } = entry;
   const { t } = useTranslation();
   const { can } = useAccess();
   const about = [place && (place.label ?? t(`od-roles:kind.${place.kind}`)), target_ref].filter(Boolean);
@@ -143,7 +143,7 @@ function HiddenRow({ entry }: { entry: THiddenEntry }) {
       </TableCell>
       <TableCell pinned="none" padding="cell">
         {/* The server opens items of projects this way. Requests follow in M3. */}
-        {isNumber(target_ref) && !isRequest(entry) && can("org.emergency.use") && (
+        {isNumber(target_ref) && !isRequest(entry) && action !== "work_item.deleted" && can("org.emergency.use") && (
           <Button
             variant="secondary"
             size="sm"
