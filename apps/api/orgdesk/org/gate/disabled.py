@@ -49,6 +49,11 @@ DISABLED = {
         P + "members/leave/": "POST",
         "api/users/me/": "DELETE",
     },
+    # Someone who moved their account to a private address could reset the password there after leaving.
+    "A person is recognised by their email address, so they cannot change it themselves": {
+        "api/users/me/email/generate-code/": "POST",
+        "api/users/me/email/": "PATCH",
+    },
     "Replaced by our AI settings": {
         W + "ai-assistant/": "POST",
         P + "ai-assistant/": "POST",

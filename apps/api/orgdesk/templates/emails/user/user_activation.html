@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}{% load od %}
+{% block title %}{% od_t "emails.active_title" %}{% endblock %}
+{% block body %}<p style="margin:0;">{% od_t "emails.active_body" %}</p>{% endblock %}
+{% block action %}{% od_t "emails.active_action" as label %}{% include "emails/_button.html" with url=profile_url %}{% endblock %}

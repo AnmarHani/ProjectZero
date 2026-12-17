@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}{% load od %}
+{% block title %}{% od_t "emails.added_title" project=project_name %}{% endblock %}
+{% block body %}<p style="margin:0;">{% od_t "emails.added_body" name=inviter_first_name project=project_name %}</p>{% endblock %}
+{% block action %}{% od_t "emails.added_action" as label %}{% include "emails/_button.html" with url=project_url %}{% endblock %}

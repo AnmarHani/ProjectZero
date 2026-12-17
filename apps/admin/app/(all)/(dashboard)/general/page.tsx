@@ -21,8 +21,8 @@ function GeneralPage() {
     <PageWrapper
       header={{
         title: "General settings",
-        description:
-          "Change the name of your instance and instance admin e-mail addresses. Enable or disable telemetry in your instance.",
+        // ORGDESK-PATCH(A4)
+        description: "The name of this installation, and who runs it.",
       }}
     >
       {instance && instanceAdmins && <GeneralConfigurationForm instance={instance} instanceAdmins={instanceAdmins} />}

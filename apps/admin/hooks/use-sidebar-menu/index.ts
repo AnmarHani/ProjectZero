@@ -14,7 +14,7 @@ export function useSidebarMenu(): TSidebarMenuItem[] {
     coreSidebarMenuLinks.email,
     coreSidebarMenuLinks.authentication,
     coreSidebarMenuLinks.workspace,
-    coreSidebarMenuLinks.ai,
+    // ORGDESK-PATCH(A4): AI is set in the workspace settings
     coreSidebarMenuLinks.image,
   ];
 }

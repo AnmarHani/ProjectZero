@@ -325,8 +325,6 @@ _add(
     {
         "": "GET PATCH",
         "settings/": "GET",
-        "email/generate-code/": "POST",
-        "email/": "PATCH",
         "profile/": "GET PATCH",
         "accounts/": "GET",
         "instance-admin/": "GET",

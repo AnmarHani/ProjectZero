@@ -993,7 +993,7 @@ Logos may be PNG, JPEG, WebP or SVG. An SVG is parsed with `lxml` (already insta
 | Invitation page: GitHub and forum links | `apps/web/app/(all)/workspace-invitations/page.tsx:141, 148` | Links removed |
 | Paid-feature advert | `apps/web/app/(all)/[workspaceSlug]/(projects)/active-cycles/page.tsx:23` | Page shows "not found" |
 | Other links to Plane's site | Error page, projects settings page, estimates, terms line, maintenance message, `packages/constants/src/endpoints.ts:27-33`, `metadata.ts:13, 22`, `settings/docs.ts:10-20` | Removed or pointed at the organization's support contact |
-| Admin console | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx:33-43`, `general/form.tsx:118`, `components/instance/setup-form.tsx:324`; AI page entry in `apps/admin/hooks/use-sidebar-menu/core.ts:46-51` | Links removed. The AI entry is removed because AI is set in workspace settings |
+| Admin console | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx:33-43`, `general/form.tsx:118`, `components/instance/setup-form.tsx:324`; AI page entry in `apps/admin/hooks/use-sidebar-menu/index.ts` | Links removed. The AI entry is removed because AI is set in workspace settings |
 | Emails | `apps/api/templates/emails/**` | Every Plane template that can still be sent has a replacement of the same name in our template directory |
 
 Plane's home page has no active promotion: its "new at Plane" and tutorial widgets have no component and the API skips them (`apps/web/components/home/home-dashboard-widgets.tsx:22-54`, `plane/app/views/workspace/home.py:31-35`).
@@ -1296,16 +1296,17 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | A1 | `apps/admin/components/common/controller-input.tsx` and the Google form | Secrets are write-only | FR-30.4 | M1 | 2 |
 | A2 | `apps/admin/app/root.tsx` | Title and logo; link to Plane's site removed | FR-01.2, FR-01.6 | M1 | 1 |
 | A3 | Admin sign-in form | Second factor | FR-05.7 | M1 | 1 |
-| A4 | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx`, `general/form.tsx`, `apps/admin/components/instance/setup-form.tsx`, `apps/admin/hooks/use-sidebar-menu/core.ts` | Outside links removed; AI entry removed | FR-01.6, FR-31 | M1 | 4 |
-| A5 | `apps/admin/hooks/use-sidebar-menu/core.ts` (shared with A4), `apps/admin/app/(all)/(dashboard)/authentication/page.tsx`, `apps/admin/app/(all)/(dashboard)/sidebar.tsx` | The console's Email, AI, Workspaces and Images entries hidden; Authentication reduced to Google and password; "Redirect to Plane" renamed | FR-05.7, FR-30, FR-31, NFR-15 | M1 | 2 |
+| A4 | `apps/admin/app/(all)/(dashboard)/sidebar-help-section.tsx`, `general/form.tsx`, `apps/admin/components/instance/setup-form.tsx`, `apps/admin/hooks/use-sidebar-menu/index.ts` | Outside links, telemetry switch and AI entry removed | FR-01.6, FR-31 | M1 | 4 |
+| A5 | `apps/admin/hooks/use-sidebar-menu/index.ts` (shared with A4), `apps/admin/app/(all)/(dashboard)/authentication/page.tsx`, `apps/admin/app/(all)/(dashboard)/sidebar.tsx` | The console's Email, AI, Workspaces and Images entries hidden; Authentication reduced to Google and password; "Redirect to Plane" renamed | FR-05.7, FR-30, FR-31, NFR-15 | M1 | 2 |
 | W30 | `C/home/home-dashboard-widgets.tsx` (shared with W19), `C/home/widgets/index.ts`, `C/home/widgets/manage/` | Home widgets "Shortcuts" (M1), "New request" and "Waiting for you" (M3) in Plane's widget list | FR-01.7, FR-11.1, FR-14.1 | M1 | 2 |
 | W31 | `C/issues/workspace-draft/` list and row | Request drafts in Plane's Drafts page | FR-11.5 | M3 | 2 |
+| W32 | `C/settings/profile/content/pages/general/form.tsx` | No own change of email address and no own deactivation. An address is how a person is recognised at sign-in; someone who moved it to a private mailbox could reset the password there after leaving | FR-02.6, FR-05.3 | M1 | 1 |
 | D1 | `apps/api/Dockerfile.api` | Copy the `orgdesk` package into the image | NFR-15 | M1 | 1 |
 | G1 | `.gitignore` | Keep `scripts/orgdesk`, which Plane's rule for `scripts/` would ignore | NFR-15 | M1 | 1 |
 | L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
 | L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page, and applies the `read_only` value in the answer | FR-02.6, FR-03.6 | M1 | 1 |
 
-**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 49 entries. 92 files are named for M1 and 133 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
+**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 50 entries. 93 files are named for M1 and 134 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
 
 That is the cost of building features into Plane's screens instead of beside them, and three things keep it mergeable:
 

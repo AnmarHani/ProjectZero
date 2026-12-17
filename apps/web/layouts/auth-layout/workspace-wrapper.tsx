@@ -18,6 +18,7 @@ import { PlaneLogo } from "@plane/blocks/icons";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 // components
+import PageNotFound from "@/app/not-found"; // ORGDESK-PATCH(W19)
 import { LogoSpinner } from "@/components/common/logo-spinner";
 // constants
 import {
@@ -174,8 +175,9 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
               align="center"
               assetKey="invalid-link"
               assetClassName="size-40"
-              title="Workspace not found"
-              description="No workspace found with the URL. It may not exist or you lack authorization to view it."
+              // ORGDESK-PATCH(W19)
+              title="Page not found"
+              description="This page does not exist, or you do not have access to it."
               customButton={
                 <div className="flex flex-col gap-4 sm:flex-row">
                   {allWorkspaces.length > 0 ? (
@@ -197,16 +199,8 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
                         render={<Link href="/settings/profile/general/" />}
                       />
                     </>
-                  ) : (
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      stretch="auto"
-                      label="Create new workspace"
-                      nativeButton={false}
-                      render={<Link href="/create-workspace/" />}
-                    />
-                  )}
+                  ) : // ORGDESK-PATCH(W19): nobody creates a workspace here
+                  null}
                 </div>
               }
             />
@@ -221,37 +215,8 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   // while user does not have access to view that workspace
   if (currentWorkspaceInfo === undefined) {
     return (
-      <div className={`h-screen w-full overflow-hidden bg-surface-1`}>
-        <div className="grid h-full place-items-center p-4">
-          <div className="space-y-8 text-center">
-            <div className="space-y-2">
-              <h3 className="text-h6-semibold">Not Authorized!</h3>
-              <p className="mx-auto w-1/2 text-body-xs-regular text-secondary">
-                You{"'"}re not a member of this workspace. Please contact the workspace admin to get an invitation or
-                check your pending invitations.
-              </p>
-            </div>
-            <div className="flex items-center justify-center gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                stretch="auto"
-                label="Check pending invites"
-                nativeButton={false}
-                render={<Link href="/invitations" />}
-              />
-              <Button
-                variant="primary"
-                size="sm"
-                stretch="auto"
-                label="Create new workspace"
-                nativeButton={false}
-                render={<Link href="/create-workspace" />}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      // ORGDESK-PATCH(W19): the same page for "does not exist" and "not yours"
+      <PageNotFound />
     );
   }
 

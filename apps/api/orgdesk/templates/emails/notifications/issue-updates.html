@@ -1,0 +1,15 @@
+{% extends "emails/base.html" %}{% load od %}
+{% block title %}<bdi>{{ issue.issue_identifier }}</bdi>: <bdi>{{ issue.name }}</bdi>{% endblock %}
+{% block body %}
+<p style="margin:0 0 4px;color:#5c5c5c;"><bdi>{{ project }}</bdi></p>
+{% for update in data %}{% od_changes update.changes as lines %}
+<p style="margin:20px 0 4px;font-weight:600;">{% od_t "emails.changes_by" name=update.actor_detail.first_name %}</p>
+{% for line in lines %}<p style="margin:0;">{{ line }}</p>
+{% endfor %}{% endfor %}
+{% for comment in comments %}
+<p style="margin:20px 0 4px;font-weight:600;">{% od_t "emails.comment_by" name=comment.actor_detail.first_name %}</p>
+{% for words in comment.actor_comments.new_value %}{% if words and words != "None" %}<p dir="auto" style="margin:0 0 4px;">{{ words|striptags }}</p>
+{% endif %}{% endfor %}{% endfor %}
+{% endblock %}
+{% block action %}{% od_t "emails.update_action" code=issue.issue_identifier as label %}{% include "emails/_button.html" with url=issue_url %}{% endblock %}
+{% block why %}{% od_t "emails.update_why" code=issue.issue_identifier %}{% endblock %}

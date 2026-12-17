@@ -1,0 +1,8 @@
+{% load od %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
+<tr><td style="border-radius:6px;background:{{ brand.primary_color|default:"#0B6B6B" }};">
+<a href="{{ url }}" style="display:inline-block;padding:10px 20px;font-size:15px;line-height:24px;font-weight:600;color:#ffffff;text-decoration:none;">{{ label }}</a>
+</td></tr>
+</table>
+<p style="margin:0;font-size:12px;line-height:18px;color:#5c5c5c;">{% od_t "emails.button_fallback" %}<br>
+<span dir="ltr" style="word-break:break-all;">{{ url }}</span></p>

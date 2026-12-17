@@ -11,6 +11,8 @@ services:
   admin:
     container_name: !reset null
     restart: unless-stopped
+    volumes:
+      - ./apps/admin/build/client:/usr/share/caddy/html/god-mode:ro
   space:
     container_name: !reset null
     restart: unless-stopped

@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { MailOutline, PlusCircleOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
 import { List } from "@makeplane/propel/components/list";
@@ -37,22 +36,7 @@ export const ProfileSettingsSidebarWorkspaceOptions = observer(function ProfileS
             isActive={false}
           />
         ))}
-        <div className="mt-1.5">
-          <SettingsSidebarItem
-            as="link"
-            href="/create-workspace/"
-            icon={PlusCircleOutline}
-            label={t("create_workspace")}
-            isActive={false}
-          />
-          <SettingsSidebarItem
-            as="link"
-            href="/invitations/"
-            icon={MailOutline}
-            label={t("workspace_invites")}
-            isActive={false}
-          />
-        </div>
+        {/* ORGDESK-PATCH(W19): there is one workspace, and people join it through their invitation */}
       </List>
     </div>
   );
