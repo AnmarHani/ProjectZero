@@ -9,8 +9,9 @@ ALLOW = {
     # The queue of a department, as Plane would show it. Requests are read at our own addresses.
     "item_q": set(),
     "own_q": set(),
-    # A request type is read where it is managed. What is not published yet stays there.
-    "type_published": {"department_manager"},
+    # A request type is read where it is managed and where it is sent. What is not published yet stays where it is
+    # managed.
+    "type_published": {"department_manager", "requester"},
     "type_draft": {"department_manager"},
     # No address reads a request yet.
     "request_open": set(),
