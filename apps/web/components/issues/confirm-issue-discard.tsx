@@ -7,6 +7,7 @@
 import { useState } from "react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
+import { OrgdeskDraftNote } from "@/orgdesk/components/item-fields/modal-fields"; // ORGDESK-PATCH(W12)
 import {
   Dialog,
   DialogActions,
@@ -59,6 +60,7 @@ export function ConfirmIssueDiscard(props: Props) {
               <DialogTitle>Save this draft?</DialogTitle>
               <DialogDescription>
                 You can save this work item to Drafts so you can come back to it later.
+                <OrgdeskDraftNote /> {/* ORGDESK-PATCH(W12) */}
               </DialogDescription>
             </DialogHeading>
           </DialogHeader>

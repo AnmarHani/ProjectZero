@@ -45,6 +45,7 @@ export class FieldValuesStore {
   want = (itemId: string): void => {
     if (Date.now() - (this.askedAt.get(itemId) ?? -Infinity) < FRESH) return;
     this.askedAt.set(itemId, Date.now());
+    runInAction(() => this.failed.delete(itemId));
     this.wanted.add(itemId);
     this.timer ??= setTimeout(this.load, WAIT);
   };
@@ -78,7 +79,6 @@ export class FieldValuesStore {
           runInAction(() => {
             for (const id of some) {
               this.read.set(id, values[id] ?? {});
-              this.failed.delete(id);
             }
           });
         } catch {

@@ -10,11 +10,9 @@ import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
 import { DataTable } from "@/components/common/data-table";
 import type { DataTableColumn } from "@/components/common/data-table";
+import { FIELD_ICONS } from "@/orgdesk/fields/icons";
 import type { TField } from "@/orgdesk/fields/types";
 import { useRoleNames } from "./role-select";
-import { FIELD_TYPES } from "./type-panels";
-
-const ICONS = Object.fromEntries(FIELD_TYPES);
 
 type TColumn = DataTableColumn<TField>;
 
@@ -28,7 +26,7 @@ const TypeCell = ({ type }: Pick<TField, "type">) => {
   const { t } = useTranslation();
   return (
     <span className="flex items-center gap-1.5 text-body-xs-regular text-secondary">
-      <Icon icon={ICONS[type]} tint="tertiary" />
+      <Icon icon={FIELD_ICONS[type]} tint="tertiary" />
       {t(`od-field-settings:type.${type}`)}
     </span>
   );

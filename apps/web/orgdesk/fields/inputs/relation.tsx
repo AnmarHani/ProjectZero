@@ -75,8 +75,14 @@ export function RelationInput(props: TInputProps) {
             prependIcon={isPrivate ? <LockOutline /> : undefined}
             tooltip={compact ? { heading: label } : undefined}
           >
-            {chosen && <ItemCode code={chosen.ref} />}
-            <span className="min-w-0 grow truncate text-start">
+            {/* The panel of a work item has room for little more than the code in one line. */}
+            <span
+              className={cn(
+                "min-w-0 grow text-start",
+                compact === true ? "line-clamp-2 whitespace-normal" : "truncate"
+              )}
+            >
+              {chosen && <ItemCode code={chosen.ref} />}{" "}
               <bdi>{isPrivate ? t("od-fields:private") : (chosen?.name ?? placeholder)}</bdi>
             </span>
           </Select.Trigger>
@@ -88,7 +94,7 @@ export function RelationInput(props: TInputProps) {
 }
 
 const ItemCode = ({ code }: { code: string }) => (
-  <bdi dir="ltr" className="shrink-0 text-tertiary">
+  <bdi dir="ltr" className="shrink-0 whitespace-nowrap text-tertiary">
     {code}
   </bdi>
 );

@@ -52,6 +52,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
+import { OrgdeskModalFields } from "@/orgdesk/components/item-fields/modal-fields"; // ORGDESK-PATCH(W12)
 // ORGDESK-PATCH(W5) begin
 import { OrgdeskNewWork } from "@/orgdesk/components/requests/new-request/new-work";
 import { isForSomethingNew, useNewWork } from "@/orgdesk/components/requests/new-request/use-new-work";
@@ -373,8 +374,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       <div className="flex min-h-0 flex-1 gap-2 bg-transparent">
         <form
           ref={formRef}
-          // ORGDESK-PATCH(W5): a request shows what is missing in its own way, not in the browser's
-          noValidate={!work.isProject}
+          // ORGDESK-PATCH(W5, W12): a request and a custom field show what is missing in their own way, not in the browser's
+          noValidate
           onSubmit={work.isProject ? handleSubmit((data) => handleFormSubmit(data)) : work.onSubmit}
           className="flex min-h-0 w-full flex-1 flex-col"
         >
@@ -444,6 +445,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 onAssetUpload={onAssetUpload}
                 onClose={work.isProject ? onClose : () => {}} // ORGDESK-PATCH(W5): for the Escape key
               />
+              {/* ORGDESK-PATCH(W12): they scroll with the description, so that the buttons stay in view */}
+              <OrgdeskModalFields projectId={projectId} item={data} isDraft={isDraft} />
             </DialogBody>
             <div hidden={!work.isProject /* ORGDESK-PATCH(W5) */} className="shrink-0">
               <IssueDefaultProperties

@@ -8,11 +8,10 @@ import {
   HashOutline,
   TextOutline,
 } from "@makeplane/propel/icons";
-import type { IconGlyph } from "@makeplane/propel/components/icon";
 import type { TQuestionType } from "../types";
 
 /** In the order in which they are offered. The names are in `od-request-types:type`. */
-export const QUESTION_TYPES: [TQuestionType, IconGlyph][] = [
+export const QUESTION_TYPES: [TQuestionType, typeof TextOutline][] = [
   ["text", TextOutline],
   ["long_text", AlignLeftOutline],
   ["number", HashOutline],
@@ -21,4 +20,4 @@ export const QUESTION_TYPES: [TQuestionType, IconGlyph][] = [
   ["checkbox", CheckSquareOutline],
 ];
 
-export const QUESTION_ICONS = Object.fromEntries(QUESTION_TYPES) as Record<TQuestionType, IconGlyph>;
+export const QUESTION_ICONS = Object.fromEntries(QUESTION_TYPES) as Record<TQuestionType, typeof TextOutline>;

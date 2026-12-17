@@ -60,7 +60,8 @@ export const DateInput = observer(function DateInput(props: TInputProps & { with
       required={field.required}
       error={error}
     >
-      <div className={cn("flex items-center", compact ? "h-full" : "gap-2")}>
+      {/* The panel of a work item has no room for both in one line. */}
+      <div className={cn("flex items-center", compact ? "h-full" : "gap-2", compact === true && "flex-wrap")}>
         <DateSelect
           value={getDate(day) ?? null}
           onChange={(date) => choose(renderFormattedPayloadDate(date), time)}

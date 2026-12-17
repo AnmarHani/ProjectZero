@@ -1,0 +1,8 @@
+{
+  "could_not_load": "The custom fields could not be loaded.",
+  "files_later": "Files can be added after the work item is created.",
+  "not_in_draft": "A draft does not keep custom fields. Fill them in once it is a work item.",
+  "not_saved": "The work item was created. Its custom fields were not saved.",
+  "changes_not_saved": "The changes to the custom fields were not saved.",
+  "open": "Open"
+}
