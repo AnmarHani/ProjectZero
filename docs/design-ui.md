@@ -1327,8 +1327,8 @@ Extends the Approval tab of the request type builder (8.10). A step is a card in
 
 - **Alternative:** an AudiencePicker limited to people and teams, "Who decides when this step is handed over or has nobody left".
 - **Time target:** a number and a unit (working hours or days). Under it the sentence that it produces: "The approver is reminded after 1 day. After 2 days the step shows as late."
-- **Hand over when late:** a switch that can be turned on only with a time target and an alternative. Its help line: "After 2 days the alternative is asked as well. Nobody is approved automatically."
-- On a request (8.4) the route shows a late step with the danger colour and "Late by 1 day"; after handing over, "Handed over to Finance approvers on 12 Dec". The approver and the alternative can both decide; the first decision counts.
+- **Hand over when late:** a switch that can be turned on only with a time target. Its help line: "After 2 days the alternative is asked as well. Nobody is approved automatically." Without an alternative it names the managers of the department instead.
+- On a request (8.4) the route shows a late step with the danger colour and "Late by 1 day"; after handing over, "Handed over to Finance approvers on 12 Dec". The approvers and the people it was handed to can all decide; one decision by somebody it was handed to settles the step.
 - **Phone:** the builder is read-only below 768 px, as before.
 
 ### 8.28 Team and assignees (FR-38) · structure picture, screen 5
