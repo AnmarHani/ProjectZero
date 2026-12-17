@@ -77,7 +77,12 @@ export const WidgetItem = observer(function WidgetItem(props: Props) {
             getOffset: pointerOutsideOfPreview({ x: "0px", y: "0px" }),
             render: ({ container }) => {
               const root = createRoot(container);
-              root.render(<div className="rounded-sm bg-surface-1 p-1 pr-2 text-body-xs-regular">{widget.key}</div>);
+              // ORGDESK-PATCH(W30): the title, not the key
+              root.render(
+                <div className="rounded-sm bg-surface-1 p-1 pr-2 text-body-xs-regular">
+                  {t(widgetTitle, { count: 1 })}
+                </div>
+              );
               return () => root.unmount();
             },
             nativeSetDragImage,

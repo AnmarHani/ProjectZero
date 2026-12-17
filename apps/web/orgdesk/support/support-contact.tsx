@@ -2,11 +2,13 @@
 
 import { useTranslation } from "@plane/i18n";
 import { useBrand } from "@plane/utils";
+import type { TBrand } from "@plane/utils";
 
 /** Who to ask for help, as org admins set it under Branding. Nothing while they have not. */
-export function OrgdeskSupportContact() {
+export function OrgdeskSupportContact({ support }: { support?: TBrand["support"] }) {
   const { t } = useTranslation();
-  const { label, target } = useBrand().support;
+  const saved = useBrand().support;
+  const { label, target } = support ?? saved;
   if (!target) return null;
 
   const isWeb = target.startsWith("https://");

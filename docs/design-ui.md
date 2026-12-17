@@ -104,7 +104,7 @@ Work in OKLCH. Let the seed be `(L, C, H)`. A shade keeps `H` and `C` and change
 | Subtle hover | `--bg-accent-subtle-hover`, `--brand-300` | `L 0.943`, `C × 0.29` | `L 0.30`, `C′ × 0.45` | Same |
 | Subtle border | `--border-accent-subtle` | `L 0.90`, `C × 0.5` | `L 0.40`, `C′ × 0.6` | Decoration only |
 
-`C′` is `C` capped at 0.13. `--txt-on-color` stays white, because Plane also uses it on danger fills.
+`C′` is `C` capped at 0.13. `--txt-on-color` stays white, because Plane also uses it on danger fills. propel's primary button takes its text from `--txt-inverse`, which is near black in the dark theme (3.9 to 1 on the default fill). On anything with the fill as its background our style sheet points it to `--txt-on-color`.
 
 Checked results for five seeds:
 
@@ -435,7 +435,7 @@ Every place found where the product advertises Plane, offers a paid plan, or lin
 | Admin console: "Images in Plane", an Unsplash key | `apps/admin/app/(all)/(dashboard)/image/form.tsx` | Page hidden |
 | Admin console: "Redirect to Plane", page metadata naming plane.so | `apps/admin/app/(all)/(dashboard)/sidebar.tsx`, `apps/admin/app/root.tsx` | "Back to" the organization's name |
 
-**FR-01.7.** Org admins set the help menu links and the Home shortcuts on the branding page (Workspace settings, General). Each has a title, an address, and a switch to hide it. An empty list hides the group.
+**FR-01.7.** Org admins set the help menu links and the Home shortcuts on the branding page (Workspace settings, General). Each has a title in one or both languages and an address. An empty list hides the group.
 
 **FR-01.8.** The list above was built by searching the source for Plane's sites, plan names and these phrases. It is a starting list, not proof. The automated check that FR-01.8 asks for should fail on any address outside an allow list and on the words "upgrade", "Pro", "Business", "Enterprise", "Star us" and "What's new" in rendered text, in both apps, so that an upstream merge cannot bring a promotion back unnoticed.
 

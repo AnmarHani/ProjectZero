@@ -12,7 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
-import { getFileURL } from "@plane/utils";
+import { getFileURL, useBrand } from "@plane/utils";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
@@ -30,6 +30,7 @@ export const WorkspaceSettingsSidebarHeader = observer(function WorkspaceSetting
     : undefined;
   // translation
   const { t } = useTranslation();
+  const { favicon_url } = useBrand(); // ORGDESK-PATCH(W15)
 
   if (!currentWorkspaceRole) return null;
 
@@ -48,7 +49,8 @@ export const WorkspaceSettingsSidebarHeader = observer(function WorkspaceSetting
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2 px-5 py-0.5">
         <div className="flex min-w-0 items-center gap-2 truncate">
-          <WorkspaceAvatar size="lg" src={getFileURL(currentWorkspace?.logo_url ?? "")} alt={currentWorkspace?.name} />
+          {/* ORGDESK-PATCH(W15): the browser icon, because "General" has no second picture to upload */}
+          <WorkspaceAvatar size="lg" src={getFileURL(favicon_url ?? "")} alt={currentWorkspace?.name} />
           <div className="min-w-0 truncate">
             <p className="truncate text-body-sm-medium">{currentWorkspace?.name}</p>
             <p className="truncate text-caption-md-regular">{t(ROLE_DETAILS[currentWorkspaceRole].i18n_title)}</p>

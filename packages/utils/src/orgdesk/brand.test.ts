@@ -12,6 +12,7 @@ test("each theme gets its own colours", () => {
   const css = brandCss({ light: { "--brand-default": "#111111" }, dark: { "--brand-default": "#EEEEEE" } });
   assert.match(css, /^:root\[data-theme\*="light"\]\{--brand-default:#111111;/);
   assert.match(css, /:root\[data-theme\*="dark"\]\{--brand-default:#EEEEEE;/);
+  assert.match(css, /\.bg-accent-primary\{--txt-inverse:var\(--txt-on-color\)\}$/);
 });
 
 test("the letter icon is valid for any name", () => {

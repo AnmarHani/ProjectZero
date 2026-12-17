@@ -10,9 +10,9 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
 import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
-import { WorkspaceDetails } from "@/components/workspace/settings/workspace-details";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { GeneralSettings } from "@/orgdesk/settings/general-settings"; // ORGDESK-PATCH(W15)
 // local imports
 import { GeneralWorkspaceSettingsHeader } from "./header";
 
@@ -28,7 +28,7 @@ function GeneralWorkspaceSettingsPage() {
   return (
     <SettingsContentWrapper header={<GeneralWorkspaceSettingsHeader />}>
       <PageHead title={pageTitle} />
-      <WorkspaceDetails />
+      <GeneralSettings />
     </SettingsContentWrapper>
   );
 }

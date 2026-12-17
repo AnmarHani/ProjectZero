@@ -1,0 +1,71 @@
+{
+  "title": "Name and look",
+  "about": "What everyone sees: on the sign-in page, in the app, in emails and in PDF files.",
+  "could_not_load": "The name and look could not be loaded",
+  "name": "Organization name",
+  "name_about": "Shown in settings and in page titles.",
+  "product_name": "Product name",
+  "product_name_about": "What people call this app. Shown on the sign-in page, in the browser tab and in emails.",
+  "logo_light": "Logo on light",
+  "logo_dark": "Logo on dark",
+  "favicon": "Browser icon",
+  "image": {
+    "upload": "Upload",
+    "replace": "Replace",
+    "remove": "Remove: {image}",
+    "about": "PNG, JPEG, WebP or SVG, 1 MB at most. Without a logo, the product name is shown."
+  },
+  "primary_color": "Main colour",
+  "support_target": "Support contact",
+  "support_target_about": "An email address, or a link that starts with https://",
+  "support_label": "Name of the support contact",
+  "support_label_about": "Shown in place of the address, for example \"IT help desk\".",
+  "contact": "Contact {name}",
+  "needed": {
+    "name": "Enter the name of the organization.",
+    "product_name": "Enter a product name.",
+    "primary_color": "Enter a colour as # and six digits or letters from A to F, for example #0B6B6B.",
+    "support_target": "Enter an email address, or a link that starts with https://"
+  },
+  "contrast": {
+    "title": "White text is hard to read on this colour",
+    "text": "Buttons and links will use {colour} instead.",
+    "use": "Use {colour} as the main colour",
+    "keep": "Keep {colour}"
+  },
+  "help_links": "Help menu links",
+  "help_links_about": "Open from the question mark at the top of every page. 8 at most.",
+  "home_shortcuts": "Shortcuts",
+  "home_shortcuts_about": "Links on everyone's Home. 8 at most.",
+  "links": {
+    "add": "Add link",
+    "title_en": "Title in English",
+    "title_ar": "Title in Arabic",
+    "address": "Address",
+    "remove": "Remove link: {title}",
+    "title_needed": "Enter a title in at least one language.",
+    "address_needed": "Enter a link that starts with https://"
+  },
+  "preview": {
+    "title": "Preview",
+    "picture": "Preview: {place}",
+    "sign_in": "Sign-in",
+    "navigation": "App",
+    "email": "Email",
+    "pdf": "PDF",
+    "theme": "Theme of the preview",
+    "light": "Light",
+    "dark": "Dark",
+    "link": "A link in a text",
+    "email_title": "Your request was approved",
+    "email_button": "Open request",
+    "pdf_title": "Progress report"
+  },
+  "about_dialog": {
+    "title": "About {product}",
+    "based_on": "Based on {project}, which is free software.",
+    "licence": "Licence",
+    "source": "Source code",
+    "ask": "Ask an org admin for a copy."
+  }
+}

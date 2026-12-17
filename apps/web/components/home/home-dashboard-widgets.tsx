@@ -15,6 +15,7 @@ import type { THomeWidgetKeys, THomeWidgetProps } from "@plane/types";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
+import { orgdeskHomeWidgets } from "@/orgdesk/home/widgets"; // ORGDESK-PATCH(W30)
 // local imports
 import { StickiesWidget } from "../stickies/widget";
 // ORGDESK-PATCH(W19) begin
@@ -55,6 +56,7 @@ export const HOME_WIDGETS_LIST: {
     fullWidth: false,
     title: "home.quick_tutorial.title",
   },
+  ...orgdeskHomeWidgets, // ORGDESK-PATCH(W30)
 };
 
 export const DashboardWidgets = observer(function DashboardWidgets() {

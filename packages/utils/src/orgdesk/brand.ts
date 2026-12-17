@@ -61,7 +61,8 @@ export function setBrand(next: TBrand): void {
 }
 
 export async function loadBrand(baseUrl: string): Promise<TBrand> {
-  const response = await fetch(`${baseUrl}/api/od/branding/`, { credentials: "omit" });
+  // "no-cache" asks the server whether the kept answer is still right, so a change shows at once.
+  const response = await fetch(`${baseUrl}/api/od/branding/`, { credentials: "omit", cache: "no-cache" });
   if (!response.ok) throw new Error(`The branding could not be loaded: ${response.status}`);
   const loaded = (await response.json()) as TBrand;
   if (loaded.version !== brand.version || !brand.tokens) setBrand(loaded);
@@ -79,9 +80,15 @@ const rule = (selector: string, tokens: TBrandTokens): string =>
     .map(([name, value]) => `${name}:${value}`)
     .join(";")}}`;
 
-/** The colours of both themes as CSS. `scope` is the element that carries `data-theme`. */
-export const brandCss = (tokens: NonNullable<TBrand["tokens"]>, scope = ":root"): string =>
-  rule(`${scope}[data-theme*="light"]`, tokens.light) + rule(`${scope}[data-theme*="dark"]`, tokens.dark);
+/**
+ * Propel writes near black on its buttons in the dark theme. The server picks a main colour for white text in both
+ * themes, so whatever stands on that colour is white.
+ */
+const ON_MAIN_COLOUR = `:root[data-theme*="dark"] .bg-accent-primary{--txt-inverse:var(--txt-on-color)}`;
+
+/** The colours of both themes as CSS. */
+export const brandCss = (tokens: NonNullable<TBrand["tokens"]>): string =>
+  rule(`:root[data-theme*="light"]`, tokens.light) + rule(`:root[data-theme*="dark"]`, tokens.dark) + ON_MAIN_COLOUR;
 
 let sheet: CSSStyleSheet | undefined;
 

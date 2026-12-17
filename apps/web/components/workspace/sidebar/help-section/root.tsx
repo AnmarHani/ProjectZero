@@ -5,6 +5,7 @@
  */
 
 // ORGDESK-PATCH(W19) begin
+import { useState } from "react";
 import { observer } from "mobx-react";
 import { HelpOutline } from "@makeplane/propel/icons";
 // ORGDESK-PATCH(W19) end
@@ -16,12 +17,14 @@ import { Menu, MenuContent, MenuTrigger } from "@makeplane/propel/components/men
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { IconButton } from "@makeplane/propel/elements/icon-button";
 // ORGDESK-PATCH(W19) begin
+import { AboutDialog } from "@/orgdesk/help/about-dialog";
 import { OrgdeskHelpMenuItems } from "@/orgdesk/help/help-menu-items";
 // ORGDESK-PATCH(W19) end
 
 export const HelpMenuRoot = observer(function HelpMenuRoot() {
   // store hooks
   const { t } = useTranslation();
+  const [isAboutOpen, setIsAboutOpen] = useState(false); // ORGDESK-PATCH(W19)
 
   return (
     <>
@@ -42,10 +45,12 @@ export const HelpMenuRoot = observer(function HelpMenuRoot() {
         </Tooltip>
         {/* ORGDESK-PATCH(W19) begin */}
         <MenuContent side="bottom" align="end">
-          <OrgdeskHelpMenuItems />
+          <OrgdeskHelpMenuItems onAbout={() => setIsAboutOpen(true)} />
         </MenuContent>
         {/* ORGDESK-PATCH(W19) end */}
       </Menu>
+      {/* ORGDESK-PATCH(W19) */}
+      <AboutDialog isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />
     </>
   );
 });
