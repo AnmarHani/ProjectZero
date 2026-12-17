@@ -11,55 +11,58 @@ import { autoScrollForElements } from "@atlaskit/pragmatic-drag-and-drop-auto-sc
 import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
-import { AddOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { MoreHorizontalOutline } from "@makeplane/propel/icons"; // ORGDESK-PATCH(W5)
 // plane imports
 import { useTranslation } from "@plane/i18n";
-import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
 import { ListItemButton } from "@makeplane/propel/elements/list";
 import { setToast } from "@plane/blocks/toast";
-import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { Loader } from "@plane/blocks/skeleton";
 import { copyUrlToClipboard, cn, orderJoinedProjects } from "@plane/utils";
-// components
-import { CreateProjectModal } from "@/components/project/create-project-modal";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferences";
-import { useAccess } from "@/orgdesk/store/use-access"; // ORGDESK-PATCH(W5)
 // plane web imports
 import type { TProject } from "@plane/types";
 // local imports
 import { SidebarProjectsListItem } from "./projects-list-item";
 
-// ORGDESK-PATCH(W5) begin: the heading is given, and what stands above the projects
-type Props = { title: string; children?: ReactNode };
+// ORGDESK-PATCH(W5) begin
+type Props = {
+  /** The heading, what stands before it and the "+" at its end. */
+  title: string;
+  icon: ReactNode;
+  add: ReactNode;
+  /** The projects that are in no department, in the order of the person. */
+  projectIds: string[];
+  menuItems: (projectId: string) => ReactNode;
+  /** The departments, which stand above them. */
+  children?: ReactNode;
+  /** Offers to add a first project. */
+  isEmpty: boolean;
+};
 
-export const SidebarProjectsList = observer(function SidebarProjectsList({ title, children }: Props) {
+export const SidebarProjectsList = observer(function SidebarProjectsList(props: Props) {
+  const { title, icon, add, projectIds: joinedProjects, menuItems, children, isEmpty } = props;
   // ORGDESK-PATCH(W5) end
   // states
   const [isAllProjectsListOpen, setIsAllProjectsListOpen] = useState(true);
-  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false); // scroll animation state
   // refs
   const containerRef = useRef<HTMLDivElement | null>(null);
   // store hooks
   const { t } = useTranslation();
   const { toggleCreateProjectModal } = useCommandPalette();
-  const { can } = useAccess(); // ORGDESK-PATCH(W5)
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
   const { isExtendedProjectSidebarOpened, toggleExtendedProjectSidebar } = useAppTheme();
 
-  const { loader, getPartialProjectById, joinedProjectIds: joinedProjects, updateProjectView } = useProject();
+  const { loader, getPartialProjectById, updateProjectView } = useProject(); // ORGDESK-PATCH(W5)
   // router params
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
-
-  // auth
-  const isAuthorizedUser = can("org.project.create"); // ORGDESK-PATCH(W5): the server refuses everybody else
 
   // Compute limited projects for main sidebar
   const displayedProjects = projectPreferences.showLimitedProjects
@@ -71,6 +74,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList({ title
     projectPreferences.showLimitedProjects && joinedProjects.length > projectPreferences.limitedProjectsCount;
 
   const handleCopyText = (projectId: string) => {
+    // oxlint-disable-next-line eslint-plugin-promise/always-return -- ORGDESK-PATCH(W5): Plane's own line
     copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/issues`).then(() => {
       setToast({
         type: "success",
@@ -157,14 +161,6 @@ export const SidebarProjectsList = observer(function SidebarProjectsList({ title
   }, [pathname]);
   return (
     <>
-      {workspaceSlug && (
-        <CreateProjectModal
-          isOpen={isProjectModalOpen}
-          onClose={() => setIsProjectModalOpen(false)}
-          setToFavorite={false}
-          workspaceSlug={workspaceSlug.toString()}
-        />
-      )}
       <div
         ref={containerRef}
         className={cn({
@@ -182,26 +178,17 @@ export const SidebarProjectsList = observer(function SidebarProjectsList({ title
             }
             open={isAllProjectsListOpen}
             onOpenChange={toggleListDisclosure}
-            // ORGDESK-PATCH(W5)
-            trigger={<bdi className="text-body-xs-semibold whitespace-nowrap text-tertiary">{title}</bdi>}
+            // ORGDESK-PATCH(W5) begin
+            icon={icon}
+            trigger={<bdi className="text-body-xs-semibold whitespace-nowrap text-secondary">{title}</bdi>}
             trailing={
-              isAuthorizedUser ? (
-                <span className="hidden text-placeholder group-focus-within/projects-section:inline-flex group-hover/projects-section:inline-flex">
-                  <Tooltip label={t("create_project")}>
-                    <IconButton
-                      variant="ghost"
-                      size="xs"
-                      showTooltip={false}
-                      icon={<Icon icon={AddOutline} />}
-                      onClick={() => {
-                        setIsProjectModalOpen(true);
-                      }}
-                      aria-label={t("aria_labels.projects_sidebar.create_new_project")}
-                    />
-                  </Tooltip>
+              add && (
+                <span className="hidden text-placeholder group-focus-within/projects-section:inline-flex group-hover/projects-section:inline-flex has-[[data-popup-open]]:inline-flex [@media(hover:none)]:inline-flex">
+                  {add}
                 </span>
-              ) : null
+              )
             }
+            // ORGDESK-PATCH(W5) end
           >
             <div className="pl-3">
               <div className="flex w-full flex-col gap-px">
@@ -224,6 +211,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList({ title
                     disableDrop={false}
                     isLastChild={index === displayedProjects.length - 1}
                     handleOnProjectDrop={handleOnProjectDrop}
+                    menuItems={menuItems(projectId)} // ORGDESK-PATCH(W5)
                   />
                 ))}
                 {hasMoreProjects && (
@@ -251,7 +239,7 @@ export const SidebarProjectsList = observer(function SidebarProjectsList({ title
           </Collapsible>
         </>
 
-        {isAuthorizedUser && joinedProjects?.length === 0 && (
+        {isEmpty && ( // ORGDESK-PATCH(W5)
           <ListItem density="comfortable">
             <ListItemButton
               type="button"

@@ -5,7 +5,6 @@
  */
 
 import { useEffect, useState } from "react";
-import { useTranslation } from "@plane/i18n";
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
@@ -16,6 +15,11 @@ import { CreateProjectForm } from "@/components/projects/create/root";
 import type { TProject } from "@plane/types";
 // services
 import { FileService } from "@/services/file.service";
+// ORGDESK-PATCH(W5) begin
+import { useAppRouter } from "@/hooks/use-app-router";
+import { startOf, useProjectWords } from "@/orgdesk/places/new-project";
+import type { TNewPlace } from "@/orgdesk/services/place.service";
+// ORGDESK-PATCH(W5) end
 const fileService = new FileService();
 import { ProjectFeatureUpdate } from "./project-feature-update";
 
@@ -26,6 +30,7 @@ type Props = {
   workspaceSlug: string;
   data?: Partial<TProject>;
   templateId?: string;
+  place?: TNewPlace; // ORGDESK-PATCH(W5): where it is made, and whether it is a list
 };
 
 enum EProjectCreationSteps {
@@ -34,8 +39,11 @@ enum EProjectCreationSteps {
 }
 
 export function CreateProjectModal(props: Props) {
-  const { t } = useTranslation();
-  const { isOpen, onClose, setToFavorite = false, workspaceSlug, data, templateId } = props;
+  const { isOpen, onClose, setToFavorite = false, workspaceSlug, data, templateId, place } = props;
+  // ORGDESK-PATCH(W5) begin
+  const router = useAppRouter();
+  const words = useProjectWords(place);
+  // ORGDESK-PATCH(W5) end
   // states
   const [currentStep, setCurrentStep] = useState<EProjectCreationSteps>(EProjectCreationSteps.CREATE_PROJECT);
   const [createdProjectId, setCreatedProjectId] = useState<string | null>(null);
@@ -49,6 +57,13 @@ export function CreateProjectModal(props: Props) {
 
   const handleNextStep = (projectId: string) => {
     if (!projectId) return;
+    // ORGDESK-PATCH(W5) begin: a list has no cycles and modules to switch on
+    if (place?.kind === "list") {
+      onClose();
+      router.push(`/${workspaceSlug}/projects/${projectId}/issues`);
+      return;
+    }
+    // ORGDESK-PATCH(W5) end
     setCreatedProjectId(projectId);
     setCurrentStep(EProjectCreationSteps.FEATURE_SELECTION);
   };
@@ -69,7 +84,7 @@ export function CreateProjectModal(props: Props) {
         if (!open) onClose();
       }}
     >
-      <DialogContent size="lg" aria-label={t("create_project")}>
+      <DialogContent size="lg" aria-label={words.create /* ORGDESK-PATCH(W5) */}>
         {currentStep === EProjectCreationSteps.CREATE_PROJECT && (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <CreateProjectForm
@@ -78,7 +93,7 @@ export function CreateProjectModal(props: Props) {
               onClose={onClose}
               updateCoverImageStatus={handleCoverImageStatusUpdate}
               handleNextStep={handleNextStep}
-              data={data}
+              data={{ ...data, ...(place && startOf(place)) }} // ORGDESK-PATCH(W5)
               templateId={templateId}
             />
           </div>

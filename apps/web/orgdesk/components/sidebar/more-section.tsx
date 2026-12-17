@@ -12,11 +12,11 @@ import { SidebarItemBase } from "@/components/workspace/sidebar/sidebar-item";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
 
-/** The pages that show the whole organization: the list of projects, then Plane's others in the person's own order. */
+/** The pages across all projects, closed at first: the list of projects, then Plane's others in the person's own order. */
 export const MoreSection = observer(function MoreSection() {
   const { t } = useTranslation();
   const { preferences } = useWorkspaceNavigationPreferences();
-  const { storedValue: isOpen, setValue: setIsOpen } = useLocalStorage("od_more_menu_open", true);
+  const { storedValue: isOpen, setValue: setIsOpen } = useLocalStorage("od_more_menu_open", false);
 
   return (
     <Collapsible

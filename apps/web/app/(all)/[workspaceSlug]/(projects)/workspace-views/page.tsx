@@ -25,7 +25,11 @@ function WorkspaceViewsPage() {
   const { currentWorkspace } = useWorkspace();
   const { t } = useTranslation();
   // derived values
-  const pageTitle = currentWorkspace?.name ? `${currentWorkspace?.name} - All Views` : undefined;
+  // ORGDESK-PATCH(W5) begin
+  const pageTitle = currentWorkspace?.name
+    ? `${currentWorkspace?.name} - ${t("od-shell:navigation.all_work_items")}`
+    : undefined;
+  // ORGDESK-PATCH(W5) end
 
   return (
     <>

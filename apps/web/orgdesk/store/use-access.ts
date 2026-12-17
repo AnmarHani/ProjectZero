@@ -27,5 +27,6 @@ export const useAccess = () => {
 /** After a change that may have given the signed-in person something or taken it away. */
 export const useReloadAccess = () => {
   const { mutate } = useSWRConfig();
-  return () => mutate((key) => Array.isArray(key) && key[0] === "od-me");
+  // The tree of places shows what the person may open.
+  return () => mutate((key) => Array.isArray(key) && ["od-me", "od-tree"].includes(key[0]));
 };

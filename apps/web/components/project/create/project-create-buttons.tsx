@@ -14,6 +14,7 @@ import type { IProject } from "@plane/types";
 // ui
 // helpers
 import { getTabIndex } from "@plane/utils";
+import { useProjectWords } from "@/orgdesk/places/new-project"; // ORGDESK-PATCH(W5)
 
 type Props = {
   handleClose: () => void;
@@ -27,7 +28,9 @@ function ProjectCreateButtons(props: Props) {
   const { handleClose, isMobile = false, formId } = props;
   const {
     formState: { isSubmitting },
+    getValues, // ORGDESK-PATCH(W5)
   } = useFormContext<IProject>();
+  const words = useProjectWords(getValues()); // ORGDESK-PATCH(W5): a list is called a list
 
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
 
@@ -47,7 +50,7 @@ function ProjectCreateButtons(props: Props) {
         stretch="auto"
         type="submit"
         form={formId}
-        label={isSubmitting ? t("creating") : t("create_project")}
+        label={isSubmitting ? t("creating") : words.create} // ORGDESK-PATCH(W5)
         loading={isSubmitting}
         tabIndex={getIndex("submit")}
       />

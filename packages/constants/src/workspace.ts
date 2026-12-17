@@ -201,7 +201,7 @@ export interface IWorkspaceSidebarNavigationItem {
 export const WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS: Record<string, IWorkspaceSidebarNavigationItem> = {
   views: {
     key: "views",
-    labelTranslationKey: "views",
+    labelTranslationKey: "od-shell:navigation.all_work_items", // ORGDESK-PATCH(W5): each project has "Views" too
     href: `/workspace-views/all-issues/`,
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname.includes(url),
@@ -266,7 +266,7 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
   },
   projects: {
     key: "projects",
-    labelTranslationKey: "projects",
+    labelTranslationKey: "od-shell:navigation.all_projects", // ORGDESK-PATCH(W5)
     href: `/projects/`,
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname === url,

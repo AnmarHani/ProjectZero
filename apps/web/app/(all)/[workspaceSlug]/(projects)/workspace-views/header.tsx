@@ -14,7 +14,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
-import { LockOutline, ViewsOutline } from "@makeplane/propel/icons";
+import { LockOutline, ViewsOutline, WorkItemsOutline } from "@makeplane/propel/icons"; // ORGDESK-PATCH(W5)
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties } from "@plane/types";
 import { EIssuesStoreType, EIssueLayoutTypes } from "@plane/types";
 import type { BreadcrumbNavigationItem } from "@plane/blocks/breadcrumb";
@@ -112,11 +112,19 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
       <Header>
         <Header.LeftItem>
           <Breadcrumbs>
-            <Breadcrumbs.Item
-              component={
-                <BreadcrumbLink label={t("views")} icon={<ViewsOutline className="h-4 w-4 text-tertiary" />} />
-              }
-            />
+            {/* ORGDESK-PATCH(W5) begin: the page is called as in the sidebar. Its first view has the same name */}
+            {globalViewId !== "all-issues" && (
+              <Breadcrumbs.Item
+                component={
+                  <BreadcrumbLink
+                    href={`/${workspaceSlug}/workspace-views/all-issues`}
+                    label={t("od-shell:navigation.all_work_items")}
+                    icon={<WorkItemsOutline className="h-4 w-4 text-tertiary" />}
+                  />
+                }
+              />
+            )}
+            {/* ORGDESK-PATCH(W5) end */}
             <Breadcrumbs.Item
               component={
                 <BreadcrumbNavigationSelect

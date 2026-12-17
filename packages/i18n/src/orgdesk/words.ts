@@ -18,7 +18,7 @@ const KEEP = [
   /^workspace:workspace_dashboard\.empty_state\.general\.description$/,
 ];
 
-/** English texts that are better without the word. */
+/** English texts that are better without the word, and one that names its page as the sidebar does. */
 const ENGLISH: Record<string, string> = {
   "power-k:power_k.navigation_actions.open_workspace_setting": "Open a setting",
   "power-k:power_k.page_placeholders.open_workspace_setting": "Open a setting",
@@ -26,6 +26,7 @@ const ENGLISH: Record<string, string> = {
   "power-k:power_k.navigation_actions.nav_workspace_analytics": "Go to analytics",
   "power-k:power_k.navigation_actions.nav_workspace_drafts": "Go to drafts",
   "power-k:power_k.navigation_actions.nav_workspace_archives": "Go to archives",
+  "power-k:power_k.navigation_actions.nav_projects_list": "Go to all projects",
   "workspace-settings:workspace_settings.label": "Settings",
 };
 
@@ -37,6 +38,7 @@ const ARABIC: Record<string, string> = {
   "power-k:power_k.navigation_actions.nav_workspace_analytics": "الانتقال إلى التحليلات",
   "power-k:power_k.navigation_actions.nav_workspace_drafts": "الانتقال إلى المسودات",
   "power-k:power_k.navigation_actions.nav_workspace_archives": "الانتقال إلى الأرشيف",
+  "power-k:power_k.navigation_actions.nav_projects_list": "الانتقال إلى جميع المشاريع",
   "workspace-settings:workspace_settings.label": "الإعدادات",
   "empty-state:project_empty_state.pages.cta_primary": "إنشاء أول مستند",
   "empty-state:workspace_empty_state.wiki.cta_primary": "إنشاء مستندك",

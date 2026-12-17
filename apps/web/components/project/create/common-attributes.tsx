@@ -19,6 +19,7 @@ import type { TProject } from "@plane/types";
 // ui
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { projectIdentifierSanitizer, getTabIndex } from "@plane/utils";
+import { useProjectWords } from "@/orgdesk/places/new-project"; // ORGDESK-PATCH(W5)
 
 type Props = {
   setValue: UseFormSetValue<TProject>;
@@ -33,10 +34,12 @@ function ProjectCommonAttributes(props: Props) {
   const {
     formState: { errors },
     control,
+    getValues, // ORGDESK-PATCH(W5)
   } = useFormContext<TProject>();
 
   const { getIndex } = getTabIndex(ETabIndices.PROJECT_CREATE, isMobile);
   const { t } = useTranslation();
+  const words = useProjectWords(getValues()); // ORGDESK-PATCH(W5): a list is called a list
 
   const handleNameChange =
     (onChange: (event: ChangeEvent<HTMLInputElement>) => void) => (e: ChangeEvent<HTMLInputElement>) => {
@@ -80,8 +83,8 @@ function ProjectCommonAttributes(props: Props) {
               type="text"
               value={value}
               onChange={handleNameChange(onChange)}
-              placeholder={t("project_name")}
-              aria-label={t("project_name")}
+              placeholder={words.name} // ORGDESK-PATCH(W5)
+              aria-label={words.name} // ORGDESK-PATCH(W5)
               tabIndex={getIndex("name")}
             />
           )}
@@ -115,12 +118,12 @@ function ProjectCommonAttributes(props: Props) {
               type="text"
               value={value}
               onChange={handleIdentifierChange(onChange)}
-              placeholder={t("project_id")}
-              aria-label={t("project_id")}
+              placeholder={words.id} // ORGDESK-PATCH(W5)
+              aria-label={words.id} // ORGDESK-PATCH(W5)
               tabIndex={getIndex("identifier")}
               endIcon={
                 <Tooltip
-                  label={t("project_id_tooltip_content")}
+                  label={words.idAbout} // ORGDESK-PATCH(W5)
                   layout="stacked"
                   side="right"
                   align="start"
@@ -130,7 +133,7 @@ function ProjectCommonAttributes(props: Props) {
                     variant="ghost"
                     size="xs"
                     icon={<Icon icon={InfoOutline} size="sm" tint="placeholder" />}
-                    aria-label={t("project_id_tooltip_content")}
+                    aria-label={words.idAbout} // ORGDESK-PATCH(W5)
                     showTooltip={false}
                   />
                 </Tooltip>

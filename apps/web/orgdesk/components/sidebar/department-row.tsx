@@ -1,73 +1,74 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect } from "react";
-import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { Icon } from "@makeplane/propel/components/icon";
-import { ListItem, ListItemLabel } from "@makeplane/propel/components/list";
-import { ListItemButton, ListItemLink } from "@makeplane/propel/elements/list";
-import { ChevronRightOutline, HierarchyOutline, RequestOutline } from "@makeplane/propel/icons";
+import { MenuItem } from "@makeplane/propel/components/menu";
+import { HierarchyOutline, RequestOutline, SettingsOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import { cn } from "@plane/utils";
-import { useAppTheme } from "@/hooks/store/use-app-theme";
-import useLocalStorage from "@/hooks/use-local-storage";
+import { holdsPage } from "@/orgdesk/places/tree";
+import type { TTreeDepartment } from "@/orgdesk/services/place.service";
 import { useAccess } from "@/orgdesk/store/use-access";
-import type { TDepartment } from "../departments/managed";
+import { AddMenu } from "./add-menu";
+import { PlaceNodes } from "./nodes";
+import { PlaceMenu } from "./place-menu";
+import { PlaceContents, PlaceRow } from "./place-row";
+import { useCloseOnPhone } from "./use-close-on-phone";
+import { useOpenPlace } from "./use-open-place";
+
+const inside = () => "inside" as const;
 
 /** A department in the sidebar. It opens to what this person may open in it. */
-export const DepartmentRow = observer(function DepartmentRow({ department }: { department: TDepartment }) {
+export function DepartmentRow({ department }: { department: TTreeDepartment }) {
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
+  const { me } = useAccess();
+  const closeOnPhone = useCloseOnPhone();
+  const { id, code, label, can, children } = department;
   const pathname = usePathname();
-  const { toggleSidebar } = useAppTheme();
-  const { can } = useAccess();
+  const ownPages = `/${workspaceSlug}/departments/${code}/`;
+  const { isOpen, setIsOpen } = useOpenPlace(id, pathname.startsWith(ownPages) || holdsPage(children, pathname));
 
-  const requestTypes = `/${workspaceSlug}/departments/${department.code}/request-types`;
-  const isHere = pathname.startsWith(requestTypes);
-  // Kept, so that it is still open after a reload.
-  const { storedValue: isOpen, setValue: setIsOpen } = useLocalStorage(`od_department_open_${department.id}`, false);
-  useEffect(() => {
-    if (isHere) setIsOpen(true);
-  }, [isHere, setIsOpen]);
+  const buildsTypes = can.includes("add_type");
+  const opensSettings = can.includes("settings") && !!me?.settings_pages.includes("departments");
 
   return (
     <div>
-      <ListItem density="comfortable">
-        <ListItemButton type="button" aria-expanded={!!isOpen} onClick={() => setIsOpen(!isOpen)}>
-          <Icon icon={HierarchyOutline} />
-          <ListItemLabel>
-            <bdi>{department.name.label}</bdi>
-          </ListItemLabel>
-          <ChevronRightOutline
-            className={cn(
-              "ms-auto size-3.5 shrink-0 text-placeholder transition-transform rtl:-scale-x-100",
-              isOpen && "rotate-90 rtl:scale-x-100"
+      <PlaceRow
+        id={id}
+        icon={<Icon icon={HierarchyOutline} />}
+        label={label}
+        isOpen={isOpen}
+        onToggle={() => setIsOpen(!isOpen)}
+        sideAt={inside}
+      >
+        <AddMenu name={label} can={can} department={department} onAdd={() => setIsOpen(true)} />
+        {(buildsTypes || opensSettings) && (
+          <PlaceMenu name={label}>
+            {buildsTypes && (
+              <MenuItem
+                icon={<Icon icon={RequestOutline} />}
+                label={t("od-request-types:title")}
+                render={<Link href={`${ownPages}request-types`} />}
+                onClick={closeOnPhone}
+              />
             )}
-          />
-        </ListItemButton>
-      </ListItem>
+            {opensSettings && (
+              <MenuItem
+                icon={<Icon icon={SettingsOutline} />}
+                label={t("settings")}
+                render={<Link href={`/${workspaceSlug}/settings/departments?open=${id}`} />}
+                onClick={closeOnPhone}
+              />
+            )}
+          </PlaceMenu>
+        )}
+      </PlaceRow>
       {isOpen && (
-        <div className="relative mt-1 mb-1.5 flex flex-col gap-px ps-6">
-          <div className="absolute start-[15px] top-0 bottom-1 w-px bg-layer-3" />
-          {can("dept.types.manage", { department: department.id }) ? (
-            <ListItem density="compact">
-              <ListItemLink
-                href={requestTypes}
-                render={<Link href={requestTypes} />}
-                aria-current={isHere ? "page" : undefined}
-                // On a phone the sidebar lies over the page.
-                onClick={() => window.innerWidth < 768 && toggleSidebar()}
-              >
-                <Icon icon={RequestOutline} />
-                <ListItemLabel>{t("od-request-types:title")}</ListItemLabel>
-              </ListItemLink>
-            </ListItem>
-          ) : (
-            <p className="px-2 py-1.5 text-body-xs-regular text-placeholder">{t("od-shell:navigation.nothing_here")}</p>
-          )}
-        </div>
+        <PlaceContents>
+          <PlaceNodes nodes={children} department={department} />
+        </PlaceContents>
       )}
     </div>
   );
-});
+}

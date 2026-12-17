@@ -21,7 +21,7 @@ const ofType = (typeId: string) => `/request-types/${typeId}/`;
 class RequestTypeService extends OdApiService {
   list = (departmentId: string) =>
     this.call<{ results: TTypeSummary[] }>("get", ofDepartment(departmentId)).then(({ results }) => results);
-  create = (departmentId: string, values: { name: TTexts; icon: TLogoProps }) =>
+  create = (departmentId: string, values: { name: TTexts; icon: TLogoProps; folder: string | null }) =>
     this.call<TRequestType>("post", ofDepartment(departmentId), values);
   load = (typeId: string) => this.call<TRequestType>("get", ofType(typeId));
   update = (typeId: string, change: TRequestTypeChange) => this.call<TRequestType>("patch", ofType(typeId), change);

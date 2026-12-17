@@ -1,0 +1,54 @@
+{
+  "add_to": "Add to {name}",
+  "add": {
+    "department": {
+      "label": "Department",
+      "about": "Has its own people, managers and Requests page."
+    },
+    "shared": {
+      "label": "Shared project",
+      "about": "Belongs to no department. Only the people you add can open it."
+    },
+    "folder": {
+      "label": "Folder",
+      "about": "Holds projects, lists and types."
+    },
+    "project": {
+      "label": "Project",
+      "about": "Work with a start and an end. Has cycles, modules and docs."
+    },
+    "list": {
+      "label": "List",
+      "about": "Routine, repeating or shared tasks. No cycles or modules."
+    },
+    "type": {
+      "label": "Request type",
+      "about": "A form people send here, with its approval steps."
+    }
+  },
+  "more": "More actions for {name}",
+  "rename": "Rename",
+  "move_to": "Move to",
+  "move_up": "Move up",
+  "move_down": "Move down",
+  "no_department": "No department (shared)",
+  "not_moved": "It was not moved",
+  "could_not_load": "The departments and projects could not be loaded.",
+  "folder": {
+    "new": "New folder",
+    "create": "Create folder",
+    "rename": "Rename folder",
+    "could_not_open": "The folder could not be opened",
+    "delete": "Delete folder",
+    "delete_text": "“{name}” will be deleted. This cannot be undone.",
+    "only_empty": "Only an empty folder can be deleted.",
+    "not_deleted": "The folder was not deleted"
+  },
+  "list": {
+    "create": "Create list",
+    "name": "List name",
+    "id": "List ID",
+    "id_about": "Every work item number in the list starts with it, as in CHECKS-12."
+  },
+  "will_be_in": "Will be in"
+}

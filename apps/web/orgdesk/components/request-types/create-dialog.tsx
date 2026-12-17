@@ -16,16 +16,24 @@ import { useTranslation } from "@plane/i18n";
 import type { TLogoProps } from "@plane/types";
 import { IconField } from "@/orgdesk/components/icon-field";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
+import { useReloadTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { requestTypeService } from "@/orgdesk/services/request-type.service";
 import type { TRequestType } from "./types";
 
-type Props = { departmentId: string; onClose: () => void; onCreated: (type: TRequestType) => void };
+type Props = {
+  departmentId: string;
+  /** Null for a type that stands directly in the department. */
+  folderId?: string | null;
+  onClose: () => void;
+  onCreated: (type: TRequestType) => void;
+};
 
-const FIRST_ICON: TLogoProps = { in_use: "icon", icon: { name: "inbox", color: "#6d7b8a" } };
+const FIRST_ICON: TLogoProps = { in_use: "icon", icon: { name: "description", color: "#6d7b8a" } };
 
-export function CreateTypeDialog({ departmentId, onClose, onCreated }: Props) {
+export function CreateTypeDialog({ departmentId, folderId = null, onClose, onCreated }: Props) {
   const { t } = useTranslation();
+  const reloadTree = useReloadTree();
   const [names, setNames] = useState({ en: "", ar: "" });
   const [icon, setIcon] = useState(FIRST_ICON);
   const [nameError, setNameError] = useState<string>();
@@ -41,7 +49,9 @@ export function CreateTypeDialog({ departmentId, onClose, onCreated }: Props) {
     }
     setIsSaving(true);
     try {
-      onCreated(await requestTypeService.create(departmentId, { name, icon }));
+      const type = await requestTypeService.create(departmentId, { name, icon, folder: folderId });
+      void reloadTree();
+      onCreated(type);
     } catch (refusal) {
       setError((refusal as TOdError).message || t("od-common:try_again"));
       setIsSaving(false);

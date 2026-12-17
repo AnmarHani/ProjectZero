@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
@@ -15,6 +16,7 @@ import { useTranslation } from "@plane/i18n";
 import { DataTable } from "@/components/common/data-table";
 import type { DataTableColumn } from "@/components/common/data-table";
 import { SettingsHeading } from "@/components/settings/heading";
+import { useReloadTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { unitService } from "@/orgdesk/services/unit.service";
 import type { TUnit, TUnitKind } from "@/orgdesk/services/unit.service";
@@ -29,9 +31,11 @@ const matches = ({ name, code = "" }: TUnit, query: string) =>
 export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
   const { t } = useTranslation();
   const { can } = useAccess();
+  const reloadTree = useReloadTree();
   const { data: units, error, mutate } = useSWR(["od-units", kind], () => unitService.list(kind));
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The sidebar leads to one department in this list.
+  const [openId, setOpenId] = useState(useSearchParams().get("open"));
   const [form, setForm] = useState<{ unit?: TUnit } | null>(null);
   const [deleting, setDeleting] = useState<TUnit | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -195,6 +199,7 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
               ? await unitService.rename(kind, form.unit.id, values.name)
               : await unitService.create(kind, values);
             await mutate();
+            void reloadTree();
             // A new one has nobody in it, so its members come next.
             if (!form.unit) setOpenId(saved.id);
           }}

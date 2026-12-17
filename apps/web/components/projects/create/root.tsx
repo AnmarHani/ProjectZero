@@ -23,6 +23,9 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import type { TProject } from "@plane/types";
 import { ProjectAttributes } from "./attributes";
 import { getProjectFormValues } from "./utils";
+// ORGDESK-PATCH(W5) begin
+import { isList, NewProjectPlace } from "@/orgdesk/places/new-project";
+// ORGDESK-PATCH(W5) end
 
 export type TCreateProjectFormProps = {
   setToFavorite?: boolean;
@@ -103,11 +106,13 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           await updateCoverImageStatus(res.id, coverImage);
           await updateProject(workspaceSlug.toString(), res.id, { cover_image_url: coverImage });
         }
-        setToast({
-          type: "success",
-          title: t("success"),
-          message: t("project_created_successfully"),
-        });
+        // ORGDESK-PATCH(W5): a list opens, so it needs no message
+        if (!isList(formData))
+          setToast({
+            type: "success",
+            title: t("success"),
+            message: t("project_created_successfully"),
+          });
 
         if (setToFavorite) {
           handleAddToFavorites(res.id);
@@ -188,6 +193,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
                 shouldAutoSyncIdentifier={shouldAutoSyncIdentifier}
                 setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
               />
+              <NewProjectPlace /* ORGDESK-PATCH(W5) */ />
               <ProjectAttributes isMobile={isMobile} />
             </div>
           </form>

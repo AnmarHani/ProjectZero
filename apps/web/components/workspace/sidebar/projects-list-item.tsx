@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react"; // ORGDESK-PATCH(W5)
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { pointerOutsideOfPreview } from "@atlaskit/pragmatic-drag-and-drop/element/pointer-outside-of-preview";
@@ -69,6 +70,10 @@ type Props = {
   disableDrop?: boolean;
   isLastChild: boolean;
   renderInExtendedSidebar?: boolean;
+  // ORGDESK-PATCH(W5) begin: a project in a department is dragged among other things, and can be moved by the menu
+  dragInstanceId?: string;
+  menuItems?: ReactNode;
+  // ORGDESK-PATCH(W5) end
 };
 
 export const SidebarProjectsListItem = observer(function SidebarProjectsListItem(props: Props) {
@@ -81,6 +86,8 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
     handleOnProjectDrop,
     projectListType,
     renderInExtendedSidebar = false,
+    dragInstanceId = "PROJECTS", // ORGDESK-PATCH(W5)
+    menuItems, // ORGDESK-PATCH(W5)
   } = props;
   // store hooks
   const { t } = useTranslation();
@@ -163,7 +170,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
         element,
         canDrag: () => !disableDrag,
         dragHandle: dragHandleElement ?? undefined,
-        getInitialData: () => ({ id: projectId, dragInstanceId: "PROJECTS" }),
+        getInitialData: () => ({ id: projectId, dragInstanceId }), // ORGDESK-PATCH(W5)
         onDragStart: () => {
           setIsDragging(true);
         },
@@ -244,7 +251,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
       })
     );
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
-  }, [projectId, isLastChild, projectListType, handleOnProjectDrop]);
+  }, [projectId, isLastChild, projectListType, handleOnProjectDrop, disableDrag]); // ORGDESK-PATCH(W5): the last one
 
   useEffect(() => {
     if (isMenuActive) toggleAnySidebarDropdown(true);
@@ -420,6 +427,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                           router.push(`/${workspaceSlug}/settings/projects/${project?.id}`);
                         }}
                       />
+                      {menuItems /* ORGDESK-PATCH(W5) */}
                       {/* leave project */}
                       {CAN_LEAVE_PROJECTS && !isAuthorized && (
                         <MenuItem

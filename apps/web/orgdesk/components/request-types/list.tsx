@@ -16,6 +16,7 @@ import { renderFormattedDate } from "@plane/utils";
 import { DataTable } from "@/components/common/data-table";
 import type { DataTableColumn } from "@/components/common/data-table";
 import { useUser } from "@/hooks/store/user";
+import { useReloadTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { requestTypeService } from "@/orgdesk/services/request-type.service";
 import { StateChip } from "./state-chip";
@@ -36,6 +37,7 @@ const wayOut = ({ state, version }: TTypeSummary) => {
 export function RequestTypesList({ departmentId, hrefOf, onNew }: Props) {
   const { t } = useTranslation();
   const { data: currentUser } = useUser();
+  const reloadTree = useReloadTree();
   const {
     data: types,
     error,
@@ -52,6 +54,7 @@ export function RequestTypesList({ departmentId, hrefOf, onNew }: Props) {
     try {
       await (action === "delete" ? requestTypeService.remove(leaving.id) : requestTypeService.retire(leaving.id));
       await mutate();
+      void reloadTree();
     } catch (refusal) {
       setToast({
         type: "error",

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { useUser } from "@/hooks/store/user";
+import { useReloadTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { requestTypeService } from "@/orgdesk/services/request-type.service";
 import type { TRequestTypeChange } from "@/orgdesk/services/request-type.service";
@@ -31,6 +32,7 @@ const merge = (saved: TRequestType, mine: TRequestType | undefined, waiting: TTy
  */
 export const useTypeDraft = (typeId: string) => {
   const { data: currentUser } = useUser();
+  const reloadTree = useReloadTree();
   const [type, setType] = useState<TRequestType>();
   const [saveState, setSaveState] = useState<TSaveState>(null);
   const [error, setError] = useState<TOdError | null>(null);
@@ -80,6 +82,7 @@ export const useTypeDraft = (typeId: string) => {
       setSaveState("saving");
       try {
         showSaved(await requestTypeService.update(typeId, send));
+        if (send.name || send.icon) void reloadTree();
         setError(null);
         setSaveState(Object.keys(waiting.current).length > 0 ? "saving" : "saved");
         return null;
@@ -92,7 +95,7 @@ export const useTypeDraft = (typeId: string) => {
         sending.current = false;
       }
     });
-  }, [typeId, inTurn, showSaved]);
+  }, [typeId, inTurn, showSaved, reloadTree]);
 
   /** Another call that answers the type, such as publishing. It waits until everything before it is saved. */
   const run = useCallback(

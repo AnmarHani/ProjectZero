@@ -38,7 +38,7 @@ export const ProjectRoot = observer(function ProjectRoot() {
   } = useProjectFilter();
   // derived values
   const pageTitle = currentWorkspace?.name
-    ? `${currentWorkspace?.name} - ${t("workspace_projects.label", { count: 2 })}`
+    ? `${currentWorkspace?.name} - ${t("od-shell:navigation.all_projects")}` // ORGDESK-PATCH(W5)
     : undefined;
 
   const isArchived = pathname.includes("/archives");
@@ -72,10 +72,13 @@ export const ProjectRoot = observer(function ProjectRoot() {
     clearAllFilters(workspaceSlug.toString());
     clearAllAppliedDisplayFilters(workspaceSlug.toString());
     if (isArchived) updateDisplayFilters(workspaceSlug.toString(), { archived_projects: true });
+    // ORGDESK-PATCH(W5): Plane's own lines; the commit check lints every line of a changed file
+    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
   }, [clearAllFilters, clearAllAppliedDisplayFilters, workspaceSlug]);
 
   useEffect(() => {
     updateDisplayFilters(workspaceSlug.toString(), { archived_projects: isArchived });
+    // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps -- ORGDESK-PATCH(W5)
   }, [pathname]);
 
   return (

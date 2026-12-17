@@ -24,6 +24,8 @@
   "navigation": {
     "about": "Choose which of your own pages the sidebar shows, and drag to change the order. Only your own sidebar changes.",
     "nothing_here": "Nothing here yet",
+    "all_projects": "All projects",
+    "all_work_items": "All work items",
     "more_projects": "More projects",
     "accordion_about": "Feature tabs will appear as nested items under project and acts as accordion.",
     "tabs_about": "Feature tabs will appear as horizontal tabs inside a project.",

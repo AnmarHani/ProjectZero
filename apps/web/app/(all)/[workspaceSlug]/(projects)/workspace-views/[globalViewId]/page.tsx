@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { DEFAULT_GLOBAL_VIEWS_LIST } from "@plane/constants";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W5)
 // components
 import { PageHead } from "@/components/core/page-title";
 import { AllIssueLayoutRoot } from "@/components/issues/issue-layouts/roots/all-issue-layout-root";
@@ -20,12 +21,17 @@ function GlobalViewIssuesPage({ params }: Route.ComponentProps) {
   const { globalViewId } = params;
   // store hooks
   const { currentWorkspace } = useWorkspace();
+  const { t } = useTranslation(); // ORGDESK-PATCH(W5)
   // states
   const [isLoading, setIsLoading] = useState(false);
 
   // derived values
   const defaultView = DEFAULT_GLOBAL_VIEWS_LIST.find((view) => view.key === globalViewId);
-  const pageTitle = currentWorkspace?.name ? `${currentWorkspace?.name} - All Views` : undefined;
+  // ORGDESK-PATCH(W5) begin
+  const pageTitle = currentWorkspace?.name
+    ? `${currentWorkspace?.name} - ${t("od-shell:navigation.all_work_items")}`
+    : undefined;
+  // ORGDESK-PATCH(W5) end
 
   // handlers
   const toggleLoading = (value: boolean) => setIsLoading(value);

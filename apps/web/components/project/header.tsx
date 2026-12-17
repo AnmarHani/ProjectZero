@@ -46,7 +46,7 @@ export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label={t("workspace_projects.label", { count: 2 })}
+                label={t("od-shell:navigation.all_projects")} // ORGDESK-PATCH(W5)
                 icon={<ProjectsOutline className="h-4 w-4 text-tertiary" />}
               />
             }

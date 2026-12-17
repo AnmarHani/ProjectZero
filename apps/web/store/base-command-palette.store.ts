@@ -11,6 +11,9 @@ import type { TCreateModalStoreTypes, TCreatePageModal } from "@plane/constants"
 import { DEFAULT_CREATE_PAGE_MODAL_DATA, EPageAccess } from "@plane/constants";
 import type { TProfileSettingsTabs } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
+// ORGDESK-PATCH(W5) begin
+import { getValueFromLocalStorage, setValueIntoLocalStorage } from "@/hooks/use-local-storage";
+// ORGDESK-PATCH(W5) end
 // lib
 import { store } from "@/lib/store-context";
 
@@ -66,7 +69,7 @@ export class BaseCommandPaletteStore implements IBaseCommandPaletteStore {
     isOpen: false,
   };
   allStickiesModal: boolean = false;
-  projectListOpenMap: Record<string, boolean> = {};
+  projectListOpenMap: Record<string, boolean> = getValueFromLocalStorage("od_projects_open", {}); // ORGDESK-PATCH(W5)
 
   constructor() {
     makeObservable(this, {
@@ -133,6 +136,7 @@ export class BaseCommandPaletteStore implements IBaseCommandPaletteStore {
   toggleProjectListOpen = (projectId: string, value?: boolean) => {
     if (value !== undefined) this.projectListOpenMap[projectId] = value;
     else this.projectListOpenMap[projectId] = !this.projectListOpenMap[projectId];
+    setValueIntoLocalStorage("od_projects_open", this.projectListOpenMap); // ORGDESK-PATCH(W5): open after a reload
   };
 
   /**
