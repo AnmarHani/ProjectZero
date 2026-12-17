@@ -28,7 +28,6 @@ import { EditorMentionsRoot } from "@/components/editor/embeds/mentions";
 // hooks
 import { useEditorMention } from "@/hooks/editor";
 import { useMember } from "@/hooks/store/use-member";
-import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser } from "@/hooks/store/user";
 import { usePageFilters } from "@/hooks/use-page-filters";
 import { useParseEditorContent } from "@/hooks/use-parse-editor-content";
@@ -44,7 +43,7 @@ import type { TPageInstance } from "@/store/pages/base-page";
 import { PageContentLoader } from "../loaders/page-content-loader";
 import { PageEditorHeaderRoot } from "./header";
 import { PageContentBrowser } from "./summary";
-import { EditorAIMenu } from "./ai/menu";
+import { PageAi } from "@/orgdesk/ai/page-ai"; // ORGDESK-PATCH(W21)
 
 export type TEditorBodyConfig = {
   fileHandler: TFileHandler;
@@ -126,7 +125,6 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
   const titleEditorRef = useRef<EditorTitleRefApi>(null);
   // store hooks
   const { data: currentUser } = useUser();
-  const { getWorkspaceBySlug } = useWorkspace();
   const { getUserDetails } = useMember();
   // derived values
   const {
@@ -135,7 +133,6 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
     editor: { editorRef, updateAssetsList },
     setSyncingStatus,
   } = page;
-  const workspaceId = getWorkspaceBySlug(workspaceSlug)?.id ?? "";
   // use editor mention
   const { fetchMentions } = useEditorMention({
     enableAdvancedMentions: true,
@@ -186,15 +183,10 @@ export const PageEditorBody = observer(function PageEditorBody(props: Props) {
 
   const getAIMenu = useCallback(
     ({ isOpen, onClose }: TAIMenuProps) => (
-      <EditorAIMenu
-        editorRef={editorRef}
-        isOpen={isOpen}
-        onClose={onClose}
-        workspaceId={workspaceId}
-        workspaceSlug={workspaceSlug}
-      />
+      // ORGDESK-PATCH(W21): the same panel as under a description
+      <PageAi editorRef={editorRef} isOpen={isOpen} onClose={onClose} />
     ),
-    [editorRef, workspaceId, workspaceSlug]
+    [editorRef] // ORGDESK-PATCH(W21)
   );
 
   const serverHandler: TServerHandler = useMemo(

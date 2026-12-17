@@ -10,7 +10,7 @@ import type { Editor } from "@tiptap/react";
 import { cn } from "@plane/utils";
 // components
 import { DocumentContentLoader, EditorContainer, EditorContentWrapper } from "@/components/editors";
-import { BlockMenu, EditorBubbleMenu } from "@/components/menus";
+import { AIFeaturesMenu, BlockMenu, EditorBubbleMenu } from "@/components/menus"; // ORGDESK-PATCH(W21)
 // types
 import type { TCollabValue } from "@/contexts";
 import type {
@@ -43,6 +43,7 @@ type Props = {
 
 export function PageRenderer(props: Props) {
   const {
+    aiHandler, // ORGDESK-PATCH(W21)
     bubbleMenuEnabled,
     disabledExtensions,
     displayConfig,
@@ -112,6 +113,8 @@ export function PageRenderer(props: Props) {
                   flaggedExtensions={flaggedExtensions}
                   disabledExtensions={disabledExtensions}
                 />
+                {/* ORGDESK-PATCH(W21): Plane draws the AI sign beside a block, and nothing opened there */}
+                {aiHandler?.menu && !disabledExtensions?.includes("ai") && <AIFeaturesMenu menu={aiHandler.menu} />}
               </div>
             )}
           </EditorContainer>

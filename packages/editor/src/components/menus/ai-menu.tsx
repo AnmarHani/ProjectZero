@@ -45,8 +45,13 @@ export function AIFeaturesMenu(props: Props) {
   }, [anchor]);
 
   useEffect(() => {
+    // ORGDESK-PATCH(W21): the menu has fields and buttons of its own. One that was used may be gone by now, so this
+    // asks where the event began.
+    const isInMenu = (e: Event) => menuRef.current !== null && e.composedPath().includes(menuRef.current);
+
     const handleClickAIHandle = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      if (isInMenu(e)) return; // ORGDESK-PATCH(W21)
       if (target.matches("#ai-handle") || menuRef.current?.contains(e.target as Node)) {
         e.preventDefault();
 
@@ -58,14 +63,19 @@ export function AIFeaturesMenu(props: Props) {
       return;
     };
 
+    // ORGDESK-PATCH(W21): typing in the menu does not close it
+    const hideOnKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || !isInMenu(e)) hidePopup();
+    };
+
     document.addEventListener("click", handleClickAIHandle);
     document.addEventListener("contextmenu", handleClickAIHandle);
-    document.addEventListener("keydown", hidePopup);
+    document.addEventListener("keydown", hideOnKey); // ORGDESK-PATCH(W21)
 
     return () => {
       document.removeEventListener("click", handleClickAIHandle);
       document.removeEventListener("contextmenu", handleClickAIHandle);
-      document.removeEventListener("keydown", hidePopup);
+      document.removeEventListener("keydown", hideOnKey); // ORGDESK-PATCH(W21)
     };
   }, [hidePopup, isPopupVisible]);
 

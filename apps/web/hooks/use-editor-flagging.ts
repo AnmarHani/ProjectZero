@@ -7,6 +7,7 @@
 // editor
 import type { TExtensions } from "@plane/editor";
 import type { EPageStoreType } from "@/hooks/store";
+import { useInstance } from "@/hooks/store/use-instance"; // ORGDESK-PATCH(W21)
 
 export type TEditorFlaggingHookReturnType = {
   document: {
@@ -34,7 +35,8 @@ export type TEditorFlaggingHookProps = {
  */
 export const useEditorFlagging = (_props: TEditorFlaggingHookProps): TEditorFlaggingHookReturnType => ({
   document: {
-    disabled: ["ai", "collaboration-cursor"],
+    // ORGDESK-PATCH(W21): the AI sign beside a block is shown while AI is on
+    disabled: useInstance().config?.has_llm_configured ? ["collaboration-cursor"] : ["ai", "collaboration-cursor"],
     flagged: [],
   },
   liteText: {
