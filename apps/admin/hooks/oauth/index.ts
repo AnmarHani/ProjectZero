@@ -13,12 +13,10 @@ export const useAuthenticationModes = (props: TGetAuthenticationModeProps): TIns
   const authenticationModes = getCoreAuthenticationModesMap(props);
 
   const availableAuthenticationModes: TInstanceAuthenticationModes[] = [
-    authenticationModes["unique-codes"],
-    authenticationModes["passwords-login"],
-    authenticationModes["google"],
-    authenticationModes["github"],
-    authenticationModes["gitlab"],
-    authenticationModes["gitea"],
+    // ORGDESK-PATCH(A5) begin: the server has no other ways to sign in. The words are those of our own settings page
+    { ...authenticationModes["passwords-login"], description: "With an email address and a password." },
+    { ...authenticationModes["google"], description: "With the Google account from work." },
+    // ORGDESK-PATCH(A5) end
   ];
 
   return availableAuthenticationModes;

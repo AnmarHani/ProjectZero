@@ -91,6 +91,7 @@ export interface IInstanceConfiguration {
   updated_at: string;
   key: TInstanceConfigurationKeys;
   value: string;
+  is_set?: boolean; // ORGDESK-PATCH(A1): for a secret, whose value is always empty
   created_by: string | null;
   updated_by: string | null;
 }

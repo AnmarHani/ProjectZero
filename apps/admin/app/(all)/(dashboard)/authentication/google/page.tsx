@@ -12,6 +12,7 @@ import { Switch } from "@makeplane/propel/components/switch";
 import GoogleLogo from "@/app/assets/logos/google-logo.svg?url";
 // components
 import { AuthenticationMethodCard } from "@/components/authentication/authentication-method-card";
+import { NotLoaded } from "@/components/common/not-loaded"; // ORGDESK-PATCH(A5)
 import { PageWrapper } from "@/components/common/page-wrapper";
 import { Skeleton } from "@plane/blocks/skeleton";
 import { setPromiseToast } from "@plane/blocks/toast";
@@ -26,13 +27,15 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
   _props: Route.ComponentProps
 ) {
   // store
-  const { fetchInstanceConfigurations, formattedConfig, updateInstanceConfigurations } = useInstance();
+  // ORGDESK-PATCH(A1)
+  const { fetchInstanceConfigurations, formattedConfig, isSet, updateInstanceConfigurations } = useInstance();
   // state
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // config
   const enableGoogleConfig = formattedConfig?.IS_GOOGLE_ENABLED ?? "";
 
-  useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
+  // ORGDESK-PATCH(A5)
+  const { error, mutate } = useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
   const updateConfig = async (key: "IS_GOOGLE_ENABLED", value: string) => {
     setIsSubmitting(true);
@@ -58,6 +61,7 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
     await updateConfigPromise
       .then(() => {
         setIsSubmitting(false);
+        return undefined; // ORGDESK-PATCH(A5): for our lint rules
       })
       .catch((err) => {
         console.error(err);
@@ -69,8 +73,7 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
       customHeader={
         <AuthenticationMethodCard
           name="Google"
-          description="Allow members to login or sign up to plane with their Google
-            accounts."
+          description="With the Google account from work." // ORGDESK-PATCH(A5)
           icon={<img src={GoogleLogo} height={24} width={24} alt="Google Logo" />}
           config={
             <Switch
@@ -93,7 +96,10 @@ const InstanceGoogleAuthenticationPage = observer(function InstanceGoogleAuthent
       }
     >
       {formattedConfig ? (
-        <InstanceGoogleConfigForm config={formattedConfig} />
+        // ORGDESK-PATCH(A1)
+        <InstanceGoogleConfigForm config={formattedConfig} isSecretSet={isSet("GOOGLE_CLIENT_SECRET")} />
+      ) : error ? (
+        <NotLoaded onRetry={() => void mutate()} /> // ORGDESK-PATCH(A5)
       ) : (
         <Skeleton className="space-y-8">
           <Skeleton.Item height="50px" width="25%" />

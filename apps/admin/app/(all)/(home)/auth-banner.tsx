@@ -21,6 +21,7 @@ export function AuthBanner(props: TAuthBanner) {
     <Banner
       placement="inline"
       variant="info"
+      role="alert" // ORGDESK-PATCH(A3): read out, as on the web app's sign-in page
       description={<>{bannerData.message}</>}
       dismissLabel="Dismiss banner"
       onDismiss={() => handleBannerData && handleBannerData(undefined)}

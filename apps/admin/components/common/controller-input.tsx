@@ -26,6 +26,8 @@ type Props<TFieldValues extends FieldValues = FieldValues> = {
   placeholder: string;
   error: boolean;
   required: boolean;
+  /** A secret that the server keeps and does not show. */
+  isSet?: boolean; // ORGDESK-PATCH(A1)
 };
 
 export type TControllerInputFormField<TFieldValues extends FieldValues = FieldValues> = {
@@ -36,10 +38,12 @@ export type TControllerInputFormField<TFieldValues extends FieldValues = FieldVa
   placeholder: string;
   error: boolean;
   required: boolean;
+  /** A secret that the server keeps and does not show. */
+  isSet?: boolean; // ORGDESK-PATCH(A1)
 };
 
 export function ControllerInput<TFieldValues extends FieldValues = FieldValues>(props: Props<TFieldValues>) {
-  const { name, control, type, label, description, placeholder, error, required } = props;
+  const { name, control, type, label, description, placeholder, error, required, isSet } = props; // ORGDESK-PATCH(A1)
   // states
   const [showPassword, setShowPassword] = useState(false);
 
@@ -61,8 +65,10 @@ export function ControllerInput<TFieldValues extends FieldValues = FieldValues>(
           onChange={onChange}
           ref={ref}
           error={error ? (fieldState.error?.message ?? `${label} is invalid.`) : undefined}
-          hint={description}
-          placeholder={placeholder}
+          // ORGDESK-PATCH(A1) begin
+          hint={isSet ? <>A value is saved. Type a new one to replace it. {description}</> : description}
+          placeholder={isSet ? "" : placeholder}
+          // ORGDESK-PATCH(A1) end
           endIcon={
             type === "password" ? (
               <IconButton

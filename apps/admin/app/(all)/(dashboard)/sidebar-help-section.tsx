@@ -13,7 +13,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { ArrowNarrowLeftOutline, NewTabOutline } from "@makeplane/propel/icons"; // ORGDESK-PATCH(A4)
-import { cn, withProductName } from "@plane/utils"; // ORGDESK-PATCH(A2)
+import { cn, useBrand } from "@plane/utils"; // ORGDESK-PATCH(A2)
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
 
@@ -25,7 +25,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
 
   const redirectionLink = encodeURI(WEB_BASE_URL + "/");
-  const openLabel = withProductName("Open Plane"); // ORGDESK-PATCH(A2)
+  const openLabel = `Back to ${useBrand().product_name}`; // ORGDESK-PATCH(A5)
   const toggleSidebarLabel = isSidebarCollapsed
     ? t("aria_labels.projects_sidebar.expand_sidebar")
     : t("aria_labels.projects_sidebar.collapse_sidebar");

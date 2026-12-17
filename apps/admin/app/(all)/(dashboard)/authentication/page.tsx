@@ -9,10 +9,10 @@ import { observer } from "mobx-react";
 import { useTheme } from "next-themes";
 import useSWR from "swr";
 // plane internal packages
-import { Switch } from "@makeplane/propel/components/switch";
 import type { TInstanceConfigurationKeys, TInstanceAuthenticationModes } from "@plane/types";
-import { cn, resolveGeneralTheme } from "@plane/utils";
+import { resolveGeneralTheme } from "@plane/utils";
 // components
+import { NotLoaded } from "@/components/common/not-loaded"; // ORGDESK-PATCH(A5)
 import { PageWrapper } from "@/components/common/page-wrapper";
 import { AuthenticationMethodCard } from "@/components/authentication/authentication-method-card";
 import { Skeleton } from "@plane/blocks/skeleton";
@@ -35,10 +35,9 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   // store hooks
   const { fetchInstanceConfigurations, formattedConfig, updateInstanceConfigurations } = useInstance();
-  // derived values
-  const enableSignUpConfig = formattedConfig?.ENABLE_SIGNUP ?? "";
 
-  useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
+  // ORGDESK-PATCH(A5)
+  const { error, mutate } = useSWR("INSTANCE_CONFIGURATIONS", () => fetchInstanceConfigurations());
 
   // Create updateConfig with validation - uses authenticationModesRef for current modes
   const updateConfig = useCallback(
@@ -114,42 +113,16 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   return (
     <PageWrapper
       header={{
-        title: "Manage authentication modes for your instance",
-        description: "Configure authentication modes for your team and restrict sign-ups to be invite only.",
+        // ORGDESK-PATCH(A5) begin
+        title: "How people sign in",
+        description:
+          "Repair it here when nobody can sign in any more. The test and the approved domains are in the app, under Settings.",
+        // ORGDESK-PATCH(A5) end
       }}
     >
       {formattedConfig ? (
         <div className="space-y-3">
-          <div className="flex w-full items-start justify-between gap-4 rounded-lg border border-subtle bg-layer-2 px-4 py-3 md:items-center md:gap-8">
-            <div className="flex min-w-0 grow items-center gap-4">
-              <div className="min-w-0 grow">
-                <div className="pb-1 text-body-sm-medium text-primary">
-                  Allow anyone to sign up even without an invite
-                </div>
-                <div className="text-body-xs-regular leading-5 text-tertiary">
-                  Toggling this off will only let users sign up when they are invited.
-                </div>
-              </div>
-            </div>
-            <div className={cn("shrink-0", { "opacity-70": isSubmitting })}>
-              <div className="flex items-center gap-4">
-                <Switch
-                  aria-label="Allow anyone to sign up even without an invite"
-                  checked={Boolean(parseInt(enableSignUpConfig))}
-                  onCheckedChange={() => {
-                    if (Boolean(parseInt(enableSignUpConfig)) === true) {
-                      updateConfig("ENABLE_SIGNUP", "0");
-                    } else {
-                      updateConfig("ENABLE_SIGNUP", "1");
-                    }
-                  }}
-                  size="sm"
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
-          </div>
-          <h3 className="pt-3 text-h6-medium text-primary">Available authentication modes</h3>
+          {/* ORGDESK-PATCH(A5): no switch for signing up, which the server ignores. Only an invitation opens an account. */}
           {authenticationModes.map((method) => (
             <AuthenticationMethodCard
               key={method.key}
@@ -162,6 +135,8 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
             />
           ))}
         </div>
+      ) : error ? (
+        <NotLoaded onRetry={() => void mutate()} /> // ORGDESK-PATCH(A5)
       ) : (
         <Skeleton className="space-y-10">
           <Skeleton.Item height="50px" width="75%" />

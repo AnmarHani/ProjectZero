@@ -11,10 +11,8 @@ import type { TSidebarMenuItem } from "./types";
 export function useSidebarMenu(): TSidebarMenuItem[] {
   return [
     coreSidebarMenuLinks.general,
-    coreSidebarMenuLinks.email,
     coreSidebarMenuLinks.authentication,
-    coreSidebarMenuLinks.workspace,
-    // ORGDESK-PATCH(A4): AI is set in the workspace settings
-    coreSidebarMenuLinks.image,
+    // ORGDESK-PATCH(A4): AI is set in the settings of the web app
+    // ORGDESK-PATCH(A5): so is email. There is one workspace, and no outside image service
   ];
 }

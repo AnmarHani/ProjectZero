@@ -19,6 +19,7 @@ import { useOAuthProviderConfigForm } from "@/hooks/use-oauth-provider-config-fo
 
 type Props = {
   config: IFormattedInstanceConfiguration;
+  isSecretSet: boolean; // ORGDESK-PATCH(A1)
 };
 
 type GoogleConfigFormValues = Record<TInstanceGoogleAuthenticationConfigurationKeys, string>;
@@ -29,17 +30,21 @@ const GOOGLE_FORM_SWITCH_FIELD: TControllerSwitchFormField<GoogleConfigFormValue
 };
 
 export function InstanceGoogleConfigForm(props: Props) {
-  const { config } = props;
+  const { config, isSecretSet } = props; // ORGDESK-PATCH(A1)
   // form data
   const {
     control,
     formState: { errors },
     onSave,
+    watch, // ORGDESK-PATCH(A1)
   } = useOAuthProviderConfigForm<GoogleConfigFormValues>("Google", {
     GOOGLE_CLIENT_ID: config["GOOGLE_CLIENT_ID"],
     GOOGLE_CLIENT_SECRET: config["GOOGLE_CLIENT_SECRET"],
     ENABLE_GOOGLE_SYNC: config["ENABLE_GOOGLE_SYNC"] || "0",
   });
+
+  // ORGDESK-PATCH(A1): the server deletes a secret that belonged to another client
+  const isOtherClient = watch("GOOGLE_CLIENT_ID") !== config["GOOGLE_CLIENT_ID"];
 
   const originURL = !isEmpty(API_BASE_URL) ? API_BASE_URL : typeof window !== "undefined" ? window.location.origin : "";
 
@@ -70,8 +75,11 @@ export function InstanceGoogleConfigForm(props: Props) {
       key: "GOOGLE_CLIENT_SECRET",
       type: "password",
       label: "Client secret",
+      isSet: isSecretSet && !isOtherClient, // ORGDESK-PATCH(A1)
       description: (
         <>
+          {/* ORGDESK-PATCH(A1) */}
+          {isSecretSet && isOtherClient && "The saved secret belongs to the old client ID. Type the new one. "}
           Your client secret should also be in your Google API Console.{" "}
           <a
             href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid"
@@ -84,9 +92,9 @@ export function InstanceGoogleConfigForm(props: Props) {
           </a>
         </>
       ),
-      placeholder: "GOCShX-ADp4cI0kPqav1gGCBg5bE02E",
+      placeholder: isOtherClient ? "" : "GOCShX-ADp4cI0kPqav1gGCBg5bE02E", // ORGDESK-PATCH(A1)
       error: Boolean(errors.GOOGLE_CLIENT_SECRET),
-      required: true,
+      required: !isSecretSet || isOtherClient, // ORGDESK-PATCH(A1)
     },
   ];
 

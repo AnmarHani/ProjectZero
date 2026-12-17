@@ -75,7 +75,24 @@ const errorCodeMessages: {
   },
 };
 
+// ORGDESK-PATCH(A3) begin
+/** What our sign-in of the console answers (apps/api/orgdesk/org/views/console_signin.py). */
+const CONSOLE_MESSAGES: Record<string, string> = {
+  // also for an address without an account, so that nobody learns which have one
+  "5175": "The email address or the password is wrong. Check both and sign in again.",
+  "5811": "This account has a second factor. Enter the password again, and a code.",
+  "5812": "The code is wrong or was used before. Enter the password again, and a new code.",
+  "5813": "The account is locked for 15 minutes after five wrong codes. Sign in again after that.",
+  "5900": "Too many attempts in one minute. Wait a minute, then sign in again.",
+};
+// ORGDESK-PATCH(A3) end
+
 export const authErrorHandler = (errorCode: EAdminAuthErrorCodes, email?: string): TAdminAuthErrorInfo | undefined => {
+  // ORGDESK-PATCH(A3) begin
+  const message = CONSOLE_MESSAGES[errorCode];
+  if (message) return { type: EErrorAlertType.BANNER_ALERT, code: errorCode, title: "Not signed in", message };
+  // ORGDESK-PATCH(A3) end
+
   const bannerAlertErrorCodes = [
     EAdminAuthErrorCodes.ADMIN_ALREADY_EXIST,
     EAdminAuthErrorCodes.REQUIRED_ADMIN_EMAIL_PASSWORD_FIRST_NAME,

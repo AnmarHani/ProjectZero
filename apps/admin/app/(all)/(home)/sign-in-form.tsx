@@ -42,11 +42,13 @@ type TError = {
 type TFormData = {
   email: string;
   password: string;
+  code: string; // ORGDESK-PATCH(A3)
 };
 
 const defaultFromData: TFormData = {
   email: "",
   password: "",
+  code: "", // ORGDESK-PATCH(A3)
 };
 
 export function InstanceSignInForm() {
@@ -168,6 +170,21 @@ export function InstanceSignInForm() {
                 />
               }
             />
+            {/* ORGDESK-PATCH(A3) begin */}
+            <InputField
+              size="lg"
+              id="code"
+              name="code"
+              type="text"
+              value={formData.code}
+              onChange={(e) => handleFormChange("code", e.target.value)}
+              autoComplete="one-time-code"
+              spellCheck={false}
+              orientation="vertical"
+              label="Code"
+              hint="Only if this account has a second factor: the six digits from the authenticator app, or a recovery code."
+            />
+            {/* ORGDESK-PATCH(A3) end */}
             <div className="py-2">
               <Button
                 type="submit"

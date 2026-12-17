@@ -7,49 +7,12 @@
     "reason": "A made-up address used to take a path apart. Never opened."
   },
   {
-    "file": "apps/admin/app/(all)/(dashboard)/ai/form.tsx",
-    "match": {
-      "plane.so": 1,
-      "platform.openai.com": 2
-    },
-    "reason": "Page without a menu entry. AI is set in the workspace settings."
-  },
-  {
-    "file": "apps/admin/app/(all)/(dashboard)/authentication/gitea/form.tsx",
-    "match": {
-      "gitea.com": 6
-    },
-    "reason": "Setup help for a sign-in method we do not offer. TK-060 hides the page."
-  },
-  {
-    "file": "apps/admin/app/(all)/(dashboard)/authentication/github/form.tsx",
-    "match": {
-      "github.com": 4
-    },
-    "reason": "Setup help for a sign-in method we do not offer. TK-060 hides the page."
-  },
-  {
-    "file": "apps/admin/app/(all)/(dashboard)/authentication/gitlab/form.tsx",
-    "match": {
-      "docs.gitlab.com": 3,
-      "gitlab.com": 2
-    },
-    "reason": "Setup help for a sign-in method we do not offer. TK-060 hides the page."
-  },
-  {
     "file": "apps/admin/app/(all)/(dashboard)/authentication/google/form.tsx",
     "match": {
       "console.cloud.google.com": 2,
       "developers.google.com": 2
     },
     "reason": "The organization's sign-in provider: where an admin creates the client ID."
-  },
-  {
-    "file": "apps/admin/app/(all)/(dashboard)/image/form.tsx",
-    "match": {
-      "unsplash.com": 1
-    },
-    "reason": "Help for Unsplash, whose address is switched off. TK-060 hides the page."
   },
   {
     "file": "apps/web/app/(all)/[[]workspaceSlug[]]/(projects)/active-cycles/header.tsx",

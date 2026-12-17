@@ -25,10 +25,10 @@ type Props = {
 export const GoogleConfiguration = observer(function GoogleConfiguration(props: Props) {
   const { disabled, updateConfig } = props;
   // store
-  const { formattedConfig } = useInstance();
+  const { formattedConfig, isSet } = useInstance(); // ORGDESK-PATCH(A1)
   // derived values
   const enableGoogleConfig = formattedConfig?.IS_GOOGLE_ENABLED ?? "";
-  const isGoogleConfigured = !!formattedConfig?.GOOGLE_CLIENT_ID && !!formattedConfig?.GOOGLE_CLIENT_SECRET;
+  const isGoogleConfigured = !!formattedConfig?.GOOGLE_CLIENT_ID && isSet("GOOGLE_CLIENT_SECRET"); // ORGDESK-PATCH(A1)
 
   return (
     <>

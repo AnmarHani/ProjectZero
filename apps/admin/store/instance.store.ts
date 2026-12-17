@@ -17,6 +17,7 @@ import type {
   IFormattedInstanceConfiguration,
   IInstanceInfo,
   IInstanceConfig,
+  TInstanceConfigurationKeys, // ORGDESK-PATCH(A1)
 } from "@plane/types";
 // root store
 import type { RootStore } from "@/store/root.store";
@@ -32,6 +33,7 @@ export interface IInstanceStore {
   instanceConfigurations: IInstanceConfiguration[] | undefined;
   // computed
   formattedConfig: IFormattedInstanceConfiguration | undefined;
+  isSet: (key: TInstanceConfigurationKeys) => boolean; // ORGDESK-PATCH(A1)
   // action
   hydrate: (data: IInstanceInfo) => void;
   fetchInstanceInfo: () => Promise<IInstanceInfo | undefined>;
@@ -95,6 +97,12 @@ export class InstanceStore implements IInstanceStore {
     }, {} as IFormattedInstanceConfiguration);
   }
 
+  // ORGDESK-PATCH(A1) begin
+  /** Whether the server keeps this secret. Its value is never sent. */
+  isSet = (key: TInstanceConfigurationKeys) =>
+    !!this.instanceConfigurations?.some((config) => config.key === key && config.is_set);
+  // ORGDESK-PATCH(A1) end
+
   /**
    * @description fetching instance configuration
    * @returns {IInstance} instance
@@ -104,6 +112,8 @@ export class InstanceStore implements IInstanceStore {
       if (this.instance === undefined) this.isLoading = true;
       this.error = undefined;
       const instanceInfo = await this.instanceService.info();
+      // ORGDESK-PATCH(A3): a refusal, such as too many requests, arrives like an answer. The page would wait forever
+      if (!instanceInfo?.instance) throw new Error("The answer names no instance");
       // handling the new user popup toggle
       if (this.instance === undefined && !instanceInfo?.instance?.workspaces_exist)
         this.store.theme.toggleNewUserPopup();
@@ -184,7 +194,7 @@ export class InstanceStore implements IInstanceStore {
       const response = await this.instanceService.updateConfigurations(data);
       runInAction(() => {
         this.instanceConfigurations = this.instanceConfigurations?.map((config) => {
-          const item = response.find((item) => item.key === config.key);
+          const item = response.find(({ key }) => key === config.key); // ORGDESK-PATCH(A1): for our lint rules
           if (item) return item;
           return config;
         });
