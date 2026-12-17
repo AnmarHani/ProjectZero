@@ -13,7 +13,8 @@ project=${OD_TEST_PROJECT:-orgdesk-test}
 [ "$project" = orgdesk-test ] || docker tag orgdesk-test-api-tests "$project-api-tests"
 
 dc() { docker compose -f docker-compose-test.yml -p "$project" "$@"; }
-# One run at a time for each database, and two on this machine. The others wait for their turn.
+# One run at a time for each database, and two on this machine, or three while 4.5 GB of memory are
+# free. The others wait for their turn.
 exec 8>"/tmp/$project-database.lock"
 flock 8
 while :; do
@@ -21,6 +22,10 @@ while :; do
   flock -n 9 && break
   exec 9>/tmp/orgdesk-test-2.lock
   flock -n 9 && break
+  if awk '/MemAvailable/ { exit $2 < 4500000 }' /proc/meminfo; then
+    exec 9>/tmp/orgdesk-test-3.lock
+    flock -n 9 && break
+  fi
   sleep 2
 done
 
