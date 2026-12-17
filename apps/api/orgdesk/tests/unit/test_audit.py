@@ -20,7 +20,7 @@ def actions(monkeypatch):
 
 
 def test_an_entry_says_who_what_and_from_where(make_user):
-    sara = make_user("sara@example.com", first_name="Sara", last_name="Haddad")
+    sara = make_user("sara@example.com", first_name="Sara", last_name="Haddad", display_name="Sara H.")
     request = RequestFactory().get("/", HTTP_USER_AGENT="Firefox " + "x" * 400)
     request.od_client_ip = "203.0.113.9"
     set_current_request(request)
@@ -29,7 +29,7 @@ def test_an_entry_says_who_what_and_from_where(make_user):
     finally:
         set_current_request(None)
     entry = AuditEntry.objects.get()
-    assert (entry.actor_id, entry.actor_name, entry.ip) == (sara.id, "Sara Haddad", "203.0.113.9")
+    assert (entry.actor_id, entry.actor_name, entry.ip) == (sara.id, "Sara H.", "203.0.113.9")
     assert (entry.action, entry.target_type, entry.target_id) == ("relay.changed", "settings", "7")
     assert (entry.before, entry.after) == ({"host": "old"}, {"host": "new"})
     assert entry.user_agent.startswith("Firefox") and len(entry.user_agent) == 255

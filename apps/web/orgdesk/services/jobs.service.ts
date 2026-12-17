@@ -13,7 +13,13 @@ export type TFailedJob = {
   can_retry: boolean;
 };
 
-export type TJobsSummary = { failed: number; oldest_failed_at: string | null; failing_repeatedly: boolean };
+export type TJobsSummary = {
+  failed: number;
+  oldest_failed_at: string | null;
+  failing_repeatedly: boolean;
+  /** Set while nothing works on the jobs at all. */
+  waiting_since: string | null;
+};
 
 type TRun = { finished_at: string; ok: boolean; age_hours: number };
 export type TBackups = {

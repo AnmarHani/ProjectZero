@@ -74,7 +74,7 @@ def record(
         target_id=str(target_id or ""),
         target_ref=target_ref or "",
         actor_id=actor.id if actor else None,
-        actor_name=(actor.full_name.strip() or actor.display_name or actor.email) if actor else "",
+        actor_name=(actor.display_name or actor.full_name.strip() or actor.email) if actor else "",
         rule_id=rule_id,
         department_id=department_id,
         project_id=project_id,

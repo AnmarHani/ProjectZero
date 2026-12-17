@@ -13,6 +13,8 @@
   "private": "Not shown, because a reminder is private.",
   "banner": {
     "title": "Background work keeps failing",
+    "stopped_title": "Background work has stopped",
+    "stopped": "Jobs have been waiting since {time}, so emails, reminders and exports arrive late. Check that the service \"worker\" is running on the server.",
     "failed": "{count, plural, one {One job has failed, on {time}.} other {# jobs have failed, the first on {time}.}}",
     "tried_again": "The server still tries again by itself. A job it gives up is listed under Background jobs.",
     "open": "Open Background jobs"

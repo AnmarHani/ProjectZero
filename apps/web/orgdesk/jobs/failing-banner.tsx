@@ -17,25 +17,28 @@ export const useJobsSummary = () => {
   return useSWR(mayRead ? ["od-jobs-summary", me?.id] : null, jobsService.summary, { refreshInterval: 60_000 });
 };
 
-/** On every page of the workspace settings while a background job fails again and again. */
+/** On every page of the workspace settings while a background job fails again and again, or while none is done. */
 export function FailingJobsBanner() {
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   const pathname = usePathname();
   const { data } = useJobsSummary();
-  if (!data?.failing_repeatedly) return null;
+  if (!data?.failing_repeatedly && !data?.waiting_since) return null;
+
+  const description = () => {
+    if (data.waiting_since) return t("od-jobs:banner.stopped", { time: dateAndTime(data.waiting_since) });
+    if (data.oldest_failed_at)
+      return t("od-jobs:banner.failed", { count: data.failed, time: dateAndTime(data.oldest_failed_at) });
+    return t("od-jobs:banner.tried_again");
+  };
 
   const { href } = WORKSPACE_SETTINGS.jobs;
   return (
     <Banner
       variant="warning"
       placement="page"
-      title={t("od-jobs:banner.title")}
-      description={
-        data.oldest_failed_at
-          ? t("od-jobs:banner.failed", { count: data.failed, time: dateAndTime(data.oldest_failed_at) })
-          : t("od-jobs:banner.tried_again")
-      }
+      title={t(data.waiting_since ? "od-jobs:banner.stopped_title" : "od-jobs:banner.title")}
+      description={description()}
       actions={
         !pathname.includes(href) && (
           <Button

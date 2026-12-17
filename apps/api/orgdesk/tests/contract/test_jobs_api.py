@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 from django.test import Client
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 
 from orgdesk.core import i18n, jobs, jobs_views
 from orgdesk.core.job_models import Job, TaskFailure
@@ -78,11 +79,16 @@ def test_a_failed_job_is_listed_and_runs_again(call, broken):
         "can_retry": True,
     }
     assert answer["total"] == 1
-    assert call("GET", "jobs/summary/") == {"failed": 1, "oldest_failed_at": failed_at, "failing_repeatedly": True}
+    assert call("GET", "jobs/summary/") == {
+        "failed": 1,
+        "oldest_failed_at": failed_at,
+        "failing_repeatedly": True,
+        "waiting_since": None,
+    }
 
     broken.clear()
     assert call("POST", f"{FAILED}{job_id}/retry/") == {"queued": 1}
-    nothing = {"failed": 0, "oldest_failed_at": None, "failing_repeatedly": False}
+    nothing = {"failed": 0, "oldest_failed_at": None, "failing_repeatedly": False, "waiting_since": None}
     assert call("GET", "jobs/summary/") == nothing
     jobs.run_due()
     assert Job.objects.get().state == Job.State.DONE
@@ -126,7 +132,25 @@ def test_the_banner_shows_while_a_job_is_still_tried(call, broken):
     for times, shown in ((1, False), (2, True)):
         Job.objects.all().delete()
         fail(times)
-        assert call("GET", "jobs/summary/") == {"failed": 0, "oldest_failed_at": None, "failing_repeatedly": shown}
+        assert call("GET", "jobs/summary/")["failing_repeatedly"] is shown
+
+
+def test_the_banner_says_when_nothing_works_on_the_jobs(call, broken):
+    now = timezone.now()
+
+    def since():
+        at = call("GET", "jobs/summary/")["waiting_since"]
+        return at and parse_datetime(at)
+
+    due, _ = (jobs.enqueue("note", {}, run_at=now - timedelta(minutes=minutes)) for minutes in (12, 11))
+    assert since() == now - timedelta(minutes=12)
+
+    Job.objects.filter(id=due).update(state=Job.State.DONE, started_at=now - timedelta(minutes=9))
+    assert since() is None, "it works, but has much to do"
+    Job.objects.filter(id=due).update(started_at=now - timedelta(minutes=13))
+    assert since() == now - timedelta(minutes=11)
+    Job.objects.filter(state=Job.State.QUEUED).update(run_at=now - timedelta(minutes=9))
+    assert since() is None, "it may still begin"
 
 
 @pytest.mark.fr("FR-14.6")

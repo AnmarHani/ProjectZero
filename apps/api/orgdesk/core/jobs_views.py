@@ -26,6 +26,8 @@ MOST = 100
 # A job that failed once often works the next time. This many failures in a row are worth a banner.
 KEEPS_FAILING = 2
 BACKUP_IS_OLD = timedelta(hours=26)
+# The worker looks for due jobs every few seconds. If none has begun for so long while one is due, it is not running.
+STANDS_STILL = timedelta(minutes=10)
 
 # Class of an error -> what it means. The others are "unknown".
 MEANS = {
@@ -151,7 +153,8 @@ class JobRetryView(OdAPIView):
 
 
 class JobsSummaryView(OdAPIView):
-    """For the banner in the settings, which goes away when the last job that kept failing has worked."""
+    """For the banner in the settings, which goes away when the last job that kept failing has worked. `waiting_since`
+    is set while nothing works on the jobs at all."""
 
     access_rule = ORG_JOBS_READ
 
@@ -164,8 +167,17 @@ class JobsSummaryView(OdAPIView):
                 "failed": failed.count() + tasks.count(),
                 "oldest_failed_at": min(filter(None, first), default=None),
                 "failing_repeatedly": _jobs().filter(Q(state=Job.State.FAILED) | is_retried).exists(),
+                "waiting_since": _waiting_since(),
             }
         )
+
+
+def _waiting_since():
+    """Since when the oldest job that is due waits, if no job has begun lately."""
+    earlier = timezone.now() - STANDS_STILL
+    if Job.objects.filter(started_at__gt=earlier).exists():
+        return None
+    return Job.objects.filter(state=Job.State.QUEUED, run_at__lt=earlier).aggregate(at=Min("run_at"))["at"]
 
 
 class BackupsView(OdAPIView):
