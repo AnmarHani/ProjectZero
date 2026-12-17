@@ -7,3 +7,20 @@ class CoreConfig(OdAppConfig):
     default = True
     name = "orgdesk.core"
     label = "od_core"
+
+    def ready(self):
+        super().ready()
+
+        from celery.schedules import crontab, schedule
+        from plane.celery import app
+
+        # Plane's scheduler copies these into its table when it starts. A run that could not start in time is
+        # dropped, because the next one does the same work.
+        app.conf.beat_schedule |= {
+            "od-run-due-jobs": {
+                "task": "orgdesk.core.tasks.run_due_jobs",
+                "schedule": schedule(run_every=15),
+                "options": {"expire_seconds": 15},
+            },
+            "od-clean-jobs": {"task": "orgdesk.core.tasks.clean_jobs", "schedule": crontab(hour=3, minute=10)},
+        }
