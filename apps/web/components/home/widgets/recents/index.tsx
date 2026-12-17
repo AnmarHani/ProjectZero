@@ -15,6 +15,10 @@ import type { TActivityEntityData, THomeWidgetProps, TRecentActivityFilterKeys }
 // components
 // plane web services
 import { WorkspaceService } from "@/services/workspace.service";
+// ORGDESK-PATCH(W30) begin
+import { useUser } from "@/hooks/store/user";
+import { Panel, PanelError } from "@/orgdesk/your-work/panel";
+// ORGDESK-PATCH(W30) end
 import { RecentsEmptyState } from "../empty-states";
 import { EWidgetKeys, WidgetLoader } from "../loaders";
 import { FiltersDropdown } from "./filters";
@@ -41,11 +45,17 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
   // states
   const [filter, setFilter] = useState<TRecentActivityFilterKeys>(presetFilter ?? filters[0].name);
   const { t } = useTranslation();
+  const { data: currentUser } = useUser(); // ORGDESK-PATCH(W30)
   // ref
   const ref = useRef<HTMLDivElement>(null);
 
-  const { data: recents, isLoading } = useSWR(
-    workspaceSlug ? `WORKSPACE_RECENT_ACTIVITY_${workspaceSlug}_${filter}` : null,
+  // ORGDESK-PATCH(W30): `mutate` for the error state
+  const {
+    data: recents,
+    isLoading,
+    mutate,
+  } = useSWR(
+    workspaceSlug ? `WORKSPACE_RECENT_ACTIVITY_${workspaceSlug}_${currentUser?.id}_${filter}` : null, // ORGDESK-PATCH(W30): they are personal
     workspaceSlug
       ? () =>
           workspaceService.fetchWorkspaceRecents(
@@ -54,7 +64,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
           )
       : null,
     {
-      revalidateIfStale: false,
+      // ORGDESK-PATCH(W30): Plane's `revalidateIfStale: false` would leave out what was opened since
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
     }
@@ -74,32 +84,26 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
     }
   };
 
-  if (!isLoading && recents?.length === 0)
-    return (
-      <div ref={ref} className="max-h-[500px] overflow-y-auto">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="text-body-sm-semibold text-tertiary">{t("home.recents.title")}</div>
-          {showFilterSelect && <FiltersDropdown filters={filters} activeFilter={filter} setActiveFilter={setFilter} />}
-        </div>
-        <div className="flex flex-col items-center justify-center">
-          <RecentsEmptyState type={filter} />
-        </div>
-      </div>
-    );
-
+  // ORGDESK-PATCH(W30) begin: a part of the overview of "Your work"
+  const shown = recents?.filter((recent) => recent.entity_data);
   return (
-    <div className="-mx-2">
-      <div className="mb-3 flex items-center justify-between px-2">
-        <div className="text-body-sm-semibold text-tertiary">{t("home.recents.title")}</div>
-        {showFilterSelect && <FiltersDropdown filters={filters} activeFilter={filter} setActiveFilter={setFilter} />}
-      </div>
-      <div className="vertical-scrollbar scrollbar-sm flex max-h-[228px] flex-col overflow-y-auto">
-        {isLoading && <WidgetLoader widgetKey={WIDGET_KEY} />}
-        {!isLoading &&
-          recents
-            ?.filter((recent) => recent.entity_data)
-            .map((activity) => <div key={activity.id}>{resolveRecent(activity)}</div>)}
-      </div>
-    </div>
+    <Panel
+      title={t("od-your-work:recent.title")}
+      action={
+        showFilterSelect && <FiltersDropdown filters={filters} activeFilter={filter} setActiveFilter={setFilter} />
+      }
+    >
+      {!isLoading && !shown && <PanelError text={t("od-your-work:recent.could_not_load")} retry={mutate} />}
+      {shown?.length === 0 && <RecentsEmptyState type={filter} />}
+      {(isLoading || !!shown?.length) && (
+        <div className="vertical-scrollbar scrollbar-sm flex max-h-60 flex-col overflow-y-auto px-[calc(var(--padding-page-x)-0.5rem)] py-1">
+          {isLoading && <WidgetLoader widgetKey={WIDGET_KEY} />}
+          {shown?.map((activity) => (
+            <div key={activity.id}>{resolveRecent(activity)}</div>
+          ))}
+        </div>
+      )}
+    </Panel>
   );
+  // ORGDESK-PATCH(W30) end
 });

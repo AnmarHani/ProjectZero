@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 import { Header, EHeaderVariant } from "@plane/blocks/layout";
 import { Tabs, TabsList, Tab } from "@makeplane/propel/components/tabs";
 // ORGDESK-PATCH(W18) begin
+import { MoreTabs } from "@/orgdesk/your-work/more-tabs";
 import { useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
 import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
 // ORGDESK-PATCH(W18) end
@@ -27,13 +28,19 @@ export function ProfileNavbar(props: Props) {
 
   const tabsList = useProfileTabs(userId?.toString(), isAuthorized); // ORGDESK-PATCH(W18)
   const activeTab = tabsList.find((tab) => pathname === `/${workspaceSlug}/profile/${userId}${tab.selected}`)?.key;
+  // ORGDESK-PATCH(W18) begin
+  const shownTabs = tabsList.filter((tab) => !tab.isInMore || tab.key === activeTab);
+  const moreTabs = tabsList.filter((tab) => !shownTabs.includes(tab));
+  // ORGDESK-PATCH(W18) end
 
   return (
     <Header variant={EHeaderVariant.SECONDARY} showOnMobile={false} setHeight={false} className="h-12 shrink-0">
-      <div className="flex h-full min-w-0 flex-1 items-end">
+      {/* ORGDESK-PATCH(W18): the tabs are as wide as they need, so that "More" follows them */}
+      <div className="flex h-full min-w-0 flex-1 items-end *:w-auto *:min-w-0">
         <Tabs variant="underline" value={activeTab ?? null}>
           <TabsList aria-label={t("profile.page_label")}>
-            {tabsList.map((tab) => (
+            {/* ORGDESK-PATCH(W18) */}
+            {shownTabs.map((tab) => (
               <Tab
                 key={tab.key}
                 value={tab.key}
@@ -57,6 +64,19 @@ export function ProfileNavbar(props: Props) {
             ))}
           </TabsList>
         </Tabs>
+        {/* ORGDESK-PATCH(W18) begin */}
+        {moreTabs.length > 0 && (
+          <div className="h-full shrink-0 pt-2">
+            <MoreTabs
+              tabs={moreTabs.map(({ key, route, i18n_label }) => ({
+                key,
+                label: t(i18n_label),
+                href: `/${workspaceSlug}/profile/${userId}/${route}/`,
+              }))}
+            />
+          </div>
+        )}
+        {/* ORGDESK-PATCH(W18) end */}
       </div>
     </Header>
   );

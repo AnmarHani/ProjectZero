@@ -9,15 +9,12 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // ORGDESK-PATCH(W19) end
 // plane imports
-import { EmptyStateCompact } from "@plane/blocks/empty-state";
-import { useTranslation } from "@plane/i18n";
 import type { THomeWidgetKeys, THomeWidgetProps } from "@plane/types";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
 import { orgdeskHomeWidgets } from "@/orgdesk/home/widgets"; // ORGDESK-PATCH(W30)
 // local imports
-import { StickiesWidget } from "../stickies/widget";
 // ORGDESK-PATCH(W19) begin
 import { HomeLoader, RecentActivityWidget } from "./widgets";
 // ORGDESK-PATCH(W19) end
@@ -34,15 +31,15 @@ export const HOME_WIDGETS_LIST: {
   quick_links: {
     component: DashboardQuickLinks,
     fullWidth: false,
-    title: "home.quick_links.title_plural",
+    title: "od-your-work:links.title", // ORGDESK-PATCH(W30)
   },
   recents: {
     component: RecentActivityWidget,
     fullWidth: false,
-    title: "home.recents.title",
+    title: "od-your-work:recent.title", // ORGDESK-PATCH(W30)
   },
   my_stickies: {
-    component: StickiesWidget,
+    component: null, // ORGDESK-PATCH(W30): the sidebar has them
     fullWidth: false,
     title: "stickies.title",
   },
@@ -63,16 +60,13 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
   // router
   const { workspaceSlug } = useParams();
   // store hooks
-  const { toggleWidgetSettings, widgetsMap, showWidgetSettings, orderedWidgets, isAnyWidgetEnabled, loading } =
-    useHome();
+  const { toggleWidgetSettings, widgetsMap, showWidgetSettings, orderedWidgets, loading } = useHome();
   const { loader } = useProject();
-  // plane hooks
-  const { t } = useTranslation();
   if (!workspaceSlug) return null;
   if (loading || loader !== "loaded") return <HomeLoader />;
 
   return (
-    <div className="relative flex h-full w-full flex-col gap-7">
+    <>
       <ManageWidgetsModal
         workspaceSlug={workspaceSlug.toString()}
         isModalOpen={showWidgetSettings}
@@ -80,24 +74,14 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
       />
       {/* ORGDESK-PATCH(W19): Plane's quickstart guide is not shown */}
 
-      {isAnyWidgetEnabled ? (
-        <div className="flex flex-col gap-12 pt-3 pb-4">
-          {orderedWidgets.map((key) => {
-            const WidgetComponent = HOME_WIDGETS_LIST[key]?.component;
-            const isEnabled = widgetsMap[key]?.is_enabled;
-            if (!WidgetComponent || !isEnabled) return null;
-            return <WidgetComponent key={key} workspaceSlug={workspaceSlug.toString()} />;
-          })}
-        </div>
-      ) : (
-        <div className="grid h-full w-full place-items-center">
-          <EmptyStateCompact
-            title={t("home.empty.widgets.title")}
-            description={t("home.empty.widgets.description")}
-            assetKey="widget"
-          />
-        </div>
-      )}
-    </div>
+      {/* ORGDESK-PATCH(W30): they stand among the other parts of the overview of "Your work", so without any there is
+      nothing to say */}
+      {orderedWidgets.map((key) => {
+        const WidgetComponent = HOME_WIDGETS_LIST[key]?.component;
+        const isEnabled = widgetsMap[key]?.is_enabled;
+        if (!WidgetComponent || !isEnabled) return null;
+        return <WidgetComponent key={key} workspaceSlug={workspaceSlug.toString()} />;
+      })}
+    </>
   );
 });

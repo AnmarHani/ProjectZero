@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { cn } from "@plane/utils"; // ORGDESK-PATCH(W30)
 // computed
 import { ContentOverflowWrapper } from "@/components/core/content-overflow-HOC";
 import { useHome } from "@/hooks/store/use-home";
@@ -12,6 +13,8 @@ import { LinksEmptyState } from "../empty-states/links";
 import { EWidgetKeys, WidgetLoader } from "../loaders";
 import { ProjectLinkDetail } from "./link-detail";
 import type { TLinkOperations } from "./use-links";
+
+const SHOWN = 5; // ORGDESK-PATCH(W30)
 
 export type TLinkOperationsModal = Exclude<TLinkOperations, "create">;
 
@@ -37,12 +40,13 @@ export const ProjectLinkList = observer(function ProjectLinkList(props: TProject
   return (
     <div className="relative w-full">
       <ContentOverflowWrapper
-        maxHeight={150}
-        containerClassName="box-border flex min-h-[51px] flex-col"
+        maxHeight={SHOWN * 44} // ORGDESK-PATCH(W30)
+        containerClassName="box-border flex flex-col" // ORGDESK-PATCH(W30)
         fallback={<></>}
-        buttonClassName="bg-surface-2/20"
+        buttonClassName="bg-layer-2 py-2" // ORGDESK-PATCH(W30)
       >
-        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* ORGDESK-PATCH(W30): rows, because the column is narrow, and room for "Show less" under them */}
+        <div className={cn("flex w-full flex-col", links.length > SHOWN && "pb-9")}>
           {links.map((linkId) => (
             <ProjectLinkDetail key={linkId} linkId={linkId} linkOperations={linkOperations} />
           ))}

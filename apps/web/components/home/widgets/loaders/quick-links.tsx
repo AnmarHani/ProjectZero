@@ -10,9 +10,10 @@ import { Loader } from "@plane/blocks/skeleton";
 
 export function QuickLinksWidgetLoader() {
   return (
-    <Loader className="grid w-full grid-cols-1 gap-3 rounded-lg bg-layer-1 sm:grid-cols-2 lg:grid-cols-3">
+    // ORGDESK-PATCH(W30): rows
+    <Loader className="flex w-full flex-col gap-3 px-page-x py-3">
       {range(3).map((index) => (
-        <Loader.Item key={index} height="51px" width="100%" />
+        <Loader.Item key={index} height="20px" width="100%" />
       ))}
     </Loader>
   );

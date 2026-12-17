@@ -8,7 +8,7 @@
   "not_found": {
     "title": "Page not found",
     "text": "This page does not exist, or you do not have access to it.",
-    "home": "Go to Home"
+    "home": "Go to Your work"
   },
   "support": "Need help?",
   "sign_in": "Sign in to {product}",

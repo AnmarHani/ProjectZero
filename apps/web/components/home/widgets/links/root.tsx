@@ -13,6 +13,10 @@ import { Button } from "@makeplane/propel/components/button";
 import { AddOutline } from "@makeplane/propel/icons";
 import type { THomeWidgetProps } from "@plane/types";
 import { useHome } from "@/hooks/store/use-home";
+// ORGDESK-PATCH(W30) begin
+import { useUser } from "@/hooks/store/user";
+import { Panel, PanelError } from "@/orgdesk/your-work/panel";
+// ORGDESK-PATCH(W30) end
 import { LinkCreateUpdateModal } from "./create-update-link-modal";
 import { ProjectLinkList } from "./links";
 import { useLinks } from "./use-links";
@@ -21,17 +25,19 @@ export const DashboardQuickLinks = observer(function DashboardQuickLinks(props: 
   const { workspaceSlug } = props;
   const { linkOperations } = useLinks(workspaceSlug);
   const {
-    quickLinks: { isLinkModalOpen, toggleLinkModal, linkData, setLinkData, fetchLinks },
+    quickLinks: { isLinkModalOpen, toggleLinkModal, linkData, setLinkData, fetchLinks, getLinksByWorkspaceId },
   } = useHome();
   const { t } = useTranslation();
+  const { data: currentUser } = useUser(); // ORGDESK-PATCH(W30)
 
   const handleCreateLinkModal = useCallback(() => {
     toggleLinkModal(true);
     setLinkData(undefined);
   }, [toggleLinkModal, setLinkData]);
 
-  useSWR(
-    workspaceSlug ? `HOME_LINKS_${workspaceSlug}` : null,
+  // ORGDESK-PATCH(W30): for the error state
+  const { isLoading, mutate } = useSWR(
+    workspaceSlug ? `HOME_LINKS_${workspaceSlug}_${currentUser?.id}` : null, // ORGDESK-PATCH(W30): they are personal
     workspaceSlug ? () => fetchLinks(workspaceSlug.toString()) : null,
     {
       revalidateIfStale: false,
@@ -47,9 +53,10 @@ export const DashboardQuickLinks = observer(function DashboardQuickLinks(props: 
         linkOperations={linkOperations}
         preloadedData={linkData}
       />
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-body-sm-semibold text-tertiary">{t("home.quick_links.title_plural")}</div>
+      {/* ORGDESK-PATCH(W30) begin: a part of the overview of "Your work" */}
+      <Panel
+        title={t("od-your-work:links.title")}
+        action={
           <Button
             variant="secondary"
             size="sm"
@@ -59,12 +66,15 @@ export const DashboardQuickLinks = observer(function DashboardQuickLinks(props: 
             label={t("home.quick_links.add")}
             onClick={handleCreateLinkModal}
           />
-        </div>
-        <div className="w-full">
-          {/* rendering links */}
+        }
+      >
+        {!isLoading && !getLinksByWorkspaceId(workspaceSlug) ? (
+          <PanelError text={t("od-your-work:links.could_not_load")} retry={mutate} />
+        ) : (
           <ProjectLinkList workspaceSlug={workspaceSlug} linkOperations={linkOperations} />
-        </div>
-      </div>
+        )}
+      </Panel>
+      {/* ORGDESK-PATCH(W30) end */}
     </>
   );
 });

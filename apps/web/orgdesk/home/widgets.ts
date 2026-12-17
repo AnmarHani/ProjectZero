@@ -2,7 +2,7 @@
 
 import { ShortcutsWidget } from "./shortcuts-widget";
 
-/** Added to Plane's list of Home widgets. The server has the same keys in `orgdesk/core/home_widgets.py`. */
+/** Added to Plane's list of Home widgets, which stand at the side of the overview. The server has the same keys in `orgdesk/core/home_widgets.py`. */
 export const orgdeskHomeWidgets = {
   od_shortcuts: { component: ShortcutsWidget, fullWidth: false, title: "od-branding:home_shortcuts" },
 };

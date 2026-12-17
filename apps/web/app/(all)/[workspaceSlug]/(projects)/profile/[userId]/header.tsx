@@ -27,7 +27,9 @@ import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { PersonalTaskViewControls } from "@/orgdesk/components/personal-tasks/view-controls";
 import { RequestDisplayMenu } from "@/orgdesk/components/requests/list/display-menu";
 import { ResolveDisplayMenu } from "@/orgdesk/components/requests/resolve/display-menu";
-import { PERSONAL_TASKS, REQUEST_TABS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
+import { DraftButton } from "@/orgdesk/your-work/draft-button";
+import { OverviewActions } from "@/orgdesk/your-work/overview-actions";
+import { DRAFTS, OVERVIEW, PERSONAL_TASKS, REQUEST_TABS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
 import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
 // ORGDESK-PATCH(W18) end
 
@@ -85,9 +87,13 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
           {type === PERSONAL_TASKS.i18n_label && <PersonalTaskViewControls />}
           {type === REQUEST_TABS.requests.i18n_label && <RequestDisplayMenu />}
           {type === REQUEST_TABS["to-resolve"].i18n_label && <ResolveDisplayMenu />}
+          {type === OVERVIEW.i18n_label && <OverviewActions />}
+          {type === DRAFTS.i18n_label && <DraftButton />}
         </div>
         {/* ORGDESK-PATCH(W18) end */}
-        <div className="flex gap-4 md:hidden">
+        <div className="flex items-center gap-2 md:hidden">
+          {/* ORGDESK-PATCH(W18) */}
+          {type === OVERVIEW.i18n_label && <OverviewActions isOnPhone />}
           <Menu>
             <MenuTrigger
               render={
@@ -113,7 +119,8 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
               ))}
             </MenuContent>
           </Menu>
-          <div className="shrink-0 md:hidden">
+          {/* ORGDESK-PATCH(W18): one's own page has no card to open */}
+          <div className={cn("shrink-0 md:hidden", { hidden: isCurrentUser })}>
             <IconButton
               variant="ghost"
               size="md"

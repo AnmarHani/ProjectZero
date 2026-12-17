@@ -1,6 +1,7 @@
 {
+  "requests": "الطلبات",
   "tab": {
-    "requests": "الطلبات",
+    "requests": "طلباتي",
     "to_resolve": "طلبات للتنفيذ",
     "approvals": "الموافقات"
   },

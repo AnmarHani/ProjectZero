@@ -5,6 +5,7 @@
  */
 
 import { Fragment } from "react";
+import type { ReactNode } from "react"; // ORGDESK-PATCH(W31)
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
@@ -17,7 +18,7 @@ import { cn } from "@plane/utils";
 // hooks
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
-import { useUserPermissions } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user"; // ORGDESK-PATCH(W31)
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 // components
@@ -27,10 +28,13 @@ import { WorkspaceDraftIssuesLoader } from "./loader";
 
 type TWorkspaceDraftIssuesRoot = {
   workspaceSlug: string;
+  // ORGDESK-PATCH(W31): in the place of Plane's, when this is one list of several
+  emptyState?: ReactNode;
 };
 
 export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRoot(props: TWorkspaceDraftIssuesRoot) {
-  const { workspaceSlug } = props;
+  const { workspaceSlug, emptyState } = props; // ORGDESK-PATCH(W31)
+  const { data: currentUser } = useUser(); // ORGDESK-PATCH(W31)
   // plane hooks
   const { t } = useTranslation();
   // hooks
@@ -49,7 +53,7 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
 
   // fetching issues
   const { isLoading } = useSWR(
-    workspaceSlug ? `WORKSPACE_DRAFT_ISSUES_${workspaceSlug}` : null,
+    workspaceSlug ? `WORKSPACE_DRAFT_ISSUES_${workspaceSlug}_${currentUser?.id}` : null, // ORGDESK-PATCH(W31): they are personal
     workspaceSlug ? async () => await fetchIssues(workspaceSlug, "init-loader") : null,
     { revalidateOnFocus: false, revalidateIfStale: false }
   );
@@ -63,6 +67,8 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
   if (isLoading) {
     return <WorkspaceDraftIssuesLoader items={14} />;
   }
+
+  if (emptyState !== undefined && issueIds.length === 0) return emptyState; // ORGDESK-PATCH(W31)
 
   if (workspaceProjectIds?.length === 0)
     return (

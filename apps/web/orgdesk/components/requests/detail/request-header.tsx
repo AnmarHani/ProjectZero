@@ -27,7 +27,7 @@ export function OrgdeskRequestHeader({ request }: { request: TRequestDetail }) {
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label={t("od-requests:tab.requests")}
+                label={t("od-requests:requests")}
                 icon={<WorkItemsOutline className="size-4 text-tertiary" aria-hidden="true" />}
               />
             }

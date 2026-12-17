@@ -50,7 +50,7 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
                   variant="secondary"
                   size="lg"
                   stretch="auto"
-                  label={t("power_k.navigation_actions.nav_home")}
+                  label={t("od-common:not_found.home")} // ORGDESK-PATCH(W19)
                   onClick={onGoHome}
                 />
               </div>

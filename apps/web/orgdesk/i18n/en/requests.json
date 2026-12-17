@@ -1,6 +1,7 @@
 {
+  "requests": "Requests",
   "tab": {
-    "requests": "Requests",
+    "requests": "My requests",
     "to_resolve": "To resolve",
     "approvals": "Approvals"
   },

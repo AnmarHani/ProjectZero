@@ -21,10 +21,16 @@ import { ProfileWorkload } from "@/components/profile/overview/workload";
 import { USER_PROFILE_DATA } from "@plane/constants";
 // services
 import { UserService } from "@/services/user.service";
+// ORGDESK-PATCH(W18) begin
+import { observer } from "mobx-react";
+import { useUser } from "@/hooks/store/user";
+import { Overview } from "@/orgdesk/your-work/overview/overview";
+// ORGDESK-PATCH(W18) end
 import type { Route } from "./+types/page";
 const userService = new UserService();
 
-export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
+// ORGDESK-PATCH(W18): the page of another person
+function ProfileOverviewPage({ params }: Pick<Route.ComponentProps, "params">) {
   const { workspaceSlug, userId } = params;
 
   const { t } = useTranslation();
@@ -54,3 +60,20 @@ export default function ProfileOverviewPage({ params }: Route.ComponentProps) {
     </>
   );
 }
+
+// ORGDESK-PATCH(W18) begin: one's own page is the start page of the app
+function YourWorkPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
+  const { data: currentUser } = useUser();
+  if (!currentUser) return null;
+  if (currentUser.id !== params.userId) return <ProfileOverviewPage params={params} />;
+  return (
+    <>
+      <PageHead title={t("profile.page_label")} />
+      <Overview {...params} />
+    </>
+  );
+}
+
+export default observer(YourWorkPage);
+// ORGDESK-PATCH(W18) end

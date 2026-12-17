@@ -12,10 +12,12 @@ type Props = {
   /** Says whether the task was saved. The text comes back when it was not. */
   onAdd: (title: string) => Promise<boolean>;
   isOnBoard?: boolean;
+  /** Says that Enter adds it. Off where there is no room beside the field. */
+  hasHint?: boolean;
 };
 
 /** Plane's way to add: press it, type, press Enter, and type the next one. A row in the list, a card on the board. */
-export function PersonalTaskAdd({ isOpen, setIsOpen, onAdd, isOnBoard = false }: Props) {
+export function PersonalTaskAdd({ isOpen, setIsOpen, onAdd, isOnBoard = false, hasHint = true }: Props) {
   const { t } = useTranslation();
   const [title, setTitle] = useState("");
 
@@ -66,9 +68,11 @@ export function PersonalTaskAdd({ isOpen, setIsOpen, onAdd, isOnBoard = false }:
         onKeyDown={(event) => event.key === "Escape" && setIsOpen(false)}
         onBlur={() => !title.trim() && setIsOpen(false)}
       />
-      <span className={cn("shrink-0 text-caption-sm-regular text-secondary", { "hidden md:block": !isOnBoard })}>
-        {t("od-personal:press_enter")}
-      </span>
+      {hasHint && (
+        <span className={cn("shrink-0 text-caption-sm-regular text-secondary", { "hidden md:block": !isOnBoard })}>
+          {t("od-personal:press_enter")}
+        </span>
+      )}
     </form>
   );
 }

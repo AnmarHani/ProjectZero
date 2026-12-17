@@ -47,8 +47,8 @@ export const coreRoutes: RouteConfigEntry[] = [
         // WORKSPACE LEVEL ROUTES
         // --------------------------------------------------------------------
 
-        // Workspace Home
-        route(":workspaceSlug", "./(all)/[workspaceSlug]/(projects)/page.tsx"),
+        // ORGDESK-PATCH(W19): "Your work" is the start page. It took over Home
+        route(":workspaceSlug", "./(orgdesk)/your-work/start/page.tsx"),
 
         // ORGDESK-PATCH(W19): the Active cycles page only advertises a paid plan
 
@@ -62,10 +62,8 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/browse/:workItem", "./(all)/[workspaceSlug]/(projects)/browse/[workItem]/page.tsx"),
         ]),
 
-        // Drafts
-        layout("./(all)/[workspaceSlug]/(projects)/drafts/layout.tsx", [
-          route(":workspaceSlug/drafts", "./(all)/[workspaceSlug]/(projects)/drafts/page.tsx"),
-        ]),
+        // ORGDESK-PATCH(W19): Drafts is a tab of "Your work"
+        route(":workspaceSlug/drafts", "./(orgdesk)/your-work/old-drafts/page.tsx"),
 
         // Notifications
         layout("./(all)/[workspaceSlug]/(projects)/notifications/layout.tsx", [

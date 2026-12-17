@@ -49,7 +49,8 @@ export function RecentProject(props: BlockProps) {
         </div>
       }
       quickActionElement={
-        <div className="flex items-center gap-2">
+        // ORGDESK-PATCH(W30): only where there is room for it
+        <div className="hidden items-center gap-2 @lg:flex">
           {projectDetails?.project_members?.length > 0 && (
             <ButtonAvatars showTooltip={false} userIds={projectDetails.project_members} size="xs" max={3} />
           )}

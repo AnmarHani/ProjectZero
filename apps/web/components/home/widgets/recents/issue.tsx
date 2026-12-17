@@ -101,7 +101,8 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
         </div>
       }
       quickActionElement={
-        <div className="flex items-center gap-2">
+        // ORGDESK-PATCH(W30): only where there is room for it
+        <div className="hidden items-center gap-2 @lg:flex">
           {/* ORGDESK-PATCH(W20) */}
           <Tooltip label={state?.name ?? t("state")}>
             <Icon

@@ -23,7 +23,7 @@ export const usePowerKNavigationCommands = (): TPowerKCommandConfig[] => {
     optionsList["open_workspace_setting"],
     // ORGDESK-PATCH(W19): there is one workspace
     // User-Level Navigation
-    optionsList["nav_home"],
+    // ORGDESK-PATCH(W19): "Your work" took over Home
     optionsList["nav_inbox"],
     optionsList["nav_your_work"],
     // Project-Level Navigation (Only visible in project context)

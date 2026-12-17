@@ -17,6 +17,7 @@ import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loa
 import { useUser } from "@/hooks/store/user";
 import { ListGroup } from "@/orgdesk/components/list-group";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
+import { useDay } from "@/orgdesk/your-work/use-day";
 import { PersonalTaskAdd } from "./add";
 import { PersonalTaskBoard, PersonalTaskColumn } from "./board";
 import { PersonalTaskDrawer } from "./drawer";
@@ -35,6 +36,7 @@ export const PersonalTasksRoot = observer(function PersonalTasksRoot() {
   const { projectsWithCreatePermissions } = useUser();
   const [params, setParams] = useSearchParams();
   const { display } = usePersonalTaskDisplay();
+  const day = useDay();
   const [adding, setAdding] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(["done"]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -47,7 +49,7 @@ export const PersonalTasksRoot = observer(function PersonalTasksRoot() {
   );
 
   const isBoard = display.layout === EIssueLayoutTypes.KANBAN;
-  const groups = groupTasks(tasks ?? [], display, new Date());
+  const groups = groupTasks(tasks ?? [], display, new Date(`${day}T00:00`));
   const open = tasks?.find((task) => task.id === openId);
   const addFirst = groups.find(({ preset, isAlwaysShown }) => preset && isAlwaysShown)?.key;
 

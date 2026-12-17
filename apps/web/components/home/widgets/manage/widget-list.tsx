@@ -13,12 +13,14 @@ import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { useHome } from "@/hooks/store/use-home";
+import { HOME_WIDGETS_LIST } from "../../home-dashboard-widgets"; // ORGDESK-PATCH(W30)
 import { WidgetItem } from "./widget-item";
 import type { TargetData } from "./widget.helpers";
 import { getInstructionFromPayload } from "./widget.helpers";
 
 export const WidgetList = observer(function WidgetList({ workspaceSlug }: { workspaceSlug: string }) {
-  const { orderedWidgets, reorderWidget, toggleWidget } = useHome();
+  const { orderedWidgets: allWidgets, reorderWidget, toggleWidget } = useHome();
+  const orderedWidgets = allWidgets.filter((key) => HOME_WIDGETS_LIST[key]?.component); // ORGDESK-PATCH(W30)
   const { t } = useTranslation();
 
   const handleDrop = (self: DropTargetRecord, source: ElementDragPayload, location: DragLocationHistory) => {
@@ -37,6 +39,7 @@ export const WidgetList = observer(function WidgetList({ workspaceSlug }: { work
     if (!sourceData.id) return;
     if (droppedId) {
       reorderWidget(workspaceSlug, sourceData.id, droppedId, instruction)
+        // oxlint-disable-next-line promise/always-return -- ORGDESK-PATCH(W30): Plane's own line, checked since this file is patched
         .then(() => {
           setToast({
             type: "success",

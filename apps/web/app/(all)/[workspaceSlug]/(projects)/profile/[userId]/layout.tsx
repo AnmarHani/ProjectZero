@@ -18,7 +18,7 @@ import { ProfileSidebar } from "@/components/profile/sidebar";
 // constants
 import { USER_PROFILE_PROJECT_SEGREGATION } from "@plane/constants";
 // hooks
-import { useUserPermissions } from "@/hooks/store/user";
+import { useUser, useUserPermissions } from "@/hooks/store/user"; // ORGDESK-PATCH(W18)
 import useSize from "@/hooks/use-window-size";
 // local components
 import { UserService } from "@/services/user.service";
@@ -46,8 +46,13 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
   const windowSize = useSize();
   const isSmallerScreen = windowSize[0] >= 768;
 
-  const { data: userProjectsData } = useSWR(USER_PROFILE_PROJECT_SEGREGATION(workspaceSlug, userId), () =>
-    userService.getUserProfileProjectsSegregation(workspaceSlug, userId)
+  // ORGDESK-PATCH(W18) begin: nobody needs the card about themselves beside their work
+  const { data: currentUser } = useUser();
+  const isOwn = currentUser?.id === userId;
+  // ORGDESK-PATCH(W18) end
+  const { data: userProjectsData } = useSWR(
+    isOwn ? null : USER_PROFILE_PROJECT_SEGREGATION(workspaceSlug, userId), // ORGDESK-PATCH(W18)
+    () => userService.getUserProfileProjectsSegregation(workspaceSlug, userId)
   );
   // derived values
   const isAuthorizedPath =
@@ -90,11 +95,13 @@ function UseProfileLayout({ params }: Route.ComponentProps) {
                   />
                 )}
               </div>
-              {!isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+              {/* ORGDESK-PATCH(W18) */}
+              {!isSmallerScreen && !isOwn && <ProfileSidebar userProjectsData={userProjectsData} />}
             </div>
           </ContentWrapper>
         </div>
-        {isSmallerScreen && <ProfileSidebar userProjectsData={userProjectsData} />}
+        {/* ORGDESK-PATCH(W18) */}
+        {isSmallerScreen && !isOwn && <ProfileSidebar userProjectsData={userProjectsData} />}
       </div>
     </>
   );

@@ -52,7 +52,7 @@
     "save": "Save draft",
     "saving": "Saving…",
     "saved": "Draft saved.",
-    "where": "It is in Your work, under Requests."
+    "where": "It is in Your work, under Drafts."
   },
   "changes": {
     "save": "Save changes",
@@ -64,7 +64,7 @@
     "stay": "Keep writing",
     "draft": {
       "title": "Save this draft?",
-      "text": "Your answers then stay in Your work, under Requests, until you send the request."
+      "text": "Your answers then stay in Your work, under Drafts, until you send the request."
     },
     "changes": {
       "title": "Save your changes?",

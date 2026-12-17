@@ -6,4 +6,4 @@
 
 export * from "./widgets";
 export * from "./home-dashboard-widgets";
-export * from "./root";
+// ORGDESK-PATCH(W30): Home is the overview of "Your work" (`orgdesk/your-work`)

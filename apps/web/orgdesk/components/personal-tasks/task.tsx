@@ -34,7 +34,7 @@ export type TPersonalTaskProps = {
   onMove?: () => void;
 };
 
-function DoneBox({ task, onChange }: Pick<TPersonalTaskProps, "task" | "onChange">) {
+export function DoneBox({ task, onChange }: Pick<TPersonalTaskProps, "task" | "onChange">) {
   const { t } = useTranslation();
   return (
     <Checkbox

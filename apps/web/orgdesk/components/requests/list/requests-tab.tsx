@@ -45,7 +45,9 @@ function useHeading({ groupBy }: TDisplay) {
 export function RequestsTab() {
   const { t } = useTranslation();
   const { workspaceSlug = "" } = useParams();
-  const { rows: requests, error, reload, ...more } = useRequestPages("mine", requestService.mine);
+  const { rows: all, error, reload, ...more } = useRequestPages("mine", requestService.mine);
+  // Those not sent yet are in the tab "Drafts".
+  const requests = all?.filter(({ od }) => od.group !== "draft");
   const { display, setDisplay } = useRequestDisplay();
   const headingOf = useHeading(display);
   const { number: openNumber, open, close } = useOpenRequest();
@@ -55,14 +57,14 @@ export function RequestsTab() {
     setCollapsed((keys) => (keys.includes(key) ? keys.filter((other) => other !== key) : [...keys, key]));
 
   const row = (request: TRequestRow) => {
-    const { number, group } = request.od;
+    const { number } = request.od;
     return (
       <OrgdeskRequestRow
         key={request.id}
         request={request}
         href={requestHref(workspaceSlug, number)}
         isOpen={number === openNumber}
-        onOpen={() => (group === "draft" ? openNewRequest({ requestId: request.id }) : open(number))}
+        onOpen={() => void open(number)}
       />
     );
   };
