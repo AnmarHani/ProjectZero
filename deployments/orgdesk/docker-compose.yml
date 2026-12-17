@@ -11,6 +11,8 @@ x-api: &api
     WEB_URL: ${WEB_URL:?Set WEB_URL to the address people open, for example https://desk.example.com}
     # The API is called by our own proxy, so the stack's network is trusted as well.
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges} ${STACK_SUBNET:-172.30.93.0/24}
+    # Only to warn org admins while no off-server target is set.
+    OD_BACKUP_TARGET: ${OD_BACKUP_TARGET:-}
   depends_on: !override
     - plane-db
     - plane-redis
@@ -75,6 +77,37 @@ services:
     extends: { file: ../../docker-compose.yml, service: plane-minio }
     container_name: !reset null
 
+  # See docs/runbook-backup.md.
+  backup:
+    build: ./backup
+    image: orgdesk-backup
+    init: true
+    restart: always
+    environment:
+      PGHOST: plane-db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      S3_ENDPOINT: http://plane-minio:9000
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      OD_BACKUP_TARGET: ${OD_BACKUP_TARGET:-}
+      OD_BACKUP_KEEP_DAYS: ${OD_BACKUP_KEEP_DAYS:-14}
+      OD_BACKUP_HOUR: ${OD_BACKUP_HOUR:-2}
+      OD_BACKUP_S3_ENDPOINT: ${OD_BACKUP_S3_ENDPOINT:-}
+      OD_BACKUP_S3_ACCESS_KEY: ${OD_BACKUP_S3_ACCESS_KEY:-}
+      OD_BACKUP_S3_SECRET_KEY: ${OD_BACKUP_S3_SECRET_KEY:-}
+    volumes:
+      - backups:/backups
+      # A network share has the same path on the server and in the container.
+      - ${OD_BACKUP_MOUNT:-/mnt/orgdesk-backup}:${OD_BACKUP_MOUNT:-/mnt/orgdesk-backup}
+    # The database image keeps a volume here. No database runs here, so it would only leave empty volumes behind.
+    tmpfs: /var/lib/postgresql/data
+    depends_on:
+      - plane-db
+      - plane-minio
+
   proxy:
     extends: { file: ../../docker-compose.yml, service: proxy }
     container_name: !reset null
@@ -96,6 +129,7 @@ volumes:
   redisdata:
   uploads:
   rabbitmq_data:
+  backups:
 
 networks:
   default:

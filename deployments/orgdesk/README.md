@@ -19,6 +19,11 @@ This folder starts Plane with our additions. It builds on Plane's own `docker-co
 | `GUNICORN_WORKERS` | No | API processes, 2 if not set |
 | `LISTEN_HTTP_PORT` | No | Port for the load balancer, 80 if not set |
 | `STACK_SUBNET` | No | Addresses the containers use among themselves, `172.30.93.0/24` if not set. Change it if your network already uses that range |
+| `OD_BACKUP_TARGET` | Before launch | Where the daily backup is copied to: an `s3://` address or the folder of a mounted network share. While it is empty, backups stay on this server only |
+| `OD_BACKUP_S3_ENDPOINT`, `OD_BACKUP_S3_ACCESS_KEY`, `OD_BACKUP_S3_SECRET_KEY` | For an `s3://` address | The store's address, Amazon S3 if not set, and the key for it |
+| `OD_BACKUP_MOUNT` | No | Where the network share is mounted on this server, `/mnt/orgdesk-backup` if not set |
+| `OD_BACKUP_HOUR` | No | Hour of the daily backup in UTC, 2 if not set |
+| `OD_BACKUP_KEEP_DAYS` | No | Days a backup stays on this server, 14 if not set |
 
 The stack does not start while a required variable is missing.
 
@@ -32,6 +37,12 @@ docker compose --env-file .env -f deployments/orgdesk/docker-compose.yml up -d
 ```
 
 Database changes are applied by the `migrator` service at each start.
+
+## Backups
+
+The `backup` service saves the database and the files once a day. [The backup runbook](../../docs/runbook-backup.md) explains how to set up the copy off this server, how to restore, and how to test a restore.
+
+After a change to the scripts in `backup/`, try them on a small stack of their own with `backup/test.sh`.
 
 ## Your load balancer
 
