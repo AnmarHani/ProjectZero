@@ -2243,6 +2243,10 @@ Added on 2026-12-17 for SRS 2.0. The access rule is in sections 5 and 6; this se
 - A lead, or whoever may act for one (FR-03.10), approves or declines. Approving a person with an account adds them to the team, inside the change service, so FR-04.14 and FR-04.12 hold. Approving a person without one writes an ordinary invitation (FR-02) with the team as its preset and mails it; holders of `org.people.manage` are notified.
 - Addresses: `POST`, `DELETE /api/od/teams/{id}/link/` (the plain link is returned once, on creation), `GET /api/od/teams/{id}/join-requests/`, `POST …/{request}/approve/`, `…/decline/`, `GET /api/od/teams/joinable/` (teams with `can_ask` that the caller is not in: name, department, number of members), `POST /api/od/teams/{id}/join-requests/` (ask).
 
+**The assistant (11.13) and the structure.** Nothing in its design changes; three inputs do. The names of the status groups it is given are six. A list is a project in every function it calls and is called a list in its answers. Its help texts name the pages of version 2.0 (TK-222). It proposes neither moving a place nor giving a role: both stay with the windows that show their effect first.
+
+**Tickets.** TK-410 to TK-412 build the access rule; TK-413 and TK-414 the approval steps; TK-415 and TK-416 the Requests page; TK-417 and TK-418 teams on items; TK-419 to TK-423 status sets, Blocked and labels; TK-424 lists; TK-425 and TK-426 joining a team and the teams pages; TK-427 the settings frames; TK-428 to TK-430, with the corrected TK-300 to TK-305, the Dashboards page. Each pair of a server and a screen ticket carries the same answer shapes, so the two can be built at the same time.
+
 ### 11.16 Floating stickies (FR-35)
 
 Plane's stickies stay as they are (`plane/app/views/workspace/sticky.py`: only the owner reads them). One table of ours, `od_items_sticky_pin`: `sticky_id` (key, one-to-one, `CASCADE`), `x` and `y` as a share of the window between 0 and 1, `width` and `height` in pixels, `z` (the order on top of each other), `folded`. The place is a share so that it fits another screen; the size is in pixels so that the text keeps its measure. Plane's sticky addresses also return and accept `pin`; the list for the Stickies page leaves pinned ones out when asked, and its search finds them and says that they are pinned. At most 10 pins per person. Whoever is not the owner gets the same 404 as for a sticky that does not exist. The web keeps the pins in one store, mounted once for every page behind sign-in beside the assistant, above panels and windows and below toasts; dragging and resizing are pointer events with `setPointerCapture`, no library. TK-407 has the details.
@@ -2308,6 +2312,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | WS5 | the project route folder + | A project's tab "Dashboards"; a list without Cycles and Modules | FR-20.15, FR-36.6 | M2 | 2+ |
 | WS6 | `C/project/settings/` + | "People and roles" in place of the Members page; "Delete project" only with `project.delete`; "Turn into a project" | FR-04.17, FR-36.7 | M2 | 2+ |
 | WS7 | `C/account/` + | The page an invite link of a team opens before sign-in | FR-03.13, FR-03.15 | M2 | 1+ |
+| WS8 | `C/labels/project-setting-label-item.tsx` | A label from the department or the organization says so and cannot be changed in the project | FR-37.8 | M2 | 1 |
 | D1 | `apps/api/Dockerfile.api` | Copy the `orgdesk` package into the image | NFR-15 | M1 | 1 |
 | G1 | `.gitignore` | Keep `scripts/orgdesk`, which Plane's rule for `scripts/` would ignore | NFR-15 | M1 | 1 |
 | L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
