@@ -21,10 +21,15 @@ services:
   web:
     extends: { file: ../../docker-compose.yml, service: web }
     container_name: !reset null
+    environment:
+      # Files per minute for one address. A whole office shares one address, and a first visit takes about 400 files.
+      WEB_ASSET_RATE_LIMIT: 200000
 
   admin:
     extends: { file: ../../docker-compose.yml, service: admin }
     container_name: !reset null
+    environment:
+      ADMIN_ASSET_RATE_LIMIT: 200000
 
   live:
     extends: { file: ../../docker-compose.yml, service: live }
