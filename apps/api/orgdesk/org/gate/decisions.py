@@ -387,12 +387,11 @@ _add(
 _add("signed_in", W, {"user-activity/<uuid:user_id>/export/": "POST"}, returns_data=True)
 
 # plane/license/urls.py
-_add("open", "api/instances/", {"": "GET", "admins/sign-in/": "POST", "admins/sign-up/": "POST"})
+_add("open", "api/instances/", {"admins/sign-in/": "POST", "admins/sign-up/": "POST"})
 _add(
     "console",
     "api/instances/",
     {
-        "": "PATCH",
         "admins/": "GET",
         "admins/me/": "GET",
         "admins/sign-out/": "POST",

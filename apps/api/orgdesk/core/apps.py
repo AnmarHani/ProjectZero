@@ -12,7 +12,13 @@ class CoreConfig(OdAppConfig):
         super().ready()
 
         from celery.schedules import crontab, schedule
+        from django.db.models.signals import post_migrate
+
+        from orgdesk.core import privacy
         from plane.celery import app
+
+        privacy.silence(app)
+        post_migrate.connect(privacy.after_migrate, sender=self)
 
         # Plane's scheduler copies these into its table when it starts. A run that could not start in time is
         # dropped, because the next one does the same work.

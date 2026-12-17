@@ -22,7 +22,7 @@ SIGNATURE=$(echo "$HOSTNAME$MAC_ADDRESS$CPU_INFO$MEMORY_INFO$DISK_INFO" | sha256
 export MACHINE_SIGNATURE=$SIGNATURE
 
 # Register instance
-python manage.py register_instance "$MACHINE_SIGNATURE"
+python manage.py od_register_instance "$MACHINE_SIGNATURE"
 
 # Load the configuration variable
 python manage.py configure_instance
