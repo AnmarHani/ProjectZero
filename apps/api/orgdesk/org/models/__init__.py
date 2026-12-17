@@ -8,6 +8,7 @@ from orgdesk.org.models.invitation import Invitation
 from orgdesk.org.models.person import Person
 from orgdesk.org.models.provider import Provider
 from orgdesk.org.models.role import Role
+from orgdesk.org.models.totp import Totp
 
 __all__ = [
     "Audience",
@@ -22,4 +23,5 @@ __all__ = [
     "Person",
     "Provider",
     "Role",
+    "Totp",
 ]

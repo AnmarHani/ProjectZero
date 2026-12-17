@@ -2,6 +2,7 @@
 
 import logging
 
+from django.contrib.auth.models import AnonymousUser
 from django.db import transaction
 from django.http import JsonResponse
 
@@ -9,6 +10,7 @@ from orgdesk.core import audit
 from orgdesk.core.after_commit import tasks_after_commit
 from orgdesk.core.errors import OdError, error_response, not_found_response
 from orgdesk.core.routing import DECLARED, OD_PREFIX
+from orgdesk.org import totp
 from orgdesk.org.gate import body, project
 from orgdesk.org.gate.audit_actions import DESCRIBE
 from orgdesk.org.gate.decisions import decision_for
@@ -16,6 +18,8 @@ from orgdesk.org.gate.patterns import class_of, methods_of
 from plane.license.api.permissions import InstanceAdminPermission
 
 logger = logging.getLogger("orgdesk.gate")
+
+CONSOLE = "api/instances/"
 
 
 class RouteGateMiddleware:
@@ -36,6 +40,8 @@ class RouteGateMiddleware:
         if decision.kind == "disabled" or _takes_away(route, request.method, view):
             return not_found_response(request)
 
+        if route.startswith(CONSOLE) and request.user.is_authenticated and not totp.opened(request):
+            request.user = AnonymousUser()  # for the console, because it asks for a code
         is_open = decision.kind == "open" or getattr(class_of(view), "access_rule", None) == "open"
         if not is_open and not request.user.is_authenticated:
             # The same answer as Plane's, which sends the browser to the sign-in page.

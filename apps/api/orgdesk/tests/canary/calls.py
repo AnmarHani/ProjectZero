@@ -176,7 +176,6 @@ _COMMANDS = ("submit", "cancel", "take", "release", "assign", "priority", "statu
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
-    ("console_admin", "GET api/instances/workspaces/"): "The console shows how many projects there are",
     ("org_admin_no_other_grant", "GET api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "POST api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "DELETE api/od/grants/<uuid:grant_id>/"): _WHO_HAS_ACCESS,

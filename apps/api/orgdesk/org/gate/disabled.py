@@ -30,7 +30,7 @@ DISABLED = {
     "There is one workspace, created at installation": {
         "api/workspaces/": "GET POST",
         "api/workspace-slug-check/": "GET",
-        "api/instances/workspaces/": "POST",
+        "api/instances/workspaces/": "GET POST",
         "api/instances/workspace-slug-check/": "GET",
     },
     "Nothing is published": {

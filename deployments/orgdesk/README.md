@@ -40,6 +40,22 @@ docker compose --env-file .env -f deployments/orgdesk/docker-compose.yml up -d
 
 Database changes are applied by the `migrator` service at each start.
 
+## The account of the admin console
+
+`/god-mode` is the way in when nobody can sign in any more, for example after a wrong change to the Google settings. It has one account. Create it once the stack runs:
+
+```sh
+docker compose --env-file .env -f deployments/orgdesk/docker-compose.yml exec api python manage.py od_emergency_account --email emergency@example.com
+```
+
+The command prints a password, an address for an authenticator app, and ten recovery codes. Nothing shows them a second time, so keep them where you keep your other emergency passwords. The account belongs to nobody: it is in no list of people and opens no project.
+
+If the console has an account already, give its email address. The account keeps its password and everything it can open, and from then on the console also asks for a code. Until you run the command, the password alone opens the console.
+
+- Codes lost: run the command again. The old codes and open sessions of the console end.
+- Password lost: run `python manage.py reset_password <email>` the same way.
+- Five wrong codes in ten minutes lock the account for fifteen minutes. Running the command again opens it at once.
+
 ## Backups
 
 The `backup` service saves the database and the files once a day. [The backup runbook](../../docs/runbook-backup.md) explains how to set up the copy off this server, how to restore, and how to test a restore.

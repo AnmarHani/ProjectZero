@@ -55,6 +55,7 @@ HOLDS = {
     "parts": "setting",
     "settings": "setting",
     "provider": "setting",
+    "wrong": "setting",
     "action": "action",
     "status": "status",
     "left_out": "anything",

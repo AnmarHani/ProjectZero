@@ -10,7 +10,7 @@ Kinds:
     signed_in  needs a session; Plane's own checks decide the rest
     project    names a project: needs an active membership in it, and level 15 to change anything
     od         our own view, which declares its `access_rule` (see `orgdesk.core.routing`)
-    console    needs an instance admin
+    console    needs an instance admin, and a session opened with the second factor if the account has one
     disabled   always "not found" (see `orgdesk.org.gate.disabled`)
 """
 
@@ -378,7 +378,7 @@ _add(
 _add("signed_in", W, {"user-activity/<uuid:user_id>/export/": "POST"}, returns_data=True, audit="export.requested")
 
 # plane/license/urls.py
-_add("open", "api/instances/", {"admins/sign-in/": "POST", "admins/sign-up/": "POST"})
+_add("open", "api/instances/", {"admins/sign-up/": "POST"})
 _add(
     "console",
     "api/instances/",
@@ -389,7 +389,6 @@ _add(
         "configurations/": "GET",
         "configurations/disable-email-feature/": "DELETE",
         "email-credentials-check/": "POST",
-        "workspaces/": "GET",
     },
 )
 _add("console", "api/instances/", {"configurations/": "PATCH"}, audit="instance.configuration_changed")
