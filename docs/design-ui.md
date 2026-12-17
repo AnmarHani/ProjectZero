@@ -194,40 +194,36 @@ Arabic and right-to-left are new to this codebase: there is no `ar` locale in `p
 
 ## 3. Navigation
 
-There is one navigation: Plane's. Nothing permanent is added to the top bar. A running timer shows there while it runs (FR-25). The sidebar gains one section. The picture is in the mockup, section 1.
+Rewritten on 2026-12-17 for SRS 2.0. There is one navigation: Plane's. Nothing permanent is added to the top bar. A running timer shows there while it runs (FR-25). **The picture is screen 1 of [mockups/structure.html](mockups/structure.html)**, in English and Arabic, light and dark, wide and phone; this section says only what the picture cannot.
 
 ### 3.1 The sidebar
 
-| Entry | State | What it opens | Who sees it |
-|---|---|---|---|
-| New work item (button) | Extended | Plane's window. Its picker also lists request types and "Personal task" (8.2). For a person who can create only requests, the label is "New request". | Everyone |
-| Home | Extended | Widgets: New request, Waiting for you, Shortcuts, Quicklinks, Recents, Stickies (8.1) | Everyone |
-| Drafts | Extended | Plane's drafts, plus request drafts | Everyone |
-| Your work | Extended | Tabs: Summary, Personal tasks, Assigned, Requests, To resolve, Approvals, Created, Subscribed, Activity, Time (8.3). A count shows decisions and confirmations waiting for the person. | Everyone |
-| Stickies | Unchanged | Plane's stickies | Everyone |
-| Workspace: Projects | Extended | Plane's project list, plus a table layout with health and budget (FR-27.2) | Project members |
-| Workspace: Templates | New | The list of templates for work items, cycles and projects, with the editor and the table for many (8.25) | Everyone who may create a work item or a project anywhere |
-| Workspace: More: Views, Analytics, Archives | Extended | Views gain nested filters. Analytics gains Dashboards and Workload. | As Plane, plus dashboard audiences |
-| Workspace: More: Clients | New | Client list and client page | People with the client permission |
-| Workspace: More: Active cycles | Changed | Plane shows an offer for its paid plan here. The entry is removed (section 7). | Nobody |
-| **Departments** (section) | New section, Plane's component | One row per department the person resolves for or manages. Each opens to Requests (the queue, 8.5), Views and, for managers, Request types. | Resolvers and department managers |
-| Projects (section) | Unchanged | Plane's project tree: Work items, Cycles, Modules, Views, Pages, Intake | Project members |
-| Edition badge "Community" | Removed | It opens Plane's paid plans. | Nobody |
+Three parts, and nothing else.
 
-**Why there is no "Requests" entry for everyone.** A page that lists my requests would repeat the Requests tab of Your work, and FR-29.4 forbids a second page. A page that lists request types would repeat the picker of the New work item window. An employee reaches both from Home, where "New request" is the first widget, and from the button at the top of the sidebar, which is on every page.
+| Part | Entries | Who sees it |
+|---|---|---|
+| The person's pages | **New work item** (button; "New request" for a person who can only send requests) · **Your work** with the count of what waits · **Inbox** with the unread count · **Stickies** · **Dashboards** | Everyone |
+| The organization's name (one section) | The **departments** the person is in or holds a role in. Each opens to **Requests** with the number of open ones, then its folders, projects, lists, request types and issue types, in the department's order. After the departments: the shared **projects** the person can open. Favourites stay above, as in Plane. | A place shows only to somebody with a role on it or inside it |
+| More | Projects (all one may open), Views, Templates, Archives, Clients (M5) | Each entry as before |
 
-**Why Departments is a section and not projects in the Projects list.** `design.md` gives each department a queue project that has no members. Showing queues among projects would mix two kinds of thing and two sets of rules under one heading. A separate section with the same component keeps the behaviour Plane's users know: collapse, reorder, the same sub-items.
+- **Gone:** the section "Workspace", "Home", "Drafts" (now a tab of Your work), "Analytics" (now in Dashboards), "Active cycles", the edition badge, the separate headings "Departments" and "Projects".
+- **An org admin** sees the departments they are in, like everybody. All departments are in Settings, "Departments and teams". This keeps the sidebar a list of one's own places and keeps an org admin from reading names of projects they have no role in.
+- **A project** opens to Work items, Cycles, Modules, Views, Docs. **A list** opens to Work items, Views, Docs. **A request or issue type** opens the New request window on that type for those who may send it, and has "Open the builder" in its menu for those who may build it.
+- **"+"** at the organization, a department and a folder offers only what the person may add there; **three dots** hold Rename, Settings, People and roles, Move to, Delete. The picture shows both menus.
+- **Empty.** A person with no department and no project sees their pages and "More" only, without an empty section.
+- **Phone.** The sidebar is Plane's drawer. The tree keeps its indentation; a row is 44 px high.
+- **Why no entry "Requests" for everyone:** a person's requests are the tab "My requests" of Your work, and a list of request types is the picker of the New work item window and the tree itself.
 
 ### 3.2 What each person sees
 
-| Person | Sidebar | Your work tabs |
+| Person | In the organization's section | Your work tabs |
 |---|---|---|
-| Employee who only sends requests | New request, Home, Drafts, Your work, Stickies | Summary, Personal tasks, Requests, Activity |
+| Employee who only sends requests | Their department with the request and issue types they may send | Overview, Personal tasks, My requests, Drafts |
 | Approver | The same | Adds Approvals with a count |
-| Resolver | Adds Departments with their departments | Adds To resolve with a count |
-| Project member | Adds Projects and the Workspace section | Adds Assigned, Created, Subscribed |
-| Department manager | Departments rows also show Request types and a settings entry | As resolver |
-| Org admin | Workspace settings gains the organization pages (section 5.4) | As their other roles |
+| Resolver | The department with Requests and its number | Adds To resolve with a count, and My teams when in a team |
+| Editor of a project | The project under its department, or among the shared projects | Adds Assigned to me, and More (Created, Subscribed, Activity) |
+| Manager of a department | Everything in the department, with "+" and the three-dots menus | As resolver |
+| Org admin | Only the departments they are in. Settings gains the organization's pages (5.4) | As their other roles |
 
 Tabs that would be empty for good are not shown. A person who has never had an approval step has no Approvals tab; once they have had one, the tab stays and can be empty.
 
@@ -235,7 +231,7 @@ Tabs that would be empty for good are not shown. A person who has never had an a
 
 | Part | State | Notes |
 |---|---|---|
-| Workspace switcher | Changed | Shows the organization's logo and name (FR-01). "Create workspace" and the invitations list are removed: there is one workspace (`design.md`). |
+| The organization's name on top of the sidebar | Changed | Shows the organization's logo and name (FR-01). "Create workspace" and the invitations list are removed: there is one organization (`design.md`). The word "workspace" is not shown anywhere (TK-403). |
 | Search commands | Extended | Command menu, 8.8 |
 | Inbox icon | Extended | Plane's notifications page also lists request and approval notices (8.7) |
 | Help menu | Changed | Links set by org admins (FR-01.7), keyboard shortcuts, About. Plane's documentation, forum, "What's new" and version link are removed. |
@@ -276,11 +272,15 @@ Further marks on a stop: "Sara for Omar" when a stand-in decided (FR-16.4); a wa
 
 **Working statuses (FR-13.5).** A department's own status, such as "Waiting for supplier", shows its own name with the icon and family of the standard status it is linked to.
 
+**Work item statuses (FR-37).** The six groups in order, with Plane's group icons and one new one: Backlog (dashed ring), Todo (empty ring), In progress (half-filled ring), **Blocked** (ring with a horizontal bar, the orange family: somebody outside the assignee must act), Done (filled ring with a check), Cancelled (ring with a cross). Blocked never relies on colour: the icon and the group's name are always there. Further marks on an approval stop: a late step shows "Late by 1 day" in danger text, and a handed-over step "Handed over to {alternative} on {date}" (8.27).
+
 **Time targets.** `TimeTargetMeter` is an icon and a short text: clock and "1d 3h left"; warning triangle and "35m left" in warning text from 80% (FR-15.5); alert circle and "Late by 1h 20m" in danger text, semibold; pause and "Paused"; check and "Target met". **Project health** (FR-27.3) uses the same pattern: check and "On track" (emerald), warning triangle and "At risk" (yellow), alert circle and "Late" (crimson).
 
 ## 5. Integration map: every Plane page
 
 All 64 pictures of Plane v1.5.2 in `tmp/plane-screens/` were looked at, and the pages were opened in the running app. Each row says what the page does today, what this design adds, changes or removes, the file to extend, and who sees the result. "Unchanged" means the page stays exactly as Plane ships it, apart from the removals in section 7.
+
+**Version 2.0 (the structure).** The rows about the sidebar, Home, Drafts, Your work, Analytics, the Members pages and States were rewritten on 2026-12-17; section 3 and the pictures of [mockups/structure.html](mockups/structure.html) are the reference for them.
 
 State words: **Extended** gains something. **Changed** loses or swaps something. **Unchanged**. **Removed**.
 
@@ -289,9 +289,9 @@ State words: **Extended** gains something. **Changed** loses or swaps something.
 | Plane part | Today | Add, change or remove | File to extend | Who sees it |
 |---|---|---|---|---|
 | Top bar | Workspace switcher, command search, inbox, help, "Star us on GitHub", user menu | **Changed.** Remove the GitHub link. Logo and name from branding. | `C/navigation/top-navigation-root.tsx:94-95` | Everyone |
-| Sidebar, top list | New work item, Home, Drafts, Your work, Stickies | **Extended.** Count on Your work. Button label by what the person can create. | `C/workspace/sidebar/sidebar-menu-items.tsx:31`, `packages/constants/src/workspace.ts:201-281` | Everyone |
-| Sidebar, Workspace section | Projects, More: Views, Analytics, Active cycles, Archives | **Changed.** Add Clients. Remove Active cycles and the upgrade badges. | Same constants file; `C/workspace/sidebar/extended-sidebar-item.tsx:27`, `workspace-menu-item.tsx:21` | As section 3 |
-| Sidebar, Projects section | Collapsible tree of joined projects | **Extended.** The same component renders a second section, Departments. | `C/workspace/sidebar/projects-list.tsx:38`, `projects-list-item.tsx`, `project-navigation.tsx` | Resolvers, department managers |
+| Sidebar, top list | New work item, Home, Drafts, Your work, Stickies | **Changed.** Your work with its count, Inbox with the unread count, Stickies, Dashboards. Home and Drafts leave the sidebar: the start page is the overview of Your work, and Drafts is one of its tabs. Button label by what the person can create. | `C/workspace/sidebar/sidebar-menu-items.tsx:31`, `packages/constants/src/workspace.ts:201-281` | Everyone |
+| Sidebar, Workspace section | Projects, More: Views, Analytics, Active cycles, Archives | **Changed.** The section is gone. Its pages are in "More" at the end: Projects, Views, Templates, Archives, and Clients from M5. Analytics is reached from Dashboards. Active cycles and the upgrade badges are removed. | Same constants file; `C/workspace/sidebar/extended-sidebar-item.tsx:27`, `workspace-menu-item.tsx:21` | As section 3 |
+| Sidebar, Projects section | Collapsible tree of joined projects | **Changed.** One section headed by the organization's name: the tree of departments, folders, projects, lists and types that the person has a role in, then the shared projects (3.1). | `C/workspace/sidebar/projects-list.tsx:38`, `projects-list-item.tsx`, `project-navigation.tsx` | Everyone, each their own places |
 | Sidebar, bottom | "Community" badge that opens paid plans | **Removed.** | `C/sidebar/sidebar-wrapper.tsx:87`, `C/workspace/edition-badge.tsx:19` | Nobody |
 | Workspace menu | Switch workspace, create workspace, invitations, settings, sign out | **Changed.** One workspace: remove create and invitations. | `C/workspace/sidebar/workspace-menu-root.tsx` | Everyone |
 | Help menu | Documentation, forum, "What's new", shortcuts, version | **Changed.** Org admin links (FR-01.7), shortcuts, About (FR-01.5). | `C/workspace/sidebar/help-section/root.tsx:61-73` | Everyone |
@@ -303,28 +303,28 @@ State words: **Extended** gains something. **Changed** loses or swaps something.
 
 | Plane page | Today | Add, change or remove | File to extend | Who sees it |
 |---|---|---|---|---|
-| Home | Greeting, "Your quickstart guide" about Plane, Quicklinks, Recents, Stickies, Manage widgets | **Changed.** Remove the quickstart guide. Add widgets New request, Waiting for you, Shortcuts. | `C/home/home-dashboard-widgets.tsx:22` (the widget list), `C/home/root.tsx`, `C/home/widgets/` | Everyone. Shortcuts are set by org admins. |
-| Drafts | Half-written work items | **Extended.** Also lists request drafts, with the request type as the first chip. | `W/(projects)/drafts/`, `C/issues/workspace-draft/` | Everyone |
-| Your work, own page | Tabs Summary, Assigned, Created, Subscribed, Activity; person panel | **Extended.** Tabs Personal tasks, Requests, To resolve, Approvals, and Time in M6. A "Waiting for you" row on Summary. | `W/(projects)/profile/[userId]/navbar.tsx:25`, `mobile-header.tsx`, `packages/constants/src/profile.ts:10,19`, `C/profile/` | The person only |
+| Home | Greeting, "Your quickstart guide" about Plane, Quicklinks, Recents, Stickies, Manage widgets | **Removed** as a page. Its widgets Quick links and Recent, and our Shortcuts, are blocks of the overview of Your work (8.1). The quickstart guide is removed. | `C/home/home-dashboard-widgets.tsx:22` (the widget list), `C/home/root.tsx`, `C/home/widgets/` | Nobody |
+| Drafts | Half-written work items | **Changed.** A tab of Your work, with request drafts in it. The old address leads there. | `W/(projects)/drafts/`, `C/issues/workspace-draft/` | Everyone |
+| Your work, own page | Tabs Summary, Assigned, Created, Subscribed, Activity; person panel | **Extended.** The start page. Tabs Overview, Assigned to me, My teams, Personal tasks, My requests, To resolve, Approvals, Drafts, More, and Time in M6 (8.3). | `W/(projects)/profile/[userId]/navbar.tsx:25`, `mobile-header.tsx`, `packages/constants/src/profile.ts:10,19`, `C/profile/` | The person only |
 | Your work, someone else's page | The same tabs for another person | **Extended.** No private tabs. An Access tab says why this person can read what they can (FR-04.5). | Same files; `C/profile/sidebar.tsx` | Access tab: org admins and that person's managers |
 | Stickies | Personal notes | **Unchanged.** | | Everyone |
 | Inbox (notifications) | Notices about work items; All and Mentions | **Extended.** Request and approval notices in the same list, opening the peek view. A filter "Requests and approvals". | `W/(projects)/notifications/`, `C/workspace-notifications/root.tsx`, `notification-card/` | Everyone |
 | Projects | Cards of projects, create project | **Extended.** Table layout with health, budget, manager, client (FR-27.2). Create project asks for manager and client. | `W/(projects)/projects/`, `C/project/` | Project members, project managers |
 | Views (workspace) | Saved filters over all work items, in a table | **Extended.** Nested filter groups, share with an audience (FR-10). | `W/(projects)/workspace-views/`, `C/rich-filters/filters-row.tsx:34` | As Plane, plus audiences |
-| Analytics | Tabs Overview and Work items; project picker | **Extended.** Tabs Dashboards and Workload. Overview shows counts only to org admins who cannot open the items (FR-04.8). | `C/analytics/tabs.tsx:11`, `use-analytics-tabs.tsx`, `C/analytics/overview/` | Dashboards by audience. Workload: managers. |
+| Analytics | Tabs Overview and Work items; project picker | **Changed.** No sidebar entry. The page "Dashboards" (8.29) opens Plane's Overview and Work items tabs from its Ready-made tab. Overview shows counts only to org admins who cannot open the items (FR-04.8). Workload is a ready-made dashboard. | `C/analytics/tabs.tsx:11`, `use-analytics-tabs.tsx`, `C/analytics/overview/` | Dashboards by audience. Workload: managers. |
 | Active cycles | An offer for Plane's paid plan | **Removed** with its sidebar entry. | `W/(projects)/active-cycles/page.tsx:23`, `C/active-cycles/workspace-active-cycles-upgrade.tsx:77` | Nobody |
 | Archives | Archived projects' items | **Unchanged.** | | As Plane |
 
-### 5.3 Project pages, also used by a department's queue
+### 5.3 Project and list pages
 
 | Plane page | Today | Add, change or remove | File to extend | Who sees it |
 |---|---|---|---|---|
 | Work items: list, board, calendar, table, timeline | Plane's layouts with filters and Display | **Extended.** Custom field columns and filters, work item type as a property, nested filters. The same layouts show a department's requests. | `C/issues/issue-layouts/list/base-list-root.tsx:50`, `roots/`, `filters/`, `properties/` | Project members; resolvers and managers for a queue |
 | Timeline layout | Bars by start and due date | **Extended.** Dependency lines, baseline, milestones, day view (FR-22). | `C/gantt-chart/root.tsx:40`, `chart/main-content.tsx:48` | Project members |
 | Work item page | Title, property row, description, toolbar, activity and comments, Properties panel | **Extended.** Custom fields in the Properties panel, time logged, linked request. For a request: route, answers, readers, decision bar (8.4). | `C/issues/issue-detail/main-content.tsx`, `sidebar.tsx`, `sidebar-sections.tsx`, `issue-activity/` | Whoever can open the item |
-| Cycles, Modules | Plane's cycles and modules | **Unchanged.** Hidden for a department. | | Project members |
-| Views (project) | Saved filters of one project | **Extended.** Nested filters, audiences. A department has them too. | `C/views/`, `C/rich-filters/` | Project members; resolvers |
-| Pages and the page editor | Documents with Plane's AI menu | **Extended.** AI menu uses our server (section 9). Hidden for a department. | `C/pages/editor/ai/menu.tsx`, `ask-pi-menu.tsx` | Project members |
+| Cycles, Modules | Plane's cycles and modules | **Unchanged.** Absent in a list. | | Project members |
+| Views (project) | Saved filters of one project | **Extended.** Nested filters, audiences. A list has them too. | `C/views/`, `C/rich-filters/` | Project members; resolvers |
+| Pages and the page editor | Documents with Plane's AI menu | **Extended.** AI menu uses our server (section 9). Called Docs on screen (TK-403). | `C/pages/editor/ai/menu.tsx`, `ask-pi-menu.tsx` | Project members |
 | Intake | A suggestion box with accept and decline, off by default | **Unchanged**, off by default. Its settings text says to use a request type for requests to a department (section 10). | `C/project/settings/features-list.tsx:20` | Project members, when a project turns it on |
 | Project archives | Archived items | **Unchanged.** | | Project members |
 
@@ -333,18 +333,18 @@ State words: **Extended** gains something. **Changed** loses or swaps something.
 | Plane page | Today | Add, change or remove | File to extend | Who sees it |
 |---|---|---|---|---|
 | Workspace: General | Logo, name, size, address, timezone, delete workspace | **Changed.** Becomes the branding page: name, logos, favicon, main colour with preview, support contact, default language. Remove company size and delete. | `W/(settings)/settings/(workspace)/page.tsx`, `C/workspace/settings/workspace-details.tsx` | Org admins with the branding permission |
-| Workspace: Members | Members and three fixed roles, invite | **Changed.** People: manager, departments, groups, roles, invitations, deactivate (FR-02). Plane's role column is replaced by ours. | `W/(settings)/settings/(workspace)/members/` | Org admins with the people permission |
+| Workspace: Members | Members and three fixed roles, invite | **Changed.** People: manager, departments, teams, roles, invitations, deactivate (FR-02). Plane's role column is replaced by ours. | `W/(settings)/settings/(workspace)/members/` | Org admins with the people permission |
 | Workspace: Billing and plans | Offers for paid plans | **Removed.** | `W/(settings)/settings/(workspace)/billing/`, `packages/constants/src/settings/workspace.ts:44-47` | Nobody |
 | Workspace: Exports | Export work items | **Extended.** Imports and exports: CSV import as a wizard (FR-28). | `W/(settings)/settings/(workspace)/exports/` | Holders of the import or export permission |
 | Workspace: Webhooks, Integrations | Outgoing calls to other systems | **Removed** from the menu while their endpoints are off (`design.md`). | `packages/constants/src/settings/workspace.ts` | Nobody |
-| Workspace: new entries | | **New pages:** Departments and groups, Roles and access, Audit log (section 6). | `packages/constants/src/settings/workspace.ts` | Org admins by permission |
+| Workspace: new entries | | **New pages:** Departments and teams (8.31), Roles, Statuses (8.30), Labels, Audit log (section 6). | `packages/constants/src/settings/workspace.ts` | Org admins by permission |
 | Project: General | Name, description, cover, identifier, network | **Extended.** Client, manager, budget, health (FR-21, FR-27). | `W/(settings)/settings/projects/[projectId]/page.tsx` | Project managers |
-| Project: Members | Members, project lead, default assignee | **Changed.** Members come from people and audiences. For a department: resolvers and managers. | `.../members/` | Project managers, department managers |
+| Project: Members | Members, project lead, default assignee | **Changed.** The page gives way to the window "People and roles" (8.26), the same for every place. | `.../members/` | Managers of the place |
 | Project: Features | Switches for Cycles, Modules, Views, Pages, Intake, with upgrade badges | **Changed.** Remove the upgrade badges and paid rows. | `C/project/settings/features-list.tsx:20` | Project managers |
-| Project: States | States in five groups | **Extended.** For a department these are its working statuses (FR-13.5). The fixed request statuses are shown locked. | `.../states/` | Project and department managers |
+| Project: States | States in five groups | **Changed.** Shows the status set the project uses, in six groups with Blocked; read-only where the set is shared (8.30). A department's request statuses stay fixed (FR-13.5). | `.../states/` | Maintainers and managers |
 | Project: Labels, Estimates | Plane's labels and estimates | **Unchanged.** Estimates loses its documentation link and upgrade badge. | `C/estimates/root.tsx`, `create/stage-one.tsx:55` | Project managers |
 | Project: Automations | Auto-archive and auto-close | **Extended.** Rules with conditions and actions, and the section "Repeating work" with the project's schedules (FR-17, FR-24, 8.25). | `.../automations/` | Project and department managers |
-| Project: new entries | | **New pages:** Work item types (for a department: Request types), Custom fields (section 6). Templates are not a settings page: they have one page in the sidebar (8.25). | `packages/constants/src/settings/project.ts` | Project and department managers |
+| Project: new entries | | **New pages:** Work item types, Custom fields (section 6). A department's settings are one page with the tabs General, Folders, Statuses, Labels, Work item types, Custom fields, Automations; its request types are places in the sidebar. Templates are not a settings page: they have one page in the sidebar (8.25). | `packages/constants/src/settings/project.ts` | Project and department managers |
 | Profile: Profile, Security, Activity | Name, picture, password, own activity | **Unchanged.** Password hidden when single sign-on is the only method. | | Everyone |
 | Profile: Preferences | Theme, timezone, language, first day of week | **Extended.** Arabic in the language list. Leave and stand-in (FR-16). | `(all)/settings/profile/[profileTabId]/page.tsx`, `C/profile/` | Everyone |
 | Profile: Notifications | Email switches for work items | **Extended.** Switches for requests, approvals and time targets (FR-14). | Same | Everyone |
@@ -355,7 +355,7 @@ State words: **Extended** gains something. **Changed** loses or swaps something.
 | Plane page | Today | Add, change or remove | File to extend | Who sees it |
 |---|---|---|---|---|
 | Sign-in | Email, password or code, other providers, links to Plane's terms | **Changed.** Brand band with logo and name, the organization's sign-in methods, no links to Plane. No sign-up. | `C/auth-screens/auth-base.tsx:17`, `C/account/terms-and-conditions.tsx:17-18` | Everyone |
-| Onboarding, create workspace, workspace invitations | Plane's first-run pages | **Removed.** Invitations land on sign-in and then on Home. | `(all)/workspace-invitations/page.tsx`, `(all)/create-workspace/`, `(all)/onboarding/` | Nobody |
+| Onboarding, create workspace, workspace invitations | Plane's first-run pages | **Removed.** Invitations land on sign-in and then on Your work. The page behind a team's invite link is new (8.31). | `(all)/workspace-invitations/page.tsx`, `(all)/create-workspace/`, `(all)/onboarding/` | Nobody |
 | Error and not-found pages | "Something went wrong" with links to Plane's support, status page and social account | **Changed.** Plain text, Reload, Go to home, the organization's support contact. Not-found says the same for "does not exist" and "not yours" (FR-04). | `apps/web/app/error/prod.tsx:18-28` | Everyone |
 | Admin console: General | Instance name, telemetry switch | **Changed.** Remove the telemetry text and link. | `apps/admin/app/(all)/(dashboard)/general/form.tsx` | Console account |
 | Admin console: Email | Mail server form, send test | **Extended.** Password never shown, deleted when the server changes, delivery failures list (FR-30). | `apps/admin/app/(all)/(dashboard)/email/email-config-form.tsx:64-108`, `test-email-modal.tsx:36` | See section 10, point 3 |
@@ -376,9 +376,11 @@ Each of these was first tried against a Plane page. The reason says why none fit
 |---|---|---|---|---|
 | 1 | Work item types and forms (for a department: Request types) | Project settings, under Work structure | Plane CE has one fixed form for every work item. There is no form builder and no ordered approval steps. One builder serves both projects and departments, with tabs Form, Approval, Time targets, Help links. | 09, 12, 15, 18 |
 | 2 | Custom fields | Project settings, under Work structure | Plane CE has no fields beyond its fixed properties. Labels cannot hold a number, a date or a formula. | 08, 19 |
-| 3 | Templates, with the editor of one template and the table for creating many | The sidebar's Workspace section, under Projects (8.25) | Plane CE has no templates, and no page that lists things of three kinds across projects. A template is used in several projects, so project settings would hide it from the people who use it. | 24 |
-| 4 | Departments and groups | Workspace settings | Plane knows members and projects only. It has no organization structure to attach managers, queues and audiences to. | 03 |
-| 5 | Roles and access | Workspace settings | Plane has three fixed roles. Editable roles and grants need a page of their own. | 04 |
+| 3 | Templates, with the editor of one template and the table for creating many | The sidebar's section "More" (8.25) | Plane CE has no templates, and no page that lists things of three kinds across projects. A template is used in several projects, so project settings would hide it from the people who use it. | 24 |
+| 4 | Departments and teams, with a team's page (8.31) | Settings | Plane knows members and projects only. It has no organization structure to attach managers, queues and audiences to. | 03 |
+| 5 | Roles, and the window People and roles of a place (8.26) | Settings; the three-dots menu of every place | Plane has three fixed roles and one Members page per project. Editable roles and one window for every kind of place need their own. | 04 |
+| 8 | Dashboards (8.29) | The sidebar, among the person's pages | Plane's Analytics has fixed charts. A grid of widgets that a person arranges does not exist. | 20 |
+| 9 | Statuses and Labels of the organization and of a department (8.30) | Settings; a department's settings | Plane keeps states and labels per project only. | 37 |
 | 6 | Audit log | Workspace settings | Plane records activity per work item only. There is no organization-wide record, and none of sign-ins or settings. | 06 |
 | 7 | Clients: list and client page | Sidebar, Workspace, More | Plane has no client. A module or a label cannot carry contacts, logos for reports, or a list of that client's projects. | 21 |
 
@@ -444,15 +446,15 @@ Every place found where the product advertises Plane, offers a paid plan, or lin
 
 Each screen names the Plane page it extends, then only what is added. Pictures are in the mockup under the section number given. States use the words of [voice.md](voice.md).
 
-### 8.1 Home (FR-11.1, 11.4, 13.7, 14.1, 01.7) · mockup 6
+### 8.1 The start page: the overview of Your work (FR-29.4, 11.1, 11.4, 13.7, 14.1, 01.7, 38.6) · structure picture, screen 1
 
-Extends Plane's Home and its widget list. A widget is a heading with one action button over one card, exactly as Quicklinks is today. "Manage widgets" still shows, hides and orders them.
+Plane's Home is gone; the app opens on the first tab of Your work (TK-402). The picture shows it in every combination. In words only what it cannot show:
 
-- **New request.** The question "What do you need, Sara?", a search field, the six request types the person used most or, for a new person, the six most used. "All request types" opens the New work item window with the picker open. Typing filters all types by name and keywords in both languages. Choosing one opens the window on that type. **Empty:** "No request types are open to you yet. Ask {support contact}."
-- **Waiting for you.** At most five rows: decisions to make, and resolved requests asking "Is it fixed?". A decision row has one button, "Read and decide", which opens the peek view. It has no Approve button: a decision is final and needs the request in front of the person (FR-12.12). A confirmation row has "Yes, close it" and "Reopen". **Empty:** the widget is not shown.
-- **Shortcuts.** Cards with a title, one line and a link, set by org admins (FR-01.7). They use the markup of the cards Plane's quickstart guide used. **Empty:** not shown.
-- **Loading:** each widget shows Plane's widget skeleton. **Error:** "Could not load this. Retry." inside the widget; the others still work.
-- **Chosen:** widgets in Plane's Home. **Rejected:** a portal page with its own layout, because it would be a second landing page.
+- **Main column:** up to three counters (decisions to make, requests to resolve, tasks due today; one that can never apply is absent), then "Assigned to me" and "My teams" with their first rows and "See all".
+- **Side column:** "What do you need?" (the request search with the six most used types), "Personal tasks" (today and overdue, with tick boxes and "Only you"), then Plane's widgets "Quick links" and "Recent" and the organization's shortcuts. Plane's "Manage widgets" orders and hides the blocks of this column.
+- **Empty, first visit:** the counters are absent, "Assigned to me" says "Nothing is assigned to you." and the side column leads with "What do you need?". **Loading:** each block has Plane's widget skeleton. **Error:** "Could not load this. Retry." inside the block; the others still work.
+- **Phone:** one column: counters, What do you need?, Assigned to me, My teams, Personal tasks, the rest.
+- **Chosen:** one start page that is the person's own work. **Rejected:** Home beside Your work, because the two listed the same things under two names.
 
 ### 8.2 New work item window (FR-09.3, 11.2, 11.3, 11.5, 11.7, 12.4, 18.2, 29.1) · mockup 5
 
@@ -465,19 +467,21 @@ Extends Plane's window. One window creates a work item, a request or a personal 
 - **States.** Sending: the button reads "Sending…" and is disabled; a second press does nothing (FR-11.5). Sent: the window closes and a toast says "Request IT-142 sent. Waiting for Mona Aziz." with "Open". Failed: the window stays, the answers stay, and a line above the footer says "Not sent. Check your connection and send again." A type that was closed while the form was open: "This request type is no longer open. Your answers are saved as a draft."
 - **Phone.** The window is full screen, one column; the two blocks are collapsed rows above the footer.
 
-### 8.3 Your work (FR-29, 12.7, 12.8, 13.3, 14.1, 16, 25.3) · mockup 2 and 12
+### 8.3 Your work (FR-29, 12.7, 12.8, 13.3, 14.1, 16, 25.3, 38.6) · mockup 2 and 12; structure picture, screens 1 and 5
 
 Extends Plane's profile page on the person's own address. New tabs use Plane's list layout, with its layout switch, filter and Display controls in the header. Every row opens Plane's peek view, so reading and deciding never leaves the list.
 
 | Tab | Rows | Groups | Row content | Empty |
 |---|---|---|---|---|
-| Summary | | | A "Waiting for you" row of three cards before Overview: decisions, requests to resolve, personal tasks due today. Each opens its tab. | Cards with 0 are not shown |
+| Overview | | | The start page, 8.1 | See 8.1 |
+| Assigned to me | Plane's tab "Assigned" | | Unchanged | Plane's |
+| My teams | What waits for the person's teams (8.28) | One per team | As Assigned to me and To resolve, with "Take it" and "Join" | "Nothing waits for your teams." |
 | Personal tasks | The person's own tasks (FR-29.1) | Overdue, Today, Next 7 days, Later, No date, Done; or the priorities; or none | Tick box, title, signs for a repeat and a coming reminder, checklist count, due date, priority. The tick box on a task that repeats adds the next one. A click opens the task at the side with Plane's property rows: due date, priority, reminder (a day, then a time), repeat (daily to yearly, every how many, which days). Its menu has "Move to a project", which asks for the project and says who will see the task and that it cannot be made personal again. Plane's add row at the end of each group that says what a new task gets: Today, Next 7 days (tomorrow), Later (in 8 days), No date, or the priority. As a board, each group is a column, and a card dropped on it gets the same. Plane's layout switch (list, board) and Display menu stand in the header and set "Group by" (due date, priority, none), "Order by" (due date, priority, last created, title) and "Show done tasks". A line under the tabs: "Only you can see your personal tasks. Managers and org admins cannot." | "Nothing here yet. Add a task only you can see." |
-| Assigned | Plane's tab | | Unchanged | Plane's |
-| Requests | Requests the person sent | Needs your answer, Under way, Closed | Code, title, status with the step in words, who has it. "Needs your answer" rows carry their buttons. A link "2 drafts" opens Drafts. | "You have not sent a request yet." with "New request" |
+| My requests | Requests the person sent | Needs your answer, Under way, Closed | Code, title, status with the step in words, who has it. "Needs your answer" rows carry their buttons. A link "2 drafts" opens the Drafts tab. | "You have not sent a request yet." with "New request" |
 | To resolve | Requests assigned to the person, then unassigned ones in their departments | Assigned to you, Unassigned in {department} | Status, requester, time target, priority, and Take on unassigned rows | "Nothing to resolve." |
 | Approvals | Steps waiting for the person, oldest first | Waiting for your decision, For {person}, on leave until {date} | Requester, the step as a small route and words, how long it has waited. No decision buttons in the row. A "Decided" filter shows past decisions. | "No decisions waiting." |
-| Created, Subscribed, Activity | Plane's tabs | | Unchanged | Plane's |
+| Drafts | Plane's drafts and request drafts (8.6) | | Plane's draft rows | Plane's |
+| More: Created, Subscribed, Activity | Plane's tabs, behind one tab "More" | | Unchanged | Plane's |
 | Time (M6) | The week's logged time | | TimesheetGrid | "No time logged this week." |
 
 - **Deciding.** The peek view shows the request (8.4) with the DecisionBar pinned to its bottom edge. After a decision the next row opens, and a toast says what was recorded. When the list is done: "No decisions waiting."
@@ -494,7 +498,7 @@ Extends Plane's work item page. The peek view shows the same blocks in one colum
 |---|---|---|
 | Breadcrumb | Project, Work items, code | Department, Requests, code |
 | Title | Editable title | The same. Read-only after sending, except for the requester while changes are requested. |
-| Property row | State, priority, assignee, start, due | Status with icon and words, priority, resolver or "Not assigned yet", sent date, needed-by date. Cells size to their text and wrap. |
+| Property row | State, priority, assignee, start, due | Status with icon and words, priority, the team and the resolvers or "Nobody has taken it" (8.28), sent date, needed-by date. Cells size to their text and wrap. |
 | Route | None | ApprovalRoute in a bordered panel, with the status sentence above it (section 4). Across at 640 px or more, downward below that. |
 | Description | Rich text | The answers of the form as labels and values, attachments as file chips. Under it one line: "Answers cannot be changed while approvers decide." |
 | Toolbar | Add sub-work item, relations, link, attachment | "Create a linked task" opens the New work item window with the request linked. Relations, link and attachment stay. |
@@ -502,20 +506,22 @@ Extends Plane's work item page. The peek view shows the same blocks in one colum
 | Properties panel | Details, Project structure, meta lines | Request type, Department, Requester; Time targets: Respond and Resolve as sentences with the TimeTargetMeter; "Who can read this" as a list of people and roles, ending with "Org admins cannot read it." or the opposite; "Sent by" in the meta lines. |
 | Bottom edge | None | DecisionBar for the current approver. For the requester of a resolved request: "Is it fixed?" with "Yes, close it" and "Reopen", then the rating (FR-18.3). |
 
-- **By person.** Requester: Cancel request in the page menu, Edit and send again while changes are requested. Approver: DecisionBar. Resolver: the status cell is Plane's state dropdown with the department's working statuses, plus Take, Assign, Resolve. Manager: also Reassign. Each sees at most two actions that are theirs.
+- **By person.** Requester: Cancel request in the page menu, Edit and send again while changes are requested. Approver and, once a step is handed over, its alternative (8.27): DecisionBar. Resolver: the status cell is Plane's state dropdown with the department's working statuses, plus Take it or Join, Assign, Resolve. Manager: also Reassign and Give to a team. A Reader of the type reads and comments. Each sees at most two actions that are theirs.
 - **DecisionBar.** "Your decision on step 2, IT budget. It is final and is recorded with your name." Reject, Send back, Approve. Approve is the main button at the end edge. Reject and Send back open a reason field in the bar and a confirm button that names the action, "Reject request". Approve has no confirmation (section 14, conflict 2). Deciding for someone on leave shows "You decide for Omar Khalil."
 - **States.** Loading: Plane's item skeleton, route as grey stops. Error: Retry. No access and not found: the same not-found page. Decided by someone else while open: the bar is replaced by "Omar Khalil approved this step a moment ago." Emergency access (FR-04.11): read-only, with a banner that stays (8.13).
 - **Chosen:** Plane's item page. **Rejected:** a request page of our own, because comments, activity, attachments, links, the peek view and keyboard shortcuts would all be built twice.
 
-### 8.5 A department's queue (FR-13.3, 13.4, 13.5, 15.5) · mockup 3
+### 8.5 A department's Requests page (FR-13.3, 13.4, 13.5, 13.9, 13.10, 15.5) · structure picture, screen 4
 
-Extends Plane's work item page for a project: the same header, five layouts, filter, Display and Analytics buttons. Reached from the sidebar's Departments section.
+One row "Requests" under each department in the sidebar, with the number of open ones. The page uses Plane's work item page header and list rows; the board, table and calendar follow when the queue store adapter exists (`design.md` 8.4).
 
-- **Rows.** Code, title, then chips in Plane's chip style: status with the step in words, requester, time target, Take when unassigned, priority, resolver. Time target chips read "6h left to respond", "35m left to respond" in warning colour with a triangle, "Late by 1h 20m" in danger colour with a filled icon, "Paused", "Target met".
-- **Grouping** is by status by default. Display offers request type, resolver, priority and requester. The board layout has one column per status; a card moves only where the lifecycle allows, and a refused move says why. Table adds the form's fields as columns.
-- **Header.** "New request" opens the window on this department's types. Saved views appear under Views in the sidebar, for example "Unassigned" and "Late".
+- **One-press filters** in the header, each with its number: All, Waiting for approval, Open, In progress, Resolved, Late. They are Plane's filter chips, preset; the filter bar stays for everything else.
+- **A row:** code, title, the type with its icon, then chips: the status with the approval step in words ("Step 2 of 3 · IT budget · waiting for Huda Al-Sayed · 2 days"), requester, team and resolvers with "Take it" when nobody has it, the time target ("6h left to respond", "Late by 1h 20m" in the danger colour with a filled icon, "Paused", "Target met"), priority.
+- **Grouping** is by status by default. Display offers type, team, resolver, priority and requester.
+- **Header:** "New request" opens the window on this department's types.
 - **No add row.** A request always starts from a request type.
-- **States.** Empty: "No requests in this view." Loading: Plane's skeleton. Error: Retry. A request the resolver may not read, such as one restricted to managers, is absent, and the count does not include it.
+- **Who sees what:** the page lists what the person may open as resolver, reader or manager of each type; other requests are absent and not counted. Somebody who is only the requester or an approver finds those requests in Your work.
+- **States.** Empty: "No requests here." Empty under a filter: "No requests match." with "Clear the filter". Loading: Plane's list skeleton. Error: "Could not load the requests. Retry."
 
 ### 8.6 Drafts (FR-11.5)
 
@@ -535,7 +541,9 @@ A tab of Analytics for managers. The WorkloadGrid shows people by days or weeks,
 
 ### 8.10 Request type builder (FR-04.9, 07.3, 09, 12.1 to 12.3, 12.9, 15.1, 15.6, 18.1)
 
-**Lives in:** Project settings, Work item types; for a department, Request types. New page 1 in section 6.1.
+**Lives in:** a request type and an issue type are places of the sidebar's tree (3.1); "Open the builder" in their menu opens this page. New page 1 in section 6.1.
+
+**Version 2.0.** The drawing below is of version 1. Two tabs changed. **Approval:** each step also has an alternative, a time target and the switch "Hand over when late" (8.27); "Remind after, escalate after" is replaced by the time target. **People:** the four lines "Who can request", "Who resolves", "Who can also view" and who builds are roles on the type and open the window "People and roles" (8.26); a team stands where the drawing says "Group". The picture is screen 3 of the structure mockup.
 
 ```
 Requests > IT > Request types > New device            Draft of version 4      [Preview] [Publish]
@@ -567,7 +575,7 @@ People tab:
 ```
 
 - **Chosen:** tabs, one per question a manager asks, with the form as a three-pane builder and the chain as an ordered list. **Rejected:** a flowchart canvas for the chain, because a chain is strictly in order (FR-12.1) and a list tells the truth with less to learn. **Rejected:** one long settings page, because it buries the chain.
-- Preview opens the form as a requester would see it, with a language switch. Publish opens a checklist dialog; it refuses with "Add at least one resolver before publishing." when the list is empty (FR-09.7), and warns when a text has no Arabic or English. After publishing: "Published as version 4. Requests already sent keep version 3."
+- Preview opens the form as a requester would see it, with a language switch. Publish opens a checklist dialog; it refuses with "Add at least one resolver before publishing." when nobody holds the Resolver role for the type, here or from above (FR-09.7), and warns when a text has no Arabic or English. After publishing: "Published as version 4. Requests already sent keep version 3."
 - Below 768 px the builder is read-only, with the line "Open this on a larger screen to edit."
 - **Empty:** a new form shows "Add your first question from the list." **Loading:** skeleton panes. **Error:** unsaved changes stay in the page with "Not saved. Try again." **No access:** not-found page.
 
@@ -872,7 +880,7 @@ Each row names the Plane page it extends or the new page it is. The layout decis
 | Screen | FR | Built from | Decision |
 |---|---|---|---|
 | Sign-in | 01.2, 05 | Sign-in template with brand band | Two panes: the band with logo, name and support contact; the sign-in buttons. Refusals say what to do: "This Google account is not on example.org. Use your work account." and "You have not been invited yet. Ask {support contact}." |
-| Departments and groups | 03 | New page in Workspace settings; propel Table, AudiencePicker | List beside members. Deleting a group in use is refused with the list of places that use it. |
+| Departments and teams | 03 | New page in Settings; propel Table, AudiencePicker | See 8.31. Deleting a team in use is refused with the list of places that use it. |
 | Roles and access | 04.1 to 04.4, 04.14 | New page in Workspace settings | A role is a checklist of permissions grouped by area. A grant row reads as a sentence: "IT support are Resolvers in the IT department." For everyone except org admins, permissions the person lacks are disabled with the reason. Org admins are the one exception (`design.md` section 15, conflict 1); when they grant themselves access the dialog of section 8.13 appears. |
 | Audit log | 06 | New page in Workspace settings; propel Table, Plane's filter row | Columns: when, who, what, where from, before and after. Items appear as codes only. For an item the admin cannot open, the row shows the time, action, department and code, and hides who acted and the details (`design.md` section 15, conflict 2). "Open" is offered only if the admin may open the item, otherwise "Open with emergency access". Export from the header. No edit or delete control exists. |
 | Sign-in methods | 05.6, 05.7 | Plane's Authentication page of the admin console (`apps/admin/app/(all)/(dashboard)/authentication/`) | In workspace settings, page "Sign-in". One card per method with a switch; a switch that cannot be used says why beside it. Google's card holds client ID, client secret (never shown), approved domains, the callback address with Copy, and "Test", which opens Google in a window of its own and shows the result on the page. Password has no test button: switching it on runs its test. Saving other settings switches Google off, and the form says so first. Switching a method off asks first. The last working method stays on. |
@@ -1276,6 +1284,95 @@ Extended, not new: the outline (Plane's list layout and sub-work-item rows), the
 | Notice: run finished | {done} of {total} created from {name}. · Open the result | أُنشئ {done} من {total} من القالب {name}. · فتح النتيجة |
 | Notice: left the project | {person} shared a template that was saved from {project} with {audience}. It holds the titles and descriptions of {count} work items, and no people, comments or files. | مشاركة من {person} لقالب حُفظ من {project} مع {audience}. يضم القالب عناوين {count} عناصر عمل وأوصافها، دون أشخاص أو تعليقات أو ملفات. |
 | Notice: schedule paused | The schedule "{name}" in {project} is paused. {reason} | توقف جدول التكرار «{name}» في {project}. {reason} |
+
+### 8.26 People and roles of a place, and moving a place (FR-04.3, 04.5, 04.15 to 04.18, FR-36.9 to 36.12) · structure picture, screens 2 and 6
+
+**People and roles** is one window for every place: the organization, a department, a folder, a project, a list, a request type and an issue type. It opens from the three-dots menu in the sidebar and from Plane's project settings, where it takes the place of the Members page. It is Plane's modal at its large size with Plane's table rows.
+
+- **A row:** the person, team or department, the role as a dropdown, and where the role comes from: "Here", or "From IT" as a link to that place's window. A row that comes from above cannot be changed here; its dropdown is absent.
+- **"Add people"** opens the AudiencePicker (8.11) and a role dropdown that offers only roles the person may give here (their own keys, and for the organization only Admin, Requester, Reader and Editor). A role nobody may give on the organization is absent there, not greyed.
+- **The line on top** says in one sentence what a role on this place reaches: "A role on IT also holds for everything inside IT, also for what is added later."
+- **The default of a department** is the first row: "Everyone in IT · Reader". Its Manager changes or removes it like any row.
+- **"Why"** on a row opens the AccessExplainer (8.12) for that person.
+- **A request or issue type** shows four fixed questions over the same rows: who may send, who resolves, who may read all of them, who builds. Approvers are listed read-only with "From the approval steps".
+- **States.** Loading: Plane's table skeleton. Saving a row: its dropdown shows a spinner; a refused change says why in the row ("You cannot give a role that holds more than yours."). The last Manager cannot be removed: "A place needs a manager. Name another one first." Empty cannot happen: a place always has a Manager or the organization's admins.
+- **Below 640 px** the window is a full-screen sheet and a row is two lines.
+
+**Moving** opens from "Move to" in the three-dots menu, and from a drop on another department or folder.
+
+1. Choose the target in the tree; places the person may not move into are absent.
+2. The window shows what changes before anything happens: who gains access, who loses it, who keeps it, each as a count with the names under it, and where it applies the statuses that are mapped and the labels that stay or go. A line that comes from a place the person may not see is counted and not named.
+3. "Move" does it. When something changed in between, the window says "Something changed while you were reading. Look again." and shows the new preview.
+
+A move of a project to a place where nobody gains or loses says so in one line and needs one press. After a move, the managers of both places are told in their inbox.
+
+| Text | English | Arabic |
+|---|---|---|
+| Window title | People and roles of {place} | الأشخاص والأدوار في {place} |
+| Comes from | From {place} | من {place} |
+| Add | Add people | إضافة أشخاص |
+| Flow line | A role on {place} also holds for everything inside it, also for what is added later. | الدور في {place} يسري على كل ما بداخله، وعلى ما يُضاف لاحقًا. |
+| Move title | Move {name} | نقل {name} |
+| Gain | {count} people will gain access | سيحصل {count} أشخاص على الوصول |
+| Lose | {count} people will lose access | سيفقد {count} أشخاص الوصول |
+| Nobody | Nobody gains or loses access. | لا أحد يحصل على وصول أو يفقده. |
+| Button | Move | نقل |
+| Changed | Something changed while you were reading. Look again. | تغيّر شيء أثناء القراءة. راجِع المعاينة من جديد. |
+
+### 8.27 Approval steps: alternative, time target, handing over (FR-12.2, 12.11, 12.14 to 12.17) · structure picture, screen 3
+
+Extends the Approval tab of the request type builder (8.10). A step is a card in an ordered list, as before, with three more parts:
+
+- **Alternative:** an AudiencePicker limited to people and teams, "Who decides when this step is handed over or has nobody left".
+- **Time target:** a number and a unit (working hours or days). Under it the sentence that it produces: "The approver is reminded after 1 day. After 2 days the step shows as late."
+- **Hand over when late:** a switch that can be turned on only with a time target and an alternative. Its help line: "After 2 days the alternative is asked as well. Nobody is approved automatically."
+- On a request (8.4) the route shows a late step with the danger colour and "Late by 1 day"; after handing over, "Handed over to Finance approvers on 12 Dec". The approver and the alternative can both decide; the first decision counts.
+- **Phone:** the builder is read-only below 768 px, as before.
+
+### 8.28 Team and assignees (FR-38) · structure picture, screen 5
+
+- **On a work item and a request:** one row "Team" above the assignees in the Properties panel and the peek view, and one chip in the New work item window. The dropdown lists only the teams that can do the work in that place. With a team and no assignee the row shows "Nobody has taken it" and the button "Take it"; with assignees, "Join" for a member of the team who is not one of them, and "Leave" for one who is.
+- **Your work, tab "My teams":** one group per team the person is in, with what waits for that team and is not finished: tasks and requests in the same rows as "Assigned to me" and "To resolve", unassigned first. The count on the tab is what nobody has taken. The block on the overview shows the first five.
+- **In lists and boards:** "Team" is a column, a filter and a grouping like any property.
+- **States.** A person in no team has no tab and no block. Empty tab: "Nothing waits for your teams." Two people take at once: the second sees "Mona Aziz took it a moment ago." with "Join".
+
+### 8.29 Dashboards (FR-20) · structure picture, screen 7
+
+One page in the sidebar with the tabs Mine, Shared with me and Ready-made, in Plane's list page parts; a project and a list have a tab "Dashboards" with their own. 8.19 stays as the description of the editor drawer and the filter row; what it calls a card is a widget on screen.
+
+- **The grid:** 12 columns, rows of 92 px. A widget is moved by its header and resized by its end edge, its bottom edge and its corner. While the pointer moves, an outline shows where the widget will land and the others make room only then. Below 768 px: one column, no handles.
+- **Without a pointer:** the header takes focus; arrow keys move by one cell, Shift and arrow keys resize, and the widget's menu has Move up, Move down, Wider, Narrower, Taller, Shorter. The new place is announced.
+- **"Add a widget"** opens a gallery grouped by kind (number, chart, table, task list, calendar, goal, text) with a small preview of each; choosing one opens the editor drawer of 8.19.
+- **Ready-made** lists dashboards that come with the product, and "Analytics: Overview" and "Analytics: Work items", which open Plane's two pages. "Copy" makes the person's own from a ready-made one.
+- **States.** Empty Mine: "You have no dashboard yet." with "New dashboard" and "Look at the ready-made ones". A widget whose source the viewer may not read shows "You cannot see the data of this widget." in its frame. Loading: the frames with Plane's skeleton. Saving a layout that changed elsewhere: "This dashboard was changed by someone else. It was loaded again."
+
+### 8.30 Statuses by group (FR-37) · structure picture, screen 8
+
+"Statuses" is a page of the organization's settings and a tab of a department's settings; a project's States page (Plane's) shows the set it uses.
+
+- **A set** is drawn as Plane draws a project's states: six groups in order (Backlog, Todo, In progress, Blocked, Done, Cancelled), each with its statuses, "+" per group, drag to reorder inside a group, colour, the default mark. Names have an English and an Arabic field.
+- **A project that uses a shared set** shows it read-only with one line: "These statuses come from the set {name} of {place}." and, for whoever may change it, "Open the set". "Use another set" opens the mapping: each status of today beside the status it becomes, with the number of work items, and a dropdown where no status of the same group exists.
+- **Deleting a status in use** asks where its work items go, with the number.
+- **Blocked** has its own icon and the warning colour family (section 4). It counts as unfinished everywhere.
+- **States.** A set needs one status in Todo and one in Done; removing the last one is refused with that sentence. Loading: Plane's states skeleton.
+
+### 8.31 Departments and teams, a team's page, joining (FR-03) · structure picture, screen 9
+
+- **Settings, "Departments and teams":** Plane's settings list. Departments as rows that open their settings; under "Teams of the organization" and under each department its teams with the number of members and the leads.
+- **A team's page:** members with a "Lead" mark, "Add people" for a lead, the places where the team has a role (read-only, with links for whoever may open them), and what waits for the team. A team without a lead says who decides instead: "No lead. The managers of IT decide."
+- **Invite link** (leads): "Create a link" shows it once with "Copy" and the date it ends, seven days later; "End the link" ends it at once. One line says who can use it: "Works for people with an address at {domains}. You approve each one."
+- **Waiting to join:** a list on the team's page with "Approve" and "Decline" per row, and a notice in the lead's inbox.
+- **The page behind the link** (before sign-in): the organization's logo and name, "Sign in to ask to join a team." and the sign-in methods. It never names the team. After sign-in: "Your request to join {team} waits for its lead." A person from another address: "This link works only for people of {organization}."
+- **Asking to join:** in the profile menu "Teams", a list of the teams that allow it with "Ask to join".
+
+### 8.32 Floating stickies (FR-35)
+
+A sticky's menu has "Pin". A pinned sticky leaves the Stickies page and floats over every page and window, above panels and below toasts.
+
+- **Move** it by its top bar: while it is dragged, an outline shows where it will land, and it stays inside the window. **Resize** by the corner, within a smallest and a largest size. **Fold** to its top bar with the first line of text. **Hide all** and show them again with one button beside the assistant's, which carries the number of pinned stickies.
+- **Unpin** puts it back on the Stickies page. At most ten are pinned; the eleventh says "Ten stickies are pinned. Unpin one first."
+- On a phone pinned stickies are folded in one stack at the bottom and open one at a time. In Arabic the place mirrors.
+- Keyboard: the sticky's bar takes focus; arrow keys move it, Shift and arrow keys resize it, Escape folds it.
 
 ## 9. AI screens (FR-31, FR-32) · mockup 9
 
@@ -1736,36 +1833,40 @@ Feedback rules: a press shows its state within 100 ms; an action that takes more
 |---|---|
 | FR-01 Branding, no promotions | Workspace settings, General (8.14); sign-in; help menu and About; section 7 |
 | FR-02 People, managers, invitations | Workspace settings, Members (8.22) |
-| FR-03 Groups and departments | New page Departments and groups; AudiencePicker (8.11); a department's settings in Plane's project settings layout |
-| FR-04 Roles and access | New page Roles and access; Access tab on a person (8.12); Analytics Overview and emergency access (8.13); "Who can read this" (8.4); not-found page |
+| FR-03 Departments and teams | New page Departments and teams, a team's page, the page behind an invite link (8.31); AudiencePicker (8.11) |
+| FR-04 Roles and access | The window People and roles of every place (8.26); new page Roles; Access tab on a person (8.12); Analytics Overview and emergency access (8.13); "Who can read this" (8.4); not-found page |
 | FR-05 Sign-in | Sign-in page; admin console Authentication |
 | FR-06 Audit log | New page Audit log (8.23) |
 | FR-07 Arabic and right-to-left | Every page; rules in 2.5 and 2.7; section 10, points 10 and 11 |
 | FR-08 Custom fields | New page Custom fields (8.16); Plane's Properties panel, list columns and filters |
 | FR-09 Work item types and forms | New page Work item types and forms (8.10); New work item window (8.2) |
 | FR-10 Filters and saved views | Plane's filter row and Views (8.18) |
-| FR-11 Requests | Home widget (8.1); New work item window (8.2); item page (8.4); Your work, Requests (8.3); Drafts (8.6) |
-| FR-12 Approval chains | Approval tab of the builder (8.10); route in the item page (8.4); Your work, Approvals (8.3) |
-| FR-13 Queue and lifecycle | Department queue in Plane's layouts (8.5); Plane's States page for working statuses |
-| FR-14 Notifications | Plane's inbox (8.7); Your work counts; Home widget; profile Notifications |
+| FR-11 Requests | "What do you need?" on the start page (8.1); the types in the sidebar's tree (3.1); New work item window (8.2); item page (8.4); Your work, Requests (8.3); Drafts (8.6) |
+| FR-12 Approval chains | Approval tab of the builder (8.10, 8.27); route in the item page (8.4); Your work, Approvals (8.3) |
+| FR-13 Queue and lifecycle | A department's Requests page (8.5) |
+| FR-14 Notifications | Plane's inbox (8.7); Your work counts and the start page; profile Notifications |
 | FR-15 Time targets | Time targets tab of the builder; chips in the queue and Properties panel |
 | FR-16 Stand-ins | Profile, Preferences; group and banner in Your work, Approvals |
 | FR-17 Automation | Plane's Automations page, extended (8.23) |
 | FR-18 Help links and ratings | Builder tab; links in the New work item window; rating on the item page |
 | FR-19 Formulas | Formula editor in the custom field editor (8.17) |
-| FR-20 Dashboards | Analytics, Dashboards tab (8.19) |
+| FR-20 Dashboards | New page Dashboards in the sidebar and a tab of a project and a list (8.29); the widget editor (8.19) |
 | FR-21 Clients | New page Clients (8.23); project General |
 | FR-22 Gantt | Plane's timeline layout (8.20) |
 | FR-23 PDF reports | Report window from a project (8.21) |
 | FR-24 Templates and recurring work | New page Templates in the sidebar (8.25); "From template" in Plane's three New windows; "Save as template" in Plane's menus; the Properties panel; Automations; General settings |
 | FR-25 Time tracking | Item page; Your work, Time tab |
-| FR-26 Workload | Analytics, Workload tab (8.9) |
+| FR-26 Workload | A ready-made dashboard and a widget (8.9, 8.29) |
 | FR-27 Budgets and health | Projects page table layout; project General |
 | FR-28 CSV | Workspace settings, Imports and exports |
-| FR-29 Personal tasks | Your work, Personal tasks (8.3); New work item window |
+| FR-29 Personal tasks and Your work | Your work, the start page (8.1, 8.3); New work item window |
 | FR-30 Email relay | Admin console, Email (8.15) |
 | FR-31 Own AI server | Admin console, AI (9.1); Plane's AI popover and page editor menu (9.2) |
 | FR-32, FR-34 The assistant | A button on every page, its panel and the confirmation window; the command menu (9.4) |
+| FR-35 Floating stickies | Plane's stickies, pinned over every page (8.32) |
+| FR-36 One tree of places | The sidebar's tree (3.1); People and roles and Move (8.26) |
+| FR-37 Status sets and Blocked | Settings, Statuses; a department's settings; Plane's States page (8.30) |
+| FR-38 Work given to a team | The row Team on an item; Your work, My teams (8.28) |
 | NFR-15 Extend, do not duplicate | Sections 5 and 6 |
 
 No feature is without a place. Parts with no interface of their own include FR-03.6, FR-08.4 and NFR-03, FR-19.5 and FR-19.7, FR-28.4 and FR-01.8.

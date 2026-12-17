@@ -25,7 +25,7 @@ Confirmed by the owner on 2026-12-17: screen 8 of [structure.html](../mockups/st
 - **FR-37.7** WHEN a project or list changes to another set, the system shall show which status each of its statuses becomes, by group, and how many work items that moves, before anything changes.
 - **FR-37.8** Labels, work item types, custom fields and templates shall be defined at the organization, a department or a project, and a project or list shall offer the sum of the three. A lower level shall add to what comes from above and shall not change or hide it.
 - **FR-37.9** WHEN a project or list moves to another department, labels and fields that came from the old department and are in use shall stay on its work items as the project's own, and its statuses shall follow FR-37.7.
-- **FR-37.10** WHEN an existing system changes to status sets, every project shall keep the statuses it has, as a set named after it and kept with its department or the organization, so that no work item changes its status.
+- **FR-37.10** WHEN an existing system changes to status sets, every project shall keep the statuses it has, as a set of its own that its Maintainers go on changing, so that no work item changes its status and nobody loses a right. A new project or list shall choose a set of the organization or of its department.
 
 ## Edge cases
 

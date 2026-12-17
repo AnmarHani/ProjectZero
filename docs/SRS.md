@@ -188,7 +188,7 @@ Made on 2026-12-17 for the structure (version 2.0). You confirmed the structure 
 | A-S7 | A Manager of a department may take requests of every type in it. Before, they had to be on the type's list, but could read and assign all of them. |
 | A-S8 | Groups that exist become teams of the organization without a lead. |
 | A-S9 | When the new rule arrives, a project that somebody already put into a department goes back among the shared projects if staying would open it to anybody new. Its managers are told and can move it in again, seeing who gains first. Every department then gets "members are Readers". |
-| A-S10 | Every existing project keeps its statuses as a set named after it. Nobody's work changes status. Putting projects onto a shared set is done by people afterwards, with the mapping shown first. |
+| A-S10 | Every existing project keeps its statuses as a set of its own, which its Maintainers go on changing. Nobody's work changes status. Putting projects onto a shared set is done by people afterwards, with the mapping shown first. New projects and lists choose a shared set. |
 | A-S11 | Blocked is kept beside Plane's group "In progress". Our pages, filters and dashboards show it as its own group; Plane's own cycle and module charts count blocked work as in progress. |
 | A-S12 | The Team field offers teams that can do the work there: Editor or more in a project, Resolver or Manager for a request type. A team that only reads is not offered. |
 | A-S13 | "People can ask to join" is on for a new team of a department and off for a new team of the organization. |
