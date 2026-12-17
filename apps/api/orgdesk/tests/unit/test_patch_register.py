@@ -40,7 +40,7 @@ def test_the_register_matches_the_code(check):
 )
 def test_mismatches_are_named(check, tmp_path, state, code, problem):
     (tmp_path / "docs").mkdir()
-    row = f"| P1 | `plane/a.py` | x | NFR-15 | M1 | {state} |\n" if state else ""
+    row = f"| P1  | `plane/a.py`   | x | NFR-15 | M1 | {state}   |\n" if state else ""
     other = "| P2 | `plane/b.py` | x | NFR-15 | M1 | planned |\n"
     (tmp_path / "docs/PATCHES.md").write_text(HEADER + row + other)
     (tmp_path / "plane").mkdir()

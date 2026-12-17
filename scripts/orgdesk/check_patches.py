@@ -18,7 +18,8 @@ SKIPPED = {
     "docs", "orgdesk",
 }  # fmt: skip
 MARKER = re.compile(r"ORGDESK-PATCH\(([A-Z]+\d+)\)(?: (begin|end)\b)?")
-ROW = re.compile(r"^\| ([A-Z]+\d+) \| `([^`]+)` \|.*\| (planned|partly|done) \|$")
+# The formatter pads the columns with spaces.
+ROW = re.compile(r"^\| ([A-Z]+\d+) *\| `([^`]+)` *\|.*\| (planned|partly|done) *\|$")
 
 
 def read_markers(root):

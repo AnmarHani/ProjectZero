@@ -8,7 +8,6 @@ import { observer } from "mobx-react";
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { setPromiseToast } from "@plane/blocks/toast";
-import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IProject } from "@plane/types";
 import { CyclesOutline, IntakeOutline, ModuleOutline, PagesOutline, ViewsOutline } from "@makeplane/propel/icons";
 // components
@@ -16,8 +15,7 @@ import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-it
 import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
-// plane web imports
-import { UpgradeBadge } from "@/components/workspace/upgrade-badge";
+// ORGDESK-PATCH(W19): the upgrade badge is not shown
 // local imports
 import { ProjectFeatureToggle } from "./helper";
 
@@ -119,13 +117,6 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
             <span>
               {t("common.actions.enable")} <span className="lowercase">{t(featureItem.key)}</span>
             </span>
-          }
-          titleAccessory={
-            featureItem.isPro ? (
-              <Tooltip label="Pro feature">
-                <UpgradeBadge className="rounded-sm" />
-              </Tooltip>
-            ) : undefined
           }
           description={t(`${featureItem.key}_description`)}
           control={

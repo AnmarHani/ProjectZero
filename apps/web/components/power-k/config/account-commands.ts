@@ -5,7 +5,9 @@
  */
 
 import { useCallback } from "react";
-import { LogOutOutline, MailOutline } from "@makeplane/propel/icons";
+// ORGDESK-PATCH(W19) begin
+import { LogOutOutline } from "@makeplane/propel/icons";
+// ORGDESK-PATCH(W19) end
 // plane imports
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
@@ -13,14 +15,11 @@ import { setToast } from "@plane/blocks/toast";
 import type { TPowerKCommandConfig } from "@/components/power-k/core/types";
 // hooks
 import { useUser } from "@/hooks/store/user";
-import { useAppRouter } from "@/hooks/use-app-router";
 
 /**
  * Account commands - Account related commands
  */
 export const usePowerKAccountCommands = (): TPowerKCommandConfig[] => {
-  // navigation
-  const router = useAppRouter();
   // store
   const { signOut } = useUser();
   // translation
@@ -38,17 +37,7 @@ export const usePowerKAccountCommands = (): TPowerKCommandConfig[] => {
   }, [signOut]);
 
   return [
-    {
-      id: "workspace_invites",
-      type: "action",
-      group: "account",
-      i18n_title: "power_k.account_actions.workspace_invites",
-      icon: MailOutline,
-      action: () => router.push("/invitations"),
-      isEnabled: () => true,
-      isVisible: () => true,
-      closeOnSelect: true,
-    },
+    // ORGDESK-PATCH(W19): people join through their invitation
     {
       id: "sign_out",
       type: "action",

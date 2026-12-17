@@ -4,6 +4,10 @@ services:
   web:
     container_name: !reset null
     restart: unless-stopped
+    # Built on this machine, so a change shows without building the image again.
+    # The build replaces this folder: run `docker compose restart web` after it.
+    volumes:
+      - ./apps/web/build/client:/usr/share/caddy/html:ro
   admin:
     container_name: !reset null
     restart: unless-stopped

@@ -6,9 +6,10 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
-import Link from "next/link";
+// ORGDESK-PATCH(W19) begin
 // icons
-import { ChevronDownOutline, LogOutOutline, MailsOutline, PlusCircleOutline } from "@makeplane/propel/icons";
+import { ChevronDownOutline, LogOutOutline } from "@makeplane/propel/icons";
+// ORGDESK-PATCH(W19) end
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -25,7 +26,7 @@ import { AppSidebarItem } from "@/components/sidebar/sidebar-item";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserProfile } from "@/hooks/store/user";
-import { useInstance } from "@/hooks/store/use-instance";
+// ORGDESK-PATCH(W19): creating a workspace is not shown
 // components
 import SidebarDropdownItem from "./dropdown-item";
 
@@ -37,12 +38,9 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
   const { variant } = props;
   // store hooks
   const { toggleSidebar, toggleAnySidebarDropdown } = useAppTheme();
-  const { config } = useInstance();
   const { signOut } = useUser();
   const { updateUserProfile } = useUserProfile();
   const { currentWorkspace: activeWorkspace, workspaces } = useWorkspace();
-  // derived values
-  const isWorkspaceCreationDisabled = config?.is_workspace_creation_disabled ?? false;
   // translation
   const { t } = useTranslation();
   // local state
@@ -172,20 +170,7 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
           )}
           <div className="shrink-0">
             <MenuSeparator />
-            {!isWorkspaceCreationDisabled && (
-              <MenuItem
-                icon={<Icon icon={PlusCircleOutline} />}
-                label={t("create_workspace")}
-                render={<Link href="/create-workspace" className="min-h-8" />}
-              />
-            )}
-            <MenuItem
-              icon={<Icon icon={MailsOutline} />}
-              label={t("workspace_invites")}
-              render={<Link href="/invitations" className="min-h-8" />}
-              onClick={handleItemClick}
-            />
-            <MenuSeparator />
+            {/* ORGDESK-PATCH(W19): there is one workspace, and people join it through their invitation */}
             <MenuItem
               variant="danger"
               render={<div className="min-h-8" />}

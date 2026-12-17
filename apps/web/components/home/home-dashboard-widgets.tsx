@@ -5,7 +5,9 @@
  */
 
 import { observer } from "mobx-react";
-import { useParams, usePathname } from "next/navigation";
+// ORGDESK-PATCH(W19) begin
+import { useParams } from "next/navigation";
+// ORGDESK-PATCH(W19) end
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { useTranslation } from "@plane/i18n";
@@ -15,7 +17,9 @@ import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { StickiesWidget } from "../stickies/widget";
-import { HomeLoader, NoProjectsEmptyState, RecentActivityWidget } from "./widgets";
+// ORGDESK-PATCH(W19) begin
+import { HomeLoader, RecentActivityWidget } from "./widgets";
+// ORGDESK-PATCH(W19) end
 import { DashboardQuickLinks } from "./widgets/links";
 import { ManageWidgetsModal } from "./widgets/manage";
 
@@ -56,16 +60,12 @@ export const HOME_WIDGETS_LIST: {
 export const DashboardWidgets = observer(function DashboardWidgets() {
   // router
   const { workspaceSlug } = useParams();
-  // navigation
-  const pathname = usePathname();
   // store hooks
   const { toggleWidgetSettings, widgetsMap, showWidgetSettings, orderedWidgets, isAnyWidgetEnabled, loading } =
     useHome();
   const { loader } = useProject();
   // plane hooks
   const { t } = useTranslation();
-  // derived values
-  const isWikiApp = pathname.includes(`/${workspaceSlug.toString()}/pages`);
   if (!workspaceSlug) return null;
   if (loading || loader !== "loaded") return <HomeLoader />;
 
@@ -76,7 +76,7 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
         isModalOpen={showWidgetSettings}
         handleOnClose={() => toggleWidgetSettings(false)}
       />
-      {!isWikiApp && <NoProjectsEmptyState />}
+      {/* ORGDESK-PATCH(W19): Plane's quickstart guide is not shown */}
 
       {isAnyWidgetEnabled ? (
         <div className="flex flex-col gap-12 pt-3 pb-4">

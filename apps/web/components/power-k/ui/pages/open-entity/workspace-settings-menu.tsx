@@ -29,6 +29,7 @@ export const PowerKOpenWorkspaceSettingsMenu = observer(function PowerKOpenWorks
   // derived values
   const settingsList = Object.values(WORKSPACE_SETTINGS).filter(
     (setting) =>
+      setting.key !== "billing-and-plans" && // ORGDESK-PATCH(W15)
       context.params.workspaceSlug &&
       allowPermissions(setting.access, EUserPermissionsLevel.WORKSPACE, context.params.workspaceSlug?.toString())
   );
