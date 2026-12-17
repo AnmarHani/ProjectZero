@@ -20,6 +20,9 @@ requires: []
 - **FR-07.4** The system shall show mixed Arabic and English text in the correct order.
 - **FR-07.5** PDFs and emails shall use the language of the report or recipient, with correct Arabic letter joining.
 - **FR-07.6** Every new piece of interface text shall exist in both languages before release.
+- **FR-07.7** Whatever one person defines for others to choose from shall take a name in English and in Arabic: departments, groups, roles, request types with their questions, options and approval steps, statuses, states and labels of a project, custom fields with their options, templates, home shortcuts, and views and dashboards that are shared. One of the two is enough; the other language then shows that one. Plane's standard states have both names from the start.
+- **FR-07.8** Whatever people write for a piece of work shall have one text, in the language they wrote it in: titles, descriptions, comments, answers in a form, stickies, pages, cycles, modules and the names of projects.
+- **FR-07.9** WHERE AI is switched on, the system shall offer to fill in the missing name or help text in the other language. The person sees and can change the proposal before it is saved.
 
 ## Edge cases
 
