@@ -51,6 +51,7 @@ HOLDS = {
     "views": "request_type",
     "approves": "request_type",
     "type": "request_type",
+    "fields": "fields",
     "keys": "setting",
     "parts": "setting",
     "settings": "setting",
@@ -176,6 +177,9 @@ def _text(key, value, name_of, locale):
     """What a value says to a person: a text, a list of texts, or None."""
     t = partial(i18n.t, locale=locale)
     holds = HOLDS.get(key)
+    if holds == "fields":
+        # Not even how many, because the reader may not know of each of them.
+        return t("audit.thing.fields")
     if isinstance(value, list):
         return [_text(key, each, name_of, locale) for each in value]
     if isinstance(value, dict):

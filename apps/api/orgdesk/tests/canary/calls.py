@@ -168,6 +168,8 @@ BODIES = {
     # Not enough for a new field: that would have another ID each time.
     "POST api/od/fields/": [{"scope": {"project": "{project}"}}],
     "PATCH api/od/fields/<uuid:field_id>/": [{"required": True}],
+    "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -183,6 +185,7 @@ _RESOLVES = "They resolve what is asked for in this queue"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
 _KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
 _COMMANDS = ("submit", "cancel", "take", "release", "assign", "priority", "status", "resolve", "confirm", "reopen")
+_PRIVATE_ITEM = "Design 8.1: a Relation field says that there is an item they may not open, and nothing about it"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -220,6 +223,8 @@ COUNT_ROUTES = {
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
+    ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
+    ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
@@ -340,7 +345,7 @@ def _value(route, match, ids):
 
 def _fill(value, ids, other):
     if isinstance(value, dict):
-        return {key: _fill(inner, ids, other) for key, inner in value.items()}
+        return {_fill(key, ids, other): _fill(inner, ids, other) for key, inner in value.items()}
     if isinstance(value, list):
         return [_fill(inner, ids, other) for inner in value]
     return value.format(other=other, today=timezone.now().date(), **vars(ids)) if isinstance(value, str) else value

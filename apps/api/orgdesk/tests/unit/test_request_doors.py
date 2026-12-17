@@ -22,6 +22,7 @@ UNSCOPED = {"req/jobs.py": "Closes a resolved request, and tells nobody what is 
 READS_ITEMS = {
     "ins/overview.py": "How many tasks each project has, only projects where roles are held, so never requests",
     "core/notify.py": "The project of an item, after `can_open`, and the items of a project whose notices are deleted",
+    "items/item_values.py": "Items of projects the person may read, and the number of related ones they can open",
     "org/gate/audit_actions.py": "The numbers of the items that Plane has deleted in a project of the caller",
     "org/emergency.py": "The item with a number, only in projects where roles are held, so never a request",
     "org/views/item_view.py": "The item that `org/emergency.py` found and what belongs to it, after `can_open`",

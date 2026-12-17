@@ -10,6 +10,7 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core import audit
+from orgdesk.items import values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector, roles
@@ -115,17 +116,25 @@ def _relation(canary, side, other, kind, inverse):
 
 
 def _fields(canary):
-    """Two fields of project A, one of them only for managers, and one of the department."""
+    """Two fields of project A with a value on its item, one of them only for managers, one of the department, and one
+    of project B, through which the item of B names that of A."""
 
-    def field(key, **place):
+    def field(key, type="text", **place):
         [scope_type] = place
         texts = {
             name: canary.mark(key, f"custom field, {name}") for name in ("name_en", "name_ar", "help_en", "help_ar")
         }
-        return Field.objects.create(scope_type=scope_type, type="text", **place, **texts)
+        return Field.objects.create(scope_type=scope_type, type=type, **place, **texts)
+
+    def fill(item, field, raw):
+        question = {"field_id": str(field.id), "type": field.type, "required": False}
+        values.set(item.id, {question["field_id"]: raw}, [question], check_required=False)
 
     open_field, limited = (field(key, project=canary.project_a) for key in ("field_open", "field_limited"))
     FieldRole.objects.create(field=limited, role=roles.builtin("project_manager"), can_view=True)
+    fill(canary.item_a, open_field, canary.mark("field_open", "custom field, value"))
+    fill(canary.item_a, limited, canary.mark("field_limited", "custom field, value"))
+    fill(canary.item_b, field("item_b", "relation", project=canary.project_b), str(canary.item_a.id))
     field("field_department", department=canary.department)
     return open_field, limited
 
