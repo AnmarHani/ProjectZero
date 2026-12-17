@@ -36,5 +36,11 @@ python manage.py clear_cache
 # Collect static files
 python manage.py collectstatic --noinput
 
-# orgdesk: second process for AI streams (TK-019)
+# orgdesk: long AI answers get a process without --max-requests, because a recycled process breaks them off.
+# If it ever stops, start it again.
+(while true; do
+  gunicorn -w 1 -k uvicorn.workers.UvicornWorker plane.asgi:application --bind 0.0.0.0:8001 --access-logfile - || true
+  sleep 2
+done) &
+
 exec gunicorn -w "$GUNICORN_WORKERS" -k uvicorn.workers.UvicornWorker plane.asgi:application --bind 0.0.0.0:"${PORT:-8000}" --max-requests 1200 --max-requests-jitter 1000 --access-logfile -

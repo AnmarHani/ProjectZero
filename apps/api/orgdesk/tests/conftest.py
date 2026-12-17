@@ -8,6 +8,7 @@ from django.test import Client
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from orgdesk.tests.fake_ai import _fake_ai_server, fake_ai  # noqa: F401
 from plane.db.models import Profile, User, Workspace
 from plane.license.models import Instance, InstanceAdmin
 

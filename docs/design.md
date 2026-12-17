@@ -103,7 +103,7 @@ The stack is Plane's and is not reopened. These are the only additions, each tie
 |---|---|---|---|
 | `pyotp` | API | FR-05.7 second factor | Writing the algorithm ourselves: small, but security code we would then own |
 | Logical-property PostCSS plugin (our own, about 60 lines) | Web build | FR-07.2 | Editing 550 classes in Plane's source: conflicts at every merge |
-| Noto Sans Arabic font | Web and live | FR-07.5, FR-23 | None: no Arabic font is bundled |
+| IBM Plex Sans Arabic, three files in `apps/web/orgdesk/styles/fonts/` (SIL Open Font License) | Web and live | FR-07.5, FR-23 | The Fontsource package: changes Plane's `pnpm-lock.yaml`, which conflicts at every merge |
 | `backup` container (PostgreSQL client and an S3 copy tool) | Compose | NFR-07, NFR-08 | Host cron: breaks "everything runs with Docker Compose" |
 | Playwright with `axe` | Development only. Chromium in M1; Firefox and WebKit before launch | NFR-10, NFR-11, NFR-13, FR-07.2 | Manual checks: not repeatable |
 | `python3-saml` | API, M7 | FR-05.1 | None that validates signed XML safely |
@@ -949,10 +949,10 @@ Chosen: the third.
 
 - `<html lang dir>` is set when the app starts and when the language changes. Today the page is served with `lang="en"` (`apps/web/app/root.tsx:58`), Plane updates `lang` when the language changes (`packages/i18n/src/core/set-language.ts:16`), and `dir` is never set.
 - The component library already supports it: `@makeplane/propel` 0.9.7 uses logical classes and ships a `DirectionProvider`, which we mount at the root.
-- Plane's own code has about 550 physical classes such as `ml-2` and `text-left` (456 in web). Rewriting them in source would conflict with every merge. Instead, a small PostCSS plugin of ours runs after Tailwind and rewrites physical declarations in the compiled stylesheet to logical ones: `margin-left` to `margin-inline-start`, `left` to `inset-inline-start`, `text-align: left` to `start`, and so on. In left-to-right the result is identical. In right-to-left everything mirrors. A subtree marked `dir="ltr"` stays unmirrored, which is how the Gantt chart, code and item codes such as `IT-142` are kept left to right (FR-07 edges).
+- Plane's own code has about 550 physical classes such as `ml-2` and `text-left` (456 in web). Rewriting them in source would conflict with every merge. Instead, a small PostCSS plugin of ours runs after Tailwind and rewrites physical declarations in the compiled stylesheet to logical ones: `margin-left` to `margin-inline-start`, `left` to `inset-inline-start`, and so on. It leaves `left: 50%` alone, which Plane uses to centre. The counts are in `docs/research/rtl-plugin-report.md`. In left-to-right the result is identical. In right-to-left everything mirrors. A subtree marked `dir="ltr"` stays unmirrored, which is how the Gantt chart, code and item codes such as `IT-142` are kept left to right (FR-07 edges).
 - What the plugin cannot fix is found by a screenshot sweep of the main screens in Arabic and patched one by one: horizontal transforms, direction arrows, and JavaScript that computes positions.
 - New code uses logical classes only; a lint rule enforces it in `apps/web/orgdesk/`.
-- Mixed text (FR-07.4): Plane's own titles, descriptions and comments need this as much as our screens, so one global style rule gives text elements `unicode-bidi: plaintext`, which lets each paragraph take the direction of its first strong letter without a patch per component. In our own screens, values typed by people use `dir="auto"` on an inner element (on an element with margins it would flip the margins too), and codes and numbers are wrapped in `<bdi>`.
+- Mixed text (FR-07.4): Plane's own titles, descriptions and comments need this as much as our screens, so one global style rule gives text elements `unicode-bidi: plaintext`, which lets each paragraph take the direction of its first strong letter without a patch per component. Alignment follows the page, not the text: the plugin turns `text-align: left` and `start` into a variable that our stylesheet sets per direction. With plain `start`, English titles in an Arabic list would jump to the left. Only text written in the editor is aligned by its own direction. In our own screens, values typed by people use `dir="auto"` on an inner element (on an element with margins it would flip the margins too), and codes and numbers are wrapped in `<bdi>`.
 
 **Text that is not in Plane's catalogue (FR-07.1, FR-01.2).** Translating the catalogue does not make Plane Arabic. Plane also has English written directly in its components: about 200 lines with a literal toast title and about 100 text nodes in `apps/web`, and the error texts its API returns.
 
@@ -1030,7 +1030,7 @@ Chosen: the first, with the second as the named fallback. The boundary makes the
 3. The renderer has no database access and no permissions logic. It draws: text, tables, bars, lines and pies as vector shapes, and the timeline as rectangles. It runs in a Node worker thread so page editing is not blocked.
 4. The worker stores the PDF as a file asset, completes the `od_proj_report` row and notifies the person (FR-23.5, FR-23.6).
 
-A timeline is cut by Django into pages of N columns by M rows; each page repeats the task-name column and the date header. Preview is the same call limited to the first five pages. We bundle Noto Sans Arabic and Inter, both under the Open Font Licence.
+A timeline is cut by Django into pages of N columns by M rows; each page repeats the task-name column and the date header. Preview is the same call limited to the first five pages. We bundle IBM Plex Sans Arabic and Inter, both under the Open Font License.
 
 ### 11.5 Working time, scheduled work, automation, notifications
 
@@ -1184,7 +1184,7 @@ No key is needed: the client sends a placeholder when none is set. Redirects are
 
 **Load.** One run per person at a time, and `LLM_PARALLEL` runs in total (default 1), counted in Valkey with an expiry of 30 seconds that the running stream renews every 10. If the process dies, the place is free again half a minute later. A person who must wait sees their place in line. A run lives in the web app's store, not on the server, so the person can close the window and keep working, and is told with a toast when it is ready. Leaving or reloading the app cancels the run; nothing was saved, so nothing is lost but time.
 
-**A process of its own for streams.** Plane starts the API with `--max-requests 1200 --max-requests-jitter 1000` (`apps/api/bin/docker-entrypoint-api.sh:38`), so each process restarts after 1,200 to 2,200 requests, and a restarting process is ended after about 30 seconds even if a stream is open. At one word every seven seconds almost every answer is longer than that. So our entry script starts a second, small API process without `--max-requests`, and our Caddyfile sends `/api/od/ai/` to it. The stream is marked `Content-Encoding: identity`, so that Plane's `GZipMiddleware` (`plane/settings/common.py:132`) leaves it alone instead of holding small pieces back. Both points are part of the half-day check that opens the first AI ticket. This comes from how the servers are known to behave and was not run.
+**A process of its own for streams.** Plane starts the API with `--max-requests 1200 --max-requests-jitter 1000` (`apps/api/bin/docker-entrypoint-api.sh:38`), so each process restarts after 1,200 to 2,200 requests, and a restarting process is ended after about 30 seconds even if a stream is open. At one word every seven seconds almost every answer is longer than that. So our entry script starts a second, small API process without `--max-requests`, and our Caddyfile sends `/api/od/ai/` to it. The stream is marked `Content-Encoding: identity`, so that Plane's `GZipMiddleware` (`plane/settings/common.py:132`) leaves it alone instead of holding small pieces back. Both points were checked with a three-minute answer (`docs/research/ai-stream-check.md`).
 
 **When time runs out.** Ten minutes at the measured speed is about 85 words, or roughly four proposed items. Rows and text already shown are kept, and the person is told the answer was cut short. The owner's test server suits one person at a time and short answers; a faster machine changes the numbers, not the design.
 
@@ -1492,12 +1492,10 @@ Each was resolved with the closest sound design. Where a criterion's wording had
 
 These statements come from reading code or from general knowledge and were not run on this machine. Docker, builds and installs were off limits while image builds and a test run were in progress.
 
-- The PostCSS conversion of Tailwind 4's compiled output, and that it leaves left-to-right rendering unchanged.
 - A full right-to-left page from `@react-pdf/renderer`. Only glyph shaping and run order were checked, with `fontkit` directly.
 - That `DJANGO_SETTINGS_MODULE` from the environment overrides `pytest.ini` in Plane's test stack.
 - That Caddy replaces forwarded headers from untrusted peers exactly as described.
 - That extended routes nest under Plane's existing layouts. `apps/web/app/routes/helper.ts:15-76` merges children by layout file, which says they should.
-- That an event stream from an asynchronous Django view passes Plane's middleware, gunicorn with uvicorn workers and Caddy without being held back, that closing the browser's connection stops the AI server, and that a restarting API process cuts long streams as review 2 describes. Plane streams one response already; a stream that lasts minutes was not tried. The first AI ticket begins with this.
 - Whether the owner's model keeps to one JSON object per line, and whether its server can force JSON. The coordinator's test confirmed only the model list and a streamed chat answer, at about one word every seven seconds.
 - How much of Plane's page editor AI menu works once it is mounted. It has never been rendered in this edition.
 - That Plane's work item layouts draw correctly from a new store type fed by our endpoint. The enum already has values that Plane maps onto the project store (`packages/types/src/issues/issue.ts:29-43`), which suggests the pattern; no layout was run.

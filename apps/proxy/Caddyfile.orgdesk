@@ -10,7 +10,8 @@
 	
 	reverse_proxy /live/* live:3000
 
-	# orgdesk: ai stream route (TK-019)
+	# orgdesk: long AI answers run in a process that is never recycled
+	reverse_proxy /api/od/ai/* api:8001
 	reverse_proxy /api/* api:8000
 
 	reverse_proxy /auth/* api:8000
