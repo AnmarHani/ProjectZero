@@ -668,22 +668,24 @@ The About page always shows the licence and a link to the source code.
 
 ### 8.15 Email relay (FR-30, FR-14.6, NFR-09)
 
-**Lives in:** Plane's Email page of the admin console (section 10, point 3).
+**Lives in:** the page "Email" of the workspace settings (`apps/web/orgdesk/email/`).
 
 ```
-Admin console > Email                                        [Send a test email] [Save]
+Settings > Email                                                                [Save]
 Server *        [ smtp.example.org      ]      Port * [ 587 ]
 Security        (o) TLS  ( ) SSL  ( ) None
 Username        [                       ]  optional
 Password        [ ••••••••  saved ]  Enter a new one to replace it.
-Sender name *   [ OrgDesk               ]      Sender address * [ no-reply@example.org ]
+Sender address* [ no-reply@example.org ]      (the name is the product name)
+Send a test email   Send to [ me@example.org ] [Send test]
 +-- Test result ------------------------------------------------------------------+
 | (x) The relay refused the sign-in. Check the username and password.             |
 |     Details: 535 5.7.8 Authentication failed                                    |
 +---------------------------------------------------------------------------------+
 Emails not delivered                                                   [Retry all]
-To                     Subject                          Tried    Reason
-lina@example.org       IT-144 needs your decision       3 times  Mailbox full        [Retry]
+To                     Reason
+lina@example.org       Mailbox full.                                             [Retry]
+Invitation             From 17 Dec 10:41, tries: 3. Next try: 11:41.
 ```
 
 - The fields and their order match Plane's console form (`apps/admin/app/(all)/(dashboard)/email/email-config-form.tsx:64-108`, test dialog at `test-email-modal.tsx:36`), so the two read as one design. Server and port inputs stay left to right in Arabic.
