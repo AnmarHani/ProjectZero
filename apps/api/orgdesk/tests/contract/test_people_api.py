@@ -65,10 +65,10 @@ def test_changing_a_person_needs_the_permission(call, sara, omar):
     assert not Person.objects.filter(manager__isnull=False).exists()
 
 
-def test_sets_the_manager_and_the_language(call, sara, omar, may_manage_people):
-    answer = call(sara.id, {"manager": str(omar.id), "locale": "en"}).json()
+def test_sets_the_manager_and_the_language(call, sara, omar, may_manage_people, workspace):
+    answer = call(sara.id, {"manager": str(omar.id), "locale": "en", "reason": "She joined"}).json()
     assert (answer["manager"], answer["locale"]) == ({"id": str(omar.id), "display_name": "omar"}, "en")
-    entry = AuditEntry.objects.get()
+    entry = AuditEntry.objects.get(action="person.manager_changed")
     assert (entry.actor_id, entry.after) == (omar.id, {"manager_id": str(omar.id)})
     assert "omar" not in json.dumps([entry.before, entry.after])
 
@@ -76,8 +76,8 @@ def test_sets_the_manager_and_the_language(call, sara, omar, may_manage_people):
     assert call(sara.id, {"manager": None}).json()["manager"] is None
 
 
-def test_refusals_can_be_shown(call, sara, omar, may_manage_people):
-    call(sara.id, {"manager": str(omar.id)})
+def test_refusals_can_be_shown(call, sara, omar, may_manage_people, workspace):
+    call(sara.id, {"manager": str(omar.id), "reason": "She joined"})
     loop = call(omar.id, {"manager": str(sara.id)})
     assert (loop.status_code, loop.json()["code"]) == (409, "manager_loop")
     assert loop.json()["message"].startswith("The person you chose already reports")

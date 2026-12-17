@@ -22,27 +22,36 @@ class Held(NamedTuple):
 @changes.once_per_request
 def held(user_id):
     """{(place type, ID): Held} for every place where the person has a role. The organization has the ID True."""
-    grants = Grant.objects.filter(
-        Q(project=None) | Q(project__in=places.projects()),
-        audience__in=audience.audiences_of(user_id),
-        revoked_at=None,
-    ).select_related("role")
+    return by_place(live_grants().filter(audience__in=audience.audiences_of(user_id)))
+
+
+def live_grants():
+    """Those that count. A grant in a deleted project or in the queue of a department gives nothing."""
+    return Grant.objects.filter(Q(project=None) | Q(project__in=places.projects()), revoked_at=None)
+
+
+def by_place(grants):
+    """What these grants give together, in the form of `held`."""
     found = {}
-    for grant in grants:
-        [place] = grant.place.items()
+    for grant in grants.select_related("role"):
+        place = places.key(grant.place)
         before = found.get(place, Held())
-        # A permission means something only in its own kind of place, whatever the role says.
-        keys = {key for key in grant.role.permissions if key in CATALOGUE and CATALOGUE[key].place_type == place[0]}
+        keys = conferred(grant.role, place[0])
         found[place] = Held(before.permissions | keys, max(before.tier, grant.role.tier or 0))
     return found
 
 
+def conferred(role, place_type):
+    """A permission means something only in its own kind of place, whatever the role says."""
+    return {key for key in role.permissions if key in CATALOGUE and CATALOGUE[key].place_type == place_type}
+
+
 def _at(user_id, place):
     try:
-        [place] = places.parse(place).items()
+        there = places.key(places.parse(place))
     except Invalid:
         return Held()
-    return held(user_id).get(place, Held())
+    return held(user_id).get(there, Held())
 
 
 def permissions(user_id, place):
@@ -64,6 +73,12 @@ def places_with(user_id, permission):
     return [{place_type: id} for (place_type, id), there in held(user_id).items() if permission in there.permissions]
 
 
+def holders(permission, place):
+    """The IDs of everyone who holds the permission in the place."""
+    grants = live_grants().filter(role__permissions__contains=[permission], **Grant.columns(place))
+    return audience.members(*grants.values_list("audience_id", flat=True))
+
+
 def everything(user_id):
     """The person's permissions by place, only where they have a role."""
     found = {ORGANIZATION: set(), "departments": {}, "projects": {}}
@@ -82,8 +97,10 @@ def can_open(user_id, issue_id):
 def visible_issue_ids(user_id, issue_ids):
     """The IDs of those items that the person may read, through a role in the project or through emergency access."""
     readable = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
-    emergency = ItemAccess.objects.filter(user=user_id, user__in=people.active(), expires_at__gt=timezone.now())
-    found = Issue.objects.filter(
-        Q(project__in=readable) | Q(id__in=emergency.values("issue")), id__in=issue_ids, project__deleted_at=None
-    )
+    lent = emergency_access(user_id).values("issue")
+    found = Issue.objects.filter(Q(project__in=readable) | Q(id__in=lent), id__in=issue_ids, project__deleted_at=None)
     return set(found.values_list("id", flat=True))
+
+
+def emergency_access(user_id):
+    return ItemAccess.objects.filter(user=user_id, user__in=people.active(), expires_at__gt=timezone.now())

@@ -2,41 +2,39 @@
 
 """Giving and taking roles. Each function takes the `ch` of an open `changes.change` block."""
 
+from django.db.models import Prefetch
 from django.utils import timezone
 
-from orgdesk.core import audit
+from orgdesk.core import audit, i18n
 from orgdesk.core.errors import Invalid, Refused
-from orgdesk.core.permissions import (
-    DEPARTMENT,
-    DEPT_ACCESS_GRANT,
-    ORG_ACCESS_MANAGE,
-    ORGANIZATION,
-    PROJECT,
-    PROJECT_ACCESS_GRANT,
-)
-from orgdesk.org import access
+from orgdesk.core.permissions import ORGANIZATION
 from orgdesk.org import audience as audiences
-from orgdesk.org.models import Grant
+from orgdesk.org.access import limits
+from orgdesk.org.models import Department, Grant, Group, Role
 
 KEYS = ("role_id", "audience_id", "place", "permissions")
 audit.register_action("grant.created", "grant", keys=KEYS)
 audit.register_action("grant.revoked", "grant", keys=KEYS)
 
-# What lets a person decide about roles in one place. `org.access.manage` does so everywhere.
-DECIDES = {DEPARTMENT: DEPT_ACCESS_GRANT, PROJECT: PROJECT_ACCESS_GRANT}
 
-
-def may_decide(user_id, place):
-    [place_type] = place
-    return access.can(user_id, ORG_ACCESS_MANAGE, {ORGANIZATION: True}) or access.can(
-        user_id, DECIDES.get(place_type), place
+def with_names(grants):
+    """These grants with the names to show, the oldest first. The same few queries for any number of them."""
+    locale = i18n.current_locale()
+    return (
+        grants.select_related("created_by")
+        .prefetch_related(
+            Prefetch("role", Role.objects.labelled(locale)),
+            "audience__entries__user",
+            Prefetch("audience__entries__group", Group.objects.labelled(locale)),
+            Prefetch("audience__entries__department", Department.objects.labelled(locale)),
+        )
+        .order_by("created_at", "id")
     )
 
 
 def grant(ch, role, audience, place):
-    """Give everyone in the audience the role in the place, if the person who makes the change may decide that."""
-    if not may_decide(ch.actor.id, place):
-        raise Refused()
+    """Give everyone in the audience the role in the place, if the person who makes the change may give it there."""
+    limits.check_grant(ch.actor, role, place)
     return give(ch, role, audience, place)
 
 
@@ -45,6 +43,8 @@ def give(ch, role, audience, place):
     a project manages it."""
     if role.place_type not in place:
         raise Invalid("wrong_place", message_key="access.wrong_place")
+    if ORGANIZATION in place and audience.entries.exclude(kind=audiences.Kind.PERSON).exists():
+        raise Invalid("org_role_needs_named_people", message_key="access.org_role_needs_named_people")
     given, is_new = Grant.objects.get_or_create(
         role=role, audience=audience, revoked_at=None, **Grant.columns(place), defaults={"created_by": ch.actor}
     )
@@ -54,7 +54,7 @@ def give(ch, role, audience, place):
 
 
 def revoke(ch, grant):
-    if not may_decide(ch.actor.id, grant.place):
+    if not limits.may_decide(ch.actor.id, grant.place):
         raise Refused()
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at", "updated_at"])

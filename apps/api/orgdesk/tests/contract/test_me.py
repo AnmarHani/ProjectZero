@@ -28,7 +28,7 @@ def department(sara):
     """`department("IT", sara)`: with these people in it."""
 
     def make(code, *members):
-        with changes.change(sara) as ch:
+        with changes.change(sara, "She adds herself") as ch:
             made = departments.create(ch, name_en=code, code=code)
             for member in members:
                 departments.add_member(ch, made, member)

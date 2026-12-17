@@ -6,6 +6,7 @@ from orgdesk.core import audit, i18n
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.permissions import BUILTIN_ROLES, CATALOGUE, PROJECT
 from orgdesk.org import audience, changes
+from orgdesk.org.access import limits
 from orgdesk.org.models import Audience, Role
 
 audit.register_action("role.created", "role", keys=("permissions",))
@@ -33,7 +34,9 @@ def builtin(key):
 
 def create_role(ch, *, place_type, permissions=(), tier=None, name_en="", name_ar=""):
     keys = _all_keys(place_type, tier, permissions)
-    role = Role.objects.create(place_type=place_type, tier=tier, permissions=keys, name_en=name_en, name_ar=name_ar)
+    role = Role(place_type=place_type, tier=tier, permissions=keys, name_en=name_en, name_ar=name_ar)
+    limits.check_role(ch.actor, role, keys)
+    role.save()
     ch.audit("role.created", target_id=role.id, after={"permissions": keys})
     return role
 
@@ -47,6 +50,7 @@ def update_role(ch, role, **values):
     for name, value in values.items():
         setattr(role, name, value)
     role.permissions = _all_keys(role.place_type, role.tier, chosen)
+    limits.check_role(ch.actor, role, set(role.permissions) - set(before))
     role.save(update_fields=["name_en", "name_ar", "tier", "permissions", "updated_at"])
     if role.permissions != before:
         given_to = Audience.objects.filter(grants__role=role, grants__revoked_at=None)

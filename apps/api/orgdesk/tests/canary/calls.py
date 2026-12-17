@@ -112,6 +112,11 @@ QUERIES = {
         'place={{"department":"{department}"}}',
         'place={{"organization":true}}',
     ],
+    "api/od/access/explain/": [
+        'person={person}&place={{"project":"{project}"}}',
+        'person={person}&place={{"organization":true}}',
+        "person={person}&item={issue}",
+    ],
 }
 # Method and end of an address -> bodies. The IDs of the other project are what a curious person would send.
 BODIES = {
@@ -127,6 +132,9 @@ BODIES = {
 
 _FILE_ID = "It tells that a file with this ID exists. The ID is random and shown only with the file"
 _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and nothing of its content"
+_USES_OF_A_GROUP = (
+    "Whoever manages groups sees in how many closed places one is used, because that keeps it from deletion"
+)
 _SOFT_DELETED = "TK-033: the projector switches such a membership off"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
@@ -135,6 +143,9 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "GET api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "POST api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "DELETE api/od/grants/<uuid:grant_id>/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "GET api/od/access/explain/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
+    ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,

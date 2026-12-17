@@ -26,7 +26,7 @@ def omar(make_user):
 @pytest.fixture
 def approvers(sara):
     """A group with Sara in it."""
-    with changes.change(sara) as ch:
+    with changes.change(sara, "test") as ch:
         group = groups.create(ch, name_en="Approvers")
         groups.add_member(ch, group, sara)
     return group
@@ -35,7 +35,7 @@ def approvers(sara):
 @pytest.fixture
 def it(sara):
     """A department with Sara in it."""
-    with changes.change(sara) as ch:
+    with changes.change(sara, "test") as ch:
         department = departments.create(ch, code="IT", name_en="IT")
         departments.add_member(ch, department, sara)
     return department

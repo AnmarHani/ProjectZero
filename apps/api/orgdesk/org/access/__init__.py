@@ -12,10 +12,21 @@ from orgdesk.org.access.read import (
     can_open,
     everything,
     held,
+    holders,
     permissions,
     places_with,
     tier,
     visible_issue_ids,
 )
 
-__all__ = ["can", "can_open", "everything", "held", "permissions", "places_with", "tier", "visible_issue_ids"]
+__all__ = [
+    "can",
+    "can_open",
+    "everything",
+    "held",
+    "holders",
+    "permissions",
+    "places_with",
+    "tier",
+    "visible_issue_ids",
+]

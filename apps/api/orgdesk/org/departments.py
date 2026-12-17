@@ -4,6 +4,7 @@
 
 from orgdesk.core import audit
 from orgdesk.core.errors import Conflict
+from orgdesk.org.access import limits
 from orgdesk.org.models import Department, DepartmentMember
 
 audit.register_action("department.created", "department")
@@ -27,7 +28,9 @@ def rename(ch, department, *, name_en="", name_ar=""):
 
 
 def add_member(ch, department, user):
-    if DepartmentMember.objects.get_or_create(department=department, user=user)[1]:
+    if not department.members.filter(user=user).exists():
+        limits.check_membership(ch.actor, department)
+        DepartmentMember.objects.create(department=department, user=user)
         ch.affected_users.add(user.id)
         _record(ch, "department.member_added", department, after={"user_id": user.id})
 

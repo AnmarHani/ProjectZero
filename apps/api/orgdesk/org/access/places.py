@@ -5,10 +5,11 @@
 import json
 from uuid import UUID
 
+from orgdesk.core import i18n
 from orgdesk.core.errors import Invalid
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
-from orgdesk.org.models import Department
-from plane.db.models import Issue, Project
+from orgdesk.org.models import Department, Group
+from plane.db.models import Issue, Project, User
 
 
 def parse(value):
@@ -24,8 +25,14 @@ def parse(value):
     raise Invalid(details={"fields": {"place": ["invalid"]}})
 
 
+def key(place):
+    """(place type, ID), the form in which a place can be looked up."""
+    [pair] = place.items()
+    return pair
+
+
 def exists(place):
-    [(place_type, id)] = place.items()
+    place_type, id = key(place)
     if place_type == ORGANIZATION:
         return True
     return (projects() if place_type == PROJECT else Department.objects).filter(id=id).exists()
@@ -41,3 +48,18 @@ def of_issue(issue_id):
     """None for an item that does not exist."""
     project_id = Issue.objects.filter(id=issue_id).values_list("project_id", flat=True).first()
     return project_id and {PROJECT: project_id}
+
+
+def names(things, locale):
+    """{(kind, ID): what it is called} for places, groups and people. Ask `reach.known` first what may be shown."""
+    wanted = {kind: [id for each, id in things if each == kind] for kind, _ in things}
+    found = {}
+    if ORGANIZATION in wanted:
+        found[ORGANIZATION, True] = i18n.t("access.organization", locale)
+    for kind, model in {DEPARTMENT: Department, "group": Group}.items():
+        for row in model.objects.filter(id__in=wanted.get(kind, [])):
+            found[kind, row.id] = i18n.label(row.name_en, row.name_ar, locale)
+    for kind, model, name in ((PROJECT, Project, "name"), ("person", User, "display_name")):
+        rows = model.objects.filter(id__in=wanted.get(kind, [])).values_list("id", name)
+        found |= {(kind, id): label for id, label in rows}
+    return found

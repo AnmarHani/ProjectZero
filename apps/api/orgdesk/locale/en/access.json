@@ -8,5 +8,16 @@
   "everyone": "Everyone",
   "builtin_role": "This role is built in, so it cannot be changed. Create a new role instead.",
   "wrong_permission": "Some of the chosen permissions belong to another kind of place or need a higher level. Remove them or raise the level.",
-  "wrong_place": "This role is for another kind of place. Choose a role made for this one."
+  "wrong_place": "This role is for another kind of place. Choose a role made for this one.",
+  "organization": "The whole organization",
+  "reason_required": "This gives you more access than you have now. Say why. The reason is kept in the audit log and sent to the managers concerned.",
+  "cannot_grant_more_than_you_hold": "This role allows more than you may do here, so you cannot give it. Choose another role or ask an org admin.",
+  "role_holds_more_than_you": "You do not hold all of these permissions where the role applies, so you cannot add them. Ask an org admin.",
+  "confers_more_than_you_hold": "Membership gives access here that you do not have yourself, so you cannot add anyone. Ask an org admin.",
+  "org_role_needs_named_people": "A role in the whole organization is given to people by name, not to a group, a department or everyone. Choose the people.",
+  "last_manager": "This would leave a department without a manager. Add another manager first.",
+  "last_org_admin": "This would leave the organization without an org admin. Add another org admin first.",
+  "self_granted_title": "{name} gave themselves access to {place}",
+  "self_granted_manages_title": "{name} is now your manager",
+  "self_granted_text": "{name} made this change themselves. The reason given: {reason}"
 }

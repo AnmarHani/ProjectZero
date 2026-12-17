@@ -16,6 +16,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 
 - **Addresses** go into `<app>/routes/<feature>.py` with `od_path` and are found by themselves. Views extend `OdAPIView` and must name an `access_rule`.
 - **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
+- **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted.
 - **Say no with `OdError`** or one of its kinds. What a person may not know about is `NotFound()`, as if it did not exist.
 - **Every change of access or settings** writes to the audit log: `audit.register_action`, then `audit.record` or `ch.audit`. IDs and setting names only, never a title or a text.
 - **Every text** a person reads comes from `i18n.t("feature.key")`.

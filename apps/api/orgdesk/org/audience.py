@@ -45,12 +45,20 @@ def members(*audiences):
 @changes.once_per_request
 def audiences_of(user_id):
     """The IDs of the audiences a person is in, directly or through a group, a department or "everyone"."""
-    if not people.active().filter(id=user_id).exists():
-        return set()
-    entries = AudienceEntry.objects.filter(
-        Q(kind=Kind.EVERYONE)
-        | Q(user=user_id)
-        | Q(group__in=GroupMember.objects.filter(user=user_id).values("group"))
-        | Q(department__in=DepartmentMember.objects.filter(user=user_id).values("department"))
+    return set(entries_of(people.active().filter(id=user_id)).values_list("audience_id", flat=True))
+
+
+def entries_of(users):
+    """The entries that bring any of these people into an audience."""
+    return AudienceEntry.objects.filter(
+        Q(Exists(users), kind=Kind.EVERYONE)
+        | Q(user__in=users)
+        | Q(group__in=GroupMember.objects.filter(user__in=users).values("group"))
+        | Q(department__in=DepartmentMember.objects.filter(user__in=users).values("department"))
     )
-    return set(entries.values_list("audience_id", flat=True))
+
+
+def forget(group):
+    """Take a group that is being deleted out of the audiences that name it. Only `groups.delete` does this, when
+    nothing uses these audiences any more."""
+    AudienceEntry.objects.filter(group=group).delete()

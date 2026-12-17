@@ -271,20 +271,20 @@ class TestCost:
         return made
 
     def test_of_one_answer(self, sara, busy, django_assert_num_queries):
-        with django_assert_num_queries(3):
+        with django_assert_num_queries(2):
             assert access.can(sara.id, "project.read", busy[0].place)
-        with django_assert_num_queries(3):
+        with django_assert_num_queries(2):
             assert len(access.places_with(sara.id, "project.read")) == 5
-        with django_assert_num_queries(3):
+        with django_assert_num_queries(2):
             assert len(access.everything(sara.id)["projects"]) == 5
-        with django_assert_num_queries(4):
+        with django_assert_num_queries(3):
             assert len(access.visible_issue_ids(sara.id, [each.item.id for each in busy])) == 5
 
     def test_of_many_in_one_request(self, sara, busy, django_assert_num_queries):
         give(sara, "org_admin", ORG)
         set_current_request(RequestFactory().get("/"))
         try:
-            with django_assert_num_queries(3):
+            with django_assert_num_queries(2):
                 assert all(access.tier(sara.id, each.id) == 15 for each in busy)
             with changes.change(sara) as ch:
                 for each in Grant.objects.filter(project=busy[0]):
@@ -372,6 +372,7 @@ class TestCustomRoles:
         ],
     )
     def test_hold_what_is_chosen_and_what_the_level_brings(self, sara, place_type, tier, chosen, held):
+        give(sara, "org_admin", ORG)
         with changes.change(sara) as ch:
             role = roles.create_role(ch, place_type=place_type, tier=tier, permissions=chosen, name_en="Mine")
         assert set(Role.objects.get(id=role.id).permissions) == held

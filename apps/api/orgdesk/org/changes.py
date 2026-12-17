@@ -15,6 +15,7 @@ from functools import wraps
 
 from crum import get_current_request
 from django.db import connection, transaction
+from django.utils import timezone
 
 from orgdesk.core import audit
 
@@ -22,6 +23,7 @@ from orgdesk.core import audit
 LOCK = 0x0D0126
 
 _open = ContextVar("open_change", default=None)
+_at_start = []
 _before_commit = []
 
 
@@ -29,11 +31,20 @@ class Change:
     def __init__(self, actor, reason=None):
         self.actor = actor
         self.reason = (reason or "").strip()
+        self.started_at = timezone.now()
         # IDs of everyone whose access or place in the organization may be different afterwards.
         self.affected_users = set()
+        # What the functions of `at_start` saw, for those of `before_commit`.
+        self.before = {}
 
     def audit(self, action, **entry):
         return audit.record(action, actor=self.actor, reason=self.reason, **entry)
+
+
+def at_start(fn):
+    """Call `fn(ch)` at the start of every change, when no other change is under way and nothing is written yet."""
+    _at_start.append(fn)
+    return fn
 
 
 def before_commit(fn):
@@ -54,6 +65,8 @@ def change(actor, reason=None):
         ch = Change(actor, reason)
         token = _open.set(ch)
         try:
+            for fn in _at_start:
+                fn(ch)
             yield ch
             for fn in _before_commit:
                 fn(ch)

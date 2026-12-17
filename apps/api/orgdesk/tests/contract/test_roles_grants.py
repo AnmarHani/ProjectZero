@@ -178,7 +178,7 @@ class TestGrants:
             group = groups.create(ch, name_ar="التصميم")
         everybody = [*person(sara), {"kind": "group", "id": str(group.id)}, EVERYONE]
         everybody.append({"kind": "department", "id": it["department"]})
-        body = {"role": str(roles.builtin("viewer").id), "audience": everybody, "place": web}
+        body = {"role": str(roles.builtin("viewer").id), "audience": everybody, "place": web, "reason": "Open to all"}
         shown = call("POST", "grants/", body).json()["audience"]
         assert {entry["label"]: entry["kind"] for entry in shown} == {
             "Sara": "person",

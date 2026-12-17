@@ -4,6 +4,8 @@
 
 from orgdesk.core import audit
 from orgdesk.core.errors import Conflict
+from orgdesk.org import audience
+from orgdesk.org.access import limits, usage
 from orgdesk.org.models import Group, GroupMember
 
 audit.register_action("group.created", "group")
@@ -26,15 +28,18 @@ def rename(ch, group, *, name_en="", name_ar=""):
 
 
 def delete(ch, group):
-    if group.audience_entries.exists():
-        raise Conflict("group_in_use", message_key="groups.group_in_use")
+    if uses := usage.uses_of(group):
+        raise Conflict("group_in_use", usage.shown_to(ch.actor.id, uses), message_key="groups.group_in_use")
     ch.affected_users |= set(group.members.values_list("user_id", flat=True))
     ch.audit("group.deleted", target_id=group.id)
+    audience.forget(group)
     group.delete()
 
 
 def add_member(ch, group, user):
-    if GroupMember.objects.get_or_create(group=group, user=user)[1]:
+    if not group.members.filter(user=user).exists():
+        limits.check_membership(ch.actor, group)
+        GroupMember.objects.create(group=group, user=user)
         ch.affected_users.add(user.id)
         ch.audit("group.member_added", target_id=group.id, after={"user_id": user.id})
 

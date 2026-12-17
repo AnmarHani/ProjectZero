@@ -6,10 +6,11 @@ import uuid
 import pytest
 from django.db import IntegrityError, transaction
 from django.test import Client
+from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.org import audience, changes, departments, groups
-from orgdesk.org.models import Department, Group
+from orgdesk.org import changes, departments, groups
+from orgdesk.org.models import Department, Grant, Group
 from orgdesk.tests.give import ORG, give
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-03.1")]
@@ -48,7 +49,7 @@ def add(omar):
     """`add(departments, code="IT")`, `add(groups, member)`: made by the service, with a name if none is given."""
 
     def make(service, *members, **values):
-        with changes.change(omar) as ch:
+        with changes.change(omar, "test") as ch:
             made = service.create(ch, **{"name_en": values.get("code", "Approvers"), **values})
             for member in members:
                 service.add_member(ch, made, member)
@@ -157,13 +158,16 @@ def test_only_active_people_are_added_listed_and_counted(call, allow, add, sara,
 
 def test_a_group_in_use_stays(call, allow, add, sara):
     allow("org.groups.manage", ORG)
-    group = add(groups, sara)
-    with changes.automatic():
-        audience.make([{"kind": "group", "id": group.id}])
+    group, it = add(groups, sara), add(departments, code="IT")
+    given = give([{"kind": "group", "id": group.id}], "resolver", {"department": it.id})
     response = call("DELETE", f"groups/{group.id}/")
     assert (response.status_code, response.json()["code"]) == (409, "group_in_use")
     assert response.json()["message"].startswith("This group is in use")
     assert group.members.count() == 1
+    with changes.automatic():
+        Grant.objects.filter(id=given.id).update(revoked_at=timezone.now())
+    assert call("DELETE", f"groups/{group.id}/").status_code == 204, "a role that was taken back does not count"
+    assert not given.audience.entries.exists()
 
 
 def test_lists_are_sorted_by_the_name_shown_and_come_in_pages(call, allow, add, omar):

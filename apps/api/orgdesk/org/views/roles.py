@@ -27,6 +27,10 @@ class RoleChange(RoleName):
     tier = serializers.ChoiceField((5, 15, 20), allow_null=True, required=False)
 
 
+class RoleEdit(RoleChange):
+    reason = serializers.CharField(allow_blank=True, required=False)
+
+
 class RoleRow(RoleChange):
     place_type = serializers.ChoiceField((ORGANIZATION, DEPARTMENT, PROJECT))
     is_builtin = serializers.BooleanField(read_only=True)
@@ -65,9 +69,10 @@ class RoleView(OdAPIView):
 
     def patch(self, request, role_id):
         """What is left out stays as it is."""
-        body = RoleChange(data=request.data, partial=True)
+        body = RoleEdit(data=request.data, partial=True)
         body.is_valid(raise_exception=True)
-        with changes.change(request.user) as ch:
+        wanted = body.validated_data
+        with changes.change(request.user, wanted.pop("reason", None)) as ch:
             role = get_object_or_404(Role, id=role_id)
-            roles.update_role(ch, role, **body.validated_data)
+            roles.update_role(ch, role, **wanted)
         return _answer(role)
