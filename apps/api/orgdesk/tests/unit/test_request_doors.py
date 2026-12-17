@@ -15,7 +15,7 @@ pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-04.6")]
 OURS = Path(orgdesk.__file__).parent
 
 # File -> why it may read requests without asking who sees them.
-UNSCOPED = {}
+UNSCOPED = {"req/jobs.py": "Closes a resolved request, and tells nobody what is in it"}
 
 # File -> why it may read work items, comments or answers itself. Besides these, only what writes the content of a
 # request and what decides about access.

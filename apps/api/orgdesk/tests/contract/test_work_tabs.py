@@ -30,10 +30,11 @@ def test_requests(desk, make_user):  # noqa: F811
     assert tabs(desk.sara) == nothing_waits
     assert tabs(lina) == tabs(desk.mona) == {"tabs": [], "sidebar_count": 0}
 
-    as_if(request, status=queues.status(desk.it.id, "resolved"))
-    answer = tabs(desk.sara)
+    for standard in ("waiting_for_requester", "resolved"):
+        as_if(request, status=queues.status(desk.it.id, standard))
+        answer = tabs(desk.sara)
+        assert answer == {**nothing_waits, "sidebar_count": 1}, standard
     print("\nwork tabs:", json.dumps(answer))
-    assert answer == {**nothing_waits, "sidebar_count": 1}
     assert tabs(desk.mona)["sidebar_count"] == 0, "it does not wait for her, though she may open it"
 
 

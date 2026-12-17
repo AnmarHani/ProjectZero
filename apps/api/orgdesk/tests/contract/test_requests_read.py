@@ -120,7 +120,7 @@ class TestRow:
             "changes_requested": "needs_you",
             "open": "under_way",
             "in_progress": "under_way",
-            "waiting_for_requester": "under_way",
+            "waiting_for_requester": "needs_you",
             "resolved": "needs_you",
             "closed": "closed",
             "rejected": "closed",
@@ -244,6 +244,8 @@ class TestDetail:
             "closed_at": None,
             "type_version": 1,
             "submitted_by": None,
+            "assignable": [],
+            "statuses": [],
         }
 
     def test_of_a_draft(self, desk):  # noqa: F811
@@ -308,8 +310,9 @@ class TestDetail:
 def test_what_each_person_may_do(desk):  # noqa: F811
     request = send(desk.sara, desk.laptop)
     found = {user.display_name: read(user, request)["od"]["actions"] for user in (desk.sara, desk.omar, desk.mona)}
-    assert found == {"Sara": ["cancel"], "Omar": [], "Mona": []}
-    assert read(desk.sara, in_status(desk, request, "resolved"))["od"]["actions"] == []
+    assert found["Sara"] == ["cancel"]
+    assert not {"cancel", "edit", "submit"} & {*found["Omar"], *found["Mona"]}
+    assert "cancel" not in read(desk.sara, in_status(desk, request, "resolved"))["od"]["actions"]
     assert read(desk.sara, service.cancel(desk.sara, write(desk.sara, desk.laptop).pk))["od"]["actions"] == []
 
 
@@ -320,10 +323,10 @@ def test_others_add_to_it(desk, monkeypatch):  # noqa: F811
     one, two = send(desk.sara, desk.laptop), send(desk.sara, desk.laptop)
     rows.register_od(lambda requests, user_id: {one.pk: {"step": len(requests)}})
     detail.register_od(lambda requests, user_id: {one.pk: {"route": ["x"]}})
-    actions.provider(lambda request, user_id, lines: {"assign"} if "resolver" in lines else set())
+    actions.provider(lambda request, user_id, lines: {"x"} if "resolver" in lines else set())
     assert [row["od"]["step"] for row in listed(desk.sara)] == [None, 2]
     shown = read(desk.omar, one)["od"]
-    assert (shown["step"], shown["route"], shown["actions"]) == (1, ["x"], ["assign"])
+    assert (shown["step"], shown["route"], "x" in shown["actions"]) == (1, ["x"], True)
     assert read(desk.omar, two)["od"]["route"] != ["x"]
 
 

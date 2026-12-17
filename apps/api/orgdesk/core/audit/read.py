@@ -33,6 +33,7 @@ HOLDS = {
     "user_id": "person",
     "person": "person",
     "actor": "person",
+    "resolver": "person",
     "manages": "person",
     "stand_ins": "person",
     "groups": "group",
@@ -55,6 +56,7 @@ HOLDS = {
     "settings": "setting",
     "provider": "setting",
     "action": "action",
+    "status": "status",
     "left_out": "anything",
 }
 # Those whose names `org` can look up.
@@ -185,6 +187,8 @@ def _text(key, value, name_of, locale):
         return _label(value, locale)
     if holds == "action":
         return t(f"audit.action.{value}")
+    if holds == "status":
+        return t(f"queues.status.{value}")
     if holds == "anything":
         found = [name_of(kind, value) for kind in ("group", "department", "person")]
         return next(filter(None, found), t("audit.thing.anything"))

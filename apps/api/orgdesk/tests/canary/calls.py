@@ -151,6 +151,9 @@ BODIES = {
     "POST api/od/items/<str:number>/emergency-access/": [{"reason": "x"}],
     "POST api/od/requests/": [{"type": "{request_type}", "title": "x"}],
     "PATCH api/od/requests/<str:ref>/": [{"title": "x"}],
+    "POST api/od/requests/<uuid:request_id>/assign/": [{"resolver": None}],
+    "POST api/od/requests/<uuid:request_id>/priority/": [{"priority": "high"}],
+    "POST api/od/requests/<uuid:request_id>/status/": [{"status": "resolved"}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -161,8 +164,10 @@ _USES_OF_A_GROUP = (
 )
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
+_RESOLVES = "They resolve what is asked for in this queue"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
 _KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
+_COMMANDS = ("submit", "cancel", "take", "release", "assign", "priority", "status", "resolve", "confirm", "reopen")
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -184,8 +189,7 @@ COUNT_ROUTES = {
         for name in (
             "GET api/od/requests/<str:ref>/",
             "PATCH api/od/requests/<str:ref>/",
-            f"POST {_ONE_REQUEST}submit/",
-            f"POST {_ONE_REQUEST}cancel/",
+            *(f"POST {_ONE_REQUEST}{command}/" for command in _COMMANDS),
         )
     },
     ("requester", "GET api/od/me/requests/"): _HAS_ASKED,
@@ -195,6 +199,8 @@ COUNT_ROUTES = {
     },
     ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
     ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
+    ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
+    ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,

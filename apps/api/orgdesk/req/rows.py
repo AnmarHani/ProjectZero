@@ -13,7 +13,7 @@ from orgdesk.req.service.drafts import is_theirs
 Standard = Status.Standard
 
 # It is the requester's turn.
-NEEDS_YOU = {Standard.CHANGES_REQUESTED, Standard.RESOLVED}
+NEEDS_YOU = {Standard.CHANGES_REQUESTED, Standard.WAITING_FOR_REQUESTER, Standard.RESOLVED}
 OVER = {Standard.CLOSED, Standard.REJECTED, Standard.CANCELLED}
 
 _more = []

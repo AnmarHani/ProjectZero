@@ -325,7 +325,7 @@ def test_every_action_and_every_key_has_its_texts(locale):
         assert re.findall(r"\{(\w+)\}", texts[f"sentence.{name}"]), name
         texts[f"sentence.{name}"].format(**filled)
         assert {key for key in action.keys if f"key.{key}" not in texts} == set(), name
-    assert {held for held in read.HOLDS.values() if f"thing.{held}" not in texts} == {"setting", "action"}
+    assert {held for held in read.HOLDS.values() if f"thing.{held}" not in texts} == {"setting", "action", "status"}
 
 
 def test_every_action_is_offered_as_a_filter(ask, huda, person):

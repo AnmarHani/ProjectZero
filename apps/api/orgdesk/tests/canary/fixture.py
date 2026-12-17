@@ -14,6 +14,7 @@ from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
 from orgdesk.req import queues, service, types
+from orgdesk.req.service import lifecycle
 from orgdesk.tests.give import give
 from plane.db import models as plane
 from plane.license.models import Instance
@@ -182,7 +183,7 @@ def _request_type(canary):
 
 
 def _requests(canary, type):
-    """One that was sent and one that is still being written, both by `requester`."""
+    """One that was sent and taken by `resolver`, and one that is still being written, both by `requester`."""
     requester = canary.people["requester"]
     choice, short, long = types.questions_of(types.definition(type))
 
@@ -194,7 +195,8 @@ def _requests(canary, type):
         }
         return service.create_draft(requester, type.id, canary.mark(key, "title"), answers)
 
-    return service.submit(requester, write("request_open").pk), write("request_draft")
+    sent = service.submit(requester, write("request_open").pk)
+    return lifecycle.take(canary.people["resolver"], sent.pk), write("request_draft")
 
 
 def _waiting(canary):

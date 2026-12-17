@@ -26,8 +26,16 @@ def set_state(request):
     request.issue.save(update_fields=["state", "updated_at", "updated_by"])
 
 
+def set_priority(request, priority, actor):
+    """One of Plane's five."""
+    before, request.issue.priority = request.issue.priority, priority
+    request.issue.save(update_fields=["priority", "updated_at", "updated_by"])
+    log(request, actor, "priority", before, priority)
+
+
 def log(request, actor, field, old, new):
-    """A line in the history of the item. `old` and `new` are keys such as `open`, never a text that a person wrote."""
+    """A line in the history of the item. `old` and `new` are keys such as `open` or IDs, never a text that a person
+    wrote."""
     IssueActivity(
         issue=request.issue,
         project=request.issue.project,
