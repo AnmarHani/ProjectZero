@@ -85,7 +85,7 @@ def test_a_group_from_first_to_last(call, allow, sara):
     assert call("DELETE", address).status_code == 404
 
 
-@pytest.mark.fr("FR-03.4")
+@pytest.mark.fr("FR-03.1")
 def test_a_department_and_its_members(call, allow, sara):
     allow("org.departments.manage", ORG)
     made = call("POST", "departments/", {"name": {"en": "Information technology"}, "code": "IT"})
@@ -95,8 +95,6 @@ def test_a_department_and_its_members(call, allow, sara):
     renamed = call("PATCH", address, {"name": {"en": "IT services"}, "code": "ITS"}).json()
     assert (renamed["name"]["label"], renamed["code"]) == ("IT services", "IT"), "a code never changes"
 
-    assert call("POST", f"{address}members/", {"person": str(sara.id)}).status_code == 403
-    allow("dept.members.manage", {"department": uuid.UUID(department["id"])})
     assert call("POST", f"{address}members/", {"person": str(sara.id)}).status_code == 204
     assert call("GET", f"{address}members/").json()["results"] == [{"id": str(sara.id), "display_name": "Sara"}]
     assert call("DELETE", f"{address}members/", {"person": str(sara.id)}).status_code == 204
@@ -241,11 +239,13 @@ class TestWhoMayNot:
         allow("org.departments.manage", ORG)
         assert names(call("GET", "departments/")) == ["FIN", "HR", "IT"]
 
-    def test_a_manager_reads_the_members_of_their_own_department_only(self, call, allow, add, sara):
-        own, other = add(departments, sara, code="IT"), add(departments, sara, code="HR")
+    @pytest.mark.fr("FR-03.4")
+    def test_a_manager_changes_the_members_of_their_own_department_only(self, call, allow, add, sara):
+        own, other = add(departments, code="IT"), add(departments, code="HR")
         allow("dept.members.manage", {"department": own.id})
-        assert call("GET", f"departments/{own.id}/members/").status_code == 200
-        assert call("GET", f"departments/{other.id}/members/").status_code == 403
+        for method, done in [("GET", 200), ("POST", 204), ("DELETE", 204)]:
+            assert call(method, f"departments/{own.id}/members/", {"person": str(sara.id)}).status_code == done
+            assert call(method, f"departments/{other.id}/members/", {"person": str(sara.id)}).status_code == 403
 
 
 @pytest.mark.fr("FR-03.2")

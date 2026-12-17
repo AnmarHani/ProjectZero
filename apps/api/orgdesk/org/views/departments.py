@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.response import Response
 
+from orgdesk.core.errors import Refused
 from orgdesk.core.i18n import current_locale
 from orgdesk.core.permissions import DEPARTMENT, DEPT_MEMBERS_MANAGE, ORG_DEPARTMENTS_MANAGE, ORGANIZATION
 from orgdesk.core.views import OdAPIView
@@ -71,6 +72,12 @@ class DepartmentView(OdAPIView):
 
 
 class DepartmentMembersView(MembersView):
-    access_rule = DEPT_MEMBERS_MANAGE
+    access_rule = "custom"
     model = Department
     service = departments
+
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        of_this_one = access.can(request.user.id, DEPT_MEMBERS_MANAGE, {DEPARTMENT: kwargs["department_id"]})
+        if not of_this_one and not access.can(request.user.id, ORG_DEPARTMENTS_MANAGE, {ORGANIZATION: True}):
+            raise Refused()
