@@ -48,9 +48,11 @@ HOLDS = {
     "viewers": "audience",
     "resolves": "request_type",
     "views": "request_type",
+    "type": "request_type",
     "keys": "setting",
     "parts": "setting",
     "settings": "setting",
+    "provider": "setting",
     "action": "action",
     "left_out": "anything",
 }
