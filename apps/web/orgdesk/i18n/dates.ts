@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { setDefaultOptions } from "date-fns";
+import { format, setDefaultOptions } from "date-fns";
 import { ar } from "date-fns/locale/ar";
 
 /** Plane writes every date with date-fns and names no language. The default one is set here. */
@@ -9,3 +9,6 @@ export function setDateLanguage(language: string): void {
   const locale = language === "ar" ? { ...ar, options: { ...ar.options, weekStartsOn: 0 as const } } : undefined;
   setDefaultOptions({ locale });
 }
+
+/** A moment, in the time zone of the reader's device as everywhere in Plane. */
+export const dateAndTime = (time: string): string => format(new Date(time), "PP p");

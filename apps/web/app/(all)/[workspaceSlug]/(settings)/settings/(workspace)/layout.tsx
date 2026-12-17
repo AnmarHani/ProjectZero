@@ -17,6 +17,7 @@ import { WORKSPACE_SETTINGS } from "@plane/constants"; // ORGDESK-PATCH(W15)
 import { WorkspaceSettingsSidebarRoot } from "@/components/settings/workspace/sidebar";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { FailingJobsBanner } from "@/orgdesk/jobs/failing-banner"; // ORGDESK-PATCH(W15)
 import { useSettingsPages } from "@/orgdesk/settings/pages"; // ORGDESK-PATCH(W15)
 
 import type { Route } from "./+types/layout";
@@ -42,6 +43,7 @@ const WorkspaceSettingLayout = observer(function WorkspaceSettingLayout({ params
         hamburgerContent={WorkspaceSettingsSidebarRoot}
         activePath={getWorkspaceActivePath(pathname) || ""}
       />
+      <FailingJobsBanner /> {/* ORGDESK-PATCH(W15) */}
       <div className="inset-y-0 flex min-h-0 w-full flex-1 flex-row">
         {workspaceUserInfo && !isAuthorized ? (
           <NotAuthorizedView section="settings" className="h-auto" />
