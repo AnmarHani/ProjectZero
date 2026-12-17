@@ -2,154 +2,154 @@
   "account_settings": {
     "profile": {
       "change_email_modal": {
-        "title": "Change email",
-        "description": "Enter a new email address to receive a verification link.",
+        "title": "تغيير البريد الإلكتروني",
+        "description": "إدخال بريد إلكتروني جديد لتلقي رابط التحقق.",
         "toasts": {
-          "success_title": "Success!",
-          "success_message": "Email updated successfully. Please sign in again."
+          "success_title": "تم",
+          "success_message": "تم تحديث البريد الإلكتروني. يلزم تسجيل الدخول مرة أخرى."
         },
         "form": {
           "email": {
-            "label": "New email",
-            "placeholder": "Enter your email",
+            "label": "البريد الإلكتروني الجديد",
+            "placeholder": "إدخال البريد الإلكتروني",
             "errors": {
-              "required": "Email is required",
-              "invalid": "Email is invalid",
-              "exists": "Email already exists. Please use a different one.",
-              "validation_failed": "Email validation failed. Please try again."
+              "required": "البريد الإلكتروني مطلوب",
+              "invalid": "البريد الإلكتروني غير صالح",
+              "exists": "البريد الإلكتروني موجود مسبقًا. يمكنك استخدام بريد آخر.",
+              "validation_failed": "تعذّر التحقق من البريد الإلكتروني. يمكنك المحاولة مرة أخرى."
             }
           },
           "code": {
-            "label": "Unique code",
+            "label": "الرمز الفريد",
             "placeholder": "123456",
-            "helper_text": "Verification code sent to your new email.",
+            "helper_text": "تم إرسال رمز التحقق إلى بريدك الإلكتروني الجديد.",
             "errors": {
-              "required": "Unique code is required",
-              "invalid": "Invalid verification code. Please try again."
+              "required": "الرمز الفريد مطلوب",
+              "invalid": "رمز التحقق غير صالح. يمكنك المحاولة مرة أخرى."
             }
           }
         },
         "actions": {
-          "continue": "Continue",
-          "confirm": "Confirm",
-          "cancel": "Cancel"
+          "continue": "متابعة",
+          "confirm": "تأكيد",
+          "cancel": "إلغاء"
         },
         "states": {
-          "sending": "Sending"
+          "sending": "جارٍ الإرسال"
         }
       }
     },
     "preferences": {
-      "heading": "Preferences",
-      "description": "Customize your app experience the way you work"
+      "heading": "التفضيلات",
+      "description": "تخصيص التطبيق بما يناسب طريقة عملك"
     },
     "notifications": {
-      "heading": "Email notifications",
-      "description": "Stay in the loop on Work items you are subscribed to. Enable this to get notified.",
-      "select_default_view": "Select default view",
-      "compact": "Compact",
-      "full": "Full Screen"
+      "heading": "إشعارات البريد الإلكتروني",
+      "description": "متابعة عناصر العمل التي اشتركت فيها. يمكنك تفعيل هذا الخيار لتصلك الإشعارات.",
+      "select_default_view": "تحديد طريقة العرض الافتراضية",
+      "compact": "مضغوط",
+      "full": "ملء الشاشة"
     },
     "security": {
-      "heading": "Security"
+      "heading": "الأمان"
     },
     "api_tokens": {
-      "title": "Personal Access Tokens",
-      "description": "Generate secure API tokens to integrate your data with external systems and applications."
+      "title": "رموز الوصول الشخصية",
+      "description": "إنشاء رموز API آمنة لربط بياناتك بالأنظمة والتطبيقات الخارجية."
     },
     "activity": {
-      "heading": "Activity",
-      "description": "Track your recent actions and changes across all projects and work items."
+      "heading": "النشاط",
+      "description": "تتبع إجراءاتك وتغييراتك الأخيرة في جميع المشاريع وعناصر العمل."
     },
     "connections": {
-      "title": "Connections",
-      "heading": "Connections",
-      "description": "Manage your workspace connections settings."
+      "title": "الاتصالات",
+      "heading": "الاتصالات",
+      "description": "إدارة إعدادات اتصالات مساحة العمل."
     }
   },
   "profile": {
-    "label": "Profile",
-    "page_label": "Your work",
-    "work": "Work",
+    "label": "الملف الشخصي",
+    "page_label": "عملك",
+    "work": "العمل",
     "details": {
-      "joined_on": "Joined on",
-      "time_zone": "Timezone"
+      "joined_on": "تاريخ الانضمام",
+      "time_zone": "المنطقة الزمنية"
     },
     "stats": {
-      "workload": "Workload",
-      "overview": "Overview",
-      "created": "Work items created",
-      "assigned": "Work items assigned",
-      "subscribed": "Work items subscribed",
+      "workload": "عبء العمل",
+      "overview": "نظرة عامة",
+      "created": "عناصر العمل المنشأة",
+      "assigned": "عناصر العمل المكلَّف بها",
+      "subscribed": "عناصر العمل المتابَعة",
       "state_distribution": {
-        "title": "Work items by state",
-        "empty": "Create work items to view the them by states in the graph for better analysis."
+        "title": "عناصر العمل حسب الحالة",
+        "empty": "عند إنشاء عناصر عمل يظهر توزيعها حسب الحالة في رسم بياني لتحليل أفضل."
       },
       "priority_distribution": {
-        "title": "Work items by Priority",
-        "empty": "Create work items to view the them by priority in the graph for better analysis."
+        "title": "عناصر العمل حسب الأولوية",
+        "empty": "عند إنشاء عناصر عمل يظهر توزيعها حسب الأولوية في رسم بياني لتحليل أفضل."
       },
       "recent_activity": {
-        "title": "Recent activity",
-        "empty": "We couldn't find data. Kindly view your inputs",
-        "button": "Download today's activity",
-        "button_loading": "Downloading"
+        "title": "النشاط الأخير",
+        "empty": "لم يتم العثور على بيانات. يمكنك مراجعة المدخلات.",
+        "button": "تنزيل نشاط اليوم",
+        "button_loading": "جارٍ التنزيل"
       }
     },
     "actions": {
-      "profile": "Profile",
-      "security": "Security",
-      "activity": "Activity",
-      "preferences": "Preferences",
-      "notifications": "Notifications",
-      "api-tokens": "Personal Access Tokens",
-      "connections": "Connections"
+      "profile": "الملف الشخصي",
+      "security": "الأمان",
+      "activity": "النشاط",
+      "preferences": "التفضيلات",
+      "notifications": "الإشعارات",
+      "api-tokens": "رموز الوصول الشخصية",
+      "connections": "الاتصالات"
     },
     "tabs": {
-      "summary": "Summary",
-      "assigned": "Assigned",
-      "created": "Created",
-      "subscribed": "Subscribed",
-      "activity": "Activity"
+      "summary": "الملخص",
+      "assigned": "المكلَّف بها",
+      "created": "المنشأة",
+      "subscribed": "المتابَعة",
+      "activity": "النشاط"
     },
     "empty_state": {
       "activity": {
-        "title": "No activities yet",
-        "description": "Get started by creating a new work item! Add details and properties to it. Explore more in Plane to see your activity."
+        "title": "لا يوجد نشاط حتى الآن",
+        "description": "يمكنك البدء بإنشاء عنصر عمل جديد وإضافة التفاصيل والخصائص إليه. وبعد استكشاف Plane سيظهر نشاطك هنا."
       },
       "assigned": {
-        "title": "No work items are assigned to you",
-        "description": "Work items assigned to you can be tracked from here."
+        "title": "لا توجد عناصر عمل مكلَّف بها",
+        "description": "يمكن تتبع عناصر العمل المكلَّف بها من هنا."
       },
       "created": {
-        "title": "No work items yet",
-        "description": "All work items created by you come here, track them here directly."
+        "title": "لا توجد عناصر عمل حتى الآن",
+        "description": "تظهر هنا جميع عناصر العمل التي أنشأتها لتتبعها مباشرة."
       },
       "subscribed": {
-        "title": "No work items yet",
-        "description": "Subscribe to work items you are interested in, track all of them here."
+        "title": "لا توجد عناصر عمل حتى الآن",
+        "description": "يمكنك متابعة عناصر العمل التي تهمك وتتبعها جميعًا هنا."
       }
     }
   },
   "themes": {
     "theme_options": {
       "system_preference": {
-        "label": "System preference"
+        "label": "حسب النظام"
       },
       "light": {
-        "label": "Light"
+        "label": "فاتح"
       },
       "dark": {
-        "label": "Dark"
+        "label": "داكن"
       },
       "light_contrast": {
-        "label": "Light high contrast"
+        "label": "فاتح عالي التباين"
       },
       "dark_contrast": {
-        "label": "Dark high contrast"
+        "label": "داكن عالي التباين"
       },
       "custom": {
-        "label": "Custom theme"
+        "label": "سمة مخصصة"
       }
     }
   }

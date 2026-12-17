@@ -1,66 +1,66 @@
 {
   "notification": {
-    "label": "Inbox",
-    "page_label": "{workspace} - Inbox",
+    "label": "صندوق الوارد",
+    "page_label": "{workspace} - صندوق الوارد",
     "options": {
-      "mark_all_as_read": "Mark all as read",
-      "mark_read": "Mark as read",
-      "mark_unread": "Mark as unread",
-      "refresh": "Refresh",
-      "filters": "Inbox Filters",
-      "show_unread": "Show unread",
-      "show_snoozed": "Show snoozed",
-      "show_archived": "Show archived",
-      "mark_archive": "Archive",
-      "mark_unarchive": "Un archive",
-      "mark_snooze": "Snooze",
-      "mark_unsnooze": "Un snooze"
+      "mark_all_as_read": "تحديد الكل كمقروء",
+      "mark_read": "تحديد كمقروء",
+      "mark_unread": "تحديد كغير مقروء",
+      "refresh": "إعادة تحميل",
+      "filters": "عوامل تصفية صندوق الوارد",
+      "show_unread": "عرض غير المقروءة",
+      "show_snoozed": "عرض المؤجلة",
+      "show_archived": "عرض المؤرشفة",
+      "mark_archive": "أرشفة",
+      "mark_unarchive": "إلغاء الأرشفة",
+      "mark_snooze": "تأجيل",
+      "mark_unsnooze": "إلغاء التأجيل"
     },
     "toasts": {
-      "read": "Notification marked as read",
-      "unread": "Notification marked as unread",
-      "archived": "Notification marked as archived",
-      "unarchived": "Notification marked as un archived",
-      "snoozed": "Notification snoozed",
-      "unsnoozed": "Notification un snoozed"
+      "read": "تم تحديد الإشعار كمقروء",
+      "unread": "تم تحديد الإشعار كغير مقروء",
+      "archived": "تمت أرشفة الإشعار",
+      "unarchived": "تم إلغاء أرشفة الإشعار",
+      "snoozed": "تم تأجيل الإشعار",
+      "unsnoozed": "تم إلغاء تأجيل الإشعار"
     },
     "empty_state": {
       "detail": {
-        "title": "No notification selected",
-        "description": "Select a notification to view its details."
+        "title": "لم يتم تحديد إشعار",
+        "description": "يمكنك تحديد إشعار لعرض تفاصيله."
       },
       "all": {
-        "title": "No work items assigned",
-        "description": "Updates for work items assigned to you can be\n seen here"
+        "title": "لا توجد عناصر عمل مكلَّف بها",
+        "description": "تظهر هنا تحديثات عناصر العمل\n المكلَّف بها"
       },
       "mentions": {
-        "title": "No work items assigned",
-        "description": "Updates for work items assigned to you can be\n seen here"
+        "title": "لا توجد عناصر عمل مكلَّف بها",
+        "description": "تظهر هنا تحديثات عناصر العمل\n المكلَّف بها"
       }
     },
     "tabs": {
-      "all": "All",
-      "mentions": "Mentions"
+      "all": "الكل",
+      "mentions": "الإشارات"
     },
     "filter": {
-      "assigned": "Assigned to me",
-      "created": "Created by me",
-      "subscribed": "Subscribed by me"
+      "assigned": "المكلَّف بها لي",
+      "created": "التي أنشأتها",
+      "subscribed": "التي أتابعها"
     },
     "snooze": {
-      "1_day": "1 day",
-      "3_days": "3 days",
-      "5_days": "5 days",
-      "1_week": "1 week",
-      "2_weeks": "2 weeks",
-      "custom": "Custom",
+      "1_day": "يوم واحد",
+      "3_days": "3 أيام",
+      "5_days": "5 أيام",
+      "1_week": "أسبوع واحد",
+      "2_weeks": "أسبوعان",
+      "custom": "مخصص",
       "modal": {
-        "title": "Customize snooze time",
-        "pick_a_date": "Pick a date",
-        "pick_a_time": "Pick a time",
-        "select_date": "Select date",
-        "select_time": "Select time",
-        "no_available_time": "No available time for this date"
+        "title": "تخصيص مدة التأجيل",
+        "pick_a_date": "اختيار تاريخ",
+        "pick_a_time": "اختيار وقت",
+        "select_date": "تحديد التاريخ",
+        "select_time": "تحديد الوقت",
+        "no_available_time": "لا يتوفر وقت لهذا التاريخ"
       }
     }
   }
