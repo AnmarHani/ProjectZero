@@ -1,0 +1,43 @@
+# Running OrgDesk in production
+
+This folder starts Plane with our additions. It builds on Plane's own `docker-compose.yml`, so do not copy services out of that file.
+
+## Before the first start
+
+1. Create the settings files from their examples, and replace every password and secret key in them:
+   - `.env` from `.env.example`, both in the root of the repository
+   - `apps/api/.env` from `apps/api/.env.example`
+   - `apps/live/.env` from `apps/live/.env.example`
+2. Add the lines of `deployments/orgdesk/.env.example` to the root `.env`.
+3. Set `LIVE_SERVER_SECRET_KEY` to the same value in `apps/api/.env` and `apps/live/.env`.
+4. Keep a copy of `SECRET_KEY` from `apps/api/.env` in your secret store. Without it, saved passwords such as the email relay's cannot be read after a restore.
+
+| Variable | Required | Meaning |
+|---|---|---|
+| `WEB_URL` | Yes | The address people open. With `https://`, sign-in cookies are sent only over HTTPS |
+| `TRUSTED_PROXIES` | Yes | Address ranges of your load balancers, separated by spaces |
+| `GUNICORN_WORKERS` | No | API processes, 2 if not set |
+| `LISTEN_HTTP_PORT` | No | Port for the load balancer, 80 if not set |
+
+The stack does not start while a required variable is missing.
+
+## Start and update
+
+Run these from the root of the repository:
+
+```sh
+docker compose --env-file .env -f deployments/orgdesk/docker-compose.yml build
+docker compose --env-file .env -f deployments/orgdesk/docker-compose.yml up -d
+```
+
+Database changes are applied by the `migrator` service at each start.
+
+## Your load balancer
+
+Only the `proxy` service opens a port, and it speaks plain HTTP. The load balancer in front of it must:
+
+- end HTTPS and forward plain HTTP to that port
+- redirect HTTP to HTTPS
+- allow a response of at least ten minutes for addresses under `/api/od/ai/`, because a small AI server writes slowly
+
+Keep the port closed to everyone except the load balancer.
