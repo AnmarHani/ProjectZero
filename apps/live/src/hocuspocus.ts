@@ -13,6 +13,7 @@ import { getExtensions } from "@/extensions";
 // lib
 import { onAuthenticate } from "@/lib/auth";
 import { onStateless } from "@/lib/stateless";
+import { accessRecheck } from "@/orgdesk/access-recheck"; // ORGDESK-PATCH(L2)
 
 export class HocusPocusServerManager {
   private static instance: HocusPocusServerManager | null = null;
@@ -46,7 +47,7 @@ export class HocusPocusServerManager {
       name: this.serverName,
       onAuthenticate,
       onStateless,
-      extensions: getExtensions(),
+      extensions: [...getExtensions(), accessRecheck()], // ORGDESK-PATCH(L2)
       debounce: 10000,
     });
 
