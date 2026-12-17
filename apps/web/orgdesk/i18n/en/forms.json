@@ -1,0 +1,14 @@
+{
+  "choose": "Choose one",
+  "choose_date": "Choose a date",
+  "no_answer": "No answer",
+  "error": {
+    "required": "This question needs an answer.",
+    "too_long": "This answer is too long. A short text has room for 255 characters, a long text for 10,000.",
+    "not_a_number": "Enter a number, for example 1850.",
+    "not_a_date": "Choose a date.",
+    "unknown_option": "This option is not on offer any more. Choose one from the list.",
+    "not_a_checkbox": "Tick the box or leave it empty.",
+    "unsupported_type": "This question cannot take this kind of answer."
+  }
+}

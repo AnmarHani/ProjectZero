@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { InputField } from "@makeplane/propel/components/input-field";
+import type { TTexts } from "../types";
+
+export type TBuilderLanguage = keyof TTexts;
+
+type Props = {
+  label: string;
+  value: TTexts;
+  onChange: (value: TTexts) => void;
+  language: TBuilderLanguage;
+  hint?: string;
+  /** Something new takes the cursor. What is only looked at leaves it in the list. */
+  isNew?: boolean;
+};
+
+/** A text in the language the builder shows. While it is missing, the other language stands in its place in grey. */
+export const textsInput = (value: TTexts, language: TBuilderLanguage, onChange: (value: TTexts) => void) => ({
+  value: value[language],
+  placeholder: value[language === "en" ? "ar" : "en"],
+  dir: language === "ar" ? "rtl" : "ltr",
+  lang: language,
+  maxLength: 255,
+  onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange({ ...value, [language]: event.target.value }),
+});
+
+export function TextsInput({ label, hint, value, onChange, language, isNew = false }: Props) {
+  return (
+    <InputField
+      {...textsInput(value, language, onChange)}
+      type="text"
+      size="lg"
+      orientation="vertical"
+      label={label}
+      hint={hint}
+      // oxlint-disable-next-line jsx-a11y/no-autofocus -- the person has just asked for it
+      autoFocus={isNew}
+    />
+  );
+}

@@ -11,7 +11,8 @@
     "draft": "Draft",
     "published": "Published, version {version}",
     "retired": "Retired",
-    "unpublished_changes": "Unpublished changes"
+    "unpublished_changes": "Unpublished changes",
+    "next_draft": "Draft of version {version}"
   },
   "empty": {
     "title": "No request types yet",
@@ -28,5 +29,58 @@
     "title": "Delete request type",
     "text": "“{name}” was never published, so no request uses it. This cannot be undone.",
     "failed": "The request type was not deleted"
+  },
+  "could_not_load_one": "The request type could not be loaded",
+  "tab": {
+    "form": "Form"
+  },
+  "type": {
+    "text": "Text",
+    "long_text": "Long text",
+    "number": "Number",
+    "date": "Date",
+    "dropdown": "Choice",
+    "checkbox": "Checkbox"
+  },
+  "form": {
+    "language": "Language of the form",
+    "add_question": "Add a question",
+    "add_section": "Add section",
+    "empty": "Add your first question from the list.",
+    "nothing_selected": "Select a question or a section to change it.",
+    "details": "Selected question",
+    "question": "Question",
+    "question_without_text": "Question without text",
+    "help": "Help text",
+    "help_hint": "Shown under the question.",
+    "required": "Required",
+    "required_answer": "The request cannot be sent without an answer.",
+    "required_tick": "The request cannot be sent until the box is ticked.",
+    "options": "Options",
+    "option": "Option {number}",
+    "add_option": "Add option",
+    "remove_option": "Remove option",
+    "section_title": "Title of the section",
+    "section_hint": "Shown above its questions. It can stay empty.",
+    "section_without_title": "Section without a title",
+    "remove_section": "Remove section, keep its questions",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "full": "A form has room for {count} questions.",
+    "larger_screen": "Open this on a larger screen to edit.",
+    "delete_question": {
+      "title": "Delete question",
+      "text": "New requests will not ask it once this draft is published. Requests already sent keep their answers."
+    }
+  },
+  "save": {
+    "saving": "Saving",
+    "saved": "Saved",
+    "failed": "Not saved.",
+    "again": "Try again"
+  },
+  "preview": {
+    "open": "Preview",
+    "title": "What people will see"
   }
 }

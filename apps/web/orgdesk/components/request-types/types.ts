@@ -11,7 +11,9 @@ export type TEntry = { kind: "everyone" | "person" | "group" | "department"; id:
 
 export type TQuestionType = "text" | "long_text" | "number" | "date" | "dropdown" | "checkbox";
 
-/** `key` is made in the browser. The server adds the IDs when the draft is saved. */
+export type TOption = { key: string; id: string | null; label: TTexts };
+
+/** Every `key` is made in the browser and never changes. The server adds the IDs when the draft is saved. */
 export type TQuestion = {
   key: string;
   field_id: string | null;
@@ -19,12 +21,15 @@ export type TQuestion = {
   label: TTexts;
   help: TTexts;
   required: boolean;
-  options: { id: string | null; label: TTexts }[];
+  /** Filled for a dropdown only. */
+  options: TOption[];
 };
 
 export type TSection = { key: string; title: TTexts; questions: TQuestion[] };
 
-export type TDraft = { form: { sections: TSection[] }; chain: { steps: [] } };
+export type TFormDraft = { sections: TSection[] };
+
+export type TDraft = { form: TFormDraft; chain: { steps: [] } };
 
 export type TTypeSummary = {
   id: string;
