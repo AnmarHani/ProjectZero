@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.3
+version: 1.4
 ---
 
 # Software requirements
@@ -154,6 +154,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 2026-12-17 | Design review 2: FR-02.6 shows totals only, FR-17.4 keeps request text out of linked tasks, FR-32.10 records nothing about personal tasks, FR-32.11 names two more places. Each change tightens privacy or names what the design already does. |
 | 1.3 | 2026-12-17 | Design review 1: conflicts between criteria resolved by rewording FR-02.6, FR-04.6, FR-04.13, FR-04.14, FR-06.3, FR-09.6, FR-13.3, FR-13.6, FR-14.1, FR-16.1, FR-17.4, FR-20.10, FR-29.3 and A-10. No privacy rule was loosened and no owner decision changed. |
 | 1.2 | 2026-12-17 | At the owner's request: features are built into Plane's existing pages (NFR-15, FR-29.4), Plane's promotions are removed (FR-01.6 to 01.8), and an AI task assistant is added (FR-32). Review findings added FR-31.12 to 31.14. |
 | 1.1 | 2026-12-17 | Added our own AI server for writing help (FR-31, M1), asked for by the owner. AI was out of scope before. |

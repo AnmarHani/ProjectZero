@@ -25,8 +25,8 @@ Tasks, sub-tasks and search come in M2. Requests (FR-32.5) follow in M3.
 - **FR-32.7** The system shall show every proposed change as an editable list, and shall save only the ones the person confirms.
 - **FR-32.8** The assistant shall work with the permissions of the person using it. It shall never read, count or mention anything that person cannot open.
 - **FR-32.9** The assistant shall not approve, reject, send back or submit requests, delete anything, or change people, roles, access or settings.
-- **FR-32.10** The audit log shall record confirmed changes under the person's name, marked as made with AI help.
-- **FR-32.11** The assistant shall open inside Plane's existing places: the command menu, the new work item window, the work item page and the page editor.
+- **FR-32.10** The audit log shall record confirmed changes to work items and requests under the person's name, marked as made with AI help. Nothing about a personal task is recorded.
+- **FR-32.11** The assistant shall open inside Plane's existing places: the command menu, the new work item window, the work item page, the page editor, the header of a work item list and the request catalogue.
 
 ## Edge cases
 
