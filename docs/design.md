@@ -394,7 +394,7 @@ The Org admin role holds only `org.*` permissions: people, roles, departments, b
 | People they manage | makes themselves someone's manager |
 | People they stand in for | names themselves as someone's stand-in |
 
-The change service is the one place that edits grants, roles, groups, department membership, audiences, managers and leave, so it computes reach before and after inside its transaction. If any set grew for the acting person, the change is refused without a written reason. With one, it is recorded as "self-granted" with that reason, and the managers of each affected department or project are notified; for a manager or stand-in change the person concerned is notified as well. Group and department membership counts even when the group confers nothing today, because it may tomorrow.
+The change service is the one place that edits grants, roles, groups, department membership, audiences, managers and leave, so it computes reach before and after inside its transaction. Changes wait for each other on one database lock, so two of them cannot each be right alone and wrong together; with up to 250 people this costs nothing anyone would notice. If any set grew for the acting person, the change is refused without a written reason. With one, it is recorded as "self-granted" with that reason, and the managers of each affected department or project are notified; for a manager or stand-in change the person concerned is notified as well. Group and department membership counts even when the group confers nothing today, because it may tomorrow.
 
 **Emergency access (FR-04.11).** `POST /api/od/items/{number}/emergency-access` with a reason creates an `od_org_item_access` row that expires after 24 hours, writes the audit entry and notifies the managers. It takes the number an org admin sees in the audit log, such as `IT-142`. The item is then shown through our read-only item view, for requests and for project tasks alike, because Plane's own endpoints cannot show one item of a project to a non-member. Personal tasks have no such endpoint (FR-29.2).
 
@@ -704,7 +704,7 @@ The tables below are new, live in our own migrations, and have a UUID key, `crea
 
 | Table | Key columns | Constraints and indexes |
 |---|---|---|
-| `od_org_person` | `user_id` (key), `manager_id`, `deactivated_at` | `manager_id <> user_id`. Loops refused by walking up the chain under a lock (FR-02.5). The person's language is Plane's `profiles.language` (`plane/db/models/user.py:251`), which Plane's language picker writes; we keep no copy |
+| `od_org_person` | `user_id` (key), `manager_id`, `deactivated_at` | `manager_id <> user_id`. Loops refused by walking up the chain, which is safe because changes wait for each other (6.3, FR-02.5). The person's language is Plane's `profiles.language` (`plane/db/models/user.py:251`), which Plane's language picker writes; we keep no copy |
 | `od_org_leave` | `user_id`, `starts_on`, `ends_on`, `stand_in_id`, `set_by` | `ends_on >= starts_on`, `stand_in_id <> user_id` |
 | `od_org_group`, `od_org_group_member` | `name_en/ar`; `group_id`, `user_id` | Unique `(group_id, user_id)` |
 | `od_org_department` | `name_en/ar`, `code`, `queue_project_id`, `calendar_id` | Unique `code`, unique `queue_project_id` |
@@ -717,7 +717,7 @@ The tables below are new, live in our own migrations, and have a UUID key, `crea
 | `od_org_provider` | `provider`, `enabled`, `allowed_domains`, `settings`, `last_test_at`, `last_test_ok` | Unique `provider`. Secrets stay in Plane's encrypted configuration table |
 | `od_org_totp` | `user_id` (key), `secret_encrypted`, `confirmed_at`, `recovery_hashes`, `last_step` | |
 
-A **department manager** is a person who holds the built-in Department manager role in that department through any audience. There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a group) first locks the department's row and then checks inside its transaction that at least one active manager remains (FR-03.3). The lock makes two such changes wait for each other, so two people cannot each remove one of the last two managers. A **project manager** is a holder of `project.manage`.
+A **department manager** is a person who holds the built-in Department manager role in that department through any audience. There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a group) checks inside its transaction that at least one active manager remains (FR-03.3). Changes wait for each other (6.3), so two people cannot each remove one of the last two managers. A **project manager** is a holder of `project.manage`.
 
 Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_account_id`; `plane/authentication/adapter/oauth.py:101-130`).
 
@@ -834,7 +834,7 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `POST /api/od/people/{id}/deactivate` | `{confirm}` | Without `confirm`: `200 {open_requests, pending_approvals}`, two totals with no department and no request type, because a name beside a request type would tell who filed what. The preview is recorded in the audit log. With `confirm`: deactivates. `409 last_org_admin`. The managers of each department are sent the list of what is affected in their department (FR-02.6) |
 | `GET`, `POST /api/od/groups/`, `…/{id}/members/` | | `403 confers_more_than_you_hold` (6.3) |
 | `GET /api/od/groups/{id}/usage` | | Where the group is used: grants, request type lists, approval steps, shared views, dashboards. Names where the caller may see the place, counts otherwise (FR-03 edge) |
-| `GET`, `POST /api/od/departments/`, `…/{id}/members/` | | Members are managed with `dept.members.manage` (FR-03.4). The department row is locked first, so two people cannot each remove one of its last two managers. `409 last_manager` |
+| `GET`, `POST /api/od/departments/`, `…/{id}/members/` | | Members are managed with `dept.members.manage` (FR-03.4). Changes wait for each other (6.3), so two people cannot each remove one of its last two managers. `409 last_manager` |
 | `GET`, `POST`, `PATCH /api/od/roles/` | `{name, place_type, permissions[], tier}` | `409 builtin_role` |
 | `GET /api/od/grants/?place=`, `POST /api/od/grants/`, `DELETE …/{id}/` | `{role, audience, place, reason}` | The list needs `org.access.manage` or the grant permission of the place, and is what the "Roles and access" page shows for any place. `201`; `403 cannot_grant_more_than_you_hold`; `422 reason_required` |
 | `GET /api/od/access/explain` | `?person=&place=` or `?person=&item=` | `{reasons: [{kind, role, via, since}]}` |
