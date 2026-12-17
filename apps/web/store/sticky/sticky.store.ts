@@ -9,6 +9,7 @@ import { observable, action, makeObservable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 import { STICKIES_PER_PAGE } from "@plane/constants";
 import type { InstructionType, TLoader, TPaginationInfo, TSticky } from "@plane/types";
+import type { FloatingStickies } from "@/orgdesk/stickies/floating.store"; // ORGDESK-PATCH(W35)
 import { StickyService } from "@/services/sticky.service";
 
 export interface IStickyStore {
@@ -55,7 +56,8 @@ export class StickyStore implements IStickyStore {
   // services
   stickyService;
 
-  constructor() {
+  // ORGDESK-PATCH(W35)
+  constructor(private floating: FloatingStickies) {
     makeObservable(this, {
       // observables
       creatingSticky: observable,
@@ -82,11 +84,8 @@ export class StickyStore implements IStickyStore {
   }
 
   getWorkspaceStickyIds = computedFn((workspaceSlug: string) =>
-    orderBy(
-      (this.workspaceStickies[workspaceSlug] || []).map((stickyId) => this.stickies[stickyId]),
-      ["sort_order"],
-      ["desc"]
-    ).map((sticky) => sticky.id)
+    // ORGDESK-PATCH(W35)
+    this.floating.listed((this.workspaceStickies[workspaceSlug] || []).map((stickyId) => this.stickies[stickyId]))
   );
 
   toggleShowNewSticky = (value: boolean) => {
@@ -114,11 +113,20 @@ export class StickyStore implements IStickyStore {
         return;
       }
       this.loader = "pagination";
+      // ORGDESK-PATCH(W35) begin
+      const asked = performance.now();
+      const { searchQuery } = this;
+      const loaded = this.workspaceStickies[workspaceSlug] ?? [];
+      // Counted anew, because stickies that were pinned since then have left the pages of the server.
+      const count = searchQuery ? loaded.length : loaded.filter((id) => !this.stickies[id]?.pin).length;
       const response = await this.stickyService.getStickies(
         workspaceSlug,
-        this.paginationInfo.next_cursor,
-        this.searchQuery
+        `${STICKIES_PER_PAGE}:${Math.floor(count / STICKIES_PER_PAGE)}:0`,
+        searchQuery,
+        undefined,
+        searchQuery ? undefined : false
       );
+      // ORGDESK-PATCH(W35) end
 
       runInAction(() => {
         const { results, ...paginationInfo } = response;
@@ -128,7 +136,7 @@ export class StickyStore implements IStickyStore {
           if (!this.workspaceStickies[workspaceSlug]?.includes(sticky.id)) {
             this.workspaceStickies[workspaceSlug] = [...(this.workspaceStickies[workspaceSlug] || []), sticky.id];
           }
-          this.stickies[sticky.id] = sticky;
+          this.floating.keeper.take(sticky, asked); // ORGDESK-PATCH(W35)
         });
 
         // Update pagination info directly from backend
@@ -151,18 +159,21 @@ export class StickyStore implements IStickyStore {
         this.loader = "init-loader";
       }
 
+      // ORGDESK-PATCH(W35) begin
+      const asked = performance.now();
       const response = await this.stickyService.getStickies(
         workspaceSlug,
         `${STICKIES_PER_PAGE}:0:0`,
-        this.searchQuery
+        this.searchQuery,
+        undefined,
+        this.searchQuery ? undefined : false
       );
+      // ORGDESK-PATCH(W35) end
 
       runInAction(() => {
         const { results, ...paginationInfo } = response;
 
-        results.forEach((sticky) => {
-          this.stickies[sticky.id] = sticky;
-        });
+        results.forEach((sticky) => this.floating.keeper.take(sticky, asked)); // ORGDESK-PATCH(W35)
         this.workspaceStickies[workspaceSlug] = results.map((sticky) => sticky.id);
         set(this, "paginationInfo", paginationInfo);
         this.loader = "loaded";
@@ -182,7 +193,7 @@ export class StickyStore implements IStickyStore {
     const workspaceStickies = this.workspaceStickies[workspaceSlug] || [];
     const response = await this.stickyService.createSticky(workspaceSlug, sticky);
     runInAction(() => {
-      this.stickies[response.id] = response;
+      this.floating.keeper.take(response, performance.now()); // ORGDESK-PATCH(W35)
       this.workspaceStickies[workspaceSlug] = [response.id, ...workspaceStickies];
       this.activeStickyId = response.id;
       this.recentStickyId = response.id;
@@ -201,10 +212,11 @@ export class StickyStore implements IStickyStore {
         });
       });
       this.recentStickyId = id;
-      await this.stickyService.updateSticky(workspaceSlug, id, updates);
+      // ORGDESK-PATCH(W35) begin
+      await this.floating.keeper.save(id, updates, () => this.stickyService.updateSticky(workspaceSlug, id, updates));
     } catch (error) {
       console.error("Error in updating sticky:", error);
-      this.stickies[id] = sticky;
+      // ORGDESK-PATCH(W35) end
       throw new Error("Failed to update sticky", { cause: error });
     }
   };
@@ -212,17 +224,25 @@ export class StickyStore implements IStickyStore {
   deleteSticky = async (workspaceSlug: string, id: string) => {
     const sticky = this.stickies[id];
     if (!sticky) return;
+    // ORGDESK-PATCH(W35) begin
+    const before = this.workspaceStickies[workspaceSlug];
     try {
-      this.workspaceStickies[workspaceSlug] = this.workspaceStickies[workspaceSlug].filter(
-        (stickyId) => stickyId !== id
-      );
+      // A floating sticky can be deleted before the list was ever loaded.
+      if (before) this.workspaceStickies[workspaceSlug] = before.filter((stickyId) => stickyId !== id);
+      // ORGDESK-PATCH(W35) end
       if (this.activeStickyId === id) this.activeStickyId = undefined;
       delete this.stickies[id];
-      this.recentStickyId = this.workspaceStickies[workspaceSlug][0];
+      // ORGDESK-PATCH(W35) begin
+      this.recentStickyId = this.workspaceStickies[workspaceSlug]?.[0];
       await this.stickyService.deleteSticky(workspaceSlug, id);
+      this.floating.keeper.tell(id);
     } catch (e) {
-      console.log(e);
-      this.stickies[id] = sticky;
+      runInAction(() => {
+        this.stickies[id] = sticky;
+        if (before) this.workspaceStickies[workspaceSlug] = before;
+      });
+      throw e;
+      // ORGDESK-PATCH(W35) end
     }
   };
 
@@ -263,9 +283,12 @@ export class StickyStore implements IStickyStore {
         };
       });
 
-      await this.stickyService.updateSticky(workspaceSlug, stickyId, {
-        sort_order: resultSequence,
-      });
+      // ORGDESK-PATCH(W35) begin
+      const updates = { sort_order: resultSequence };
+      await this.floating.keeper.save(stickyId, updates, () =>
+        this.stickyService.updateSticky(workspaceSlug, stickyId, updates)
+      );
+      // ORGDESK-PATCH(W35) end
     } catch (error) {
       console.error("Failed to move sticky");
       runInAction(() => {

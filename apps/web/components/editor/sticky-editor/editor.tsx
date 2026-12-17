@@ -40,6 +40,7 @@ interface StickyEditorWrapperProps extends Omit<
   parentClassName?: string;
   handleColorChange: (data: Partial<TSticky>) => Promise<void>;
   handleDelete: () => void;
+  pinButton?: React.ReactNode; // ORGDESK-PATCH(W35)
 }
 
 export const StickyEditor = React.forwardRef(function StickyEditor(
@@ -58,6 +59,7 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
     parentClassName = "",
     uploadFile,
     duplicateFile,
+    pinButton, // ORGDESK-PATCH(W35)
     ...rest
   } = props;
   // states
@@ -74,6 +76,7 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
   });
   // editor config
   const { getEditorFileHandlers } = useEditorConfig();
+  // oxlint-disable-next-line unicorn/consistent-function-scoping, no-shadow
   function isMutableRefObject<T>(ref: React.ForwardedRef<T>): ref is React.MutableRefObject<T | null> {
     return !!ref && typeof ref === "object" && "current" in ref;
   }
@@ -125,6 +128,7 @@ export const StickyEditor = React.forwardRef(function StickyEditor(
             handleDelete={handleDelete}
             handleColorChange={handleColorChange}
             editorRef={editorRef}
+            pinButton={pinButton} // ORGDESK-PATCH(W35)
           />
         </div>
       )}

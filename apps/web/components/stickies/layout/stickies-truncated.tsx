@@ -12,6 +12,7 @@ import useSWR from "swr";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // hooks
+import { useUser } from "@/hooks/store/user"; // ORGDESK-PATCH(W35)
 import { useSticky } from "@/hooks/use-stickies";
 // components
 import { ContentOverflowWrapper } from "../../core/content-overflow-HOC";
@@ -25,12 +26,13 @@ export const StickiesTruncated = observer(function StickiesTruncated(props: Stic
   const { handleClose = () => {} } = props;
   // navigation
   const { workspaceSlug } = useParams();
+  const { data: user } = useUser(); // ORGDESK-PATCH(W35)
   // store hooks
   const { fetchWorkspaceStickies } = useSticky();
   const { t } = useTranslation();
 
   useSWR(
-    workspaceSlug ? `WORKSPACE_STICKIES_${workspaceSlug}` : null,
+    workspaceSlug ? `WORKSPACE_STICKIES_${workspaceSlug}_${user?.id}` : null, // ORGDESK-PATCH(W35)
     workspaceSlug ? () => fetchWorkspaceStickies(workspaceSlug.toString()) : null,
     { revalidateIfStale: false, revalidateOnFocus: false }
   );

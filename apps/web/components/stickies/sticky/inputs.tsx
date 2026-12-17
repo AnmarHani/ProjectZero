@@ -14,6 +14,7 @@ import { cn, isCommentEmpty } from "@plane/utils";
 import { StickyEditor } from "@/components/editor/sticky-editor";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
+import { useStickyText } from "@/orgdesk/stickies/use-sticky-text"; // ORGDESK-PATCH(W35)
 
 // const StickyEditor = dynamic(() => import("../../editor/sticky-editor").then((mod) => mod.StickyEditor), {
 //   ssr: false,
@@ -27,12 +28,18 @@ type TProps = {
   showToolbar?: boolean;
   handleChange: (data: Partial<TSticky>) => Promise<void>;
   handleDelete: () => void;
+  // ORGDESK-PATCH(W35) begin
+  isFloating?: boolean;
+  pinButton?: React.ReactNode;
+  // ORGDESK-PATCH(W35) end
 };
 
 export function StickyInput(props: TProps) {
   const { stickyData, workspaceSlug, handleUpdate, stickyId, handleDelete, handleChange, showToolbar } = props;
+  const { isFloating, pinButton } = props; // ORGDESK-PATCH(W35)
   // refs
   const editorRef = useRef<EditorRefApi>(null);
+  const keepText = useStickyText(editorRef, stickyId); // ORGDESK-PATCH(W35)
   // navigation
   const pathname = usePathname();
   // store hooks
@@ -65,7 +72,7 @@ export function StickyInput(props: TProps) {
   }, [stickyData, stickyId, reset]);
 
   return (
-    <div className="flex-1">
+    <div className={cn("flex-1", isFloating && "h-full") /* ORGDESK-PATCH(W35) */}>
       <Controller
         name="description_html"
         control={control}
@@ -77,6 +84,7 @@ export function StickyInput(props: TProps) {
             workspaceSlug={workspaceSlug}
             workspaceId={workspaceId}
             onChange={(_description, description_html) => {
+              keepText(description_html); // ORGDESK-PATCH(W35)
               onChange(description_html);
               handleSubmit(handleFormSubmit)();
             }}
@@ -89,12 +97,17 @@ export function StickyInput(props: TProps) {
               "vertical-scrollbar scrollbar-sm max-h-[540px] min-h-[256px] w-full overflow-y-scroll p-4 text-body-sm-regular",
               {
                 "max-h-[588px]": isStickiesPage,
-              }
+              },
+              isFloating && "max-h-none min-h-0 flex-1 overflow-y-auto pt-0 pb-2" // ORGDESK-PATCH(W35)
             )}
             uploadFile={async () => ""}
             duplicateFile={async () => ""}
             showToolbar={showToolbar}
-            parentClassName="border-none p-0"
+            // ORGDESK-PATCH(W35) begin
+            parentClassName={cn("border-none p-0", isFloating && "flex h-full flex-col")}
+            showToolbarInitially={!isFloating}
+            pinButton={pinButton}
+            // ORGDESK-PATCH(W35) end
             handleDelete={handleDelete}
             handleColorChange={handleChange}
             ref={editorRef}

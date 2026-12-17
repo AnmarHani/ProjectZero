@@ -9,6 +9,7 @@ import { FieldValuesStore } from "@/orgdesk/fields/values.store";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
 import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
+import { FloatingStickies } from "@/orgdesk/stickies/floating.store";
 import type { CoreRootStore } from "@/store/root.store";
 
 /** Our stores, reachable as `orgdesk` on Plane's root store. */
@@ -17,9 +18,11 @@ export class OrgdeskRootStore {
   defaultLanguage: TLanguage = "en";
   assistant: AssistantStore;
   fieldValues = new FieldValuesStore();
+  stickies: FloatingStickies;
 
   constructor(root: CoreRootStore) {
     this.assistant = new AssistantStore(root);
+    this.stickies = new FloatingStickies(root);
     registerCatalogueLoader(loadOrgdeskCatalogues);
     onLanguage(setDateLanguage);
     onLanguage(setLiteralLanguage);
@@ -30,5 +33,6 @@ export class OrgdeskRootStore {
   /** The next person sees nothing of the one before. */
   resetOnSignOut() {
     this.fieldValues = new FieldValuesStore();
+    this.stickies.reset();
   }
 }

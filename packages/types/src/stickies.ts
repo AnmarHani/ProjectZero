@@ -6,6 +6,19 @@
 
 import type { TLogoProps } from "./common";
 
+// ORGDESK-PATCH(W35) begin
+/** Where a sticky floats over every page. `x` and `y` are shares of the free space of the window, the size is in
+ * pixels, and the highest `order` is on top. */
+export type TStickyPin = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  order: number;
+  folded: boolean;
+};
+// ORGDESK-PATCH(W35) end
+
 export type TSticky = {
   created_at?: string | undefined;
   created_by?: string | undefined;
@@ -15,6 +28,7 @@ export type TSticky = {
   id: string;
   logo_props: TLogoProps | undefined;
   name?: string;
+  pin?: TStickyPin | null; // ORGDESK-PATCH(W35)
   sort_order: number | undefined;
   updated_at?: string | undefined;
   updated_by?: string | undefined;

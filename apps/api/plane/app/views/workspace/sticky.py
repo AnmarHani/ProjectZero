@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 # Module imports
+from orgdesk.items import sticky_pins  # ORGDESK-PATCH(P11)
 from plane.app.views.base import BaseViewSet
 from plane.app.permissions import ROLE, allow_permission
 from plane.db.models import Sticky, Workspace
@@ -41,6 +42,7 @@ class WorkspaceStickyViewSet(BaseViewSet):
     def list(self, request, slug):
         query = request.query_params.get("query", False)
         stickies = self.get_queryset().order_by("-sort_order")
+        stickies = sticky_pins.narrowed(stickies, request)  # ORGDESK-PATCH(P11)
         if query:
             stickies = stickies.filter(description_stripped__icontains=query)
 

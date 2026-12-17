@@ -5,6 +5,7 @@
  */
 
 import { useAssistantCommands } from "@/orgdesk/assistant/command"; // ORGDESK-PATCH(W22)
+import { useStickyCommands } from "@/orgdesk/stickies/command"; // ORGDESK-PATCH(W35)
 // local imports
 import type { TPowerKCommandConfig } from "../core/types";
 import { usePowerKContextBasedActions } from "../ui/pages/context-based";
@@ -24,6 +25,7 @@ export const useProjectsAppPowerKCommands = (): TPowerKCommandConfig[] => {
   const preferencesCommands = usePowerKPreferencesCommands();
   const helpCommands = usePowerKHelpCommands();
   const assistantCommands = useAssistantCommands(); // ORGDESK-PATCH(W22)
+  const stickyCommands = useStickyCommands(); // ORGDESK-PATCH(W35)
 
   return [
     ...navigationCommands,
@@ -34,5 +36,6 @@ export const useProjectsAppPowerKCommands = (): TPowerKCommandConfig[] => {
     ...preferencesCommands,
     ...helpCommands,
     ...assistantCommands, // ORGDESK-PATCH(W22)
+    ...stickyCommands, // ORGDESK-PATCH(W35)
   ];
 };

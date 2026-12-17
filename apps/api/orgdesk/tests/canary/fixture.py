@@ -14,6 +14,7 @@ from orgdesk.items import meetings, second_names, values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.items.personal_models import PersonalTask
+from orgdesk.items.sticky_pin_models import StickyPin
 from orgdesk.org import changes, departments, placement, projector, roles
 from orgdesk.org.models import (
     Department,
@@ -496,7 +497,8 @@ def _own(canary, side, project, author, content):
         name=private("private view of all projects"), query={}, access=0, owned_by=author, **anywhere
     )
     draft = plane.DraftIssue.objects.create(name=private("draft"), workspace=workspace, **inside)
-    plane.Sticky.objects.create(name=private("note to self"), owner=author, **anywhere)
+    sticky = plane.Sticky.objects.create(name=private("note to self"), owner=author, **anywhere)
+    StickyPin.objects.create(sticky=sticky)
     plane.WorkspaceUserLink.objects.create(title=private("quick link"), url="https://x.test", owner=author, **anywhere)
     personal_task = PersonalTask(
         owner=author,

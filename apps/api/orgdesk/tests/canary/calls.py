@@ -127,6 +127,7 @@ QUERIES = {
     "/project-identifiers/": ["name={identifier}"],
     "projects/<uuid:project_id>/members/": ["audiences=true"],
     "<str:slug>/members/": ["include_inactive=1"],
+    "<str:slug>/stickies/": ["pinned=true"],
     "/export-issues/": ["per_page=10&cursor=10:0:0"],
     "api/od/grants/": [
         'place={{"project":"{project}"}}',

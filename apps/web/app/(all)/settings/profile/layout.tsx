@@ -10,6 +10,7 @@ import { ProjectsAppPowerKProvider } from "@/components/power-k/projects-app-pro
 // lib
 import { AuthenticationWrapper } from "@/lib/wrappers/authentication-wrapper";
 import { OrgdeskAssistantRoot } from "@/orgdesk/assistant/root"; // ORGDESK-PATCH(W34)
+import { OrgdeskStickiesRoot } from "@/orgdesk/stickies/root"; // ORGDESK-PATCH(W35)
 
 export default function ProfileSettingsLayout() {
   return (
@@ -17,6 +18,7 @@ export default function ProfileSettingsLayout() {
       <ProjectsAppPowerKProvider />
       <AuthenticationWrapper>
         <OrgdeskAssistantRoot /> {/* ORGDESK-PATCH(W34) */}
+        <OrgdeskStickiesRoot /> {/* ORGDESK-PATCH(W35) */}
         <div className="relative flex size-full overflow-hidden bg-canvas p-2">
           <main className="relative flex size-full flex-col overflow-hidden rounded-lg border border-subtle bg-surface-1">
             <div className="size-full overflow-hidden">

@@ -1,0 +1,60 @@
+{
+  "sticky": "Sticky",
+  "named": "Sticky: {text}",
+  "handle": "Move the sticky",
+  "handle_named": "Move the sticky: {text}",
+  "handle_hint": "Drag it, and hold Alt to place it freely. On the keyboard, the arrow keys move it, and Shift with the arrow keys changes its size.",
+  "pin": "Pin to the screen",
+  "unpin": "Unpin",
+  "pinned": "Pinned",
+  "fold": "Fold",
+  "unfold": "Unfold",
+  "more": "More actions",
+  "color": "Color",
+  "colors": {
+    "gray": "Gray",
+    "peach": "Peach",
+    "pink": "Pink",
+    "orange": "Orange",
+    "green": "Green",
+    "light-blue": "Light blue",
+    "dark-blue": "Dark blue",
+    "purple": "Purple"
+  },
+  "move_to": "Move to",
+  "corners": {
+    "top_left": "Top left",
+    "top_right": "Top right",
+    "bottom_left": "Bottom left",
+    "bottom_right": "Bottom right"
+  },
+  "size": "Size",
+  "sizes": {
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large"
+  },
+  "delete": "Delete",
+  "hide": "Hide floating stickies",
+  "show": "Show floating stickies",
+  "moved": "{x} pixels from the left, {y} from the top.",
+  "sized": "{width} pixels wide, {height} high.",
+  "floating": "{count, plural, one {# sticky is floating on your screen} other {# stickies are floating on your screen}}",
+  "hidden": "{count, plural, one {# floating sticky is hidden} other {# floating stickies are hidden}}",
+  "show_again": "Show",
+  "unpin_all": "Unpin all",
+  "hidden_now": {
+    "title": "Floating stickies are hidden",
+    "text": "They stay hidden in this browser until you show them again."
+  },
+  "not_saved": {
+    "title": "The sticky went back",
+    "text": "The change was not saved. Check your connection and try again."
+  },
+  "at_most": {
+    "title": "This sticky was not pinned",
+    "text": "At most {count} stickies can float on the screen. Unpin one first."
+  },
+  "not_loaded": "Your floating stickies could not be loaded.",
+  "retry": "Retry"
+}

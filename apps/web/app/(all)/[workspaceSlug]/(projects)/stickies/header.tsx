@@ -17,6 +17,7 @@ import { StickySearch } from "@/components/stickies/modal/search";
 import { useStickyOperations } from "@/components/stickies/sticky/use-operations";
 // hooks
 import { useSticky } from "@/hooks/use-stickies";
+import { FloatingStickiesLine } from "@/orgdesk/stickies/list-parts"; // ORGDESK-PATCH(W35)
 
 export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
   const { workspaceSlug } = useParams();
@@ -27,7 +28,8 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
   return (
     <>
       <Header>
-        <Header.LeftItem>
+        {/* ORGDESK-PATCH(W35) */}
+        <Header.LeftItem className="flex-nowrap">
           <div className="flex items-center gap-2.5">
             <Breadcrumbs>
               <Breadcrumbs.Item
@@ -37,6 +39,7 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
               />
             </Breadcrumbs>
           </div>
+          <FloatingStickiesLine slug={workspaceSlug?.toString() ?? ""} /> {/* ORGDESK-PATCH(W35) */}
         </Header.LeftItem>
 
         <Header.RightItem>

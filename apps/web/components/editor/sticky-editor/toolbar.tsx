@@ -24,6 +24,7 @@ type Props = {
   editorRef: EditorRefApi | null;
   handleColorChange: (data: Partial<TSticky>) => Promise<void>;
   handleDelete: () => void;
+  pinButton?: React.ReactNode; // ORGDESK-PATCH(W35)
 };
 
 const toolbarItems = TOOLBAR_ITEMS.sticky;
@@ -34,6 +35,7 @@ const preserveEditorFocus = (e: React.MouseEvent) => e.preventDefault();
 
 export function StickyEditorToolbar(props: Props) {
   const { executeCommand, editorRef, handleColorChange, handleDelete } = props;
+  const { pinButton } = props; // ORGDESK-PATCH(W35)
 
   // State to manage active states of toolbar items
   const [activeStates, setActiveStates] = useState<Record<string, boolean>>({});
@@ -65,7 +67,8 @@ export function StickyEditorToolbar(props: Props) {
 
   return (
     <TooltipProvider>
-      <div className="flex h-full w-full items-center justify-between">
+      {/* ORGDESK-PATCH(W35): on a phone a card is too narrow for one row */}
+      <div className="flex h-full w-full flex-wrap items-center justify-between">
         <div className="-ml-2.5 flex items-center">
           <Toolbar size="sm" elevation="flat" aria-label="Formatting toolbar">
             {/* color palette */}
@@ -105,6 +108,7 @@ export function StickyEditorToolbar(props: Props) {
         </div>
         {/* delete action */}
         <div className="-mr-1.5 flex items-center">
+          {pinButton} {/* ORGDESK-PATCH(W35) */}
           <IconButton
             variant="ghost"
             size="sm"

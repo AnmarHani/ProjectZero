@@ -27,13 +27,15 @@ export class StickyService extends APIService {
     workspaceSlug: string,
     cursor: string,
     query?: string,
-    per_page?: number
+    per_page?: number,
+    pinned?: boolean // ORGDESK-PATCH(W35)
   ): Promise<{ results: TSticky[]; total_pages: number }> {
     return this.get(`/api/workspaces/${workspaceSlug}/stickies/`, {
       params: {
         cursor,
         per_page: per_page || STICKIES_PER_PAGE,
         query,
+        pinned, // ORGDESK-PATCH(W35)
       },
     })
       .then((res) => res?.data)

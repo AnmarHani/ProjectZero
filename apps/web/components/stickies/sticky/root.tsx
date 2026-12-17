@@ -15,6 +15,7 @@ import type { TSticky } from "@plane/types";
 import { cn } from "@plane/utils";
 // hooks
 import { useSticky } from "@/hooks/use-stickies";
+import { PinnedMark, StickyPinButton } from "@/orgdesk/stickies/list-parts"; // ORGDESK-PATCH(W35)
 // components
 import { STICKY_COLORS_LIST } from "../../editor/sticky-editor/color-palette";
 import { StickyDeleteModal } from "../delete-modal";
@@ -28,9 +29,11 @@ type TProps = {
   stickyId: string | undefined;
   showToolbar?: boolean;
   handleLayout?: () => void;
+  isFloating?: boolean; // ORGDESK-PATCH(W35)
 };
 export const StickyNote = observer(function StickyNote(props: TProps) {
   const { onClose, workspaceSlug, className = "", stickyId, showToolbar, handleLayout } = props;
+  const { isFloating } = props; // ORGDESK-PATCH(W35)
   // navigation
   // const pathName = usePathname();
   // states
@@ -59,9 +62,11 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
         });
       }
     },
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
     [stickyId, stickyOperations]
   );
 
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   const debouncedFormSave = useCallback(
     debounce(async (payload: Partial<TSticky>) => {
       await handleChange(payload);
@@ -83,7 +88,12 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
         handleClose={() => setIsDeleteModalOpen(false)}
       />
       <div
-        className={cn("group/sticky flex h-fit w-full flex-col overflow-y-scroll rounded-lg", className)}
+        className={cn(
+          "group/sticky flex h-fit w-full flex-col overflow-y-scroll rounded-lg",
+          isFloating && "h-full overflow-hidden", // ORGDESK-PATCH(W35)
+          className
+        )}
+        data-sticky // ORGDESK-PATCH(W35)
         style={{
           backgroundColor,
         }}
@@ -94,8 +104,10 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
             <CloseOutline className="size-4" />
           </button>
         )}
+        {stickyId && !isFloating && <PinnedMark id={stickyId} />} {/* ORGDESK-PATCH(W35) */}
         {/* inputs */}
-        <div className={cn({ "-mt-2": !!onClose })}>
+        {/* ORGDESK-PATCH(W35) */}
+        <div className={cn({ "-mt-2": !!onClose, "h-full": isFloating })}>
           <StickyInput
             stickyData={stickyData}
             workspaceSlug={workspaceSlug}
@@ -107,6 +119,10 @@ export const StickyNote = observer(function StickyNote(props: TProps) {
             handleDelete={() => setIsDeleteModalOpen(true)}
             handleChange={handleChange}
             showToolbar={showToolbar}
+            // ORGDESK-PATCH(W35) begin
+            isFloating={isFloating}
+            pinButton={stickyId && !isFloating ? <StickyPinButton id={stickyId} /> : null}
+            // ORGDESK-PATCH(W35) end
           />
         </div>
       </div>

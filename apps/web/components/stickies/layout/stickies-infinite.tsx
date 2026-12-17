@@ -8,19 +8,19 @@ import { useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
-import { STICKIES_PER_PAGE } from "@plane/constants";
 import { ContentWrapper } from "@plane/blocks/layout";
 import { Loader } from "@plane/blocks/skeleton";
 import { cn } from "@plane/utils";
 import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
+import { useUser } from "@/hooks/store/user"; // ORGDESK-PATCH(W35)
 import { useSticky } from "@/hooks/use-stickies";
 import { StickiesLayout } from "./stickies-list";
 
 export const StickiesInfinite = observer(function StickiesInfinite() {
   const { workspaceSlug } = useParams();
+  const { data: user } = useUser(); // ORGDESK-PATCH(W35)
   // hooks
-  const { fetchWorkspaceStickies, fetchNextWorkspaceStickies, getWorkspaceStickyIds, loader, paginationInfo } =
-    useSticky();
+  const { fetchWorkspaceStickies, fetchNextWorkspaceStickies, loader, paginationInfo } = useSticky(); // ORGDESK-PATCH(W35)
   //state
   const [elementRef, setElementRef] = useState<HTMLDivElement | null>(null);
 
@@ -28,7 +28,7 @@ export const StickiesInfinite = observer(function StickiesInfinite() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useSWR(
-    workspaceSlug ? `WORKSPACE_STICKIES_${workspaceSlug}` : null,
+    workspaceSlug ? `WORKSPACE_STICKIES_${workspaceSlug}_${user?.id}` : null, // ORGDESK-PATCH(W35)
     workspaceSlug ? () => fetchWorkspaceStickies(workspaceSlug.toString()) : null,
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
@@ -40,7 +40,6 @@ export const StickiesInfinite = observer(function StickiesInfinite() {
 
   const hasNextPage = paginationInfo?.next_page_results && paginationInfo?.next_cursor !== undefined;
   const shouldObserve = hasNextPage && loader !== "pagination";
-  const workspaceStickies = getWorkspaceStickyIds(workspaceSlug?.toString());
   useIntersectionObserver(containerRef, shouldObserve ? elementRef : null, handleLoadMore);
 
   return (
@@ -48,8 +47,8 @@ export const StickiesInfinite = observer(function StickiesInfinite() {
       <StickiesLayout
         workspaceSlug={workspaceSlug.toString()}
         intersectionElement={
-          hasNextPage &&
-          workspaceStickies?.length >= STICKIES_PER_PAGE && (
+          // ORGDESK-PATCH(W35)
+          hasNextPage && (
             <div
               className={cn("box-border flex min-h-[300px] w-full p-2")}
               ref={setElementRef}

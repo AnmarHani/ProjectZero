@@ -9,6 +9,7 @@ from rest_framework import serializers
 from .base import BaseSerializer, DynamicBaseSerializer
 from .user import UserLiteSerializer, UserAdminLiteSerializer
 from .favorite import get_favorite_entities
+from orgdesk.items.sticky_pins import WithPin  # ORGDESK-PATCH(P11)
 
 
 from plane.db.models import (
@@ -357,7 +358,7 @@ class WorkspaceHomePreferenceSerializer(BaseSerializer):
         read_only_fields = ["workspace", "created_by", "updated_by"]
 
 
-class StickySerializer(BaseSerializer):
+class StickySerializer(WithPin, BaseSerializer):  # ORGDESK-PATCH(P11)
     class Meta:
         model = Sticky
         fields = "__all__"
