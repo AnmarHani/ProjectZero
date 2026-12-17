@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { TLogoProps } from "@plane/types";
-import type { TEntry } from "@/orgdesk/services/access.service";
+import type { APPROVER_ROLES, TEntry } from "@/orgdesk/services/access.service";
 import type { TName } from "@/orgdesk/services/me.service";
 
 /** A text in both languages, as it is written in an editor. */
@@ -27,7 +27,15 @@ export type TSection = { key: string; title: TTexts; questions: TQuestion[] };
 
 export type TFormDraft = { sections: TSection[] };
 
-export type TDraft = { form: TFormDraft; chain: { steps: [] } };
+/** A role is somebody else for each request. */
+export type TStepApprover =
+  | { kind: "person" | "group"; id: string }
+  | { kind: "role"; role: (typeof APPROVER_ROLES)[number] };
+
+/** The steps of a request type are done in order. */
+export type TChainStep = { key: string; name: TTexts; rule: "all" | "any"; approvers: TStepApprover[] };
+
+export type TDraft = { form: TFormDraft; chain: { steps: TChainStep[] } };
 
 export type TTypeSummary = {
   id: string;

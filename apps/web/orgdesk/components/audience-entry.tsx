@@ -6,7 +6,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
-import { GlobeOutline, HierarchyOutline, MembersOutline } from "@makeplane/propel/icons";
+import { GlobeOutline, HierarchyOutline, MembersOutline, UserOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { getFileURL } from "@plane/utils";
 import { useMember } from "@/hooks/store/use-member";
@@ -17,6 +17,7 @@ const ICONS: Partial<Record<TEntryKind, IconGlyph>> = {
   everyone: GlobeOutline,
   group: MembersOutline,
   department: HierarchyOutline,
+  role: UserOutline,
 };
 
 /** Every group and department with its members, for those who put people on lists. */

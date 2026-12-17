@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
+import { TextButton } from "@makeplane/propel/components/text-button";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { OrgdeskAudiencePicker } from "@/orgdesk/components/audience-picker";
@@ -11,6 +12,7 @@ import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { requestTypeService } from "@/orgdesk/services/request-type.service";
 import { useAccess } from "@/orgdesk/store/use-access";
 import type { TPeopleList } from "../types";
+import { StepSummary } from "./step-summary";
 import type { TBuilderTabProps } from "./tabs";
 
 const LISTS: [TPeopleList, TEntryKind[]][] = [
@@ -20,7 +22,7 @@ const LISTS: [TPeopleList, TEntryKind[]][] = [
 ];
 
 /** Who can request, resolve and view. The lists are not part of the draft: a change applies at once. */
-export function PeopleTab({ type, run, problems, readOnly }: TBuilderTabProps) {
+export function PeopleTab({ type, run, language, problems, openTab, readOnly }: TBuilderTabProps) {
   const { t, currentLocale } = useTranslation();
   const { me } = useAccess();
   const { withReason, reasonDialog } = useReason();
@@ -43,6 +45,7 @@ export function PeopleTab({ type, run, problems, readOnly }: TBuilderTabProps) {
     setSaving(({ [list]: _, ...others }) => others);
   };
 
+  const { steps } = type.draft.chain;
   const notEligible = type.people.resolvers_not_eligible.map(({ display_name }) => display_name);
   const needsResolver = problems.some(({ code }) => code === "no_resolver");
   const hintOf = (list: TPeopleList) => {
@@ -72,6 +75,25 @@ export function PeopleTab({ type, run, problems, readOnly }: TBuilderTabProps) {
           disabled={readOnly || !!saving[list]}
         />
       ))}
+      <section aria-labelledby="od-who-approves" className="flex flex-col items-start gap-2">
+        <h2 id="od-who-approves" className="text-body-xs-medium text-secondary">
+          {t("od-request-types:people.approvers")}
+        </h2>
+        {steps.length > 0 ? (
+          <StepSummary steps={steps} language={language} />
+        ) : (
+          <p className="text-body-xs-regular text-primary">{t("od-request-types:approval.empty")}</p>
+        )}
+        <p className="flex flex-wrap items-baseline gap-x-2 text-body-xs-regular text-tertiary">
+          {t("od-request-types:people.approvers_hint")}
+          <TextButton
+            variant="primary"
+            size="md"
+            label={t("od-request-types:people.open_approval")}
+            onClick={() => openTab("approval")}
+          />
+        </p>
+      </section>
       {reasonDialog}
     </div>
   );

@@ -33,6 +33,7 @@
   "could_not_load_one": "The request type could not be loaded",
   "tab": {
     "form": "Form",
+    "approval": "Approval",
     "people": "People",
     "settings": "Settings"
   },
@@ -75,6 +76,24 @@
       "text": "New requests will not ask it once this draft is published. Requests already sent keep their answers."
     }
   },
+  "approval": {
+    "empty": "No approval steps",
+    "empty_text": "Requests of this type go straight to the queue.",
+    "add": "Add a step",
+    "about": "The steps run in this order. After the last approval the request goes to the queue.",
+    "step": "Step {number}",
+    "name": "Name of the step",
+    "name_hint": "Everyone who can open a request sees this name while the request waits, such as IT budget.",
+    "no_name": "Step without a name",
+    "who": "Who decides",
+    "rule": "Rule",
+    "all": "Everyone must approve",
+    "any": "Any one decides",
+    "by_all": "Everyone must approve: {names}",
+    "by_any": "Any one decides: {names}",
+    "nobody": "Nobody yet",
+    "remove": "Remove step"
+  },
   "save": {
     "saving": "Saving",
     "saved": "Saved",
@@ -94,7 +113,10 @@
     "resolvers_hint": "They do the work and need the Resolver role in this department.",
     "not_eligible": "Cannot resolve yet, because the Resolver role in {department} is missing: {names}",
     "viewers": "Who can also view",
-    "viewers_hint": "They can open these requests, and cannot change them."
+    "viewers_hint": "They can open these requests, and cannot change them.",
+    "approvers": "Who approves",
+    "approvers_hint": "Set with the draft, and used by requests sent after the next publishing.",
+    "open_approval": "Open the Approval tab"
   },
   "settings": {
     "admins_can_read": "Org admins can read these requests",
@@ -105,7 +127,11 @@
     "no_resolver": "Nobody can resolve these requests yet. Add someone who has the Resolver role in this department.",
     "empty_label": "Some questions or options have no text.",
     "dropdown_without_options": "A choice needs at least one option.",
-    "empty_form": "The form needs at least one question."
+    "empty_form": "The form needs at least one question.",
+    "step_without_name": "A step needs a name.",
+    "step_without_approver": "A step needs at least one person, group or manager who decides.",
+    "approver_gone": "Someone in this step is deactivated, or the group was deleted. Remove them here.",
+    "steps_not_ready": "Approval steps can be saved, but not published yet."
   },
   "publish": {
     "button": "Publish",

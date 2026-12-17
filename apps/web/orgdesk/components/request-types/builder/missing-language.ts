@@ -2,11 +2,11 @@
 
 import type { TDraft, TTexts } from "../types";
 
-/** `path` is "name", or the key of the section, question or option. `text` is what the other language says. */
+/** `path` is "name", or the key of the section, question, option or step. `text` is what the other language says. */
 export type TMissing = { path: string; text: string; missing: keyof TTexts };
 
 /** Every text that is there in one language only. A text that is empty in both is not missing a translation. */
-export const missingLanguage = ({ form }: TDraft, name: TTexts): TMissing[] => {
+export const missingLanguage = ({ form, chain }: TDraft, name: TTexts): TMissing[] => {
   const found: TMissing[] = [];
   const check = (path: string, { en, ar }: TTexts) => {
     if (!en.trim() === !ar.trim()) return;
@@ -21,5 +21,6 @@ export const missingLanguage = ({ form }: TDraft, name: TTexts): TMissing[] => {
       for (const option of question.options) check(option.key, option.label);
     }
   }
+  for (const step of chain.steps) check(step.key, step.name);
   return found;
 };

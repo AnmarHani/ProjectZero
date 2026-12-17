@@ -2,6 +2,7 @@
 
 import type { ComponentType } from "react";
 import type { TProblem, TRequestType } from "../types";
+import { ApprovalTab } from "./approval-tab";
 import { FormTab } from "./form-tab";
 import { PeopleTab } from "./people-tab";
 import { SettingsTab } from "./settings-tab";
@@ -17,12 +18,14 @@ export type TBuilderTabProps = {
   run: (call: () => Promise<TRequestType>) => Promise<void>;
   /** Why the draft could not be saved or published. */
   problems: TProblem[];
+  openTab: (key: string) => void;
   readOnly: boolean;
 };
 
 /** The tabs of the builder, in order. Their names are in `od-request-types:tab`. */
 export const BUILDER_TABS: { key: string; Component: ComponentType<TBuilderTabProps> }[] = [
   { key: "form", Component: FormTab },
+  { key: "approval", Component: ApprovalTab },
   { key: "people", Component: PeopleTab },
   { key: "settings", Component: SettingsTab },
 ];

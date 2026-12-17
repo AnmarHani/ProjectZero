@@ -6,7 +6,13 @@
   "could_not_load": "Groups and departments did not load.",
   "remove": "Remove {name}",
   "members_of": "Members of {name}",
+  "gone": "No longer there",
+  "by_role": {
+    "requester_manager": "Requester's manager",
+    "department_manager": "Department manager"
+  },
   "kind": {
+    "role": "Managers",
     "person": "People",
     "group": "Groups",
     "department": "Departments"

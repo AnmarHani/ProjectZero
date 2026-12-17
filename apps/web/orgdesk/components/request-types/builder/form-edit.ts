@@ -35,7 +35,7 @@ export const fromRows = (rows: TRow[], moved: TRow): TFormDraft => {
   return { sections };
 };
 
-const swap = <T>(list: T[], at: number, step: TStep): T[] | null => {
+export const swap = <T>(list: T[], at: number, step: TStep): T[] | null => {
   const to = at + step;
   if (at < 0 || to < 0 || to >= list.length) return null;
   const next = [...list];

@@ -22,6 +22,15 @@ import type { TProblem, TRequestType } from "../types";
 import { missingLanguage } from "./missing-language";
 import type { TBuilderTabProps } from "./tabs";
 
+/** Where to put it right. All others are about the form. */
+const TAB_OF: Record<string, string> = {
+  no_resolver: "people",
+  step_without_name: "approval",
+  step_without_approver: "approval",
+  approver_gone: "approval",
+  steps_not_ready: "approval",
+};
+
 type Props = {
   type: TRequestType;
   run: TBuilderTabProps["run"];
@@ -93,7 +102,7 @@ export function PublishDialog({ type, run, problems, onProblems, openTab, onClos
                           size="md"
                           label={t("od-request-types:publish.show")}
                           onClick={() => {
-                            openTab(code === "no_resolver" ? "people" : "form");
+                            openTab(TAB_OF[code] ?? "form");
                             onClose();
                           }}
                         />

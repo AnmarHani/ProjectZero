@@ -21,6 +21,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { useMember } from "@/hooks/store/use-member";
+import { APPROVER_ROLES } from "@/orgdesk/services/access.service";
 import type { TEntry, TEntryKind } from "@/orgdesk/services/access.service";
 import { AudiencePicture, MemberCount, useAudienceOptions } from "./audience-entry";
 
@@ -58,6 +59,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
     });
   const offered: Record<TEntryKind, TEntry[]> = {
     everyone: [{ kind: "everyone", label: t("od-access:everyone") }],
+    role: APPROVER_ROLES.map((id) => ({ kind: "role", id, label: t(`od-access:by_role.${id}`) })),
     person: people,
     group: options?.filter(({ kind }) => kind === "group") ?? [],
     department: options?.filter(({ kind }) => kind === "department") ?? [],

@@ -323,6 +323,73 @@ class TestDraft:
         assert refusal(call("PATCH", address, {"draft": saved})) == (409, "field_type_fixed")
 
 
+def step(key="st1", *approvers, name=None, rule="all"):
+    return {"key": key, "name": name or both("Manager", "المدير"), "rule": rule, "approvers": list(approvers)}
+
+
+def with_steps(*steps):
+    return draft(question("text"), chain={"steps": list(steps)})
+
+
+MANAGER = {"kind": "role", "role": "requester_manager"}
+
+
+@pytest.mark.fr("FR-12.1")
+@pytest.mark.fr("FR-12.2")
+@pytest.mark.fr("FR-12.3")
+class TestSteps:
+    def test_are_kept_as_they_were_written(self, call, address, omar, it, workspace):
+        with changes.change(workspace.owner) as ch:
+            group = groups.create(ch, name_en="Finance")
+        mixed = [person(omar), {"kind": "group", "id": str(group.id)}, {"kind": "role", "role": "department_manager"}]
+        written = with_steps(step("st1", MANAGER), step("st2", *mixed, rule="any"), step("st3", name=both("")))
+        saved = call("PATCH", address, {"draft": written})
+        assert saved.status_code == 200, saved.content
+        assert call("GET", address).json()["draft"]["chain"] == written["chain"]
+
+    @pytest.mark.parametrize(
+        "wrong",
+        [
+            step(rule="most"),
+            step("st1", {"kind": "department", "id": str(uuid.uuid4())}),
+            step("st1", {"kind": "everyone"}),
+            step("st1", {"kind": "person"}),
+            step("st1", {"kind": "person", "id": "omar"}),
+            step("st1", {"kind": "role", "role": "king"}),
+            step("st1", {**MANAGER, "id": str(uuid.uuid4())}),
+            step("st1", *([MANAGER] * 51)),
+        ],
+    )
+    def test_takes_nothing_else_for_an_approver(self, call, address, wrong):
+        assert refusal(call("PATCH", address, {"draft": with_steps(wrong)})) == (422, "invalid")
+
+    @pytest.mark.parametrize(
+        ("steps", "expected"),
+        [
+            ([step(str(n)) for n in range(11)], [("10", "too_many_steps")]),
+            ([step("a"), step("a")], [("a", "key_used_twice")]),
+            ([step("a", name=both("", "x" * 256))], [("a", "too_long")]),
+        ],
+    )
+    def test_says_what_cannot_be_saved(self, call, address, steps, expected):
+        response = call("PATCH", address, {"draft": with_steps(*steps)})
+        assert problems(response, "invalid_draft") == [{"key": key, "code": code} for key, code in expected]
+
+    def test_publishing_says_what_is_missing_in_which_step(self, call, address, omar, sara, make_user):
+        gone = make_user("gone@example.com")
+        steps = [step("st1", MANAGER, person(sara)), step("st2", name=both(" ")), step("st3", person(gone))]
+        steps.append(step("st4", {"kind": "group", "id": str(uuid.uuid4())}))
+        ready(call, address, omar, with_steps(*steps))
+        type(gone).objects.filter(id=gone.id).update(is_active=False)
+        assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [
+            {"code": "step_without_name", "key": "st2"},
+            {"code": "step_without_approver", "key": "st2"},
+            {"code": "approver_gone", "key": "st3"},
+            {"code": "approver_gone", "key": "st4"},
+            {"code": "steps_not_ready"},
+        ]
+
+
 @pytest.mark.fr("FR-09.4")
 class TestPublish:
     def test_says_everything_that_is_missing(self, call, address):

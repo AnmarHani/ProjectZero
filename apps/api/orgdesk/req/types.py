@@ -18,6 +18,7 @@ from orgdesk.items import fields
 from orgdesk.org import access, audience
 from orgdesk.org.access import reach, usage
 from orgdesk.org.models import AudienceEntry
+from orgdesk.req import chain
 from orgdesk.req.models import RequestType, TypeVersion
 
 State = RequestType.State
@@ -170,6 +171,7 @@ def _questions(draft):
 def _problems(draft):
     """What keeps a draft from being saved. Empty texts do not: a draft is saved while it is being written."""
     sections, questions = draft["form"]["sections"], _questions(draft)
+    steps = draft["chain"]["steps"]
     problems = []
 
     def refuse(code, rows):
@@ -178,13 +180,14 @@ def _problems(draft):
     refuse("too_many_sections", sections[MOST_SECTIONS:])
     refuse("too_many_questions", questions[MOST_QUESTIONS:])
     refuse("too_many_options", [question for question in questions if len(question["options"]) > MOST_OPTIONS])
+    refuse("too_many_steps", steps[chain.MOST_STEPS :])
     refuse("unknown_type", [question for question in questions if question["type"] not in fields.BASIC_TYPES])
     seen = set()
-    for row in (*sections, *questions, *(option for question in questions for option in question["options"])):
+    for row in (*sections, *questions, *(option for question in questions for option in question["options"]), *steps):
         if row["key"] in seen:
             refuse("key_used_twice", [row])
         seen.add(row["key"])
-        texts = [text for name in ("title", "label", "help") for text in row.get(name, {}).values()]
+        texts = [text for name in ("title", "label", "help", "name") for text in row.get(name, {}).values()]
         if any(len(text) > LONGEST_TEXT for text in texts):
             refuse("too_long", [row])
     return problems
@@ -210,6 +213,11 @@ def _missing(type):
         ]
         if question["type"] == "dropdown" and not question["options"]:
             problems.append({"code": "dropdown_without_options", "key": question["key"]})
+    steps = type.draft["chain"]["steps"]
+    problems += chain.missing(steps)
+    if steps:
+        # Until TK-113 makes requests wait, a request would go past its approvers.
+        problems.append({"code": "steps_not_ready"})
     return problems
 
 

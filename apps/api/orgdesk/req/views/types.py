@@ -15,7 +15,7 @@ from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, audience, changes, people
 from orgdesk.org.models import AudienceEntry, Department, Group
 from orgdesk.org.views.grants import Entry, Reason
-from orgdesk.req import types
+from orgdesk.req import chain, types
 from orgdesk.req.models import RequestType
 
 TYPES = RequestType.objects.select_related("item_type__issue_type", "current_version")
@@ -90,8 +90,28 @@ class Form(serializers.Serializer):
     sections = Section(many=True)
 
 
+class Approver(serializers.Serializer):
+    """A person or a group by ID, or a role that the request at hand gives to somebody."""
+
+    kind = serializers.ChoiceField(("person", "group", "role"))
+    id = serializers.UUIDField(required=False)
+    role = serializers.ChoiceField(chain.ROLES, required=False)
+
+    def validate(self, approver):
+        """Whether the person or group is there is asked when the draft is published, because they can leave any day."""
+        if approver.keys() != {"kind", "role" if approver["kind"] == "role" else "id"}:
+            raise serializers.ValidationError("Needs an ID or a role")
+        return {name: str(value) for name, value in approver.items()}
+
+
+class Step(Row):
+    name = Texts()
+    rule = serializers.ChoiceField(chain.RULES)
+    approvers = Approver(many=True, max_length=chain.MOST_APPROVERS)
+
+
 class Chain(serializers.Serializer):
-    steps = serializers.ListField(max_length=0)
+    steps = Step(many=True)
 
 
 class Draft(serializers.Serializer):

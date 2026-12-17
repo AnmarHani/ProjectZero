@@ -121,6 +121,7 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
           run={run}
           language={language}
           problems={[...refused, ...notPublished]}
+          openTab={setTab}
           readOnly={readOnly}
         />
         {dialog === "preview" && <PreviewDialog type={type} language={language} onClose={() => setDialog(null)} />}

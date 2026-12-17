@@ -3,8 +3,16 @@
 import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
 
-/** A line of a list of people: "everyone", a person, a group or a department. */
-export type TEntry = { kind: "everyone" | "person" | "group" | "department"; id?: string | null; label: string };
+/**
+ * A line of a list of people: "everyone", a person, a group or a department. In an approval step it can also be one of
+ * `APPROVER_ROLES`, with its key as the ID.
+ */
+export type TEntry = {
+  kind: "everyone" | "person" | "group" | "department" | "role";
+  id?: string | null;
+  label: string;
+};
+export const APPROVER_ROLES = ["requester_manager", "department_manager"] as const;
 export type TEntryKind = TEntry["kind"];
 
 /** A group or a department with the IDs of its active members. */

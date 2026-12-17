@@ -6,7 +6,13 @@
   "could_not_load": "تعذّر تحميل المجموعات والأقسام.",
   "remove": "إزالة {name}",
   "members_of": "أعضاء {name}",
+  "gone": "لم يعد موجودًا",
+  "by_role": {
+    "requester_manager": "المدير المباشر لمقدّم الطلب",
+    "department_manager": "مدير القسم"
+  },
   "kind": {
+    "role": "المديرون",
     "person": "الأشخاص",
     "group": "المجموعات",
     "department": "الأقسام"
