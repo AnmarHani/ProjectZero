@@ -14,6 +14,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { copyUrlToClipboard } from "@plane/utils";
 import { openNewRequest } from "../new-request/open";
+import { RESOLVE_ACTIONS } from "../resolve/actions";
 import type { TRequestAction, TRequestDetail } from "../types";
 import { CancelDialog } from "./cancel-action";
 import { useRequestCommand } from "./use-request";
@@ -27,6 +28,10 @@ type TCommand = {
   label: string;
   icon: IconGlyph;
   isDanger?: boolean;
+  /** What the person is here to do. */
+  isMain?: boolean;
+  /** Without this other key it stands in the menu. */
+  onlyWith?: TRequestAction;
   place: "button" | "menu";
 } & (
   | { run: (request: TRequestDetail) => unknown }
@@ -48,6 +53,7 @@ export const REQUEST_ACTIONS: (TCommand | TBar)[] = [
     icon: EditOutline,
     run: ({ id }) => openNewRequest({ requestId: id }),
   },
+  ...RESOLVE_ACTIONS,
   {
     key: "cancel",
     place: "menu",
@@ -70,7 +76,9 @@ export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) 
   const [runningKey, setRunningKey] = useState<string | null>(null);
 
   const commands = allowedFor(request).filter((action) => action.place !== "bar");
-  const buttons = commands.filter(({ place }) => place === "button").slice(0, 2);
+  const isButton = ({ place, onlyWith }: TCommand) =>
+    place === "button" && (!onlyWith || request.od.actions.includes(onlyWith));
+  const buttons = commands.filter(isButton).slice(0, 2);
   const inMenu = commands.filter((action) => !buttons.includes(action));
 
   const start = async (action: TCommand) => {
@@ -111,7 +119,7 @@ export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) 
         <Button
           key={action.key}
           size="md"
-          variant="secondary"
+          variant={action.isMain ? "primary" : "secondary"}
           stretch="auto"
           icon={<Icon icon={action.icon} />}
           label={t(action.label)}

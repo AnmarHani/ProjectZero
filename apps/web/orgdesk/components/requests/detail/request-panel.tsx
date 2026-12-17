@@ -82,8 +82,12 @@ export function OrgdeskRequestPanel({ number, onClose }: Props) {
           </div>
           {request && <OrgdeskRequestActions request={request} />}
         </div>
-        <div className="vertical-scrollbar -me-8 scrollbar-md min-h-0 flex-1 overflow-y-auto pe-8">{content()}</div>
-        {request && <OrgdeskRequestBar request={request} />}
+        <div className="vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8">{content()}</div>
+        {request && (
+          <div className="-mx-8 -mt-6 -mb-7 shrink-0 empty:hidden">
+            <OrgdeskRequestBar request={request} />
+          </div>
+        )}
       </DrawerPanel>
     </Drawer>
   );

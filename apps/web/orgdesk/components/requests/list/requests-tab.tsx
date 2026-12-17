@@ -10,6 +10,7 @@ import { useTranslation } from "@plane/i18n";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
 import { CouldNotLoad } from "@/orgdesk/components/could-not-load";
 import { ListGroup } from "@/orgdesk/components/list-group";
+import { requestService } from "@/orgdesk/services/request.service";
 import { OrgdeskRequestPanel } from "../detail/request-panel";
 import { useOpenRequest } from "../detail/use-open-request";
 import { requestHref } from "../detail/which-item";
@@ -20,8 +21,9 @@ import type { TRequestRow } from "../types";
 import { RequestDisplayMenu, useRequestDisplay } from "./display-menu";
 import { groupRequests } from "./groups";
 import type { TDisplay, TGroup } from "./groups";
+import { LoadMore } from "./load-more";
 import { OrgdeskRequestRow } from "./request-row";
-import { useMyRequests } from "./use-my-requests";
+import { useRequestPages } from "./use-request-pages";
 
 /** The icon and the name of a group. All its requests have them in common. */
 function useHeading({ groupBy }: TDisplay) {
@@ -43,7 +45,7 @@ function useHeading({ groupBy }: TDisplay) {
 export function RequestsTab() {
   const { t } = useTranslation();
   const { workspaceSlug = "" } = useParams();
-  const { requests, error, retry, hasMore, isLoadingMore, loadMore } = useMyRequests();
+  const { rows: requests, error, reload, ...more } = useRequestPages("mine", requestService.mine);
   const { display, setDisplay } = useRequestDisplay();
   const headingOf = useHeading(display);
   const { number: openNumber, open, close } = useOpenRequest();
@@ -66,7 +68,7 @@ export function RequestsTab() {
   };
 
   const content = () => {
-    if (!requests && error) return <CouldNotLoad title={t("od-requests:could_not_load")} retry={retry} />;
+    if (!requests && error) return <CouldNotLoad title={t("od-requests:could_not_load")} retry={reload} />;
     if (!requests) return <ListLayoutLoader />;
     if (requests.length === 0)
       return (
@@ -132,18 +134,7 @@ export function RequestsTab() {
             </ListGroup>
           );
         })}
-        {hasMore && (
-          <Row className="py-3">
-            <Button
-              size="sm"
-              variant="ghost"
-              stretch="auto"
-              label={t("common.load_more")}
-              loading={isLoadingMore}
-              onClick={() => void loadMore()}
-            />
-          </Row>
-        )}
+        <LoadMore {...more} />
       </>
     );
   };
@@ -154,7 +145,15 @@ export function RequestsTab() {
       <Row className="flex shrink-0 justify-end border-b border-subtle py-2 md:hidden">
         <RequestDisplayMenu />
       </Row>
-      <div className="vertical-scrollbar scrollbar-lg min-h-0 flex-1 overflow-y-auto">{content()}</div>
+      <div
+        role="group"
+        aria-label={t("od-requests:tab.requests")}
+        tabIndex={-1}
+        data-request-list
+        className="vertical-scrollbar scrollbar-lg min-h-0 flex-1 overflow-y-auto outline-none"
+      >
+        {content()}
+      </div>
       {openNumber && <OrgdeskRequestPanel number={openNumber} onClose={close} />}
     </div>
   );

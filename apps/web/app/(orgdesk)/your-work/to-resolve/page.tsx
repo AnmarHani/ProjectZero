@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Navigate } from "react-router";
+import { useTranslation } from "@plane/i18n";
+import { ToResolveTab } from "@/orgdesk/components/requests/resolve/to-resolve-tab";
+import { OwnTab } from "@/orgdesk/your-work/own-tab";
 import type { Route } from "./+types/page";
 
-// Nobody has this tab yet (TK-120).
-export default function ToResolvePage({ params: { workspaceSlug, userId } }: Route.ComponentProps) {
-  return <Navigate to={`/${workspaceSlug}/profile/${userId}/`} replace />;
+export default function ToResolvePage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
+  return (
+    <OwnTab params={params} title={t("od-requests:tab.to_resolve")}>
+      <ToResolveTab />
+    </OwnTab>
+  );
 }

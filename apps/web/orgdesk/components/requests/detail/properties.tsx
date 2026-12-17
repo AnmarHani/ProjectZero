@@ -19,9 +19,12 @@ import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/prop
 import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sidebar-group";
 import { useMember } from "@/hooks/store/use-member";
 import { OrgdeskWhoCanRead } from "../new-request/who-can-read";
+import { AssignSelect } from "../resolve/assign-select";
+import { PriorityCell } from "../resolve/priority-cell";
+import { OrgdeskStatusSelect } from "../resolve/status-select";
 import { RequestStatusIcon } from "../status-chip";
 import { RequestTypeIcon } from "../type-icon";
-import type { TPerson, TRequestDetail } from "../types";
+import type { TPerson, TRequestAction, TRequestDetail } from "../types";
 
 type Props = { request: TRequestDetail };
 
@@ -46,7 +49,7 @@ const Person = observer(function Person({ person: { id, display_name: name } }: 
   );
 });
 
-/** What Plane shows under the title of a work item: here nothing of it can be changed. */
+/** What Plane shows under the title of a work item. Each property is a dropdown for those who may change it. */
 export const RequestPropertyRow = observer(function RequestPropertyRow({ request }: Props) {
   const { t } = useTranslation();
   const { getUserDetails } = useMember();
@@ -55,20 +58,24 @@ export const RequestPropertyRow = observer(function RequestPropertyRow({ request
   const resolvers = resolverIds.map((id) => ({ id, display_name: getUserDetails(id)?.display_name ?? "" }));
   const sentOn = renderFormattedDate(od.submitted_at);
 
-  const cells: { label: string; value: string; content: ReactNode }[] = [
+  const may = (key: TRequestAction) => od.actions.includes(key);
+
+  const cells: { label: string; value: string; content: ReactNode; control?: ReactNode }[] = [
     {
       label: t("common.status"),
       value: od.status.phrase,
+      control: may("set_status") && <OrgdeskStatusSelect request={request} />,
       content: (
         <>
           <RequestStatusIcon status={od.status.standard} className="size-4" />
-          <bdi className="truncate">{od.status.phrase}</bdi>
+          <bdi>{od.status.phrase}</bdi>
         </>
       ),
     },
     {
       label: t("common.priority"),
       value: t(priority),
+      control: may("set_priority") && <PriorityCell request={request} />,
       content: (
         <>
           <PriorityIcon priority={priority} className="size-4" />
@@ -79,6 +86,7 @@ export const RequestPropertyRow = observer(function RequestPropertyRow({ request
     {
       label: t("od-requests:resolver"),
       value: resolvers.map(({ display_name }) => display_name).join(", ") || t("od-requests:not_assigned"),
+      control: may("assign") && <AssignSelect request={request} />,
       content:
         resolvers.length > 0 ? (
           resolvers.map((person) => <Person key={person.id} person={person} />)
@@ -103,16 +111,28 @@ export const RequestPropertyRow = observer(function RequestPropertyRow({ request
     },
   ];
   return (
-    <div className="grid grid-cols-2 items-center gap-y-2 py-0.5 md:flex md:flex-wrap">
-      {cells.map(({ label, value, content }, index) => (
+    <div
+      role="group"
+      aria-label={t("common.properties")}
+      tabIndex={-1}
+      data-request-state
+      className="grid grid-cols-2 items-center gap-y-2 py-0.5 outline-none md:flex md:flex-wrap"
+    >
+      {cells.map(({ label, value, content, control }, index) => (
         <Fragment key={label}>
           {index > 0 && <div aria-hidden="true" className="me-3 h-7 shrink-0 border-s border-subtle max-md:hidden" />}
-          <Tooltip label={`${label}: ${value}`}>
-            <div className="flex h-8 min-w-24 flex-1 items-center gap-2 pe-2 text-body-xs-regular text-primary max-md:first:col-span-2 max-md:last:col-span-2">
-              <span className="sr-only">{label}</span>
-              {content}
+          {control ? (
+            <div className="-ms-2 max-w-full min-w-24 flex-auto pe-1 max-md:min-w-0 max-md:first:col-span-2 max-md:last:col-span-2">
+              {control}
             </div>
-          </Tooltip>
+          ) : (
+            <Tooltip label={`${label}: ${value}`}>
+              <div className="flex max-w-full min-w-24 flex-auto items-start gap-2 py-1.5 pe-2 text-body-xs-regular text-primary max-md:min-w-0 max-md:first:col-span-2 max-md:last:col-span-2 [&>svg]:mt-0.5">
+                <span className="sr-only">{label}</span>
+                {content}
+              </div>
+            </Tooltip>
+          )}
         </Fragment>
       ))}
     </div>

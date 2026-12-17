@@ -58,7 +58,12 @@ export type TRequestRow = Pick<
   };
 };
 
-export type TRequestPage = { results: TRequestRow[]; next_cursor: string | null };
+export type TRequestPage<TRow = TRequestRow> = { results: TRow[]; next_cursor: string | null };
+
+/** A request in the list of those who resolve requests. `unassigned`: nobody has taken it. */
+export type TResolveRow = Omit<TRequestRow, "od"> & {
+  od: Omit<TRequestRow["od"], "group"> & { group: "mine" | "unassigned"; can_take: boolean };
+};
 
 /** A key of `od.actions`. The server adds more with time; one that has no component yet is not shown. */
 export type TRequestAction = "edit" | "submit" | "cancel" | (string & {});
@@ -94,6 +99,10 @@ export type TRequestDetail = Omit<TRequestRow, "od"> & {
     opened_at: string | null;
     resolved_at: string | null;
     closed_at: string | null;
+    /** Whom the reader may give it to. */
+    assignable: TPerson[];
+    /** What the reader may set by hand now, the present status included. */
+    statuses: Omit<TRequestRow["od"]["status"], "phrase">[];
     type_version: number;
     /** Null when the requester sent it. */
     submitted_by: TPerson | null;

@@ -32,9 +32,11 @@ export function useRefreshRequests() {
   );
 }
 
+const openRequest = () => document.querySelector<HTMLElement>("[data-request-state]");
+
 /** Runs a command on a request. When the server refuses, its sentence is the toast. Either way the screen shows what
- * is true now. */
-export function useRequestCommand() {
+ * is true now. What was pressed may be gone then: the keyboard goes on at `next` and not at the top of the page. */
+export function useRequestCommand(next: () => HTMLElement | null = openRequest) {
   const { t } = useTranslation();
   const refresh = useRefreshRequests();
   return async (run: () => unknown) => {
@@ -45,5 +47,6 @@ export function useRequestCommand() {
       setToast({ type: "error", title: t("od-requests:not_done"), message: message || t("od-common:try_again") });
     }
     await refresh();
+    setTimeout(() => document.activeElement === document.body && next()?.focus());
   };
 }

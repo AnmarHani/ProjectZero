@@ -26,6 +26,7 @@ import { useUser, useUserPermissions } from "@/hooks/store/user";
 // ORGDESK-PATCH(W18) begin
 import { PersonalTaskViewControls } from "@/orgdesk/components/personal-tasks/view-controls";
 import { RequestDisplayMenu } from "@/orgdesk/components/requests/list/display-menu";
+import { ResolveDisplayMenu } from "@/orgdesk/components/requests/resolve/display-menu";
 import { PERSONAL_TASKS, REQUEST_TABS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
 import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
 // ORGDESK-PATCH(W18) end
@@ -83,6 +84,7 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
           {showProfileIssuesFilter && <ProfileIssuesFilter />}
           {type === PERSONAL_TASKS.i18n_label && <PersonalTaskViewControls />}
           {type === REQUEST_TABS.requests.i18n_label && <RequestDisplayMenu />}
+          {type === REQUEST_TABS["to-resolve"].i18n_label && <ResolveDisplayMenu />}
         </div>
         {/* ORGDESK-PATCH(W18) end */}
         <div className="flex gap-4 md:hidden">
