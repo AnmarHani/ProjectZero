@@ -15,6 +15,7 @@ from orgdesk.org import changes, departments
 from orgdesk.tests.unit.test_fields import question
 from plane.db.models import Issue, Project
 
+ICON = {"in_use": "icon", "icon": {"name": "laptop", "color": "#6d7b8a"}}
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-08.4")]
 
 
@@ -32,7 +33,7 @@ def item(project):
 def laptop(workspace):
     with changes.change(workspace.owner) as ch:
         it = departments.create(ch, code="IT", name_en="IT")
-    return fields.create_type(it, "New laptop", "", "laptop")
+    return fields.create_type(it, "New laptop", "", ICON)
 
 
 @pytest.fixture
@@ -115,14 +116,14 @@ def test_an_answer_to_another_form_is_left_out(item, form):
     assert values.read([item.id]) == {item.id: {}}
 
 
-def test_an_archived_option_is_read_but_not_chosen(laptop, item, form):
+def test_an_option_that_left_the_draft_is_still_in_the_published_form(laptop, item, form):
     size = form[4]
     small, large = size["options"]
-    values.set(item.id, {size["field_id"]: small["id"]}, form, check_required=False)
-    after = fields.sync_questions(laptop, [{**size, "options": [large]}])
-    assert values.read([item.id])[item.id] == {size["field_id"]: small["id"]}
-    for questions in (after, form):
-        assert refused(item, {size["field_id"]: small["id"]}, questions) == {size["field_id"]: "unknown_option"}
+    draft = fields.sync_questions(laptop, [{**size, "options": [large]}])
+    answer = {size["field_id"]: small["id"]}
+    values.set(item.id, answer, form, check_required=False)
+    assert values.read([item.id])[item.id] == answer
+    assert refused(item, answer, draft) == {size["field_id"]: "unknown_option"}
 
 
 def test_an_option_of_another_question_is_refused(laptop, item, form):

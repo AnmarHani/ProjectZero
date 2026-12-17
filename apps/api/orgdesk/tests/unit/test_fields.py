@@ -13,6 +13,7 @@ from orgdesk.items.field_models import Field, FieldOption, ItemType
 from orgdesk.org import changes, departments
 from plane.db.models import IssueType, Project
 
+ICON = {"in_use": "icon", "icon": {"name": "laptop", "color": "#6d7b8a"}}
 pytestmark = pytest.mark.unit
 
 OPTION, OTHER = "6f0c2a52-0000-4000-8000-000000000001", "6f0c2a52-0000-4000-8000-000000000002"
@@ -81,7 +82,7 @@ def it(workspace):
 
 @pytest.fixture
 def laptop(it):
-    return fields.create_type(it, "New laptop", "حاسوب جديد", "laptop")
+    return fields.create_type(it, "New laptop", "حاسوب جديد", ICON)
 
 
 def question(label, field_type="text", options=(), **kw):
@@ -102,8 +103,8 @@ def question(label, field_type="text", options=(), **kw):
 def test_a_type_has_a_row_in_planes_table(it, laptop):
     laptop.refresh_from_db()
     assert (laptop.category, laptop.department, laptop.project) == ("request", it, None)
-    assert (laptop.issue_type.name, laptop.issue_type.logo_props) == ("New laptop", {"icon": "laptop"})
-    assert fields.create_type(it, "", "إجازة", "sun").issue_type.name == "إجازة"
+    assert (laptop.issue_type.name, laptop.issue_type.logo_props) == ("New laptop", ICON)
+    assert fields.create_type(it, "", "إجازة", ICON).issue_type.name == "إجازة"
 
 
 @pytest.mark.django_db
@@ -179,7 +180,7 @@ class TestSyncQuestions:
 
     def test_rows_of_another_type_do_not_exist_here(self, it, laptop):
         [theirs] = fields.sync_questions(laptop, [question("Size", "dropdown", ["Small"])])
-        leave = fields.create_type(it, "Leave", "", "sun")
+        leave = fields.create_type(it, "Leave", "", ICON)
         own = question("Days", "dropdown", options=["One"])
         for asked in [theirs, {**own, "options": theirs["options"]}, {**own, "field_id": OTHER}]:
             with pytest.raises(NotFound):

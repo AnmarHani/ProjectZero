@@ -10,7 +10,7 @@ from django.db import transaction
 
 from orgdesk.core.errors import Invalid
 from orgdesk.items import fields
-from orgdesk.items.field_models import FieldOption, Value
+from orgdesk.items.field_models import Value
 from plane.db.models import Issue
 
 COLUMNS = {
@@ -27,18 +27,16 @@ def set(issue_id, answers, questions, *, check_required):
     """Check the answers, then save them all or, if one is wrong, none.
 
     `answers` is `{field_id: raw}`. An empty answer removes the value, and a question that is not in `answers` keeps
-    the value it has. Answers to anything that is not in `questions` are ignored.
+    the value it has. Answers to anything that is not in `questions` are ignored. `questions` also decide which options
+    are on offer: a published form keeps an option that its next draft no longer has.
     """
-    dropdowns = [question["field_id"] for question in questions if question["type"] == "dropdown"]
-    options = FieldOption.objects.filter(field__in=dropdowns, archived=False)
-    current = {str(option_id) for option_id in options.values_list("id", flat=True)}
     stored = Value.objects.filter(issue=issue_id)
     new, errors = {}, {}
     for question in questions:
         field_id, field_type = question["field_id"], question["type"]
         if field_id not in answers:
             continue
-        option_ids = [option["id"] for option in question.get("options") or () if option["id"] in current]
+        option_ids = [option["id"] for option in question.get("options") or ()]
         try:
             value = fields.clean(field_type, answers[field_id], option_ids)
         except fields.Bad as bad:

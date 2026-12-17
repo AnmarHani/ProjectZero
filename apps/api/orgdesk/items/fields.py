@@ -71,8 +71,11 @@ def _date(raw):
 
 @transaction.atomic
 def create_type(department, name_en, name_ar, icon):
-    """A request type of a department, with the row in Plane's table that its work items point to."""
-    issue_type = IssueType.objects.create(workspace=the_workspace(), name=name_en or name_ar, logo_props={"icon": icon})
+    """A request type of a department, with the row in Plane's table that its work items point to.
+
+    `icon` is what Plane's own icon picker gives, as in the `logo_props` of a project.
+    """
+    issue_type = IssueType.objects.create(workspace=the_workspace(), name=name_en or name_ar, logo_props=icon)
     return ItemType.objects.create(
         issue_type=issue_type, category="request", department=department, name_en=name_en, name_ar=name_ar
     )
