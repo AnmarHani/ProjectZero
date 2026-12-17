@@ -7,6 +7,7 @@
 import { createToastManager } from "@makeplane/propel/components/toast";
 import type { ToastAction, ToastData, ToastVariant } from "@makeplane/propel/components/toast";
 import type { ReactNode } from "react";
+import { translated } from "./orgdesk"; // ORGDESK-PATCH(W20)
 
 /**
  * The imperative toast API Plane has always used, re-homed on Propel's toast manager. The exported
@@ -161,17 +162,18 @@ const toastDataFor = (type: ToastType, actionItems?: ReactNode | ToastActionItem
 });
 
 export const toastManager = createToastManager<ToastData>();
+const queue = translated(toastManager); // ORGDESK-PATCH(W20): the functions below use this one
 
 /** Queues a toast and returns its id, which `updateToast` / `dismissToast` accept. */
 export const setToast = (props: SetToastProps): string => {
   if (props.type === "loading") {
-    return toastManager.add({
+    return queue.add({
       title: props.title ?? DEFAULT_LOADING_TITLE,
       ...timeoutFor(props.type),
       data: toastDataFor(props.type),
     });
   }
-  return toastManager.add({
+  return queue.add({
     id: props.id?.toString(),
     title: props.title,
     description: props.message,
@@ -183,14 +185,14 @@ export const setToast = (props: SetToastProps): string => {
 /** Rewrites an existing toast in place — used to settle a `loading-toast` into its outcome. */
 export const updateToast = (id: string, props: SetToastProps): void => {
   if (props.type === "loading") {
-    toastManager.update(id, {
+    queue.update(id, {
       title: props.title ?? DEFAULT_LOADING_TITLE,
       ...timeoutFor(props.type),
       data: toastDataFor(props.type),
     });
     return;
   }
-  toastManager.update(id, {
+  queue.update(id, {
     title: props.title,
     description: props.message,
     ...timeoutFor(props.type),
@@ -203,7 +205,7 @@ export const updateToast = (id: string, props: SetToastProps): void => {
  * Returns `void` (not the promise) so call sites stay plain statements.
  */
 export const setPromiseToast = <TData>(promise: Promise<TData>, options: PromiseToastOptions<TData>): void => {
-  void toastManager.promise(promise, {
+  void queue.promise(promise, {
     loading: {
       title: options.loading ?? DEFAULT_LOADING_TITLE,
       ...timeoutFor("loading"),
