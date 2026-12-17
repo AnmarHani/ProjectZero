@@ -12,6 +12,7 @@ import { estimateCount } from "@plane/constants";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { AddOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { TEstimatePointsObject, TEstimateSystemKeys, TEstimateTypeError } from "@plane/types";
 import { Sortable } from "@plane/blocks/common";
 // local imports
@@ -47,6 +48,7 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
     estimatePointError,
     handleEstimatePointError,
   } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [estimatePointCreate, setEstimatePointCreate] = useState<TEstimatePointsObject[] | undefined>(undefined);
 
@@ -111,7 +113,10 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
   if (!workspaceSlug || !projectId) return <></>;
   return (
     <div className="flex flex-col gap-2 px-1">
-      <div className="text-body-xs-medium text-secondary capitalize">{estimateType}</div>
+      <div className="text-body-xs-medium text-secondary capitalize">
+        {/* ORGDESK-PATCH(W20) */}
+        {t(`project_settings.estimates.systems.${estimateType}.label`)}
+      </div>
 
       <div>
         <Sortable
@@ -171,7 +176,7 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
             variant="ghost"
             size="sm"
             stretch="auto"
-            label={`Add ${estimateType}`}
+            label={t(`od-screens:estimates.add.${estimateType}`)} // ORGDESK-PATCH(W20)
             icon={<Icon icon={AddOutline} />}
             iconPosition="start"
             onClick={handleCreate}

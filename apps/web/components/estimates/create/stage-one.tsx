@@ -82,8 +82,8 @@ export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
             >
               <p className="text-body-sm-medium">{t("project_settings.estimates.create.custom")}</p>
               <p className="text-caption-sm-regular text-tertiary">
-                {/* TODO: Translate here */}
-                Add your own <span className="lowercase">{currentEstimateSystem.name}</span> from scratch.
+                {/* ORGDESK-PATCH(W20) */}
+                {t(`od-screens:estimates.own.${estimateSystem}`)}
               </p>
             </button>
           </div>
@@ -100,7 +100,8 @@ export function EstimateCreateStageOne(props: TEstimateCreateStageOne) {
                     className="space-y-1 rounded-md border border-subtle bg-layer-2 p-3 py-2.5 text-left hover:bg-layer-2-hover"
                     onClick={() => handleEstimatePoints(name)}
                   >
-                    <p className="text-body-sm-medium">{currentEstimateSystem.templates[name]?.title}</p>
+                    {/* ORGDESK-PATCH(W20) */}
+                    <p className="text-body-sm-medium">{t(currentEstimateSystem.templates[name]?.i18n_title)}</p>
                     <p className="text-caption-sm-regular text-tertiary">
                       {currentEstimateSystem.templates[name]?.values
                         ?.map((template) =>

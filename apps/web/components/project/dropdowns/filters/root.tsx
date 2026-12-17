@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
 import { PROJECT_CREATED_AT_FILTER_OPTIONS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { TProjectDisplayFilters, TProjectFilters } from "@plane/types";
 // components
 import { DateFilterSubmenu, isCustomDateFilterValue } from "@/components/common/filters/date-filter-submenu";
@@ -25,11 +26,12 @@ type Props = {
 
 export const ProjectFiltersSelection = observer(function ProjectFiltersSelection(props: Props) {
   const { displayFilters, filters, handleFiltersUpdate, handleDisplayFiltersUpdate, memberIds } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
 
   return (
     <>
       <MenuCheckboxItem
-        label="My projects"
+        label={t("workspace_projects.scope.my_projects")} // ORGDESK-PATCH(W20)
         checked={!!displayFilters.my_projects}
         onCheckedChange={(checked) => handleDisplayFiltersUpdate({ my_projects: checked })}
       />
@@ -44,7 +46,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* lead */}
       <MemberFilterSubmenu
-        label="Lead"
+        label={t("lead")} // ORGDESK-PATCH(W20)
         memberIds={memberIds}
         appliedFilters={filters.lead}
         onToggle={(val) => handleFiltersUpdate("lead", val)}
@@ -52,7 +54,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* members */}
       <MemberFilterSubmenu
-        label="Members"
+        label={t("members")} // ORGDESK-PATCH(W20)
         memberIds={memberIds}
         appliedFilters={filters.members}
         onToggle={(val) => handleFiltersUpdate("members", val)}
@@ -60,7 +62,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* created date */}
       <DateFilterSubmenu
-        label="Created date"
+        label={t("workspace_projects.sort.created_at")} // ORGDESK-PATCH(W20)
         options={PROJECT_CREATED_AT_FILTER_OPTIONS}
         appliedFilters={filters.created_at}
         onToggleOption={(val) => handleFiltersUpdate("created_at", val)}

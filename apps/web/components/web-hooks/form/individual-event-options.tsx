@@ -7,6 +7,7 @@
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IWebhook } from "@plane/types";
 
 export const INDIVIDUAL_WEBHOOK_OPTIONS: {
@@ -16,28 +17,28 @@ export const INDIVIDUAL_WEBHOOK_OPTIONS: {
 }[] = [
   {
     key: "project",
-    label: "Projects",
-    description: "Project created, updated, or deleted",
+    label: "projects", // ORGDESK-PATCH(W20)
+    description: "od-screens:webhooks.events.project", // ORGDESK-PATCH(W20)
   },
   {
     key: "cycle",
-    label: "Cycles",
-    description: "Cycle created, updated, or deleted",
+    label: "cycles", // ORGDESK-PATCH(W20)
+    description: "od-screens:webhooks.events.cycle", // ORGDESK-PATCH(W20)
   },
   {
     key: "issue",
-    label: "Work items",
-    description: "Work item created, updated, deleted, added to a cycle or module",
+    label: "work_items", // ORGDESK-PATCH(W20)
+    description: "od-screens:webhooks.events.issue", // ORGDESK-PATCH(W20)
   },
   {
     key: "module",
-    label: "Modules",
-    description: "Module created, updated, or deleted",
+    label: "modules", // ORGDESK-PATCH(W20)
+    description: "od-screens:webhooks.events.module", // ORGDESK-PATCH(W20)
   },
   {
     key: "issue_comment",
-    label: "Work item comments",
-    description: "Comment posted, updated, or deleted",
+    label: "od-screens:webhooks.events.comments", // ORGDESK-PATCH(W20)
+    description: "od-screens:webhooks.events.comment", // ORGDESK-PATCH(W20)
   },
 ];
 
@@ -46,6 +47,7 @@ type Props = {
 };
 
 export function WebhookIndividualEventOptions({ control }: Props) {
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-8 px-6 lg:grid-cols-2">
       {INDIVIDUAL_WEBHOOK_OPTIONS.map((option) => (
@@ -56,9 +58,9 @@ export function WebhookIndividualEventOptions({ control }: Props) {
           render={({ field: { onChange, value } }) => (
             <CheckboxField
               name={option.key}
-              label={option.label}
+              label={t(option.label)} // ORGDESK-PATCH(W20)
               size="lg"
-              description={option.description}
+              description={t(option.description)} // ORGDESK-PATCH(W20)
               stretch="full"
               checked={value === true}
               onCheckedChange={onChange}

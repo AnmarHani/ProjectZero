@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { DATE_BEFORE_FILTER_OPTIONS } from "@plane/constants";
 // local imports
 import { DateFilterSubmenu, isCustomDateFilterValue } from "./date-filter-submenu";
@@ -17,10 +18,11 @@ type Props = {
 
 export const FilterCreatedDate = observer(function FilterCreatedDate(props: Props) {
   const { appliedFilters, handleUpdate } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
 
   return (
     <DateFilterSubmenu
-      label="Created date"
+      label={t("workspace_projects.sort.created_at")} // ORGDESK-PATCH(W20)
       options={DATE_BEFORE_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

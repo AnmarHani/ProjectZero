@@ -10,6 +10,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import { ShowOutline, HideOutline } from "@makeplane/propel/icons";
+import { literal } from "../../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 type TPasswordInputProps = {
   id: string;
@@ -28,7 +29,7 @@ export function PasswordInput({
   label,
   value,
   onChange,
-  placeholder = "Enter your password",
+  placeholder = literal("Enter your password"), // ORGDESK-PATCH(W20)
   className,
   showToggle = true,
   error = false,

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { setToast } from "@plane/blocks/toast";
 import {
   Dialog,
@@ -23,6 +24,7 @@ import {
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useEstimate } from "@/hooks/store/estimates/use-estimate";
 import { useProject } from "@/hooks/store/use-project";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 
 type TDeleteEstimateModal = {
   workspaceSlug: string;
@@ -35,6 +37,7 @@ type TDeleteEstimateModal = {
 export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: TDeleteEstimateModal) {
   // props
   const { workspaceSlug, projectId, estimateId, isOpen, handleClose } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // hooks
   const { areEstimateEnabledByProjectId, deleteEstimate } = useProjectEstimates();
   const { asJson: estimate } = useEstimate(estimateId);
@@ -83,16 +86,19 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
           {/* heading */}
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Delete Estimate System</DialogTitle>
+              {/* ORGDESK-PATCH(W20) */}
+              <DialogTitle>{t("od-screens:estimates.delete_title")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
 
           {/* estimate steps */}
           <DialogBody tabIndex={0}>
             <div className="text-body-sm-regular text-secondary">
-              Deleting the estimate <span className="font-bold text-primary">{estimate?.name}</span>
-              &nbsp;system will remove it from all work items permanently. This action cannot be undone. If you add
-              estimates again, you will need to update all the work items.
+              {/* ORGDESK-PATCH(W20) */}
+              <Sentence
+                id="od-screens:estimates.delete_text"
+                parts={{ name: <span className="font-bold text-primary">{estimate?.name}</span> }}
+              />
             </div>
           </DialogBody>
         </DialogMain>
@@ -104,7 +110,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleClose}
             disabled={buttonLoader}
             stretch="auto"
-            label="Cancel"
+            label={t("cancel")} // ORGDESK-PATCH(W20)
           />
           <Button
             variant="danger"
@@ -112,7 +118,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleDeleteEstimate}
             disabled={buttonLoader}
             stretch="auto"
-            label={buttonLoader ? "Deleting" : "Delete Estimate"}
+            label={t(buttonLoader ? "deleting" : "od-screens:estimates.delete")} // ORGDESK-PATCH(W20)
           />
         </DialogActions>
       </DialogContent>

@@ -53,6 +53,14 @@ const ProjectInsights = observer(function ProjectInsights() {
       )
   );
 
+  // ORGDESK-PATCH(W20): the server names them in English
+  const translatedInsights = projectInsightsData?.map(
+    (item): TChartData<string, string> => ({
+      ...item,
+      name: t(`od-screens:insights.${item.key}`),
+    })
+  );
+
   return (
     <AnalyticsSectionWrapper
       title={`${t("workspace_analytics.project_insights")}`}
@@ -74,12 +82,12 @@ const ProjectInsights = observer(function ProjectInsights() {
             <Suspense fallback={<ProjectInsightsLoader />}>
               <RadarChart
                 className={cn(ANALYTICS_CHART_HEIGHT_CLASSNAME, "w-full text-accent-primary xl:w-3/5")}
-                data={projectInsightsData}
+                data={translatedInsights ?? []} // ORGDESK-PATCH(W20)
                 dataKey="key"
                 radars={[
                   {
                     key: "count",
-                    name: "Count",
+                    name: t("od-screens:insights.count"), // ORGDESK-PATCH(W20)
                     fill: "var(--text-color-accent-primary)",
                     stroke: "var(--text-color-accent-primary)",
                     fillOpacity: 0.6,
@@ -105,7 +113,8 @@ const ProjectInsights = observer(function ProjectInsights() {
                 <div>{t("workspace_analytics.trend_on_charts")}</div>
                 <div>{t("common.work_items")}</div>
               </div>
-              {projectInsightsData?.map((item) => (
+              {/* ORGDESK-PATCH(W20) */}
+              {translatedInsights?.map((item) => (
                 <div key={item.key} className="flex items-center justify-between text-body-xs-regular text-primary">
                   <div>{item.name}</div>
                   <div className="flex items-center gap-1">

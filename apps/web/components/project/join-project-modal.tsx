@@ -7,6 +7,7 @@
 import { useState } from "react";
 // types
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IProject } from "@plane/types";
 // ui
 import {
@@ -22,6 +23,7 @@ import {
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 
 // type
 type TJoinProjectModalProps = {
@@ -33,6 +35,7 @@ type TJoinProjectModalProps = {
 
 export function JoinProjectModal(props: TJoinProjectModalProps) {
   const { handleClose, isOpen, project, workspaceSlug } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [isJoiningLoading, setIsJoiningLoading] = useState(false);
   // store hooks
@@ -68,24 +71,28 @@ export function JoinProjectModal(props: TJoinProjectModalProps) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Join Project?</DialogTitle>
+              {/* ORGDESK-PATCH(W20) */}
+              <DialogTitle>{t("od-screens:project.join.title")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p>
-              Are you sure you want to join the project{" "}
-              <span className="font-semibold break-words">{project?.name}</span>? Please click the &apos;Join
-              Project&apos; button below to continue.
+              {/* ORGDESK-PATCH(W20) */}
+              <Sentence
+                id="od-screens:project.join.text"
+                parts={{ project: <span className="font-semibold break-words">{project?.name}</span> }}
+              />
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          {/* ORGDESK-PATCH(W20) */}
+          <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={handleClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isJoiningLoading ? "Joining..." : "Join Project"}
+            label={t(isJoiningLoading ? "od-screens:project.join.joining" : "od-screens:project.join.join")} // ORGDESK-PATCH(W20)
             onClick={handleJoin}
             loading={isJoiningLoading}
           />

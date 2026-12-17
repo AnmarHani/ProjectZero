@@ -11,6 +11,7 @@ import { observer } from "mobx-react";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { ChevronDownOutline, DeleteOutline, EditOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IIssueLabel } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -50,6 +51,7 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
     isEditable = false,
     labelOperationsCallbacks,
   } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
 
   // states
   const [isOpen, setIsOpen] = useState(true);
@@ -63,7 +65,7 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
         setIsUpdating(true);
       },
       isVisible: true,
-      text: "Edit label",
+      text: t("od-screens:labels.edit"), // ORGDESK-PATCH(W20)
       key: "edit_label",
     },
     {
@@ -72,7 +74,7 @@ export const ProjectSettingLabelGroup = observer(function ProjectSettingLabelGro
         handleLabelDelete(label);
       },
       isVisible: true,
-      text: "Delete label",
+      text: t("od-screens:labels.delete"), // ORGDESK-PATCH(W20)
       key: "delete_label",
     },
   ];

@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IUserTheme } from "@plane/types";
 import { InputColorPicker } from "./input-color-picker";
 
@@ -17,7 +18,9 @@ type Props = {
 
 export const CustomThemeColorInputs = observer(function CustomThemeColorInputs(props: Props) {
   const { control } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping
   const handleValueChange = (val: string | undefined, onChange: (...args: unknown[]) => void) => {
     let hex = val;
     // prepend a hashtag if it doesn't exist
@@ -30,17 +33,19 @@ export const CustomThemeColorInputs = observer(function CustomThemeColorInputs(p
       {/* Neutral Color */}
       <div className="flex flex-col gap-2">
         <h3 className="text-body-sm-medium">
-          Neutral color<span className="text-danger-primary">*</span>
+          {/* ORGDESK-PATCH(W20) */}
+          {t("od-screens:theme.neutral")}
+          <span className="text-danger-primary">*</span>
         </h3>
         <div className="w-full">
           <Controller
             control={control}
             name="background"
             rules={{
-              required: "Neutral color is required",
+              required: t("od-screens:theme.neutral_needed"), // ORGDESK-PATCH(W20)
               pattern: {
                 value: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
-                message: "Enter a valid hex code",
+                message: t("od-screens:theme.hex"), // ORGDESK-PATCH(W20)
               },
             }}
             render={({ field: { value, onChange } }) => (
@@ -63,17 +68,19 @@ export const CustomThemeColorInputs = observer(function CustomThemeColorInputs(p
       {/* Brand Color */}
       <div className="flex flex-col gap-2">
         <h3 className="text-body-sm-medium">
-          Brand color<span className="text-danger-primary">*</span>
+          {/* ORGDESK-PATCH(W20) */}
+          {t("od-screens:theme.brand")}
+          <span className="text-danger-primary">*</span>
         </h3>
         <div className="w-full">
           <Controller
             control={control}
             name="primary"
             rules={{
-              required: "Brand color is required",
+              required: t("od-screens:theme.brand_needed"), // ORGDESK-PATCH(W20)
               pattern: {
                 value: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
-                message: "Enter a valid hex code",
+                message: t("od-screens:theme.hex"), // ORGDESK-PATCH(W20)
               },
             }}
             render={({ field: { value, onChange } }) => (

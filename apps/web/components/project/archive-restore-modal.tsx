@@ -7,6 +7,7 @@
 import { useState } from "react";
 // ui
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { setToast } from "@plane/blocks/toast";
 import {
   Dialog,
@@ -33,6 +34,7 @@ type Props = {
 
 export function ArchiveRestoreProjectModal(props: Props) {
   const { workspaceSlug, projectId, isOpen, onClose, archive } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // router
   const router = useAppRouter();
   // states
@@ -106,25 +108,37 @@ export function ArchiveRestoreProjectModal(props: Props) {
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>
-                {archive ? "Archive" : "Restore"} {projectDetails.name}
+                {/* ORGDESK-PATCH(W20) */}
+                {t(archive ? "od-screens:project.archive" : "od-screens:project.restore", {
+                  project: projectDetails.name,
+                })}
               </DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>
             <p className="text-body-xs-regular text-secondary">
-              {archive
-                ? "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project."
-                : "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?"}
+              {/* ORGDESK-PATCH(W20) */}
+              {t(archive ? "od-screens:project.archive_about" : "od-screens:project.restore_about")}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+          {/* ORGDESK-PATCH(W20) */}
+          <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={onClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={archive ? (isLoading ? "Archiving" : "Archive") : isLoading ? "Restoring" : "Restore"}
+            label={t(
+              // ORGDESK-PATCH(W20)
+              archive
+                ? isLoading
+                  ? "common.archiving"
+                  : "archive"
+                : isLoading
+                  ? "page_navigation_pane.tabs.version_history.restoring"
+                  : "restore"
+            )}
             onClick={archive ? handleArchiveProject : handleRestoreProject}
             loading={isLoading}
           />

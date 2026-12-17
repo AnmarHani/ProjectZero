@@ -14,6 +14,7 @@ import { splitSelectVariant } from "../../select/utils";
 import { ProjectIdentifierElement } from "../shared/project-identifier-element";
 import { CreateLabelEmptyState } from "./create-label-empty-state";
 import { LabelPill } from "./label-pill";
+import { literal } from "../../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal label shape the dropdown needs — the client maps its richer record down to this. */
 export type LabelOption = {
@@ -75,7 +76,7 @@ export function LabelSelect(props: LabelSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search labels...",
+    searchPlaceholder = literal("Search labels..."), // ORGDESK-PATCH(W20)
     onClose,
     createLabel,
     className,

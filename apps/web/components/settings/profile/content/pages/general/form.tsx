@@ -27,6 +27,7 @@ import { handleCoverImageChange } from "@/helpers/cover-image.helper";
 import { useUser, useUserProfile } from "@/hooks/store/user";
 // utils
 import { validatePersonName, validateOptionalPersonName, validateDisplayName } from "@plane/utils";
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
 
 type TUserProfileForm = {
   avatar_url: string;
@@ -70,9 +71,9 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
       last_name: user.last_name || "",
       display_name: user.display_name || "",
       email: user.email || "",
-      role: profile.role || "Product / Project Manager",
+      role: profile.role || "Product / Project Manager", // od-text-ok: what Plane stores, not shown
       language: profile.language || "en",
-      user_timezone: user.user_timezone || "Asia/Kolkata",
+      user_timezone: user.user_timezone || "Asia/Kolkata", // od-text-ok: the name of a time zone
     },
   });
   // derived values
@@ -205,7 +206,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
             <CoverImage
               src={userCover}
               className="absolute inset-0 size-full"
-              alt={currentUser?.first_name ?? "Cover image"}
+              alt={currentUser?.first_name ?? t("cover_image")} // ORGDESK-PATCH(W20)
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/70" />
             <div className="absolute inset-x-4 bottom-4 z-5 flex h-10 items-end justify-between gap-2">
@@ -214,7 +215,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   type="button"
                   className="flex shrink-0 rounded-full"
                   onClick={() => setIsImageUploadModalOpen(true)}
-                  aria-label="Upload profile image"
+                  aria-label={t("od-screens:me.upload_photo")} // ORGDESK-PATCH(W20)
                 >
                   <Avatar
                     size="xl"
@@ -247,7 +248,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="first_name"
               rules={{
-                required: "Please enter first name",
+                required: t("od-screens:me.first_name_needed"), // ORGDESK-PATCH(W20)
                 validate: validatePersonName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -262,8 +263,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   value={value}
                   onChange={onChange}
                   ref={ref}
-                  error={errors.first_name?.message}
-                  placeholder="Enter your first name"
+                  error={errors.first_name?.message && translateLiteral(errors.first_name.message)} // ORGDESK-PATCH(W20)
+                  placeholder={t("od-screens:me.first_name_hint")} // ORGDESK-PATCH(W20)
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -286,8 +287,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   value={value}
                   onChange={onChange}
                   ref={ref}
-                  error={errors.last_name?.message}
-                  placeholder="Enter your last name"
+                  error={errors.last_name?.message && translateLiteral(errors.last_name.message)} // ORGDESK-PATCH(W20)
+                  placeholder={t("od-screens:me.last_name_hint")} // ORGDESK-PATCH(W20)
                   maxLength={50}
                   autoComplete="on"
                 />
@@ -297,7 +298,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
               control={control}
               name="display_name"
               rules={{
-                required: "Display name is required.",
+                required: t("od-screens:me.display_name_needed"), // ORGDESK-PATCH(W20)
                 validate: validateDisplayName,
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -312,8 +313,8 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                   value={value}
                   onChange={onChange}
                   ref={ref}
-                  error={errors?.display_name?.message}
-                  placeholder="Enter your display name"
+                  error={errors.display_name?.message && translateLiteral(errors.display_name.message)} // ORGDESK-PATCH(W20)
+                  placeholder={t("od-screens:me.display_name_hint")} // ORGDESK-PATCH(W20)
                   maxLength={50}
                 />
               )}
@@ -323,7 +324,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                 control={control}
                 name="email"
                 rules={{
-                  required: "Email is required.",
+                  required: t("od-screens:me.email_needed"), // ORGDESK-PATCH(W20)
                 }}
                 render={({ field: { value, ref } }) => (
                   <InputField
@@ -337,7 +338,7 @@ export const GeneralProfileSettingsForm = observer(function GeneralProfileSettin
                     value={value}
                     ref={ref}
                     error={errors.email?.message}
-                    placeholder="Enter your email"
+                    placeholder={t("account_settings.profile.change_email_modal.form.email.placeholder")} // ORGDESK-PATCH(W20)
                     autoComplete="on"
                     disabled
                   />

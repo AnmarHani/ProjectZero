@@ -14,6 +14,7 @@ import type { TCycleGroups, TPaginatedResponse } from "@plane/types";
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
 import { Select } from "../select/select";
 import { ProjectIdentifierElement } from "./shared/project-identifier-element";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal cycle shape the dropdown needs — the client maps its richer record down to this. */
 export type CycleOption = {
@@ -65,7 +66,7 @@ export function CycleSelect(props: CycleSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search cycles...",
+    searchPlaceholder = literal("Search cycles..."), // ORGDESK-PATCH(W20)
     onClose,
     variant,
     className,

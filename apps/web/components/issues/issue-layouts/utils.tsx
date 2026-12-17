@@ -51,6 +51,7 @@ import { EIssuesStoreType } from "@plane/types";
 
 import { renderFormattedDate, getFileURL } from "@plane/utils";
 // store
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
 import { store } from "@/lib/store-context";
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
 import { DEFAULT_DISPLAY_PROPERTIES } from "@/store/issue/issue-details/sub_issues_filter.store";
@@ -128,7 +129,7 @@ export const getGroupByColumns = ({
     return [
       {
         id: "All Issues",
-        name: `All ${isEpic ? "Epics" : "work items"}`,
+        name: translateLiteral(isEpic ? "All Epics" : "All work items"), // ORGDESK-PATCH(W20)
         payload: {},
         icon: undefined,
       },
@@ -200,12 +201,14 @@ const getCycleColumns = (): IGroupByColumn[] | undefined => {
       icon: <CycleGroupIcon cycleGroup={cycleStatus} className="h-3.5 w-3.5" />,
       payload: { cycle_id: cycle.id },
       isDropDisabled,
-      dropErrorMessage: isDropDisabled ? "Work item cannot be moved to completed cycles" : undefined,
+      dropErrorMessage: isDropDisabled // ORGDESK-PATCH(W20)
+        ? translateLiteral("Work item cannot be moved to completed cycles")
+        : undefined,
     });
   });
   cycles.push({
     id: "None",
-    name: "None",
+    name: translateLiteral("None"), // ORGDESK-PATCH(W20)
     icon: <CyclesOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
@@ -232,7 +235,7 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
   });
   modules.push({
     id: "None",
-    name: "None",
+    name: translateLiteral("None"), // ORGDESK-PATCH(W20)
     icon: <ModuleOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
@@ -261,7 +264,7 @@ const getStateGroupColumns = (): IGroupByColumn[] => {
   // map state groups to group by columns
   return Object.values(stateGroups).map((stateGroup) => ({
     id: stateGroup.key,
-    name: stateGroup.label,
+    name: translateLiteral(stateGroup.label), // ORGDESK-PATCH(W20)
     icon: (
       <div className="size-4 rounded-full">
         <StateGroupIcon stateGroup={stateGroup.key} size={EIconSize.LG} />
@@ -276,7 +279,7 @@ const getPriorityColumns = (): IGroupByColumn[] => {
   // map priorities to group by columns
   return priorities.map((priority) => ({
     id: priority.key,
-    name: priority.title,
+    name: translateLiteral(priority.title), // ORGDESK-PATCH(W20)
     icon: <PriorityIcon priority={priority?.key} />,
     payload: { priority: priority.key },
   }));
@@ -287,7 +290,7 @@ const getLabelsColumns = ({ isWorkspaceLevel }: TGetColumns): IGroupByColumn[] =
   // map labels to group by columns
   const labels = [
     ...(isWorkspaceLevel ? workspaceLabels || [] : projectLabels || []),
-    { id: "None", name: "None", color: "#666" },
+    { id: "None", name: translateLiteral("None"), color: "#666" }, // ORGDESK-PATCH(W20)
   ];
   // map labels to group by columns
   return labels.map((label) => ({
@@ -327,7 +330,12 @@ const getAssigneeColumns = ({ isWorkspaceLevel, projectId }: TGetColumns): IGrou
     });
   });
   if (includeNone) {
-    assigneeColumns.push({ id: "None", name: "None", icon: <Avatar size="xs" />, payload: {} });
+    assigneeColumns.push({
+      id: "None",
+      name: translateLiteral("None"), // ORGDESK-PATCH(W20)
+      icon: <Avatar size="xs" />,
+      payload: {},
+    });
   }
 
   return assigneeColumns;

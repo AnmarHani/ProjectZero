@@ -10,6 +10,7 @@ import { Select } from "../select/select";
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
 import type { ReactNode } from "react";
 import { ProjectIdentifierElement } from "./shared/project-identifier-element";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal state shape the dropdown needs — the client maps its richer record down to this. */
 export type StateOption = {
@@ -63,7 +64,7 @@ export function StateSelect(props: StateSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search states...",
+    searchPlaceholder = literal("Search states..."), // ORGDESK-PATCH(W20)
     onClose,
     className,
     allowedStateIds = null,

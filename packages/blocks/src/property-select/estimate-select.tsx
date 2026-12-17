@@ -11,6 +11,7 @@ import type { TPaginatedResponse } from "@plane/types";
 // local imports
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
 import { Select } from "../select/select";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal estimate point shape the dropdown needs — the client resolves the id and pre-formats the display value. */
 export type EstimateOption = {
@@ -58,7 +59,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search estimates...",
+    searchPlaceholder = literal("Search estimates..."), // ORGDESK-PATCH(W20)
     onClose,
     variant,
     className,
@@ -69,7 +70,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
   } = props;
   // derived values
 
-  const resolvedClearLabel = clearLabel ?? (placeholder || "No estimate");
+  const resolvedClearLabel = clearLabel ?? (placeholder || literal("No estimate")); // ORGDESK-PATCH(W20)
   const clearOption = useMemo<EstimateOption>(
     () => ({ id: CLEAR_OPTION_ID, displayValue: resolvedClearLabel }),
     [resolvedClearLabel]

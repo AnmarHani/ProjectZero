@@ -10,6 +10,7 @@ import type { TPaginatedResponse } from "@plane/types";
 import { Select } from "../select/select";
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
 import { ProjectIdentifierElement } from "./shared/project-identifier-element";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal module shape the dropdown needs — the client maps its richer record down to this. */
 export type ModuleOption = {
@@ -52,7 +53,7 @@ export type ModuleSelectProps =
 function triggerLabel(selected: ModuleOption[], showCountOnMultiple: boolean, placeholder?: string): string {
   if (selected.length === 0) return placeholder ?? "";
   if (selected.length === 1) return selected[0]?.name ?? "";
-  if (showCountOnMultiple) return `${selected.length} modules`;
+  if (showCountOnMultiple) return literal("{n} modules").replace("{n}", String(selected.length)); // ORGDESK-PATCH(W20)
   return selected.map((module) => module.name).join(", ");
 }
 
@@ -70,7 +71,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
       variant,
       disabled = false,
       placeholder = "",
-      searchPlaceholder = "Search modules...",
+      searchPlaceholder = literal("Search modules..."), // ORGDESK-PATCH(W20)
       onClose,
       className,
       showIdentifier = false,
@@ -124,7 +125,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
     variant,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search modules...",
+    searchPlaceholder = literal("Search modules..."), // ORGDESK-PATCH(W20)
     onClose,
     className,
     showIdentifier = false,

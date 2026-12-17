@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Switch } from "@makeplane/propel/components/switch";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { joinUrlPath } from "@plane/utils";
 
 type Props = {
@@ -21,10 +22,15 @@ type Props = {
 
 export function ProjectFeatureToggle(props: Props) {
   const { workspaceSlug, projectId, featureItem, value, handleSubmit, disabled } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   return featureItem?.href ? (
     <Link href={joinUrlPath(workspaceSlug, "settings", "projects", projectId, "features", featureItem?.href)}>
       <div className="flex items-center gap-2">
-        <Badge variant={value ? "brand" : "neutral"} size="xs" label={value ? "Enabled" : "Disabled"} />
+        <Badge
+          variant={value ? "brand" : "neutral"}
+          size="xs"
+          label={t(value ? "common.enabled" : "common.disabled")}
+        />
         <ChevronRightOutline className="h-4 w-4 text-tertiary" />
       </div>
     </Link>
@@ -34,7 +40,7 @@ export function ProjectFeatureToggle(props: Props) {
       checked={value}
       onCheckedChange={() => handleSubmit(featureItem?.key, featureItem?.property)}
       disabled={disabled}
-      aria-label="Toggle project feature"
+      aria-label={t("od-screens:settings.feature")} // ORGDESK-PATCH(W20)
     />
   );
 }

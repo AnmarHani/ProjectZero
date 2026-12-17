@@ -7,6 +7,7 @@
 import React from "react";
 // helpers
 import { cn } from "@plane/utils";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 type SkeletonProps = {
   children: React.ReactNode;
@@ -14,7 +15,8 @@ type SkeletonProps = {
   ariaLabel?: string;
 };
 
-function SkeletonRoot({ children, className = "", ariaLabel = "Loading content" }: SkeletonProps) {
+function SkeletonRoot({ children, className = "", ariaLabel = literal("Loading content") }: SkeletonProps) {
+  // ORGDESK-PATCH(W20)
   return (
     <div data-slot="skeleton" className={cn("animate-pulse", className)} role="status" aria-label={ariaLabel}>
       {children}

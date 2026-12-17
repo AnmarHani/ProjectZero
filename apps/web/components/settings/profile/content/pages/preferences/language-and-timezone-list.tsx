@@ -69,7 +69,7 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
           description={t("timezone_setting")}
           control={
             <TimezoneSelect
-              value={user?.user_timezone || "Asia/Kolkata"}
+              value={user?.user_timezone || "Asia/Kolkata"} // od-text-ok: the name of a time zone
               onChange={handleTimezoneChange}
               label={t("timezone")}
               size="md"
@@ -91,14 +91,14 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
               onValueChange={(value) => {
                 if (value !== null) void handleLanguageChange(value);
               }}
-              placeholder="Select a language"
+              placeholder={t("od-screens:me.language_hint")} // ORGDESK-PATCH(W20)
             />
           }
         />
         <StartOfWeekPreference
           option={{
-            title: "First day of the week",
-            description: "This will change how all calendars in your app look.",
+            title: t("od-screens:me.week_start"), // ORGDESK-PATCH(W20)
+            description: t("od-screens:me.week_start_about"), // ORGDESK-PATCH(W20)
           }}
         />
       </div>

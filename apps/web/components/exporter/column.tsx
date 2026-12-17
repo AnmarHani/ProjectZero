@@ -9,6 +9,7 @@ import { Badge } from "@makeplane/propel/components/badge";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { DownloadOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IExportData } from "@plane/types";
 import { getDate, getFileURL, renderFormattedDate } from "@plane/utils";
 
@@ -21,10 +22,11 @@ const checkExpiry = (inputDateString: string) => {
   return expiryDate > currentDate;
 };
 export const useExportColumns = () => {
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   const columns = [
     {
       key: "Exported By",
-      content: "Exported By",
+      content: t("od-screens:exports.by"), // ORGDESK-PATCH(W20)
       tdRender: (rowData: RowData) => {
         const { avatar_url, display_name, email } = rowData.initiated_by_detail;
         return (
@@ -42,24 +44,27 @@ export const useExportColumns = () => {
     },
     {
       key: "Exported On",
-      content: "Exported On",
+      content: t("od-screens:exports.on"), // ORGDESK-PATCH(W20)
       tdRender: (rowData: RowData) => <span>{renderFormattedDate(rowData.created_at)}</span>,
     },
 
     {
       key: "Exported projects",
-      content: "Exported projects",
-      tdRender: (rowData: RowData) => <div className="text-body-xs-regular">{rowData.project.length} project(s)</div>,
+      content: t("od-screens:exports.projects"), // ORGDESK-PATCH(W20)
+      tdRender: (rowData: RowData) => (
+        // ORGDESK-PATCH(W20)
+        <div className="text-body-xs-regular">{t("od-screens:exports.count", { count: rowData.project.length })}</div>
+      ),
     },
     {
       key: "Format",
-      content: "Format",
+      content: t("workspace_settings.settings.exports.format"), // ORGDESK-PATCH(W20)
       tdRender: (rowData: RowData) => (
         <span className="text-body-xs-regular">
           {rowData.provider === "csv"
             ? "CSV"
             : rowData.provider === "xlsx"
-              ? "Excel"
+              ? "Excel" // od-text-ok: a product name
               : rowData.provider === "json"
                 ? "JSON"
                 : ""}
@@ -68,7 +73,7 @@ export const useExportColumns = () => {
     },
     {
       key: "Status",
-      content: "Status",
+      content: t("common.status"), // ORGDESK-PATCH(W20)
       tdRender: (rowData: RowData) => (
         <Badge
           size="sm"
@@ -84,13 +89,13 @@ export const useExportColumns = () => {
                     : "neutral"
           }
           render={<span className="capitalize" />}
-          label={rowData.status}
+          label={t(`od-screens:exports.status.${rowData.status}`)} // ORGDESK-PATCH(W20)
         />
       ),
     },
     {
       key: "Download",
-      content: "Download",
+      content: t("page_navigation_pane.tabs.assets.download_button"), // ORGDESK-PATCH(W20)
       tdRender: (rowData: RowData) =>
         checkExpiry(rowData.created_at) ? (
           <>
@@ -103,7 +108,7 @@ export const useExportColumns = () => {
                   href={rowData?.url}
                   rel="noopener noreferrer"
                   icon={<Icon icon={DownloadOutline} />}
-                  label="Download"
+                  label={t("page_navigation_pane.tabs.assets.download_button")} // ORGDESK-PATCH(W20)
                 />
               </div>
             ) : (
@@ -111,7 +116,10 @@ export const useExportColumns = () => {
             )}
           </>
         ) : (
-          <div className="text-caption-sm-regular text-danger-primary">Expired</div>
+          <div className="text-caption-sm-regular text-danger-primary">
+            {/* ORGDESK-PATCH(W20) */}
+            {t("workspace_settings.settings.api_tokens.expired")}
+          </div>
         ),
     },
   ];

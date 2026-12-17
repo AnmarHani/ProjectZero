@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IUserTheme } from "@plane/types";
 
 type Props = {
@@ -16,11 +17,14 @@ type Props = {
 
 export const CustomThemeModeSelector = observer(function CustomThemeModeSelector(props: Props) {
   const { control } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
 
   return (
     <div>
       <h6 className="text-h6-medium">
-        Choose color mode<span className="text-danger-primary">*</span>
+        {/* ORGDESK-PATCH(W20) */}
+        {t("od-screens:theme.mode")}
+        <span className="text-danger-primary">*</span>
       </h6>
       <Controller
         control={control}
@@ -36,7 +40,8 @@ export const CustomThemeModeSelector = observer(function CustomThemeModeSelector
                 onChange={() => onChange(false)}
                 className="cursor-pointer"
               />
-              Light mode
+              {/* ORGDESK-PATCH(W20) */}
+              {t("od-screens:theme.light")}
             </label>
             <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-subtle-1 bg-layer-2 px-3 py-2 text-body-sm-regular transition-colors hover:bg-layer-2-hover">
               <input
@@ -47,7 +52,8 @@ export const CustomThemeModeSelector = observer(function CustomThemeModeSelector
                 onChange={() => onChange(true)}
                 className="cursor-pointer"
               />
-              Dark mode
+              {/* ORGDESK-PATCH(W20) */}
+              {t("od-screens:theme.dark")}
             </label>
           </div>
         )}

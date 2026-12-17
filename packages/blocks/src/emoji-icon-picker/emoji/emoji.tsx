@@ -11,6 +11,7 @@ import { InputGroup } from "@makeplane/propel/components/input";
 import { Input } from "@makeplane/propel/elements/input";
 import { SearchOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import { literal } from "../../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Emoji cells per row; rows are a fixed grid of 32px cells so every column fits the picker. */
 const EMOJI_COLUMNS = 9;
@@ -83,6 +84,7 @@ export function EmojiRoot(props: EmojiRootProps) {
           data-slot="emoji-picker-list"
           className="pb-2 select-none"
           components={{
+            // oxlint-disable-next-line no-shadow
             CategoryHeader: ({ category, ...props }) => (
               // frimousse renders headers sticky inside the scrolling viewport, so they need an
               // opaque background or rows scroll visibly underneath the label text.
@@ -91,9 +93,10 @@ export function EmojiRoot(props: EmojiRootProps) {
                 className="bg-layer-2 pt-2 pb-1.5 text-caption-sm-medium text-tertiary"
                 {...props}
               >
-                {category.label}
+                {literal(category.label)} {/* ORGDESK-PATCH(W20) */}
               </div>
             ),
+            // oxlint-disable-next-line no-shadow
             Row: ({ children, style, ...props }) => (
               <div
                 data-slot="emoji-picker-list-row"
@@ -110,6 +113,7 @@ export function EmojiRoot(props: EmojiRootProps) {
                 {children}
               </div>
             ),
+            // oxlint-disable-next-line no-shadow
             Emoji: ({ emoji, ...props }) => (
               <button
                 type="button"

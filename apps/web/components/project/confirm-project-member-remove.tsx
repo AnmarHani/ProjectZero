@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import { WarningTriangleOutline } from "@makeplane/propel/icons";
 // types
 import { Button } from "@makeplane/propel/components/button";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IUserLite } from "@plane/types";
 // ui
 import {
@@ -25,6 +26,7 @@ import {
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUser } from "@/hooks/store/user";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 
 type Props = {
   data: Partial<IUserLite>;
@@ -35,6 +37,7 @@ type Props = {
 
 export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMemberRemove(props: Props) {
   const { data, onSubmit, isOpen, onClose } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // router
   const { projectId } = useParams();
   // states
@@ -77,35 +80,46 @@ export const ConfirmProjectMemberRemove = observer(function ConfirmProjectMember
               </div>
               <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                 <DialogHeading>
-                  <DialogTitle>{isCurrentUser ? "Leave project?" : `Remove ${data?.display_name}?`}</DialogTitle>
+                  <DialogTitle>
+                    {/* ORGDESK-PATCH(W20) */}
+                    {isCurrentUser
+                      ? t("od-screens:project.leave.title")
+                      : t("od-screens:project.remove.title", { person: data?.display_name ?? "" })}
+                  </DialogTitle>
                 </DialogHeading>
               </div>
             </div>
           </DialogHeader>
           <DialogBody>
             <p className="text-body-xs-regular text-secondary">
+              {/* ORGDESK-PATCH(W20) begin */}
               {isCurrentUser ? (
-                <>
-                  Are you sure you want to leave the <span className="font-bold">{currentProjectDetails?.name}</span>{" "}
-                  project? You will be able to join the project if invited again or if it{"'"}s public.
-                </>
+                <Sentence
+                  id="od-screens:project.leave.text"
+                  parts={{ project: <span className="font-bold">{currentProjectDetails?.name}</span> }}
+                />
               ) : (
-                <>
-                  Are you sure you want to remove member- <span className="font-bold">{data?.display_name}</span>? They
-                  will no longer have access to this project. This action cannot be undone.
-                </>
+                <Sentence
+                  id="od-screens:project.remove.text"
+                  parts={{ person: <span className="font-bold">{data?.display_name}</span> }}
+                />
               )}
+              {/* ORGDESK-PATCH(W20) end */}
             </p>
           </DialogBody>
         </DialogMain>
         <DialogActions>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          {/* ORGDESK-PATCH(W20) */}
+          <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={handleClose} />
           <Button
             variant="danger"
             size="md"
             stretch="auto"
             label={
-              isCurrentUser ? (isDeleteLoading ? "Leaving..." : "Leave") : isDeleteLoading ? "Removing..." : "Remove"
+              // ORGDESK-PATCH(W20)
+              isCurrentUser
+                ? t(isDeleteLoading ? "od-screens:project.leave.leaving" : "leave")
+                : t(isDeleteLoading ? "od-screens:project.remove.removing" : "remove")
             }
             onClick={handleDeletion}
             loading={isDeleteLoading}

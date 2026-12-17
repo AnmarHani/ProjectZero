@@ -13,6 +13,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import { IconButton } from "@makeplane/propel/components/icon-button";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 export type EmojiReactionType = {
   emoji: string;
@@ -73,7 +74,13 @@ const EmojiReaction = React.forwardRef(function EmojiReaction(
 
     return [
       stringToEmoji(emoji),
-      `${displayUsers.join(", ")}${remainingCount > 0 ? ` and ${remainingCount} more` : ""}`,
+      // ORGDESK-PATCH(W20) begin
+      remainingCount > 0
+        ? literal("{names} and {n} more")
+            .replace("{n}", String(remainingCount))
+            .replace("{names}", () => displayUsers.join(", "))
+        : displayUsers.join(", "),
+      // ORGDESK-PATCH(W20) end
     ].join(": ");
   }, [emoji, users]);
 
@@ -155,6 +162,7 @@ const EmojiReactionGroup = React.forwardRef(function EmojiReactionGroup(
     <div ref={ref} className={cn("flex flex-wrap items-center gap-2", className)} {...props}>
       {reactions.map((reaction, index) => (
         <EmojiReaction
+          // oxlint-disable-next-line react/no-array-index-key
           key={`${reaction.emoji}-${index}`}
           emoji={reaction.emoji}
           count={reaction.count}

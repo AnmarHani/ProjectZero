@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 import { CloseOutline, EditOutline } from "@makeplane/propel/icons";
 // types
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IIssueLabel } from "@plane/types";
 import { cn } from "@plane/utils";
 // hooks
@@ -49,6 +50,7 @@ export function ProjectSettingLabelItem(props: Props) {
     labelOperationsCallbacks,
     isEditable = false,
   } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [isEditLabelForm, setEditLabelForm] = useState(false);
   // router
@@ -56,6 +58,7 @@ export function ProjectSettingLabelItem(props: Props) {
   // store hooks
   const { updateLabel } = useLabel();
 
+  // oxlint-disable-next-line no-shadow
   const removeFromGroup = (label: IIssueLabel) => {
     if (!workspaceSlug || !projectId) return;
 
@@ -69,7 +72,7 @@ export function ProjectSettingLabelItem(props: Props) {
       CustomIcon: CloseOutline,
       onClick: removeFromGroup,
       isVisible: !!label.parent,
-      text: "Remove from group",
+      text: t("od-screens:labels.ungroup"), // ORGDESK-PATCH(W20)
       key: "remove_from_group",
     },
     {
@@ -79,7 +82,7 @@ export function ProjectSettingLabelItem(props: Props) {
         setIsUpdating(true);
       },
       isVisible: true,
-      text: "Edit label",
+      text: t("od-screens:labels.edit"), // ORGDESK-PATCH(W20)
       key: "edit_label",
     },
   ];

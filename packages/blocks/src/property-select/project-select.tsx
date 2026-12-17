@@ -12,6 +12,7 @@ import type { TLogoProps, TPaginatedResponse } from "@plane/types";
 import { Select } from "../select/select";
 import { splitSelectVariant } from "../select/utils";
 import type { SelectPaginationParams, SelectTooltip, SelectVariant } from "../select/types";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 /** Minimal project shape the dropdown needs — the client maps its richer record down to this. */
 export type ProjectOption = {
@@ -85,7 +86,7 @@ function ProjectLogo({
 function triggerLabel(selected: ProjectOption[], showCountOnMultiple: boolean, placeholder?: string): string {
   if (selected.length === 0) return placeholder ?? "";
   if (selected.length === 1) return selected[0]?.name ?? "";
-  if (showCountOnMultiple) return `${selected.length} projects`;
+  if (showCountOnMultiple) return literal("{n} projects").replace("{n}", String(selected.length)); // ORGDESK-PATCH(W20)
   return selected.map((project) => project.name).join(", ");
 }
 
@@ -123,7 +124,7 @@ export function ProjectSelect(props: ProjectSelectProps) {
       onChange,
       disabled = false,
       placeholder = "",
-      searchPlaceholder = "Search projects...",
+      searchPlaceholder = literal("Search projects..."), // ORGDESK-PATCH(W20)
       onClose,
       className,
       tooltip,
@@ -203,7 +204,7 @@ export function ProjectSelect(props: ProjectSelectProps) {
     onChange,
     disabled = false,
     placeholder = "",
-    searchPlaceholder = "Search projects...",
+    searchPlaceholder = literal("Search projects..."), // ORGDESK-PATCH(W20)
     onClose,
     className,
     tooltip,

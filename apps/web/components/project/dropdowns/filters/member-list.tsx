@@ -34,16 +34,16 @@ type Props = {
 };
 
 const PROJECT_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserProjectRoles.ADMIN), label: "Admin" },
-  { value: String(EUserProjectRoles.MEMBER), label: "Member" },
-  { value: String(EUserProjectRoles.GUEST), label: "Guest" },
+  { value: String(EUserProjectRoles.ADMIN), label: "role_details.admin.title" }, // ORGDESK-PATCH(W20)
+  { value: String(EUserProjectRoles.MEMBER), label: "role_details.member.title" }, // ORGDESK-PATCH(W20)
+  { value: String(EUserProjectRoles.GUEST), label: "role_details.guest.title" }, // ORGDESK-PATCH(W20)
 ];
 
 const WORKSPACE_ROLE_OPTIONS: IRoleOption[] = [
-  { value: String(EUserWorkspaceRoles.ADMIN), label: "Admin" },
-  { value: String(EUserWorkspaceRoles.MEMBER), label: "Member" },
-  { value: String(EUserWorkspaceRoles.GUEST), label: "Guest" },
-  { value: "suspended", label: "Suspended" },
+  { value: String(EUserWorkspaceRoles.ADMIN), label: "role_details.admin.title" }, // ORGDESK-PATCH(W20)
+  { value: String(EUserWorkspaceRoles.MEMBER), label: "role_details.member.title" }, // ORGDESK-PATCH(W20)
+  { value: String(EUserWorkspaceRoles.GUEST), label: "role_details.guest.title" }, // ORGDESK-PATCH(W20)
+  { value: "suspended", label: "od-screens:suspended" }, // ORGDESK-PATCH(W20)
 ];
 
 // Dropdown component for member list filters
@@ -52,7 +52,10 @@ export const MemberListFiltersDropdown = observer(function MemberListFiltersDrop
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const roleOptions = props.roleOptions ?? (memberType === "project" ? PROJECT_ROLE_OPTIONS : WORKSPACE_ROLE_OPTIONS);
+  // ORGDESK-PATCH(W20) begin
+  const planeOptions = memberType === "project" ? PROJECT_ROLE_OPTIONS : WORKSPACE_ROLE_OPTIONS;
+  const roleOptions = props.roleOptions ?? planeOptions.map(({ value, label }) => ({ value, label: t(label) }));
+  // ORGDESK-PATCH(W20) end
   const appliedFiltersCount = appliedFilters?.length ?? 0;
   const appliedFilterSet = new Set(appliedFilters);
 
@@ -75,7 +78,10 @@ export const MemberListFiltersDropdown = observer(function MemberListFiltersDrop
       </div>
       <MenuContent side="bottom" align="start">
         <MenuGroup>
-          <MenuLabel meta={appliedFiltersCount > 0 ? String(appliedFiltersCount) : undefined}>Roles</MenuLabel>
+          {/* ORGDESK-PATCH(W20) */}
+          <MenuLabel meta={appliedFiltersCount > 0 ? String(appliedFiltersCount) : undefined}>
+            {t("od-roles:tabs.roles")}
+          </MenuLabel>
           {roleOptions.map((role) => (
             <MenuCheckboxItem
               key={`role-${role.value}`}

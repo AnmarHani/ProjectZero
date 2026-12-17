@@ -8,6 +8,7 @@ import React from "react";
 import { CalendarOutline } from "@makeplane/propel/icons";
 // ui
 import { CalendarAfterIcon, CalendarBeforeIcon } from "@plane/blocks/icons";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { Select } from "@plane/blocks/select";
 
 type Props = {
@@ -40,9 +41,12 @@ const dueDateRange: DueDate[] = [
   },
 ];
 
-const formatOptionLabel = (title: string, name: string) => `${title} ${name}`;
-
 export function DateFilterSelect({ title, value, onChange }: Props) {
+  // ORGDESK-PATCH(W20) begin
+  const { t } = useTranslation();
+  const formatOptionLabel = (property: string, name: string) =>
+    name ? t(`od-screens:dates.choice.${name}`, { property }) : `${property} `;
+  // ORGDESK-PATCH(W20) end
   const selected = dueDateRange.find((item) => item.value === value) ?? null;
 
   return (

@@ -1,0 +1,177 @@
+{
+  "work_items": {
+    "crumb": "Work Items",
+    "count": "{count, plural, one {There are {count} work item in this project} other {There are {count} work items in this project}}"
+  },
+  "suspended": "Suspended",
+  "settings": {
+    "menu": "Toggle settings menu",
+    "back_to_project": "Back to project",
+    "project": "Project settings",
+    "feature": "Toggle project feature",
+    "general_tab": "General Settings",
+    "feature_tab": "{project} settings - {page}",
+    "webhook_tab": "Webhook",
+    "no_access": "You are not authorized to access this page.",
+    "no_projects": {
+      "title": "No projects yet",
+      "text": "Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you need to get things done."
+    }
+  },
+  "me": {
+    "upload_photo": "Upload profile image",
+    "first_name_needed": "Please enter first name",
+    "first_name_hint": "Enter your first name",
+    "last_name_hint": "Enter your last name",
+    "display_name_needed": "Display name is required.",
+    "display_name_hint": "Enter your display name",
+    "email_needed": "Email is required.",
+    "language_hint": "Select a language",
+    "week_start": "First day of the week",
+    "week_start_about": "This will change how all calendars in your app look."
+  },
+  "filters": {
+    "access_label": "Access",
+    "access": "access",
+    "lead": "lead",
+    "members": "members",
+    "created_at": "created at",
+    "matching": "{shown} of {total} projects match the applied filters.",
+    "after": "After {date}",
+    "before": "Before {date}"
+  },
+  "dates": {
+    "custom": "Custom",
+    "after": "After:",
+    "before": "Before:",
+    "choice": {
+      "before": "{property} before",
+      "after": "{property} after",
+      "range": "{property} range"
+    }
+  },
+  "project": {
+    "archive": "Archive {project}",
+    "archive_about": "This project and its work items, cycles, modules, and pages will be archived. Its work items won't appear in search. Only project admins can restore the project.",
+    "restore": "Restore {project}",
+    "restore_about": "Restoring a project will activate it and make it visible to all members of the project. Are you sure you want to continue?",
+    "leave": {
+      "title": "Leave project?",
+      "text": "Are you sure you want to leave the {project} project? You will be able to join the project if invited again or if it's public.",
+      "leaving": "Leaving..."
+    },
+    "remove": {
+      "title": "Remove {person}?",
+      "text": "Are you sure you want to remove member- {person}? They will no longer have access to this project. This action cannot be undone.",
+      "removing": "Removing..."
+    },
+    "join": {
+      "title": "Join Project?",
+      "text": "Are you sure you want to join the project {project}? Please click the 'Join Project' button below to continue.",
+      "join": "Join Project",
+      "joining": "Joining..."
+    },
+    "name_too_long": "Project name should be less than 255 characters",
+    "identifier": "Identifier",
+    "lead": "Project Lead",
+    "default_assignee": "Default Assignee",
+    "guests": "Guest access",
+    "guests_about": "This will allow guests to have view access to all the project work items.",
+    "archiving_about": "Archiving a project will unlist your project from your side navigation although you will still be able to access it from your projects page. You can restore the project or delete it whenever you want.",
+    "deleting_about": "When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered."
+  },
+  "insights": {
+    "count": "Count",
+    "work_items": "Work Items",
+    "cycles": "Cycles",
+    "modules": "Modules",
+    "intake": "Intake",
+    "members": "Members",
+    "pages": "Pages",
+    "views": "Views",
+    "many_projects": "3+ projects"
+  },
+  "states": {
+    "default_stays": "Cannot delete the default state.",
+    "last_stays": "Cannot have an empty group.",
+    "delete_title": "Delete State",
+    "delete_text": "Are you sure you want to delete state- {state}? All of the data related to the state will be permanently removed. This action cannot be undone.",
+    "make_default": "Mark as default",
+    "making_default": "Marking as default"
+  },
+  "labels": {
+    "delete_title": "Delete Label",
+    "delete_text": "Are you sure you want to delete {label}? This will remove the label from all the work item and from any views where the label is being filtered upon.",
+    "edit": "Edit label",
+    "delete": "Delete label",
+    "ungroup": "Remove from group"
+  },
+  "estimates": {
+    "own": {
+      "points": "Add your own points from scratch.",
+      "categories": "Add your own categories from scratch.",
+      "time": "Add your own time from scratch."
+    },
+    "add": {
+      "points": "Add points",
+      "categories": "Add categories",
+      "time": "Add time"
+    },
+    "delete_title": "Delete Estimate System",
+    "delete_text": "Deleting the estimate {name} system will remove it from all work items permanently. This action cannot be undone. If you add estimates again, you will need to update all the work items.",
+    "delete": "Delete Estimate",
+    "toggle": "Toggle estimates",
+    "list": "Estimates list",
+    "archived": "Archived estimates",
+    "archived_about": "Estimates have gone through a change, these are the estimates you had in your older versions which were not in use."
+  },
+  "months": {
+    "needed": "Select a month between 1 and 12.",
+    "hint": "Enter Months",
+    "unit": "Months",
+    "submitting": "Submitting..."
+  },
+  "exports": {
+    "by": "Exported By",
+    "on": "Exported On",
+    "projects": "Exported projects",
+    "count": "{count} project(s)",
+    "status": {
+      "queued": "queued",
+      "processing": "processing",
+      "completed": "completed",
+      "failed": "failed",
+      "expired": "expired"
+    }
+  },
+  "webhooks": {
+    "delete": "Delete webhook",
+    "delete_text": "Are you sure you want to delete this webhook? Future events will not be delivered to this webhook. This action cannot be undone.",
+    "danger": "Danger zone",
+    "danger_about": "Once a webhook is deleted, it cannot be restored. Future events will no longer be delivered to this webhook.",
+    "enable": "Enable webhook",
+    "show_key": "View secret key",
+    "copy_key": "Copy secret key",
+    "events": {
+      "project": "Project created, updated, or deleted",
+      "cycle": "Cycle created, updated, or deleted",
+      "issue": "Work item created, updated, deleted, added to a cycle or module",
+      "module": "Module created, updated, or deleted",
+      "comments": "Work item comments",
+      "comment": "Comment posted, updated, or deleted"
+    }
+  },
+  "theme": {
+    "mode": "Choose color mode",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "neutral": "Neutral color",
+    "neutral_needed": "Neutral color is required",
+    "brand": "Brand color",
+    "brand_needed": "Brand color is required",
+    "hex": "Enter a valid hex code",
+    "generating": "Generating",
+    "download": "Download config",
+    "import": "Import config"
+  }
+}

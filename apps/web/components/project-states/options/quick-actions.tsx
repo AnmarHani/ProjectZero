@@ -15,6 +15,7 @@ import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 
 type TStateQuickActions = {
   totalStates: number;
@@ -35,9 +36,9 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
   // derived values
   const isDeleteDisabled = !!state.default || totalStates === 1;
   const deleteDisabledReason = state.default
-    ? "Cannot delete the default state."
+    ? t("od-screens:states.default_stays") // ORGDESK-PATCH(W20)
     : totalStates === 1
-      ? "Cannot have an empty group."
+      ? t("od-screens:states.last_stays") // ORGDESK-PATCH(W20)
       : undefined;
 
   const handleMarkAsDefault = async () => {
@@ -79,12 +80,13 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
         handleSubmit={handleDeleteState}
         isSubmitting={isDeleting}
         isOpen={isDeleteModalOpen}
-        title="Delete State"
+        title={t("od-screens:states.delete_title")} // ORGDESK-PATCH(W20)
         content={
-          <>
-            Are you sure you want to delete state- <span className="font-medium text-primary">{state?.name}</span>? All
-            of the data related to the state will be permanently removed. This action cannot be undone.
-          </>
+          // ORGDESK-PATCH(W20)
+          <Sentence
+            id="od-screens:states.delete_text"
+            parts={{ state: <span className="font-medium text-primary">{state?.name}</span> }}
+          />
         }
       />
       <Menu>
@@ -104,7 +106,7 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
           {!state.default && (
             <MenuItem
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isMarkingAsDefault ? "Marking as default" : "Mark as default"}
+              label={t(isMarkingAsDefault ? "od-screens:states.making_default" : "od-screens:states.make_default")} // ORGDESK-PATCH(W20)
               disabled={isMarkingAsDefault}
               onClick={() => void handleMarkAsDefault()}
             />

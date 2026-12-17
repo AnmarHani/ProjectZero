@@ -12,7 +12,9 @@ import {
   MenuSubmenuContent,
   MenuSubmenuTrigger,
 } from "@makeplane/propel/components/menu";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { isInDateFormat } from "@plane/utils";
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
 // local imports
 import { useDateFilterModal } from "./date-filter-modal-context";
 import { FilterSubmenuCount } from "./filter-submenu";
@@ -40,6 +42,7 @@ export const isCustomDateFilterValue = (value: string) => isInDateFormat(value.s
  */
 export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Props) {
   const { label, options, appliedFilters, onToggleOption, onSelectCustomRange, onClearCustomRange } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // context hooks
   const dateFilterModal = useDateFilterModal();
   // derived values
@@ -53,14 +56,14 @@ export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Prop
         {options.map((option) => (
           <MenuCheckboxItem
             key={option.value}
-            label={option.name}
+            label={translateLiteral(option.name)} // ORGDESK-PATCH(W20)
             checked={appliedValues.has(option.value)}
             onCheckedChange={() => onToggleOption(option.value)}
           />
         ))}
         {dateFilterModal && (
           <MenuCheckboxItem
-            label="Custom"
+            label={t("od-screens:dates.custom")} // ORGDESK-PATCH(W20)
             checked={isCustomRangeApplied}
             // picking a range opens a modal, so the menu steps aside; clearing one keeps it open
             closeOnClick={!isCustomRangeApplied}

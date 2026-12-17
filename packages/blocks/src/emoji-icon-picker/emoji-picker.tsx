@@ -15,6 +15,7 @@ import { EmojiRoot } from "./emoji/emoji";
 import type { ChangeHandlerPayload, EmojiIconPickerType } from "./helper";
 import { emojiToString } from "./helper";
 import { IconRoot } from "./icon/icon-root";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 export type EmojiPickerProps = {
   isOpen: boolean;
@@ -108,7 +109,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
         showEmojiTab
           ? {
               key: "emoji",
-              label: "Emoji",
+              label: literal("Emoji"), // ORGDESK-PATCH(W20)
               content: (
                 <EmojiRoot
                   onChange={handleEmojiChange}
@@ -122,7 +123,7 @@ export function EmojiPicker(props: EmojiPickerProps) {
           : null,
         {
           key: "icon",
-          label: "Icon",
+          label: literal("Icon"), // ORGDESK-PATCH(W20)
           content: (
             <IconRoot
               defaultColor={defaultIconColor}

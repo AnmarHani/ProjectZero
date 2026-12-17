@@ -5,8 +5,8 @@
     python3 scripts/orgdesk/collect_literals.py           add new texts to apps/web/orgdesk/i18n/literals/en.json
     python3 scripts/orgdesk/collect_literals.py --check   exit with 1 when a text is missing there or has no Arabic
 
-Three sources: the pop-ups in the web code, the errors of Plane's API, which pages pass on to a pop-up, and a few
-constants that are translated where they are shown. The key is the English text. A value inside a text becomes {1}, {2}
+Three sources: the pop-ups and the calls of `literal` in the web code, the errors of Plane's API, which pages pass on to
+a pop-up, and a few constants that are translated where they are shown. The key is the English text. A value inside a text becomes {1}, {2}
 and so on.
 """
 
@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LITERALS = ROOT / "apps/web/orgdesk/i18n/literals"
 SKIPPED = ("node_modules", "/dist/", "/build/", ".react-router", "/orgdesk/", ".test.", ".stories.", "/blocks/src/toast/")
 
-CALL = re.compile(r"\b(?:setToast|updateToast|setPromiseToast)\(")
+CALL = re.compile(r"\b(?:setToast|updateToast|setPromiseToast|literal|translateLiteral)\(")
+RETURNED = re.compile(r"^\s*return (\"(?:[^\"\\]|\\.)*\");$", re.M)
 TRANSLATED = re.compile(r"\b[a-zA-Z]*[tT]\((?:[^()]|\([^()]*\))*\)")
 COMPARED = re.compile(r"[=!]==?\s*(?:\"[^\"]*\"|'[^']*')")
 QUOTED = re.compile(r"\"((?:[^\"\\]|\\.)*)\"")
@@ -28,14 +29,33 @@ CHOICE = re.compile(r"\$\{[^{}?]*\?\s*\"([^\"]*)\"\s*:\s*\"([^\"]*)\"\s*\}")
 VALUE = re.compile(r"\$\{[^{}]*\}")
 
 # Texts that Plane builds from pieces in other files.
-BUILT = {"private", "public", "Page deleted by {1}", "administrator"}
+BUILT = {"private", "public", "Page deleted by {1}", "administrator", "Urgent", "High", "Medium", "Low"}
+
+# The headings of the emoji picker. They come with its data, which exists in no Arabic.
+BUILT |= {
+    "Smileys & emotion",
+    "People & body",
+    "Animals & nature",
+    "Food & drink",
+    "Travel & places",
+    "Activities",
+    "Objects",
+    "Symbols",
+    "Flags",
+}
 
 # Constants that a page passes to `translateLiteral` or `literal`: the file, and the properties that hold the text.
 CONSTANTS = {
     "apps/web/helpers/authentication.helper.tsx": "title|message",
     "packages/utils/src/auth.ts": "label",
     "packages/blocks/src/auth/password/helper.tsx": "message",
+    "packages/constants/src/filter.ts": "name",
+    "packages/constants/src/state.ts": "label",
+    "packages/constants/src/profile.ts": "label",
 }
+
+# What is wrong with a name that somebody typed.
+MESSAGES = "packages/utils/src/validation.ts"
 
 API = re.compile(
     r"\"(?:error|detail)\":\s*(f?)\"([^\"]+)\"|ValidationError\(\s*(f?)\"([^\"]+)\"|"
@@ -101,6 +121,7 @@ def collect(root=ROOT):
     found = set(BUILT)
     for path, names in CONSTANTS.items():
         found.update(in_constants((root / path).read_text(encoding="utf-8"), names))
+    found.update(json.loads(text) for text in RETURNED.findall((root / MESSAGES).read_text(encoding="utf-8")))
     for base in ("apps/web", "packages"):
         for path in sorted((root / base).rglob("*.ts*")):
             if path.suffix in (".ts", ".tsx") and not any(part in path.as_posix() for part in SKIPPED):

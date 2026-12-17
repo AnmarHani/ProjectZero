@@ -47,10 +47,11 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
           variant="tertiary"
           size="sm"
           icon={<Icon icon={ArrowNarrowLeftOutline} size="sm" />}
-          aria-label="Back to project"
+          aria-label={t("od-screens:settings.back_to_project")} // ORGDESK-PATCH(W20)
           onClick={() => router.push(`/${currentWorkspace?.slug}/projects/${projectId}/issues/`)}
         />
-        <p className="truncate">Project settings</p>
+        {/* ORGDESK-PATCH(W20) */}
+        <p className="truncate">{t("od-screens:settings.project")}</p>
       </div>
       <div className="mt-1.5 flex items-center gap-2 truncate px-5 py-0.5">
         <div className="grid size-8 shrink-0 place-items-center rounded-md bg-layer-2">

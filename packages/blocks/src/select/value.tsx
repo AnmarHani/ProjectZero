@@ -6,6 +6,7 @@
 
 import { useSelectContext } from "./context";
 import type { SelectValueProps } from "./types";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 export function SelectValue<T>({ placeholder, children }: SelectValueProps<T>) {
   const ctx = useSelectContext();
@@ -36,6 +37,7 @@ export function SelectValue<T>({ placeholder, children }: SelectValueProps<T>) {
 
   // Multi-select default: short summary (consumers wanting chips can pass a render-prop child).
   const labels = ctx.selected.map((o) => ctx.getOptionLabel(o));
-  const summary = labels.length <= 2 ? labels.join(", ") : `${labels.length} selected`;
+  const summary =
+    labels.length <= 2 ? labels.join(", ") : literal("{n} selected").replace("{n}", String(labels.length)); // ORGDESK-PATCH(W20)
   return <span className="truncate">{summary}</span>;
 }

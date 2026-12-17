@@ -6,6 +6,7 @@
 
 import { cn } from "@plane/utils";
 import { Skeleton } from "../skeleton/root";
+import { literal } from "../toast/orgdesk"; // ORGDESK-PATCH(W20)
 
 type VirtualListSkeletonProps = {
   /** Number of placeholder rows (default 3). */
@@ -25,7 +26,10 @@ type VirtualListSkeletonProps = {
  */
 export function VirtualListSkeleton({ rows = 3, rowHeight = 52, className }: VirtualListSkeletonProps) {
   return (
-    <Skeleton ariaLabel="Loading more rows" className={cn("flex w-full flex-col gap-2", className)}>
+    <Skeleton
+      ariaLabel={literal("Loading more rows")} // ORGDESK-PATCH(W20)
+      className={cn("flex w-full flex-col gap-2", className)}
+    >
       {Array.from({ length: Math.max(1, rows) }).map((_, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- static, identical placeholder rows
         <Skeleton.Item key={index} height={`${rowHeight}px`} width="100%" className="rounded-md" />

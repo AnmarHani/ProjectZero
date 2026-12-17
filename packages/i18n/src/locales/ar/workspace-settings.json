@@ -84,7 +84,7 @@
         "exporting": "جارٍ التصدير",
         "previous_exports": "عمليات التصدير السابقة",
         "export_separate_files": "تصدير البيانات في ملفات منفصلة",
-        "exporting_projects": "جارٍ تصدير المشروع",
+        "exporting_projects": "المشاريع المطلوب تصديرها",
         "format": "الصيغة",
         "filters_info": "يمكنك تطبيق عوامل التصفية لتصدير عناصر عمل محددة وفق معاييرك.",
         "modal": {

@@ -93,64 +93,67 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
 
   const handleUpdateChange = async (payload: Partial<IProject>) => {
     if (!workspaceSlug || !project) return;
-    return updateProject(workspaceSlug.toString(), project.id, payload)
-      .then(() => {
-        setToast({
-          type: "success",
-          title: t("toast.success"),
-          message: t("project_settings.general.toast.success"),
-        });
-      })
-      .catch((err) => {
-        try {
-          // Handle the new error format where codes are nested in arrays under field names
-          const errorData = err ?? {};
+    return (
+      updateProject(workspaceSlug.toString(), project.id, payload)
+        // oxlint-disable-next-line promise/always-return
+        .then(() => {
+          setToast({
+            type: "success",
+            title: t("toast.success"),
+            message: t("project_settings.general.toast.success"),
+          });
+        })
+        .catch((err) => {
+          try {
+            // Handle the new error format where codes are nested in arrays under field names
+            const errorData = err ?? {};
 
-          const nameError = errorData.name?.includes("PROJECT_NAME_ALREADY_EXIST");
-          const identifierError = errorData?.identifier?.includes("PROJECT_IDENTIFIER_ALREADY_EXIST");
-          const nameSpecialCharError = errorData?.name?.includes("PROJECT_NAME_CANNOT_CONTAIN_SPECIAL_CHARACTERS");
+            const nameError = errorData.name?.includes("PROJECT_NAME_ALREADY_EXIST");
+            const identifierError = errorData?.identifier?.includes("PROJECT_IDENTIFIER_ALREADY_EXIST");
+            const nameSpecialCharError = errorData?.name?.includes("PROJECT_NAME_CANNOT_CONTAIN_SPECIAL_CHARACTERS");
 
-          if (nameError || identifierError || nameSpecialCharError) {
-            if (nameError) {
+            if (nameError || identifierError || nameSpecialCharError) {
+              if (nameError) {
+                setToast({
+                  type: "error",
+                  title: t("toast.error"),
+                  message: t("project_name_already_taken"),
+                });
+              }
+
+              if (identifierError) {
+                setToast({
+                  type: "error",
+                  title: t("toast.error"),
+                  message: t("project_identifier_already_taken"),
+                });
+              }
+
+              if (nameSpecialCharError) {
+                setToast({
+                  type: "error",
+                  title: t("toast.error"),
+                  message: t("project_name_cannot_contain_special_characters"),
+                });
+              }
+            } else {
               setToast({
                 type: "error",
                 title: t("toast.error"),
-                message: t("project_name_already_taken"),
+                message: t("something_went_wrong"),
               });
             }
-
-            if (identifierError) {
-              setToast({
-                type: "error",
-                title: t("toast.error"),
-                message: t("project_identifier_already_taken"),
-              });
-            }
-
-            if (nameSpecialCharError) {
-              setToast({
-                type: "error",
-                title: t("toast.error"),
-                message: t("project_name_cannot_contain_special_characters"),
-              });
-            }
-          } else {
+          } catch (error) {
+            // Fallback error handling if the error processing fails
+            console.error("Error processing API error:", error);
             setToast({
               type: "error",
               title: t("toast.error"),
               message: t("something_went_wrong"),
             });
           }
-        } catch (error) {
-          // Fallback error handling if the error processing fails
-          console.error("Error processing API error:", error);
-          setToast({
-            type: "error",
-            title: t("toast.error"),
-            message: t("something_went_wrong"),
-          });
-        }
-      });
+        })
+    );
   };
 
   const onSubmit = async (formData: IProject) => {
@@ -192,6 +195,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
     if (project.identifier !== formData.identifier)
       await projectService
         .checkProjectIdentifierAvailability(workspaceSlug, payload.identifier ?? "")
+        // oxlint-disable-next-line promise/always-return
         .then(async (res) => {
           if (res.exists) setError("identifier", { message: t("common.identifier_already_exists") });
           else await handleUpdateChange(payload);
@@ -206,7 +210,8 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="relative h-44 w-full">
         <div className="absolute inset-0 rounded-md bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
-        <CoverImage src={coverImage} alt="Project cover image" className="h-44 w-full rounded-md" />
+        {/* ORGDESK-PATCH(W20) */}
+        <CoverImage src={coverImage} alt={t("project_cover_image_alt")} className="h-44 w-full rounded-md" />
         <div className="absolute bottom-4 z-5 flex w-full items-end justify-between gap-3 px-4">
           <div className="flex flex-grow gap-3 truncate">
             <Controller
@@ -282,7 +287,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
             required: t("name_is_required"),
             maxLength: {
               value: 255,
-              message: "Project name should be less than 255 characters",
+              message: t("od-screens:project.name_too_long"), // ORGDESK-PATCH(W20)
             },
           }}
           render={({ field: { value, onChange, ref } }) => (
@@ -346,7 +351,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                   id="identifier"
                   name="identifier"
                   type="text"
-                  label="Project ID"
+                  label={t("project_id")} // ORGDESK-PATCH(W20)
                   value={value}
                   onChange={handleIdentifierChange}
                   ref={ref}
@@ -430,6 +435,7 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
                     fieldLabel={t("common.project_timezone")}
                     errorMessage={errors.timezone?.message}
                     value={value}
+                    // oxlint-disable-next-line no-shadow
                     onChange={(value: string) => {
                       onChange(value);
                     }}

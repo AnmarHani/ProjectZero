@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IProject } from "@plane/types";
 
 // types
@@ -31,6 +32,7 @@ type Props = {
 };
 
 export function SelectMonthModal({ type, initialValues, isOpen, handleClose, handleChange }: Props) {
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   const { workspaceSlug, projectId } = useParams();
 
   const {
@@ -58,7 +60,7 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
       control={control}
       name={name}
       rules={{
-        required: "Select a month between 1 and 12.",
+        required: t("od-screens:months.needed"), // ORGDESK-PATCH(W20)
         min: 1,
         max: 12,
       }}
@@ -72,11 +74,11 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
           ref={ref}
           size="2xl"
           orientation="vertical"
-          placeholder="Enter Months"
+          placeholder={t("od-screens:months.hint")} // ORGDESK-PATCH(W20)
           min={1}
           max={12}
-          endIcon={<span className="text-body-xs-regular text-secondary">Months</span>}
-          error={errors[name] ? "Select a month between 1 and 12." : undefined}
+          endIcon={<span className="text-body-xs-regular text-secondary">{t("od-screens:months.unit")}</span>} // ORGDESK-PATCH(W20)
+          error={errors[name] ? t("od-screens:months.needed") : undefined} // ORGDESK-PATCH(W20)
         />
       )}
     />
@@ -94,7 +96,8 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>Customize time range</DialogTitle>
+                {/* ORGDESK-PATCH(W20) */}
+                <DialogTitle>{t("common.customize_time_range")}</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody>
@@ -104,13 +107,14 @@ export function SelectMonthModal({ type, initialValues, isOpen, handleClose, han
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={onClose} />
+            {/* ORGDESK-PATCH(W20) */}
+            <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={onClose} />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="submit"
-              label={isSubmitting ? "Submitting..." : "Submit"}
+              label={t(isSubmitting ? "od-screens:months.submitting" : "submit")} // ORGDESK-PATCH(W20)
               loading={isSubmitting}
             />
           </DialogActions>

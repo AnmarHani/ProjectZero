@@ -69,6 +69,7 @@ export const WebhookSecretKey = observer(function WebhookSecretKey(props: Props)
     setIsRegenerating(true);
 
     regenerateSecretKey(workspaceSlug.toString(), data.id)
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         setToast({
           type: "success",
@@ -94,8 +95,14 @@ export const WebhookSecretKey = observer(function WebhookSecretKey(props: Props)
   const toggleShowKey = () => setShouldShowKey((prevState) => !prevState);
 
   const SECRET_KEY_OPTIONS = [
-    { label: "View secret key", Icon: shouldShowKey ? HideOutline : ShowOutline, onClick: toggleShowKey, key: "eye" },
-    { label: "Copy secret key", Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
+    // ORGDESK-PATCH(W20): both names
+    {
+      label: t("od-screens:webhooks.show_key"),
+      Icon: shouldShowKey ? HideOutline : ShowOutline,
+      onClick: toggleShowKey,
+      key: "eye",
+    },
+    { label: t("od-screens:webhooks.copy_key"), Icon: CopyOutline, onClick: handleCopySecretKey, key: "copy" },
   ];
 
   return (

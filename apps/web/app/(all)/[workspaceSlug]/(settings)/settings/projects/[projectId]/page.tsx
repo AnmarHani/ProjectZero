@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 // components
 import { PageHead } from "@/components/core/page-title";
@@ -23,13 +24,16 @@ import { GeneralProjectSettingsControlSection } from "@/components/project/setti
 function ProjectSettingsPage({ params }: Route.ComponentProps) {
   // router
   const { workspaceSlug, projectId } = params;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // store hooks
   const { currentProjectDetails } = useProject();
   const { allowPermissions } = useUserPermissions();
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT, workspaceSlug, projectId);
 
-  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - General Settings` : undefined;
+  const pageTitle = currentProjectDetails?.name
+    ? `${currentProjectDetails?.name} - ${t("od-screens:settings.general_tab")}`
+    : undefined; // ORGDESK-PATCH(W20)
 
   return (
     <SettingsContentWrapper header={<GeneralProjectSettingsHeader />}>

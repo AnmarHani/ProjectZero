@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useParams } from "next/navigation";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { setToast } from "@plane/blocks/toast";
 // hooks
 import { useWebhook } from "@/hooks/store/use-webhook";
@@ -22,6 +23,7 @@ interface IDeleteWebhook {
 
 export function DeleteWebhookModal(props: IDeleteWebhook) {
   const { isOpen, onClose, webhookId: webhookIdProp } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [isDeleting, setIsDeleting] = useState(false);
   // router
@@ -64,13 +66,8 @@ export function DeleteWebhookModal(props: IDeleteWebhook) {
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete webhook"
-      content={
-        <>
-          Are you sure you want to delete this webhook? Future events will not be delivered to this webhook. This action
-          cannot be undone.
-        </>
-      }
+      title={t("od-screens:webhooks.delete")} // ORGDESK-PATCH(W20)
+      content={t("od-screens:webhooks.delete_text")} // ORGDESK-PATCH(W20)
     />
   );
 }

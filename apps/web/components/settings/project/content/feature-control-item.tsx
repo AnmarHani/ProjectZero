@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { setPromiseToast } from "@plane/blocks/toast";
 import type { IProject } from "@plane/types";
 import { Switch } from "@makeplane/propel/components/switch";
@@ -26,6 +27,7 @@ type Props = {
 
 export const ProjectSettingsFeatureControlItem = observer(function ProjectSettingsFeatureControlItem(props: Props) {
   const { description, disabled, featureProperty, projectId, title, value, workspaceSlug } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // store hooks
   const { getProjectById, updateProject } = useProject();
   // derived values
@@ -66,7 +68,7 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
           checked={value}
           onCheckedChange={handleSubmit}
           disabled={disabled}
-          aria-label={typeof title === "string" ? title : "Toggle project feature"}
+          aria-label={typeof title === "string" ? title : t("od-screens:settings.feature")} // ORGDESK-PATCH(W20)
         />
       }
     />

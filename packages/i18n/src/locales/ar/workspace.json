@@ -151,7 +151,7 @@
     "intake_trends": "اتجاهات الاستقبال"
   },
   "workspace_projects": {
-    "label": "{count, plural, zero {مشاريع} one {مشروع} two {مشروعان} few {مشاريع} many {مشاريع} other {مشاريع}}",
+    "label": "{count, plural, zero {المشاريع} one {مشروع} two {المشاريع} few {المشاريع} many {المشاريع} other {المشاريع}}",
     "create": {
       "label": "إضافة مشروع"
     },

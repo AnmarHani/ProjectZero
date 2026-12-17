@@ -9,11 +9,14 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // types
 import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { IIssueLabel } from "@plane/types";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 
 type Props = {
   isOpen: boolean;
@@ -23,6 +26,7 @@ type Props = {
 
 export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props) {
   const { isOpen, onClose, data } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // router
   const { workspaceSlug, projectId } = useParams();
   // store hooks
@@ -48,7 +52,7 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       const error =
         err && typeof err === "object" && "error" in err && typeof err.error === "string" && err.error
           ? err.error
-          : "Label could not be deleted. Please try again.";
+          : translateLiteral("Label could not be deleted. Please try again."); // ORGDESK-PATCH(W20)
       setToast({
         type: "error",
         title: "Error!",
@@ -63,12 +67,13 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete Label"
+      title={t("od-screens:labels.delete_title")} // ORGDESK-PATCH(W20)
       content={
-        <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
-        </>
+        // ORGDESK-PATCH(W20)
+        <Sentence
+          id="od-screens:labels.delete_text"
+          parts={{ label: <span className="font-medium text-primary">{data?.name}</span> }}
+        />
       }
     />
   );

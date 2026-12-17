@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { observer } from "mobx-react";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import { setToast } from "@plane/blocks/toast";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
 // components
@@ -19,6 +20,7 @@ type TStateUpdate = {
 
 export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
   const { state, updateStateCallback, handleClose } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [loader, setLoader] = useState(false);
 
@@ -65,7 +67,7 @@ export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
       onSubmit={onSubmit}
       onCancel={onCancel}
       buttonDisabled={loader}
-      buttonTitle={loader ? `Updating` : `Update`}
+      buttonTitle={t(loader ? "updating" : "update")} // ORGDESK-PATCH(W20)
     />
   );
 });

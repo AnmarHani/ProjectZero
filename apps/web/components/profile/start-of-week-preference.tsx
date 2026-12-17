@@ -12,6 +12,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { EStartOfTheWeek } from "@plane/types";
 // components
 import { SettingsControlItem } from "@/components/settings/control-item";
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 
@@ -39,7 +40,8 @@ export const StartOfWeekPreference = observer(function StartOfWeekPreference(pro
           aria-label={props.option.title}
           size="md"
           width="fit"
-          options={START_OF_THE_WEEK_OPTIONS}
+          // ORGDESK-PATCH(W20)
+          options={START_OF_THE_WEEK_OPTIONS.map(({ value, label }) => ({ value, label: translateLiteral(label) }))}
           value={userProfile.start_of_the_week}
           onValueChange={(value) => {
             if (value !== null) void handleStartOfWeekChange(value);

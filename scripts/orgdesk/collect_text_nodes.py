@@ -20,15 +20,38 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # Files of Plane's whose English nobody sees. They stay as they are, which keeps merges easy.
 NOT_SHOWN = {
+    "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/billing/page.tsx": "W19: no route leads there",
+    "apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/integrations/page.tsx": "no route leads there",
+    "apps/web/app/(all)/accounts/forgot-password/layout.tsx": "components/auth-screens/header.tsx sets the translated title",
+    "apps/web/app/(all)/accounts/reset-password/layout.tsx": "components/auth-screens/header.tsx sets the translated title",
+    "apps/web/app/(all)/accounts/set-password/layout.tsx": "components/auth-screens/header.tsx sets the translated title",
+    "apps/web/app/(all)/sign-up/layout.tsx": "components/auth-screens/header.tsx sets the translated title",
     "apps/web/app/error/dev.tsx": "only while developing",
     "apps/web/components/account/terms-and-conditions.tsx": "W19: Plane's terms are not ours to show",
     "apps/web/components/auth-screens/footer.tsx": "W19: Plane's customers",
     "apps/web/components/auth-screens/workspace/not-a-member.tsx": "nothing imports it",
+    "apps/web/components/core/modals/gpt-assistant-popover.tsx": "W21: orgdesk/ai stands there",
+    "apps/web/components/estimates/estimate-search.tsx": "nothing imports it",
+    "apps/web/components/exporter/export-modal.tsx": "nothing imports it",
+    "apps/web/components/exporter/single-export.tsx": "nothing imports it",
     "apps/web/components/navigation/app-rail-hoc.tsx": "the app rail is switched off (lib/app-rail/provider.tsx)",
     "apps/web/components/navigation/app-rail-root.tsx": "the same",
+    "apps/web/components/pages/editor/ai/ask-pi-menu.tsx": "W21: orgdesk/ai stands there",
+    "apps/web/components/pages/editor/ai/menu.tsx": "W21: orgdesk/ai stands there",
+    "apps/web/components/project-states/state-delete-modal.tsx": "nothing imports it",
+    "apps/web/components/project/integration-card.tsx": "nothing imports it",
+    "apps/web/components/project/multi-select-modal.tsx": "nothing imports it",
+    "apps/web/components/project/publish-project/modal.tsx": "projects are not published (CAN_PUBLISH_PROJECTS)",
+    "apps/web/components/project/send-project-invitation-modal.tsx": "nothing imports it",
+    "apps/web/components/project/settings/features-list.tsx": "the list draws its keys, not these titles",
+    "apps/web/components/project/settings/member-columns.tsx": "only NameColumn is used, and it has no text",
+    "apps/web/components/projects/settings/useProjectColumns.tsx": "each column draws its own heading",
+    "apps/web/components/web-hooks/empty-state.tsx": "nothing imports it",
     "apps/web/components/workspace-notifications/sidebar/notification-card/content.tsx": (
         "its words are only the fallback of orgdesk/notices/item-sentence.tsx"
     ),
+    "apps/web/components/workspace/settings/invitations-list-item.tsx": "orgdesk/components/people stands there",
+    "apps/web/components/workspace/settings/member-columns.tsx": "orgdesk/components/people stands there",
 }
 
 NAMES = (
@@ -43,12 +66,15 @@ NODE = re.compile(r"(?<![=\-])[>}]([^<>{}]*[A-Za-z][^<>{}]*)(?=[<{])")
 NAMED = re.compile(rf"(?<![\w.])\"?(?:{NAMES})\"?\s*(?:=\s*\{{?|:)\s*(?:\([^()]*\)\s*=>\s*)?[\"`]([^\"`\n]+)[\"`]")
 CHOICE = re.compile(r"(?:\?\?|\?|\|\|)\s*[\"`]([^\"`\n]+)[\"`](?:\s*:\s*[\"`]([^\"`\n]+)[\"`])?")
 OTHERWISE = re.compile(r"\?\s*[\w(][^:?\n]*:\s*[\"`]([^\"`\n]+)[\"`]")
+# The same on a line of its own, at the end of a longer choice.
+LAST = re.compile(r"^\s*:\s*[\"`]([^\"`\n]+)[\"`]", re.M)
 # Plane's tables of words that have no key. `ROLE_DETAILS` is the one with keys.
 WORDS = re.compile(r"\bROLE(?=[\[)])|\bgetUserRole(?=\()")
 META = re.compile(r"\bname: \"[^\"]*\", content: \"[^\"]*\"")
 TEMPLATE = re.compile(r"`[^`]*`", re.S)
 CODE = re.compile(
-    r"[;=]|&&|\|\||^\s*(?:else|catch|finally|from|as|satisfies|extends|implements|const|export)\b|^\s*[(),.:?\]]|\w\(|"
+    r"[;=]|&&|\|\||^\s*(?:else|catch|finally|from|as|satisfies|extends|implements|const|export|"
+    r"interface|type|function|try|switch)\b|^\s*[(),.:?&|\]\[\"]|\w\(|"
     r"\breturn\s*\(?\s*$|\bif \("
 )
 
@@ -113,7 +139,7 @@ def collect(path):
     for match in CHOICE.finditer(text):
         add(match, 1)
         add(match, 2)
-    for match in OTHERWISE.finditer(text):
+    for match in (*OTHERWISE.finditer(text), *LAST.finditer(text)):
         add(match, 1)
     for match in WORDS.finditer(text):
         add(match, 0)
