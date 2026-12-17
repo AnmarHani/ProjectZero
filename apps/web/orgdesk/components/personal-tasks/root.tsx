@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "react-router";
 import { Button } from "@makeplane/propel/components/button";
-import { ChevronRightOutline, LockOutline } from "@makeplane/propel/icons";
+import { LockOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { PriorityIcon } from "@plane/blocks/icons";
@@ -13,9 +13,9 @@ import { ISSUE_PRIORITIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EIssueLayoutTypes } from "@plane/types";
 import type { TIssuePriorities } from "@plane/types";
-import { cn } from "@plane/utils";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
 import { useUser } from "@/hooks/store/user";
+import { ListGroup } from "@/orgdesk/components/list-group";
 import type { TPersonalTask, TPersonalTaskChange } from "@/orgdesk/services/personal-task.service";
 import { PersonalTaskAdd } from "./add";
 import { PersonalTaskBoard, PersonalTaskColumn } from "./board";
@@ -163,34 +163,30 @@ export const PersonalTasksRoot = observer(function PersonalTasksRoot() {
 
     return groups.map((group) => {
       const { key } = group;
-      const isExpanded = !collapsed.includes(key);
+      const rows = (
+        <>
+          {group.tasks.map((task) => (
+            <PersonalTaskRow key={task.id} {...taskProps(task)} />
+          ))}
+          {addTo(group)}
+        </>
+      );
+      if (key === "all")
+        return (
+          <section key={key} aria-label={nameOf(key)}>
+            {rows}
+          </section>
+        );
       return (
-        <section key={key} aria-label={nameOf(key)}>
-          {key !== "all" && (
-            <Row className="sticky top-0 z-[2] w-full border-b border-subtle bg-layer-1 py-1 hover:bg-layer-1-hover">
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                onClick={() => toggle(key)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-xs py-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
-              >
-                <ChevronRightOutline
-                  aria-hidden="true"
-                  className={cn("size-3.5 text-tertiary", isExpanded ? "rotate-90" : "rtl:rotate-180")}
-                />
-                {heading(group)}
-              </button>
-            </Row>
-          )}
-          {isExpanded && (
-            <>
-              {group.tasks.map((task) => (
-                <PersonalTaskRow key={task.id} {...taskProps(task)} />
-              ))}
-              {addTo(group)}
-            </>
-          )}
-        </section>
+        <ListGroup
+          key={key}
+          name={nameOf(key)}
+          heading={heading(group)}
+          isExpanded={!collapsed.includes(key)}
+          onToggle={() => toggle(key)}
+        >
+          {rows}
+        </ListGroup>
       );
     });
   };

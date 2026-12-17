@@ -1,19 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import {
-  MenuCheckboxItem,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuSubmenu,
-  MenuSubmenuContent,
-  MenuSubmenuTrigger,
-} from "@makeplane/propel/components/menu";
+import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
 import { useTranslation } from "@plane/i18n";
 import { EIssueLayoutTypes } from "@plane/types";
 import { FiltersDropdown, LayoutSelection } from "@/components/issues/issue-layouts/filters";
-import { DisplayFilterCurrentValue } from "@/components/issues/issue-layouts/filters/header/display-filters/current-value";
 import useLocalStorage from "@/hooks/use-local-storage";
+import { DisplayChoice } from "@/orgdesk/components/display-choice";
 import { DEFAULT_DISPLAY, GROUP_BY, ORDER_BY } from "./groups";
 import type { TDisplay } from "./groups";
 
@@ -32,32 +24,6 @@ export function usePersonalTaskDisplay() {
   return { display, setDisplay: (values: Partial<TDisplay>) => setValue({ ...display, ...values }) };
 }
 
-type ChoiceProps<T extends keyof typeof LABELS> = {
-  label: string;
-  value: T;
-  options: readonly T[];
-  onChange: (value: T) => void;
-};
-
-function Choice<T extends keyof typeof LABELS>({ label, value, options, onChange }: ChoiceProps<T>) {
-  const { t } = useTranslation();
-  return (
-    <MenuSubmenu>
-      <MenuSubmenuTrigger
-        label={label}
-        trailing={<DisplayFilterCurrentValue>{t(LABELS[value])}</DisplayFilterCurrentValue>}
-      />
-      <MenuSubmenuContent>
-        <MenuRadioGroup value={value} onValueChange={onChange}>
-          {options.map((option) => (
-            <MenuRadioItem key={option} value={option} label={t(LABELS[option])} />
-          ))}
-        </MenuRadioGroup>
-      </MenuSubmenuContent>
-    </MenuSubmenu>
-  );
-}
-
 /** Plane's layout switch and Display menu, with the choices that fit a personal task. */
 export function PersonalTaskViewControls() {
   const { t } = useTranslation();
@@ -70,16 +36,18 @@ export function PersonalTaskViewControls() {
         onChange={(layout) => setDisplay({ layout })}
       />
       <FiltersDropdown title={t("common.display")} placement="bottom-end">
-        <Choice
+        <DisplayChoice
           label={t("common.group_by")}
           value={display.groupBy}
           options={GROUP_BY}
+          labels={LABELS}
           onChange={(groupBy) => setDisplay({ groupBy })}
         />
-        <Choice
+        <DisplayChoice
           label={t("common.order_by.label")}
           value={display.orderBy}
           options={ORDER_BY}
+          labels={LABELS}
           onChange={(orderBy) => setDisplay({ orderBy })}
         />
         <MenuSeparator />

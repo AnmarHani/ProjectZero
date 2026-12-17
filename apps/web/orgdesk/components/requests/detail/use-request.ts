@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { useCallback } from "react";
+import useSWR, { useSWRConfig } from "swr";
+import { setToast } from "@plane/blocks/toast";
+import { useTranslation } from "@plane/i18n";
+import { useUser } from "@/hooks/store/user";
+import type { TOdError } from "@/orgdesk/services/od-api.service";
+import { requestService } from "@/orgdesk/services/request.service";
+
+const isNotFound = (error?: TOdError) => error?.code === "not_found";
+
+/** One request by its ID or number. `isMissing`: it does not exist, or this person may not open it. */
+export function useRequest(ref: string | undefined) {
+  const { data: currentUser } = useUser();
+  const { data, error, mutate } = useSWR(
+    currentUser && ref ? ["od-request", currentUser.id, ref.toUpperCase()] : null,
+    ([, , key]) => requestService.find(key),
+    { shouldRetryOnError: (refusal: TOdError) => !isNotFound(refusal) }
+  );
+  const isMissing = isNotFound(error);
+  // Whoever may no longer open it does not keep the copy from before either.
+  return { request: isMissing ? undefined : data, isMissing, error: error as TOdError | undefined, retry: mutate };
+}
+
+/** Loads again what is on screen about requests: the open one, the lists and the counts. Use it after a command. */
+export function useRefreshRequests() {
+  const { cache, mutate } = useSWRConfig();
+  return useCallback(
+    () => Promise.all([...cache.keys()].filter((key) => key.includes('"od-request')).map((key) => mutate(key))),
+    [cache, mutate]
+  );
+}
+
+/** Runs a command on a request. When the server refuses, its sentence is the toast. Either way the screen shows what
+ * is true now. */
+export function useRequestCommand() {
+  const { t } = useTranslation();
+  const refresh = useRefreshRequests();
+  return async (run: () => unknown) => {
+    try {
+      await run();
+    } catch (refusal) {
+      const { message } = refusal as TOdError;
+      setToast({ type: "error", title: t("od-requests:not_done"), message: message || t("od-common:try_again") });
+    }
+    await refresh();
+  };
+}

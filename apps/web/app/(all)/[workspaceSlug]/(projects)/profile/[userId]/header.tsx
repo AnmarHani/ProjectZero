@@ -25,7 +25,9 @@ import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 // ORGDESK-PATCH(W18) begin
 import { PersonalTaskViewControls } from "@/orgdesk/components/personal-tasks/view-controls";
-import { PERSONAL_TASKS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
+import { RequestDisplayMenu } from "@/orgdesk/components/requests/list/display-menu";
+import { PERSONAL_TASKS, REQUEST_TABS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
+import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
 // ORGDESK-PATCH(W18) end
 
 type TUserProfileHeader = {
@@ -80,6 +82,7 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
         <div className="hidden md:flex md:items-center">
           {showProfileIssuesFilter && <ProfileIssuesFilter />}
           {type === PERSONAL_TASKS.i18n_label && <PersonalTaskViewControls />}
+          {type === REQUEST_TABS.requests.i18n_label && <RequestDisplayMenu />}
         </div>
         {/* ORGDESK-PATCH(W18) end */}
         <div className="flex gap-4 md:hidden">
@@ -102,6 +105,7 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
                 <MenuItem
                   key={tab.route}
                   label={t(tab.i18n_label)}
+                  trailing={<WaitingCount count={tab.count} />} // ORGDESK-PATCH(W18)
                   onClick={() => router.push(`/${workspaceSlug}/profile/${userId}/${tab.route}`)}
                 />
               ))}

@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { TIssue, TLogoProps } from "@plane/types";
+import type { TForm } from "@/orgdesk/components/forms/types";
+
+/** In the order a request can pass through them. */
+export const REQUEST_STATUSES = [
+  "draft",
+  "waiting_for_approval",
+  "changes_requested",
+  "open",
+  "in_progress",
+  "waiting_for_requester",
+  "resolved",
+  "closed",
+  "rejected",
+  "cancelled",
+] as const;
+export type TRequestStatus = (typeof REQUEST_STATUSES)[number];
+
+/** Whose move it is, for the person who sent it. */
+export const REQUEST_STAGES = ["needs_you", "under_way", "closed", "draft"] as const;
+
+export type TPerson = { id: string; display_name: string };
+
+/** A request in the shape of Plane's work item. What only a request has is under `od`. Texts are in the reader's
+ * language. */
+export type TRequestRow = Pick<
+  TIssue,
+  | "id"
+  | "name"
+  | "state_id"
+  | "priority"
+  | "sequence_id"
+  | "project_id"
+  | "assignee_ids"
+  | "start_date"
+  | "target_date"
+  | "created_at"
+  | "updated_at"
+  | "created_by"
+  | "type_id"
+  | "label_ids"
+  | "sub_issues_count"
+  | "attachment_count"
+  | "link_count"
+> & {
+  od: {
+    number: string;
+    /** `phrase` is the label with the approval step, if it waits for one. */
+    status: { standard: TRequestStatus; label: string; phrase: string };
+    group: (typeof REQUEST_STAGES)[number];
+    type: { id: string; label: string; icon: TLogoProps };
+    department: { id: string; code: string; label: string };
+    requester: TPerson | null;
+    waiting_for: TPerson[];
+    cycle: number;
+  };
+};
+
+export type TRequestPage = { results: TRequestRow[]; next_cursor: string | null };
+
+/** A key of `od.actions`. The server adds more with time; one that has no component yet is not shown. */
+export type TRequestAction = "edit" | "submit" | "cancel" | (string & {});
+
+export type TRequestReaders = {
+  groups: {
+    kind: "you" | "requester" | "approvers" | "resolvers" | "managers" | "viewers";
+    /** `count` is how many people a group or a department stands for. */
+    items: { label: string; count: number | null }[];
+  }[];
+  admins_can_read: boolean;
+};
+
+export type TRequestAnswer = {
+  key: string;
+  field_id: string;
+  type: TForm["sections"][number]["questions"][number]["type"];
+  label: string;
+  value: string | boolean | null;
+  /** The answer as text: the label of a choice, "Yes" or "No" for a box, nothing without an answer. */
+  display: string;
+};
+
+export type TRequestDetail = Omit<TRequestRow, "od"> & {
+  description_html: string;
+  od: TRequestRow["od"] & {
+    answers: { section: string; items: TRequestAnswer[] }[];
+    /** Only while the reader may change the answers. */
+    form: TForm | null;
+    readers: TRequestReaders;
+    actions: TRequestAction[];
+    submitted_at: string | null;
+    opened_at: string | null;
+    resolved_at: string | null;
+    closed_at: string | null;
+    type_version: number;
+    /** Null when the requester sent it. */
+    submitted_by: TPerson | null;
+  };
+};
+
+/** Our tabs on "Your work" that a person has or has not. `count` is what waits for the person there. */
+export type TWorkTab = { key: "requests" | "to-resolve" | "approvals"; count: number | null };

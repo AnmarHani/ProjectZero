@@ -10,7 +10,10 @@ import { useParams, usePathname } from "next/navigation";
 import { useTranslation } from "@plane/i18n";
 import { Header, EHeaderVariant } from "@plane/blocks/layout";
 import { Tabs, TabsList, Tab } from "@makeplane/propel/components/tabs";
-import { useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs"; // ORGDESK-PATCH(W18)
+// ORGDESK-PATCH(W18) begin
+import { useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
+import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
+// ORGDESK-PATCH(W18) end
 
 type Props = {
   isAuthorized: boolean;
@@ -34,7 +37,15 @@ export function ProfileNavbar(props: Props) {
               <Tab
                 key={tab.key}
                 value={tab.key}
-                label={t(tab.i18n_label)}
+                // ORGDESK-PATCH(W18) begin: the count stands behind the name, and a tab takes only an icon before it.
+                icon={
+                  <>
+                    {t(tab.i18n_label)}
+                    <WaitingCount count={tab.count} />
+                  </>
+                }
+                label=""
+                // ORGDESK-PATCH(W18) end
                 nativeButton={false}
                 render={
                   <Link

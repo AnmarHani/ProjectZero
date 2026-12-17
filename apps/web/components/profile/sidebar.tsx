@@ -94,7 +94,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
         `fixed z-5 h-full w-full shrink-0 overflow-hidden border-l border-subtle bg-surface-1 shadow-raised-200 transition-all md:relative md:w-[300px]`,
         className
       )}
-      style={profileSidebarCollapsed ? { marginLeft: "100vw" } : {}}
+      style={profileSidebarCollapsed ? { marginInlineStart: "100vw" } : {}} // ORGDESK-PATCH(W11)
     >
       <ScrollArea orientation="vertical" size="md">
         {userProjectsData ? (

@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { useRef, useState } from "react";
+import type { ComponentType } from "react";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import type { IconGlyph } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { BlockingOutline, EditOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { useTranslation } from "@plane/i18n";
+import { openNewRequest } from "../new-request/open";
+import type { TRequestAction, TRequestDetail } from "../types";
+import { CancelDialog } from "./cancel-action";
+import { useRequestCommand } from "./use-request";
+
+export type TRequestDialogProps = { request: TRequestDetail; onClose: () => void };
+
+type TCommand = {
+  key: TRequestAction;
+  /** The key of its text. */
+  label: string;
+  icon: IconGlyph;
+  isDanger?: boolean;
+  place: "button" | "menu";
+} & (
+  | { run: (request: TRequestDetail) => unknown }
+  /** Asks something first. It is open until it calls `onClose`. */
+  | { Dialog: ComponentType<TRequestDialogProps> }
+);
+
+type TBar = { key: TRequestAction; place: "bar"; Component: ComponentType<{ request: TRequestDetail }> };
+
+/**
+ * What the keys of `od.actions` look like. A key that is not here is not shown. The first two buttons are buttons, the
+ * others go into the menu. A bar stays at the bottom edge of the panel and the page.
+ */
+export const REQUEST_ACTIONS: (TCommand | TBar)[] = [
+  {
+    key: "edit",
+    place: "button",
+    label: "od-requests:edit",
+    icon: EditOutline,
+    run: ({ id }) => openNewRequest({ requestId: id }),
+  },
+  {
+    key: "cancel",
+    place: "menu",
+    label: "od-requests:cancel.action",
+    icon: BlockingOutline,
+    isDanger: true,
+    Dialog: CancelDialog,
+  },
+];
+
+const allowedFor = ({ od }: TRequestDetail) => REQUEST_ACTIONS.filter(({ key }) => od.actions.includes(key));
+
+/** The buttons and the menu in the header of the panel and of the page. */
+export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) {
+  const { t } = useTranslation();
+  const command = useRequestCommand();
+  const [asking, setAsking] = useState<TCommand | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [runningKey, setRunningKey] = useState<string | null>(null);
+
+  const commands = allowedFor(request).filter((action) => action.place !== "bar");
+  const buttons = commands.filter(({ place }) => place === "button").slice(0, 2);
+  const inMenu = commands.filter((action) => !buttons.includes(action));
+
+  const start = async (action: TCommand) => {
+    if ("Dialog" in action) return setAsking(action);
+    setRunningKey(action.key);
+    await command(() => action.run(request));
+    setRunningKey(null);
+  };
+
+  const stopAsking = () => {
+    setAsking(null);
+    // The button that asked may be gone, and the keyboard must not start again at the top of the page.
+    setTimeout(() => document.activeElement === document.body && box.current?.focus());
+  };
+
+  return (
+    <div ref={box} tabIndex={-1} className="flex items-center gap-2 outline-none">
+      {buttons.map((action) => (
+        <Button
+          key={action.key}
+          size="md"
+          variant="secondary"
+          stretch="auto"
+          icon={<Icon icon={action.icon} />}
+          label={t(action.label)}
+          loading={runningKey === action.key}
+          onClick={() => void start(action)}
+        />
+      ))}
+      {inMenu.length > 0 && (
+        <Menu>
+          <MenuTrigger
+            render={
+              <IconButton
+                variant="secondary"
+                size="md"
+                aria-label={t("aria_labels.common.more_actions")}
+                icon={<Icon icon={MoreHorizontalOutline} />}
+              />
+            }
+          />
+          <MenuContent side="bottom" align="end">
+            {inMenu.map((action) => (
+              <MenuItem
+                key={action.key}
+                variant={action.isDanger ? "danger" : undefined}
+                icon={<Icon icon={action.icon} />}
+                label={t(action.label)}
+                onClick={() => void start(action)}
+              />
+            ))}
+          </MenuContent>
+        </Menu>
+      )}
+      {asking && "Dialog" in asking && <asking.Dialog request={request} onClose={stopAsking} />}
+    </div>
+  );
+}
+
+export function OrgdeskRequestBar({ request }: { request: TRequestDetail }) {
+  return allowedFor(request).map(
+    (action) => action.place === "bar" && <action.Component key={action.key} request={request} />
+  );
+}

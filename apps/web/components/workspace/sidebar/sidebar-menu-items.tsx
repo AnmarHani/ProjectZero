@@ -26,6 +26,10 @@ import {
   usePersonalNavigationPreferences,
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
+// ORGDESK-PATCH(W18) begin
+import { useWorkTabs } from "@/orgdesk/your-work/use-work-tabs";
+import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
+// ORGDESK-PATCH(W18) end
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
@@ -42,6 +46,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
   const { preferences: workspacePreferences } = useWorkspaceNavigationPreferences();
   // translation
   const { t } = useTranslation();
+  // ORGDESK-PATCH(W18) begin
+  const { sidebarCount } = useWorkTabs();
+  const renderCount = (key: string) => key === "your_work" && <WaitingCount count={sidebarCount} />;
+  // ORGDESK-PATCH(W18) end
 
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
@@ -98,7 +106,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
       <div className="flex w-full flex-col gap-px">
         {filteredStaticNavigationItems.map((item, _index) => (
           // oxlint-disable-next-line react/no-array-index-key
-          <SidebarItemBase key={`static_${_index}`} item={item} />
+          <SidebarItemBase key={`static_${_index}`} item={item} additionalRender={renderCount} /> // ORGDESK-PATCH(W18)
         ))}
       </div>
       <Collapsible
