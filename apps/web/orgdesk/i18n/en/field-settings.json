@@ -1,0 +1,100 @@
+{
+  "title": "Custom fields",
+  "about": "Fields that hold what this project tracks, beside the ones every work item has.",
+  "add": "Add field",
+  "edit": "Edit field",
+  "could_not_load": "The custom fields could not be loaded",
+  "everyone": "Everyone with access",
+  "empty": {
+    "title": "No custom fields yet",
+    "text": "Add one to hold what your project tracks."
+  },
+  "type": {
+    "title": "Type",
+    "text": "Text",
+    "long_text": "Long text",
+    "number": "Number",
+    "money": "Money",
+    "date": "Date",
+    "datetime": "Date and time",
+    "dropdown": "Dropdown",
+    "labels": "Labels",
+    "person": "Person",
+    "checkbox": "Checkbox",
+    "rating": "Rating",
+    "progress": "Progress",
+    "link": "Link",
+    "file": "File",
+    "relation": "Relation",
+    "formula": "Formula",
+    "formula_later": "Comes with formulas",
+    "loses_values": "A {from} field cannot become a {to} field, because {count, plural, one {# value} other {# values}} would be lost."
+  },
+  "help": {
+    "en": "Help text in English",
+    "ar": "Help text in Arabic"
+  },
+  "currency": "Currency",
+  "options": {
+    "title": "Options",
+    "option": "Option {number}",
+    "color": "Color of {name}",
+    "add": "Add option",
+    "remove": "Remove option",
+    "kept": "Work items that have a removed option keep it."
+  },
+  "used_in": {
+    "title": "Used in",
+    "project": "This project",
+    "organization": "Every project"
+  },
+  "required": {
+    "title": "Required",
+    "value": "A work item cannot be created without it, and the value cannot be emptied later.",
+    "tick": "A work item cannot be created until the box is ticked."
+  },
+  "default": {
+    "value": "Default",
+    "tick": "Ticked from the start"
+  },
+  "default_not_saved": "The field is saved, but without its default. Save again to set it.",
+  "roles": {
+    "view": "Who can see it",
+    "view_file": "The file itself is also among the attachments of the work item. Everyone who can open the work item sees it there, even without access to this field.",
+    "edit": "Who can edit it",
+    "edit_hint": "Whoever can edit it can also see it.",
+    "shared": "A field for every project is seen by everyone who can open the item."
+  },
+  "preview": {
+    "title": "Preview",
+    "no_name": "Name of the field",
+    "file": "A list of the files attached to the work item. One of them is chosen."
+  },
+  "delete": {
+    "title": "Delete “{name}”?",
+    "text": "{count, plural, one {# item has} other {# items have}} a value. The field is hidden now and removed for good after 30 days.",
+    "failed": "The field was not deleted"
+  },
+  "restore": {
+    "failed": "The field was not restored"
+  },
+  "deleted": {
+    "title": "Deleted in the last 30 days",
+    "about": "A restored field comes back with its values.",
+    "until": "Removed for good on",
+    "restore": "Restore",
+    "restore_one": "Restore {name}"
+  },
+  "error": {
+    "no_name": "Enter a name in at least one language.",
+    "too_long": "This text is too long. Shorten it.",
+    "no_option": "Add at least one option.",
+    "too_many_options": "A field has room for 200 options.",
+    "unknown_option": "One of the options no longer exists. Close this window and open the field again.",
+    "no_options_here": "This type has no options.",
+    "not_a_currency": "Choose a currency from the list.",
+    "unsupported_type": "This type cannot be used yet. Choose another one.",
+    "unknown_role": "One of the roles no longer exists. Choose the roles again.",
+    "org_field_cannot_be_restricted": "A field for every project cannot be limited to roles."
+  }
+}

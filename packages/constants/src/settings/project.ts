@@ -100,6 +100,15 @@ export const PROJECT_SETTINGS: Record<TProjectSettingsTabs, TProjectSettingsItem
     access: [EUserProjectRoles.ADMIN],
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/estimates/`,
   },
+  // ORGDESK-PATCH(W27) begin
+  custom_fields: {
+    key: "custom_fields",
+    i18n_label: "od-field-settings:title",
+    href: `/custom-fields`,
+    access: [], // Opened by our permissions, see orgdesk/settings/project-pages.ts
+    highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/custom-fields/`,
+  },
+  // ORGDESK-PATCH(W27) end
   automations: {
     key: "automations",
     i18n_label: "project_settings.automations.label",
@@ -124,6 +133,7 @@ export const GROUPED_PROJECT_SETTINGS: Record<PROJECT_SETTINGS_CATEGORY, TProjec
     PROJECT_SETTINGS["states"],
     PROJECT_SETTINGS["labels"],
     PROJECT_SETTINGS["estimates"],
+    PROJECT_SETTINGS["custom_fields"], // ORGDESK-PATCH(W27)
   ],
   [PROJECT_SETTINGS_CATEGORY.EXECUTION]: [PROJECT_SETTINGS["automations"]],
 };

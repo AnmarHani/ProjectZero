@@ -1,0 +1,144 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import { compact } from "lodash-es";
+import { problemOf } from "@/orgdesk/components/forms/validate";
+import { trimNames } from "@/orgdesk/components/name-fields";
+import type { TTexts } from "@/orgdesk/components/request-types/types";
+import type { TField, TFieldChange, TFieldConfig, TFieldType, TFieldValue } from "@/orgdesk/fields/types";
+import type { TPlace } from "@/orgdesk/services/access.service";
+import type { fieldService } from "@/orgdesk/services/field.service";
+import type { TOdError } from "@/orgdesk/services/od-api.service";
+
+/** `id` is null until the option is saved. The default of a draft names its options by `key`, which never changes. */
+export type TDraftOption = { key: string; id: string | null; label: TTexts; color: string };
+
+/** Everything that only some types have. Each type fills in its own part, see `FIELD_TYPE_PANELS`. */
+export type TDraftConfig = TFieldConfig & { options: TDraftOption[] };
+
+/** What the dialog holds while somebody fills it in. */
+export type TDraft = Omit<TFieldChange, "config" | "options"> & { config: TDraftConfig };
+
+/** A code for each input that has to be put right. */
+export type TFieldErrors = Partial<Record<keyof TFieldChange, string>>;
+
+export const WITH_OPTIONS = new Set<TFieldType>(["dropdown", "labels"]);
+
+/**
+ * A file belongs to one work item, so there is none that fits them all. A work item that is set beforehand may be closed
+ * to whoever makes the next one, and then the server refuses the value.
+ */
+export const WITHOUT_DEFAULT = new Set<TFieldType>(["file", "relation"]);
+
+const isBlank = ({ en, ar }: TTexts) => !en.trim() && !ar.trim();
+
+export const draftOf = (field: TField | null): TDraft => {
+  if (!field) {
+    const empty = { en: "", ar: "" };
+    const rest = { required: false, default: null, view_roles: [], edit_roles: [] };
+    return { type: "text", name: empty, help: empty, ...rest, config: { options: [] } };
+  }
+  const { type, name, help, required, default: value, config, options, view_roles, edit_roles } = field;
+  return {
+    type,
+    name: { en: name.en, ar: name.ar },
+    help: { en: help.en, ar: help.ar },
+    required,
+    default: value,
+    view_roles,
+    edit_roles,
+    config: {
+      ...config,
+      options: options
+        .filter(({ archived }) => !archived)
+        .map(({ id, label, color }) => ({ key: id, id, label: { en: label.en, ar: label.ar }, color })),
+    },
+  };
+};
+
+/** The field as it would be, for the inputs of the dialog. */
+export const fieldOf = ({ name, help, config, ...draft }: TDraft): TField => ({
+  ...draft,
+  id: "preview",
+  key: "preview",
+  scope: { kind: "project", id: null },
+  name: { ...name, label: "" },
+  help: { ...help, label: "" },
+  config,
+  options: config.options
+    .filter(({ label }) => !isBlank(label))
+    .map(({ key, label, color }) => ({ id: key, label: { ...label, label: "" }, color, archived: false })),
+  can_edit: true,
+  hidden_at: null,
+  purge_at: null,
+});
+
+/** Without what is not an option any more. */
+export const keptDefault = (value: TFieldValue, options: TDraftOption[]): TFieldValue => {
+  const has = (key: unknown) => options.some((option) => option.key === key);
+  if (Array.isArray(value)) return value.some(has) ? value.filter(has) : null;
+  return has(value) ? value : null;
+};
+
+/** A new option that nobody named is left out, like the empty line at the end of a list. */
+const keptOptions = ({ type, config }: TDraft) =>
+  WITH_OPTIONS.has(type) ? config.options.filter(({ id, label }) => id !== null || !isBlank(label)) : [];
+
+/** What can be seen to be wrong without asking the server, by the codes that it would use. */
+export const problemsOf = (draft: TDraft): TFieldErrors => {
+  const problems: TFieldErrors = {};
+  if (isBlank(draft.name)) problems.name = "no_name";
+  if (WITH_OPTIONS.has(draft.type)) {
+    const options = keptOptions(draft);
+    if (options.length === 0) problems.options = "no_option";
+    else if (options.some(({ label }) => isBlank(label))) problems.options = "no_name";
+  }
+  const wrongDefault = problemOf({ ...draft, required: false }, draft.default);
+  if (wrongDefault) problems.default = wrongDefault;
+  return problems;
+};
+
+type TSaved = {
+  field: TField;
+  /** Why the field was saved without its default, and the draft with the IDs that its options have now. */
+  refused?: { by: TOdError; draft: TDraft };
+};
+
+/**
+ * Saves a new field, or the changes of one. A default names its option by ID, and a new option has none before it is
+ * saved, so such a default follows in a second call.
+ */
+export const saveField = async (
+  service: Pick<typeof fieldService, "create" | "update">,
+  place: TPlace,
+  field: TField | null,
+  draft: TDraft
+): Promise<TSaved> => {
+  const options = keptOptions(draft);
+  const { currency } = draft.config;
+  const chosen = options.filter(({ key }) => [draft.default].flat().includes(key));
+  const isLater = chosen.some(({ id }) => id === null);
+  const defaultOf = (ids: (string | null)[]) => (Array.isArray(draft.default) ? compact(ids) : (ids[0] ?? null));
+  const now = chosen.length > 0 ? defaultOf(chosen.map(({ id }) => id)) : draft.default;
+
+  const values: TFieldChange = {
+    ...draft,
+    name: trimNames(draft.name),
+    help: trimNames(draft.help),
+    default: isLater ? null : now,
+    config: draft.type === "money" && currency ? { currency } : {},
+    options: options.map(({ id, label, color }) => ({ ...(id && { id }), label: trimNames(label), color })),
+  };
+  const saved = await (field ? service.update(field.id, values) : service.create(place, values));
+  if (!isLater) return { field: saved };
+
+  // The server gives them back in the order in which it got them.
+  const ids = saved.options.filter(({ archived }) => !archived).map(({ id }) => id);
+  const savedOptions = options.map(({ key, label, color }, at) => ({ key, label, color, id: ids[at] }));
+  try {
+    const value = defaultOf(savedOptions.filter((_, at) => chosen.includes(options[at])).map(({ id }) => id));
+    return { field: await service.update(saved.id, { default: value }) };
+  } catch (refusal) {
+    const next = { ...draft, config: { ...draft.config, options: savedOptions } };
+    return { field: saved, refused: { by: refusal as TOdError, draft: next } };
+  }
+};

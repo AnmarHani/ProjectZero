@@ -31,6 +31,14 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/settings/audit-log", "./(orgdesk)/settings/audit-log/page.tsx"),
           route(":workspaceSlug/settings/jobs", "./(orgdesk)/settings/jobs/page.tsx"),
         ]),
+        layout("./(all)/[workspaceSlug]/(settings)/settings/projects/layout.tsx", [
+          layout("./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/layout.tsx", [
+            route(
+              ":workspaceSlug/settings/projects/:projectId/custom-fields",
+              "./(orgdesk)/settings/projects/custom-fields/page.tsx"
+            ),
+          ]),
+        ]),
       ]),
     ]),
   ]),

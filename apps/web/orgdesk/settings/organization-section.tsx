@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useMemo } from "react";
 import useSWR from "swr";
 import { useFilter } from "@makeplane/propel/components/combobox";
 import { ComboboxField } from "@makeplane/propel/components/combobox-field";
@@ -10,6 +9,7 @@ import { SUPPORTED_LANGUAGES, useTranslation } from "@plane/i18n";
 import { TimezoneSelect } from "@/components/global/timezone-select";
 import { SettingsControlItem } from "@/components/settings/control-item";
 import { SettingsHeading } from "@/components/settings/heading";
+import { useCurrencies } from "@/orgdesk/i18n/currencies";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { orgSettingsService } from "@/orgdesk/services/org-settings.service";
 import type { TOrgSettings } from "@/orgdesk/services/org-settings.service";
@@ -17,15 +17,12 @@ import { useAccess } from "@/orgdesk/store/use-access";
 
 /** Language, time zone and currency of the organization. A choice is saved at once, as in Plane's preferences. */
 export function OrganizationSection() {
-  const { t, currentLocale } = useTranslation();
+  const { t } = useTranslation();
   const { contains } = useFilter();
   const { me } = useAccess();
   const { data: settings, mutate } = useSWR("od-org-settings", orgSettingsService.load);
 
-  const currencies = useMemo(() => {
-    const names = new Intl.DisplayNames(currentLocale, { type: "currency" });
-    return Intl.supportedValuesOf("currency").map((code) => ({ code, label: `${code} · ${names.of(code)}` }));
-  }, [currentLocale]);
+  const currencies = useCurrencies();
 
   if (!settings) return null;
   const disabled = !me?.general_editable;

@@ -40,6 +40,7 @@ export type TProjectSettingsTabs =
   | "states"
   | "labels"
   | "estimates"
+  | "custom_fields" // ORGDESK-PATCH(W27)
   | "automations";
 export type TProjectSettingsItem = {
   key: TProjectSettingsTabs;

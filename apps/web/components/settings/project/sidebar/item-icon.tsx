@@ -13,6 +13,7 @@ import {
   MembersOutline,
   ModuleOutline,
   PagesOutline,
+  PropertiesOutline, // ORGDESK-PATCH(W27)
   StateOutline,
   TriggerOutline,
   ViewsOutline,
@@ -34,5 +35,6 @@ export const PROJECT_SETTINGS_ICONS: Record<TProjectSettingsTabs, IconGlyph | Re
   states: StateOutline,
   labels: LabelsOutline,
   estimates: EstimateOutline,
+  custom_fields: PropertiesOutline, // ORGDESK-PATCH(W27)
   automations: TriggerOutline,
 };
