@@ -10,11 +10,13 @@ from django.utils import timezone
 
 from orgdesk.core import audit
 from plane.db.models import ExporterHistory, Issue, Project
+from plane.license.models import InstanceConfiguration
 
 audit.register_action("project.deleted", "project")
 audit.register_action("project.settings_changed", "project", keys=("settings",))
 audit.register_action("work_item.deleted", "work_item")
 audit.register_action("export.requested", "export", keys=("format", "projects", "person"))
+audit.register_action("instance.configuration_changed", "instance", keys=("keys",))
 
 
 def _project_deleted(request, kwargs):
@@ -67,9 +69,23 @@ def _export_requested(request, kwargs):
     return entries
 
 
+def _configuration_changed(request, kwargs):
+    # Two people who save at once take turns, so that no password ends up beside the server of the other.
+    rows = InstanceConfiguration.objects.select_for_update().values_list("key", "value")
+    before = dict(rows)
+
+    def entries(response):
+        changed = sorted(key for key, value in rows.all() if value != before.get(key))
+        if changed:
+            yield {"after": {"keys": changed}}
+
+    return entries
+
+
 DESCRIBE = {
     "project.deleted": _project_deleted,
     "project.settings_changed": _project_settings_changed,
     "work_item.deleted": _work_items_deleted,
     "export.requested": _export_requested,
+    "instance.configuration_changed": _configuration_changed,
 }

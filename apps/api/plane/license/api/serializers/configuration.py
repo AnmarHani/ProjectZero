@@ -3,8 +3,8 @@
 # See the LICENSE file for details.
 
 from .base import BaseSerializer
+from orgdesk.core import secrets  # ORGDESK-PATCH(P4)
 from plane.license.models import InstanceConfiguration
-from plane.license.utils.encryption import decrypt_data
 
 
 class InstanceConfigurationSerializer(BaseSerializer):
@@ -14,8 +14,6 @@ class InstanceConfigurationSerializer(BaseSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        # Decrypt secrets value
-        if instance.is_encrypted and instance.value is not None:
-            data["value"] = decrypt_data(instance.value)
+        secrets.represent(instance, data)  # ORGDESK-PATCH(P4)
 
         return data

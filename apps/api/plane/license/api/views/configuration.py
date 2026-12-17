@@ -21,10 +21,10 @@ from rest_framework.response import Response
 
 # Module imports
 from .base import BaseAPIView
+from orgdesk.core import secrets  # ORGDESK-PATCH(P5)
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.models import InstanceConfiguration
 from plane.license.api.serializers import InstanceConfigurationSerializer
-from plane.license.utils.encryption import encrypt_data
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.license.utils.instance_value import get_email_configuration
 
@@ -43,17 +43,10 @@ class InstanceConfigurationEndpoint(BaseAPIView):
     def patch(self, request):
         configurations = InstanceConfiguration.objects.filter(key__in=request.data.keys())
 
-        bulk_configurations = []
-        for configuration in configurations:
-            raw_value = request.data.get(configuration.key, configuration.value)
-            value = "" if raw_value is None else str(raw_value).strip()
-            if configuration.is_encrypted:
-                configuration.value = encrypt_data(value)
-            else:
-                configuration.value = value
-            bulk_configurations.append(configuration)
-
-        InstanceConfiguration.objects.bulk_update(bulk_configurations, ["value"], batch_size=100)
+        # ORGDESK-PATCH(P5) begin
+        configurations = secrets.apply(configurations, request.data)
+        InstanceConfiguration.objects.bulk_update(configurations, ["value"], batch_size=100)
+        # ORGDESK-PATCH(P5) end
 
         serializer = InstanceConfigurationSerializer(configurations, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

@@ -403,12 +403,13 @@ _add(
         "admins/": "GET",
         "admins/me/": "GET",
         "admins/sign-out/": "POST",
-        "configurations/": "GET PATCH",
+        "configurations/": "GET",
         "configurations/disable-email-feature/": "DELETE",
         "email-credentials-check/": "POST",
         "workspaces/": "GET",
     },
 )
+_add("console", "api/instances/", {"configurations/": "PATCH"}, audit="instance.configuration_changed")
 
 # plane/authentication/urls.py
 _add(
