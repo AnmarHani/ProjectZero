@@ -8,7 +8,15 @@
 set -e
 cd "$(dirname "$0")/../.."
 
-dc() { docker compose -f docker-compose-test.yml -p orgdesk-test "$@"; }
+# Another copy of the repository needs a database of its own: OD_TEST_PROJECT=orgdesk-test-27 test-api.sh ours
+project=${OD_TEST_PROJECT:-orgdesk-test}
+[ "$project" = orgdesk-test ] || docker tag orgdesk-test-api-tests "$project-api-tests"
+
+dc() { docker compose -f docker-compose-test.yml -p "$project" "$@"; }
+# One test run at a time on this machine. The others wait for their turn.
+exec 9>/tmp/orgdesk-test.lock
+flock 9
+
 in_container() {
   dc run --rm -T -v "$PWD:/repo:ro" -e ORGDESK_REPO=/repo \
     -e ENABLE_SIGNUP=1 -e APP_VERSION= -e USE_MINIO=0 \
