@@ -91,7 +91,7 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
             content: "",
             padding: "trigger" as const,
             tdRender: (unit: TUnit) => (
-              <div className="flex justify-end px-2">
+              <div className="flex justify-end px-2 py-1">
                 <Menu>
                   <MenuTrigger
                     render={

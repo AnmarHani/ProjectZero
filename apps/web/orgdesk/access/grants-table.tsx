@@ -75,7 +75,7 @@ export function GrantsTable({ grants, onChanged, isNarrow }: Props) {
       key: "actions",
       content: "",
       padding: "trigger",
-      tdRender: (grant) => <div className="flex justify-end px-2">{removeButton(grant)}</div>,
+      tdRender: (grant) => <div className="flex justify-end px-2 py-1">{removeButton(grant)}</div>,
     },
   ];
 

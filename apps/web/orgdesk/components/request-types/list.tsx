@@ -93,7 +93,7 @@ export function RequestTypesList({ departmentId, hrefOf, onNew }: Props) {
       padding: "trigger",
       tdRender: (type) =>
         wayOut(type) && (
-          <div className="flex justify-end px-2">
+          <div className="flex justify-end px-2 py-1">
             <Menu>
               <MenuTrigger
                 render={
