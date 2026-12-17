@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { useBottomEdge } from "@/orgdesk/assistant/use-bottom-edge";
 
 /** Nobody has read a request this fast. The second press of a double click lands on the request that opens next. */
 const TOO_FAST = 1000;
@@ -14,18 +15,7 @@ export function RequestBarFrame({ label, children }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const [shownAt] = useState(() => Date.now());
 
-  // Toasts stand above it (styles/index.css).
-  useLayoutEffect(() => {
-    const { style } = document.documentElement;
-    const observer = new ResizeObserver(() =>
-      style.setProperty("--od-request-bar", `${frame.current?.offsetHeight ?? 0}px`)
-    );
-    if (frame.current) observer.observe(frame.current);
-    return () => {
-      observer.disconnect();
-      style.removeProperty("--od-request-bar");
-    };
-  }, []);
+  useBottomEdge(frame);
 
   return (
     <div

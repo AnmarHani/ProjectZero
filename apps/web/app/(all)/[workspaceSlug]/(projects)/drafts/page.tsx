@@ -16,7 +16,8 @@ function WorkspaceDraftPage({ params }: Route.ComponentProps) {
   return (
     <>
       <PageHead title={pageTitle} />
-      <div className="relative h-full w-full overflow-hidden overflow-y-auto">
+      {/* ORGDESK-PATCH(W34) */}
+      <div className="assistant-room relative h-full w-full overflow-hidden overflow-y-auto">
         <WorkspaceDraftIssuesRoot workspaceSlug={workspaceSlug} />
       </div>
     </>

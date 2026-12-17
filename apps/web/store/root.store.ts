@@ -108,7 +108,7 @@ export class CoreRootStore {
   orgdesk: OrgdeskRootStore; // ORGDESK-PATCH(W4)
 
   constructor() {
-    this.orgdesk = new OrgdeskRootStore(); // ORGDESK-PATCH(W4)
+    this.orgdesk = new OrgdeskRootStore(this); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();
@@ -146,6 +146,7 @@ export class CoreRootStore {
     localStorage.setItem("theme", "system");
     void setLanguage(this.orgdesk.defaultLanguage); // ORGDESK-PATCH(W4)
     forgetUnsent(); // ORGDESK-PATCH(W4)
+    this.orgdesk.assistant.reset(); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useAssistantCommands } from "@/orgdesk/assistant/command"; // ORGDESK-PATCH(W22)
 // local imports
 import type { TPowerKCommandConfig } from "../core/types";
 import { usePowerKContextBasedActions } from "../ui/pages/context-based";
@@ -22,6 +23,7 @@ export const useProjectsAppPowerKCommands = (): TPowerKCommandConfig[] => {
   const miscellaneousCommands = usePowerKMiscellaneousCommands();
   const preferencesCommands = usePowerKPreferencesCommands();
   const helpCommands = usePowerKHelpCommands();
+  const assistantCommands = useAssistantCommands(); // ORGDESK-PATCH(W22)
 
   return [
     ...navigationCommands,
@@ -31,5 +33,6 @@ export const useProjectsAppPowerKCommands = (): TPowerKCommandConfig[] => {
     ...miscellaneousCommands,
     ...preferencesCommands,
     ...helpCommands,
+    ...assistantCommands, // ORGDESK-PATCH(W22)
   ];
 };

@@ -13,6 +13,12 @@ const ProfileSettingsModal = lazy(() =>
   }))
 );
 
+// ORGDESK-PATCH(W34) begin
+const OrgdeskAssistantRoot = lazy(() =>
+  import("@/orgdesk/assistant/root").then((module) => ({ default: module.OrgdeskAssistantRoot }))
+);
+// ORGDESK-PATCH(W34) end
+
 type TGlobalModalsProps = {
   workspaceSlug: string;
 };
@@ -27,6 +33,7 @@ export const GlobalModals = observer(function GlobalModals(_props: TGlobalModals
   return (
     <Suspense fallback={null}>
       <ProfileSettingsModal />
+      <OrgdeskAssistantRoot /> {/* ORGDESK-PATCH(W34) */}
     </Suspense>
   );
 });

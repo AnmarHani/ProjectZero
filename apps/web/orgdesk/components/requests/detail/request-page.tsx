@@ -55,14 +55,14 @@ export const OrgdeskRequestPage = observer(function OrgdeskRequestPage({ workIte
             role="group"
             aria-label={request.name}
             tabIndex={-1}
-            className="vertical-scrollbar scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 py-6 outline-none"
+            className="assistant-room vertical-scrollbar scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 py-6 outline-none"
           >
             <OrgdeskRequestView request={request} column={isWide ? "main" : undefined} />
           </div>
           <OrgdeskRequestBar key={request.id} request={request} onDone={() => main.current?.focus()} />
         </div>
         {isWide && (
-          <div className="vertical-scrollbar scrollbar-md h-full w-80 shrink-0 overflow-y-auto border-s border-subtle px-6 py-6">
+          <div className="assistant-room vertical-scrollbar scrollbar-md h-full w-80 shrink-0 overflow-y-auto border-s border-subtle px-6 py-6">
             <OrgdeskRequestView request={request} column="aside" />
           </div>
         )}

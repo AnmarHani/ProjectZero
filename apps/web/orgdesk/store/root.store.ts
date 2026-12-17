@@ -4,16 +4,20 @@ import { registerToastTranslator } from "@plane/blocks/toast";
 import { onLanguage, registerCatalogueLoader, registerTextRewrite } from "@plane/i18n";
 import type { TLanguage } from "@plane/i18n";
 import { withProductName } from "@plane/utils";
+import { AssistantStore } from "@/orgdesk/assistant/assistant.store";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
 import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
+import type { CoreRootStore } from "@/store/root.store";
 
 /** Our stores, reachable as `orgdesk` on Plane's root store. They stay when a person signs out. */
 export class OrgdeskRootStore {
   /** The language of the sign-in page. */
   defaultLanguage: TLanguage = "en";
+  assistant: AssistantStore;
 
-  constructor() {
+  constructor(root: CoreRootStore) {
+    this.assistant = new AssistantStore(root);
     registerCatalogueLoader(loadOrgdeskCatalogues);
     onLanguage(setDateLanguage);
     onLanguage(setLiteralLanguage);

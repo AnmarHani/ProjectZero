@@ -65,9 +65,10 @@ export function OrgdeskRequestPanel({ number, onClose, onDone }: Props) {
       swipeDirection="right"
       onOpenChange={(_open, { reason, event, cancel }) => {
         const isOn = (what: string) => event.target instanceof Element && !!event.target.closest(what);
-        // Another row of the list changes what the panel shows. An open field closes before the panel does.
+        // Another row of the list changes what the panel shows, and the assistant lies beside it. An open field closes
+        // before the panel does.
         const isOurs =
-          (reason === "outside-press" && isOn("[data-request-row]")) ||
+          (reason === "outside-press" && isOn("[data-request-row], [data-prevent-outside-click]")) ||
           (reason === "escape-key" && isOn("[data-own-escape]"));
         if (reason === "focus-out" || isOurs) cancel();
         else onClose();
@@ -103,7 +104,7 @@ export function OrgdeskRequestPanel({ number, onClose, onDone }: Props) {
           role="group"
           aria-label={request?.name ?? number}
           tabIndex={-1}
-          className="vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 outline-none"
+          className="assistant-room vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 outline-none"
         >
           {content()}
         </div>

@@ -143,9 +143,58 @@
   letter-spacing: 0 !important;
 }
 
-/* Toasts stand above the bar at the bottom edge of a request and leave its buttons free. They wait a moment before they
-   move, because the bar goes and comes back when the next request opens. */
+/* The bottom corner at the end side holds the assistant's button, with the toasts above it. Both stand above the bar at
+   the bottom edge of a request and leave its buttons free. They wait a moment before they move, because the bar goes and
+   comes back when the next request opens. */
+:root {
+  --od-corner-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--od-edge-bottom, 0px));
+}
+.assistant-corner {
+  inset-block-end: calc(1rem + var(--od-corner-bottom));
+  transition: inset-block-end 0.2s 0.4s;
+}
 [role="region"][aria-live][aria-label="Notifications"] {
-  margin-block-end: var(--od-request-bar, 0);
+  margin-block-end: var(--od-corner-bottom);
   transition: margin-block-end 0.2s 0.4s;
+}
+:root:has([data-assistant-button]) [role="region"][aria-live][aria-label="Notifications"] {
+  margin-block-end: calc(3.5rem + var(--od-corner-bottom));
+}
+
+/* A page scrolls until what stands last is above the button. Lists that end in "New work item" need no room: that row
+   sticks to the bottom edge, and nothing stands at its end. */
+:root:has([data-assistant-button]) :is(.assistant-room, .vertical-scrollbar.scrollbar-lg:not(:has(.sticky.bottom-0))) {
+  padding-block-end: 3.5rem;
+}
+
+/* Propel's drawers come in from the right in Arabic too, which is across the page. */
+[dir="rtl"] [data-assistant-panel]:is([data-starting-style], [data-ending-style]) {
+  --tw-translate-x: -100%;
+}
+
+/* While the assistant's panel is open, toasts stand beside it. */
+@media (min-width: 768px) {
+  :root:has([data-assistant-panel]) [role="region"][aria-live][aria-label="Notifications"] {
+    margin-inline-end: 22.5rem;
+  }
+}
+
+/* On a phone the panel is the whole screen, and the button makes room for the keyboard. */
+@media (max-width: 767px) {
+  [data-assistant-panel] {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    border-width: 0;
+    border-radius: 0;
+  }
+  [data-assistant-panel] textarea {
+    font-size: 1rem;
+  }
+  :root:has([data-assistant-panel]) [role="region"][aria-live][aria-label="Notifications"] {
+    margin-block-end: 8rem;
+  }
+  :root:has(:is(input, textarea, [contenteditable="true"]):focus) .assistant-corner {
+    display: none;
+  }
 }

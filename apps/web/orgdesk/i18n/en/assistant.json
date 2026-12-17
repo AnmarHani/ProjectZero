@@ -1,0 +1,79 @@
+{
+  "title": "Assistant",
+  "lead": "Answers come from {organization}'s AI server. Nothing is changed until you confirm.",
+  "new": "New conversation",
+  "ask": "Ask the assistant",
+  "ask_for": "Ask the assistant: {text}",
+  "empty": "Say what you need. For example:",
+  "example": {
+    "stickies": "Turn my stickies into tasks",
+    "overdue": "What is overdue for me?",
+    "request": "How do I send a request?",
+    "summarize": "Summarize this work item",
+    "split": "Split this into sub-work items",
+    "change": "Change these work items"
+  },
+  "field": "An instruction or a question",
+  "send": "Send",
+  "in_this_tab": "This conversation is kept in this tab only. It is gone when you reload or sign out.",
+  "conversation": "Conversation",
+  "you_wrote": "You wrote:",
+  "taken": {
+    "do": "Taken as an instruction.",
+    "help": "Taken as a question about how to do something.",
+    "find": "Taken as a question about work.",
+    "summary": "Taken as asking for a summary."
+  },
+  "instead": {
+    "do": "Make a plan instead",
+    "help": "Search the help instead",
+    "find": "Find work items instead",
+    "summary": "Write a summary instead"
+  },
+  "from_help": "From the help:",
+  "open": "Open {page}",
+  "open_page": "Open the page",
+  "write": "Write a short answer",
+  "no_help": "No help text fits this question. {support} can help.",
+  "no_help_no_contact": "No help text fits this question. An org admin can help.",
+  "waiting": "Waiting for the AI server.{seconds, plural, =0 {} one { # second so far.} other { # seconds so far.}}",
+  "writing": "The answer is being written.{seconds, plural, =0 {} one { # second so far.} other { # seconds so far.}}",
+  "planning": "The plan is being written. Action {n} has arrived.{seconds, plural, =0 {} one { # second so far.} other { # seconds so far.}}",
+  "arrived": "Action {n} of the plan has arrived.",
+  "slow_server": "A plan takes about {minutes, plural, one {# minute} other {# minutes}} on this server.",
+  "go_on": "You can close this panel and go on working. You are told when the answer is ready.",
+  "read": {
+    "stickies": "Read: {used} of your {of, plural, one {# sticky} other {# stickies}}.",
+    "personal": "Read: {used} of your {of, plural, one {# personal task} other {# personal tasks}}.",
+    "other": "Read: {used} of {of}."
+  },
+  "read_more": "Ask again for the others.",
+  "dropped": "{count, plural, one {# proposal was} other {# proposals were}} left out because {count, plural, one {it} other {they}} could not be checked.",
+  "plan": "Proposed actions",
+  "verb": {
+    "item_create": "Create a work item",
+    "item_change": "Change {ref}",
+    "item_comment": "Add a comment to {ref}",
+    "personal_create": "Create a personal task",
+    "personal_change": "Change the personal task",
+    "personal_done": "Complete the personal task",
+    "personal_move": "Move the personal task into a project",
+    "request_draft": "Write a request",
+    "request_send": "Send the request"
+  },
+  "proposed": "{count, plural, one {# action} other {# actions}} proposed. Nothing is done until you confirm.",
+  "stopped": "You stopped it after {seconds, plural, one {# second} other {# seconds}}.{count, plural, =0 {} one { # action was ready.} other { # actions were ready.}}",
+  "failed": "The AI server did not answer. Nothing was changed.",
+  "state": {
+    "waiting": "Assistant. Waiting for the AI server.",
+    "ready": "Assistant. Your answer is ready.",
+    "plan_ready": "Assistant. Your plan is ready.",
+    "failed": "Assistant. The AI server did not answer."
+  },
+  "toast": {
+    "plan": "Your plan is ready: {count, plural, one {# action} other {# actions}}.",
+    "plan_text": "Nothing is done until you confirm.",
+    "answer": "Your answer is ready.",
+    "open": "Open"
+  }
+}

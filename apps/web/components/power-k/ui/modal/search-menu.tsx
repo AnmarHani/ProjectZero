@@ -13,6 +13,7 @@ import { cn } from "@plane/utils";
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
 import useDebounce from "@/hooks/use-debounce";
+import { AskAssistantRow } from "@/orgdesk/assistant/command"; // ORGDESK-PATCH(W22)
 import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 import { WorkspaceService } from "@/services/workspace.service";
 // local imports
@@ -81,6 +82,13 @@ export function PowerKModalSearchMenu(props: Props) {
     togglePowerKModal(false);
   };
 
+  // ORGDESK-PATCH(W22) begin
+  // The menu selects its first row for Enter. So this one waits until the search has ended, and comes before "No results".
+  const askAssistant = !isSearching && debouncedSearchTerm === searchTerm && (
+    <AskAssistantRow text={searchTerm} closeMenu={handleClosePalette} />
+  );
+  // ORGDESK-PATCH(W22) end
+
   return (
     <>
       {searchTerm.trim() !== "" && (
@@ -100,6 +108,7 @@ export function PowerKModalSearchMenu(props: Props) {
         </div>
       )}
 
+      {resultsCount === 0 && askAssistant /* ORGDESK-PATCH(W22) */}
       {/* Show empty state only when not loading and no results */}
       {!isSearching && resultsCount === 0 && searchTerm.trim() !== "" && debouncedSearchTerm.trim() !== "" && (
         <PowerKModalNoSearchResultsCommand
@@ -110,6 +119,7 @@ export function PowerKModalSearchMenu(props: Props) {
       )}
 
       {searchTerm.trim() !== "" && <PowerKModalSearchResults closePalette={handleClosePalette} results={results} />}
+      {resultsCount > 0 && askAssistant /* ORGDESK-PATCH(W22) */}
     </>
   );
 }
