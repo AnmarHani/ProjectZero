@@ -9,7 +9,6 @@ export type TName = { en: string; ar: string; label: string };
 /** What the signed-in person may do. The server checks every call again: this only decides what is shown. */
 export type TMe = {
   id: string;
-  default_locale: "en" | "ar";
   permissions: {
     organization: string[];
     departments: Record<string, string[]>;

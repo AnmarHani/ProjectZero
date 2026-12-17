@@ -8,5 +8,14 @@
     "ai": "AI",
     "audit-log": "Audit log",
     "jobs": "Background jobs"
-  }
+  },
+  "organization": {
+    "title": "Language and region",
+    "language": "For the sign-in page, and for people who have not chosen a language.",
+    "timezone": "For dates in exports and reports.",
+    "currency": "Currency",
+    "currency_about": "For prices and budgets."
+  },
+  "not_saved": "The change was not saved",
+  "try_again": "Check the connection and try again."
 }
