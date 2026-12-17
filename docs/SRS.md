@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 2.0
+version: 2.1
 ---
 
 # Software requirements
@@ -83,7 +83,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-21](specs/FR-21-clients.md) | Clients | Must | M5 |
 | [FR-22](specs/FR-22-gantt.md) | Gantt planning | Must | M5 |
 | [FR-23](specs/FR-23-pdf.md) | PDF reports | Must | M5 |
-| [FR-24](specs/FR-24-templates-recurring.md) | Templates and recurring tasks | Should | M5 |
+| [FR-24](specs/FR-24-templates-recurring.md) | Templates for work items, cycles and projects, and recurring work | Should | M2, M5 |
 | [FR-25](specs/FR-25-time-tracking.md) | Time tracking | Should | M6 |
 | [FR-26](specs/FR-26-workload.md) | Workload view | Should | M6 |
 | [FR-27](specs/FR-27-budgets-health.md) | Budgets and project health | Should | M6 |
@@ -113,6 +113,8 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | **M7** More sign-in | OpenID Connect and SAML in FR-05 | Google, OpenID and SAML all open the same account |
 
 **The structure is built in slices (version 2.0)**, each usable when it is done: words and the tree in the sidebar; teams; the one access rule with "People and roles" and moving; approval steps with alternative and time target, and the department's Requests page; work given to a team; status sets and Blocked; lists; the Dashboards page (with FR-20 in M4); invite links.
+
+**Templates are built in two parts (version 2.1).** Templates for work items and for cycles, with variables, worked-out dates and many at once (FR-24.4 to FR-24.58, without what is about projects), move forward to M2. They need nothing from M3 or M4, and they are the part people would use every week. M2 is done for them when a person builds "Onboarding a new employee" with three variables, creates it for five new employees from one table, and takes the fifth back. Project templates, schedules and the five examples as a whole (FR-24.1, FR-24.3, FR-24.59 to FR-24.66) stay in M5. This is a suggestion: if M2 must stay small, the whole of FR-24 can stay in M5 without any change to its design.
 
 ## 7. Quality requirements
 
@@ -196,6 +198,28 @@ Made on 2026-12-17 for the structure (version 2.0). You confirmed the structure 
 | A-S17 | A list becomes a project at any time. A project becomes a list only while it has no cycle and no module. |
 | A-S18 | The timeline and workload widgets arrive with the Gantt (M5) and the workload view (M6). |
 
+**Added with version 2.1 for templates (FR-24). Not yet reviewed by you.** The reasons are in the table "Decisions made for you" of [FR-24](specs/FR-24-templates-recurring.md), under the number in the last column.
+
+| ID | Assumption | In FR-24 |
+|---|---|---|
+| A-24.1 | "Templates" is one entry in the sidebar's section "More", for everyone who may create work items or projects. Project settings get no list of templates. | D-1 |
+| A-24.2 | There are three kinds of template: Work item, Cycle and Project. Personal tasks, pages and requests have none. | D-2 |
+| A-24.3 | A variable is one of eight types, and a person variable holds one person. | D-3 |
+| A-24.4 | A template is changed as a draft and published as a numbered version. | D-4 |
+| A-24.5 | Anyone may share their own template with people, groups, departments, everyone, or the members of a project. Nobody approves it. | D-5 |
+| A-24.6 | Saving something as a template never keeps people by name, and never keeps values of custom fields that are restricted by role. | D-6, D-7 |
+| A-24.7 | Saving a project as a template needs the right to manage the project. Its managers are told when that template is shared outside the project. | D-8 |
+| A-24.8 | What a run made can be taken back for 24 hours by the person who started it. Whatever somebody changed since stays. | D-9 |
+| A-24.9 | Until an org admin sets it, the working week is Sunday to Thursday and starts on Sunday. This narrows A-05 for one setting, and the Templates page asks an org admin to confirm it. | D-10 |
+| A-24.10 | A run sends each person one notice for all the work it assigned to them. | D-11 |
+| A-24.11 | In a project that is set up differently, a missing label is created only with the right and a tick, a missing state becomes the default of its group, and a person who cannot be assigned is left out. | D-12 |
+| A-24.12 | The texts inside a template have one language. The five examples come as an English and an Arabic template each. | D-13 |
+| A-24.13 | A schedule creates with the rights of its owner and pauses when the owner leaves. | D-14 |
+| A-24.14 | Work item and Cycle templates move to M2. Project templates and schedules stay in M5. | D-15 |
+| A-24.15 | People chosen in a Project template get the Editor role on the new project, after the preview has said so. | D-16 |
+| A-24.16 | Building a template and filling the table for many need a window of 768 px. Using a template once works on a phone. | D-17 |
+| A-24.17 | A run holds at most 100 work item rows, 50 cycles or 20 projects, and 5,000 work items. A template holds at most 500 work items and 40 variables. | FR-24.13, FR-24.34 |
+
 ## 10. Traceability
 
 Design decisions, tickets, tests and commits name the FR or NFR they serve.
@@ -204,6 +228,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 2.1 | 2026-12-17 | The templates plan, written as version 1.7 before the structure and brought in after it: sharing with teams and with places so that templates add up (FR-24.47), lists, status sets and the Team field (FR-24.66 to FR-24.69). At the owner's request: FR-24 is rewritten. Templates for work items, cycles and projects on one Templates page, with variables, dates that are worked out, a preview, many at once from a table, taking a run back, sharing by audience, versions, and schedules that use the same templates. FR-24.1 to FR-24.3 keep their numbers; FR-24.4 to FR-24.66 are new. The first part is suggested for M2 (section 6). Assumptions A-24.1 to A-24.17 wait for the owner's review. A-05 is narrowed by A-24.9. No privacy rule was loosened: a template gives no access, and saving one keeps no people and no restricted values. |
 | 2.0 | 2026-12-17 | At the owner's request, confirmed the same day from a clickable picture and a paper: one tree of places (FR-36), one access rule with seven roles that are the same everywhere (FR-04 rewritten), teams instead of groups, with leads and invite links (FR-03 rewritten), approval steps with an alternative, a time target and handing over as a separate switch, never automatic (FR-12.14 to FR-12.17, FR-15.6), one Requests page per department (FR-13.9, FR-13.10), work given to a team (FR-38), six status groups with Blocked and status sets, and labels, types and fields that add up (FR-37), one Dashboards page with widgets (FR-20.13 to FR-20.17), "Your work" as the start page (FR-29.4, FR-29.6, FR-29.7), stickies that float (FR-35). FR-09.6, FR-09.7 and FR-11.1 follow the roles. Assumptions A-S1 to A-S18 are new and not yet reviewed. |
 | 1.6 | 2026-12-17 | At the owner's request: one assistant in the bottom corner that answers how-to questions, finds work and proposes actions which the person checks and confirms (FR-34, M2; requests in M3). Accepted as proposed, assumptions A-11 to A-21. Four criteria of FR-32 change with it. **FR-32.5** was "suggest the right request type from a plain sentence and fill in its form as a draft"; it now adds that the request is sent only as FR-34.25 says. **FR-32.7** now names the confirmation window of FR-34.12 as the one list. **FR-32.9** was "shall not approve, reject, send back or submit requests, delete anything, or change people, roles, access or settings"; sending is now allowed when the person checks it in the window, and reading the audit log is added to what is forbidden. **FR-32.11** was "shall open inside Plane's existing places: the command menu, the new work item window, the work item page, the page editor, the header of a work item list and the request catalogue"; it is now one panel, opened from its button, the command menu and the keyboard. One privacy rule is loosened on purpose: the assistant may send a request. Every other change tightens: emergency access gives the assistant nothing, and no request's text reaches the AI server. |
 | 1.5 | 2026-12-17 | At the owner's request: a work item type "Meeting", and meetings booked in Calendly become such work items by themselves (FR-33, M2). Accepted as proposed. The system reads Calendly's API for this, which is one more connection to the outside; it sends no data about people, projects or work (NFR-06). |

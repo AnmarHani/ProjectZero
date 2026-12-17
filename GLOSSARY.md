@@ -180,3 +180,25 @@ A page of **Widgets**.
 **Widget**:
 One chart, number, table, list or text block on a **Dashboard**. Older text and the code say "card".
 _Avoid_: Tile, panel
+
+## Templates
+
+**Template**:
+A saved plan of a **Work item** with its sub-items, of a cycle or of a **Project**, that is used again and again. It gives no access to anything.
+_Avoid_: Blueprint, preset, recipe
+
+**Variable**:
+A blank in a **Template** that is filled in each time the **Template** is used, for example "Employee" or "Launch date".
+_Avoid_: Placeholder, parameter, token
+
+**Date rule**:
+How one date of a **Template** is worked out, for example "3 working days before Launch date".
+_Avoid_: Offset, relative date
+
+**Run**:
+One press of "Create" on a **Template**: one thing or many things made from it, by one **Person**.
+_Avoid_: Instance, batch, job
+
+**Schedule**:
+A rule that uses a **Template** by itself, daily, weekly, monthly, yearly or a number of days after the last one is finished.
+_Avoid_: Recurrence, cron

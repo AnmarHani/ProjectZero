@@ -120,11 +120,11 @@ Nothing else is added: no search engine, no second database, no new queue, no PD
 |---|---|---|---|
 | `core` (`od_core_`) | Organization settings, branding, working calendars, audit log, durable jobs, email sending and its failure list, bilingual text helper, health checks | `audit.record()`, `jobs.enqueue()`, `mail.send()`, `calendar.add_working_time()`, `branding.current()` | Know about requests or projects |
 | `org` (`od_org_`) | People, managers, teams, departments, audiences, roles, grants, invitations, identities, the route gate, the projector that writes Plane's membership tables | `access.can()`, `access.permissions()`, `access.explain()`, `access.visible_*()`, `access.grant()`, `audience.members()` | Be bypassed: no other app queries grant tables directly |
-| `items` (`od_items_`) | Work item types, custom fields and values, formulas, the extension of Plane's filter, sort and group functions, sharing of Plane's saved views, personal tasks, recurrence, the extension of Plane's exporter, CSV import | `fields.visible_fields()`, `values.set()`, `formulas.check()`, `query.items()` | Decide who may open an item (asks `org.access`) |
+| `items` (`od_items_`) | Work item types, custom fields and values, formulas, the extension of Plane's filter, sort and group functions, sharing of Plane's saved views, personal tasks with their repeat rule, the extension of Plane's exporter, CSV import | `fields.visible_fields()`, `values.set()`, `formulas.check()`, `query.items()` | Decide who may open an item (asks `org.access`) |
 | `req` (`od_req_`) | Request types and versions, portal, approval engine, queue lifecycle, time targets, stand-ins, ratings, help links | `service.submit()`, `service.decide()`, `service.transition()`, `service.take()` | Let anything but `service` change a request's status |
 | `ins` (`od_ins_`) | Dashboards and cards, the card compiler, the org admin overview | `cards.compute()`, `overview.counts()` | Build a queryset itself: it receives scoped ones |
 | `auto` (`od_auto_`) | Automation rules and runs | `rules.on_event()` | Call `req.service.decide()` |
-| `proj` (`od_proj_`) | Clients, Gantt dependencies and baselines, templates, time entries, rates, budgets, health, PDF report jobs | `reports.request()`, `schedule.preview_move()` | Read money fields without `project.money.read` |
+| `proj` (`od_proj_`) | Clients, Gantt dependencies and baselines, templates with their runs and schedules (11.14), time entries, rates, budgets, health, PDF report jobs | `reports.request()`, `schedule.preview_move()`, `tpl.plan()`, `tpl.start_run()`, `tpl.visible_to()` | Read money fields without `project.money.read`; create anything from a template except as the person who asked, through the writers that creating by hand uses |
 | `ai` (no tables) | Connection to the AI server, prompt building within a size budget, streaming, checking of proposals | `client.stream()`, `write.run()`, `propose.run()` | Read data on its own, or save anything: it receives text from the caller and returns text or a checked proposal |
 
 Three boundaries matter most.
@@ -166,7 +166,7 @@ On the web side our code lives in `apps/web/orgdesk/` (components, stores, servi
 | FR-21 clients | Projects page, tab "Clients". Client shown in project settings "General" | `od_proj_client*` | Plane CE has no clients |
 | FR-22 Gantt | Plane's timeline layout. A dependency is a Plane relation and appears in the item's Relations section | Plane's `issue_relations` row plus one extension row | Delay and the start-to-finish type, which Plane's relation lacks |
 | FR-23 PDF | Project tab "Reports", added through Plane's unused hook `additionalNavigationItems` (`C/workspace/sidebar/project-navigation.tsx:46, 150`) | Plane's PDF exporter in the live server | — |
-| FR-24 templates, recurring | Plane's create project window; a "Repeats" row in item properties | `od_proj_template`, `od_items_recurrence` | Plane CE has neither |
+| FR-24 templates, recurring | Plane's New work item, New cycle and New project windows ("From template") and the menus of a work item, a cycle and a project ("Save as template"), through the empty template hooks Plane left in them (`C/issues/issue-modal/provider.tsx:17, 37-40, 52-54`, `C/project/create-project-modal.tsx:28`); a "Repeats" row in item properties; the project's Automations page for its schedules | Plane's own create serializers, as the person who asked; `od_proj_template` and its sibling tables (11.14) | One page "Templates" in the sidebar's Workspace section, with the editor and the table for many. Plane CE has no templates, and no page that lists things of three kinds across projects |
 | FR-25 time | Item page properties and activity. Plane's project switch `is_time_tracking_enabled` | `od_proj_time_entry` | Plane CE has the switch and no entries |
 | FR-26 workload | Analytics page, tab "Workload" | Query over time entries, calendars and leave | — |
 | FR-27 budget and health | Project tab "Budget", same hook as Reports | `od_proj_budget` and siblings | — |
@@ -201,14 +201,14 @@ Each of these ten could not be folded into the Plane part beside it. Each looks 
 
 **Navigation.**
 
-- **Sidebar.** No "Requests" entry. A new section "Departments" (M3) uses Plane's projects-list component and shows one row per department the person resolves for or manages. Nothing else is added at workspace level before M5 ("Clients").
+- **Sidebar.** No "Requests" entry. A new section "Departments" (M3) uses Plane's projects-list component and shows one row per department the person resolves for or manages. Nothing else is added at workspace level before M5 ("Clients"), apart from the entry "Templates" under Projects (M2, 11.14).
 - **"New work item" window.** Its picker also lists request types and, from M2, "Personal task". Choosing a request type swaps the body for that type's form.
 - **Home.** Plane's widget list gains three widgets: "Shortcuts" (M1, set by org admins), "New request" and "Waiting for you" (M3). Plane's quickstart guide is removed.
 - **Drafts.** Plane's Drafts page also lists the person's own request drafts (M3; 5.3 and 10).
 - **"Your work"** (Plane's profile page, `K/profile.ts:19-44`): tabs Summary, Personal tasks, Assigned, Requests, To resolve, Approvals, Created, Subscribed, Activity, and Time in M6. Which tabs a person sees, and the counts on them, come from one endpoint (10). On another person's page the private tabs are absent, and org admins and that person's managers see an "Access" tab (M2).
 - **Workspace settings.** "General" becomes the branding page and also holds default language, time zone and currency. "Members" is the people list. New pages: "Departments and groups", "Roles and access", "Sign-in", "Email", "AI", "Audit log", "Background jobs". "Exports" stays. "Billing" is removed. "Webhooks" and "API tokens" are switched off and hidden, not deleted: Plane's code and data stay, and they can return in a version that respects access once the owner asks for them.
 - **A department's pages** (M3) are Plane's project pages under the Departments section: Requests (the queue), Views, and for managers Request types, States, Members, Automations.
-- **Project settings:** "Members" extended, new "Work item types" and "Custom fields" (M2), "Automations" extended (M4), "Templates" (M5). Intake stays in "Features", off by default.
+- **Project settings:** "Members" extended, new "Work item types" and "Custom fields" (M2), "Automations" extended (M4, and with the project's schedules in M5). Project settings get no page "Templates": templates have one page, in the sidebar (11.14). Intake stays in "Features", off by default.
 - **Analytics:** Plane's "Overview" tab shows counts to org admins who cannot open the items, with "Open one item with emergency access" (M1). New tabs "Dashboards" (M4) and "Workload" (M6).
 - **Roles and access** also lists the grants of any project or department for holders of `org.access.manage`. Without it nobody could appoint a new manager when a project's last one leaves, because an org admin cannot open the Members page of a project he is not in.
 - **Notification inbox:** Plane's list also shows request and approval notices (M3), opening the peek view, with a filter "Requests and approvals". The notice mechanism is built in M1.
@@ -854,7 +854,7 @@ Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_
 | `od_items_formula_dep` | `formula_field_id`, `dep_field_id`, `dep_builtin`, `via_children` | |
 | `od_items_view_share` | `view_id` (Plane's `issue_views`), `audience_id` | Unique pair. The view itself is Plane's row. A shared view carries no access (FR-10.5): its rows come from the viewer's own scope |
 | `od_items_personal_task` | `owner_id`, `title`, `notes`, `due_on`, `priority`, `checklist`, `remind_at`, `reminded_at`, `repeat`, `next_id`, `done_at` | Manager requires an owner. Index `(owner_id, done_at, due_on)`. `repeat` is the rule of `items/repeat.py`: `unit`, `every`, `days` or `day`. The tick on a task that repeats makes `next_id`; taking it back deletes that one again, unless its owner has changed it |
-| `od_items_recurrence` | `project_id`, `repeat`, `after_done_days`, `next_run_at`, `template` | Built in M5 for project tasks, with the rule of `items/repeat.py`. A personal task needs no row here: it comes again when it is ticked, and keeps its rule itself |
+| `od_items_recurrence` | — | Not built. Recurring work in a project is a schedule of a template, `od_proj_schedule` (11.14), with the rule of `items/repeat.py`. A personal task needs no row: it comes again when it is ticked, and keeps its rule itself |
 | `od_items_import` | `user_id`, `project_id`, `mapping`, `state`, `created_ids`, `undone_at` | |
 
 ### 9.4 `req`
@@ -886,7 +886,7 @@ Form answers are custom field values on the request's item, so a "price" answer 
 | `od_proj_client`, `od_proj_client_contact`, `od_proj_client_project` | `name`, `logo_id`, `notes`, `archived_at`; contact details; link | Unique `(client_id, project_id)`. A client with projects cannot be deleted |
 | `od_proj_dependency` | `relation_id` (key, one-to-one with Plane's `issue_relations`), `type` (FS, SS, FF, SF), `lag_days` | The link itself is Plane's relation row, so it shows in the item's Relations section: finish-to-start is Plane's `blocked_by`, start-to-start is `start_before`, finish-to-finish is `finish_before` (`plane/db/models/issue.py:272-290`). Plane has no start-to-finish type; it is stored as `relates_to` and this row holds the real type. Loops refused under a per-project lock |
 | `od_proj_baseline`, `od_proj_baseline_item` | `project_id`, `name`, `taken_by`; `issue_id`, `start_date`, `target_date`, `progress` | |
-| `od_proj_template` | `name`, `payload` (tasks with day offsets, fields, dependencies, views, dashboards) | No comments, files or people |
+| `od_proj_template`, `od_proj_template_project`, `od_proj_template_version`, `od_proj_template_run`, `od_proj_template_instance`, `od_proj_made_from`, `od_proj_schedule` | See 11.14 | A template is private or shared with an audience and with projects. No comments, files or people |
 | `od_proj_time_entry` | `issue_id`, `user_id`, `started_at`, `ended_at`, `minutes`, `note`, `entry_date` | Unique `user_id` where `ended_at` is null: one running timer |
 | `od_proj_time_lock` | place columns, `locked_until` | |
 | `od_proj_rate` | `user_id`, `project_id`, `amount`, `currency`, `starts_on` | Cost uses the rate in force on the entry's date |
@@ -1186,9 +1186,9 @@ A timeline is cut by Django into pages of N columns by M rows; each page repeats
 - A beat task every 15 seconds claims due rows with `FOR UPDATE SKIP LOCKED` and hands each to a Celery task. Right after commit the row is also sent directly, so most jobs start within a second.
 - A handler must be safe to run twice. A failure sets a later `run_at`: 1 minute, 5 minutes, 30 minutes, 2 hours, 12 hours. After the last attempt the row is `failed` and appears on the org admins' "Background jobs" page (NFR-09).
 - Failures of Plane's own Celery tasks are caught with Celery's `task_failure` signal and listed on the same page.
-- Because jobs are rows, they survive a broker restart, are in the backup, and catch up after downtime. A recurring task missed while the server was down is created once (FR-24 edge), because the handler advances `next_run_at` past now.
+- Because jobs are rows, they survive a broker restart, are in the backup, and catch up after downtime. A schedule missed while the server was down creates its latest occurrence once (FR-24.61), because the handler moves the next start day past today (11.14).
 
-Jobs that use it: target warnings and breaches, approval reminders and escalations, closing five working days after resolution, stand-in refresh, recurring and reminder jobs for tasks, formula recalculation, the daily `TODAY` run, emergency access expiry, field purge after 30 days, report rendering, emails, automation runs, backup age checks.
+Jobs that use it: target warnings and breaches, approval reminders and escalations, closing five working days after resolution, stand-in refresh, reminder jobs for personal tasks, runs and schedules of templates (11.14), formula recalculation, the daily `TODAY` run, emergency access expiry, field purge after 30 days, report rendering, emails, automation runs, backup age checks.
 
 **Changes made through Plane's own endpoints.** Project tasks are still created and edited by Plane's views. Those views raise no event we could listen to: Plane has no signals on its work item model, requests are not wrapped in a transaction, and several paths use `bulk_update`, which skips `save()` (`plane/app/views/issue/base.py:1183`, `plane/app/views/issue/sub_issue.py:266`, `plane/app/views/issue/archive.py:341`, `plane/bgtasks/issue_automation_task.py:72, 135`). So one database trigger on `issues`, `issue_assignees` and `issue_labels` writes a row to the job table for every insert, update and delete, with the item and the columns that changed. It writes with `ON CONFLICT … DO UPDATE` on the queued key and merges the list of changed columns, so a second change to the same item can neither fail Plane's save nor be lost. Because it is a trigger, it is in the same transaction as the change and it also sees bulk updates and background tasks. The job runs formula recalculation and automation for that item, normally within a second. Who did it and from where is recorded by the gate (5.5), which is the part a trigger cannot know.
 
@@ -1843,6 +1843,348 @@ Toasts are lifted above the button by one rule in `apps/web/orgdesk/styles/index
 - That the owner's server answers `GET /props` with its context size and its number of slots was not tried. Without it, two of the four sentences on the settings page are left out (TK-220, TK-229).
 - Vector search, tool calling and a second model were not tried and are not used.
 
+### 11.14 Templates and recurring work (FR-24)
+
+Added on 2026-12-17 for SRS 2.1 (written as 1.7 before the structure of 2.0, and adapted to it: see "Adapted to the structure" below). This section is whole in itself: it names what it adds to the tables of sections 4, 4.1, 4.3, 9.1, 9.3, 9.5, 10, 11.5, 12, 13 and 14.1, and those tables are read together with it. It replaces the one-line template of version 1.2 (`od_proj_template` with "tasks with day offsets") and the table `od_items_recurrence`, neither of which was built.
+
+**Adapted to the structure (SRS 2.0).** This section was written before the one tree of places and the one access rule. Five things changed when it was brought in, and the text below already says them:
+
+1. A template is shared with an audience (people, **teams**, departments, everyone) and with **places**, not only projects: the organization, a department, a folder, a project or a list. A template shared with a place is offered in every project and list inside it, so templates add up from the organization to the department to the project (FR-37.8). Table `od_proj_template_place`.
+2. A Project template makes a project **or a list** (`kind`), in the place chosen in Plane's New project window (TK-400). A list has no cycles and no modules: those parts of a payload are left out and the preview says so. A Cycle template is not offered in a list.
+3. A project made from a template uses a **status set** (FR-37.5): the one named in the payload if the chosen place offers a set of that name, else the place's standard set. No state is created in a shared set; the template's states are matched by name and then by group, as for a work item template.
+4. Roles: the creator of the new project becomes its Manager, people chosen in the template get Editor, and the rights to create are those of 6.7.
+5. The entry "Templates" is in the sidebar's section "More".
+
+A template may name a **team** for the Team field of a work item (FR-38): a team is not a person, so FR-24.42 does not forbid it. It is used only where that team can do the work in the target (FR-38.2); otherwise it is left out and the preview says so.
+
+**What Plane has today.**
+
+| Part | State in `v1.5.2` |
+|---|---|
+| Templates | None on the server. The web app carries empty hooks: the New work item window has `templateId`, `workItemTemplateId`, `setWorkItemTemplateId`, `isApplyingTemplate`, `handleTemplateChange` and `handleCreateSubWorkItem`, all doing nothing (`C/issues/issue-modal/provider.tsx:17, 37-40, 52-54`; their types in `context/issue-modal-context.tsx:40-44, 61-64, 76-78`); the New project window passes a `templateId` on that nothing reads (`C/project/create-project-modal.tsx:28, 82`, `C/projects/create/root.tsx:33`). The New cycle window has no such prop (`C/cycles/modal.tsx:25-37`) |
+| Creating a work item | `IssueCreateSerializer` checks state, parent, labels and estimate against the project, and **drops without a word** every assignee who is not an active member of level 15 or more and every label of another project (`plane/app/serializers/issue.py:166-183`). The view then starts three tasks: the history line with its notice, the first version of the description, and the webhook task (`plane/app/views/issue/base.py:422, 474, 484`). Our own code already creates a work item this way (`orgdesk/items/personal.py:128-198`) |
+| Who created it | `created_by` is taken from the request's person through `crum` (`plane/db/models/base.py:23-41`). Outside a request it is empty unless the code sets the person with `crum.impersonate`, which our tests already use |
+| Creating a cycle | `CycleWriteSerializer` checks that the start is not after the end. That two cycles do not overlap is checked by a second address that only the web app calls (`plane/app/views/cycle/base.py:273-335, 522-558`) |
+| Creating a project | Our view at Plane's address (`orgdesk/org/views/plane_projects.py:23-44`): Plane's serializer, the five default states, a grant of Manager for the creator and the lead, in the place that was chosen (6.7) |
+| States and labels | Only the project's admin level creates them (`plane/app/views/state/base.py:56`, `plane/app/views/issue/label.py:42`); members create work items, cycles and modules |
+| Deleting | A work item and a cycle are deleted by their creator or the project's admin level (`plane/app/views/issue/base.py:718`, `cycle/base.py:479`). A history row carries the time of its change in `epoch` (`plane/db/models/issue.py:438`) |
+| Sidebar | Since TK-401 the section "More" at the end of the sidebar holds what the Workspace section held. Its entries are one list with "Projects" in it (`K/workspace.ts:280-282`), drawn by `C/workspace/sidebar/sidebar-menu-items.tsx:119-122`, with icons from `C/workspace/sidebar/helper.tsx:21` |
+| Editor | The rich text editor takes extra extensions (`packages/editor/src/types/editor.ts:164`) |
+
+**Four decisions.**
+
+| Question | Options | Chosen, and why |
+|---|---|---|
+| How a template is stored | A. Rows per work item, variable and link. B. One JSON document per version with a format number | **B.** A version must be frozen whole (FR-24.55, 24.56), a template is always read and written whole, and nothing ever queries inside one. Rows would need a copy of every row per version |
+| How a date rule is written | A. A structure only (`{anchor, n, unit}`). B. A second small language. C. The formula language of 8.2 with a dialect | **C.** The owner asked for `TODAY-10` typed. One parser, one type checker and one interpreter stay the only code that reads what a person types (NFR-05). The picker writes the same text, so there is one stored form. What the language lacks is listed below |
+| How things are created | A. The browser calls Plane's addresses one by one. B. The server creates through Plane's own serializers, as the person | **B.** "Completely or not at all" needs one transaction (FR-24.30), and 100 rows cannot depend on a browser tab staying open (FR-24.38). The cost: the server must repeat what Plane's views start after a save. `items/personal.py` already does this for one work item; the code moves to one shared module |
+| One way to create, or two | A. A one-item template fills Plane's own form, and bigger ones go through a run. B. Everything is a run | **B.** One path has one set of checks, one trace and one test suite. The window's body is swapped as it is for a request type (patch W5). What is lost: changing a one-item template's work item before it is saved. It opens for editing right after |
+
+**Tables.** App `proj`, except the last row. The code is the package `orgdesk/proj/tpl/`; it is not called `templates`, because Django reads a folder of that name inside an app as its HTML templates.
+
+| Table | Key columns | Constraints and indexes |
+|---|---|---|
+| `od_proj_template` | `kind` (`work_item`, `cycle`, `project`), `name_en/ar`, `description_en/ar`, `logo_props` (Plane's icon-or-emoji value), `owner_id`, `audience_id` (empty: shared with nobody by audience), `current_version_id`, `draft` (a payload, or empty), `draft_rev`, `source_kind` (empty, or the kind it was saved from), `source_project_id` (a plain value, never returned), `told_managers_at`, `example_key` (empty, or such as `onboarding:en`), `hidden_at`, `for_schedule`, `uses`, `last_used_at` | At least one name. Unique `example_key` where not empty. `owner_id` is `SET NULL`. Indexes `(owner_id)`, `(kind)` |
+| `od_proj_template_place` | `template_id`, `place_type` (organization, department, folder, project), `department_id`, `folder_id`, `project_id` | Unique per template and place, `CASCADE`. The template is offered in every project and list inside the place (FR-37.8), to whoever can read that project or list. Version 1.7 had `od_proj_template_project`, for projects only |
+| `od_proj_template_version` | `template_id`, `number`, `format`, `payload`, `counts` (`{items, variables, cycles, modules}`), `published_by`, `published_at` | Unique `(template_id, number)`. No code path updates a row. Deleted with its template, so guard G5 is not used: an author must be able to remove what they wrote (A-10) |
+| `od_proj_template_run` | `template_id` and `version_id` (both `SET NULL`), `template_name_en/ar` and `version_number` (copies), `kind`, `created_by`, `project_id` (the target; empty for a Project template), `schedule_id`, `idempotency_key`, `state` (`queued`, `running`, `done`, `partly`, `failed`, `undone`), `total`, `done`, `failed`, `payload` (the version's, emptied when the run ends), `started_at`, `finished_at`, `undo_until`, `undone_at` | Unique `(created_by, idempotency_key)`. Index `(created_by, created_at)` |
+| `od_proj_template_instance` | `run_id`, `position`, `start_on`, `values` (as filled in; emptied 30 days after the run), `state` (`queued`, `running`, `done`, `failed`, `undone`, `kept`), `error` (`{code, path, details}`), `label`, `root_kind`, `root_id`, `made` (`{project, cycles[], modules[], issues[], relations[], views[], labels[], grants[]}`), `sealed_epoch` | Unique `(run_id, position)`. One row of the table for many is one instance |
+| `od_proj_made_from` | `issue_id`, `cycle_id` or `project_id` (exactly one, each `CASCADE`), `template_id` (`SET NULL`), `template_name_en/ar`, `version_number`, `made_by`, `made_at`, `top` | Unique on each of the three. The trace of FR-24.57. It does not hang on the run, which may be deleted |
+| `od_proj_schedule` | `template_id` (`SET NULL`), `owner_id`, `project_id`, `repeat` (the rule of `items/repeat.py`), `after_done_days`, `ahead_days`, `values` (`{key: {value}` or `{rule}}`), `next_start_on`, `next_run_at`, `last_root_id`, `state` (`on`, `paused`, `ended`), `pause_reason`, `ends_on`, `failures` | Index `(state, next_run_at)` |
+| `od_core_calendar`, `od_core_holiday` (app `core`) | As section 9.1 defines them. Built now, with the organization's one calendar. `od_core_org_settings` gains `default_calendar_id` and `week_starts` (0 is Monday; the start value is 6) | A day is a working day when its list in `week` is not empty and it is no holiday. The first calendar is made at first use with Sunday to Thursday, 09:00 to 17:00. Hours and a calendar per department stay with the time targets (TK-199, line 44) |
+
+**The payload, format 1.** One JSON document. Texts may hold `{{…}}`. Everything that points at something inside the template uses a number `n` that is never given twice in one template, so deleting item 2 does not move what item 3 means.
+
+```json
+{
+  "format": 1,
+  "kind": "work_item",
+  "variables": [
+    {"key": "employee", "type": "text", "name": {"en": "Employee", "ar": "الموظف"}, "help": {"en": "", "ar": ""}, "required": true, "default": null},
+    {"key": "first_day", "type": "date", "name": {"en": "First day", "ar": "أول يوم عمل"}, "required": true, "default": {"rule": "TODAY + 2 weeks"}},
+    {"key": "buddy", "type": "person", "name": {"en": "Buddy", "ar": "الزميل المرافق"}, "required": false},
+    {"key": "laptop", "type": "yes_no", "name": {"en": "Needs a laptop", "ar": "يحتاج إلى حاسوب"}, "default": true},
+    {"key": "place", "type": "choice", "name": {"en": "Works from", "ar": "مكان العمل"}, "options": [{"key": "office", "name": {"en": "Office", "ar": "المكتب"}}, {"key": "remote", "name": {"en": "Remote", "ar": "عن بُعد"}}]}
+  ],
+  "items": [
+    {"n": 1, "parent": null, "title": "Onboard {{employee}}", "description_html": "<p>First day: {{first_day}}</p>", "type": null, "state": {"group": "unstarted"}, "priority": "medium", "assignees": [{"role": "creator"}], "labels": [{"name": "Onboarding", "color": "#0B6B6B"}], "start": "{{first_day}} - 1 week", "due": "{{first_day}} + 1 month", "estimate": null, "fields": {}, "only_when": null, "cycle": null, "modules": []},
+    {"n": 2, "parent": 1, "title": "Order a laptop for {{employee}}", "assignees": [{"var": "it_contact"}], "due": "ONWORKDAY({{first_day}} - 5 working days, \"previous\")", "only_when": {"var": "laptop", "is": true}},
+    {"n": 3, "parent": 1, "title": "Walk {{employee}} through the first week", "assignees": [{"var": "buddy"}], "start": "{{first_day}}", "due": "{{#2.due}} + 1 week"}
+  ],
+  "links": [{"from": 2, "to": 3, "type": "FS", "lag_days": 0}],
+  "cycles": [], "modules": [], "project": null
+}
+```
+
+| Key | Form | Note |
+|---|---|---|
+| `variables[].key` | Lower-case letters, digits and `_`, at most 30, unique | Made from the English name when the variable is created and never changed afterwards, so a new name breaks nothing (FR-24.18) |
+| `variables[].type` | `text`, `long_text`, `number`, `money` (with `currency`), `date`, `person`, `choice` (with `options`, or `options_from: "priority"` or `{"field": id}`), `yes_no` | |
+| `variables[].default` | A value, or for a date `{"rule": …}` that may use `TODAY` and `START` only | |
+| `items[].n`, `parent` | A whole number; the `n` of the parent or empty | Order among sub-items is the order in the list. Five levels at most |
+| A person | `{"var": key}`, `{"user": id}` (set on purpose, FR-24.46) or `{"role": "creator"}` | |
+| `state` | `{"name": …, "group": …}`; one of the two is enough | Matched by name, then by group. The groups are the six of FR-37.1; `blocked` is matched through the status set (the status sets part of 11.15) |
+| `priority` | `urgent`, `high`, `medium`, `low`, `none`, or `{"var": key}` | |
+| `labels[]` | `{"name", "name_ar", "color"}` or `{"var": key}` of a choice or a yes or no variable | With a yes or no variable the label is `{"var": key, "name": …}` and is set when the answer is yes |
+| `start`, `due`, a cycle's `start` and `end` | Empty, or a date rule as text | A fixed date is the rule `2027-03-01` |
+| `estimate` | `{"value": "3"}` | Matched with the project's estimate points by value |
+| `type` | Empty, `{"key": "meeting"}` or `{"name": …, "category": …}` | |
+| `fields` | `{field_id: value}`, where a value is a plain value, `{"var": key}` or `{"rule": …}` for a number, money or date field | TK-262 |
+| `only_when` | `{"var": key, "is": true, false or an option's key}` | FR-24.11 |
+| `links[]` | `from`, `to`, `type` (`FS`, `SS`, `FF`, `SF`, `relates_to`), `lag_days` | Both ends are items of this template |
+| `cycles[]` | `{"n", "name", "description", "start", "end"}`; an item names its cycle by `"cycle": n` | A Cycle template has exactly one |
+| `modules[]` | `{"n", "name", "description", "start", "due", "status", "lead"}` | Project templates only |
+| `project` | `{"name", "description", "lead", "kind": "project" or "list", "status_set": {name} or null, "features": {cycles, modules, views, pages, intake, time_tracking}, "states": [{name, name_ar, color, group, default}], "labels": […], "estimate": {name, type, points[]}, "types": […], "fields": […], "views": [{name, description, filters, display_filters, display_properties, rich_filters}], "dashboards": []}` | `dashboards` stays empty until FR-20 is built |
+
+`payload.validate(payload) -> [Problem]` is the one checker, used at publishing, at saving from something, and for the examples. `payload.upgrade(payload)` brings an older format to the newest in steps (`_1_to_2`, and so on) when a version is read; a format newer than the code knows is refused with `newer_format`. A stored version is never rewritten.
+
+**Variables.**
+
+| Type | Kept as | Can fill | Reads in a title as | Typed into a cell of the table |
+|---|---|---|---|---|
+| Text | Text, at most 255 | Titles, descriptions, text and link fields | Itself | Anything |
+| Long text | Text, at most 5,000 | Descriptions, long text fields | Itself; refused in a title | Anything |
+| Number | `Decimal` | Number, rating and progress fields; estimates | `1,250` | `1250`, `1250.5` |
+| Money | `Decimal` with the variable's currency | Money fields of that currency | `1,250.00 USD` | `1250`, `1,250.00` |
+| Date | A date | Date rules, date fields | `19 Jan 2027`, in the creator's language | `2027-01-19`, `19/01/2027`, `19 Jan 2027`, `١٩ يناير ٢٠٢٧` |
+| Person | A person's ID | Assignees, leads, person fields | The display name | An email address, or a name that exactly one active person has |
+| Choice | An option's key | Labels, priority, dropdown fields, conditions | The option's name in the creator's language | The option's name in either language |
+| Yes or no | A boolean | Checkbox fields, conditions, a label that is set on yes | "Yes" or "No" in the creator's language | `yes`, `no`, `true`, `false`, `1`, `0`, `نعم`, `لا` |
+
+A text is filled by `expr.render(text, values, …)`: it looks for `{{…}}`, reads what is inside with the dialect below, and puts the result in as text, escaped when the text is HTML. A value is never read a second time, so a name such as `{{x}}` typed into a cell stays those five characters.
+
+**Dates: the dialect, and what the formula language lacks.** The language of TK-306 was written for fields of a work item. A template needs five things it does not have. They are added inside `orgdesk/items/formula/` behind one argument, `dialect`, which is `"field"` unless a caller says `"template"`; every name and every test of TK-306 stays as it is.
+
+| The formula language lacks | Added | Also for field formulas |
+|---|---|---|
+| A reference to anything but a field: `{…}` takes a field ID or a built-in | `{{key}}` for a variable; `{{#3.start}}`, `{{#3.due}}` for a work item of the template; `{{cycle1.start}}`, `{{cycle1.end}}` for a cycle; and the two words `TODAY` and `START` without brackets | No. `{{` stays a syntax error there |
+| A date written out | `2027-03-01` | No |
+| A length of time | `10 days`, `2 weeks`, `1 month`, `1 year`, `3 working days`, short `d`, `w`, `mo`, `y`, `wd`. It is a type of its own, `duration`, that may stand only on the right of `+` and `-` | No |
+| A date plus or minus something | `date + number` and `date - number` count days; `date + duration`, `date - duration`. `date - date` stays refused, with the words "Use DAYS(later, earlier)" | No |
+| Adding working days | `WORKDAY(date, n)`, `ONWORKDAY(date, "next" or "previous")`, and the hook `add_working_days(date, n)` beside TK-306's `working_days_between`. Both are answered by `core.calendar` | Yes |
+| The start and end of a month or week | `MONTHSTART(date)`, `MONTHEND(date)`, `WEEKSTART(date)`, the last with the organization's first day of the week | Yes |
+| Years in `DATEADD` | The unit `"years"` | Yes |
+
+Not offered in the dialect: `SUMCHILDREN` and the built-in inputs of a work item. A person and a choice need no type in the language: they are bound to a place, not calculated. Limits for one rule: 300 characters, 60 nodes, depth 12. Results before 1 January 2000 or after 31 December 2100 are refused.
+
+The picker writes one of three forms: `ANCHOR`, `ANCHOR + N unit` or `ANCHOR - N unit`, each of which may stand inside `ONWORKDAY(…, "next")` or `ONWORKDAY(…, "previous")`. `expr.describe(tree, names, locale)` turns such a tree back into the sentence of the picker in both languages. Any other rule is shown as typed, with its result for the example values. The editor never parses: it sends text to `templates/rules/check/` as the formula editor does (8.2).
+
+Results, with Sunday to Thursday as working days, the week starting on Sunday, Monday 21 December 2026 as a holiday, the day of creating Thursday 17 December 2026, `START` the same day, and "Launch date" Sunday 31 January 2027:
+
+| Rule | Result | Why |
+|---|---|---|
+| `TODAY - 10` | Mon 7 Dec 2026 | A number counts days |
+| `{{launch}} - 2 weeks` | Sun 17 Jan 2027 | |
+| `{{launch}} - 3 working days` | Tue 26 Jan 2027 | Thursday, Wednesday, Tuesday; Friday and Saturday are not counted |
+| `START + 5 working days` | Sun 27 Dec 2026 | Sunday 20, Tuesday 22, Wednesday 23, Thursday 24, Sunday 27; the holiday on Monday 21 is not counted |
+| `{{launch}} + 1 month` | Sun 28 Feb 2027 | February has no 31st (FR-24.23). From 31 Jan 2028 it is 29 Feb 2028 |
+| `{{launch}} + 1 month + 1 month` | Sun 28 Mar 2027 | Each step is taken by itself |
+| `{{launch}} + 2 months` | Wed 31 Mar 2027 | |
+| `2028-02-29 + 1 year` | Wed 28 Feb 2029 | |
+| `{{launch}} + 5` | Fri 5 Feb 2027 | A day off is kept unless the rule says otherwise |
+| `ONWORKDAY({{launch}} + 5, "next")` | Sun 7 Feb 2027 | |
+| `ONWORKDAY({{launch}} + 5, "previous")` | Thu 4 Feb 2027 | |
+| `ONWORKDAY(MONTHEND(START + 4 months), "previous")` | Thu 29 Apr 2027 | 30 April 2027 is a Friday |
+| `WEEKSTART(TODAY)` | Sun 13 Dec 2026 | |
+| `{{#2.due}} + 1`, where item 2 is due `{{launch}} - 1 week` | Mon 25 Jan 2027 | Rules are worked out in the order of what they depend on |
+| `{{launch}} - 1 week`, "Launch date" empty and not required | Empty | And so is every date that depends on it (FR-24.17) |
+| The same, "Launch date" required | Refused: "Launch date is needed." | FR-24.16 |
+| `TODAY + 1.5` | Refused: "Use a whole number of days." | |
+| `2027-02-30` | Refused: "February 2027 has no 30th." | |
+| `{{launch}} - START` | Refused: "A date minus a date is not a date. Use DAYS(later, earlier)." | |
+| `TODAY + 80 years` | Refused: "This gives the year 2106. Dates must lie between 2000 and 2100." | |
+| Item 2 due `{{#3.start}}`, item 3 starts `{{#2.due}} + 1` | Refused at publishing: "Work items 2 and 3 take their dates from each other." | FR-24.25 |
+| Start `{{launch}}`, due `{{launch}} - 1 week` | Refused in the preview for these values: "This would start after it is due." | FR-24.25 |
+
+`TODAY` is the day in the organization's time zone (FR-24.26). For a schedule it is the day the run is made, and `START` is the day of the occurrence.
+
+**From a template to a plan.** `planner.plan(payload, values, start, target, person) -> Plan` writes nothing. It is the one function behind the preview, the check of the table, the call that creates and the job, so what the person saw is what is made.
+
+1. Clean each value against its variable (`fields.clean` where a field type fits). Required and empty: a problem at that variable.
+2. Decide conditions. An item whose `only_when` is not met is skipped with all its sub-items, and so is every link that touches one of them.
+3. Order the date rules by what they depend on and work them out. A rule that names a skipped item still gets that item's date.
+4. Fill the texts. A title longer than 255 characters is a problem and is never cut.
+5. Match the target, as the table below says. Everything left out becomes a line of `left_out`, and everything that would be more than the person may do becomes a problem.
+
+| In the template | In the target project | Otherwise |
+|---|---|---|
+| Work item type | The type with that key, or that name in either language | Problem `type_missing` |
+| State | The state with that name, in either language | The project's default state if it is of the same group, else the first state of that group; `left_out` says so |
+| Label | The label with that name, case ignored | Created if the person holds `project.manage` there and the call says `create_labels`; else left out |
+| Person from a variable | Must be assignable there: an active member of level 15 or more | Problem `not_assignable`, at the variable. For a new project the person is given the Editor role on it, and the plan lists it under `adds_members` |
+| Person set by name | The same | Left out; `left_out` says so |
+| Estimate | The estimate point with that value | Left out |
+| Cycle or module of the item | Exists only in a Cycle or Project template | — |
+| Custom field | The field with that ID, visible and editable for the person (`field_access`) | Left out; a required field of the type without a value is the problem `field_required` |
+| Project code, for a Project template | Must be free | Problem `code_taken` |
+| Cycle dates | Must not overlap a cycle of the project (the query of Plane's date check) | Problem `cycle_overlaps`, with the other cycle's name |
+
+`Plan` is `{ok, problems: [{at, code, message}], left_out: [{at, what, why}], adds_members: [person], top: {kind, title, start, due}, items: [{n, parent, title, type, state, priority, assignees, labels, start, due, estimate, fields}], cycles, modules, links, counts}`. `at` is `var:<key>`, `start`, `item:<n>.<part>` or `project.<part>`.
+
+**Creating one, and creating many.** One address, one function.
+
+1. `POST templates/{id}/runs/` with the header `Idempotency-Key`, the version the person saw, the target and the rows. The same key again answers with the run of the first call, whatever the body (FR-24.31).
+2. The call checks: the template is visible to the caller; the caller may create in the target (`project.items.write`, or for a Project template what 6.7 asks for creating a project or list in the chosen place); the rows are within the limits; every row has a plan without problems. Otherwise nothing is written: `422 rows_have_problems` with the problems by row.
+3. The run and its instances are written in one transaction, with a copy of the version's payload.
+4. One row that plans at most 60 work items is created inside the call: `201` with the finished run. Anything larger is a job, `templates.run`, with the run's ID as its key: `202`.
+5. `runs.execute(run_id)` takes the queued instances in order, each with `select_for_update(skip_locked)`. For each one, inside one transaction and inside `crum.impersonate(creator)`: check again that the creator is active and may create there; plan again, because a label or a member may have gone; create through the writers below; write `made`, the trace rows and `sealed_epoch`; set `done`. A problem or an error rolls that one instance back and sets it to `failed` with its reason. The others go on (FR-24.30, FR-24.39).
+6. After each commit: Plane's history line and description version for each work item, as Plane's view starts them, with `notification=False`.
+7. After the last instance: one notice per person for what the run assigned to them (FR-24.33), the run's state, `uses` and `last_used_at`, and for a run that was a job a notice to its creator.
+
+A job works for ten minutes at most and then queues itself again. Because "created" and "done" are in one transaction, a worker that dies leaves an instance either whole or absent, and the retry of 11.5 creates it once.
+
+| What is created | Writer | The check that comes with it |
+|---|---|---|
+| Project | `projects.create(person, data)`, taken out of `ProjectCreateView.create` so that the window and the template use one function | The rights of 6.7 for the chosen place; the grant of Manager |
+| States, labels, estimate and feature switches of a new project | Plane's models, as Plane's views write them | The creator manages the project |
+| Member of a new project | `grants.give` inside `changes.change(creator)` | FR-04.14 |
+| Label in an existing project | Plane's `Label` | `project.manage`, and the tick |
+| Cycle | `CycleWriteSerializer`, after the overlap query | `project.items.write` |
+| Module | `ModuleWriteSerializer` | The same |
+| Work item and sub-item | `IssueCreateSerializer` with the context Plane's view gives it; parents first | The plan has already refused what the serializer would drop silently |
+| Type | The serializer's key `type` | The type is open to the project |
+| Custom field values | `item_values.write(person, item_id, raw)` (TK-202) | Visible, editable, required |
+| Cycle and module membership | `CycleIssue`, `ModuleIssue` | — |
+| Dependency | Plane's `IssueRelation`; with FR-22 also `od_proj_dependency` for the kind and the delay | Both ends belong to this instance |
+| View | Plane's `IssueView`, owned by the creator, private unless the template says public | — |
+
+The shared code is `orgdesk/items/plane_create.py`: `create_item(project, data) -> Issue` and `after_create(items, slug, notify)`. `items/personal.py` is changed to call it.
+
+| Limit | Number |
+|---|---|
+| Variables in a template | 40 |
+| Work items in a template | 500, five levels deep |
+| Cycles, modules, labels, states, views in a Project template | 20, 50, 100, 30, 30 |
+| A payload | 1 MB |
+| Rows in one run | 100 for a Work item template, 50 for a Cycle template, 20 for a Project template |
+| Work items in one run | 5,000 |
+| Created inside the call | One row with at most 60 work items |
+| One job | 10 minutes, then it queues itself again |
+| Runs of one person at a time | 2; a third is refused with `409 run_in_progress` |
+| Taking back | 24 hours after the run finished |
+| Filled-in values kept | 30 days |
+
+| What goes wrong | What the system does | What the person sees |
+|---|---|---|
+| The template is gone or not shared with the caller | `404`, the one body | "This template does not exist, or you do not have access to it." |
+| The caller may not create in the target | `403 cannot_create_here` | "You cannot add work items to Website renewal." |
+| A row has a problem when "Create" is pressed | `422 rows_have_problems`; nothing is written | The problem at its cell |
+| "Create" is pressed twice, or the call is sent again after a lost connection | The run of the first call | One run |
+| The worker stops in the middle of an instance | The transaction is rolled back; the job is retried | Progress pauses and goes on |
+| One instance cannot be created: a label was deleted, a cycle was added that overlaps, the project code was taken a second ago | That instance is `failed` with its code; the run ends as `partly` | "11 of 12 created. Row 7 was not: the code ACM is taken. Correct it and create it again." |
+| The creator is deactivated or loses the right during the run | The remaining instances fail with `creator_cannot` | The same list |
+| The template is deleted during the run | The run has its own copy of the payload | Nothing |
+| A history task of Plane fails | The work item exists; the task is on the failed jobs page (NFR-09) | Nothing |
+| The job fails five times | The remaining instances are set to `failed` with `stopped`; the creator is told | "The run stopped after 40 of 100. Nothing is half made." |
+| Taking back meets a change made a moment ago | The change wins: that instance is `kept` | "Row 3 stays: Omar Khalil commented on WEB-214." |
+
+**Taking a run back (FR-24.40).** `POST template-runs/{id}/undo/` is for the run's creator, until `undo_until`. For each instance, under a row lock:
+
+1. Every work item in `made` must still exist and must be unchanged: no history row of the item with an `epoch` later than `sealed_epoch`, no comment, file, link or logged time, no sub-item that the run did not make, and no custom value written later. A cycle or module must hold no work item that the run did not put there. A project must have no history row by anybody but the creator.
+2. If all hold, everything in `made` is deleted the way a person deletes it: Plane's soft delete for work items, cycles, modules and views, relations with their rows, and for a new project the project itself. Labels created in an existing project stay. The trace rows go with what they point at.
+3. If one does not hold, the whole instance is `kept`, and the answer names the first thing that changed and by whom, for what the caller can open.
+
+It is safe for four reasons. It deletes by the list of IDs the run wrote, never by a search. Each delete needs what the same delete needs by hand: the creator of a work item or cycle may delete it, and a project is deleted by its manager. A changed instance is left whole, so nobody's work disappears. And Plane keeps soft-deleted rows for 60 days (9.6). It cannot take back a notice or an email; the dialog says so.
+
+**Saving something as a template (FR-24.41 to FR-24.46).** `capture.from_item`, `from_cycle` and `from_project` read through the eyes of the person saving (`access.visible_issue_ids`, `field_access.visible_fields`) and then apply this table, whatever the options say. `POST templates/from/?preview=1` returns the same lists without saving.
+
+| In the source | In the template |
+|---|---|
+| Titles, descriptions, states, priorities, labels, estimates, order, sub-items | Kept |
+| Dates | The rule `START + N`, counted from the earliest start date among what is saved; `START` when it is that day; empty when the source has none |
+| Assignees, leads | Left out. With the option `people_as_variables`, each different person becomes a person variable "Person 1", "Person 2" without a default, bound to the same places |
+| Mentions, pictures, embedded work items and files in a description | Taken out of the HTML; the text around them stays |
+| Comments, files, links, history, followers, reactions, logged time, item numbers | Never read |
+| Custom field values | Kept for fields that have no role restriction and are not of the type person, file or relation |
+| Values of fields with a role restriction (any row in `od_items_field_role`) | Left out, with no option to keep them |
+| Relations | Kept when both ends are saved; otherwise left out |
+| A project's members, client, budget, rates, time entries, intake items, pages, archived and draft items | Left out |
+| A project's states, labels, estimate, modules, cycles, views, feature switches, its own types and fields | Kept. Of a view: name, filters and display; filters that name a person are cleared |
+
+The answer lists `left_out: [{what, count}]`. The template is private and published as version 1. `source_project_id` is remembered and never returned: when the template is first shared with an audience or a project that holds somebody who cannot read that project, the holders of `project.manage` there get one notice (FR-24.51), and `told_managers_at` keeps it at one per change of sharing.
+
+**Who sees a template.** One function, `tpl.visible_to(person)`, is behind the list, the page of one template, the picker, the preview, the run, duplicating, the name in a trace and schedules:
+
+- the owner;
+- a person in the template's audience (`audience.audiences_of`);
+- a person who can read a project or list inside a place the template is shared with: `project.read` held there, with what flows down (6.1);
+- for an example: everyone who may create work items or projects, unless it is hidden.
+
+Nobody else, and that includes org admins: there is no permission that opens templates, and emergency access is about work items. A reader gets the published payload. Only the owner, and for a template shared with a place the holders of `project.manage` (a project or list) or `dept.structure.manage` (a department or folder) there, get the draft, may change, publish, share and delete, and read the audience; for everybody else the audience is empty and the places it is shared with are cut to those they can read, so a team's or a place's name does not travel with a template. A run and its instances are served to the run's creator alone (FR-24.52); a schedule to its owner and to the holders of `project.manage` in its project or list. Holders of `org.settings.manage` get `templates/orphans/`: the shared templates whose owner is deactivated, with name, kind and the size of the audience and nothing of the content, to hand one over or delete it (FR-24.54).
+
+**The canary sweep gets** a private template of one persona, a template shared with a team and one shared with the first private project, each with markers in its name, description, a task title, a task description, a variable's help and default; a template saved from the first private project, where the fixture's restricted field, an assignee, a mention and a relation to the second project must be absent from the payload; a run of the first persona with markers in its values and its row label; and a schedule. `ALLOW` follows the four lines above. Every address of this section is described in `calls.py`. `test_totals.py` covers the list's counts and `uses`.
+
+**Recurring work.** A schedule is a template, a project and the rule of `items/repeat.py`. Beat queues `templates.schedules` every 15 minutes. For every schedule that is `on` and due it starts a run as the owner, with the key `schedule:<id>:<start day>`, so one occurrence is made at most once (FR-24.61), then moves `next_start_on` to the first occurrence after today. A server that was down therefore creates the latest missed occurrence and no older ones. `ahead_days` makes the run that many days before the start day. A value is fixed, or a rule worked out with `START` as the occurrence's day. With `after_done_days` the next start day is set when the top work item of the last one reaches a state of the group completed or cancelled, which the change trigger of 11.5 reports once it exists; until then the 15-minute job looks. The owner is deactivated, may no longer create there, or the template is gone: the schedule pauses with a reason, and the owner and the holders of `project.manage` are told (FR-24.60). Three failed runs in a row: the same (FR-24.63). "Repeat" on a work item calls `templates/from/` with `for_schedule` and then creates the schedule; such a template is listed under "Repeating" only.
+
+**Examples.** Ten rows of `od_proj_template` with an `example_key`, no owner and no audience, made from the files in `orgdesk/proj/tpl/examples/` the first time the list is asked for, because the workspace does not exist when migrations run. An example cannot be changed; "Duplicate" makes a copy that can. Its English and its Arabic edition are two templates, and the list shows the edition of the reader's language. `hidden_at` hides one for everyone.
+
+| Example | Kind | Variables | What it shows |
+|---|---|---|---|
+| Onboarding a new employee | Work item, 11 sub-items | Employee, First day, Manager, IT contact, Buddy, Needs a laptop, Works from | A shared person, dates before and after one day, a condition |
+| Monthly closing | Work item, 8 sub-items | Month end, Accountant, Reviewer | Working days before and after a month's end; made for a monthly schedule |
+| Software release | Cycle of two weeks, 10 work items | Version, Release date, Release manager | A cycle whose dates end on the release date; dependencies |
+| Client project | Project: 3 modules, 24 work items, 6 labels, 2 views | Client, Kickoff, Go-live, Account manager, Budget | States, labels, modules and views of a project; a money field |
+| Event | Project: 4 modules, 30 work items | Event name, Event date, City, Guests, Budget | Everything counted back from one date |
+
+**Endpoints.** All under `/api/od/`, each ending in a slash, each with an access rule at the gate.
+
+| Call | Body or query | Result |
+|---|---|---|
+| `GET templates/` | `?kind=&origin=mine, shared or examples&project=&q=&cursor=` | `{results: [Template], next_cursor}`. `project` puts the templates shared with that project first and leaves out kinds that cannot be used there. `q` looks in both names |
+| `POST templates/` | `{kind, name, description, logo_props}` | `201 Template`, private, with an empty draft |
+| `GET templates/{id}/` | `?version=` | `Template` with `payload`, and `draft` for who may change it |
+| `PATCH templates/{id}/` | `{name, description, logo_props, draft, draft_rev}` | `200`. `409 stale_draft` when `draft_rev` is not the stored one |
+| `POST templates/{id}/publish/` | | `201 {version}`. `422 template_has_problems` with `details.problems: [{at, code, message}]` |
+| `GET templates/{id}/versions/`, `POST …/versions/{n}/restore/` | | The list; the version as the new draft |
+| `POST templates/{id}/duplicate/` | | `201 Template`, private, the caller's |
+| `PUT templates/{id}/sharing/` | `{audience: [{kind, id}], places: [{kind, id}]}` | `200 Template`. `422 invalid_audience`; `404` for a place where the caller lacks the right: `project.items.write` for a project or list, `dept.structure.manage` for a department or folder, `org.settings.manage` for the organization |
+| `DELETE templates/{id}/` | | `204`. `409 used_by_schedule` with the count, unless `?pause_schedules=1` |
+| `POST templates/from/` | `{source: {kind, id}, name, people_as_variables, for_schedule}`, `?preview=1` | `201 Template` with `left_out`; with `preview`, `200 {counts, left_out}` and nothing saved. `403` without the right of FR-24.41, `404` for a source the caller cannot open |
+| `POST templates/rules/check/` | `{rule, variables: [{key, type}], items: [n], cycles: [n], sample: {today, start, values}}` | `{ok, sentence, canonical, result, depends_on, errors: [{from, to, message}]}` |
+| `POST templates/{id}/preview/` | `{version or "draft", target: {project}, rows: [{start, values, project: {name, identifier, lead}}], cells: "text" or "values", detail: row}` | `{rows: [{ok, problems, left_out, top, counts}], plan}`; `plan` is the whole `Plan` of the row named in `detail`. With `cells: "text"` each value is read as typed (the table above) |
+| `POST templates/{id}/runs/` | Header `Idempotency-Key`; `{version, target, rows, cells, create_labels}` | `201 Run` or `202 Run`. `422 rows_have_problems`, `too_many_rows`, `too_many_items`; `409 run_in_progress` |
+| `GET template-runs/`, `GET template-runs/{id}/` | | The caller's runs of the last 30 days; one `Run` |
+| `POST template-runs/{id}/undo/` | | `200 Run`. `409 undo_closed` after 24 hours |
+| `POST template-runs/{id}/retry/` | Header `Idempotency-Key`; `{rows: [{position, start, values}]}` | `200 Run` or `202 Run`. Only the failed rows, with corrected values (FR-24.39) |
+| `POST made-from/read/` | `{work_items: [id], cycles: [id], projects: [id]}`, at most 200 | `{made: {id: {template: {id, label} or null, version, by, at}}}` for what the caller can open. `template` is null for a caller who cannot see the template |
+| `GET`, `POST template-schedules/`; `PATCH`, `DELETE …/{id}/`; `POST …/{id}/run-now/` | `{template, project, repeat, after_done_days, ahead_days, values, ends_on, state}`; `?project=` | `Schedule` |
+| `GET templates/orphans/`, `PUT templates/{id}/owner/` | `{owner}` | For holders of `org.settings.manage` |
+| `PUT templates/{id}/hidden/` | `{hidden}` | For an example, with `org.settings.manage` |
+| `GET`, `PUT settings/working-days/` | `{week_starts, working_days: [0 to 6], holidays: [{on, name: {en, ar}}], confirmed}` | `GET` for everyone signed in; `PUT` needs `org.settings.manage` |
+
+`Template` is `{id, kind, name, description, logo_props, owner: {id, display_name} or null, mine, example, sharing: {state: private or shared, audience, places: [{kind, id, label}]}, version: {number, published_at} or null, has_draft, counts, uses, last_used_at, schedules, can: {use, change, share, delete}}`. `Run` is `{id, template: {id, label}, version, kind, state, total, done, failed, can_undo, undo_until, instances: [{position, state, label, root: {kind, id, ref, name, project_id}, error: {code, message, at}, kept: {ref, by}}]}`.
+
+**Rights.** No new permission. Using a template needs what creating by hand needs; saving one needs what FR-24.41 says; examples are hidden and orphans are handed over with `org.settings.manage`, which already covers shared views left behind (6.5).
+
+**Audit and notices.** Actions, with IDs only: `template.shared` (audience and projects before and after), `template.saved_from` (the source's kind and ID), `template.deleted` (shared ones only), `template.owner_changed`, `template.run` (template, version, target, count), `template.run_undone` (counts made and kept), `schedule.created`, `schedule.changed`, `schedule.paused`, `settings.working_days`. Nothing is recorded for a private template that is created, changed or deleted, and no entry carries a name, a title or a value. Notice kinds: `template.assigned` (to each assignee: who, how many, in which project), `template.run_finished` (to the creator of a job), `template.left_project` (to the managers of the source project), `schedule.paused`. The first is "for your information" and can be switched off (FR-14.3).
+
+**Web.** `apps/web/orgdesk/templates/`. The page and the editor are new pages under Plane's project layout, listed in `app/(orgdesk)/routes.ts`: `/:workspaceSlug/templates`, `/templates/:templateId`, `/templates/:templateId/many`, `/templates/runs/:runId`. The Templates page is new because Plane has no page that lists things of three kinds across projects; it uses Plane's list page parts (4.2).
+
+| ID | File | Change | Why | Files |
+|---|---|---|---|---|
+| WT1 | `K/workspace.ts`, `C/workspace/sidebar/helper.tsx`, `C/workspace/sidebar/sidebar-menu-items.tsx` (shared with W18) | The entry "Templates" in the section "More" of the sidebar (TK-401), its icon, and showing it by our permissions | FR-24.5 | 3 |
+| WT2 | `C/issues/issue-modal/provider.tsx` (shared with W12), `C/issues/issue-modal/form.tsx` (shared with W5) | The window's template state becomes real; "From template" beside the project chip; with a template chosen the body is `OrgdeskUseTemplate` | FR-24.6, 24.27 | 2 |
+| WT3 | `C/issues/issue-layouts/quick-action-dropdowns/helper.tsx`, `C/common/quick-actions-helper.tsx`, `C/project/card.tsx`, `C/workspace/sidebar/projects-list-item.tsx` | "Save as template" in the menus of a work item, a cycle and a project | FR-24.6 | 4 |
+| WT4 | `C/cycles/modal.tsx`, `C/project/create-project-modal.tsx`, `C/projects/create/root.tsx` | "From template" in the New cycle and New project windows | FR-24.6 | 3 |
+| WT5 | `C/issues/issue-detail/sidebar-sections.tsx` (shared with W12), `C/cycles/analytics-sidebar/sidebar-details.tsx`, `C/project/form.tsx` | The line "Made from …" on a work item, a cycle and a project, and the row "Repeats" on a work item | FR-24.57, 24.62 | 3 |
+| WT6 | The project's Automations page (the file of W27 and W20) | The section "Repeating work" | FR-24.64 | 1 |
+
+The section "Working days" needs no patch: the General page of the workspace settings already mounts our `orgdesk/settings/general-settings.tsx`, and the section is added there.
+
+**Read with this section.** Section 4: app `proj` owns templates, runs and schedules, and its interface gains `tpl.plan()`, `tpl.start_run()` and `tpl.visible_to()`; app `core` owns the working calendar. 4.1: FR-24 extends Plane's sidebar, its three "New" windows and its menus, and adds one page. 4.3: "Templates" is a workspace page from M2, and project settings get no Templates page. 9.1: the two calendar tables are built with TK-250, and the organization settings gain two columns. 9.3: `od_items_recurrence` is not built. 9.5: the tables above take the place of `od_proj_template`. 10: the endpoints above. 11.5: the jobs `templates.run` and `templates.schedules`. 12: the rows above; W29 keeps only "Export". 13: the first part in M2. 14.1: FR-24 is `proj.tpl`, `items.formula` with the dialect `template`, `core.calendar`, patches WT1 to WT6.
+
+**Risks.**
+
+| Risk | Effect | What is done about it |
+|---|---|---|
+| Plane changes what its views start after a save, and our copy in `plane_create.py` falls behind | Work items from a template lack a history line or a description version | One module holds the copy, for templates, personal tasks and meetings. A contract test creates one work item through Plane's view and one through the module and compares the rows and tasks; it runs at every merge |
+| A template carries something its reader should not see | The privacy promise is broken through a side door | The capture table is applied after the options and cannot be switched off; restricted values have no option at all; the sweep has a template saved from a private project |
+| 5,000 work items in one run load the job runner and the history tasks | Late notices for everybody | Instances run one after the other, history tasks without notices, two runs per person, and the run is in the load test of M2 |
+| The dialect makes the formula language harder to keep safe | A way around NFR-05 | The additions are tokens, one type and seven functions in the same fixed table. The safety test of TK-306 runs for both dialects, and the fuzzer too |
+| People build templates that nobody finds | The feature is unused | The picker in each "New" window lists the project's templates first, examples exist from the first day, and the page sorts by last use |
+
+**Not verified.** That a TipTap extension passed through `extensions` (`packages/editor/src/types/editor.ts:164`) reaches the editor the web app mounts for descriptions; the editor ticket checks this first and falls back to showing `{{key}}` as plain text in descriptions. That Plane's history task writes rows for a work item created with `notification=False` exactly as with `True`; the code was read up to the call, not run. That deleting a project through Plane's own delete leaves nothing of ours behind; section 9.6 says so for the tables it names, and the new tables follow it. How long 500 work items take in one transaction; ten seconds is a guess, and the limit of 60 for creating inside the call is set far below it. The Arabic of the examples has not been read by a native reviewer (FR-07.6). Nothing here was run: builds and tests were off limits while this was written.
+
 ## 12. Plane files to patch
 
 Everything not listed is untouched. New files are not patches, and neither are Plane addresses answered by our views (section 10). "Files" counts the files named today; "+" marks an entry whose remaining files are pinned when its ticket is cut. Paths under `apps/web/` are shortened: `C/` is `apps/web/components/`, `K/` is `packages/constants/src/`, `T/` is `packages/types/src/`.
@@ -1887,7 +2229,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W26 | Plane's notification preferences page | Switches for request notices | FR-14.3 | M3 | 1 |
 | W27 | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx`, `K/settings/project.ts`, `T/settings.ts` (shared with W15) | Rules on the Automations page; project settings tabs "Types and fields" (M2) and "Import" (M5) | FR-08, FR-17, FR-28 | M2 | 2 |
 | W28 | `C/workspace/sidebar/project-navigation.tsx`, `C/navigation/use-navigation-items.ts`, `C/navigation/tab-navigation-utils.ts` | Project tabs "Reports" and "Budget", through the unused hook in the first file | FR-23, FR-27 | M5 | 3 |
-| W29 | `C/project/create-project-modal.tsx`; the header of the work item list | "From template"; "Export" on a view | FR-24, FR-28.2 | M5 | 2 |
+| W29 | The header of the work item list | "Export" on a view. "From template" is patch WT4 (11.14) | FR-28.2 | M5 | 1 |
 | A1 | `apps/admin/components/common/controller-input.tsx` and the Google form | Secrets are write-only | FR-30.4 | M1 | 2 |
 | A2 | `apps/admin/app/root.tsx` | Title and logo; link to Plane's site removed | FR-01.2, FR-01.6 | M1 | 1 |
 | A3 | Admin sign-in form | Second factor | FR-05.7 | M1 | 1 |
@@ -1923,6 +2265,8 @@ The patch-register test, the route decision test and the promotions check each f
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | Starts with the PDF spike |
 | **M6** Time and money | FR-25 to FR-27 | Adds sources to dashboards, formulas and reports |
 | **M7** More sign-in | FR-05 OpenID Connect and SAML | Firefox and WebKit screen runs are added before launch |
+
+**Templates (SRS 2.1).** FR-24 is built in two parts. Templates for work items and cycles, with variables, date rules, the preview, many at once and taking a run back, are suggested for M2: tickets TK-250 to TK-265. They need the formula language (TK-306), which depends on nothing else and is built first, and for custom fields TK-200 to TK-205. Project templates and schedules stay in M5: TK-266 to TK-269. Section 11.14 has the design.
 
 ### 13.1 M1 build order
 
@@ -2008,7 +2352,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | FR-21 | `proj` clients, shared value table | 9.5, 8.1 |
 | FR-22 | Plane's `issue_relations` with `od_proj_dependency` beside it, baselines; patch W14 | 9.5 |
 | FR-23 | `proj.reports`, live renderer; patches L1, W28 | 11.4 |
-| FR-24 | `od_proj_template`, `od_items_recurrence`, jobs | 9.5, 11.5 |
+| FR-24 | `proj.tpl` (templates, versions, runs, schedules), the dialect `template` of `items.formula`, `core.calendar`; Plane's create serializers; patches WT1 to WT6 | 11.14 |
 | FR-25 | `od_proj_time_entry`, locks | 9.5 |
 | FR-26 | `proj` workload query over time, calendars and leave | 9.5, 15 |
 | FR-27 | Budgets, rates, expenses, health, `project.money.read` | 9.5 |

@@ -206,6 +206,7 @@ There is one navigation: Plane's. Nothing permanent is added to the top bar. A r
 | Your work | Extended | Tabs: Summary, Personal tasks, Assigned, Requests, To resolve, Approvals, Created, Subscribed, Activity, Time (8.3). A count shows decisions and confirmations waiting for the person. | Everyone |
 | Stickies | Unchanged | Plane's stickies | Everyone |
 | Workspace: Projects | Extended | Plane's project list, plus a table layout with health and budget (FR-27.2) | Project members |
+| Workspace: Templates | New | The list of templates for work items, cycles and projects, with the editor and the table for many (8.25) | Everyone who may create a work item or a project anywhere |
 | Workspace: More: Views, Analytics, Archives | Extended | Views gain nested filters. Analytics gains Dashboards and Workload. | As Plane, plus dashboard audiences |
 | Workspace: More: Clients | New | Client list and client page | People with the client permission |
 | Workspace: More: Active cycles | Changed | Plane shows an offer for its paid plan here. The entry is removed (section 7). | Nobody |
@@ -342,8 +343,8 @@ State words: **Extended** gains something. **Changed** loses or swaps something.
 | Project: Features | Switches for Cycles, Modules, Views, Pages, Intake, with upgrade badges | **Changed.** Remove the upgrade badges and paid rows. | `C/project/settings/features-list.tsx:20` | Project managers |
 | Project: States | States in five groups | **Extended.** For a department these are its working statuses (FR-13.5). The fixed request statuses are shown locked. | `.../states/` | Project and department managers |
 | Project: Labels, Estimates | Plane's labels and estimates | **Unchanged.** Estimates loses its documentation link and upgrade badge. | `C/estimates/root.tsx`, `create/stage-one.tsx:55` | Project managers |
-| Project: Automations | Auto-archive and auto-close | **Extended.** Rules with conditions and actions, and repeating tasks (FR-17, FR-24). | `.../automations/` | Project and department managers |
-| Project: new entries | | **New pages:** Work item types (for a department: Request types), Custom fields, Templates (section 6). | `packages/constants/src/settings/project.ts` | Project and department managers |
+| Project: Automations | Auto-archive and auto-close | **Extended.** Rules with conditions and actions, and the section "Repeating work" with the project's schedules (FR-17, FR-24, 8.25). | `.../automations/` | Project and department managers |
+| Project: new entries | | **New pages:** Work item types (for a department: Request types), Custom fields (section 6). Templates are not a settings page: they have one page in the sidebar (8.25). | `packages/constants/src/settings/project.ts` | Project and department managers |
 | Profile: Profile, Security, Activity | Name, picture, password, own activity | **Unchanged.** Password hidden when single sign-on is the only method. | | Everyone |
 | Profile: Preferences | Theme, timezone, language, first day of week | **Extended.** Arabic in the language list. Leave and stand-in (FR-16). | `(all)/settings/profile/[profileTabId]/page.tsx`, `C/profile/` | Everyone |
 | Profile: Notifications | Email switches for work items | **Extended.** Switches for requests, approvals and time targets (FR-14). | Same | Everyone |
@@ -375,7 +376,7 @@ Each of these was first tried against a Plane page. The reason says why none fit
 |---|---|---|---|---|
 | 1 | Work item types and forms (for a department: Request types) | Project settings, under Work structure | Plane CE has one fixed form for every work item. There is no form builder and no ordered approval steps. One builder serves both projects and departments, with tabs Form, Approval, Time targets, Help links. | 09, 12, 15, 18 |
 | 2 | Custom fields | Project settings, under Work structure | Plane CE has no fields beyond its fixed properties. Labels cannot hold a number, a date or a formula. | 08, 19 |
-| 3 | Templates | Project settings, under Work structure | Plane CE has no work item or project templates. | 24 |
+| 3 | Templates, with the editor of one template and the table for creating many | The sidebar's Workspace section, under Projects (8.25) | Plane CE has no templates, and no page that lists things of three kinds across projects. A template is used in several projects, so project settings would hide it from the people who use it. | 24 |
 | 4 | Departments and groups | Workspace settings | Plane knows members and projects only. It has no organization structure to attach managers, queues and audiences to. | 03 |
 | 5 | Roles and access | Workspace settings | Plane has three fixed roles. Editable roles and grants need a page of their own. | 04 |
 | 6 | Audit log | Workspace settings | Plane records activity per work item only. There is no organization-wide record, and none of sign-ins or settings. | 06 |
@@ -881,7 +882,7 @@ Each row names the Plane page it extends or the new page it is. The layout decis
 | Help links | 18.1, 18.2 | Tab of the request type builder | Rows of title (EN, AR) and an https address. |
 | Rating | 18.3 | RatingInput on the request page | Five stars as a radio group with the words "1 of 5" to "5 of 5", and an optional comment. |
 | Clients | 21 | New page; Plane's item page layout | Client page: projects with progress, contacts, past reports. Contacts are hidden from people without a project of that client. Archive, never delete, when projects exist. |
-| Templates and recurring tasks | 24 | New page Templates; Plane's Automations page; Plane's project create dialog; a "Repeat" row in task and personal task detail | "Save as template" lists what is and is not copied. Creating from a template asks only for the new start date. |
+| Templates and recurring work | 24 | See 8.25 | Moved to a section of its own with SRS 2.1. The repeat of a personal task stays as 8.3 describes it. |
 | Time tracking | 25 | Timer on the item page, shown in the top bar while it runs; TimesheetGrid in Your work, Time tab | One running timer, visible on every page. The timesheet is a week table of items by days. A timer left 12 hours stops and asks for the right time. |
 | Workload | 26 | Analytics, Workload tab; WorkloadGrid | People by days or weeks; each cell shows hours as a number and a fill. Over capacity has a danger outline and the text "9h of 8h". "Other work" is one grey row without details. |
 | Budgets and project health | 27 | Plane's Projects page, table layout | One table of projects with health, progress, dates, budget and manager. Money columns are absent for people without permission. Changing health asks for a reason. |
@@ -1028,6 +1029,253 @@ Meeting
 | Set in Calendly, refused | This meeting was booked in Calendly. Change its time, place and participants there. | حُجز هذا الاجتماع عبر Calendly، ويُعدَّل وقته ومكانه والمشاركون فيه هناك. |
 | Not saved, toast | The work item was created. Its meeting time was not saved. · Open | أُنشئ عنصر العمل، ولم يُحفظ وقت الاجتماع. · فتح |
 | Load failed | Could not load the meeting. Retry. | تعذر تحميل الاجتماع. إعادة المحاولة. |
+
+### 8.25 Templates (FR-24) · mockup `mockups/templates.html`
+
+Added on 2026-12-17 for SRS 2.1. Architecture and data are in `design.md` section 11.14. This section replaces the row "Templates and recurring tasks" of 8.23 and moves new page 3 of section 6.1 from project settings to the sidebar.
+
+**Lives in:** one new page, "Templates", in the sidebar's section "More" (`apps/web/orgdesk/templates/`; the Workspace section is gone since TK-401), with the editor of one template and the table for many as its sub-pages; Plane's New work item, New cycle and New project windows; the menus of a work item, a cycle and a project; the Properties panel; the project's Automations page; the General page of the workspace settings.
+
+**Why a page, and why there.** Plane has no page that lists things of three kinds across projects, and a template is not owned by one project: the same "Onboarding" is used in three. A page in project settings, as version 2.0 had it, would hide templates from the people who use them and would need a second list for templates that are shared wider. The page uses Plane's list page parts: the page header with search, filter and display menus, `ListLayout` and `ListItem` (`C/core/list`), `EmptyStateDetailed`, and the peek view's frame for looking inside. The entry shows for everyone who may create a work item or a project anywhere.
+
+```
+Templates                                   [ Search ] [ Kind v ] [ From v ] [ Display v ]   [ New template v ]
+Work items  · 4
+  (user+)  Onboarding a new employee      12 work items · 7 variables   Everyone        Used 14 times, last on 12 Dec   [Use] [...]
+  (calc)   Monthly closing                 9 work items · 3 variables   Finance         Repeats monthly                 [Use] [...]
+  (bug)    Bug report                      1 work item  · 2 variables   Website renewal Not used yet                    [Use] [...]
+Cycles  · 1
+  (cycle)  Two-week release               10 work items · 3 variables   Private         Draft. Not published yet.       [Use] [...]
+Projects  · 2
+  (case)   Client project                 24 work items · 5 variables   Example         Used 3 times                    [Use] [...]
+```
+
+- **A row** is Plane's list row: icon, name in the reader's language, what is inside in numbers, who it is shared with, and its last use. "Use" is the one button; the menu holds Create many, Open, Duplicate, Share, Repeat, Delete. Selecting the row itself opens the template in a peek view: its outline, its variables and its dates as sentences, with "Use" and "Create many" in the header. So a person sees what is inside before choosing (FR-24.7).
+- **Group, filter, sort.** Display offers grouping by kind (the start value), by who it is shared with, or by owner, and sorting by last use, name or number of uses. The filter "From" has Yours, Shared with you, Examples, Repeating. The choices are kept per person, as Plane keeps display settings.
+- **Chosen:** a list. **Rejected:** cards with a picture of each template. A card shows less text in more room, and the text is what tells two templates apart.
+- **Empty:** "No templates yet. A template is a plan you use again and again: fill in what differs, and the work items are created with their people and dates." with "New template" and "Look at the examples". **No match:** "No template is called 'xyz'." **Loading:** skeleton rows. **Error:** "Could not load the templates. Retry." **No access:** the entry is absent.
+- **Working days not confirmed:** one line above the list for org admins, "Working days are Sunday to Thursday. Confirm or change them.", which opens the settings section below.
+
+**The editor** (`/templates/:id`).
+
+```
+< Templates   Onboarding a new employee  [EN|AR]   Work item      Draft. Your changes are not published yet.   [Share] [Use] [Publish]
++-- Work items ----------------------------------------------------------+-- Variables | Preview ---------------+
+| 1  Onboard [Employee]                 (o) Todo   =  [Manager]          | Employee        Text       required  |
+|      start: 1 week before [First day]      due: 1 month after [First day]| First day       Date       required  |
+|   2  Order a laptop for [Employee]    (o) Todo   ^  [IT contact]       | Manager         Person     required  |
+|        due: 5 working days before [First day]    only when Needs a laptop| IT contact      Person               |
+|   3  Create the accounts              (o) Todo   =  [IT contact]       | Buddy           Person               |
+|        due: 2 working days before [First day]                          | Needs a laptop  Yes or no  yes       |
+|   4  Walk [Employee] through the first week      [Buddy]               | Works from      Choice     Office    |
+|        start: on [First day]     due: 1 week after [First day]         |                                      |
+|   + Add a work item                                                    | [ + Add a variable ]                 |
++------------------------------------------------------------------------+--------------------------------------+
+```
+
+- **The outline is Plane's list layout.** Rows are Plane's list rows with the same chips for state, priority, assignee, labels, dates and estimate, and sub-items are indented under their parent as in Plane's sub-work-item list. A row has a number, which date rules and dependencies use. Quick-add at the end of each level is Plane's quick-add row. Selecting a row opens it at the side, in the frame of the peek view: title, description in Plane's editor, the property rows of Plane's Properties panel, the custom fields of its type (TK-205), "Only when", and its dependencies.
+- **A variable is a chip** wherever it stands: in a title, in a description, in an assignee chip, in a date chip. The chip carries the variable's name in the reader's language and an icon for its type; it is never told by colour alone. In a title or a description it is put in by typing `{{`, by the button "Variable" beside the field, or from Plane's slash menu in a description. All three open the same list, which ends with "New variable". An Arabic keyboard needs two key presses for each brace, so the button is always there.
+- **The Variables tab** lists them in the order the person will fill them in. A variable opens in place: name in both languages with the `NameFields` control of our forms, help text, type, default, required, and for a choice its options. "Translate" fills in the missing language of all names at once where AI is on (FR-07.9). Deleting a variable that is used is refused with the list of places, each of which jumps to its row.
+- **A date** opens the date rule control:
+
+```
+Due date of 2 "Order a laptop for [Employee]"
+( No date | A fixed date | Worked out )
+[ 5 ] [ working days v ] [ before v ] [ First day v ]
+If that is a day off:  ( Keep it | Next working day | Working day before )
+Rule   ONWORKDAY({{first_day}} - 5 working days, "previous")             [Write it by hand]
+For the example values: Sun 24 Jan 2027
+```
+
+  The four controls in the middle are the plain-words way; the line "Rule" shows the same thing typed and can be changed by hand. A rule the picker cannot show stays as typed, with its sentence or its text above the result. The anchor list holds: the day of creating, the start date, every date variable, and the start and due date of every other work item and cycle, each by number and title. The check runs 300 ms after typing stops, as in the formula editor (8.17), and a problem names what to change.
+- **The Preview tab** fills the template with example values, which the person can change there, and shows what would be created: the same outline with real titles, names and dates, and under "Timeline" the bars of Plane's timeline layout. Changing the example "First day" moves every bar. What would be left out is listed under the outline. "Nothing is saved by a preview." stands at its foot.
+- **Draft and Publish.** Changes are saved as a draft while the person works; the header says so. "Publish" checks everything and either lists what must be corrected, each line jumping to its place, or asks: "Publish version 4? From now on, everyone who uses this template gets this version. What was already created does not change." The Versions menu lists earlier versions with "Read" and "Take back as draft".
+- **Chosen:** an editor that is the list of work items. **Rejected:** a form with one section per task: it hides the order and the sub-items, which are the template. **Rejected:** editing a real hidden project as the template: it would need a project, with members and numbers, for something that is none.
+- **A Cycle template** has one row above the outline for the cycle: name, description, start and end. **A Project template** has tabs above the outline: Work items, Cycles, Modules, States, Labels, Views, Settings. Each tab is the list Plane shows on the matching page of project settings, with the same controls.
+- **Empty:** "This template has no work items yet. Add the first one, or save an existing work item as a template." **Loading:** the skeleton of Plane's list. **Error on saving the draft:** a line in the header, "Not saved. Your last changes are still on this page.", with "Try again"; nothing is lost. **Somebody else changed the draft:** "Mona Aziz changed this draft a minute ago. Load her version, or keep yours." **No right to change:** the outline is read-only, with "Duplicate" in the header.
+
+**Using a template once.**
+
+```
++-- New from template: Onboarding a new employee ----------------------------------+
+| [ People operations v ]  [ From template: Onboarding a new employee  x ]          |
+| Fill in                                 | What will be created                   |
+|  Employee *       [ Lina Mansour      ] |  1  Onboard Lina Mansour               |
+|  First day *      [ 31 Jan 2027       ] |       24 Jan to 28 Feb · Sara Haddad   |
+|  Manager *        [ Sara Haddad     v ] |    2  Order a laptop for Lina Mansour  |
+|  IT contact       [ Omar Khalil     v ] |        due Sun 24 Jan · Omar Khalil    |
+|  Buddy            [                 v ] |    3  Create the accounts              |
+|  Needs a laptop   (x) Yes  ( ) No       |    4  Walk Lina Mansour through …      |
+|  Works from       [ Office          v ] |        nobody assigned: Buddy is empty |
+|                                         |  12 work items · List | Timeline       |
+| Left out: the label "People" does not exist in People operations.                |
+|                 [ Create many ]              [ Discard ]  [ Create 12 work items ]|
++----------------------------------------------------------------------------------+
+```
+
+- **In Plane's New work item window** a chip "From template" stands beside the project chip. It opens a list in the groups This project, the project's department, the organization, Shared with you, Yours and Examples, with search, and with the inside of the focused template beside the list. With a template chosen, the window's body is the two columns above, in the place where a request type puts its form (8.2). Removing the chip brings Plane's form back as it was.
+- **The inputs are Plane's own:** its text input, its date picker, and its member dropdown for a person, which offers only people who can be assigned in the chosen project. A number and an amount of money use the inputs of the custom fields (TK-203); until those exist, one small amount input of ours stands in.
+- **The right column is the real plan** from the server, asked for 300 ms after a value changes. A problem shows under its field and in the plan at the work item it concerns. The button counts what it will create and is disabled, with the reason beside it, while a required value is missing.
+- **New cycle and New project windows** get the same chip. In the New project window Plane's own fields stay above: name, code, description, cover and lead; the template's variables and "Start date" follow, and the plan says in numbers what will be created and who will be added as a member.
+- **States.** Creating: the button reads "Creating…" and is disabled. Created inside the call: the window closes and a toast says "Created WEB-214 and 11 sub-items." with "Open". A larger one: the window shows "Creating. 40 of 156 done. You can close this window; you are told when it has finished." Failed: the window stays with every value, and a line above the footer says what happened and what to do.
+- **Chosen:** the plan beside the form. **Rejected:** a wizard of three steps. The plan is what tells the person that a value is wrong, so it must be visible while they type.
+
+**Many at once** (`/templates/:id/many`).
+
+```
+< Onboarding a new employee   Create many                                    Version 3 · People operations v
+Paste rows from a spreadsheet, or type. One row creates one work item with its sub-items.
+     Employee *      First day *    Manager *        IT contact     Laptop   Works from   Creates
+ 1   Lina Mansour    31 Jan 2027    Sara Haddad      Omar Khalil    Yes      Office       12 · 24 Jan to 1 Mar
+ 2   Yusuf Darwish   31 Jan 2027    Sara Haddad      Omar Khalil    No       Remote       11 · 24 Jan to 1 Mar
+ 3   Reem Nasser     14 Feb 2027    sam              Omar Khalil    Yes      Hybrid       —
+                                    (!) Nobody is called "sam".              (!) "Hybrid" is not one of: Office, Remote.
+ +  Add a row
+3 rows, 23 work items so far. 2 cells need correcting.                [ Preview of row 1 ]     [ Create 3 ]
+```
+
+- **A table for editing, in Plane's look.** It has the header, row height and cell borders of Plane's spreadsheet layout (`C/issues/issue-layouts/spreadsheet/`). Its cells are plain inputs, so that typing and pasting are fast; a person or choice cell completes what is typed. The columns are "Start date", when the template uses it, and the variables in their order. For a Project template the first columns are Name, Code and Lead.
+- **Paste** takes cells from a spreadsheet as they are copied, starting at the focused cell, and adds rows as needed. **Fill down** copies the focused cell to the rows below it that are selected, or to all below; it is in the cell's menu, on the cell's corner handle, and on Ctrl+D. Rows are removed from the row menu.
+- **A problem is at its cell:** the cell gets the danger border and an alert icon, and the words stand under the row, tied to the cell for screen readers. The footer counts the cells that need correcting, and "Create" is disabled until there are none. The column "Creates" shows, per row, how many work items and the first and last date.
+- **"Preview of row"** opens the plan of the focused row at the side, as in the window above.
+- **After "Create":** each row shows Waiting, Creating, Created with a link, or Not created with the reason. A polite live region says "5 of 12 created." at most every five seconds. When all are done: "12 created." with "Take back" for 24 hours. Rows that failed stay editable, with "Create the 2 again".
+- **Taking back asks first:** "Take back what this run created? 156 work items in People operations are deleted. Anything that somebody has changed since stays, with everything of its row. People who were told keep their notice. You can do this until 18 Dec, 10:42." Focus is on Cancel. The result names each row that stays and why.
+- **Chosen:** a table on a page of its own. **Rejected:** uploading a CSV file: it adds a file between the person and the table, and the import wizard (FR-28) already serves files. **Rejected:** the table inside the window: twelve columns do not fit a dialog.
+- **Empty:** three empty rows and the first line of the picture. **Loading:** skeleton rows. **A newer version exists:** "Version 4 was published while this table was open. This run uses version 3. Use version 4."
+
+**Saving as a template.** "Save as template" is in the menu of a work item, a cycle and a project. It opens one dialog:
+
+```
+Save "Website launch" as a template
+Name *  [ Website launch            ] (EN | AR)
+Copied      14 work items with their titles, descriptions, states, priorities, labels and estimates.
+            Dates, as distances from the start.
+Not copied  People (5), comments (31), files (8), history, and the values of 2 restricted fields.
+[x] Turn the 5 people into variables
+The template is private until you share it.                              [ Cancel ]  [ Save template ]
+```
+
+The two lists come from the server before anything is saved. Consequences stand before the action (`voice.md`). After saving, a toast offers "Open the template".
+
+**Sharing** is a dialog with the AudiencePicker (8.11) and, under it, a place picker "Offer it in" («إتاحته في»): the tree of 8.26 with the organization, departments, folders, projects and lists where the person may share. A template shared with a place is offered in every project and list inside it, so the templates of the organization, of the department and of the project add up (FR-37.8). The picker in the three "New" windows names where each template comes from: This project, {department}, {organization}, Shared with you, Yours, Examples. Its first line is "Sharing lets people read and use the template. It gives no access to any project or work item." For a template saved from a project it adds "This template was saved from Acme rollout. Its managers are told when you share it with people who cannot open that project." A person set by name in the template is listed once more: "Everyone who can use this template will see the name Sara Haddad."
+
+**On the work that was made.** One line at the foot of the Properties panel of a work item, of a cycle's side panel and of the project's General page: "Made from the template Onboarding a new employee, version 3, by Sara Haddad on 17 Dec." The name is a link for who may see the template; for others the line reads "Made from a template by Sara Haddad on 17 Dec."
+
+**Repeating.** The Properties panel of a work item gets a row "Repeats", after Plane's date rows, built like them. It opens a dialog: how often (the control of personal tasks, 8.3), or "a number of days after the last one is finished"; how many days before its start each one is created; for a template with variables, a value or a rule for each; and the line "Created as Sara Haddad, with what Sara Haddad may do." The same dialog opens from "Repeat" in a template's menu. Schedules are listed under the filter "Repeating" of the Templates page and, for one project, in a section "Repeating work" on Plane's Automations page, with the next day, the last result and a pause switch. A paused schedule says why in words.
+
+**Working days** is a section on the General page of the workspace settings, under time zone: seven day toggles, "The week starts on", and a list of holidays with a date and a name in both languages. Its help line is "Templates and time targets count working days with this."
+
+**Phone.** The Templates page is Plane's wrapped list rows. "Use" works: the window is full screen, the form first and the plan under it as a collapsed row "What will be created, 12 work items". The editor and the table for many need 768 px; below that the editor shows the outline read-only with "Open this on a wider screen to change the template. You can read and use it here.", and "Create many" is not offered. Controls are 44 px high and inputs use 16 px text (section 11).
+
+**Arabic.** The page, the outline, the form and the table mirror: the first column is on the right. A chip shows the variable's Arabic name. Typed rules, variable keys and pasted email addresses are left-to-right islands (rule 7 of 2.7), and the timeline in the preview keeps time running left to right (rule 10). Cells accept Arabic-Indic digits and month names; dates are shown with Western digits (rule 6). Titles a person typed are `dir="auto"`.
+
+**Dark theme.** Everything is drawn from tokens. A variable chip is the accent-subtle background with accent text, which section 2.2 guarantees at 4.5 to 1 in both themes. A date that is worked out is Plane's date chip with a small "calculated" icon before it. Problems use the danger text and border with an icon.
+
+**Keyboard.** The outline is a tree: Up and Down move, Right and Left open and close a level, Enter opens the work item at the side, Alt+Up and Alt+Down move a row, Alt+Right and Alt+Left make it a sub-item or lift it out; the same four are in the row menu (2.5.7). In a title, `{{` opens the variable list at the cursor, arrows move, Enter inserts, Escape closes and leaves the two characters. A chip is one character for the arrow keys and Backspace. The table is a grid: arrows move between cells, Enter or typing starts editing, Escape gives the old value back, Tab moves to the next cell, Ctrl+D fills down, Ctrl+V pastes. There is no single-key shortcut that creates. Dialogs trap focus and return it (12.2).
+
+**Screen reader.** The outline has `role="tree"` with levels; a row is read as "2, Order a laptop for, variable Employee, due 5 working days before First day, only when Needs a laptop". A chip's name starts with the word "variable". The date rule control reads its sentence and its result after every change. The table has `role="grid"` with column and row headers; a cell with a problem has `aria-invalid` and is described by the problem's text. Progress is a polite live region. The preview's timeline has a table form, the List tab, so nothing is told by the bars alone (2.4).
+
+**New components** (`apps/web/orgdesk/templates/`), added to the list of 6.2:
+
+| Component | Why Plane has nothing for it | Used in |
+|---|---|---|
+| **VariableText** with **VariableChip** | Plane's title input is a plain input, and its editor has no chip for a blank | Titles in the editor; a TipTap extension for descriptions |
+| **DateRuleControl** | Plane's date picker chooses a day, never a rule | The editor; a schedule's values |
+| **TemplatePlan** | The plan is not yet a work item, so Plane's stores do not hold it. Its rows are Plane's list row markup, and its timeline is Plane's chart | The Preview tab, the windows, the table |
+| **ManyTable** | Plane's spreadsheet layout edits one stored work item per row through dropdowns; this table edits rows that do not exist yet and must take pasted text | The table for many |
+
+Extended, not new: the outline (Plane's list layout and sub-work-item rows), the item side panel (the peek view's frame with Plane's property rows), the lists of states, labels, modules, cycles and views in a Project template (the lists of Plane's settings pages), the picker (Plane's searchable dropdown with a side pane), the sharing dialog (AudiencePicker and Plane's project dropdown), the repeat control (the one of personal tasks).
+
+**Every text, in both languages.** Namespace `od-templates` on the web; the server's problems and notices are in `locale/{en,ar}/templates.json`. Plane's own catalogue file of the same subject is neither used nor read. The Arabic follows `voice.md`: verbal nouns on buttons, no verb that agrees with a person, no word for "successfully". New terms for `research/arabic-terms.md`: a variable is «متغيّر», a date rule «قاعدة التاريخ», a version «إصدار», working days «أيام العمل», taking back «تراجع». They wait for the native reviewer like the rest (FR-07.6). Counted nouns take their forms from the plural rules of the string files.
+
+| Where | English | Arabic |
+|---|---|---|
+| Page name, sidebar | Templates | القوالب |
+| Kinds | Work item · Cycle · Project | عنصر عمل · دورة · مشروع |
+| Buttons | New template · Use · Create many · Duplicate · Share · Publish · Preview · Repeat | قالب جديد · استخدام · إنشاء عدة · إنشاء نسخة · مشاركة · نشر · معاينة · تكرار |
+| In Plane's windows and menus | From template · Save as template | من قالب · حفظ كقالب |
+| Filter "From" | Yours · Shared with you · Examples · Repeating | قوالبك · مشاركة معك · أمثلة · متكررة |
+| Group by | Kind · Shared with · Owner | النوع · المشاركة · المالك |
+| Row, inside | {items} work items · {variables} variables | {items} عناصر عمل · {variables} متغيرات |
+| Row, use | Used {count} times, last on {date} · Not used yet | استُخدم {count} مرات، آخرها في {date} · لم يُستخدم بعد |
+| Sharing chip | Private · Everyone · Example · Shared with {count} people | خاص · الجميع · مثال · مشارك مع {count} أشخاص |
+| Empty page | No templates yet. A template is a plan you use again and again: fill in what differs, and the work items are created with their people and dates. | لا قوالب بعد. القالب خطة تُستخدم مرة بعد مرة: تُملأ الفروق، فتُنشأ عناصر العمل بأصحابها وتواريخها. |
+| No match | No template is called "{q}". | لا قالب باسم «{q}». |
+| Working days line | Working days are Sunday to Thursday. Confirm or change them. | أيام العمل من الأحد إلى الخميس، ويلزم تأكيدها أو تغييرها. |
+| Header, draft | Draft. Your changes are not published yet. | مسودة. تغييراتك لم تُنشر بعد. |
+| Header, published | Version {n}, published on {date} | الإصدار {n}، نُشر في {date} |
+| Publish dialog | Publish version {n}? From now on, everyone who uses this template gets this version. What was already created does not change. | نشر الإصدار {n}؟ من الآن يحصل كل من يستخدم هذا القالب على هذا الإصدار، وما أُنشئ من قبل لا يتغير. |
+| Publish refused | {count} things to correct before publishing. | {count} أمور يلزم تصحيحها قبل النشر. |
+| Draft not saved | Not saved. Your last changes are still on this page. · Try again | لم يتم الحفظ. تغييراتك الأخيرة ما زالت في هذه الصفحة. · إعادة المحاولة |
+| Draft changed by another | {person} changed this draft a minute ago. Load that version, or keep yours. | تغيّرت هذه المسودة قبل دقيقة بتعديل من {person}. يمكنك تحميل تلك النسخة أو الإبقاء على نسختك. |
+| Outline | Add a work item · Only when {variable} is {value} | إضافة عنصر عمل · فقط إذا كان {variable} هو {value} |
+| Variables tab | Variables · Add a variable · Name · Help text · Type · Default · Required · Options | المتغيرات · إضافة متغير · الاسم · نص المساعدة · النوع · القيمة الافتراضية · مطلوب · الخيارات |
+| Variable types | Text · Long text · Number · Money · Date · Person · Choice · Yes or no | نص · نص طويل · رقم · مبلغ · تاريخ · شخص · اختيار · نعم أو لا |
+| Insert hint | Type {{ or press "Variable" to put a variable here. | لإدراج متغير هنا تُكتب {{ أو يُضغط «متغير». |
+| Variable in use | "{name}" is used in {count} places. Take it out there first. | المتغير «{name}» مستخدم في {count} مواضع، ويلزم حذفه منها أولًا. |
+| Date control, kinds | No date · A fixed date · Worked out | بلا تاريخ · تاريخ ثابت · يُحسب |
+| Date control, units | days · weeks · months · years · working days | أيام · أسابيع · أشهر · سنوات · أيام عمل |
+| Date control, anchors | The day of creating · The start date · Start of {n} {title} · Due date of {n} {title} | يوم الإنشاء · تاريخ البدء · بداية العنصر {n} {title} · استحقاق العنصر {n} {title} |
+| Date sentences | On {anchor} · {count} working days before {anchor} · {count} weeks after {anchor} | في {anchor} · قبل {anchor} بـ {count} أيام عمل · بعد {anchor} بـ {count} أسابيع |
+| Day off | If that is a day off: · Keep it · Next working day · Working day before | إذا وافق يوم عطلة: · يبقى كما هو · يوم العمل التالي · يوم العمل السابق |
+| Typed rule | Rule · Write it by hand · For the example values: {date} | القاعدة · كتابتها يدويًا · بالقيم التجريبية: {date} |
+| Rule problems | Use a whole number of days. · {month} has no {day}th. · A date minus a date is not a date. Use DAYS(later, earlier). | يلزم عدد صحيح من الأيام. · {month} ليس فيه يوم {day}. · طرح تاريخ من تاريخ لا يعطي تاريخًا. تُستخدم DAYS(later, earlier). |
+| Circle | Work items {a} and {b} take their dates from each other. | العنصران {a} و{b} يأخذ كل منهما تاريخه من الآخر. |
+| Start after due | This would start after it is due. | بهذه القيم يأتي تاريخ البدء بعد تاريخ الاستحقاق. |
+| Preview tab | Preview with example values · List · Timeline · Nothing is saved by a preview. | معاينة بقيم تجريبية · قائمة · مخطط زمني · المعاينة لا تحفظ شيئًا. |
+| Window title | New from template: {name} | جديد من القالب: {name} |
+| Window columns | Fill in · What will be created · Start date | البيانات المطلوبة · ما سيُنشأ · تاريخ البدء |
+| Needed | "{name}" is needed. | المتغير «{name}» مطلوب. |
+| Empty and optional | Nobody assigned: {name} is empty. · No date: {name} is empty. | بلا مكلَّف لأن «{name}» فارغ. · بلا تاريخ لأن «{name}» فارغ. |
+| Left out | Left out: the label "{label}" does not exist in {project}. | لن يُضاف الوسم «{label}» لأنه غير موجود في {project}. |
+| Missing labels | Create the {count} missing labels in {project} | إنشاء الوسوم الناقصة ({count}) في {project} |
+| Cannot be assigned | {person} cannot be assigned in {project}. Choose a member of the project. | لا يمكن إسناد العمل إلى {person} في {project}. يلزم اختيار أحد أعضاء المشروع. |
+| Will be added | {count} people will get the Editor role on the project: {names}. | سيحصل {count} أشخاص على دور محرّر في المشروع: {names}. |
+| Create button | Create {count} work items · Creating… | إنشاء {count} عناصر عمل · جارٍ الإنشاء… |
+| Created, toast | Created {ref} and {count} sub-items. · Open | أُنشئ {ref} مع {count} عناصر فرعية. · فتح |
+| Creating in the background | Creating. {done} of {total} done. You can close this window; you are told when it has finished. | الإنشاء جارٍ. اكتمل {done} من {total}. يمكنك إغلاق النافذة، وسيصلك إشعار عند الانتهاء. |
+| Cannot create here | You cannot add work items to {project}. | لا يمكنك إضافة عناصر عمل إلى {project}. |
+| Many, first line | Paste rows from a spreadsheet, or type. One row creates one work item with its sub-items. | يمكن لصق صفوف من جدول بيانات أو الكتابة مباشرة. كل صف ينشئ عنصر عمل واحدًا مع عناصره الفرعية. |
+| Many, row actions | Add a row · Fill down · Remove the row · Preview of row {n} | إضافة صف · تعبئة لأسفل · حذف الصف · معاينة الصف {n} |
+| Many, footer | {rows} rows, {items} work items so far. {cells} cells need correcting. · Create {rows} | {rows} صفوف و{items} عناصر عمل حتى الآن. {cells} خلايا تحتاج إلى تصحيح. · إنشاء {rows} |
+| Cell: nobody | Nobody is called "{text}". Use the email address. | لا أحد باسم «{text}». يلزم عنوان البريد الإلكتروني. |
+| Cell: two people | Two people are called {text}. Use the email address. | يوجد شخصان باسم {text}. يلزم عنوان البريد الإلكتروني. |
+| Cell: date | Write the date as 2027-01-19 or 19/01/2027. | يُكتب التاريخ هكذا: 2027-01-19 أو 19/01/2027. |
+| Cell: choice | "{text}" is not one of: {options}. | «{text}» ليس من الخيارات: {options}. |
+| Cell: number | Write a number, for example 1850. | يُكتب رقم، مثلًا 1850. |
+| Cell: code | The code {code} is taken. | الرمز {code} مستخدم. |
+| Cell: title too long | This title would be {count} characters. The limit is 255. | سيبلغ هذا العنوان {count} حرفًا، والحد الأقصى 255. |
+| Row states | Waiting · Creating · Created · Not created | بالانتظار · جارٍ الإنشاء · أُنشئ · لم يُنشأ |
+| Many, result | {done} of {total} created. · Row {n} was not created: {reason} Correct it and create it again. · Create the {count} again | أُنشئ {done} من {total}. · لم يُنشأ الصف {n}: {reason} بعد تصحيحه يمكن إنشاؤه من جديد. · إنشاء {count} من جديد |
+| Too many rows | {count} rows. One run creates 100 at most. | {count} صفوف، والحد الأقصى في المرة الواحدة 100. |
+| Newer version | Version {n} was published while this table was open. This run uses version {old}. · Use version {n} | نُشر الإصدار {n} وهذا الجدول مفتوح. هذه المرة تستخدم الإصدار {old}. · استخدام الإصدار {n} |
+| Take back | Take back | تراجع |
+| Take back, dialog | Take back what this run created? {count} work items in {project} are deleted. Anything that somebody has changed since stays, with everything of its row. People who were told keep their notice. You can do this until {time}. | التراجع عما أُنشئ؟ تُحذف {count} عناصر عمل من {project}. ما تغيّر بعد الإنشاء يبقى مع كل ما في صفّه، والإشعارات المرسلة لا تُسحب. التراجع متاح حتى {time}. |
+| Take back, result | {undone} rows taken back. {kept} stay. · Row {n} stays: {ref} was changed by {person}. | تم التراجع عن {undone} صفوف، وبقي {kept}. · بقي الصف {n} بسبب تغيير من {person} في {ref}. |
+| Take back, closed | This can no longer be taken back. The 24 hours ended on {time}. | لم يعد التراجع متاحًا. انتهت مهلة 24 ساعة في {time}. |
+| Save as, title | Save "{title}" as a template | حفظ «{title}» كقالب |
+| Save as, copied | Copied: {count} work items with their titles, descriptions, states, priorities, labels and estimates. Dates, as distances from the start. | يُنسخ: {count} عناصر عمل بعناوينها وأوصافها وحالاتها وأولوياتها ووسومها وتقديراتها، وتواريخها كمسافات من تاريخ البدء. |
+| Save as, not copied | Not copied: people ({people}), comments ({comments}), files ({files}), history, and the values of {fields} restricted fields. | لا يُنسخ: الأشخاص ({people}) والتعليقات ({comments}) والملفات ({files}) والسجل وقيم الحقول المقيّدة ({fields}). |
+| Save as, option | Turn the {count} people into variables | تحويل الأشخاص ({count}) إلى متغيرات |
+| Save as, foot and button | The template is private until you share it. · Save template | القالب خاص إلى أن تتم مشاركته. · حفظ القالب |
+| Saved, toast | Saved as a template. · Open the template | تم الحفظ كقالب. · فتح القالب |
+| Share, heading | Who can use this template · Members of these projects | من يستطيع استخدام هذا القالب · أعضاء هذه المشاريع |
+| Share, first line | Sharing lets people read and use the template. It gives no access to any project or work item. | المشاركة تتيح قراءة القالب واستخدامه، ولا تمنح وصولًا إلى أي مشروع أو عنصر عمل. |
+| Share, from a project | This template was saved from {project}. Its managers are told when you share it with people who cannot open that project. | حُفظ هذا القالب من {project}، ويُبلَّغ مديروه عند مشاركته مع من لا يستطيع فتح ذلك المشروع. |
+| Share, a name inside | Everyone who can use this template will see the name {person}. | كل من يستطيع استخدام هذا القالب سيرى اسم {person}. |
+| Delete dialog | Delete "{name}"? Nobody can use it any more. What was created from it stays as it is. | حذف «{name}»؟ لن يتمكن أحد من استخدامه بعد ذلك، وما أُنشئ منه يبقى كما هو. |
+| Delete, with schedules | {count} schedules use this template. They are paused. | {count} جداول تكرار تستخدم هذا القالب، وستتوقف. |
+| Made from, with name | Made from the template {name}, version {n}, by {person} on {date}. | أُنشئ من القالب {name}، الإصدار {n}، من {person} في {date}. |
+| Made from, without | Made from a template by {person} on {date}. | أُنشئ من قالب، من {person} في {date}. |
+| Repeats row | Repeats · Does not repeat · Every month on day {day}, next on {date} | التكرار · لا يتكرر · كل شهر في اليوم {day}، والقادم في {date} |
+| Repeat dialog | Create it again · {count} days after the last one is finished · Create it {count} days before its start · Created as {person}, with what {person} may do. | إنشاؤه من جديد · بعد {count} أيام من انتهاء السابق · يُنشأ قبل بدايته بـ {count} أيام · يُنشأ باسم {person} وبما يُتاح له من صلاحيات. |
+| Schedule paused | Paused: {person} can no longer add work items to {project}. · Paused: the template was deleted. · Paused after three runs that failed. | متوقف: لم تعد إضافة عناصر عمل إلى {project} متاحة للحساب {person}. · متوقف: حُذف القالب. · متوقف بعد ثلاث محاولات لم تكتمل. |
+| Working days section | Working days · The week starts on · Holidays · Templates and time targets count working days with this. | أيام العمل · أول أيام الأسبوع · العطل · تُحسب بها أيام العمل في القوالب والمدد المستهدفة. |
+| Phone | Open this on a wider screen to change the template. You can read and use it here. | يلزم فتح هذه الصفحة على شاشة أعرض لتعديل القالب، ويمكنك هنا قراءته واستخدامه. |
+| Notice: assigned | {person} created {count} work items for you in {project} from a template. | {count} عناصر عمل جديدة لك في {project}، من إنشاء {person} عبر قالب. |
+| Notice: run finished | {done} of {total} created from {name}. · Open the result | أُنشئ {done} من {total} من القالب {name}. · فتح النتيجة |
+| Notice: left the project | {person} shared a template that was saved from {project} with {audience}. It holds the titles and descriptions of {count} work items, and no people, comments or files. | مشاركة من {person} لقالب حُفظ من {project} مع {audience}. يضم القالب عناوين {count} عناصر عمل وأوصافها، دون أشخاص أو تعليقات أو ملفات. |
+| Notice: schedule paused | The schedule "{name}" in {project} is paused. {reason} | توقف جدول التكرار «{name}» في {project}. {reason} |
 
 ## 9. AI screens (FR-31, FR-32) · mockup 9
 
@@ -1509,7 +1757,7 @@ Feedback rules: a press shows its state within 100 ms; an action that takes more
 | FR-21 Clients | New page Clients (8.23); project General |
 | FR-22 Gantt | Plane's timeline layout (8.20) |
 | FR-23 PDF reports | Report window from a project (8.21) |
-| FR-24 Templates and recurring tasks | New page Templates; Automations; repeat on personal tasks |
+| FR-24 Templates and recurring work | New page Templates in the sidebar (8.25); "From template" in Plane's three New windows; "Save as template" in Plane's menus; the Properties panel; Automations; General settings |
 | FR-25 Time tracking | Item page; Your work, Time tab |
 | FR-26 Workload | Analytics, Workload tab (8.9) |
 | FR-27 Budgets and health | Projects page table layout; project General |

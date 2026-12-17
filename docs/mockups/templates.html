@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Templates: design mockup (FR-24)</title>
+<style>
+:root{
+  --canvas:#F2F2F3;--surface:#FFFFFF;--layer:#F9F9F9;--hover:#F2F2F3;
+  --text:#0F0F10;--text2:#313435;--text3:#494D50;--placeholder:#5D6265;
+  --divider:#EAEBEC;--control:#767C7F;
+  --accent:#0B6B6B;--accent-hover:#085757;--on-accent:#FFFFFF;--accent-text:#005959;
+  --accent-subtle:#E7F4F3;--accent-border:#B9DAD9;
+  --danger:#A5261D;--danger-subtle:#FCEEEC;--warning:#973C00;--warning-subtle:#FFF0E5;
+  --success:#25743B;--success-subtle:#E4F6E9;--grey-chip:#EDEDED;--grey-text:#525252;
+  --shadow:0 8px 28px rgba(15,15,16,.14);
+  --font:"Inter","IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+html[data-theme="dark"]{
+  --canvas:#0F0F10;--surface:#141415;--layer:#181A1B;--hover:#1D1F20;
+  --text:#E4E6E7;--text2:#CACDCE;--text3:#AFB3B6;--placeholder:#959A9D;
+  --divider:#222425;--control:#7A8185;
+  --accent:#287D7D;--accent-hover:#237272;--on-accent:#FAFAFA;--accent-text:#51A2A1;
+  --accent-subtle:#102E2E;--accent-border:#1F4B4A;
+  --danger:#EEA5A0;--danger-subtle:#3A1613;--warning:#FE9A00;--warning-subtle:#471E00;
+  --success:#6CD088;--success-subtle:#11361C;--grey-chip:#383838;--grey-text:#B3B3B3;
+  --shadow:0 8px 28px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:13px/1.45 var(--font)}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{flex:none}
+.ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ico.sm{width:13px;height:13px}
+bdi.ltr,.ltr{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .flip{transform:scaleX(-1)}
+
+/* The bar of the mockup itself, not part of the product */
+.mock{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 16px;background:var(--surface);border-block-end:1px solid var(--divider)}
+.mock h1{font-size:13px;margin:0;font-weight:600}
+.mock .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--control);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:4px 10px;height:28px;color:var(--text2)}
+.seg button+button{border-inline-start:1px solid var(--control)}
+.seg button[aria-pressed="true"]{background:var(--accent-subtle);color:var(--accent-text);font-weight:600}
+.seg button:focus-visible,.btn:focus-visible,.cell:focus-visible{outline:2px solid var(--accent-text);outline-offset:1px}
+.note{max-width:1320px;margin:12px auto 0;padding:0 16px;color:var(--text3)}
+
+.screen{max-width:1320px;margin:16px auto 28px;padding:0 16px}
+.screen>h2{font-size:14px;margin:0 0 2px}
+.screen>p.cap{margin:0 0 10px;color:var(--text3)}
+body[data-show] .screen{display:none}
+body[data-show="page"] #s-page,body[data-show="editor"] #s-editor,body[data-show="use"] #s-use,body[data-show="many"] #s-many{display:block}
+
+/* Plane's frame */
+.app{display:flex;background:var(--canvas);border:1px solid var(--divider);border-radius:12px;overflow:hidden;min-height:560px}
+.side{width:232px;flex:none;padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.side .ws{display:flex;align-items:center;gap:8px;padding:4px 8px 10px;font-weight:600}
+.side .ws i{width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-style:normal;font-size:12px}
+.side .new{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;margin:0 0 8px;border:1px solid var(--control);border-radius:6px;background:var(--surface)}
+.side a{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;color:var(--text2);text-decoration:none}
+.side a[aria-current]{background:var(--accent-subtle);color:var(--accent-text);font-weight:600}
+.side .sec{margin:12px 8px 4px;font-size:11px;font-weight:600;color:var(--text3)}
+.pm{width:16px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-size:9px;font-weight:700;font-style:normal;color:#fff;flex:none}
+.pm.a{background:#0B6B6B}.pm.b{background:#1A4EB7}.pm.c{background:#A34400}
+.main{flex:1;min-width:0;background:var(--surface);border:1px solid var(--divider);border-radius:8px;margin:8px;margin-inline-start:0;display:flex;flex-direction:column}
+.app.solo .main{margin-inline-start:8px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;padding:8px 16px;border-block-end:1px solid var(--divider)}
+.head .title{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.head .crumb{color:var(--text3);display:flex;align-items:center;gap:4px;text-decoration:none}
+.head .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--control);border-radius:6px;background:var(--surface);white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--text2)}
+.btn.sm{height:24px;padding:0 8px;font-size:12px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.search{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--control);border-radius:6px;color:var(--placeholder);min-width:170px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border:1px solid var(--divider);border-radius:4px;color:var(--text2);font-size:12px;white-space:nowrap;background:var(--surface)}
+.chip.plain{border-color:transparent;background:var(--grey-chip);color:var(--grey-text)}
+.chip.ok{border-color:transparent;background:var(--success-subtle);color:var(--success)}
+.chip.warn{border-color:transparent;background:var(--warning-subtle);color:var(--warning)}
+.chip.bad{border-color:transparent;background:var(--danger-subtle);color:var(--danger)}
+.var{display:inline-flex;align-items:center;gap:3px;padding:0 6px;height:20px;border-radius:4px;background:var(--accent-subtle);color:var(--accent-text);border:1px solid var(--accent-border);font-size:12px;font-weight:500;white-space:nowrap;vertical-align:baseline}
+.var .ico{width:11px;height:11px}
+.dot{width:12px;height:12px;border:1.6px solid var(--text3);border-radius:50%;flex:none}
+.av{width:18px;height:18px;border-radius:50%;background:var(--grey-chip);color:var(--grey-text);display:inline-grid;place-items:center;font-size:9px;font-weight:700;flex:none}
+.muted{color:var(--text3)}
+.small{font-size:12px}
+
+/* Templates page */
+.banner{display:flex;align-items:center;gap:8px;margin:12px 16px 0;padding:8px 12px;border-radius:6px;background:var(--warning-subtle);color:var(--warning)}
+.banner .btn{margin-inline-start:auto;color:var(--text);background:var(--surface)}
+.cols{display:flex;flex:1;min-height:0}
+.list{flex:1;min-width:0}
+.grp{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--layer);border-block:1px solid var(--divider);font-weight:600;margin-top:12px}
+.grp:first-child{margin-top:0;border-block-start:0}
+.grp span.n{color:var(--text3);font-weight:400}
+.row{display:grid;grid-template-columns:28px minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.1fr);gap:12px;align-items:center;padding:9px 16px;border-block-end:1px solid var(--divider)}
+.row.sel{background:var(--accent-subtle)}
+.row .ic{width:28px;height:28px;border-radius:6px;background:var(--layer);display:grid;place-items:center;color:var(--text2)}
+.row .nm{font-weight:500}
+.row .nm small{display:block;font-weight:400;color:var(--text3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .acts{display:none}
+.row>span{min-width:0}.row .chip{max-width:100%;height:auto;white-space:normal}
+.peek{width:340px;flex:none;border-inline-start:1px solid var(--divider);padding:14px 16px;background:var(--surface)}
+.peek h3{margin:0 0 2px;font-size:14px}
+.peek h4{margin:14px 0 6px;font-size:12px;color:var(--text3);font-weight:600}
+.tree{list-style:none;margin:0;padding:0}
+.tree li{display:flex;gap:6px;align-items:baseline;padding:3px 0}
+.tree li.sub{padding-inline-start:18px}
+.tree .n{color:var(--text3);font-size:11px;min-width:14px;text-align:end}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0}
+.kv dt{color:var(--text2)}.kv dd{margin:0;color:var(--text3)}
+
+/* Editor */
+.ed{display:grid;grid-template-columns:minmax(0,1fr) 370px;flex:1}
+.outline{padding:8px 0;min-width:0}
+.orow{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px 8px;padding:7px 16px;border-block-end:1px solid var(--divider);align-items:center}
+.orow.sub{padding-inline-start:44px}
+.orow.sel{background:var(--accent-subtle)}
+.orow .n{color:var(--text3);font-size:12px;text-align:center}
+.orow .ttl{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-weight:500}
+.orow .props{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.orow .dates{grid-column:2 / -1;display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--text3);font-size:12px}
+.orow .dates b{font-weight:500;color:var(--text2)}
+.calc{display:inline-flex;align-items:center;gap:4px}
+.add{display:flex;align-items:center;gap:8px;padding:9px 16px;padding-inline-start:44px;color:var(--text3)}
+.rcol{border-inline-start:1px solid var(--divider);display:flex;flex-direction:column;min-width:0}
+.tabs{display:flex;gap:4px;padding:8px 12px 0;border-block-end:1px solid var(--divider)}
+.tabs button{border:0;background:transparent;padding:6px 10px 8px;border-block-end:2px solid transparent;color:var(--text3)}
+.tabs button[aria-selected="true"]{color:var(--accent-text);border-color:var(--accent-text);font-weight:600}
+.pane{padding:12px}
+.rcol[data-tab="vars"] #pane-prev,.rcol[data-tab="prev"] #pane-vars{display:none}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 4px;border-block-end:1px solid var(--divider)}
+.vrow .meta{grid-column:1 / -1;color:var(--text3);font-size:12px}
+.pop{margin:0 16px 12px;margin-inline-start:44px;border:1px solid var(--control);border-radius:8px;background:var(--surface);box-shadow:var(--shadow);padding:12px 14px;max-width:560px}
+.pop h4{margin:0 0 8px;font-size:13px}
+.line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.pick{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--control);border-radius:6px;background:var(--surface)}
+.num{width:44px;justify-content:center}
+.rule{flex:1;min-width:240px;height:28px;display:flex;align-items:center;padding:0 8px;border:1px solid var(--control);border-radius:6px;font-family:var(--mono);font-size:12px;background:var(--layer);overflow:hidden;white-space:nowrap}
+.res{display:flex;gap:6px;align-items:center;color:var(--success);font-weight:500}
+.field{display:grid;grid-template-columns:118px 1fr;gap:6px 8px;align-items:center;margin-bottom:8px}
+.field label{color:var(--text2)}
+.input{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--control);border-radius:6px;background:var(--surface);min-width:0}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{padding:5px 0;border-block-end:1px solid var(--divider)}
+.plan li.sub{padding-inline-start:16px}
+.plan .t{font-weight:500}
+.plan .d{color:var(--text3);font-size:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.plan .skip{color:var(--warning)}
+.tl{direction:ltr;margin-top:10px;border:1px solid var(--divider);border-radius:6px;overflow:hidden}
+.tl .ax{display:grid;grid-template-columns:repeat(6,1fr);background:var(--layer);color:var(--text3);font-size:11px;border-block-end:1px solid var(--divider)}
+.tl .ax span{padding:3px 4px;border-inline-start:1px solid var(--divider)}
+.tl .ax span:first-child{border:0}
+.tl .lane{position:relative;height:20px;border-block-end:1px solid var(--divider);background:repeating-linear-gradient(to right,transparent 0,transparent calc(100%/6 - 1px),var(--divider) calc(100%/6 - 1px),var(--divider) calc(100%/6))}
+.tl .lane:last-child{border:0}
+.tl .bar{position:absolute;top:5px;height:10px;border-radius:3px;background:var(--accent);min-width:6px}
+.tl .bar.pt{width:8px;height:8px;top:6px;border-radius:2px;transform:rotate(45deg);background:var(--accent-text)}
+.tl .lane b{position:absolute;top:2px;font-size:10px;font-weight:500;color:var(--text3);white-space:nowrap}
+.foot{color:var(--text3);font-size:12px;margin-top:10px}
+
+/* Window */
+.scrim{background:var(--control);background:color-mix(in srgb,var(--text) 22%,var(--canvas));border-radius:12px;padding:28px 16px;display:grid;place-items:start center}
+.win{width:min(900px,100%);background:var(--surface);border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--divider)}
+.win .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-block-end:1px solid var(--divider)}
+.win .body{display:grid;grid-template-columns:1fr 1fr}
+.win .body>div{padding:14px 16px;min-width:0}
+.win .body>div+div{border-inline-start:1px solid var(--divider);background:var(--layer)}
+.win h3{margin:0 0 10px;font-size:12px;color:var(--text3);font-weight:600}
+.win .left{padding:8px 16px;border-block-start:1px solid var(--divider);color:var(--warning);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.win .bot{display:flex;gap:8px;align-items:center;padding:12px 16px;border-block-start:1px solid var(--divider)}
+.radio{display:inline-flex;gap:14px}
+.radio span{display:inline-flex;gap:5px;align-items:center}
+.radio i{width:13px;height:13px;border-radius:50%;border:1.6px solid var(--control);display:inline-block}
+.radio i.on{border:4px solid var(--accent)}
+
+/* Many */
+.lead{padding:10px 16px;color:var(--text2)}
+.gridwrap{overflow-x:auto;border-block:1px solid var(--divider)}
+table.grid{border-collapse:collapse;width:100%;min-width:1040px}
+.grid th,.grid td{border-inline-end:1px solid var(--divider);border-block-end:1px solid var(--divider);padding:0;text-align:start;height:34px;white-space:nowrap}
+.grid th{background:var(--layer);font-weight:600;color:var(--text2);padding:0 10px;font-size:12px}
+.grid th small{font-weight:400;color:var(--text3);margin-inline-start:4px}
+.grid td.rn,.grid th.rn{width:36px;text-align:center;color:var(--text3);padding:0}
+.cell{display:flex;align-items:center;gap:6px;height:33px;padding:0 10px;outline-offset:-2px}
+.cell.focus{outline:2px solid var(--accent-text)}
+.cell.err{outline:2px solid var(--danger);color:var(--danger);background:var(--danger-subtle)}
+.cell.empty{color:var(--placeholder)}
+.grid td.out{color:var(--text3);background:var(--layer);padding:0 10px}
+.grid tr.msg td{height:auto;padding:5px 10px 7px;color:var(--danger);white-space:normal;background:var(--surface)}
+.grid tr.msg span{display:inline-flex;gap:5px;align-items:center;margin-inline-end:18px}
+.handle{position:relative}
+.handle:after{content:"";position:absolute;inset-block-end:-3px;inset-inline-end:-3px;width:7px;height:7px;background:var(--accent-text);border:1px solid var(--surface)}
+.mfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}
+.mfoot .sp{flex:1}
+.after{margin:16px;border:1px solid var(--divider);border-radius:8px;overflow:hidden}
+.after h3{margin:0;padding:8px 12px;font-size:12px;background:var(--layer);color:var(--text3);border-block-end:1px solid var(--divider)}
+.arow{display:grid;grid-template-columns:36px 170px 150px 1fr;gap:10px;align-items:center;padding:7px 12px;border-block-end:1px solid var(--divider)}
+.arow a{color:var(--accent-text)}
+.bar-p{height:6px;border-radius:3px;background:var(--divider);overflow:hidden;width:180px}
+.bar-p i{display:block;height:100%;width:75%;background:var(--accent)}
+
+@media (max-width:900px){
+  .side,.peek{display:none}.main{margin-inline-start:8px}
+  .row{grid-template-columns:28px 1fr auto}.row .c3,.row .c4,.row .c5{display:none}
+  .ed,.win .body{grid-template-columns:1fr}.rcol,.win .body>div+div{border-inline-start:0;border-block-start:1px solid var(--divider)}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tpl" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M2.5 6.5h11M6.5 6.5v7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.4 2.6-3.5 5-3.5s4.4 1.1 5 3.5"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 16 16"><rect x="2" y="5" width="12" height="8.5" rx="1.5"/><path d="M6 5V3.5h4V5"/></symbol>
+  <symbol id="i-cycle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5A5.5 5.5 0 0 1 13.5 8H8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-item" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="m5.5 8 1.8 1.8L10.7 6.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 16 16"><path d="M3 4h4M5 2v4M9.5 4h3.5M3.3 10.3l3.4 3.4M6.7 10.3l-3.4 3.4M9.5 11h3.5M9.5 13.3h3.5"/></symbol>
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M3.5 4h9M8 4v8.5"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 16 16"><rect x="1.5" y="4.5" width="13" height="7" rx="3.5"/><circle cx="11" cy="8" r="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+  <symbol id="i-more" viewBox="0 0 16 16"><circle cx="3.5" cy="8" r="1" fill="currentColor"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="12.5" cy="8" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3M8 11.3v.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 16 16"><path d="M3 7a4 4 0 0 1 4-4h5M10 1l2 2-2 2M13 9a4 4 0 0 1-4 4H4M6 15l-2-2 2-2"/></symbol>
+  <symbol id="i-prio" viewBox="0 0 16 16"><path d="M3.5 12.5v-3M8 12.5v-6M12.5 12.5v-9"/></symbol>
+  <symbol id="i-back" viewBox="0 0 16 16"><path d="m9.5 4-4 4 4 4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4.5 4.5 7 7M11.5 4.5l-7 7"/></symbol>
+  <symbol id="i-if" viewBox="0 0 16 16"><path d="M3 3v4a3 3 0 0 0 3 3h7M10.5 7.5 13 10l-2.5 2.5"/></symbol>
+</svg>
+
+<div class="mock" role="toolbar" aria-label="Mockup controls">
+  <h1 data-ar="القوالب: نموذج التصميم (FR-24)">Templates: design mockup (FR-24)</h1>
+  <div class="seg" id="nav">
+    <button data-show="page" aria-pressed="true" data-ar="صفحة القوالب">Templates page</button>
+    <button data-show="editor" aria-pressed="false" data-ar="المحرر">Editor</button>
+    <button data-show="use" aria-pressed="false" data-ar="استخدام مرة واحدة">Use once</button>
+    <button data-show="many" aria-pressed="false" data-ar="إنشاء عدة">Create many</button>
+  </div>
+  <span class="sp"></span>
+  <div class="seg" id="lang"><button data-lang="en" aria-pressed="true">English</button><button data-lang="ar" aria-pressed="false">العربية</button></div>
+  <div class="seg" id="theme"><button data-theme="light" aria-pressed="true" data-ar="فاتح">Light</button><button data-theme="dark" aria-pressed="false" data-ar="داكن">Dark</button></div>
+</div>
+<p class="note" data-ar="رُسم هذا النموذج يدويًا من رموز التصميم في القسم 2 من design-ui.md، وليس صورة من التطبيق وهو يعمل. تاريخ اليوم فيه الخميس 17 ديسمبر 2026، وأيام العمل من الأحد إلى الخميس. في المنتج لأسماء الأشخاص والمشاريع لغة واحدة؛ هنا تظهر باللغتين لتكتمل الصورة.">Drawn by hand from the tokens of section 2 of design-ui.md. It is not a picture of the running app. Today is Thursday 17 December 2026 here, and working days are Sunday to Thursday. In the product the names of people and projects have one language; here they are shown in both so that the picture is whole.</p>
+
+<!-- 1. The Templates page -->
+<section class="screen" id="s-page">
+  <h2 data-ar="1. صفحة القوالب">1. The Templates page</h2>
+  <p class="cap" data-ar="صفحة واحدة في قسم مساحة العمل تحت «المشاريع». اختيار صف يعرض ما بداخله قبل استخدامه.">One page in the Workspace section, under Projects. Selecting a row shows what is inside before it is used.</p>
+  <div class="app">
+    <nav class="side" aria-label="Sidebar">
+      <div class="ws"><i>A</i><span data-ar="أكمي">Acme</span></div>
+      <div class="new"><svg class="ico"><use href="#i-plus"/></svg><span data-ar="عنصر عمل جديد">New work item</span></div>
+      <a href="#s-page"><svg class="ico"><use href="#i-home"/></svg><span data-ar="الرئيسية">Home</span></a>
+      <a href="#s-page"><svg class="ico"><use href="#i-user"/></svg><span data-ar="عملك">Your work</span></a>
+      <div class="sec" data-ar="مساحة العمل">Workspace</div>
+      <a href="#s-page"><svg class="ico"><use href="#i-brief"/></svg><span data-ar="المشاريع">Projects</span></a>
+      <a href="#s-page" aria-current="page"><svg class="ico"><use href="#i-tpl"/></svg><span data-ar="القوالب">Templates</span></a>
+      <a href="#s-page"><svg class="ico"><use href="#i-more"/></svg><span data-ar="المزيد">More</span></a>
+      <div class="sec" data-ar="المشاريع">Projects</div>
+      <a class="pj" href="#s-page"><i class="pm a">P</i><span data-ar="شؤون الموظفين">People operations</span></a>
+      <a class="pj" href="#s-page"><i class="pm b">W</i><span data-ar="تجديد الموقع">Website renewal</span></a>
+      <a class="pj" href="#s-page"><i class="pm c">F</i><span data-ar="المالية">Finance</span></a>
+    </nav>
+    <div class="main">
+      <div class="head">
+        <div class="title"><svg class="ico"><use href="#i-tpl"/></svg><span data-ar="القوالب">Templates</span></div>
+        <span class="sp"></span>
+        <div class="search"><svg class="ico sm"><use href="#i-search"/></svg><span data-ar="بحث">Search</span></div>
+        <button class="btn"><span data-ar="النوع">Kind</span><svg class="ico sm"><use href="#i-down"/></svg></button>
+        <button class="btn"><span data-ar="المصدر">From</span><svg class="ico sm"><use href="#i-down"/></svg></button>
+        <button class="btn"><span data-ar="العرض">Display</span><svg class="ico sm"><use href="#i-down"/></svg></button>
+        <button class="btn primary"><svg class="ico sm"><use href="#i-plus"/></svg><span data-ar="قالب جديد">New template</span></button>
+      </div>
+      <div class="banner"><svg class="ico"><use href="#i-cal"/></svg><span data-ar="أيام العمل من الأحد إلى الخميس، ويلزم تأكيدها أو تغييرها.">Working days are Sunday to Thursday. Confirm or change them.</span><button class="btn sm" data-ar="فتح الإعدادات">Open the settings</button></div>
+      <div class="cols" style="margin-top:12px">
+        <div class="list">
+          <div class="grp"><span data-ar="عناصر العمل">Work items</span><span class="n">4</span></div>
+          <div class="row sel">
+            <span class="ic"><svg class="ico"><use href="#i-user"/></svg></span>
+            <span class="nm"><span data-ar="تهيئة موظف جديد">Onboarding a new employee</span><small data-ar="كل ما يلزم قبل اليوم الأول وبعده">Everything before and after the first day</small></span>
+            <span class="c3 muted" data-ar="12 عنصر عمل · 7 متغيرات">12 work items · 7 variables</span>
+            <span class="c4"><span class="chip" data-ar="الجميع">Everyone</span></span>
+            <span class="c5 muted" data-ar="استُخدم 14 مرة، آخرها في 12 ديسمبر">Used 14 times, last on 12 Dec</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-calc"/></svg></span>
+            <span class="nm"><span data-ar="الإقفال الشهري">Monthly closing</span><small data-ar="خطوات إقفال الحسابات حول نهاية الشهر">The steps of closing the books around the month's end</small></span>
+            <span class="c3 muted" data-ar="9 عناصر عمل · 3 متغيرات">9 work items · 3 variables</span>
+            <span class="c4"><span class="chip" data-ar="إدارة المالية">Finance department</span></span>
+            <span class="c5 muted"><span class="calc"><svg class="ico sm"><use href="#i-repeat"/></svg><span data-ar="يتكرر شهريًا، والقادم في 24 ديسمبر">Repeats monthly, next on 24 Dec</span></span></span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-item"/></svg></span>
+            <span class="nm"><span data-ar="بلاغ عن خلل">Bug report</span><small data-ar="خطوات إعادة الخلل وما كان متوقعًا">Steps to see the bug, and what was expected</small></span>
+            <span class="c3 muted" data-ar="عنصر عمل واحد · متغيران">1 work item · 2 variables</span>
+            <span class="c4"><span class="chip" data-ar="أعضاء «تجديد الموقع»">Members of Website renewal</span></span>
+            <span class="c5 muted" data-ar="لم يُستخدم بعد">Not used yet</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-list"/></svg></span>
+            <span class="nm"><span data-ar="متابعة طلب شراء">Purchase follow-up</span><small data-ar="من عرض السعر إلى الاستلام">From the quote to the delivery</small></span>
+            <span class="c3 muted" data-ar="4 عناصر عمل · 3 متغيرات">4 work items · 3 variables</span>
+            <span class="c4"><span class="chip plain" data-ar="خاص">Private</span></span>
+            <span class="c5 muted" data-ar="استُخدم مرتين، آخرهما في 3 ديسمبر">Used 2 times, last on 3 Dec</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="grp"><span data-ar="الدورات">Cycles</span><span class="n">2</span></div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-cycle"/></svg></span>
+            <span class="nm"><span data-ar="إصدار برمجي">Software release</span><small data-ar="دورة من أسبوعين تنتهي يوم الإصدار">A cycle of two weeks that ends on the release date</small></span>
+            <span class="c3 muted" data-ar="10 عناصر عمل · 3 متغيرات">10 work items · 3 variables</span>
+            <span class="c4"><span class="chip ok" data-ar="مثال">Example</span></span>
+            <span class="c5 muted" data-ar="استُخدم 6 مرات، آخرها في 9 ديسمبر">Used 6 times, last on 9 Dec</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-cycle"/></svg></span>
+            <span class="nm"><span data-ar="مراجعة ربع سنوية">Quarterly review</span><small data-ar="دورة من ثلاثة أسابيع">A cycle of three weeks</small></span>
+            <span class="c3 muted" data-ar="6 عناصر عمل · متغيران">6 work items · 2 variables</span>
+            <span class="c4"><span class="chip plain" data-ar="خاص">Private</span></span>
+            <span class="c5"><span class="chip warn" data-ar="مسودة، لم تُنشر بعد">Draft. Not published yet.</span></span>
+            <span class="acts"><button class="btn sm" disabled data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="grp"><span data-ar="المشاريع">Projects</span><span class="n">2</span></div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-brief"/></svg></span>
+            <span class="nm"><span data-ar="مشروع عميل">Client project</span><small data-ar="من اجتماع الانطلاق إلى التسليم">From the kickoff to the handover</small></span>
+            <span class="c3 muted" data-ar="24 عنصر عمل · 3 وحدات · 5 متغيرات">24 work items · 3 modules · 5 variables</span>
+            <span class="c4"><span class="chip ok" data-ar="مثال">Example</span></span>
+            <span class="c5 muted" data-ar="استُخدم 3 مرات، آخرها في 30 نوفمبر">Used 3 times, last on 30 Nov</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+          <div class="row">
+            <span class="ic"><svg class="ico"><use href="#i-cal"/></svg></span>
+            <span class="nm"><span data-ar="فعالية">Event</span><small data-ar="كل شيء يُحسب رجوعًا من يوم الفعالية">Everything is counted back from the day of the event</small></span>
+            <span class="c3 muted" data-ar="30 عنصر عمل · 4 وحدات · 5 متغيرات">30 work items · 4 modules · 5 variables</span>
+            <span class="c4"><span class="chip ok" data-ar="مثال">Example</span></span>
+            <span class="c5 muted" data-ar="لم يُستخدم بعد">Not used yet</span>
+            <span class="acts"><button class="btn sm" data-ar="استخدام">Use</button><button class="btn sm ghost" aria-label="More"><svg class="ico sm"><use href="#i-more"/></svg></button></span>
+          </div>
+        </div>
+        <aside class="peek" aria-label="Inside the template">
+          <h3 data-ar="تهيئة موظف جديد">Onboarding a new employee</h3>
+          <div class="muted small" data-ar="عنصر عمل · الإصدار 3 · المالك سارة حداد">Work item · version 3 · owned by Sara Haddad</div>
+          <div class="line"><button class="btn primary sm" data-ar="استخدام">Use</button><button class="btn sm" data-ar="إنشاء عدة">Create many</button><button class="btn sm" data-ar="فتح">Open</button></div>
+          <h4 data-ar="ما بداخله">What is inside</h4>
+          <ul class="tree">
+            <li><span class="n">1</span><span><span data-ar="تهيئة">Onboard</span> <span class="var" data-ar="الموظف">Employee</span></span></li>
+            <li class="sub"><span class="n">2</span><span><span data-ar="طلب حاسوب للموظف">Order a laptop for</span> <span class="var" data-ar="الموظف">Employee</span></span></li>
+            <li class="sub"><span class="n">3</span><span data-ar="إنشاء الحسابات">Create the accounts</span></li>
+            <li class="sub"><span class="n">4</span><span data-ar="تجهيز المكتب وبطاقة الدخول">Prepare the desk and the access card</span></li>
+            <li class="sub"><span class="n">5</span><span data-ar="إرسال رسالة الترحيب">Send the welcome email</span></li>
+            <li class="sub muted"><span class="n"></span><span data-ar="و7 عناصر فرعية أخرى">and 7 more sub-items</span></li>
+          </ul>
+          <h4 data-ar="ما يُملأ عند الاستخدام">What you fill in</h4>
+          <dl class="kv">
+            <dt data-ar="الموظف">Employee</dt><dd data-ar="نص، مطلوب">Text, required</dd>
+            <dt data-ar="أول يوم عمل">First day</dt><dd data-ar="تاريخ، مطلوب">Date, required</dd>
+            <dt data-ar="المدير">Manager</dt><dd data-ar="شخص، مطلوب">Person, required</dd>
+            <dt data-ar="مسؤول التقنية">IT contact</dt><dd data-ar="شخص">Person</dd>
+            <dt data-ar="الزميل المرافق">Buddy</dt><dd data-ar="شخص">Person</dd>
+            <dt data-ar="يحتاج إلى حاسوب">Needs a laptop</dt><dd data-ar="نعم أو لا">Yes or no</dd>
+            <dt data-ar="مكان العمل">Works from</dt><dd data-ar="اختيار: المكتب، عن بُعد">Choice: Office, Remote</dd>
+          </dl>
+          <h4 data-ar="التواريخ">Dates</h4>
+          <div class="muted" data-ar="كل التواريخ تُحسب من «أول يوم عمل»: من أسبوع قبله إلى شهر ويوم بعده.">All dates are worked out from First day: from one week before it to one month and a day after it.</div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The editor -->
+<section class="screen" id="s-editor">
+  <h2 data-ar="2. المحرر">2. The editor</h2>
+  <p class="cap" data-ar="القالب يُكتب كما تظهر عناصر العمل في القائمة. المتغير شريحة، والتاريخ قاعدة تُختار بالكلمات أو تُكتب.">A template is written the way work items look in a list. A variable is a chip, and a date is a rule that is chosen in words or typed.</p>
+  <div class="app solo">
+    <div class="main">
+      <div class="head">
+        <a class="crumb" href="#s-page"><svg class="ico sm flip"><use href="#i-back"/></svg><span data-ar="القوالب">Templates</span></a>
+        <div class="title"><span data-ar="تهيئة موظف جديد">Onboarding a new employee</span></div>
+        <span class="chip" data-ar="عنصر عمل">Work item</span>
+        <span class="chip warn" data-ar="مسودة. تغييراتك لم تُنشر بعد.">Draft. Your changes are not published yet.</span>
+        <span class="sp"></span>
+        <button class="btn"><span data-ar="الإصدار 3">Version 3</span><svg class="ico sm"><use href="#i-down"/></svg></button>
+        <button class="btn" data-ar="مشاركة">Share</button>
+        <button class="btn" data-ar="استخدام">Use</button>
+        <button class="btn primary" data-ar="نشر">Publish</button>
+      </div>
+      <div class="ed">
+        <div class="outline" role="tree" aria-label="Work items of the template">
+          <div class="orow">
+            <span class="n">1</span>
+            <span class="ttl"><span data-ar="تهيئة">Onboard</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="chip"><svg class="ico sm"><use href="#i-prio"/></svg><span data-ar="متوسطة">Medium</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span><span class="var"><svg class="ico"><use href="#i-list"/></svg><span data-ar="مكان العمل">Works from</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="البدء:">Start:</b> <span data-ar="قبل «أول يوم عمل» بأسبوع">1 week before First day</span></span></span><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="بعد «أول يوم عمل» بشهر">1 month after First day</span></span></span></span>
+          </div>
+          <div class="orow sub sel">
+            <span class="n">2</span>
+            <span class="ttl"><span data-ar="طلب حاسوب للموظف">Order a laptop for</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="chip"><svg class="ico sm"><use href="#i-prio"/></svg><span data-ar="عالية">High</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="مسؤول التقنية">IT contact</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="قبل «أول يوم عمل» بـ 5 أيام عمل">5 working days before First day</span></span></span><span class="calc"><svg class="ico sm"><use href="#i-if"/></svg><span data-ar="فقط إذا كان «يحتاج إلى حاسوب» هو نعم">Only when Needs a laptop is Yes</span></span></span>
+          </div>
+          <div class="pop" role="dialog" aria-label="Date rule">
+            <h4 data-ar="تاريخ استحقاق العنصر 2">Due date of work item 2</h4>
+            <div class="seg"><button aria-pressed="false" data-ar="بلا تاريخ">No date</button><button aria-pressed="false" data-ar="تاريخ ثابت">A fixed date</button><button aria-pressed="true" data-ar="يُحسب">Worked out</button></div>
+            <div class="line">
+              <span class="pick num">5</span>
+              <span class="pick"><span data-ar="أيام عمل">working days</span><svg class="ico sm"><use href="#i-down"/></svg></span>
+              <span class="pick"><span data-ar="قبل">before</span><svg class="ico sm"><use href="#i-down"/></svg></span>
+              <span class="pick"><span class="var"><svg class="ico"><use href="#i-cal"/></svg><span data-ar="أول يوم عمل">First day</span></span><svg class="ico sm"><use href="#i-down"/></svg></span>
+            </div>
+            <div class="line"><span class="muted" data-ar="إذا وافق يوم عطلة:">If that is a day off:</span>
+              <div class="seg"><button aria-pressed="false" data-ar="يبقى كما هو">Keep it</button><button aria-pressed="false" data-ar="يوم العمل التالي">Next working day</button><button aria-pressed="true" data-ar="يوم العمل السابق">Working day before</button></div>
+            </div>
+            <div class="line"><span class="muted" data-ar="القاعدة">Rule</span><span class="rule ltr" dir="ltr">ONWORKDAY({{first_day}} - 5 working days, "previous")</span><button class="btn sm" data-ar="كتابتها يدويًا">Write it by hand</button></div>
+            <div class="res"><svg class="ico sm"><use href="#i-check"/></svg><span data-ar="بالقيم التجريبية: الأحد 24 يناير 2027">For the example values: Sun 24 Jan 2027</span></div>
+          </div>
+          <div class="orow sub">
+            <span class="n">3</span>
+            <span class="ttl"><span data-ar="إنشاء حسابات">Create the accounts for</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="مسؤول التقنية">IT contact</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="قبل «أول يوم عمل» بيومي عمل">2 working days before First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">4</span>
+            <span class="ttl"><span data-ar="تجهيز المكتب وبطاقة الدخول">Prepare the desk and the access card</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="قبل «أول يوم عمل» بيوم عمل واحد">1 working day before First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">5</span>
+            <span class="ttl"><span data-ar="إرسال رسالة الترحيب إلى">Send the welcome email to</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="قبل «أول يوم عمل» بـ 3 أيام">3 days before First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">6</span>
+            <span class="ttl"><span data-ar="استقبال">Welcome</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span><span data-ar="وجولة في المكتب">and show the office</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="الزميل المرافق">Buddy</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="في «أول يوم عمل»">On First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">7</span>
+            <span class="ttl"><span data-ar="توقيع العقد واستلام المستندات">Sign the contract and collect the documents</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="chip"><svg class="ico sm"><use href="#i-user"/></svg><span data-ar="منشئ العنصر">Whoever creates it</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="في «أول يوم عمل»">On First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">8</span>
+            <span class="ttl"><span data-ar="مرافقة">Walk</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span><span data-ar="في الأسبوع الأول">through the first week</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="الزميل المرافق">Buddy</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="البدء:">Start:</b> <span data-ar="في «أول يوم عمل»">On First day</span></span></span><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="بعد «أول يوم عمل» بأسبوع">1 week after First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">9</span>
+            <span class="ttl"><span data-ar="تحديد أهداف أول 90 يومًا">Set the goals for the first 90 days</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="بعد «أول يوم عمل» بأسبوعين">2 weeks after First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">10</span>
+            <span class="ttl"><span data-ar="إضافة">Enrol</span><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span><span data-ar="إلى كشف الرواتب">in the payroll</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="chip"><svg class="ico sm"><use href="#i-user"/></svg><span data-ar="منشئ العنصر">Whoever creates it</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span class="ltr" dir="ltr" style="font-family:var(--mono)">ONWORKDAY(MONTHEND({{first_day}}), "previous")</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">11</span>
+            <span class="ttl"><span data-ar="لقاء المتابعة بعد الشهر الأول">Check in after the first month</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="بعد «أول يوم عمل» بشهر">1 month after First day</span></span></span></span>
+          </div>
+          <div class="orow sub">
+            <span class="n">12</span>
+            <span class="ttl"><span data-ar="إغلاق التهيئة">Close the onboarding</span></span>
+            <span class="props"><span class="chip"><span class="dot"></span><span data-ar="للتنفيذ">Todo</span></span><span class="chip"><svg class="ico sm"><use href="#i-user"/></svg><span data-ar="منشئ العنصر">Whoever creates it</span></span></span>
+            <span class="dates"><span class="calc"><svg class="ico sm"><use href="#i-calc"/></svg><span><b data-ar="الاستحقاق:">Due:</b> <span data-ar="بعد استحقاق العنصر 11 بيوم واحد">1 day after the due date of 11</span></span></span><span data-ar="يبدأ بعد انتهاء العنصر 11">Starts after 11 is finished</span></span>
+          </div>
+          <div class="add"><svg class="ico sm"><use href="#i-plus"/></svg><span data-ar="إضافة عنصر عمل">Add a work item</span><span class="sp" style="flex:1"></span><span class="small" data-ar="لإدراج متغير تُكتب {{ أو يُضغط «متغير».">Type {{ or press "Variable" to put a variable in a title.</span></div>
+        </div>
+
+        <div class="rcol" id="rcol">
+          <div class="tabs" role="tablist">
+            <button role="tab" aria-selected="true" data-tab="vars" data-ar="المتغيرات">Variables</button>
+            <button role="tab" aria-selected="false" data-tab="prev" data-ar="معاينة">Preview</button>
+          </div>
+          <div class="pane" id="pane-vars">
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-text"/></svg><span data-ar="الموظف">Employee</span></span><span class="chip bad" data-ar="مطلوب">Required</span><span class="meta" data-ar="نص · مستخدم في 7 مواضع">Text · used in 7 places</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-cal"/></svg><span data-ar="أول يوم عمل">First day</span></span><span class="chip bad" data-ar="مطلوب">Required</span><span class="meta" data-ar="تاريخ · القيمة الافتراضية: بعد يوم الإنشاء بأسبوعين · مستخدم في 13 موضعًا">Date · default: 2 weeks after the day of creating · used in 13 places</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="المدير">Manager</span></span><span class="chip bad" data-ar="مطلوب">Required</span><span class="meta" data-ar="شخص · مستخدم في 5 مواضع">Person · used in 5 places</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="مسؤول التقنية">IT contact</span></span><span></span><span class="meta" data-ar="شخص · مستخدم في موضعين">Person · used in 2 places</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-user"/></svg><span data-ar="الزميل المرافق">Buddy</span></span><span></span><span class="meta" data-ar="شخص · المساعدة: زميل من الفريق نفسه يجيب عن الأسئلة اليومية">Person · help: a colleague of the same team who answers the daily questions</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-yes"/></svg><span data-ar="يحتاج إلى حاسوب">Needs a laptop</span></span><span></span><span class="meta" data-ar="نعم أو لا · القيمة الافتراضية: نعم · يقرر إنشاء العنصر 2">Yes or no · default: Yes · decides whether work item 2 is created</span></div>
+            <div class="vrow"><span class="var"><svg class="ico"><use href="#i-list"/></svg><span data-ar="مكان العمل">Works from</span></span><span></span><span class="meta" data-ar="اختيار: المكتب، عن بُعد · يضع وسمًا على العنصر 1">Choice: Office, Remote · sets a label on work item 1</span></div>
+            <div class="line"><button class="btn"><svg class="ico sm"><use href="#i-plus"/></svg><span data-ar="إضافة متغير">Add a variable</span></button></div>
+          </div>
+          <div class="pane" id="pane-prev">
+            <div class="muted small" style="margin-bottom:8px" data-ar="معاينة بقيم تجريبية: لينا منصور، أول يوم عمل الأحد 31 يناير 2027">Preview with example values: Lina Mansour, First day Sun 31 Jan 2027</div>
+            <ul class="plan">
+              <li><div class="t" data-ar="تهيئة لينا منصور">Onboard Lina Mansour</div><div class="d"><span data-ar="24 يناير إلى 28 فبراير">24 Jan to 28 Feb</span><span>·</span><span data-ar="سارة حداد">Sara Haddad</span></div></li>
+              <li class="sub"><div class="t" data-ar="طلب حاسوب للموظف لينا منصور">Order a laptop for Lina Mansour</div><div class="d"><span data-ar="الأحد 24 يناير">Sun 24 Jan</span><span>·</span><span data-ar="عمر خليل">Omar Khalil</span></div></li>
+              <li class="sub"><div class="t" data-ar="لقاء المتابعة بعد الشهر الأول">Check in after the first month</div><div class="d"><span data-ar="الأحد 28 فبراير">Sun 28 Feb</span><span>·</span><span data-ar="فبراير ليس فيه يوم 31">February has no 31st</span></div></li>
+            </ul>
+            <div class="tl" aria-label="Timeline">
+              <div class="ax"><span data-ar="24 يناير">24 Jan</span><span data-ar="31 يناير">31 Jan</span><span data-ar="7 فبراير">7 Feb</span><span data-ar="14 فبراير">14 Feb</span><span data-ar="21 فبراير">21 Feb</span><span data-ar="28 فبراير">28 Feb</span></div>
+              <div class="lane"><span class="bar" style="left:0;width:83.3%"></span></div>
+              <div class="lane"><span class="bar pt" style="left:0"></span><b style="left:16px">2</b></div>
+              <div class="lane"><span class="bar pt" style="left:7.1%"></span><b style="left:calc(7.1% + 14px)">3</b></div>
+              <div class="lane"><span class="bar pt" style="left:9.5%"></span><b style="left:calc(9.5% + 14px)">4, 5</b></div>
+              <div class="lane"><span class="bar pt" style="left:16.7%"></span><b style="left:calc(16.7% + 14px)">6, 7, 10</b></div>
+              <div class="lane"><span class="bar" style="left:16.7%;width:16.7%"></span><b style="left:calc(33.4% + 6px)">8</b></div>
+              <div class="lane"><span class="bar pt" style="left:50%"></span><b style="left:calc(50% + 14px)">9</b></div>
+              <div class="lane"><span class="bar pt" style="left:83.3%"></span><b style="left:calc(83.3% + 14px)">11, 12</b></div>
+            </div>
+            <div class="foot" data-ar="المعاينة لا تحفظ شيئًا. المخطط الزمني لا ينعكس اتجاهه في العربية.">Nothing is saved by a preview. The timeline keeps its direction in Arabic.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Using one -->
+<section class="screen" id="s-use">
+  <h2 data-ar="3. استخدام القالب مرة واحدة">3. Using a template once</h2>
+  <p class="cap" data-ar="نافذة «عنصر عمل جديد» نفسها. عند اختيار قالب يظهر ما سيُنشأ بجانب ما يُملأ.">Plane's own New work item window. With a template chosen, what will be created stands beside what is filled in.</p>
+  <div class="scrim">
+    <div class="win" role="dialog" aria-label="New from template">
+      <div class="top">
+        <span class="chip"><i class="pm a">P</i><span data-ar="شؤون الموظفين">People operations</span><svg class="ico sm"><use href="#i-down"/></svg></span>
+        <span class="chip" style="border-color:var(--accent-border);color:var(--accent-text)"><svg class="ico sm"><use href="#i-tpl"/></svg><span data-ar="من قالب: تهيئة موظف جديد">From template: Onboarding a new employee</span><svg class="ico sm"><use href="#i-x"/></svg></span>
+      </div>
+      <div class="body">
+        <div>
+          <h3 data-ar="البيانات المطلوبة">Fill in</h3>
+          <div class="field"><label data-ar="الموظف *">Employee *</label><span class="input" data-ar="لينا منصور">Lina Mansour</span></div>
+          <div class="field"><label data-ar="أول يوم عمل *">First day *</label><span class="input"><svg class="ico sm"><use href="#i-cal"/></svg><span data-ar="31 يناير 2027">31 Jan 2027</span></span></div>
+          <div class="field"><label data-ar="المدير *">Manager *</label><span class="input"><span class="av" data-ar="س">S</span><span data-ar="سارة حداد">Sara Haddad</span></span></div>
+          <div class="field"><label data-ar="مسؤول التقنية">IT contact</label><span class="input"><span class="av" data-ar="ع">O</span><span data-ar="عمر خليل">Omar Khalil</span></span></div>
+          <div class="field"><label data-ar="الزميل المرافق">Buddy</label><span class="input" style="color:var(--placeholder)" data-ar="اختيار شخص">Choose a person</span></div>
+          <div class="field"><label data-ar="يحتاج إلى حاسوب">Needs a laptop</label><span class="radio"><span><i class="on"></i><span data-ar="نعم">Yes</span></span><span><i></i><span data-ar="لا">No</span></span></span></div>
+          <div class="field"><label data-ar="مكان العمل">Works from</label><span class="input"><span data-ar="المكتب">Office</span><span style="flex:1"></span><svg class="ico sm"><use href="#i-down"/></svg></span></div>
+        </div>
+        <div>
+          <h3 data-ar="ما سيُنشأ">What will be created</h3>
+          <ul class="plan">
+            <li><div class="t" data-ar="تهيئة لينا منصور">Onboard Lina Mansour</div><div class="d"><span data-ar="24 يناير إلى 28 فبراير">24 Jan to 28 Feb</span><span>·</span><span data-ar="سارة حداد">Sara Haddad</span><span>·</span><span class="chip" data-ar="المكتب">Office</span></div></li>
+            <li class="sub"><div class="t" data-ar="طلب حاسوب للموظف لينا منصور">Order a laptop for Lina Mansour</div><div class="d"><span data-ar="الاستحقاق الأحد 24 يناير">Due Sun 24 Jan</span><span>·</span><span data-ar="عمر خليل">Omar Khalil</span></div></li>
+            <li class="sub"><div class="t" data-ar="إنشاء حسابات لينا منصور">Create the accounts for Lina Mansour</div><div class="d"><span data-ar="الاستحقاق الأربعاء 27 يناير">Due Wed 27 Jan</span><span>·</span><span data-ar="عمر خليل">Omar Khalil</span></div></li>
+            <li class="sub"><div class="t" data-ar="استقبال لينا منصور وجولة في المكتب">Welcome Lina Mansour and show the office</div><div class="d"><span data-ar="الاستحقاق الأحد 31 يناير">Due Sun 31 Jan</span><span>·</span><span class="skip" data-ar="بلا مكلَّف لأن «الزميل المرافق» فارغ">Nobody assigned: Buddy is empty</span></div></li>
+            <li class="sub"><div class="t" data-ar="لقاء المتابعة بعد الشهر الأول">Check in after the first month</div><div class="d"><span data-ar="الاستحقاق الأحد 28 فبراير">Due Sun 28 Feb</span><span>·</span><span data-ar="سارة حداد">Sara Haddad</span></div></li>
+          </ul>
+          <div class="line"><span class="muted" data-ar="12 عنصر عمل، من 24 يناير إلى 1 مارس">12 work items, from 24 Jan to 1 Mar</span><span style="flex:1"></span><div class="seg"><button aria-pressed="true" data-ar="قائمة">List</button><button aria-pressed="false" data-ar="مخطط زمني">Timeline</button></div></div>
+        </div>
+      </div>
+      <div class="left"><svg class="ico sm"><use href="#i-alert"/></svg><span data-ar="لن يُضاف الوسم «المكتب» لأنه غير موجود في «شؤون الموظفين».">Left out: the label "Office" does not exist in People operations.</span><button class="btn sm" style="color:var(--text)" data-ar="إنشاء الوسم الناقص">Create the missing label</button></div>
+      <div class="bot"><button class="btn" data-ar="إنشاء عدة">Create many</button><span style="flex:1"></span><button class="btn ghost" data-ar="تجاهل">Discard</button><button class="btn primary" data-ar="إنشاء 12 عنصر عمل">Create 12 work items</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Many -->
+<section class="screen" id="s-many">
+  <h2 data-ar="4. إنشاء عدة دفعة واحدة">4. Creating many at once</h2>
+  <p class="cap" data-ar="صف لكل نسخة وعمود لكل متغير. الخطأ يظهر عند خليّته، ولا يُنشأ شيء قبل تصحيحه.">One row for each instance, one column for each variable. A problem shows at its cell, and nothing is created before it is corrected.</p>
+  <div class="app solo">
+    <div class="main">
+      <div class="head">
+        <a class="crumb" href="#s-editor"><svg class="ico sm flip"><use href="#i-back"/></svg><span data-ar="تهيئة موظف جديد">Onboarding a new employee</span></a>
+        <div class="title" data-ar="إنشاء عدة">Create many</div>
+        <span class="sp"></span>
+        <span class="chip" data-ar="الإصدار 3">Version 3</span>
+        <span class="chip"><i class="pm a">P</i><span data-ar="شؤون الموظفين">People operations</span><svg class="ico sm"><use href="#i-down"/></svg></span>
+      </div>
+      <div class="lead" data-ar="يمكن لصق صفوف من جدول بيانات أو الكتابة مباشرة. كل صف ينشئ عنصر عمل واحدًا مع عناصره الفرعية.">Paste rows from a spreadsheet, or type. One row creates one work item with its sub-items.</div>
+      <div class="gridwrap">
+        <table class="grid" role="grid">
+          <thead><tr>
+            <th class="rn">#</th>
+            <th><span data-ar="الموظف">Employee</span><small>*</small></th>
+            <th><span data-ar="أول يوم عمل">First day</span><small>*</small></th>
+            <th><span data-ar="المدير">Manager</span><small>*</small></th>
+            <th data-ar="مسؤول التقنية">IT contact</th>
+            <th data-ar="الزميل المرافق">Buddy</th>
+            <th data-ar="يحتاج إلى حاسوب">Needs a laptop</th>
+            <th data-ar="مكان العمل">Works from</th>
+            <th data-ar="ما سيُنشأ">Creates</th>
+          </tr></thead>
+          <tbody>
+            <tr><td class="rn">1</td>
+              <td><div class="cell" data-ar="لينا منصور">Lina Mansour</div></td>
+              <td><div class="cell" data-ar="31 يناير 2027">31 Jan 2027</div></td>
+              <td><div class="cell"><span class="av" data-ar="س">S</span><span data-ar="سارة حداد">Sara Haddad</span></div></td>
+              <td><div class="cell focus handle" tabindex="0"><span class="av" data-ar="ع">O</span><span data-ar="عمر خليل">Omar Khalil</span></div></td>
+              <td><div class="cell"><span class="av" data-ar="هـ">H</span><span data-ar="هدى السيد">Huda Al-Sayed</span></div></td>
+              <td><div class="cell" data-ar="نعم">Yes</div></td>
+              <td><div class="cell" data-ar="المكتب">Office</div></td>
+              <td class="out" data-ar="12 عنصر عمل · 24 يناير إلى 1 مارس">12 work items · 24 Jan to 1 Mar</td></tr>
+            <tr><td class="rn">2</td>
+              <td><div class="cell" data-ar="يوسف درويش">Yusuf Darwish</div></td>
+              <td><div class="cell" data-ar="31 يناير 2027">31 Jan 2027</div></td>
+              <td><div class="cell"><span class="av" data-ar="س">S</span><span data-ar="سارة حداد">Sara Haddad</span></div></td>
+              <td><div class="cell"><span class="av" data-ar="ع">O</span><span data-ar="عمر خليل">Omar Khalil</span></div></td>
+              <td><div class="cell empty">—</div></td>
+              <td><div class="cell" data-ar="لا">No</div></td>
+              <td><div class="cell" data-ar="عن بُعد">Remote</div></td>
+              <td class="out" data-ar="11 عنصر عمل · 24 يناير إلى 1 مارس">11 work items · 24 Jan to 1 Mar</td></tr>
+            <tr><td class="rn">3</td>
+              <td><div class="cell" data-ar="ريم ناصر">Reem Nasser</div></td>
+              <td><div class="cell" data-ar="14 فبراير 2027">14 Feb 2027</div></td>
+              <td><div class="cell err" aria-invalid="true"><svg class="ico sm"><use href="#i-alert"/></svg><span class="ltr" dir="ltr">sam</span></div></td>
+              <td><div class="cell"><span class="av" data-ar="ع">O</span><span data-ar="عمر خليل">Omar Khalil</span></div></td>
+              <td><div class="cell"><span class="av" data-ar="م">M</span><span data-ar="منى عزيز">Mona Aziz</span></div></td>
+              <td><div class="cell" data-ar="نعم">Yes</div></td>
+              <td><div class="cell err" aria-invalid="true"><svg class="ico sm"><use href="#i-alert"/></svg><span data-ar="مختلط">Hybrid</span></div></td>
+              <td class="out">—</td></tr>
+            <tr class="msg"><td></td><td colspan="8"><span><svg class="ico sm"><use href="#i-alert"/></svg><span data-ar="المدير: لا أحد باسم «sam». يلزم عنوان البريد الإلكتروني.">Manager: nobody is called "sam". Use the email address.</span></span><span><svg class="ico sm"><use href="#i-alert"/></svg><span data-ar="مكان العمل: «مختلط» ليس من الخيارات: المكتب، عن بُعد.">Works from: "Hybrid" is not one of: Office, Remote.</span></span></td></tr>
+            <tr><td class="rn">4</td>
+              <td><div class="cell" data-ar="طارق صالح">Tariq Saleh</div></td>
+              <td><div class="cell" data-ar="14 فبراير 2027">14 Feb 2027</div></td>
+              <td><div class="cell"><span class="av" data-ar="م">M</span><span data-ar="منى عزيز">Mona Aziz</span></div></td>
+              <td><div class="cell"><span class="av" data-ar="ع">O</span><span data-ar="عمر خليل">Omar Khalil</span></div></td>
+              <td><div class="cell empty">—</div></td>
+              <td><div class="cell" data-ar="نعم">Yes</div></td>
+              <td><div class="cell" data-ar="المكتب">Office</div></td>
+              <td class="out" data-ar="12 عنصر عمل · 7 فبراير إلى 15 مارس">12 work items · 7 Feb to 15 Mar</td></tr>
+            <tr><td class="rn"><svg class="ico sm"><use href="#i-plus"/></svg></td><td colspan="8"><div class="cell empty" data-ar="إضافة صف">Add a row</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mfoot">
+        <span data-ar="4 صفوف و35 عنصر عمل حتى الآن.">4 rows, 35 work items so far.</span>
+        <span style="color:var(--danger)" class="calc"><svg class="ico sm"><use href="#i-alert"/></svg><span data-ar="خليتان تحتاجان إلى تصحيح.">2 cells need correcting.</span></span>
+        <span class="sp"></span>
+        <span class="muted small" data-ar="تعبئة لأسفل: Ctrl+D">Fill down: Ctrl+D</span>
+        <button class="btn" data-ar="معاينة الصف 1">Preview of row 1</button>
+        <button class="btn primary" disabled data-ar="إنشاء 4">Create 4</button>
+      </div>
+      <div class="after">
+        <h3 data-ar="بعد الضغط على «إنشاء»: الحالة صفًا صفًا، ثم التراجع خلال 24 ساعة">After "Create" is pressed: the state row by row, then taking back for 24 hours</h3>
+        <div class="arow"><span class="muted">1</span><span data-ar="لينا منصور">Lina Mansour</span><span class="chip ok"><svg class="ico sm"><use href="#i-check"/></svg><span data-ar="أُنشئ">Created</span></span><a href="#s-many"><bdi class="ltr">PEO-214</bdi> <span data-ar="تهيئة لينا منصور">Onboard Lina Mansour</span></a></div>
+        <div class="arow"><span class="muted">2</span><span data-ar="يوسف درويش">Yusuf Darwish</span><span class="chip ok"><svg class="ico sm"><use href="#i-check"/></svg><span data-ar="أُنشئ">Created</span></span><a href="#s-many"><bdi class="ltr">PEO-226</bdi> <span data-ar="تهيئة يوسف درويش">Onboard Yusuf Darwish</span></a></div>
+        <div class="arow"><span class="muted">3</span><span data-ar="ريم ناصر">Reem Nasser</span><span class="chip ok"><svg class="ico sm"><use href="#i-check"/></svg><span data-ar="أُنشئ">Created</span></span><a href="#s-many"><bdi class="ltr">PEO-237</bdi> <span data-ar="تهيئة ريم ناصر">Onboard Reem Nasser</span></a></div>
+        <div class="arow"><span class="muted">4</span><span data-ar="طارق صالح">Tariq Saleh</span><span class="chip plain" data-ar="جارٍ الإنشاء">Creating</span><span class="bar-p" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"><i></i></span></div>
+        <div class="mfoot"><span data-ar="أُنشئ 3 من 4.">3 of 4 created.</span><span class="sp"></span><span class="muted small" data-ar="التراجع متاح حتى 18 ديسمبر، 10:42. ما تغيّر بعد الإنشاء يبقى.">You can take this back until 18 Dec, 10:42. Anything changed since stays.</span><button class="btn" data-ar="تراجع">Take back</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var root=document.documentElement, body=document.body;
+  var nodes=[].slice.call(document.querySelectorAll('[data-ar]'));
+  nodes.forEach(function(n){ n.setAttribute('data-en', n.textContent); });
+  function press(group, attr, value){
+    [].forEach.call(document.querySelectorAll('#'+group+' button'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute(attr)===value));
+    });
+  }
+  function lang(l){
+    root.lang=l; root.dir=(l==='ar'?'rtl':'ltr');
+    nodes.forEach(function(n){ n.textContent=n.getAttribute('data-'+l); });
+    press('lang','data-lang',l);
+  }
+  function theme(t){ if(t==='dark') root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme'); press('theme','data-theme',t); }
+  function show(s){ body.setAttribute('data-show',s); press('nav','data-show',s); }
+  document.getElementById('lang').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) lang(b.getAttribute('data-lang')); });
+  document.getElementById('theme').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) theme(b.getAttribute('data-theme')); });
+  document.getElementById('nav').addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) show(b.getAttribute('data-show')); });
+  [].forEach.call(document.querySelectorAll('#rcol .tabs button'),function(b){
+    b.addEventListener('click',function(){
+      document.getElementById('rcol').setAttribute('data-tab', b.getAttribute('data-tab'));
+      [].forEach.call(document.querySelectorAll('#rcol .tabs button'),function(x){ x.setAttribute('aria-selected', String(x===b)); });
+    });
+  });
+  document.getElementById('rcol').setAttribute('data-tab','vars');
+  show('page');
+})();
+</script>
+</body>
+</html>
