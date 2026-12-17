@@ -19,6 +19,7 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           ":workspaceSlug/departments/:code/request-types/:typeId",
           "./(orgdesk)/departments/request-types/type/page.tsx"
         ),
+        route(":workspaceSlug/item-view/:number", "./(orgdesk)/item-view/page.tsx"),
       ]),
       layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
         layout("./(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx", [

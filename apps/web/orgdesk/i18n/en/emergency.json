@@ -1,0 +1,33 @@
+{
+  "dialog": {
+    "title": "Open {number} with emergency access?",
+    "reading": "You will be able to read {number} for 24 hours.",
+    "managers": "The managers responsible for {number} are told now, with your name and reason.",
+    "record": "This is recorded in the audit log and cannot be removed.",
+    "reason": "Reason",
+    "open": "Open for 24 hours"
+  },
+  "unknown_number": "No item with that number needs emergency access.",
+  "banner": {
+    "until": "Emergency access. You can read this until {time}.",
+    "reason": "Reason: {reason}"
+  },
+  "could_not_load": "The item could not be loaded",
+  "no_description": "No description",
+  "picture": "[Picture, only visible in the project]",
+  "commented": "commented",
+  "commented_edited": "commented (edited)",
+  "changes": {
+    "created": "created the work item",
+    "archived": "archived the work item",
+    "restored": "restored the work item",
+    "cycles": {
+      "added": "put it into the cycle {name}",
+      "removed": "took it out of the cycle {name}"
+    },
+    "modules": {
+      "added": "put it into the module {name}",
+      "removed": "took it out of the module {name}"
+    }
+  }
+}
