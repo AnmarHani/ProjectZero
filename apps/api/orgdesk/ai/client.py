@@ -16,6 +16,8 @@ from orgdesk.ai import address, config
 
 CONNECT_SECONDS = 30
 TOTAL_SECONDS = 600
+# A small model that thinks first spends minutes on text that nobody gets to see.
+NO_THINKING = {"chat_template_kwargs": {"enable_thinking": False}}
 
 # In debug mode these write whole prompts and answers to the log.
 for _name in ("openai", "httpx", "httpcore"):
@@ -123,14 +125,44 @@ async def models(base_url, api_key):
             raise AiError("ai_no_answer", 200) from None
 
 
-async def stream(messages, *, max_tokens, settings=None):
+async def properties(base_url, api_key):
+    """How much the model reads at once and how many people it serves at the same time. llama.cpp says so beside its
+    API. Other servers do not, and then both are None."""
+    found = None
+    try:
+        async with connect(base_url, api_key) as api:
+            address = f"{base_url.removesuffix('/v1')}/props"
+            found = await asyncio.wait_for(api.get(address, cast_to=object), CONNECT_SECONDS)
+    except (AiError, TimeoutError):
+        pass
+    found = found if isinstance(found, dict) else {}
+    of_one_answer = found.get("default_generation_settings")
+    numbers = {
+        "context_tokens": of_one_answer.get("n_ctx") if isinstance(of_one_answer, dict) else None,
+        "slots": found.get("total_slots"),
+    }
+    return {name: value if isinstance(value, int) else None for name, value in numbers.items()}
+
+
+async def stream(messages, max_tokens, *, schema=None, extra=None, settings=None):
     """Yield the answer in pieces. Closing this generator closes the connection, and the AI server stops writing.
+
+    `schema` is a JSON schema that the answer shall fit, and `extra` is more for the body, such as `NO_THINKING`, which
+    a schema brings along. Both go only to a server whose last test showed that it takes them (`schema_ok`), because
+    others may refuse the whole call. So the answer has to be read with care in any case.
 
     `settings` are those of `config.get`, or others to try out.
     """
     settings = settings or await sync_to_async(config.get)()
     if not settings["enabled"]:
         raise AiError("ai_off")
+
+    options = {}
+    if (settings["last_test"] or {}).get("schema_ok"):
+        if schema:
+            form = {"name": "answer", "schema": schema}
+            options["response_format"] = {"type": "json_schema", "json_schema": form}
+        options["extra_body"] = {**(NO_THINKING if schema else {}), **(extra or {})}
 
     start = time.monotonic()
     thinking, spoke = _Thinking(), False
@@ -146,7 +178,9 @@ async def stream(messages, *, max_tokens, settings=None):
 
     async with connect(settings["base_url"], settings["api_key"]) as api:
         answer = await within(
-            api.chat.completions.create(model=settings["model"], messages=messages, max_tokens=max_tokens, stream=True)
+            api.chat.completions.create(
+                model=settings["model"], messages=messages, max_tokens=max_tokens, stream=True, **options
+            )
         )
         async with answer:
             chunks = aiter(answer)

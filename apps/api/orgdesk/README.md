@@ -7,7 +7,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 | `core/` | What every feature uses: addresses, errors, texts, the audit log, jobs, email, notices, privacy rules |
 | `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
 | `items/` | Personal tasks, item types, fields and their values, and what a Meeting has besides its work item |
-| `ai/` | The connection to the local AI server |
+| `ai/` | The connection to the local AI server, and the assistant. Each kind of sentence it takes registers with `ai/assistant/ask.py`, and its how-to answers are the files in `ai/assistant/help/` |
 | `req/` | Request types with their forms and versions, requests, and the queue of each department, where they are kept, with their statuses |
 | `ins/` | The numbers of the whole organization for org admins |
 | `proj/`, `auto/` | Empty until projects and automation are built |

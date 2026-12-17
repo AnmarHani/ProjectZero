@@ -31,5 +31,6 @@ def fake_ai(_fake_ai_server):
     """A running AI server. `fake_ai.url` is its address, and `fake_ai.requests` is what it was sent."""
     for seen in (_fake_ai_server.requests, _fake_ai_server.headers, _fake_ai_server.left):
         seen.clear()
-    _fake_ai_server.offers, _fake_ai_server.key = ["plain", "proposals", "refuse", "never-answers", "slow"], None
+    _fake_ai_server.offers, _fake_ai_server.key = ["plain", "proposals", "refuse", "silent", "slow"], None
+    _fake_ai_server.props, _fake_ai_server.refuses = None, set()
     return _fake_ai_server

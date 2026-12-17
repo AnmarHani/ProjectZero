@@ -9,6 +9,7 @@ from orgdesk.core.errors import Invalid
 
 INSTRUCTION_TOKENS = 300
 TEXT_SHARE = 0.4
+SENTENCE_SHARE = 0.3
 
 # Latin letters, and the punctuation, digits and spaces that every language uses.
 LATIN = re.compile(r"[\u0000-\u024f\u2000-\u206f]")
@@ -27,3 +28,12 @@ def answer_tokens(instruction, text, context_tokens):
     if estimate(text) > context_tokens * TEXT_SHARE:
         raise Invalid("text_too_long", message_key="ai.text_too_long")
     return context_tokens - INSTRUCTION_TOKENS - estimate(text)
+
+
+def check_sentence(text, context_tokens):
+    """Refuses a sentence for the assistant that does not fit, with both numbers in words of this very text."""
+    used, limit = estimate(text), int(context_tokens * SENTENCE_SHARE)
+    if used > limit:
+        words = len(text.split())
+        details = {"used": words, "limit": words * limit // used, "unit": "words"}
+        raise Invalid("text_too_long", details, message_key="ai.sentence_too_long")

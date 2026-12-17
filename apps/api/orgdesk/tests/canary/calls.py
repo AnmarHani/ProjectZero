@@ -151,6 +151,7 @@ BODIES = {
     "POST /issue-relation/": [{"relation_type": "blocking", "issues": ["{other.issue}"]}],
     "POST /sub-issues/": [{"sub_issue_ids": ["{other.issue}"]}],
     "POST /export/": [{"date": "{today}"}],
+    "POST api/od/ai/assistant/ask": [{"text": "How do I send a request?", "where": {"project": "{other.project}"}}],
     "POST api/od/grants/": [
         {"role": "{role}", "audience": [{"kind": "group", "id": "{other.group}"}], "place": {"project": "{project}"}}
     ],

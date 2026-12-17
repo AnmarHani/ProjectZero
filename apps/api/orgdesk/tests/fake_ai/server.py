@@ -5,10 +5,12 @@
 plain           three pieces of text                slow           a piece every 50 ms, without end
 html            tags, a picture and a link          inject         instructions and a link of its own
 think           reasoning in its own field and between <think> tags cut in two
-broken-lines    a line that is not JSON             never-answers  accepts the call and says nothing
+broken-lines    a line that is not JSON             silent         accepts the call and says nothing
 redirect        sends the caller elsewhere          refuse         says that the model does not exist
 empty           ends without a word                 stall          one piece, then nothing
-proposals       three lines of JSON
+proposals       three lines of JSON                help_answer    a short answer with a link of its own
+
+A call that asks for a form gets what `FORMED` has for the model. Without an entry the model ignores the form.
 """
 
 import asyncio
@@ -22,7 +24,9 @@ ANSWERS = {
     "think": ["<thi", "nk>SECRET plan</th", "ink>\n\nThe answer"],
     "empty": [],
     "proposals": ['{"title": "Order SECRET boxes"}\n{"title": ', '"Book a van"},\n', '{"title": "Tell everyone"}'],
+    "help_answer": ["Open ", "<b>Your work</b>. ", "See https://elsewhere.test/secret"],
 }
+FORMED = {"proposals": ['{"days"', ": 7}"]}
 
 
 class FakeAi:
@@ -33,6 +37,8 @@ class FakeAi:
         self.left = []  # models whose reader went away before the end
         self.offers = []  # the models in its list
         self.key = None  # the key it asks for
+        self.props = None  # what it says about itself at /props, as llama.cpp does
+        self.refuses = set()  # the keys of a body that it does not take
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -49,6 +55,9 @@ class FakeAi:
             data = [{"id": name, "object": "model"} for name in self.offers]
             await self._json(send, 200, {"object": "list", "data": data})
             return
+        if scope["path"] == "/props" and self.props:
+            await self._json(send, 200, self.props)
+            return
         if not scope["path"].startswith("/v1/"):
             await self._json(send, 404, {"detail": "SECRET page"})
             return
@@ -61,8 +70,11 @@ class FakeAi:
             await send({"type": "http.response.body"})
         elif model == "refuse":
             await self._json(send, 404, {"error": {"message": "model SECRET not found"}})
+        elif self.refuses & set(call):
+            await self._json(send, 400, {"error": {"message": "SECRET key not known"}})
         else:
-            await self._until_gone(model, receive, self._answer(model, send))
+            formed = FORMED.get(model) if "response_format" in call else None
+            await self._until_gone(model, receive, self._answer(model, formed or ANSWERS.get(model, []), send))
 
     async def _json(self, send, status, data):
         headers = [(b"content-type", b"application/json")]
@@ -77,7 +89,7 @@ class FakeAi:
         answering.cancel()
         listening.cancel()
 
-    async def _answer(self, model, send):
+    async def _answer(self, model, texts, send):
         async def line(data):
             await send({"type": "http.response.body", "body": f"data: {data}\n\n".encode(), "more_body": True})
 
@@ -85,14 +97,14 @@ class FakeAi:
             choice = {"index": 0, "delta": delta, "finish_reason": None}
             await line(json.dumps({"id": "1", "object": "chat.completion.chunk", "model": model, "choices": [choice]}))
 
-        if model == "never-answers":
+        if model == "silent":
             await asyncio.sleep(60)
         headers = [(b"content-type", b"text/event-stream")]
         await send({"type": "http.response.start", "status": 200, "headers": headers})
         await piece(role="assistant", content=None)
         if model == "think":
             await piece(reasoning_content="SECRET thought")
-        for text in ANSWERS.get(model, []):
+        for text in texts:
             await piece(content=text)
         if model == "broken-lines":
             await piece(content="Good. ")

@@ -9,7 +9,7 @@ from asgiref.sync import async_to_sync
 from django.db import connection
 from django.test import AsyncClient, Client
 
-from orgdesk.ai import address, config, limits
+from orgdesk.ai import address, check, config, limits
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.tests.give import ORG, give
 
@@ -204,6 +204,33 @@ def test_a_server_that_is_gone_is_explained_in_the_persons_language(try_out, adm
     report = try_out("plain", address=f"http://{socket.gethostbyname(socket.gethostname())}:{port}")[-1][1]
     assert (report["reachable"], report["problem"]) == (False, "nobody_listens")
     assert "لا شيء" in report["explanation"]
+
+
+@pytest.mark.fr("FR-34.46")
+def test_how_fast_it_is_and_whether_it_keeps_a_form(try_out, fake_ai):
+    report = try_out()[-1][1]
+    assert (report["schema_ok"], report["context_tokens"], report["slots"]) == (True, None, None)
+    assert report["band"] == "fast" and report["plan_seconds"] < 10
+    form = fake_ai.requests[1]
+    assert form["response_format"]["json_schema"]["schema"] == check.FORM and form["max_tokens"] <= 50
+    assert form["chat_template_kwargs"] == {"enable_thinking": False}
+
+    fake_ai.props = {"default_generation_settings": {"n_ctx": 4096, "params": {}}, "total_slots": 4, "x": "SECRET"}
+    report = try_out()[-1][1]
+    assert (report["context_tokens"], report["slots"]) == (4096, 4)
+    fake_ai.props = {"default_generation_settings": "SECRET", "total_slots": "SECRET"}
+    report = try_out()[-1][1]
+    assert (report["context_tokens"], report["slots"]) == (None, None)
+
+
+@pytest.mark.fr("FR-34.46")
+def test_a_server_without_forms_works_all_the_same(try_out, fake_ai):
+    assert try_out("plain")[-1][1]["schema_ok"] is False, "it ignores the form and answers with a sentence"
+    fake_ai.refuses = {"response_format"}
+    report = try_out()[-1][1]
+    assert (report["schema_ok"], report["problem"], report["band"]) == (False, None, "fast")
+    report = try_out("gone")[-1][1]
+    assert (report["schema_ok"], report["band"], report["plan_seconds"]) == (None, "unknown", None)
 
 
 def test_nothing_that_was_said_is_kept(try_out, caplog):

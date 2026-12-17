@@ -2,6 +2,7 @@
 
 """The AI settings. They live in Plane's configuration table and are read on every call, so a change works at once."""
 
+import json
 from urllib.parse import urlsplit
 
 from plane.license.models import InstanceConfiguration
@@ -15,6 +16,7 @@ DEFAULTS = {
     "LLM_FIRST_WORD_SECONDS": "120",
     "LLM_PER_PERSON_HOURLY": "30",
 }
+LAST_TEST = "LLM_LAST_TEST"
 
 
 def api_root(address):
@@ -32,6 +34,9 @@ def get():
         return int(value) if value.isdecimal() and int(value) else int(DEFAULTS[key])
 
     address, model = stored.get("LLM_BASE_URL") or "", stored.get("LLM_MODEL") or ""
+    report = json.loads(stored.get(LAST_TEST) or "null")
+    if report and (api_root(report["address"]), report["model"]) != (api_root(address), model):
+        report = None
     return {
         "enabled": stored.get("LLM_ENABLED") == "1" and bool(address and model),
         "address": address,
@@ -42,4 +47,6 @@ def get():
         "parallel": number("LLM_PARALLEL"),
         "first_word_seconds": number("LLM_FIRST_WORD_SECONDS"),
         "per_person_hourly": number("LLM_PER_PERSON_HOURLY"),
+        # What `check` found out, as long as it is about this server and model.
+        "last_test": report,
     }

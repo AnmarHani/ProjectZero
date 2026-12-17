@@ -56,7 +56,7 @@ local time = redis.call('TIME')
 redis.call('ZADD', KEYS[1], 'XX', time[1] + time[2] / 1000000 + ARGV[2], ARGV[1])
 """
 
-# Counts a run and answers 0, or answers the time at which the person may start the next one.
+# Answers 0, or the time at which the person may start the next run. ARGV[3] says whether this is one that counts.
 COUNT = """
 local time = redis.call('TIME')
 local now, hour = time[1] + time[2] / 1000000, tonumber(ARGV[2])
@@ -64,8 +64,10 @@ redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - hour)
 local runs = redis.call('ZRANGE', KEYS[1], 0, -1, 'WITHSCORES')
 local over = #runs / 2 - tonumber(ARGV[1])
 if over >= 0 then return tostring(runs[over * 2 + 2] + hour) end
-redis.call('ZADD', KEYS[1], now, time[1] .. '.' .. time[2])
-redis.call('EXPIRE', KEYS[1], hour)
+if ARGV[3] == '1' then
+  redis.call('ZADD', KEYS[1], now, time[1] .. '.' .. time[2])
+  redis.call('EXPIRE', KEYS[1], hour)
+end
 return 0
 """
 
@@ -94,14 +96,22 @@ def release(user_id):
     _valkey().zrem(RUNNING, str(user_id))
 
 
-def check_hourly(user_id):
-    """Count a run of this person. Refuses when they had all that an hour allows."""
-    until = float(_valkey().eval(COUNT, 1, f"od:ai:hour:{user_id}", config.get()["per_person_hourly"], HOUR))
+def check_hourly(user_id, count=True):
+    """Count a run of this person, or only look. Refuses when they had all that an hour allows."""
+    allowed = config.get()["per_person_hourly"]
+    until = float(_valkey().eval(COUNT, 1, f"od:ai:hour:{user_id}", allowed, HOUR, int(count)))
     if until:
         until = datetime.fromtimestamp(until, UTC)
         minutes = ceil((until - datetime.now(UTC)).total_seconds() / 60)
         details = {"until": until.isoformat(timespec="seconds"), "minutes": max(minutes, 1)}
         raise OdError("ai_limit_reached", 429, details, message_key="ai.ai_limit_reached")
+
+
+def left_this_hour(user_id):
+    """How many runs this person may still start."""
+    seconds, _ = _valkey().time()
+    started = _valkey().zcount(f"od:ai:hour:{user_id}", seconds - HOUR, "+inf")
+    return max(config.get()["per_person_hourly"] - started, 0)
 
 
 async def wait_for_place(user_id, parallel):

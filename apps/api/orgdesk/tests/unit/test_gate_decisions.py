@@ -64,6 +64,7 @@ def test_the_web_can_call_our_addresses():
     """The web adds a `/` to every address it calls, except for those that it reads piece by piece or shows as pictures.
     Docker asks for the health of the server."""
     called_as_written = {
+        "api/od/ai/assistant/ask",
         "api/od/ai/test",
         "api/od/ai/write",
         "api/od/branding/files/favicon",

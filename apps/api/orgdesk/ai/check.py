@@ -15,12 +15,25 @@ from orgdesk.core import i18n
 from orgdesk.core.errors import Conflict, Invalid
 from plane.license.models import InstanceConfiguration
 
-LAST_TEST = "LLM_LAST_TEST"
 QUESTION = (
     "Write three tasks for moving to a new office. Give each task one line of JSON that looks like "
     '{"title": "Order the boxes"}. Write nothing else.'
 )
 ANSWER_TOKENS = 150
+# The question does not say that a form is wanted, so a server that ignores the form answers with a sentence.
+FORM_QUESTION = "How many days does a week have?"
+FORM = {
+    "type": "object",
+    "properties": {"days": {"type": "integer"}},
+    "required": ["days"],
+    "additionalProperties": False,
+}
+FORM_TOKENS = 30
+
+# Words a second, from which on the assistant works that way.
+FAST, USABLE = 8, 1
+# What the model writes for a plan of five actions.
+PLAN_WORDS = 70
 
 
 def check_address(typed):
@@ -72,7 +85,12 @@ async def _events(user, typed, settings):
         "model_found": None,
         "first_word_seconds": None,
         "words_per_second": None,
+        "band": "unknown",
+        "plan_seconds": None,
         "proposal_readable": None,
+        "schema_ok": None,
+        "context_tokens": None,
+        "slots": None,
         "problem": None,
     }
     async with limits.held(user.id):
@@ -92,17 +110,43 @@ async def _events(user, typed, settings):
                             report["first_word_seconds"] = round(first - start, 1)
                             yield sse.event("first_word", {"seconds": report["first_word_seconds"]})
                         answer += piece
-                seconds = max(time.monotonic() - first, 0.1)
-                report["words_per_second"] = round(len(answer.split()) / seconds, 1)
+                report |= speed(first - start, len(answer.split()), max(time.monotonic() - first, 0.1))
                 report["proposal_readable"] = _is_readable(answer)
                 if not report["proposal_readable"]:
                     report["problem"] = "unreadable"
+                report["schema_ok"] = await _keeps_a_form(settings)
+                report |= await client.properties(settings["base_url"], settings["api_key"])
         except client.AiError as error:
             report["problem"] = _problem(error)
             # A refusal and a silence are signs of life too.
             report["reachable"] = report["reachable"] or error.code != "ai_unreachable"
     report["at"] = timezone.now().isoformat(timespec="seconds")
     yield sse.event("done", await sync_to_async(_store)(report, user))
+
+
+def speed(first_word_seconds, words, seconds):
+    """The part of a report that says how fast the model wrote `words` after its first one."""
+    each_second = words / seconds
+    return {
+        "words_per_second": round(each_second, 1),
+        "band": "fast" if each_second >= FAST else "usable" if each_second >= USABLE else "slow",
+        "plan_seconds": round(first_word_seconds + PLAN_WORDS / each_second),
+    }
+
+
+async def _keeps_a_form(settings):
+    """Whether an answer can be forced into a JSON schema. A failure here is no failure of the server."""
+    question = [{"role": "user", "content": FORM_QUESTION}]
+    settings = settings | {"last_test": {"schema_ok": True}}
+    answer = ""
+    try:
+        async with aclosing(client.stream(question, FORM_TOKENS, schema=FORM, settings=settings)) as pieces:
+            async for piece in pieces:
+                answer += piece
+        found = json.loads(answer)
+    except (client.AiError, ValueError):
+        return False
+    return isinstance(found, dict) and isinstance(found.get("days"), int)
 
 
 async def _offers(settings):
@@ -141,17 +185,14 @@ def _host(typed):
 
 def _store(report, user):
     defaults = {"value": json.dumps(report), "category": "AI"}
-    InstanceConfiguration.objects.update_or_create(key=LAST_TEST, defaults=defaults)
+    InstanceConfiguration.objects.update_or_create(key=config.LAST_TEST, defaults=defaults)
     return explained(report, i18n.locale_of(user))
 
 
 def last_test(locale):
     """The report of the last test, as long as it is about the saved server and model."""
-    row, stored = InstanceConfiguration.objects.filter(key=LAST_TEST).first(), config.get()
-    report = json.loads(row.value) if row and row.value else None
-    if not report or (config.api_root(report["address"]), report["model"]) != (stored["base_url"], stored["model"]):
-        return None
-    return explained(report, locale)
+    report = config.get()["last_test"]
+    return report and explained(report, locale)
 
 
 def explained(report, locale):

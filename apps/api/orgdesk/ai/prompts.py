@@ -40,17 +40,38 @@ FROM_NOTHING = {
     "en": "Write what the next message asks for. Answer with the text only, without comments and without HTML.",
     "ar": "المطلوب: كتابة ما تطلبه الرسالة التالية. الإجابة هي النص وحده، بلا تعليق وبلا HTML.",
 }
+# The only thing the assistant may say about how the app works is what one of our help texts says.
+HELP = {
+    "en": (
+        "The next message is a help text of an app, and after the line --- a question about that app. Answer the "
+        "question in at most three short sentences, only with what the help text says. If the help text does not "
+        "answer it, say that. Write plain text, without HTML and without links."
+    ),
+    "ar": (
+        "الرسالة التالية نص مساعدة لأحد التطبيقات، وبعد السطر --- سؤال عن هذا التطبيق. المطلوب: الإجابة عن السؤال في "
+        "ثلاث جمل قصيرة على الأكثر، وبما ورد في نص المساعدة فقط. إذا لم يكن الجواب في النص فالإجابة هي أنه غير مذكور. "
+        "الإجابة نص عادي بلا HTML وبلا روابط."
+    ),
+}
 LANGUAGES = {"en": {"en": "English", "ar": "Arabic"}, "ar": {"en": "الإنجليزية", "ar": "العربية"}}
 
 
 def build(action, text, instruction="", target_language=None):
     """(what the server is told to do, what it is told to do it with)"""
-    spoken = _language_of(text or instruction)
+    spoken = language_of(text or instruction)
     if not text:
         return FROM_NOTHING[spoken], instruction
     language = LANGUAGES[spoken].get(target_language)
     return f"{RULES[spoken]}\n{TASKS[spoken][action].format(language=language, instruction=instruction)}", text
 
 
-def _language_of(text):
+def answer_from_help(title, body, question):
+    """The messages that ask for a short answer to a how-to question."""
+    return [
+        {"role": "system", "content": HELP[language_of(question)]},
+        {"role": "user", "content": f"{title}\n{body}\n---\n{question}"},
+    ]
+
+
+def language_of(text):
     return "ar" if len(re.findall(r"[\u0600-\u06ff]", text)) > len(re.findall(r"[A-Za-z]", text)) else "en"

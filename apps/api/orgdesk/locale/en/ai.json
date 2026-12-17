@@ -5,5 +5,11 @@
   "cut_short": "The AI server needed more than 10 minutes, so the answer was cut short. This is what was written.",
   "ai_unreachable": "The AI server cannot be reached. Your text has not been changed. Try again, or tell an org admin.",
   "ai_no_answer": "The AI server gave no complete answer. Your text has not been changed. Try again in a minute, or tell an org admin.",
-  "ai_limit_reached": "You have reached the limit of requests to the AI for one hour. You can ask again in {minutes} min."
+  "ai_limit_reached": "You have reached the limit of requests to the AI for one hour. You can ask again in {minutes} min.",
+  "sentence_too_long": "This is about {used} words, and the AI server takes {limit}. Shorten it and send it again.",
+  "cannot_do_this": "The assistant cannot do this yet. You can do it yourself on the page where it belongs.",
+  "assistant_ai_off": "AI help was switched off. Nothing was changed.",
+  "assistant_ai_unreachable": "The AI server cannot be reached. Nothing was changed. Try again, or tell an org admin.",
+  "assistant_ai_no_answer": "The AI server gave no complete answer. Nothing was changed. Try again in a minute, or tell an org admin.",
+  "assistant_cut_short": "The answer was cut short after 10 minutes. This is what was written."
 }

@@ -70,6 +70,25 @@ def test_the_key_is_sent_when_there_is_one(ask, fake_ai):
     assert fake_ai.headers[0]["authorization"] == "Bearer sk-local"
 
 
+@pytest.mark.parametrize("tested", [None, {"schema_ok": False}, {"schema_ok": True}])
+def test_a_form_goes_only_to_a_server_that_takes_it(fake_ai, tested):
+    put(LLM_ENABLED="1", LLM_BASE_URL=fake_ai.url, LLM_MODEL="plain")
+    settings = config.get() | {"last_test": tested}
+    form = {"type": "object"}
+
+    async def read(**options):
+        return [piece async for piece in client.stream(PROMPT, 50, settings=settings, **options)]
+
+    plain = {"model": "plain", "messages": PROMPT, "max_tokens": 50, "stream": True}
+    assert async_to_sync(read)(schema=form) and async_to_sync(read)(extra={"top_k": 1})
+    if tested and tested["schema_ok"]:
+        wanted = {"type": "json_schema", "json_schema": {"name": "answer", "schema": form}}
+        with_form = {**plain, "response_format": wanted, "chat_template_kwargs": {"enable_thinking": False}}
+        assert fake_ai.requests == [with_form, {**plain, "top_k": 1}]
+    else:
+        assert fake_ai.requests == [plain, plain]
+
+
 def test_reasoning_is_not_shown(ask):
     assert "".join(ask("think")) == "The answer"
 
@@ -121,7 +140,7 @@ def test_a_redirect_is_refused(ask, fake_ai):
 def test_a_server_that_says_nothing(ask, monkeypatch):
     monkeypatch.setattr(config, "get", lambda get=config.get: get() | {"first_word_seconds": 0.3})
     with pytest.raises(AiError, match="ai_no_answer"):
-        ask("never-answers")
+        ask("silent")
 
 
 def test_text_that_arrived_is_kept_when_time_runs_out(ask, monkeypatch):
@@ -215,6 +234,7 @@ def test_the_settings():
         "parallel": 1,
         "first_word_seconds": 120,
         "per_person_hourly": 30,
+        "last_test": None,
     }
     put(LLM_ENABLED="1", LLM_BASE_URL=" http://10.0.0.5:8080/ ", LLM_CONTEXT_TOKENS="8192", LLM_PARALLEL="0")
     assert not config.get()["enabled"], "on, but without a model"

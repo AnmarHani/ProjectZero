@@ -1,31 +1,24 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-import asyncio
 import json
 import logging
 import socket
-import time
 
 import pytest
-from asgiref.sync import async_to_sync
 from django.db import connection
-from django.test import AsyncClient, Client
+from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from orgdesk.ai import budget, client, config, limits, prompts, sse
 from orgdesk.core import i18n
-from plane.license.models import Instance, InstanceConfiguration
+from orgdesk.tests.ai import call, left_by, put
+from plane.license.models import Instance
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-31")]
 
 URL = "/api/od/ai/write"
 TEXT = "The MARKER-TEXT printer is broke. See https://ours.test/manual"
 IMPROVE = {"action": "improve", "text": TEXT}
-
-
-def put(**values):
-    for key, value in values.items():
-        InstanceConfiguration.objects.update_or_create(key=key, defaults={"value": value, "category": "AI"})
 
 
 @pytest.fixture
@@ -41,54 +34,18 @@ def empty_line(monkeypatch):
 
 @pytest.fixture
 def ask(fake_ai, sara):
-    """`ask("plain", **body)`: Sara's call. The answer is the events, or the whole response when it is a refusal.
+    """`ask("plain", **body)`: Sara's call. The answer is the events, or the whole response when it is a refusal."""
 
-    `when(event)` is called after each event. The person goes away when it answers "leave".
-    """
-
-    def run(model, body=IMPROVE, *, when=lambda event: None, url=None, on="1", **headers):
+    def run(model, body=IMPROVE, *, url=None, on="1", **options):
         put(LLM_ENABLED=on, LLM_BASE_URL=url or fake_ai.url, LLM_MODEL=model)
-        browser = AsyncClient(headers=headers)
-        browser.force_login(sara)
-        events, gone = [], asyncio.Event()
-
-        async def read(response):
-            async for chunk in response:
-                assert chunk.endswith(b"\n\n")
-                name, _, data = chunk.decode().strip().partition("\ndata: ")
-                events.append((name.removeprefix("event: "), json.loads(data)) if data else name)
-                if when(events[-1]) == "leave":
-                    gone.set()
-
-        async def call():
-            response = await browser.post(URL, body, content_type="application/json")
-            if not response.streaming:
-                return response
-            run.response = response
-            # As Django does it when the browser closes the connection.
-            tasks = {asyncio.create_task(read(response)), asyncio.create_task(gone.wait())}
-            await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
-            for task in tasks:
-                task.cancel()
-            results = await asyncio.gather(*tasks, return_exceptions=True)
-            for failed in (result for result in results if isinstance(result, Exception)):
-                raise failed
-            return events
-
-        return async_to_sync(call)()
+        run.response, events = call(sara, URL, body, **options)
+        return run.response if events is None else events
 
     return run
 
 
 def text_of(events):
     return "".join(data["text"] for name, data in events if name == "delta")
-
-
-def left_by(fake_ai):
-    until = time.monotonic() + 5
-    while not fake_ai.left and time.monotonic() < until:
-        time.sleep(0.02)
-    return fake_ai.left
 
 
 # The answer
@@ -267,7 +224,7 @@ def test_the_text_that_arrived_is_kept_when_time_runs_out(ask, monkeypatch):
 def test_the_connection_is_kept_alive_during_a_silence(ask, monkeypatch):
     monkeypatch.setattr(config, "get", lambda get=config.get: get() | {"first_word_seconds": 0.5})
     monkeypatch.setattr(sse, "KEEP_ALIVE_SECONDS", 0.1)
-    *silence, last = ask("never-answers")
+    *silence, last = ask("silent")
     assert len(silence) >= 3 and set(silence) == {": still here"}
     assert (last[0], last[1]["code"]) == ("error", "ai_no_answer")
 
