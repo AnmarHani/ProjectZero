@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ComponentType } from "react";
+import { RequestRoute } from "../route/route-block";
 import type { TRequestDetail } from "../types";
 import { RequestAnswers } from "./answers";
 import { RequestProperties, RequestPropertyRow, RequestTitle } from "./properties";
 
+export type TRequestColumn = "main" | "aside";
+
 type TRequestBlock = {
   key: string;
-  Component: ComponentType<{ request: TRequestDetail }>;
+  /** `column` is one of the two columns of the page. Without it, everything stands in one. */
+  Component: ComponentType<{ request: TRequestDetail; column?: TRequestColumn }>;
   /** On the page of a request it stands in the side column. */
   isAside?: boolean;
 };
@@ -16,6 +20,7 @@ type TRequestBlock = {
 export const REQUEST_BLOCKS: TRequestBlock[] = [
   { key: "title", Component: RequestTitle },
   { key: "property-row", Component: RequestPropertyRow },
+  { key: "route", Component: RequestRoute },
   { key: "answers", Component: RequestAnswers },
   { key: "properties", Component: RequestProperties, isAside: true },
 ];

@@ -2,7 +2,7 @@
 
 import type { TLogoProps } from "@plane/types";
 import type { TAnswers, TForm } from "@/orgdesk/components/forms/types";
-import type { TRequestDetail, TRequestReaders } from "@/orgdesk/components/requests/types";
+import type { TPerson, TRequestDetail, TRequestReaders } from "@/orgdesk/components/requests/types";
 import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
 
@@ -45,6 +45,11 @@ export type TRequestDraft = {
 
 export type TSavedRequest = { id: string; number: string; status: { standard: string; label: string } };
 
+/** After it was sent: who has it now. */
+export type TSentRequest = TSavedRequest & {
+  next: { kind: "approval"; step: number; waiting_for: TPerson[] } | { kind: "queue"; department: TName };
+};
+
 type TContent = { title: string; answers: TAnswers };
 
 const nameOf = (label: string): TName => ({ en: "", ar: "", label });
@@ -75,7 +80,7 @@ class PortalService extends OdApiService {
   saveDraft = (id: string, content: TContent) => this.call<TSavedRequest>("patch", `/requests/${id}/`, content);
   /** The same `key` gives the same request again, so a second press sends nothing twice. */
   submit = (id: string, key: string) =>
-    this.call<TSavedRequest>("post", `/requests/${id}/submit/`, undefined, { headers: { "Idempotency-Key": key } });
+    this.call<TSentRequest>("post", `/requests/${id}/submit/`, undefined, { headers: { "Idempotency-Key": key } });
 }
 
 export const portalService = new PortalService();

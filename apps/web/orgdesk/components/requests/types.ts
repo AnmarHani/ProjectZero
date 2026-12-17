@@ -2,6 +2,7 @@
 
 import type { TIssue, TLogoProps } from "@plane/types";
 import type { TForm } from "@/orgdesk/components/forms/types";
+import type { TName } from "@/orgdesk/services/me.service";
 
 /** In the order a request can pass through them. */
 export const REQUEST_STATUSES = [
@@ -54,6 +55,8 @@ export type TRequestRow = Pick<
     department: { id: string; code: string; label: string };
     requester: TPerson | null;
     waiting_for: TPerson[];
+    /** Where it is while it waits for approval. */
+    step: { number: number; of: number; name: string } | null;
     cycle: number;
   };
 };
@@ -67,6 +70,38 @@ export type TResolveRow = Omit<TRequestRow, "od"> & {
 
 /** A key of `od.actions`. The server adds more with time; one that has no component yet is not shown. */
 export type TRequestAction = "edit" | "submit" | "cancel" | (string & {});
+
+export type TStopState = "finished" | "current" | "not_started" | "skipped" | "sent_back" | "rejected";
+
+/** What an approver decided. It never changes. */
+export type TDecision = {
+  by: TPerson | null;
+  decision: "approve" | "reject" | "send_back";
+  /** Empty only for an approval. */
+  comment: string;
+  at: string;
+};
+
+export type TRouteStep = {
+  kind: "step";
+  number: number;
+  name: TName;
+  rule: "any" | "all";
+  state: TStopState;
+  skip_reason: string | null;
+  /** Nobody of those who were named could be asked, so the managers are. */
+  flagged: boolean;
+  since: string | null;
+  approvers: (TPerson & { state: "upcoming" | "waiting" | "decided" | "superseded" | "removed" | "cancelled" })[];
+  decisions: TDecision[];
+  progress: { approved: number; of: number };
+};
+
+/** A place on the way of a request, in the order it passes them. */
+export type TRouteStop =
+  | { kind: "submitted"; state: TStopState; at: string; by: TPerson | null }
+  | TRouteStep
+  | { kind: "work" | "done"; state: TStopState };
 
 export type TRequestReaders = {
   groups: {
@@ -93,6 +128,8 @@ export type TRequestDetail = Omit<TRequestRow, "od"> & {
     answers: { section: string; items: TRequestAnswer[] }[];
     /** Only while the reader may change the answers. */
     form: TForm | null;
+    /** Empty before it is sent. */
+    route: TRouteStop[];
     readers: TRequestReaders;
     actions: TRequestAction[];
     submitted_at: string | null;

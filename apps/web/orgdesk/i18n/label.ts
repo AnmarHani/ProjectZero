@@ -7,3 +7,6 @@ export function label(name: TName, language: string): string {
   const [first, second] = language === "ar" ? [name.ar, name.en] : [name.en, name.ar];
   return first || second || name.label || "";
 }
+
+/** A name inside a sentence. In the other script it would turn the words around it. */
+export const isolated = (name: string): string => `\u2068${name}\u2069`;

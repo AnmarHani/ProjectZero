@@ -1,0 +1,36 @@
+{
+  "route": "Approval route",
+  "state": {
+    "finished": "Done:",
+    "current": "Current step:",
+    "not_started": "Not started:",
+    "skipped": "Skipped:",
+    "sent_back": "Sent back:",
+    "rejected": "Rejected:"
+  },
+  "stop": {
+    "submitted": "Sent",
+    "work": "{department} does the work",
+    "done": "Done",
+    "any_of": "Any one of {names}",
+    "all_of": "Everyone must approve: {names}",
+    "approve": "Approved {date}",
+    "reject": "Rejected {date}",
+    "send_back": "Sent back {date}",
+    "progress": "Everyone must approve: {approved} of {of} so far",
+    "skipped": "Skipped",
+    "skipped_because": "Skipped: {reason}",
+    "nobody": "Nobody can decide at this step yet",
+    "flagged": "Asked the department's managers because no approver was active"
+  },
+  "others": "{n, plural, one {# other} other {# others}}",
+  "waiting": "{n, plural, =0 {Waiting since today} one {Waiting for # day} other {Waiting for # days}}",
+  "status": {
+    "you": "Step {number} of {of}: {name}. Waiting for you since {since}.",
+    "others": "Step {number} of {of}: {name}. Waiting for {people} since {since}.",
+    "nobody": "Step {number} of {of}: {name}. Nobody can decide at this step yet.",
+    "your_changes": "Waiting for your changes.",
+    "changes": "Waiting for changes from {name}."
+  },
+  "before": "The people are worked out when you send."
+}

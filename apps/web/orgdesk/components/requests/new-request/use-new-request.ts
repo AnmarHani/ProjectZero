@@ -19,6 +19,7 @@ import { portalService } from "@/orgdesk/services/portal.service";
 import type { TPortalStep, TPortalTypeDetail, TRequestDraft } from "@/orgdesk/services/portal.service";
 import { useRefreshRequests } from "../detail/use-request";
 import { requestHref } from "../detail/which-item";
+import { useNames } from "../route/stop";
 import { useNewWorkWindow } from "./use-new-work";
 import { useRequestTypes } from "./use-request-types";
 
@@ -71,6 +72,7 @@ export function useNewRequest({ typeId, requestId: openedId }: TWanted, onDone: 
   const { t, currentLocale } = useTranslation();
   const { workspaceSlug = "" } = useParams();
   const refreshRequests = useRefreshRequests();
+  const namesText = useNames();
   const { windowId, read, keep, fillIn, goToTitle, submit, run, busy, setBusy } = useNewWorkWindow();
   const { watch, setValue, trigger, clearErrors } = useFormContext<TIssue>();
   const { data: types, mutate: loadTypes } = useRequestTypes();
@@ -172,10 +174,13 @@ export function useNewRequest({ typeId, requestId: openedId }: TWanted, onDone: 
           if (refusal.code === "not_editable" && kept.requestId) return kept.requestId;
           throw refusal;
         });
-        const { number } = await portalService.submit(id, kept.key);
+        const { number, next } = await portalService.submit(id, kept.key);
+        const approvers = next.kind === "approval" ? next.waiting_for.map(({ display_name }) => display_name) : [];
         finish({
           type: "success",
           title: t("od-new-request:sent", { number }),
+          message:
+            approvers.length > 0 ? t("od-new-request:sent_waiting", { people: namesText(approvers) }) : undefined,
           actionItems: [{ label: t("od-new-request:open"), href: requestHref(workspaceSlug, number), primary: true }],
         });
       } catch (refusal) {

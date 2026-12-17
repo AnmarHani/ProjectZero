@@ -9,6 +9,7 @@ import { cn, getFileURL } from "@plane/utils";
 import { useMember } from "@/hooks/store/use-member";
 import { Chip } from "../chip";
 import { IsItFixedInRow } from "../resolve/is-it-fixed";
+import { OrgdeskMiniRoute } from "../route/mini-route";
 import { OrgdeskStatusChip } from "../status-chip";
 import { RequestTypeIcon } from "../type-icon";
 import type { TPerson, TRequestRow } from "../types";
@@ -81,6 +82,7 @@ export function OrgdeskRequestRow({ request: { id, name, od }, ...row }: Props) 
       actions={isMyTurn && od.status.standard === "resolved" && <IsItFixedInRow id={id} number={od.number} />}
       {...row}
     >
+      {od.step && <OrgdeskMiniRoute step={od.step} />}
       <OrgdeskStatusChip status={od.status} />
       {first && !isMyTurn && (
         <PersonChip

@@ -23,7 +23,7 @@
   "was_sent": "This request was already sent or cancelled.",
   "after": {
     "title": "What happens after you send",
-    "text": "{n, plural, =0 {No approval is needed. It goes straight to {department}.} one {It needs up to # approval. Then it goes to {department}.} other {It needs up to # approvals, one after the other. Then it goes to {department}.}}"
+    "no_approval": "No approval is needed. It goes straight to {department}."
   },
   "readers": {
     "title": "Who will be able to read this",
@@ -40,6 +40,7 @@
   "send": "Send request",
   "sending": "Sending…",
   "sent": "Request {number} sent.",
+  "sent_waiting": "Waiting for {people}.",
   "open": "Open",
   "not_sent": "Not sent. Check your connection and send again.",
   "not_saved": "Not saved. Check your connection and save again.",

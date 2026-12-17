@@ -91,7 +91,7 @@ export function OrgdeskRequestFormBody({ typeId, requestId, onDone }: Props) {
           {questions()}
         </DialogBody>
         {request && form && (
-          <div className="grid shrink-0 border-subtle md:grid-cols-2 md:gap-8 md:border-t md:pt-4">
+          <div className="vertical-scrollbar scrollbar-sm grid shrink-0 border-subtle md:max-h-48 md:grid-cols-2 md:gap-8 md:overflow-y-auto md:border-t md:pt-4">
             {request.steps && (
               <Block title={t("od-new-request:after.title")}>
                 <OrgdeskAfterYouSend steps={request.steps} department={label(request.department.name, currentLocale)} />

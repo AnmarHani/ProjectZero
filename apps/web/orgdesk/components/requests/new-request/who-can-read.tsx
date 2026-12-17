@@ -3,6 +3,7 @@
 import { LockOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { listOf } from "@/orgdesk/components/personal-tasks/schedule";
+import { isolated } from "@/orgdesk/i18n/label";
 import type { TRequestReaders } from "../types";
 
 /** Everyone who can read a request, by what they have to do with it. */
@@ -12,8 +13,7 @@ export function OrgdeskWhoCanRead({ readers }: { readers: TRequestReaders }) {
     <ul className="flex flex-col gap-1 text-body-xs-regular text-secondary">
       {readers.groups.map(({ kind, items }) => {
         const names = items.map(({ label, count }) => {
-          // Keeps a name in the other script from turning the line around.
-          const name = `\u2068${label}\u2069`;
+          const name = isolated(label);
           return count === null ? name : t("od-new-request:readers.several", { name, n: count });
         });
         return <li key={kind}>{t(`od-new-request:readers.${kind}`, { names: listOf(names, currentLocale) })}</li>;

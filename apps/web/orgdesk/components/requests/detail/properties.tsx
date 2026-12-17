@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -111,30 +110,33 @@ export const RequestPropertyRow = observer(function RequestPropertyRow({ request
     },
   ];
   return (
+    // The line before the first cell of each row is out of sight. The dropdowns keep room for their focus ring.
     <div
       role="group"
       aria-label={t("common.properties")}
       tabIndex={-1}
       data-request-state
-      className="grid grid-cols-2 items-center gap-y-2 py-0.5 outline-none md:flex md:flex-wrap"
+      className="-mx-2.5 overflow-hidden px-2.5 outline-none"
     >
-      {cells.map(({ label, value, content, control }, index) => (
-        <Fragment key={label}>
-          {index > 0 && <div aria-hidden="true" className="me-3 h-7 shrink-0 border-s border-subtle max-md:hidden" />}
-          {control ? (
-            <div className="-ms-2 max-w-full min-w-24 flex-auto pe-1 max-md:min-w-0 max-md:first:col-span-2 max-md:last:col-span-2">
-              {control}
-            </div>
-          ) : (
-            <Tooltip label={`${label}: ${value}`}>
-              <div className="flex max-w-full min-w-24 flex-auto items-start gap-2 py-1.5 pe-2 text-body-xs-regular text-primary max-md:min-w-0 max-md:first:col-span-2 max-md:last:col-span-2 [&>svg]:mt-0.5">
-                <span className="sr-only">{label}</span>
-                {content}
-              </div>
-            </Tooltip>
-          )}
-        </Fragment>
-      ))}
+      <div className="grid grid-cols-2 items-center gap-y-2 py-0.5 md:-ms-3 md:flex md:flex-wrap">
+        {cells.map(({ label, value, content, control }) => (
+          <div
+            key={label}
+            className="max-w-full min-w-0 flex-auto border-subtle max-md:first:col-span-2 max-md:last:col-span-2 md:min-w-24 md:border-s md:ps-3"
+          >
+            {control ? (
+              <div className="-ms-2 pe-1">{control}</div>
+            ) : (
+              <Tooltip label={`${label}: ${value}`}>
+                <div className="flex items-start gap-2 py-1.5 pe-2 text-body-xs-regular text-primary [&>svg]:mt-0.5">
+                  <span className="sr-only">{label}</span>
+                  {content}
+                </div>
+              </Tooltip>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 });
