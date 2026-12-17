@@ -1,0 +1,29 @@
+# Our server code
+
+Everything we add to Plane's API. `docs/design.md` section 4 explains the structure.
+
+| Folder | Holds |
+|---|---|
+| `core/` | What every feature uses: addresses, errors, texts, the audit log, jobs, email, notices, privacy rules |
+| `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
+| `items/` | Personal tasks, later fields and types |
+| `ai/` | The connection to the local AI server |
+| `ins/`, `proj/`, `req/`, `auto/` | Empty until dashboards, projects, requests and automation are built |
+| `locale/en/`, `locale/ar/` | Texts, one `<feature>.json` per feature, with the same keys in both languages |
+| `tests/` | `contract/` calls addresses, `unit/` calls functions, `canary/` looks for leaks, `matrix/` for wrong access |
+
+## Rules
+
+- **Addresses** go into `<app>/routes/<feature>.py` with `od_path` and are found by themselves. Views extend `OdAPIView` and must name an `access_rule`.
+- **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
+- **Say no with `OdError`** or one of its kinds. What a person may not know about is `NotFound()`, as if it did not exist.
+- **Every change of access or settings** writes to the audit log: `audit.register_action`, then `audit.record` or `ch.audit`. IDs and setting names only, never a title or a text.
+- **Every text** a person reads comes from `i18n.t("feature.key")`.
+- **Plane's files** change only with a marker and a row in `docs/PATCHES.md`.
+
+## Tests
+
+    deployments/orgdesk/test-api.sh ours orgdesk/tests/contract/test_notices.py
+    deployments/orgdesk/test-api.sh ours --create-db     # everything, after a new migration
+
+Only one run at a time uses this machine, so a second one waits. Another copy of the repository needs the files git ignores, `.env`, `apps/api/.env` and `packages/i18n/src/types/keys.generated.ts`, and a name of its own in `OD_TEST_PROJECT`.
