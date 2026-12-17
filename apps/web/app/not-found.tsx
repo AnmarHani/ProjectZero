@@ -23,8 +23,9 @@ function PageNotFound() {
         align="center"
         assetKey="error-404"
         assetClassName="size-40"
-        title="Oops! Something went wrong."
-        description="Sorry, the page you are looking for cannot be found. It may have been removed, had its name changed, or is temporarily unavailable."
+        // ORGDESK-PATCH(W19): the same words for "does not exist" and "not yours"
+        title="Page not found"
+        description="This page does not exist, or you do not have access to it."
         customButton={
           <Button
             variant="primary"

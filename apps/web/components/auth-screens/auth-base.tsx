@@ -7,7 +7,7 @@
 import React from "react";
 import { AuthRoot } from "@/components/account/auth-forms/auth-root";
 import type { EAuthModes } from "@/helpers/authentication.helper";
-import { AuthFooter } from "./footer";
+// ORGDESK-PATCH(W19): Plane's customer logos are not shown
 import { AuthHeader } from "./header";
 
 type AuthBaseProps = {
@@ -19,7 +19,6 @@ export function AuthBase({ authType }: AuthBaseProps) {
     <div className="relative z-10 flex h-screen w-screen flex-col items-center overflow-hidden overflow-y-auto px-8 pt-6 pb-10">
       <AuthHeader type={authType} />
       <AuthRoot authMode={authType} />
-      <AuthFooter />
     </div>
   );
 }
