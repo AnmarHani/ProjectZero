@@ -74,6 +74,13 @@ SPECIAL = {
 
 _ITEM = "expand=issue_relation,issue_related,issue_link,issue_attachments,issue_reactions,parent,labels,state"
 _GROUPED = "group_by=priority&sub_group_by=state_id"
+_AUDIT = [
+    "actor={person}",
+    "target={identifier}-{number}",
+    "target=work_item:{issue}",
+    'place={{"project":"{project}"}}',
+    "action=work_item.deleted",
+]
 # End of an address -> query strings to call it with, besides none. Words in braces are IDs of the fixture.
 QUERIES = {
     "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED],
@@ -127,6 +134,8 @@ QUERIES = {
         'person={person}&place={{"organization":true}}',
         "person={person}&item={issue}",
     ],
+    "api/od/audit/": _AUDIT,
+    "api/od/audit/export/": _AUDIT,
 }
 # Method and end of an address -> bodies. `other` is one of `OTHERS`.
 BODIES = {

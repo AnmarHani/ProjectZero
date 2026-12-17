@@ -23,6 +23,7 @@ from orgdesk.core.permissions import (
     DEPARTMENT,
     DEPT_MEMBERS_MANAGE,
     ORG_DEPARTMENTS_MANAGE,
+    ORG_GROUPS_MANAGE,
     ORGANIZATION,
     PROJECT,
     PROJECT_READ,
@@ -93,8 +94,8 @@ def reach(user_id):
     return {"stand_ins": set()} | {name: parts_of(user_id) for name, parts_of in _providers.items()}
 
 
-def known(reached, some_places):
-    """{(place type, ID): its name} for those places that a person with this reach may know by name.
+def known(reached, some_places, locale=None):
+    """{(place type, ID): its name} for those places and groups that a person with this reach may know by name.
 
     Who decides about access to a project is not told which project it is.
     """
@@ -107,9 +108,11 @@ def known(reached, some_places):
                 or (DEPT_MEMBERS_MANAGE, place) in held
                 or Part("department", place[1]) in reached["belongs_to"]
             )
+        if place[0] == "group":  # as in the list of groups
+            return (ORG_GROUPS_MANAGE, (ORGANIZATION, True)) in held or Part(*place) in reached["belongs_to"]
         return place[0] == ORGANIZATION or (PROJECT_READ, place) in held
 
-    return places.names([place for place in some_places if may(place)], i18n.current_locale())
+    return places.names([place for place in some_places if may(place)], locale or i18n.current_locale())
 
 
 @changes.at_start

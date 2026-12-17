@@ -94,13 +94,18 @@ def can_open(user_id, issue_id):
     return bool(visible_issue_ids(user_id, [issue_id]))
 
 
+def readable(user_id):
+    """The IDs of the projects that the person may read through a role, and of single items through emergency access."""
+    projects = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
+    return projects, emergency_access(user_id).values_list("issue", flat=True)
+
+
 def visible_issue_ids(user_id, issue_ids):
     """The IDs of those items that the person may read: in a project through a role there or through emergency access,
     in the queue of a department as `register_queue_rule` says."""
-    readable = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
-    lent = emergency_access(user_id).values("issue")
+    projects, lent = readable(user_id)
     rows = Issue.objects.filter(
-        Q(project__in=readable) | Q(id__in=lent), id__in=issue_ids, project__in=places.projects()
+        Q(project__in=projects) | Q(id__in=lent), id__in=issue_ids, project__in=places.projects()
     )
     found = set(rows.values_list("id", flat=True))
     return found if len(found) == len(issue_ids) else found | _queue_rule(user_id, issue_ids)

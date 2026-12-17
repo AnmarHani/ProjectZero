@@ -15,12 +15,14 @@ class OrgConfig(OdAppConfig):
         from django.db.models.signals import post_migrate
 
         from orgdesk.core import hooks
-        from orgdesk.org import access, changes, projector, roles
+        from orgdesk.org import access, changes, log_names, projector, roles
         from orgdesk.org.access import plane_filters
         from plane.celery import app
 
         hooks.register("can", access.can)
-        hooks.register("can_open", access.can_open)
+        for name in ("can_open", "readable", "visible_issue_ids"):
+            hooks.register(name, getattr(access, name))
+        hooks.register("names_for_log", log_names.names_for)
         for name in ("visible_issues", "all_visible", "visible_relations", "visible_activity"):
             hooks.register(name, getattr(plane_filters, name))
         post_migrate.connect(roles.seed, sender=self)

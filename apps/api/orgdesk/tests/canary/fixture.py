@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from crum import impersonate
 from django.utils import timezone
 
+from orgdesk.core import audit
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
@@ -264,6 +265,14 @@ def _content(canary, side, project, author):
     )
     plane.IssueActivity.objects.create(
         issue=issue, actor=author, verb="updated", field="name", old_value=text("history"), epoch=1, **inside
+    )
+    audit.record(
+        "work_item.deleted",
+        actor=author,
+        target_id=issue.id,
+        target_ref=f"{project.identifier}-{issue.sequence_id}",
+        project_id=project.id,
+        reason=text("reason in the audit log"),
     )
     file = plane.FileAsset.objects.create(
         workspace=workspace,

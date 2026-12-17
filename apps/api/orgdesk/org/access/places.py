@@ -2,12 +2,10 @@
 
 """Where a role applies: `{"organization": True}`, `{"department": <id>}` or `{"project": <id>}`."""
 
-import json
-from uuid import UUID
-
 from orgdesk.core import i18n
-from orgdesk.core.errors import Invalid, NotFound
+from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
+from orgdesk.core.place import given
 from orgdesk.org.models import Department, Group
 from plane.db.models import Issue, Project, User
 
@@ -21,20 +19,6 @@ def parse(value):
     if PROJECT in place and is_queue_project(place[PROJECT]):
         raise NotFound()
     return place
-
-
-def given(value):
-    """`parse` for a view that says whether the caller may decide there before it says whether the place `exists`.
-    There, "not found" for a queue would tell what the ID belongs to."""
-    try:
-        [(place_type, id)] = (json.loads(value) if isinstance(value, str) else value).items()
-        if place_type == ORGANIZATION and id is True:
-            return {ORGANIZATION: True}
-        if place_type in (DEPARTMENT, PROJECT):
-            return {place_type: UUID(str(id))}
-    except (AttributeError, TypeError, ValueError):
-        pass
-    raise Invalid(details={"fields": {"place": ["invalid"]}})
 
 
 def key(place):

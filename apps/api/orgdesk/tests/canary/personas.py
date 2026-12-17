@@ -62,9 +62,10 @@ def viewer(canary):
 
 @persona
 def member_of_both_projects(canary):
-    """Sees both ends of the relations between them."""
+    """Sees both ends of the relations between them, and reads the audit log."""
     user, _ = _in_project_a(canary, "member_of_both_projects", "member")
     give(user, "member", {"project": canary.project_b.id})
+    give(user, ["org.audit.read"], ORG)
     return sign_in(user)
 
 
