@@ -1276,7 +1276,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W10 | `C/account/auth-forms/auth-header.tsx`, `C/core/page-title.tsx` | Product name | FR-01.2 | M1 | 2 |
 | W11 | Right-to-left fixes found by the sweep | Each is added to the register when made | FR-07.2 | M1 on | + |
 | W12 | `T/rich-filters/*/extended.ts`, `packages/shared-state/src/store/work-item-filters/adapter.ts`, `C/issues/issue-modal/provider.tsx`, column and property components under `C/issues/` | Custom field conditions, values and columns; nested AND and OR in the filter bar. The first three are stubs Plane left for this | FR-08.5, FR-10 | M2 | 3+ |
-| W13 | `C/workspace-notifications/sidebar/notification-card/item.tsx`, `content.ts` (a stub), `C/workspace-notifications/root.tsx` | Draw our notices and open what they point at | FR-14.2, FR-04.11, FR-04.12 | M1 | 3 |
+| W13 | `C/workspace-notifications/sidebar/notification-card/item.tsx`, `content.tsx` (a stub), `C/workspace-notifications/root.tsx` | Draw our notices and open what they point at | FR-14.2, FR-04.11, FR-04.12 | M1 | 3 |
 | W14 | `C/gantt-chart/**`, `apps/web/store/timeline/base-timeline.store.ts` | Draw dependencies, keep the chart left to right. Dependencies are a stub today (`base-timeline.store.ts:85, 344-345`) | FR-22 | M5 | 1+ |
 | W15 | `T/settings.ts`, `K/settings/workspace.ts`, `C/settings/workspace/sidebar/item-categories.tsx`, `item-icon.tsx`, `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx`, `C/power-k/ui/pages/open-entity/workspace-settings-menu.tsx`, `C/workspace/settings/workspace-details.tsx` | New settings pages, shown by our permissions (Plane decides by its three levels, in two different places); Billing removed; Webhooks and API tokens hidden, not deleted; organization settings on "General" | FR-01 to FR-06, FR-30, FR-31, FR-07.1 | M1 | 7 |
 | W16 | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/(workspace)/members/page.tsx`, `C/workspace/settings/members-list.tsx`, `member-columns.tsx`, `invitations-list-item.tsx`, `C/workspace/invite-modal/fields.tsx` | People list: manager, departments and organization role columns; invitation presets; controls shown by `org.people.manage` | FR-02 | M1 | 5 |
@@ -1300,10 +1300,12 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | A5 | `apps/admin/hooks/use-sidebar-menu/core.ts` (shared with A4), `apps/admin/app/(all)/(dashboard)/authentication/page.tsx`, `apps/admin/app/(all)/(dashboard)/sidebar.tsx` | The console's Email, AI, Workspaces and Images entries hidden; Authentication reduced to Google and password; "Redirect to Plane" renamed | FR-05.7, FR-30, FR-31, NFR-15 | M1 | 2 |
 | W30 | `C/home/home-dashboard-widgets.tsx` (shared with W19), `C/home/widgets/index.ts`, `C/home/widgets/manage/` | Home widgets "Shortcuts" (M1), "New request" and "Waiting for you" (M3) in Plane's widget list | FR-01.7, FR-11.1, FR-14.1 | M1 | 2 |
 | W31 | `C/issues/workspace-draft/` list and row | Request drafts in Plane's Drafts page | FR-11.5 | M3 | 2 |
+| D1 | `apps/api/Dockerfile.api` | Copy the `orgdesk` package into the image | NFR-15 | M1 | 1 |
+| G1 | `.gitignore` | Keep `scripts/orgdesk`, which Plane's rule for `scripts/` would ignore | NFR-15 | M1 | 1 |
 | L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
 | L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page, and applies the `read_only` value in the answer | FR-02.6, FR-03.6 | M1 | 1 |
 
-**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 47 entries. 90 files are named for M1 and 131 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
+**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 49 entries. 92 files are named for M1 and 133 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
 
 That is the cost of building features into Plane's screens instead of beside them, and three things keep it mergeable:
 

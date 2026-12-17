@@ -31,6 +31,9 @@ import "@fontsource-variable/inter";
 import interVariableWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
+// ORGDESK-PATCH(W2) begin
+import "@/orgdesk/styles/index.css";
+// ORGDESK-PATCH(W2) end
 
 const APP_TITLE = "Plane | Simple, extensible, open-source project management tool.";
 

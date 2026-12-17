@@ -111,6 +111,9 @@ build/
 temp/
 scripts/
 !packages/i18n/scripts/
+# ORGDESK-PATCH(G1) begin
+!/scripts/
+# ORGDESK-PATCH(G1) end
 
 # i18n auto-generated types (regenerated on every build)
 packages/i18n/src/types/keys.generated.ts

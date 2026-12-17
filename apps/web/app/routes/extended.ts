@@ -5,5 +5,8 @@
  */
 
 import type { RouteConfigEntry } from "@react-router/dev/routes";
+// ORGDESK-PATCH(W1) begin
+import { orgdeskRoutes } from "../(orgdesk)/routes";
 
-export const extendedRoutes: RouteConfigEntry[] = [];
+export const extendedRoutes: RouteConfigEntry[] = [...orgdeskRoutes];
+// ORGDESK-PATCH(W1) end
