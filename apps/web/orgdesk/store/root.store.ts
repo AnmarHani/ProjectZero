@@ -5,16 +5,18 @@ import { onLanguage, registerCatalogueLoader, registerTextRewrite } from "@plane
 import type { TLanguage } from "@plane/i18n";
 import { withProductName } from "@plane/utils";
 import { AssistantStore } from "@/orgdesk/assistant/assistant.store";
+import { FieldValuesStore } from "@/orgdesk/fields/values.store";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
 import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
 import type { CoreRootStore } from "@/store/root.store";
 
-/** Our stores, reachable as `orgdesk` on Plane's root store. They stay when a person signs out. */
+/** Our stores, reachable as `orgdesk` on Plane's root store. */
 export class OrgdeskRootStore {
   /** The language of the sign-in page. */
   defaultLanguage: TLanguage = "en";
   assistant: AssistantStore;
+  fieldValues = new FieldValuesStore();
 
   constructor(root: CoreRootStore) {
     this.assistant = new AssistantStore(root);
@@ -23,5 +25,10 @@ export class OrgdeskRootStore {
     onLanguage(setLiteralLanguage);
     registerTextRewrite((text) => withProductName(text));
     registerToastTranslator(translateLiteral);
+  }
+
+  /** The next person sees nothing of the one before. */
+  resetOnSignOut() {
+    this.fieldValues = new FieldValuesStore();
   }
 }

@@ -147,6 +147,7 @@ export class CoreRootStore {
     void setLanguage(this.orgdesk.defaultLanguage); // ORGDESK-PATCH(W4)
     forgetUnsent(); // ORGDESK-PATCH(W4)
     this.orgdesk.assistant.reset(); // ORGDESK-PATCH(W4)
+    this.orgdesk.resetOnSignOut(); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();
