@@ -23,13 +23,12 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 
 type TSidebarWrapperProps = {
-  title: string;
   children: React.ReactNode;
   quickActions?: React.ReactNode;
 };
 
 export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWrapperProps) {
-  const { title, children, quickActions } = props;
+  const { children, quickActions } = props;
   // translation
   const { t } = useTranslation();
   // state
@@ -55,29 +54,21 @@ export const SidebarWrapper = observer(function SidebarWrapper(props: TSidebarWr
     <>
       <CustomizeNavigationDialog isOpen={isCustomizeNavDialogOpen} onClose={() => setIsCustomizeNavDialogOpen(false)} />
       <div ref={ref} className="relative flex h-full w-full animate-fade-in flex-col pt-2.5">
-        <div className="flex flex-col gap-3 px-3">
-          {/* Workspace switcher and settings */}
-
-          <div className="flex items-center justify-between gap-2 px-1">
-            {/* ORGDESK-PATCH(W5) begin: the title is a name, and may be long */}
-            <span className="min-w-0 truncate text-body-md-medium text-primary">
-              <bdi>{title}</bdi>
-            </span>
-            <div className="flex shrink-0 items-center gap-2">
-              <IconButton
-                size="md"
-                variant="ghost"
-                icon={<Icon icon={PreferencesOutline} />}
-                aria-label={t("customize_navigation")}
-                onClick={() => setIsCustomizeNavDialogOpen(true)}
-              />
-              {/* ORGDESK-PATCH(W5) end */}
-              <AppSidebarToggleButton />
-            </div>
+        {/* ORGDESK-PATCH(W5) begin: no title, the name of the organization is above this and heads its section */}
+        <div className="flex items-center gap-2 px-3">
+          <div className="min-w-0 flex-1">{quickActions}</div>
+          <div className="flex shrink-0 items-center gap-1">
+            <IconButton
+              size="md"
+              variant="ghost"
+              icon={<Icon icon={PreferencesOutline} />}
+              aria-label={t("customize_navigation")}
+              onClick={() => setIsCustomizeNavDialogOpen(true)}
+            />
+            <AppSidebarToggleButton />
           </div>
-          {/* Quick actions */}
-          {quickActions}
         </div>
+        {/* ORGDESK-PATCH(W5) end */}
 
         <div className="flex min-h-0 flex-1 flex-col">
           <ScrollArea orientation="vertical" visibility="auto" size="sm">

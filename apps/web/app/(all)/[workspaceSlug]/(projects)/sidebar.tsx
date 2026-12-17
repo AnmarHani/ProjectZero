@@ -17,7 +17,6 @@ import { SidebarMenuItems } from "@/components/workspace/sidebar/sidebar-menu-it
 import { useFavorite } from "@/hooks/store/use-favorite";
 import { useUserPermissions } from "@/hooks/store/user";
 // ORGDESK-PATCH(W5) begin
-import { useWorkspace } from "@/hooks/store/use-workspace";
 import { OrgdeskPlaces } from "@/orgdesk/components/sidebar/places";
 // ORGDESK-PATCH(W5) end
 
@@ -25,7 +24,6 @@ export const AppSidebar = observer(function AppSidebar() {
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { groupedFavorites } = useFavorite();
-  const { currentWorkspace } = useWorkspace(); // ORGDESK-PATCH(W5)
 
   // derived values
   const canPerformWorkspaceMemberActions = allowPermissions(
@@ -36,8 +34,8 @@ export const AppSidebar = observer(function AppSidebar() {
   const isFavoriteEmpty = isEmpty(groupedFavorites);
 
   return (
-    // ORGDESK-PATCH(W5): the name of the organization
-    <SidebarWrapper title={currentWorkspace?.name ?? ""} quickActions={<SidebarQuickActions />}>
+    // ORGDESK-PATCH(W5): no title
+    <SidebarWrapper quickActions={<SidebarQuickActions />}>
       <SidebarMenuItems />
       {/* Favorites Menu */}
       {canPerformWorkspaceMemberActions && !isFavoriteEmpty && <SidebarFavoritesMenu />}
