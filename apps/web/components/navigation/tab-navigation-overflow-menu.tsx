@@ -70,11 +70,15 @@ export function TabNavigationOverflowMenu({ overflowItems, isActive, tabPreferen
                 <MenuSubmenuTrigger label={`${t(item.i18n_key)} — ${t("aria_labels.common.more_actions")}`} />
                 <MenuSubmenuContent>
                   {isHidden && (
-                    <MenuItem icon={<Icon icon={PinOutline} />} label="Show" onClick={() => onShow(item.key)} />
+                    <MenuItem
+                      icon={<Icon icon={PinOutline} />}
+                      label={t("od-shell:tabs.show")} // ORGDESK-PATCH(W20)
+                      onClick={() => onShow(item.key)}
+                    />
                   )}
                   <MenuItem
                     icon={<Icon icon={DefaultTabOutline} />}
-                    label={isDefault ? "Clear default" : "Set as default"}
+                    label={t(isDefault ? "od-shell:tabs.clear_default" : "od-shell:tabs.set_default")} // ORGDESK-PATCH(W20)
                     onClick={() => onToggleDefault(item.key)}
                   />
                 </MenuSubmenuContent>

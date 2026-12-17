@@ -9,6 +9,7 @@ import { useState, useEffect, useCallback } from "react";
 import { Command } from "cmdk";
 import { observer } from "mobx-react";
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
 // local imports
@@ -27,6 +28,7 @@ type Props = {
 
 export const ProjectsAppPowerKModalWrapper = observer(function ProjectsAppPowerKModalWrapper(props: Props) {
   const { commandsListComponent: CommandsListComponent, context, hideFooter = false, isOpen, onClose } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // states
   const [searchTerm, setSearchTerm] = useState("");
   const [isWorkspaceLevel, setIsWorkspaceLevel] = useState(false);
@@ -148,7 +150,10 @@ export const ProjectsAppPowerKModalWrapper = observer(function ProjectsAppPowerK
             onSearchChange={setSearchTerm}
             searchTerm={searchTerm}
           />
-          <Command.List className="vertical-scrollbar scrollbar-sm max-h-96 min-h-0 flex-1 overflow-scroll outline-none">
+          <Command.List
+            label={t("od-shell:command_menu.list")} // ORGDESK-PATCH(W20)
+            className="vertical-scrollbar scrollbar-sm max-h-96 min-h-0 flex-1 overflow-scroll outline-none"
+          >
             <CommandsListComponent
               activePage={activePage}
               context={context}

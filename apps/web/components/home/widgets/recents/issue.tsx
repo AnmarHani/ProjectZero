@@ -10,6 +10,7 @@ import { PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import { Icon } from "@makeplane/propel/components/icon";
 import { WorkItemsOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { TActivityEntityData, TIssueEntityData } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 // plane ui
@@ -30,6 +31,7 @@ type BlockProps = {
 };
 export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
   const { activity, ref, workspaceSlug } = props;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   // hooks
   const { getStateById } = useProjectState();
   const { setPeekIssue } = useIssueDetail();
@@ -100,7 +102,8 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
       }
       quickActionElement={
         <div className="flex items-center gap-2">
-          <Tooltip label={state?.name ?? "State"}>
+          {/* ORGDESK-PATCH(W20) */}
+          <Tooltip label={state?.name ?? t("state")}>
             <Icon
               size="md"
               icon={
@@ -108,7 +111,8 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
               }
             />
           </Tooltip>
-          <Tooltip label={issueDetails?.priority ?? "Priority"}>
+          {/* ORGDESK-PATCH(W20) */}
+          <Tooltip label={issueDetails?.priority ? t(`od-shell:priority.${issueDetails.priority}`) : t("priority")}>
             <Icon size="md" icon={<PriorityIcon priority={issueDetails?.priority} />} />
           </Tooltip>
           {issueDetails?.assignees?.length > 0 && (

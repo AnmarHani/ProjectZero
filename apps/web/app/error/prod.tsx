@@ -8,6 +8,7 @@
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 // layouts
 import DefaultLayout from "@/layouts/default-layout";
 import { OrgdeskSupportContact } from "@/orgdesk/support/support-contact";
@@ -20,6 +21,7 @@ interface ProdErrorComponentProps {
 }
 
 export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentProps) {
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   return (
     <DefaultLayout>
       {/* The blocks illustration is themed through CSS tokens, so no theme lookup is needed here. */}
@@ -29,15 +31,28 @@ export function ProdErrorComponent({ onGoHome, onReload }: ProdErrorComponentPro
           assetKey="server-error"
           assetClassName="size-40"
           // ORGDESK-PATCH(W19) begin
-          title="Something went wrong"
-          description="Reload the page. If it happens again, tell your support contact what you were doing."
+          title={t("something_went_wrong")} // ORGDESK-PATCH(W20)
+          description={t("od-shell:error.text")}
           // ORGDESK-PATCH(W19) end
           customButton={
             <div className="flex flex-col items-center gap-4">
               {/* ORGDESK-PATCH(W19) */ <OrgdeskSupportContact />}
               <div className="flex flex-col gap-4 sm:flex-row">
-                <Button variant="primary" size="lg" stretch="auto" label="Reload" onClick={onReload} />
-                <Button variant="secondary" size="lg" stretch="auto" label="Go to home" onClick={onGoHome} />
+                {/* ORGDESK-PATCH(W20) */}
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stretch="auto"
+                  label={t("od-shell:error.reload")}
+                  onClick={onReload}
+                />
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  stretch="auto"
+                  label={t("power_k.navigation_actions.nav_home")}
+                  onClick={onGoHome}
+                />
               </div>
             </div>
           }

@@ -66,7 +66,8 @@ export const PowerKWorkItemEstimatesMenu = observer(function PowerKWorkItemEstim
           );
         })
       ) : (
-        <div className="text-center">No estimate found</div>
+        // ORGDESK-PATCH(W20)
+        <div className="text-center">{t("od-shell:command_menu.no_estimate")}</div>
       )}
     </Command.Group>
   );

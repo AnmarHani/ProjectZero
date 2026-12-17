@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "@plane/i18n";
 import { useBrand } from "@plane/utils";
+import { Sentence } from "@/orgdesk/i18n/sentence";
 
 /** The numbers in `apps/api/orgdesk/org/identity.py`. */
 const REFUSALS: Record<string, string> = {
@@ -29,4 +31,15 @@ function Refusal({ name }: { name: string }) {
     return t("od-signin-errors:domain_not_allowed", { domain });
   }
   return t(`od-signin-errors:${name}`, { contact: label || target || t("od-signin-errors:org_admin") });
+}
+
+/** Plane's messages that end in a link. */
+export function SentenceWithLink({ name, href }: { name: "registered" | "no_account"; href: string }) {
+  const { t } = useTranslation();
+  const link = (
+    <Link className="font-medium underline underline-offset-4 transition-all hover:font-bold" href={href}>
+      {t(`od-signin-errors:${name}.link`)}
+    </Link>
+  );
+  return <Sentence id={`od-signin-errors:${name}.text`} parts={{ link }} />;
 }

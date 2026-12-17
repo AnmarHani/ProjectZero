@@ -8,6 +8,7 @@
 import { useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { API_BASE_URL } from "@plane/constants";
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { TOAuthConfigs, TOAuthOption } from "@plane/types";
 // assets
 import giteaLogo from "@/app/assets/logos/gitea-logo.svg?url";
@@ -19,6 +20,7 @@ import googleLogo from "@/app/assets/logos/google-logo.svg?url";
 import { useInstance } from "@/hooks/store/use-instance";
 
 export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   //router
   const searchParams = useSearchParams();
   // query params
@@ -40,8 +42,8 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
   const oAuthOptions: TOAuthOption[] = [
     {
       id: "google",
-      text: `${oauthActionText} with Google`,
-      icon: <img src={googleLogo} height={18} width={18} alt="Google Logo" />,
+      text: t("od-shell:auth.with", { action: oauthActionText, provider: "Google" }), // ORGDESK-PATCH(W20)
+      icon: <img src={googleLogo} height={18} width={18} alt={t("od-shell:auth.logo", { name: "Google" })} />, // ORGDESK-PATCH(W20)
       onClick: () => {
         window.location.assign(`${API_BASE_URL}/auth/google/${nextPathQuery}`);
       },
@@ -49,13 +51,13 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
     },
     {
       id: "github",
-      text: `${oauthActionText} with GitHub`,
+      text: t("od-shell:auth.with", { action: oauthActionText, provider: "GitHub" }), // ORGDESK-PATCH(W20)
       icon: (
         <img
           src={resolvedTheme === "dark" ? GithubDarkLogo : GithubLightLogo}
           height={18}
           width={18}
-          alt="GitHub Logo"
+          alt={t("od-shell:auth.logo", { name: "GitHub" })} // ORGDESK-PATCH(W20)
         />
       ),
       onClick: () => {
@@ -65,8 +67,8 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
     },
     {
       id: "gitlab",
-      text: `${oauthActionText} with GitLab`,
-      icon: <img src={gitlabLogo} height={18} width={18} alt="GitLab Logo" />,
+      text: t("od-shell:auth.with", { action: oauthActionText, provider: "GitLab" }), // ORGDESK-PATCH(W20)
+      icon: <img src={gitlabLogo} height={18} width={18} alt={t("od-shell:auth.logo", { name: "GitLab" })} />, // ORGDESK-PATCH(W20)
       onClick: () => {
         window.location.assign(`${API_BASE_URL}/auth/gitlab/${nextPathQuery}`);
       },
@@ -74,8 +76,8 @@ export const useCoreOAuthConfig = (oauthActionText: string): TOAuthConfigs => {
     },
     {
       id: "gitea",
-      text: `${oauthActionText} with Gitea`,
-      icon: <img src={giteaLogo} height={18} width={18} alt="Gitea Logo" />,
+      text: t("od-shell:auth.with", { action: oauthActionText, provider: "Gitea" }), // ORGDESK-PATCH(W20)
+      icon: <img src={giteaLogo} height={18} width={18} alt={t("od-shell:auth.logo", { name: "Gitea" })} />, // ORGDESK-PATCH(W20)
       onClick: () => {
         window.location.assign(`${API_BASE_URL}/auth/gitea/${nextPathQuery}`);
       },

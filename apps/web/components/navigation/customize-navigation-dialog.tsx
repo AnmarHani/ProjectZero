@@ -266,8 +266,8 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
             <DialogHeading>
               <DialogTitle>{t("customize_navigation")}</DialogTitle>
               <DialogDescription>
-                Selected items will always stay visible in your sidebar. You can still find the others anytime from the
-                More menu. These changes are personal to you and won&apos;t affect anyone else on your workspace.
+                {/* ORGDESK-PATCH(W20) */}
+                {t("od-shell:navigation.about")}
               </DialogDescription>
             </DialogHeading>
           </DialogHeader>
@@ -334,13 +334,13 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                         size="md"
                         value="ACCORDION"
                         label={t("accordion_navigation_control")}
-                        description="Feature tabs will appear as nested items under project and acts as accordion."
+                        description={t("od-shell:navigation.accordion_about")} // ORGDESK-PATCH(W20)
                       />
                       <RadioGroupFieldOption
                         size="md"
                         value="TABBED"
                         label={t("horizontal_navigation_bar")}
-                        description="Feature tabs will appear as horizontal tabs inside a project."
+                        description={t("od-shell:navigation.tabs_about")} // ORGDESK-PATCH(W20)
                       />
                     </RadioGroup>
                   </Field>
@@ -388,7 +388,8 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                           </InputGroup>
                           {parseInt(projectCountInput) < 1 && projectCountInput !== "" && (
                             <InputFieldError id={`${projectCountId}-error`} size="md">
-                              Minimum value is 1
+                              {/* ORGDESK-PATCH(W20) */}
+                              {t("od-shell:navigation.at_least_one")}
                             </InputFieldError>
                           )}
                         </InputField>

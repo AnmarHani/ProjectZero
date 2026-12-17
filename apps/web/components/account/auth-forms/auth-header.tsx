@@ -44,6 +44,7 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
 
   const getHeaderSubHeader = (
     mode: EAuthModes,
+    // oxlint-disable-next-line no-shadow
     invitation: IWorkspaceMemberInvitation | undefined,
     email: string | undefined
   ) => {
@@ -59,8 +60,8 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
         ),
         subHeader:
           mode == EAuthModes.SIGN_UP
-            ? "Create an account to start managing work with your team."
-            : "Log in to start managing work with your team.",
+            ? t("auth.sign_up.header.label") // ORGDESK-PATCH(W20)
+            : t("auth.sign_in.header.label"), // ORGDESK-PATCH(W20)
       };
     }
 

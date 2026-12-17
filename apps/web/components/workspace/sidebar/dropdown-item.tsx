@@ -14,10 +14,10 @@ import { SettingsOutline, TickOutline, UserPlusOutline } from "@makeplane/propel
 import { Button } from "@makeplane/propel/elements/button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 // plane imports
-import { EUserPermissions } from "@plane/constants";
+import { EUserPermissions, ROLE_DETAILS } from "@plane/constants"; // ORGDESK-PATCH(W20)
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspace } from "@plane/types";
-import { cn, getFileURL, getUserRole } from "@plane/utils";
+import { cn, getFileURL } from "@plane/utils"; // ORGDESK-PATCH(W20)
 
 type TProps = {
   workspace: IWorkspace;
@@ -57,7 +57,12 @@ const SidebarDropdownItem = observer(function SidebarDropdownItem(props: TProps)
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="truncate text-left text-body-xs-regular leading-5 text-primary">{workspace.name}</div>
               <div className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-0.5 text-caption-md-regular leading-3.5 text-tertiary capitalize">
-                <span className="min-w-0 truncate">{getUserRole(workspace.role)?.toLowerCase() || "guest"}</span>
+                {/* ORGDESK-PATCH(W20) */}
+                <span className="min-w-0 truncate">
+                  {t(
+                    ROLE_DETAILS[workspace.role as keyof typeof ROLE_DETAILS]?.i18n_title ?? "role_details.guest.title"
+                  )}
+                </span>
                 <span aria-hidden className="size-1 shrink-0 rounded-full bg-(--text-color-placeholder)" />
                 <span className="min-w-0 truncate capitalize">
                   {t("member", { count: workspace.total_members || 0 })}

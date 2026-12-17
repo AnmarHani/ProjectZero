@@ -78,6 +78,7 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
 
   const isButtonDisabled = useMemo(
     () =>
+      // oxlint-disable-next-line no-unneeded-ternary
       !!passwordFormData.password &&
       getPasswordStrength(passwordFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
       passwordFormData.password === passwordFormData.confirm_password
@@ -112,7 +113,8 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Set password" description="Create a new password." />
+      {/* ORGDESK-PATCH(W20) */}
+      <AuthFormHeader title={t("auth.common.password.submit")} description={t("od-shell:auth.reset.new")} />
       <form className="space-y-4" onSubmit={(e) => handleSubmit(e)}>
         <InputField
           size="xl"
@@ -141,6 +143,7 @@ export const SetPasswordForm = observer(function SetPasswordForm() {
             onFocus={() => setIsPasswordInputFocused(true)}
             onBlur={() => setIsPasswordInputFocused(false)}
             autoComplete="new-password"
+            // oxlint-disable-next-line jsx_a11y/no-autofocus
             autoFocus
             endIcon={
               <button

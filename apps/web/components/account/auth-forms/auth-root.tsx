@@ -52,7 +52,7 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
   // translation
   const { t } = useTranslation();
   // derived values
-  const oAuthActionText = authMode === EAuthModes.SIGN_UP ? "Sign up" : "Sign in";
+  const oAuthActionText = t(authMode === EAuthModes.SIGN_UP ? "od-shell:auth.sign_up" : "od-shell:auth.sign_in"); // ORGDESK-PATCH(W20)
   const { isOAuthEnabled, oAuthOptions } = useOAuthConfig(oAuthActionText);
   const isEmailBasedAuthEnabled = config?.is_email_password_enabled || config?.is_magic_login_enabled;
   const noAuthMethodsAvailable = !isOAuthEnabled && !isEmailBasedAuthEnabled;
@@ -109,8 +109,8 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
     return (
       <AuthContainer>
         <AuthHeaderBase
-          header="No authentication methods available"
-          subHeader="Please contact your administrator to enable authentication for your instance."
+          header={t("od-shell:auth.no_method.title")} // ORGDESK-PATCH(W20)
+          subHeader={t("od-shell:auth.no_method.text")} // ORGDESK-PATCH(W20)
         />
       </AuthContainer>
     );
@@ -147,9 +147,13 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
           authStep={authStep}
           authMode={authMode}
           email={email}
+          // oxlint-disable-next-line no-shadow
           setEmail={(email) => setEmail(email)}
+          // oxlint-disable-next-line no-shadow
           setAuthMode={(authMode) => setAuthMode(authMode)}
+          // oxlint-disable-next-line no-shadow
           setAuthStep={(authStep) => setAuthStep(authStep)}
+          // oxlint-disable-next-line no-shadow
           setErrorInfo={(errorInfo) => setErrorInfo(errorInfo)}
           currentAuthMode={currentAuthMode}
         />

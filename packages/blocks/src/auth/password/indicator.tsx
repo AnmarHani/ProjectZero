@@ -7,6 +7,7 @@
 import React from "react";
 import { E_PASSWORD_STRENGTH } from "@plane/constants";
 import { cn, getPasswordStrength, getPasswordCriteria } from "@plane/utils";
+import { literal } from "../../toast/orgdesk"; // ORGDESK-PATCH(W20)
 import { getStrengthInfo, getFragmentColor } from "./helper";
 import { TickCircleOutline } from "@makeplane/propel/icons";
 
@@ -49,7 +50,10 @@ export function PasswordStrengthIndicator({
 
         {/* Strength Message */}
         {password && (
-          <p className={cn("!text-body-xs-medium font-medium", strengthInfo.textColor)}>{strengthInfo.message}</p>
+          // ORGDESK-PATCH(W20)
+          <p className={cn("!text-body-xs-medium font-medium", strengthInfo.textColor)}>
+            {literal(strengthInfo.message)}
+          </p>
         )}
       </div>
 
@@ -72,7 +76,8 @@ export function PasswordStrengthIndicator({
                   "text-primary": !criterion.isValid,
                 })}
               >
-                {criterion.label}
+                {/* ORGDESK-PATCH(W20) */}
+                {literal(criterion.label)}
               </span>
             </div>
           ))}

@@ -1,0 +1,175 @@
+{
+  "no_access": "ليس لديك إذن لعرض هذه الصفحة",
+  "error": {
+    "text": "يمكنك إعادة تحميل الصفحة. وإذا تكرر الخطأ، يفيد إبلاغ جهة الدعم بالخطوات التي سبقته.",
+    "reload": "إعادة التحميل",
+    "not_found_tab": "404 - الصفحة غير موجودة"
+  },
+  "auth": {
+    "sign_in": "تسجيل الدخول",
+    "sign_up": "إنشاء حساب",
+    "with": "{action} عبر {provider}",
+    "logo": "شعار {name}",
+    "create_account": "إنشاء الحساب",
+    "no_method": {
+      "title": "لا تتوفر طريقة لتسجيل الدخول",
+      "text": "يلزم التواصل مع المسؤول لتفعيل طريقة لتسجيل الدخول."
+    },
+    "reset": {
+      "title": "إعادة تعيين كلمة المرور",
+      "about": "استعادة الوصول إلى حسابك.",
+      "new": "اختيار كلمة مرور جديدة."
+    }
+  },
+  "navigation": {
+    "about": "تبقى العناصر المحددة ظاهرة دائمًا في شريطك الجانبي، وتتوفر البقية في أي وقت من قائمة «المزيد». هذه التغييرات تخصك وحدك، ولا تؤثر في أي شخص آخر في مساحة العمل.",
+    "accordion_about": "تظهر ميزات المشروع تحت اسمه في قائمة يمكن طيها وتوسيعها.",
+    "tabs_about": "تظهر ميزات المشروع داخله في علامات تبويب أفقية.",
+    "at_least_one": "الحد الأدنى هو 1"
+  },
+  "tabs": {
+    "show": "إظهار",
+    "hide": "إخفاء في قائمة «المزيد»",
+    "set_default": "تعيين كافتراضي",
+    "clear_default": "إلغاء التعيين كافتراضي"
+  },
+  "priority": {
+    "urgent": "عاجلة",
+    "high": "عالية",
+    "medium": "متوسطة",
+    "low": "منخفضة",
+    "none": "بلا أولوية"
+  },
+  "command_menu": {
+    "list": "الاقتراحات",
+    "clear_context": "إزالة السياق (Backspace)",
+    "in_workspace": "نتائج البحث عن «{term}» في مساحة العمل:",
+    "in_project": "نتائج البحث عن «{term}» في المشروع:",
+    "no_cycles": "لا توجد دورات",
+    "no_labels": "لا توجد وسوم",
+    "no_modules": "لا توجد وحدات",
+    "no_projects": "لا توجد مشاريع",
+    "no_settings": "لا توجد إعدادات",
+    "no_views": "لا توجد طرق عرض",
+    "no_workspaces": "لا توجد مساحات عمل",
+    "no_estimate": "لا توجد تقديرات"
+  },
+  "inbox": {
+    "name": {
+      "updated": "{person}: تغيير العنوان إلى «{value}»."
+    },
+    "priority": {
+      "updated": "{person}: تغيير الأولوية إلى {value}."
+    },
+    "state": {
+      "updated": "{person}: تغيير الحالة إلى «{value}»."
+    },
+    "assignees": {
+      "updated": "{person}: تكليف {value}.",
+      "removed": "{person}: إلغاء تكليف {value}."
+    },
+    "labels": {
+      "updated": "{person}: إضافة الوسم «{value}».",
+      "removed": "{person}: إزالة الوسم «{value}»."
+    },
+    "parent": {
+      "updated": "{person}: إضافة العنصر الأصل {value}.",
+      "removed": "{person}: إزالة العنصر الأصل {value}."
+    },
+    "start_date": {
+      "updated": "{person}: تحديد البدء في {value}.",
+      "removed": "{person}: إزالة تاريخ البدء."
+    },
+    "target_date": {
+      "updated": "{person}: تحديد الاستحقاق في {value}.",
+      "removed": "{person}: إزالة تاريخ الاستحقاق."
+    },
+    "estimate_points": {
+      "updated": "{person}: تغيير التقدير إلى {value}."
+    },
+    "estimate_categories": {
+      "updated": "{person}: تغيير التقدير إلى «{value}»."
+    },
+    "estimate_time": {
+      "updated": "{person}: تغيير التقدير إلى {value}."
+    },
+    "comment": {
+      "created": "{person}: تعليق «{value}».",
+      "updated": "{person}: تعديل تعليق «{value}».",
+      "deleted": "{person}: حذف تعليق"
+    },
+    "link": {
+      "created": "{person}: إضافة الرابط {value}.",
+      "updated": "{person}: تغيير الرابط إلى {value}.",
+      "deleted": "{person}: حذف رابط"
+    },
+    "attachment": {
+      "created": "{person}: إضافة مرفق إلى عنصر العمل.",
+      "deleted": "{person}: حذف مرفق"
+    },
+    "archived_at": {
+      "archived": "{person}: أرشفة عنصر العمل.",
+      "restored": "{person}: استعادة عنصر العمل."
+    },
+    "None": {
+      "created": "{person}: إنشاء عنصر العمل وتكليفك به."
+    },
+    "issue": {
+      "deleted": "{person}: حذف عنصر العمل"
+    },
+    "intake": {
+      "pending": "{person}: إعادة العنصر الوارد إلى قيد الانتظار.",
+      "rejected": "{person}: رفض العنصر الوارد.",
+      "snoozed": "{person}: تأجيل العنصر الوارد.",
+      "accepted": "{person}: قبول العنصر الوارد.",
+      "duplicate": "{person}: تعليم العنصر الوارد كمكرر."
+    },
+    "duplicate": {
+      "updated": "{person}: تحديث علاقة التكرار.",
+      "deleted": "{person}: إزالة علاقة التكرار"
+    },
+    "relates_to": {
+      "updated": "{person}: إضافة علاقة بعنصر عمل آخر.",
+      "deleted": "{person}: إزالة علاقة بعنصر عمل آخر"
+    },
+    "blocking": {
+      "updated": "{person}: إضافة العلاقة «يعيق» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «يعيق»"
+    },
+    "blocked_by": {
+      "updated": "{person}: إضافة العلاقة «يعيقه» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «يعيقه»"
+    },
+    "start_before": {
+      "updated": "{person}: إضافة العلاقة «يبدأ قبل» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «يبدأ قبل»"
+    },
+    "start_after": {
+      "updated": "{person}: إضافة العلاقة «يبدأ بعد» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «يبدأ بعد»"
+    },
+    "finish_before": {
+      "updated": "{person}: إضافة العلاقة «ينتهي قبل» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «ينتهي قبل»"
+    },
+    "finish_after": {
+      "updated": "{person}: إضافة العلاقة «ينتهي بعد» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «ينتهي بعد»"
+    },
+    "implements": {
+      "updated": "{person}: إضافة العلاقة «ينفّذ» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «ينفّذ»"
+    },
+    "implemented_by": {
+      "updated": "{person}: إضافة العلاقة «ينفّذه» مع {value}.",
+      "deleted": "{person}: إزالة العلاقة «ينفّذه»"
+    },
+    "other": {
+      "updated": "{person}: {action} {value}.",
+      "deleted": "{person}: {action}"
+    },
+    "snoozed": "حتى {date}، {time}",
+    "snooze_date_needed": "يلزم تحديد التاريخ",
+    "snooze_time_needed": "يلزم تحديد الوقت"
+  }
+}

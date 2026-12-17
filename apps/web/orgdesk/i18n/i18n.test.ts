@@ -9,7 +9,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { check } from "./check";
 import { label } from "./label";
-import { translateLiteral } from "./literal";
+import { setLiteralLanguage, translateLiteral } from "./literal";
 
 const HERE = import.meta.dirname;
 
@@ -28,8 +28,6 @@ function problems(arabic: object, english: object = { title: "{count, plural, on
   fs.rmSync(folder, { recursive: true });
   return found;
 }
-
-const speak = (language: string) => Object.assign(globalThis, { document: { documentElement: { lang: language } } });
 
 test("our own texts are complete", () => assert.deepEqual(check(HERE), []));
 
@@ -51,15 +49,15 @@ test("a changed placeholder is a problem, also inside a plural", () => {
 });
 
 test("a pop-up is in the language of the page", () => {
-  speak("ar");
+  setLiteralLanguage("ar");
   assert.equal(translateLiteral("Link copied"), "تم نسخ الرابط");
   assert.equal(translateLiteral("Something nobody collected"), "Something nobody collected");
-  speak("en");
+  setLiteralLanguage("en");
   assert.equal(translateLiteral("Link copied"), "Link copied");
 });
 
 test("names inside a pop-up stay, and Plane's own words do not", () => {
-  speak("ar");
+  setLiteralLanguage("ar");
   assert.equal(translateLiteral("Plane (v2) has been archived successfully"), "تمت أرشفة Plane (v2)");
   assert.equal(translateLiteral("Page deleted by Sara"), "حُذفت الصفحة بواسطة Sara");
   assert.match(translateLiteral("The page couldn't be marked private. Please try again."), /«خاص»/);

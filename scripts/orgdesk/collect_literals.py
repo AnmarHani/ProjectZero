@@ -5,8 +5,9 @@
     python3 scripts/orgdesk/collect_literals.py           add new texts to apps/web/orgdesk/i18n/literals/en.json
     python3 scripts/orgdesk/collect_literals.py --check   exit with 1 when a text is missing there or has no Arabic
 
-Two sources: the pop-ups in the web code, and the errors of Plane's API, which pages pass on to a pop-up. The key is the
-English text. A value inside a text becomes {1}, {2} and so on.
+Three sources: the pop-ups in the web code, the errors of Plane's API, which pages pass on to a pop-up, and a few
+constants that are translated where they are shown. The key is the English text. A value inside a text becomes {1}, {2}
+and so on.
 """
 
 import json
@@ -27,7 +28,14 @@ CHOICE = re.compile(r"\$\{[^{}?]*\?\s*\"([^\"]*)\"\s*:\s*\"([^\"]*)\"\s*\}")
 VALUE = re.compile(r"\$\{[^{}]*\}")
 
 # Texts that Plane builds from pieces in other files.
-BUILT = {"private", "public", "Page deleted by {1}"}
+BUILT = {"private", "public", "Page deleted by {1}", "administrator"}
+
+# Constants that a page passes to `translateLiteral` or `literal`: the file, and the properties that hold the text.
+CONSTANTS = {
+    "apps/web/helpers/authentication.helper.tsx": "title|message",
+    "packages/utils/src/auth.ts": "label",
+    "packages/blocks/src/auth/password/helper.tsx": "message",
+}
 
 API = re.compile(
     r"\"(?:error|detail)\":\s*(f?)\"([^\"]+)\"|ValidationError\(\s*(f?)\"([^\"]+)\"|"
@@ -84,8 +92,15 @@ def is_text(text):
     return bool(re.search(r"[A-Z]", text[:1]) or " " in text) and bool(re.search(r"[a-z]{2}", re.sub(r"\{\d\}", "", text)))
 
 
+def in_constants(text, names):
+    for template, quoted in re.findall(rf"^\s*(?:{names}): (?:\(.*\) => )?(?:`(.+)`|\"(.+)\"),$", text, re.M):
+        yield numbered(template, VALUE) or quoted
+
+
 def collect(root=ROOT):
     found = set(BUILT)
+    for path, names in CONSTANTS.items():
+        found.update(in_constants((root / path).read_text(encoding="utf-8"), names))
     for base in ("apps/web", "packages"):
         for path in sorted((root / base).rglob("*.ts*")):
             if path.suffix in (".ts", ".tsx") and not any(part in path.as_posix() for part in SKIPPED):

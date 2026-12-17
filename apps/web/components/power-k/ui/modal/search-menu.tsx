@@ -13,6 +13,7 @@ import { cn } from "@plane/utils";
 // hooks
 import { usePowerK } from "@/hooks/store/use-power-k";
 import useDebounce from "@/hooks/use-debounce";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
 import { WorkspaceService } from "@/services/workspace.service";
 // local imports
 import type { TPowerKContext, TPowerKPageType } from "../../core/types";
@@ -89,13 +90,12 @@ export function PowerKModalSearchMenu(props: Props) {
               "animate-pulse": isSearching,
             })}
           >
-            Search results for{" "}
-            <span className="font-medium">
-              {'"'}
-              {searchTerm}
-              {'"'}
-            </span>{" "}
-            in {isWorkspaceLevel ? "workspace" : "project"}:
+            {/* ORGDESK-PATCH(W20) begin */}
+            <Sentence
+              id={isWorkspaceLevel ? "od-shell:command_menu.in_workspace" : "od-shell:command_menu.in_project"}
+              parts={{ term: <span className="font-medium">{searchTerm}</span> }}
+            />
+            {/* ORGDESK-PATCH(W20) end */}
           </h5>
         </div>
       )}

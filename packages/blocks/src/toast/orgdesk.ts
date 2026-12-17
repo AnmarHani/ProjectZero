@@ -12,6 +12,9 @@ export function registerToastTranslator(translator: (text: string) => string): v
   translate = translator;
 }
 
+/** For the few English words that the shared components have themselves, such as "Password is weak". */
+export const literal = (text: string): string => translate(text);
+
 const say = <T>(text: T): T => (typeof text === "string" ? (translate(text) as T) : text);
 const button = (action: ToastAction): ToastAction => ({ ...action, label: say(action.label) });
 

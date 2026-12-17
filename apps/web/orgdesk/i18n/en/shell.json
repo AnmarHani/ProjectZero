@@ -1,0 +1,175 @@
+{
+  "no_access": "Oops! You are not authorized to view this page",
+  "error": {
+    "text": "Reload the page. If it happens again, tell your support contact what you were doing.",
+    "reload": "Reload",
+    "not_found_tab": "404 - Page Not Found"
+  },
+  "auth": {
+    "sign_in": "Sign in",
+    "sign_up": "Sign up",
+    "with": "{action} with {provider}",
+    "logo": "{name} Logo",
+    "create_account": "Create account",
+    "no_method": {
+      "title": "No authentication methods available",
+      "text": "Please contact your administrator to enable authentication for your instance."
+    },
+    "reset": {
+      "title": "Reset password",
+      "about": "Regain access to your account.",
+      "new": "Create a new password."
+    }
+  },
+  "navigation": {
+    "about": "Selected items will always stay visible in your sidebar. You can still find the others anytime from the More menu. These changes are personal to you and won't affect anyone else on your workspace.",
+    "accordion_about": "Feature tabs will appear as nested items under project and acts as accordion.",
+    "tabs_about": "Feature tabs will appear as horizontal tabs inside a project.",
+    "at_least_one": "Minimum value is 1"
+  },
+  "tabs": {
+    "show": "Show",
+    "hide": "Hide in more menu",
+    "set_default": "Set as default",
+    "clear_default": "Clear default"
+  },
+  "priority": {
+    "urgent": "urgent",
+    "high": "high",
+    "medium": "medium",
+    "low": "low",
+    "none": "none"
+  },
+  "command_menu": {
+    "list": "Suggestions",
+    "clear_context": "Clear context (Backspace)",
+    "in_workspace": "Search results for \"{term}\" in workspace:",
+    "in_project": "Search results for \"{term}\" in project:",
+    "no_cycles": "No cycles found",
+    "no_labels": "No labels found",
+    "no_modules": "No modules found",
+    "no_projects": "No projects found",
+    "no_settings": "No settings found",
+    "no_views": "No views found",
+    "no_workspaces": "No workspaces found",
+    "no_estimate": "No estimate found"
+  },
+  "inbox": {
+    "name": {
+      "updated": "{person} updated name to {value}."
+    },
+    "priority": {
+      "updated": "{person} updated priority to {value}."
+    },
+    "state": {
+      "updated": "{person} updated state to {value}."
+    },
+    "assignees": {
+      "updated": "{person} added assignee {value}.",
+      "removed": "{person} removed assignee {value}."
+    },
+    "labels": {
+      "updated": "{person} added label {value}.",
+      "removed": "{person} removed label {value}."
+    },
+    "parent": {
+      "updated": "{person} added parent {value}.",
+      "removed": "{person} removed parent {value}."
+    },
+    "start_date": {
+      "updated": "{person} set start date {value}.",
+      "removed": "{person} removed the start date."
+    },
+    "target_date": {
+      "updated": "{person} set due date {value}.",
+      "removed": "{person} removed the due date."
+    },
+    "estimate_points": {
+      "updated": "{person} updated estimate points to {value}."
+    },
+    "estimate_categories": {
+      "updated": "{person} updated estimate categories to {value}."
+    },
+    "estimate_time": {
+      "updated": "{person} updated estimate time to {value}."
+    },
+    "comment": {
+      "created": "{person} commented {value}.",
+      "updated": "{person} commented {value}.",
+      "deleted": "{person} commented"
+    },
+    "link": {
+      "created": "{person} created link to {value}.",
+      "updated": "{person} updated link to {value}.",
+      "deleted": "{person} deleted link"
+    },
+    "attachment": {
+      "created": "{person} to the work item.",
+      "deleted": "{person}"
+    },
+    "archived_at": {
+      "archived": "{person} archived the work item.",
+      "restored": "{person} restored the work item."
+    },
+    "None": {
+      "created": "{person} the work item and assigned it to you."
+    },
+    "issue": {
+      "deleted": "{person} deleted issue"
+    },
+    "intake": {
+      "pending": "{person} -2 intake to Pending.",
+      "rejected": "{person} -1 intake to Rejected.",
+      "snoozed": "{person} 0 intake to Snoozed.",
+      "accepted": "{person} 1 intake to Accepted.",
+      "duplicate": "{person} 2 intake to Duplicate."
+    },
+    "duplicate": {
+      "updated": "{person} marked that this work item is not a duplicate.",
+      "deleted": "{person} marked that this work item is not a duplicate"
+    },
+    "relates_to": {
+      "updated": "{person} marked that this work item is related to.",
+      "deleted": "{person} marked that this work item is related to"
+    },
+    "blocking": {
+      "updated": "{person} updated blocking to {value}.",
+      "deleted": "{person} deleted blocking"
+    },
+    "blocked_by": {
+      "updated": "{person} updated blocked by to {value}.",
+      "deleted": "{person} deleted blocked by"
+    },
+    "start_before": {
+      "updated": "{person} updated start before to {value}.",
+      "deleted": "{person} deleted start before"
+    },
+    "start_after": {
+      "updated": "{person} updated start after to {value}.",
+      "deleted": "{person} deleted start after"
+    },
+    "finish_before": {
+      "updated": "{person} updated finish before to {value}.",
+      "deleted": "{person} deleted finish before"
+    },
+    "finish_after": {
+      "updated": "{person} updated finish after to {value}.",
+      "deleted": "{person} deleted finish after"
+    },
+    "implements": {
+      "updated": "{person} updated implements to {value}.",
+      "deleted": "{person} deleted implements"
+    },
+    "implemented_by": {
+      "updated": "{person} updated implemented by to {value}.",
+      "deleted": "{person} deleted implemented by"
+    },
+    "other": {
+      "updated": "{person} {action} to {value}.",
+      "deleted": "{person} {action}"
+    },
+    "snoozed": "Till {date}, {time}",
+    "snooze_date_needed": "Please select a date",
+    "snooze_time_needed": "Please select a time"
+  }
+}

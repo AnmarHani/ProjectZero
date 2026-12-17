@@ -6,7 +6,10 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { signInRefusal } from "@/orgdesk/signin/refusal"; // ORGDESK-PATCH(W20)
+// ORGDESK-PATCH(W20) begin
+import { translateLiteral } from "@/orgdesk/i18n/literal";
+import { SentenceWithLink, signInRefusal } from "@/orgdesk/signin/refusal";
+// ORGDESK-PATCH(W20) end
 // plane imports
 import { SUPPORT_EMAIL } from "@plane/constants";
 import { InvitationNeeded } from "@/orgdesk/people/new-person-fields"; // ORGDESK-PATCH(W16)
@@ -177,14 +180,11 @@ const errorCodeMessages: {
     title: `User already exists`,
     message: (email = undefined) => (
       <div>
-        Your account is already registered.&nbsp;
-        <Link
-          className="font-medium underline underline-offset-4 transition-all hover:font-bold"
+        {/* ORGDESK-PATCH(W20) */}
+        <SentenceWithLink
+          name="registered"
           href={withNextPath(`/sign-in${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
-        >
-          Sign In
-        </Link>
-        &nbsp;now.
+        />
       </div>
     ),
   },
@@ -213,14 +213,11 @@ const errorCodeMessages: {
     title: `User does not exist`,
     message: (email = undefined) => (
       <div>
-        No account found.&nbsp;
-        <Link
-          className="font-medium underline underline-offset-4 transition-all hover:font-bold"
+        {/* ORGDESK-PATCH(W20) */}
+        <SentenceWithLink
+          name="no_account"
           href={withNextPath(`/${email ? `?email=${encodeURIComponent(email)}` : ``}`)}
-        >
-          Create one
-        </Link>
-        &nbsp;to get started.
+        />
       </div>
     ),
   },
@@ -450,13 +447,16 @@ export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: s
     EAuthenticationErrorCodes.PASSWORD_TOO_WEAK,
   ];
 
+  // ORGDESK-PATCH(W20) begin
+  const message = errorCodeMessages[errorCode]?.message(email) || "Something went wrong. Please try again.";
   if (bannerAlertErrorCodes.includes(errorCode))
     return {
       type: EErrorAlertType.BANNER_ALERT,
       code: errorCode,
-      title: errorCodeMessages[errorCode]?.title || "Error",
-      message: errorCodeMessages[errorCode]?.message(email) || "Something went wrong. Please try again.",
+      title: translateLiteral(errorCodeMessages[errorCode]?.title || "Error"),
+      message: typeof message === "string" ? translateLiteral(message) : message,
     };
+  // ORGDESK-PATCH(W20) end
 
   return undefined;
 };

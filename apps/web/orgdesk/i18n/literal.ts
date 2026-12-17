@@ -13,6 +13,13 @@ const PATTERNS = Object.keys(TEXTS)
     return [new RegExp(`^${literal}$`), TEXTS[text]] as const;
   });
 
+let arabic = false;
+
+/** Not read from `<html lang>`: before anybody is signed in, React can put the "en" of the empty page back there. */
+export function setLiteralLanguage(language: string): void {
+  arabic = language === "ar";
+}
+
 /** A value is a word of Plane's, such as "private", or a name that a person gave. Names stay as they are. */
 const word = (value: string): string => (/^[a-z]+$/.test(value) && TEXTS[value]) || value;
 
@@ -21,7 +28,6 @@ const word = (value: string): string => (/^[a-z]+$/.test(value) && TEXTS[value])
  * was translated before or holds something that a person typed.
  */
 export function translateLiteral(text: string): string {
-  const arabic = document.documentElement.lang === "ar";
   if (TEXTS[text]) return withProductName(arabic ? TEXTS[text] : text);
   if (!arabic) return text;
   for (const [pattern, translation] of PATTERNS) {

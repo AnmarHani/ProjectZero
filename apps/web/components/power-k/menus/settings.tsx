@@ -30,7 +30,7 @@ export const PowerKSettingsMenu = observer(function PowerKSettingsMenu({ setting
       getValue={(setting) => setting.label}
       getLabel={(setting) => setting.label}
       onSelect={onSelect}
-      emptyText="No settings found"
+      emptyText="od-shell:command_menu.no_settings" // ORGDESK-PATCH(W20)
     />
   );
 });

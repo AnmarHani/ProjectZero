@@ -77,6 +77,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   const isButtonDisabled = useMemo(
     () =>
+      // oxlint-disable-next-line no-unneeded-ternary
       !!resetFormData.password &&
       getPasswordStrength(resetFormData.password) === E_PASSWORD_STRENGTH.STRENGTH_VALID &&
       resetFormData.password === resetFormData.confirm_password
@@ -100,7 +101,8 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Reset password" description="Create a new password." />
+      {/* ORGDESK-PATCH(W20) */}
+      <AuthFormHeader title={t("od-shell:auth.reset.title")} description={t("od-shell:auth.reset.new")} />
 
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
         <Banner
@@ -146,6 +148,7 @@ export const ResetPasswordForm = observer(function ResetPasswordForm() {
             onFocus={() => setIsPasswordInputFocused(true)}
             onBlur={() => setIsPasswordInputFocused(false)}
             autoComplete="new-password"
+            // oxlint-disable-next-line jsx_a11y/no-autofocus
             autoFocus
             endIcon={
               <button

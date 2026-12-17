@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 // plane imports
+import { useTranslation } from "@plane/i18n"; // ORGDESK-PATCH(W20)
 import type { TNotification } from "@plane/types";
 import {
   cn,
@@ -16,11 +17,11 @@ import {
 } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
+import { ItemSentence } from "@/orgdesk/notices/item-sentence"; // ORGDESK-PATCH(W20)
 import {
   ADDITIONAL_NOTIFICATION_CONTENT_MAP,
   renderAdditionalAction,
   renderAdditionalValue,
-  shouldShowConnector,
 } from "../../notification-card/content";
 
 // Types
@@ -163,6 +164,7 @@ export function NotificationContent({
   isUnread?: boolean;
 }) {
   const { data, triggered_by_details: triggeredBy } = notification;
+  const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   const emphasisClassName = isUnread ? "font-semibold" : "font-medium";
   const notificationField = data?.issue_activity.field;
   const newValue = data?.issue_activity.new_value;
@@ -178,7 +180,8 @@ export function NotificationContent({
 
   const renderTriggerName = () => (
     <span className={cn("text-primary", emphasisClassName)}>
-      {triggeredBy?.is_bot ? triggeredBy.first_name : triggeredBy?.display_name}{" "}
+      {/* ORGDESK-PATCH(W20): the sentence has the space */}
+      {triggeredBy?.is_bot ? triggeredBy.first_name : triggeredBy?.display_name}
     </span>
   );
 
@@ -199,22 +202,25 @@ export function NotificationContent({
   const renderValue = (): ReactNode => {
     // Check if value is explicitly defined in map
     if (contentDetails && "value" in contentDetails) return contentDetails.value;
+    if (notificationField === "priority" && newValue) return t(`od-shell:priority.${newValue.toLowerCase()}`); // ORGDESK-PATCH(W20)
     // Fallback to default value handler for fields not in map or without value defined
     return renderAdditionalValue(notificationField, newValue, oldValue);
   };
 
-  // Determine if connector should be shown - prefer map value, fallback to function
-  const showConnector =
-    contentDetails?.showConnector !== undefined ? contentDetails.showConnector : shouldShowConnector(notificationField);
-
   return (
     <>
-      {renderTriggerName()}
-      <span className="text-tertiary">{renderAction()} </span>
+      {/* ORGDESK-PATCH(W20) begin: one sentence per language. It sets the direction of the line, which spans do not. */}
+      <span className="text-tertiary [unicode-bidi:normal]">
+        <ItemSentence
+          {...fieldData}
+          action={renderAction()}
+          person={renderTriggerName()}
+          value={<span className={cn("text-primary", emphasisClassName)}>{renderValue()}</span>}
+        />
+      </span>
+      {/* ORGDESK-PATCH(W20) end */}
       {verb !== "deleted" && (
         <>
-          {showConnector && <span className="text-tertiary">to </span>}
-          <span className={cn("text-primary", emphasisClassName)}>{renderValue()}</span>
           {notificationField === "comment" && renderCommentBox && (
             <div className="origin-left scale-75">
               <LiteTextEditor
@@ -230,7 +236,6 @@ export function NotificationContent({
               />
             </div>
           )}
-          {"."}
         </>
       )}
     </>

@@ -126,6 +126,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
 
   const isButtonDisabled = useMemo(
     () =>
+      // oxlint-disable-next-line no-unneeded-ternary
       !isSubmitting &&
       !!passwordFormData.password &&
       (mode === EAuthModes.SIGN_UP ? passwordFormData.password === passwordFormData.confirm_password : true)
@@ -232,6 +233,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               onFocus={() => setIsPasswordInputFocused(true)}
               onBlur={() => setIsPasswordInputFocused(false)}
               autoComplete="off"
+              // oxlint-disable-next-line jsx_a11y/no-autofocus
               autoFocus
               endIcon={
                 <button
@@ -326,7 +328,7 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
               stretch="full"
               disabled={isButtonDisabled}
               loading={isSubmitting}
-              label="Create account"
+              label={t("od-shell:auth.create_account")} // ORGDESK-PATCH(W20)
             />
           )}
         </div>

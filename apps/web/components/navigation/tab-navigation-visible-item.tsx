@@ -56,7 +56,7 @@ export function TabNavigationVisibleItem({
                 onToggleDefault(item.key);
               }}
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isDefault ? "Clear default" : "Set as default"}
+              label={t(isDefault ? "od-shell:tabs.clear_default" : "od-shell:tabs.set_default")} // ORGDESK-PATCH(W20)
             />
             <ContextMenuItem
               onClick={(e) => {
@@ -64,7 +64,7 @@ export function TabNavigationVisibleItem({
                 onHide(item.key);
               }}
               icon={<Icon icon={UnpinOutline} />}
-              label="Hide in more menu"
+              label={t("od-shell:tabs.hide")} // ORGDESK-PATCH(W20)
             />
           </ContextMenuContent>
         </ContextMenu>

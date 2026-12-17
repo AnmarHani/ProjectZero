@@ -5,7 +5,7 @@ import { onLanguage, registerCatalogueLoader, registerTextRewrite } from "@plane
 import type { TLanguage } from "@plane/i18n";
 import { withProductName } from "@plane/utils";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
-import { translateLiteral } from "@/orgdesk/i18n/literal";
+import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
 
 /** Our stores, reachable as `orgdesk` on Plane's root store. They stay when a person signs out. */
@@ -16,6 +16,7 @@ export class OrgdeskRootStore {
   constructor() {
     registerCatalogueLoader(loadOrgdeskCatalogues);
     onLanguage(setDateLanguage);
+    onLanguage(setLiteralLanguage);
     registerTextRewrite((text) => withProductName(text));
     registerToastTranslator(translateLiteral);
   }

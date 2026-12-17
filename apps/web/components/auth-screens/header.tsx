@@ -15,15 +15,15 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
   [EAuthModes.SIGN_IN]: {
-    pageTitle: "Sign in", // ORGDESK-PATCH(W10): Plane has the two titles the wrong way round
+    pageTitle: "od-shell:auth.sign_in", // ORGDESK-PATCH(W20) ORGDESK-PATCH(W10): Plane has the two titles the wrong way round
     text: "auth.common.new_to_plane",
-    linkText: "Sign up",
+    linkText: "od-shell:auth.sign_up", // ORGDESK-PATCH(W20)
     linkHref: "/sign-up",
   },
   [EAuthModes.SIGN_UP]: {
-    pageTitle: "Sign up",
+    pageTitle: "od-shell:auth.sign_up", // ORGDESK-PATCH(W20)
     text: "auth.common.already_have_an_account",
-    linkText: "Sign in",
+    linkText: "od-shell:auth.sign_in", // ORGDESK-PATCH(W20)
     linkHref: "/sign-in",
   },
 };

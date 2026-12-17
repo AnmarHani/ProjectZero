@@ -63,6 +63,7 @@ export const ForgotPasswordForm = observer(function ForgotPasswordForm() {
       .sendResetPasswordLink({
         email: formData.email,
       })
+      // oxlint-disable-next-line promise/always-return
       .then(() => {
         setToast({
           type: "success",
@@ -82,7 +83,8 @@ export const ForgotPasswordForm = observer(function ForgotPasswordForm() {
 
   return (
     <FormContainer>
-      <AuthFormHeader title="Reset password" description="Regain access to your account." />
+      {/* ORGDESK-PATCH(W20) */}
+      <AuthFormHeader title={t("od-shell:auth.reset.title")} description={t("od-shell:auth.reset.about")} />
       <form onSubmit={handleSubmit(handleForgotPassword)} className="space-y-4">
         <div className="space-y-1">
           <Controller
