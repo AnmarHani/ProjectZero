@@ -13,9 +13,13 @@ project=${OD_TEST_PROJECT:-orgdesk-test}
 [ "$project" = orgdesk-test ] || docker tag orgdesk-test-api-tests "$project-api-tests"
 
 dc() { docker compose -f docker-compose-test.yml -p "$project" "$@"; }
-# One test run at a time on this machine. The others wait for their turn.
-exec 9>/tmp/orgdesk-test.lock
-flock 9
+# One run at a time for each database, and two on this machine. The others wait for their turn.
+exec 8>"/tmp/$project-database.lock" 9>/tmp/orgdesk-test.lock
+flock 8
+if ! flock -n 9; then
+  exec 9>/tmp/orgdesk-test-2.lock
+  flock 9
+fi
 
 in_container() {
   dc run --rm -T -v "$PWD:/repo:ro" -e ORGDESK_REPO=/repo \
