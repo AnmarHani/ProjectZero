@@ -74,8 +74,14 @@ export function useListRowPropertiesBudget(args: TUseListRowPropertiesBudgetArgs
       const paddingLeft = parseFloat(rowStyle.paddingLeft) || 0;
       const paddingRight = parseFloat(rowStyle.paddingRight) || 0;
       const contentWidth = rowNode.clientWidth - paddingLeft - paddingRight;
-      const contentLeft = rowNode.getBoundingClientRect().left + paddingLeft;
-      const leadingWidth = Math.max(0, leadingNode.getBoundingClientRect().right - contentLeft);
+      // ORGDESK-PATCH(W11) begin: in Arabic the row begins at its right edge
+      const row = rowNode.getBoundingClientRect();
+      const leading = leadingNode.getBoundingClientRect();
+      const leadingWidth = Math.max(
+        0,
+        rowStyle.direction === "rtl" ? row.right - paddingRight - leading.left : leading.right - row.left - paddingLeft
+      );
+      // ORGDESK-PATCH(W11) end
       const quickActionsWidth = quickActionsNode?.offsetWidth ?? 0;
       const next = Math.max(
         0,
