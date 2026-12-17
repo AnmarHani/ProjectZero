@@ -2,7 +2,7 @@
 
 import pytest
 
-from orgdesk.ai.clean import Cleaner
+from orgdesk.ai.clean import Cleaner, from_html
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-31")]
 
@@ -63,3 +63,17 @@ def test_words_are_shown_as_soon_as_they_are_complete():
         "2 ",
     ]
     assert cleaner.rest() == "is"
+
+
+@pytest.mark.parametrize(
+    "kept, text",
+    [
+        ("<p>One <b>two</b></p><p></p><ul><li><p>three</p></li><li><p>four</p></li></ul>", "One two\nthree\nfour"),
+        ("<p>3 &lt; 5 &amp; 7</p>", "3 < 5 & 7"),
+        ('<p>Ask <mention-component id="x"></mention-component> today</p><img src="a.png">', "Ask  today"),
+        ("<p></p>", ""),
+        ("", ""),
+    ],
+)
+def test_the_text_of_a_description(kept, text):
+    assert from_html(kept) == text

@@ -3,7 +3,7 @@
 import pytest
 
 from orgdesk.ai import prompts
-from orgdesk.ai.budget import INSTRUCTION_TOKENS, answer_tokens, estimate
+from orgdesk.ai.budget import INSTRUCTION_TOKENS, answer_tokens, cut, estimate
 from orgdesk.core.errors import Invalid
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-31.9")]
@@ -46,6 +46,21 @@ def test_an_instruction_has_its_own_limit():
 def test_our_own_instructions_leave_room_for_the_persons(action, text):
     task, _ = prompts.build(action, text, "Make it polite", "ar")
     assert estimate(task) < INSTRUCTION_TOKENS / 2
+
+
+@pytest.mark.fr("FR-32.3")
+@pytest.mark.parametrize(
+    "text, tokens, kept",
+    [
+        ("Order the boxes", 5, "Order the boxes"),
+        ("Order the boxes", 4, "Order the"),
+        ("Order the boxes", 0, ""),
+        ("الطابعة معطلة", 4, "الطابعة"),
+        ("x" * 30, 5, "x" * 15),
+    ],
+)
+def test_the_beginning_that_fits(text, tokens, kept):
+    assert cut(text, tokens) == kept
 
 
 # What the AI server is told

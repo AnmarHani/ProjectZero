@@ -37,3 +37,11 @@ def check_sentence(text, context_tokens):
         words = len(text.split())
         details = {"used": words, "limit": words * limit // used, "unit": "words"}
         raise Invalid("text_too_long", details, message_key="ai.sentence_too_long")
+
+
+def cut(text, tokens):
+    """The beginning of a text that fits, up to the end of a word."""
+    whole = text
+    while (used := estimate(text)) > tokens:
+        text = text[: len(text) * tokens // used]
+    return text if text == whole else text.rpartition(" ")[0] or text

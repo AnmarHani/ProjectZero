@@ -58,6 +58,12 @@ class Cleaner:
         return ADDRESS.sub(lambda address: address[0] if address[0] in self.sent else "", text)
 
 
+def from_html(text):
+    """The text of what Plane keeps as HTML, such as a description, with one line for each paragraph."""
+    plain = html.unescape(nh3.clean(LINE_END.sub("\n", text), tags=set()))
+    return re.sub(r"\s*\n\s*", "\n", plain).strip()
+
+
 def _without_html(text):
     """Repeats until nothing changes, because some tags hide others: <textarea><b>."""
     while True:

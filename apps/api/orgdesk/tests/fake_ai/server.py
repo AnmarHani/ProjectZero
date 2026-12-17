@@ -9,6 +9,7 @@ broken-lines    a line that is not JSON             silent         accepts the c
 redirect        sends the caller elsewhere          refuse         says that the model does not exist
 empty           ends without a word                 stall          one piece, then nothing
 proposals       three lines of JSON                help_answer    a short answer with a link of its own
+summary         tags, a link of its own and one that the tests put into the text
 
 A call that asks for a form gets what `FORMED` has for the model. Without an entry the model ignores the form.
 """
@@ -24,6 +25,7 @@ ANSWERS = {
     "think": ["<thi", "nk>SECRET plan</th", "ink>\n\nThe answer"],
     "empty": [],
     "proposals": ['{"title": "Order SECRET boxes"}\n{"title": ', '"Book a van"},\n', '{"title": "Tell everyone"}'],
+    "summary": ["The <b>printer</b> ", "is broken. See ", "https://elsewhere.test/x or ", "https://ours.test/manual"],
     "help_answer": ["Open ", "<b>Your work</b>. ", "See https://elsewhere.test/secret"],
 }
 FORMED = {"proposals": ['{"days"', ": 7}"]}

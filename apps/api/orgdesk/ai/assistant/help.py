@@ -40,6 +40,11 @@ class Text(NamedTuple):
     permission: str | None
 
 
+def same_spelling(text):
+    """The text in the one form in which to compare words: small letters, no Arabic marks, one alef, single spaces."""
+    return " ".join(MARKS.sub("", text.lower()).translate(SAME_LETTER).split())
+
+
 def find(text, language, user):
     """The help text for a question, in `language`, and up to three others that fit, as keys and titles.
 

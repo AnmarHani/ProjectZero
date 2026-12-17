@@ -39,8 +39,7 @@ def kind(text, mode, where):
     """
     if mode:
         return mode
-    line = help.MARKS.sub("", text.strip().partition("\n")[0].lower()).translate(help.SAME_LETTER)
-    line = PLEASE.sub("", line)
+    line = PLEASE.sub("", help.same_spelling(text.strip().partition("\n")[0]))
     if HOW.match(line) or (MAYBE_HOW.match(line) and help.search(line)):
         return HELP
     if QUESTION.search(line) or FIND_WORDS.match(line):
