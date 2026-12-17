@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from datetime import timedelta
+
 from django.utils import timezone
 
 from orgdesk.core.permissions import CATALOGUE
 from orgdesk.org import audience, changes, projector, roles
-from orgdesk.org.models import Grant, Role
+from orgdesk.org.models import Grant, ItemAccess, Role
 
 ORG = {"organization": True}
 EVERYONE = {"kind": "everyone"}
@@ -28,6 +30,15 @@ def give(who, role, place):
         grant = Grant.objects.create(role=role, audience=audience.make(entries), **Grant.columns(place))
     projector.project(audience.members(grant.audience))
     return grant
+
+
+def lend(who, issue_id, until=timedelta(hours=1), **values):
+    """What emergency access leaves: the right to use it, which must last as long, and the row for one item."""
+    give(who, ["org.emergency.use"], ORG)
+    with changes.automatic():
+        return ItemAccess.objects.create(
+            **{"issue_id": issue_id, "user": who, "reason": "x", "expires_at": timezone.now() + until, **values}
+        )
 
 
 def take(grant):

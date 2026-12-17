@@ -74,7 +74,7 @@ def test_deleting_a_work_item_is_recorded_without_its_title(client, sara, projec
     (entry,) = entries()
     assert (entry["action"], entry["target_id"]) == ("work_item.deleted", str(item.id))
     assert entry["target_ref"] == f"WEB-{item.sequence_id}"
-    assert (entry["actor_id"], entry["actor_name"], entry["ip"]) == (sara.id, "Sara", "203.0.113.9")
+    assert (entry["actor_id"], entry["actor_name"], entry["ip"]) == (sara.id, sara.display_name, "203.0.113.9")
     assert entry["project_id"] == project.id
 
 

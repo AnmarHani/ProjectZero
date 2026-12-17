@@ -2,21 +2,18 @@
 
 """Who reads a private note, and what a comment does."""
 
-from datetime import timedelta
-
 import pytest
 from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core.errors import Conflict, NotFound, OdError, Refused
 from orgdesk.org import changes
-from orgdesk.org.models import ItemAccess
 from orgdesk.req import detail, events, queues, service, types, visibility
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Assignment, Request, Step
 from orgdesk.req.service import comments, lifecycle
 from orgdesk.tests.desk import as_if, desk, person, send, write  # noqa: F401
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import ORG, give, lend
 from plane.db.models import IssueActivity, IssueComment, Notification
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-13.6")]
@@ -130,11 +127,8 @@ class TestWhoOnlyReads:
 
     def test_with_emergency_access(self, desk, sent, lina):  # noqa: F811
         """It is for reading. Whoever has another reason to open the request writes as before."""
-        with changes.automatic():
-            for user in (lina, desk.omar):
-                ItemAccess.objects.create(
-                    issue_id=sent.pk, user=user, reason="x", expires_at=timezone.now() + timedelta(hours=1)
-                )
+        for user in (lina, desk.omar):
+            lend(user, sent.pk)
         assert reads(lina, sent) == PUBLIC
         assert refused(lina, sent, private=False) == refused(lina, sent, private=True) == "forbidden"
         assert "comment" not in page(lina, sent)["actions"]

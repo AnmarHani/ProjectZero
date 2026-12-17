@@ -11,8 +11,8 @@ from django.utils import timezone
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes
 from orgdesk.org.access.explain import explain
-from orgdesk.org.models import Department, Grant, Group, ItemAccess
-from orgdesk.tests.give import EVERYONE, ORG, give
+from orgdesk.org.models import Department, Grant, Group
+from orgdesk.tests.give import EVERYONE, ORG, give, lend
 from plane.db.models import Issue, Project, State
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-04.5")]
@@ -169,19 +169,14 @@ class TestPlace:
 
 
 class TestItem:
-    def lend(self, item, user, by, until=timedelta(hours=24)):
-        with changes.automatic():
-            return ItemAccess.objects.create(
-                issue=item, user=user, reason="Private words", granted_by=by, expires_at=timezone.now() + until
-            )
-
     def test_the_project_and_emergency_access(self, ask, omar, sara, web, item, make_user):
         give(omar, "project_manager", web)
         give(sara, "viewer", web)
         give(sara, ["project.money.read"], web)
-        lent = self.lend(item, sara, omar)
-        self.lend(item, sara, omar, until=timedelta(seconds=-1))
-        self.lend(item, make_user("lina@example.com"), omar)
+        how = {"reason": "Private words", "granted_by": omar}
+        lent = lend(sara, item.id, **how)
+        lend(sara, item.id, until=timedelta(seconds=-1), **how)
+        lend(make_user("lina@example.com"), item.id, **how)
         response = ask("access/explain/", person=sara.id, item=item.id)
         through_project, emergency = reasons(response)
         assert through_project["role"]["key"] == "viewer"
@@ -214,7 +209,7 @@ class TestItem:
         assert same() == {(404, closed)}
         give(omar, "org_admin", ORG)
         assert same() == {(404, closed)}
-        self.lend(item, omar, omar)
+        lend(omar, item.id, granted_by=omar)
         assert len(reasons(ask("access/explain/", person=sara.id, item=item.id))) == 1
 
     def test_is_refused_to_a_reader_who_does_not_decide(self, ask, omar, sara, web, item):

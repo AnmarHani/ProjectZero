@@ -7,10 +7,9 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.org import changes, departments, projector
-from orgdesk.org.models import ItemAccess
 from orgdesk.req import types
 from orgdesk.tests.canary.fixture import ICON, employee
-from orgdesk.tests.give import ORG, give, take
+from orgdesk.tests.give import ORG, give, lend, take
 from plane.db.models import ProjectMember
 from plane.license.models import Instance, InstanceAdmin
 
@@ -173,10 +172,7 @@ def org_admin_no_other_grant(canary):
 def _with_emergency_access(canary, name, until):
     """May use emergency access and has nothing else, with one row for the item of project A."""
     user = employee(canary, name)
-    give(user, ["org.emergency.use"], ORG)
-    with changes.automatic():
-        expires_at = timezone.now() + until
-        ItemAccess.objects.create(issue=canary.item_a, user=user, reason="x", granted_by=user, expires_at=expires_at)
+    lend(user, canary.item_a.id, until, granted_by=user)
     return sign_in(user)
 
 

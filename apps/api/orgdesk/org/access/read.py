@@ -6,7 +6,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from orgdesk.core.errors import Invalid
-from orgdesk.core.permissions import CATALOGUE, ORGANIZATION, PROJECT, PROJECT_READ
+from orgdesk.core.permissions import CATALOGUE, ORG_EMERGENCY_USE, ORGANIZATION, PROJECT, PROJECT_READ
 from orgdesk.org import audience, changes, people
 from orgdesk.org.access import places
 from orgdesk.org.models import Grant, ItemAccess
@@ -124,4 +124,7 @@ def register_queue_rule(fn):
 
 
 def emergency_access(user_id):
+    """What the person opened with a reason. It ends early when they lose the right to open anything that way."""
+    if not can(user_id, ORG_EMERGENCY_USE, {ORGANIZATION: True}):
+        return ItemAccess.objects.none()
     return ItemAccess.objects.filter(user=user_id, user__in=people.active(), expires_at__gt=timezone.now())

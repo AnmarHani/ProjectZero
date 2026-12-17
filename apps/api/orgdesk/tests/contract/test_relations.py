@@ -5,7 +5,6 @@ exists."""
 
 import json
 import uuid
-from datetime import timedelta
 
 import pytest
 from django.db import connection
@@ -16,8 +15,7 @@ from django.utils import timezone
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes, departments
 from orgdesk.org.access import plane_filters
-from orgdesk.org.models import ItemAccess
-from orgdesk.tests.give import give
+from orgdesk.tests.give import give, lend
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Intake, IntakeIssue, Issue, IssueActivity, IssueRelation, Project, State
 
@@ -190,10 +188,8 @@ def test_a_relation_to_an_item_the_person_cannot_open_cannot_be_removed(sara, om
 
 
 def test_emergency_access_opens_one_item_and_no_request_in_plane(sara, item, hidden, request_in_queue):
-    until = timezone.now() + timedelta(hours=1)
-    with changes.automatic():
-        for lent in (hidden, request_in_queue):
-            ItemAccess.objects.create(issue=lent, user=sara.user, reason="x", expires_at=until)
+    for lent in (hidden, request_in_queue):
+        lend(sara.user, lent.id)
     assert plane_filters.visible_ids([item.id, hidden.id, request_in_queue.id], sara.user) == {item.id, hidden.id}
 
 

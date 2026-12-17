@@ -14,8 +14,7 @@ from orgdesk.core import audit, i18n
 from orgdesk.core.audit import read, views
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.org import audience, changes, departments, grants, groups, people, roles
-from orgdesk.org.models import ItemAccess
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import ORG, give, lend
 from plane.db.models import Issue, Project, State
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-06.3")]
@@ -208,9 +207,7 @@ def test_emergency_access_opens_the_entries_of_that_item_only(ask, huda, sara, w
     for item in items:
         ref = f"WEB-{item.sequence_id}"
         write("work_item.deleted", sara, target_id=item.id, target_ref=ref, project_id=web.id)
-    with changes.automatic():
-        until = timezone.now() + timedelta(hours=1)
-        ItemAccess.objects.create(issue=items[0], user=huda, reason="Audit", granted_by=huda, expires_at=until)
+    lend(huda, items[0].id)
     hidden, shown = ask(huda)["results"]
     assert (hidden["target_ref"], hidden.keys()) == ("WEB-2", HIDDEN)
     assert (shown["target_ref"], shown["can_open"], shown["actor"]["display_name"]) == ("WEB-1", True, "Sara")

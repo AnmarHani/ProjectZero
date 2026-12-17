@@ -15,11 +15,10 @@ from orgdesk.core import jobs, notify
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import not_found_response
 from orgdesk.core.job_models import Job
-from orgdesk.org import changes
-from orgdesk.org.models import ItemAccess
+from orgdesk.org.models import Grant, ItemAccess
 from orgdesk.req import queues
 from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
-from orgdesk.tests.give import ORG, give, take
+from orgdesk.tests.give import ORG, give, lend, take
 from plane.db.models import (
     FileAsset,
     Issue,
@@ -162,9 +161,7 @@ def test_a_request_is_not_opened_here(desk, make_user):  # noqa: F811
     path = f"items/{queues.number(request.issue)}/"
     assert answer(caller(huda)("POST", f"{path}emergency-access/", {"reason": REASON})) == not_found()
     assert not ItemAccess.objects.exists() and not entries("granted").exists()
-    with changes.automatic():
-        until = timezone.now() + timedelta(hours=1)
-        ItemAccess.objects.create(issue=request.issue, user=huda, reason="x", expires_at=until)
+    lend(huda, request.issue.id)
     for person in (huda, desk.sara, desk.mona):
         assert caller(person)("GET", f"requests/{queues.number(request.issue)}/").status_code == 200
         assert answer(caller(person)("GET", path)) == not_found()
@@ -284,6 +281,13 @@ def test_a_deactivated_person_reads_nothing(huda):
     huda.is_active = False
     huda.save()
     assert ask("GET", WEB_1).status_code == 401
+
+
+def test_it_ends_when_the_person_is_no_org_admin_any_more(huda, contents):
+    caller(huda)("POST", OPEN, {"reason": REASON})
+    assert caller(huda)("GET", WEB_1).status_code == 200
+    take(Grant.objects.get(role__key="org_admin"))
+    assert answer(caller(huda)("GET", WEB_1)) == not_found()
 
 
 @pytest.mark.fr("FR-04.13")

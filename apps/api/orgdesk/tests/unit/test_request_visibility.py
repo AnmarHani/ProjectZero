@@ -9,11 +9,10 @@ import pytest
 from django.utils import timezone
 
 from orgdesk.org import access, changes, departments, groups
-from orgdesk.org.models import ItemAccess
 from orgdesk.req import service, types, visibility
 from orgdesk.req.models import Request
 from orgdesk.tests.desk import as_if, desk, person, send, write  # noqa: F401
-from orgdesk.tests.give import EVERYONE, ORG, give, take
+from orgdesk.tests.give import EVERYONE, ORG, give, lend, take
 from plane.db.models import Issue
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-04.6")]
@@ -36,11 +35,6 @@ def lines(user, request):
     is_visible = Request.objects.visible_to(user.id).filter(pk=request.pk).count() == 1
     assert access.can_open(user.id, request.pk) == is_visible == bool(found)
     return found
-
-
-def lend(request, user, until=timedelta(hours=1)):
-    with changes.automatic():
-        ItemAccess.objects.create(issue_id=request.pk, user=user, reason="x", expires_at=timezone.now() + until)
 
 
 def put_on(desk, **lists):  # noqa: F811
@@ -142,8 +136,8 @@ class TestOrgAdmins:
 @pytest.mark.fr("FR-04.11")
 def test_emergency_access(desk, sent, lina, make_user):  # noqa: F811
     huda = make_user("huda@example.com")
-    lend(sent, lina)
-    lend(sent, huda, until=timedelta(0))
+    lend(lina, sent.pk)
+    lend(huda, sent.pk, until=timedelta(0))
     assert lines(lina, sent) == {"emergency"}
     assert lines(huda, sent) == set(), "it has expired"
     assert lines(lina, send(desk.sara, desk.laptop)) == set(), "another request"
@@ -160,13 +154,13 @@ def test_a_draft_is_for_its_requester_only(desk, workspace, make_user):  # noqa:
     with changes.change(desk.mona, "test") as ch:
         types.update(ch, desk.laptop, admins_can_read=True)
     request = write(desk.sara, desk.laptop)
-    lend(request, all_of_it)
+    lend(all_of_it, request.pk)
     for stage in (request, service.cancel(desk.sara, request.pk)):
         assert lines(desk.sara, stage) == {"requester"}
         assert [lines(user, stage) for user in (all_of_it, desk.mona, desk.omar)] == [set()] * 3
 
     sent = send(desk.sara, desk.laptop)
-    lend(sent, all_of_it)
+    lend(all_of_it, sent.pk)
     sent = as_if(sent, shared_with_admins_at=timezone.now())
     everything = {"resolver", "viewer", "manager", "admins_can_read", "shared_with_admins", "emergency"}
     assert lines(all_of_it, sent) == everything
@@ -184,10 +178,7 @@ def test_who_is_deactivated_opens_nothing(desk, sent):  # noqa: F811
 def test_what_lies_in_a_queue_without_being_a_request(desk):  # noqa: F811
     """Nobody reads it, not even with emergency access: no line of the rule speaks of it."""
     stray = Issue.objects.create(name="Stray", project=desk.it.queue_project)
-    with changes.automatic():
-        ItemAccess.objects.create(
-            issue=stray, user=desk.mona, reason="x", expires_at=timezone.now() + timedelta(hours=1)
-        )
+    lend(desk.mona, stray.id)
     assert not access.can_open(desk.mona.id, stray.id)
 
 

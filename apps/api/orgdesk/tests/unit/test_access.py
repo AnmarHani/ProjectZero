@@ -17,7 +17,7 @@ from orgdesk.core.permissions import BUILTIN_ROLES
 from orgdesk.org import access, audience, changes, departments, grants, groups, roles
 from orgdesk.org.access import places
 from orgdesk.org.models import Grant, ItemAccess, Role
-from orgdesk.tests.give import EVERYONE, ORG, give
+from orgdesk.tests.give import EVERYONE, ORG, give, lend
 from plane.db.models import Issue, Project, State
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-04.1")]
@@ -56,11 +56,6 @@ def web(project):
 def department(sara):
     with changes.change(sara) as ch:
         return departments.create(ch, code="IT", name_en="IT")
-
-
-def lend(item, user, until=timedelta(hours=1)):
-    with changes.automatic():
-        ItemAccess.objects.create(issue=item, user=user, reason="x", expires_at=timezone.now() + until)
 
 
 @pytest.mark.fr("FR-04.4")
@@ -106,7 +101,7 @@ class TestNothing:
     def test_for_someone_deactivated(self, sara, web):
         give(sara, "org_admin", ORG)
         give([EVERYONE], "project_manager", web.place)
-        lend(web.item, sara)
+        lend(sara, web.item.id)
         assert access.can_open(sara.id, web.item.id)
         sara.is_active = False
         sara.save()
@@ -156,14 +151,16 @@ class TestNothing:
 
     def test_in_a_deleted_project(self, sara, web):
         give(sara, "project_manager", web.place)
-        lend(web.item, sara)
+        lend(sara, web.item.id)
         Project.objects.filter(id=web.id).update(deleted_at=timezone.now())
-        assert access.held(sara.id) == {}
+        assert access.held(sara.id).keys() == {("organization", True)}, (
+            "for emergency access, and it opens nothing here"
+        )
         assert not access.can_open(sara.id, web.item.id)
 
     def test_for_a_deleted_item(self, sara, web):
         give(sara, "member", web.place)
-        lend(web.item, sara)
+        lend(sara, web.item.id)
         Issue.objects.filter(id=web.item.id).update(deleted_at=timezone.now())
         assert not access.can_open(sara.id, web.item.id)
 
@@ -235,9 +232,9 @@ class TestItems:
     def test_are_opened_through_the_project_or_for_a_limited_time(self, sara, omar, web):
         item = web.item.id
         assert not access.can_open(sara.id, item)
-        lend(web.item, sara, until=timedelta(seconds=-1))
+        lend(sara, web.item.id, until=timedelta(seconds=-1))
         assert not access.can_open(sara.id, item), "it has expired"
-        lend(web.item, sara)
+        lend(sara, web.item.id)
         assert access.can_open(sara.id, item)
         assert not access.can_open(omar.id, item)
         assert not access.can(sara.id, "project.read", web.place), "one item is not the project"
@@ -252,7 +249,7 @@ class TestItems:
         open_one, closed, lent = project("APP"), project("HR"), project("OPS")
         give(sara, "viewer", web.place)
         give(sara, "member", open_one.place)
-        lend(lent.item, sara)
+        lend(sara, lent.item.id)
         second = Issue.objects.create(name="Second", project=lent)
         ids = [made.item.id for made in (web, open_one, closed, lent)] + [second.id, uuid.uuid4()]
         assert access.visible_issue_ids(sara.id, ids) == {web.item.id, open_one.item.id, lent.item.id}
@@ -277,7 +274,8 @@ class TestCost:
             assert len(access.places_with(sara.id, "project.read")) == 5
         with django_assert_num_queries(2):
             assert len(access.everything(sara.id)["projects"]) == 5
-        with django_assert_num_queries(3):
+        # The roles are read for the projects and again for emergency access. In a request once is enough, as below.
+        with django_assert_num_queries(5):
             assert len(access.visible_issue_ids(sara.id, [each.item.id for each in busy])) == 5
 
     def test_of_many_in_one_request(self, sara, busy, django_assert_num_queries):
@@ -286,6 +284,8 @@ class TestCost:
         try:
             with django_assert_num_queries(2):
                 assert all(access.tier(sara.id, each.id) == 15 for each in busy)
+            with django_assert_num_queries(1):
+                assert len(access.visible_issue_ids(sara.id, [each.item.id for each in busy])) == 5
             with changes.change(sara) as ch:
                 for each in Grant.objects.filter(project=busy[0]):
                     grants.revoke(ch, each)
