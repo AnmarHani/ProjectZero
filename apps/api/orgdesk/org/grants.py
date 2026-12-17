@@ -56,6 +56,26 @@ def give(ch, role, audience, place):
 def revoke(ch, grant):
     if not limits.may_decide(ch.actor.id, grant.place):
         raise Refused()
+    _revoke(ch, grant)
+
+
+def revoke_by_name(ch, user_id, place, keep=None):
+    """Take from a person every role in the place that names them, except the grant `keep`. Returns how many.
+
+    Whoever is named together with them keeps the role. What they have through a group or a department stays.
+    """
+    if not limits.may_decide(ch.actor.id, place):
+        raise Refused()
+    named = Grant.objects.filter(audience__entries__user=user_id, revoked_at=None, **Grant.columns(place))
+    taken = [grant for grant in named if grant != keep]
+    for grant in taken:
+        _revoke(ch, grant)
+        if others := audiences.without(grant.audience, user_id):
+            give(ch, grant.role, others, place)
+    return len(taken)
+
+
+def _revoke(ch, grant):
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at", "updated_at"])
     _record(ch, "grant.revoked", grant, "before")

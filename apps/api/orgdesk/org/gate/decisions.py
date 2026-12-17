@@ -283,9 +283,7 @@ _add("project", P, {"favorite-pages/<uuid:page_id>/": "POST DELETE"}, write_exem
 _add("signed_in", W, {"pages/<uuid:page_id>/live-access/": "GET"})
 
 # plane/app/urls/project.py
-_add("signed_in", W, {"projects/": "GET", "projects/details/": "GET", "project-identifiers/": "GET"})
-# Every project is secret, whatever the body says.
-_add("signed_in", W, {"projects/": "POST"}, force_keys={"network": 0, "guest_view_all_features": True})
+_add("signed_in", W, {"projects/details/": "GET"})
 _add("project", W, {"projects/<uuid:pk>/": "GET"})
 _add(
     "project",
@@ -297,11 +295,7 @@ _add(
 )
 _add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.manage", audit="project.deleted")
 _add("project", P, {"archive/": "POST DELETE"}, permission="project.manage")
-_add(
-    "project",
-    P,
-    {"members/": "GET POST", "members/<uuid:pk>/": "GET PATCH DELETE", "project-members/me/": "GET"},
-)
+_add("project", P, {"project-members/me/": "GET"})
 _add("project", P, {"preferences/member/<uuid:member_id>/": "GET PATCH"}, write_exempt=True)
 _add("signed_in", W, {"user-favorite-projects/": "GET POST"})
 _add("project", W, {"user-favorite-projects/<uuid:project_id>/": "DELETE"}, write_exempt=True)
@@ -353,7 +347,6 @@ _add(
 _add("signed_in", W, {"views/": "GET POST", "views/<uuid:pk>/": "GET PATCH DELETE", "issues/": "GET"})
 
 # plane/app/urls/workspace.py
-_add("signed_in", "api/users/", {"last-visited-workspace/": "GET"})
 _add(
     "signed_in",
     W,

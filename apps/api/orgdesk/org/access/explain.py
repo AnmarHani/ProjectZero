@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from collections import defaultdict
+
 from orgdesk.core.permissions import ORGANIZATION, PROJECT_READ
 from orgdesk.org import audience, grants, people
 from orgdesk.org.access import places, read
@@ -52,3 +54,21 @@ def explain(user_id, *, place=None, item_id=None):
         }
         for row in lent
     ]
+
+
+def ways_in(place):
+    """{user ID: [(grant, entry of its audience), …]}: how each person comes to their roles in a place, the oldest
+    grant first. It takes the same few queries for any number of people."""
+    found = defaultdict(list)
+    rows = grants.with_names(read.live_grants().filter(**Grant.columns(place)))
+    for grant in rows.prefetch_related("audience__entries__group__members", "audience__entries__department__members"):
+        for entry in grant.audience.entries.all():
+            if entry.kind == audience.Kind.EVERYONE:
+                user_ids = people.active().values_list("id", flat=True)
+            elif entry.user_id:
+                user_ids = [entry.user_id]
+            else:
+                user_ids = [member.user_id for member in (entry.group or entry.department).members.all()]
+            for user_id in user_ids:
+                found[user_id].append((grant, entry))
+    return found

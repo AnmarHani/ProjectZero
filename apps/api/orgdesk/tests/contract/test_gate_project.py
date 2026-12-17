@@ -167,12 +167,6 @@ class TestProjectsStaySecret:
         project.refresh_from_db()
         assert (project.name, project.network, project.guest_view_all_features) == ("Renamed", 0, True)
 
-    def test_a_new_one_is_secret_whatever_the_body_says(self, person):
-        body = {"name": "Open", "identifier": "OPEN", "network": 2, "guest_view_all_features": False}
-        assert send(person(), "post", f"{W}projects/", body).status_code == 201
-        created = Project.objects.get(identifier="OPEN")
-        assert (created.network, created.guest_view_all_features) == (0, True)
-
     @pytest.mark.parametrize(
         ("body", "content_type", "status"),
         [

@@ -63,14 +63,16 @@ def without_texts(value):
 
 @pytest.mark.fr("FR-04.7")
 def test_an_org_admin_counts_no_more_than_anyone_else(calls, answers):
-    """Outside our own addresses, where they manage people and access, they are an employee like any other."""
+    """Outside our own addresses, where they manage people and access, they are an employee like any other. They may
+    also create a project."""
 
     def totals(person, call):
         answer = answers[person, call]
         is_json = "application/json" in answer.headers and answer.body
         return answer.status, without_texts(json.loads(answer.body)) if is_json else answer.body
 
-    planes = [call for call in calls if not call.route.startswith("api/od/")]
+    create = "POST api/workspaces/<str:slug>/projects/"
+    planes = [call for call in calls if not call.route.startswith("api/od/") and call.name != create]
     different = {
         call.url for call in planes if totals("org_admin_no_other_grant", call) != totals("unrelated_employee", call)
     }

@@ -149,7 +149,6 @@ DISABLED = {
         P + "views/<uuid:pk>/": "PUT",
         P + "user-favorite-views/": "GET",
         W + "projects/<uuid:pk>/": "PUT",
-        W + "project-identifiers/": "DELETE",
         W + "views/<uuid:pk>/": "PUT",
         W + "users/notifications/<uuid:pk>/": "GET DELETE",
         W + "invitations/<uuid:pk>/": "GET",

@@ -7,6 +7,7 @@ from django.test import RequestFactory
 
 from orgdesk.core.errors import not_found_response
 from orgdesk.org.gate.decisions import decision_for
+from orgdesk.org.gate.disabled import P
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import BROKEN, SKIPPED, swept_routes
 from orgdesk.tests.canary.sweep import ask, leaks
@@ -45,7 +46,8 @@ def test_a_closed_project_looks_like_one_that_does_not_exist(answers):
     body = not_found_response(RequestFactory().get("/")).content.decode()
     different = defaultdict(set)
     for (person, call), answer in answers.items():
-        if decision_for(call.route, call.method).kind != "project" or person in ALLOW[f"item_{call.side}"]:
+        names_a_project = decision_for(call.route, call.method).kind == "project" or call.route.startswith(P)
+        if not names_a_project or person in ALLOW[f"item_{call.side}"]:
             continue
         expected = answer.status == 401 if person in SIGNED_OUT else (answer.status, answer.body) == (404, body)
         if not expected:

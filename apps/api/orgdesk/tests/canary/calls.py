@@ -106,6 +106,7 @@ QUERIES = {
     "/user-activity/<uuid:user_id>/": ["project={project}"],
     "/projects/": ["per_page=10&cursor=10:0:0"],
     "/project-identifiers/": ["name={identifier}"],
+    "projects/<uuid:project_id>/members/": ["audiences=true"],
     "/export-issues/": ["per_page=10&cursor=10:0:0"],
     "api/od/grants/": [
         'place={{"project":"{project}"}}',
@@ -154,7 +155,6 @@ COUNT_ROUTES = {
 _UNKNOWN_CYCLE = "Plane fails instead of saying that this project has no such cycle"
 # Method and address -> why the server fails there.
 BROKEN = {
-    "GET api/users/last-visited-workspace/": "Plane reads a column that is gone. TK-037 answers this address",
     "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/archived-cycles/<uuid:pk>/": _UNKNOWN_CYCLE,
     "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/analytics/": _UNKNOWN_CYCLE,
 }

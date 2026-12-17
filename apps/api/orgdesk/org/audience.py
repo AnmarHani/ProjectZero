@@ -29,6 +29,16 @@ def make(entries):
     return audience
 
 
+def without(audience, user_id):
+    """The audience of all the others it names, or None if there are no others."""
+    others = [
+        {"kind": entry.kind, "id": entry.user_id or entry.group_id or entry.department_id}
+        for entry in audience.entries.all()
+        if entry.user_id != user_id
+    ]
+    return make(others) if others else None
+
+
 def members(*audiences):
     """The IDs of the active people in any of them."""
     entries = AudienceEntry.objects.filter(audience__in=audiences)
