@@ -8,7 +8,7 @@ from django.test import RequestFactory
 from orgdesk.core.errors import not_found_response
 from orgdesk.org.gate.decisions import decision_for
 from orgdesk.org.gate.disabled import P
-from orgdesk.tests.canary.allow import ALLOW, KNOWN
+from orgdesk.tests.canary.allow import ALLOW, KNOWN, NAMED_THERE
 from orgdesk.tests.canary.calls import BROKEN, SKIPPED, swept_routes
 from orgdesk.tests.canary.sweep import ask, leaks
 from plane.db.models import ProjectMember
@@ -26,8 +26,11 @@ def test_every_address_that_returns_content_is_called(calls):
 
 def test_nobody_sees_what_is_closed_to_them(canary, answers):
     found = leaks(canary, answers)
-    new = {place: fields for place, fields in found.items() if place not in KNOWN}
-    assert new == {}, "Shown to someone who may not see it"
+    closed = {place: fields - NAMED_THERE.get(place, set()) for place, fields in found.items() if place not in KNOWN}
+    assert {place: fields for place, fields in closed.items() if fields} == {}, "Shown to someone who may not see it"
+    assert {place: found.get(place, set()) & fields for place, fields in NAMED_THERE.items()} == NAMED_THERE, (
+        "Not shown any more: remove it from NAMED_THERE in allow.py"
+    )
     assert set(KNOWN) - set(found) == set(), "Closed by now: remove these from KNOWN in allow.py"
 
 

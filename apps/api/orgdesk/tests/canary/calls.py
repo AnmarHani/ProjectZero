@@ -144,6 +144,7 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "POST api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "DELETE api/od/grants/<uuid:grant_id>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/access/explain/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",

@@ -12,6 +12,13 @@ ALLOW = {
     "group": {"org_admin_no_other_grant"},
 }
 
+# (person, method and address) -> the only fields of a closed project that this address is meant to show them, with the
+# requirement that says so. Every other field there is still a leak.
+NAMED_THERE = {
+    # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
+    ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
+}
+
 _W = "api/workspaces/<str:slug>/"
 _P = _W + "projects/<uuid:project_id>/"
 _RELATIONS = (
