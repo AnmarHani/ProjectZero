@@ -4,7 +4,7 @@ description: System design for the internal project management and request platf
 project: ClickUp
 type: design
 status: proposed
-version: 1.2
+version: 2.0
 ---
 
 # System design
@@ -12,6 +12,8 @@ version: 1.2
 This document answers [SRS.md](SRS.md) 1.4 and the 32 feature specs in [specs/](specs/). Terms follow [GLOSSARY.md](../GLOSSARY.md). Look and layout are in `design-ui.md` and are not decided here; section 4.3 lists what that document needs from this one. Each significant decision has an ADR in the vault under `50 Decisions/ClickUp/`.
 
 Version 1.1 answers [reviews/design-review-1.md](reviews/design-review-1.md) and the owner's rule that this product extends Plane and is not a second platform beside it (NFR-15). Section 18 lists what changed. Version 1.2 answers [reviews/design-review-2.md](reviews/design-review-2.md), which passed the design for building; section 18.1 lists those edits and how this document was brought into agreement with `design-ui.md` 2.0. Sections 11.12 (SRS 1.5) and 11.13 (SRS 1.6) were added afterwards and have not been through a design review.
+
+Version 2.0 follows the structure the owner confirmed on 2026-12-17 ([plans/structure.md](plans/structure.md), drawn in [mockups/structure.html](mockups/structure.html)): one tree of places, one access rule, teams. Section 18.2 lists what changed.
 
 Citations such as `plane/app/permissions/base.py:79-93` are relative to `apps/api/` unless they start with `apps/` or `packages/`. They were read in the `v1.5.2` tree on 2026-12-17.
 
@@ -117,7 +119,7 @@ Nothing else is added: no search engine, no second database, no new queue, no PD
 | App (table prefix) | Responsibility | Public interface | Must not |
 |---|---|---|---|
 | `core` (`od_core_`) | Organization settings, branding, working calendars, audit log, durable jobs, email sending and its failure list, bilingual text helper, health checks | `audit.record()`, `jobs.enqueue()`, `mail.send()`, `calendar.add_working_time()`, `branding.current()` | Know about requests or projects |
-| `org` (`od_org_`) | People, managers, groups, departments, audiences, roles, grants, invitations, identities, the route gate, the projector that writes Plane's membership tables | `access.can()`, `access.permissions()`, `access.explain()`, `access.visible_*()`, `access.grant()`, `audience.members()` | Be bypassed: no other app queries grant tables directly |
+| `org` (`od_org_`) | People, managers, teams, departments, audiences, roles, grants, invitations, identities, the route gate, the projector that writes Plane's membership tables | `access.can()`, `access.permissions()`, `access.explain()`, `access.visible_*()`, `access.grant()`, `audience.members()` | Be bypassed: no other app queries grant tables directly |
 | `items` (`od_items_`) | Work item types, custom fields and values, formulas, the extension of Plane's filter, sort and group functions, sharing of Plane's saved views, personal tasks, recurrence, the extension of Plane's exporter, CSV import | `fields.visible_fields()`, `values.set()`, `formulas.check()`, `query.items()` | Decide who may open an item (asks `org.access`) |
 | `req` (`od_req_`) | Request types and versions, portal, approval engine, queue lifecycle, time targets, stand-ins, ratings, help links | `service.submit()`, `service.decide()`, `service.transition()`, `service.take()` | Let anything but `service` change a request's status |
 | `ins` (`od_ins_`) | Dashboards and cards, the card compiler, the org admin overview | `cards.compute()`, `overview.counts()` | Build a queryset itself: it receives scoped ones |
@@ -255,18 +257,20 @@ The same manager is on our child tables that hold request content: steps, assign
 | Requester | `requester = me` or `submitted_by = me`. This is the only line that is true for a draft |
 | Approver | an `od_req_assignment` for this request has `approver = me` and its state is `waiting`, `decided` or `superseded`. An approver keeps access after deciding. An `upcoming` assignment, for a step that has not started, gives none |
 | Stand-in | an assignment has `stand_in = me` and is `waiting`, or I decided it |
-| Resolver | `opened_at` is set, I am in the type's resolver audience, and I hold `dept.requests.resolve` in the department. A request that was rejected or cancelled before it opened never reaches a resolver |
-| Listed viewer | `submitted_at` is set, and I am in the type's viewer audience |
-| Department manager | `submitted_at` is set, and I hold `dept.requests.read_all` in the department |
+| Resolver | `opened_at` is set, and I hold `dept.requests.resolve` on the request's type: through a role given on the type, on its folder or on its department (6.1). A request that was rejected or cancelled before it opened never reaches a resolver |
+| Reader of the type | `submitted_at` is set, and a role with `type.requests.read` was given to me **on this very type**. The same role on the folder or the department opens nothing: this key does not flow (6.1) |
+| Manager | `submitted_at` is set, and I hold `dept.requests.read_all` on the request's type, through a role given on the type, its folder or its department |
 | Org admin, switch on | `admins_can_read` was true when the request was submitted, and I hold `org.requests.read_shared` |
 | Org admin, shared | `shared_with_admins_at` is set, and I hold `org.requests.read_shared` |
 | Emergency | an unexpired `od_org_item_access` row for me and this item |
 
-A draft is visible to its requester and submitter only, and it is left out of every count, including the overview. A fallback approver needs no line of their own: their assignment is the Approver line.
+A draft is visible to its requester and submitter only, and it is left out of every count, including the overview. A fallback approver and an alternative approver (7.3) need no line of their own: their assignment is the Approver line.
 
-**Private notes.** A private note is returned only to a person who can open the request through the Resolver or Department manager line, and never to a person who is the requester, the submitter or an approver of that same request, whatever else they are (FR-13.6). The same rule applies to a file attached to a private note.
+The three lines that ask for a permission are written as `type__in` over three sets of type IDs, which `access.types_with(person, key)` works out from `held` once per HTTP request. The predicate stays one SQL statement, and no line reads a place above the type at query time. Nothing else opens a request: no role on a project, a list, a folder or a department does unless it holds one of these three keys, and no grant on the organization can hold them (6.1).
 
-The person's audiences (self, groups, departments, everyone) and permission sets are loaded once per HTTP request and kept on the request object. Nothing is cached across requests, so a membership change takes effect on the next call (FR-03.6).
+**Private notes.** A private note is returned only to a person who can open the request through the Resolver or Manager line, and never to a person who is the requester, the submitter or an approver of that same request, whatever else they are (FR-13.6). The same rule applies to a file attached to a private note.
+
+The person's audiences (self, teams, departments, everyone) and permission sets are loaded once per HTTP request and kept on the request object. Nothing is cached across requests, so a membership change takes effect on the next call (FR-03.6).
 
 ### 5.4 Every Plane read path, and how it is closed
 
@@ -318,9 +322,9 @@ A route with no decision is treated as `disabled` and logged.
 
 1. It finds the project from `project_id`, `pk` or `project_identifier`.
 2. If the project does not exist, is a queue, or the caller has no active membership row in it, it answers 404 with one fixed body. Plane's own answers differ here (403 from `plane/app/permissions/base.py:96-99`, 403 against 404 in `plane/app/views/project/base.py:227-245` and `plane/app/views/issue/base.py:1220-1232`), and that difference would tell a caller that a project exists. After this step a 403 from Plane can only reach a member, and tells them nothing new.
-3. It checks the **write level**. Plane lets its lowest level, 5, add comments, reactions, attachments, files, intake items and saved views (for example `plane/app/views/issue/comment.py:68-93`). Our Viewer role must change nothing (FR-04.2), so every method other than `GET` on a project route needs level 15, except a short list of routes that store only the caller's own state: read marks, favourites, display settings and recent visits.
-4. It may require one more permission from our catalogue, for example `project.manage` to delete a project.
-5. It removes keys a caller must not set. For project updates these are `network` (guard G2 would refuse it with a server error) and `guest_view_all_features` (turning it off would hide other people's items from Viewers).
+3. It checks the **write level**. Plane lets its lowest level, 5, add comments, reactions, attachments, files, intake items and saved views (for example `plane/app/views/issue/comment.py:68-93`). Our Reader role opens and comments and changes nothing else (FR-04.2), so every method other than `GET` on a project route needs level 15, with two exceptions marked `write_exempt` in the decisions. The first is the short list of routes that store only the caller's own state: read marks, favourites, display settings and recent visits. The second, new in version 2.0, is commenting: `issues/<issue_id>/comments/` `POST`, `issues/<issue_id>/comments/<pk>/` `PATCH` and `DELETE` (Plane lets only the author or level 20 through, `plane/app/views/issue/comment.py:147, 185`), and the two reaction addresses of a comment. A Reader's comment is text, mentions and emoji: the addresses that upload a file stay at level 15.
+4. It may require one more permission from our catalogue, for example `project.delete` to delete a project. Section 6.6 lists what is asked where Plane itself asks for level 20.
+5. It removes keys a caller must not set. For project updates these are `network` (guard G2 would refuse it with a server error) and `guest_view_all_features` (turning it off would hide other people's items from Readers).
 6. On a route marked for it, it runs Plane's view and the audit entry in one database transaction: who, from where, which project or item, which action (FR-06.1). If the entry cannot be written, the change is rolled back, so a deletion is never left unrecorded. Deleting a project or a work item and asking for an export in Plane's screens are recorded this way.
 
 Each decision also records whether the route returns data, which the canary sweep reads (11.10), and whether a change made through it may be marked as AI-assisted (11.11).
@@ -350,12 +354,25 @@ The migration that applies G1, G2 and G4 first makes the data fit: every project
 
 ### 6.1 Pieces
 
-- **Permission**: a fixed key in code, for example `dept.requests.read_all`. Each belongs to one place type: organization, department or project. The catalogue in 6.5 has 38 keys and is the list org admins choose from for custom roles (FR-04.3).
-- **Role**: a named set of permissions for one place type. Six are built in (FR-04.2). Project roles also carry a **tier**, which is the Plane integer they map to: Viewer 5, Member 15, Project manager 20. A custom project role picks one tier and adds extras such as `project.money.read`.
-- **Audience**: people, groups, departments or everyone (FR-03.5). One table, one picker, used for grants, request type lists, shared views and dashboards.
-- **Grant**: audience + role + place. There are no deny rules; a person's permissions in a place are the union over their grants (FR-04.4).
+Version 2.0 replaces the three families of roles (organization, department, project) by one rule, as the owner confirmed on 2026-12-17 ([plans/structure.md](plans/structure.md)).
 
-Plane's own features are only as fine-grained as its three tiers. A custom role cannot, for example, allow editing tasks but forbid deleting them. Section 15 lists this limit.
+- **Place**: where a role applies. There are five kinds in one tree: the organization; a department; a folder in a department (one level, no folder in a folder); a project or a list (a list is a Plane project of kind `list`, 9.2), which sits in a folder, directly in a department, or directly in the organization as a shared project; a request type or an issue type, which sits in a folder or directly in its department. A place is written `{"organization": true}`, `{"department": id}`, `{"folder": id}`, `{"project": id}` or `{"type": id}`. The **chain** of a place is the place itself and every place above it, up to the organization. A department's queue project is no place: it has no placement row, nobody holds a role on it, and nothing flows into it (5.2).
+- **Permission**: a fixed key in code, for example `dept.requests.read_all`. Each **acts on** one or more kinds of place: `project.read` on a project, `dept.types.manage` on a department, a folder and a type. The catalogue in 6.5 (the 38 keys of version 1.2 and four new ones) is the list org admins choose from for custom roles (FR-04.3).
+- **Role**: a named set of permissions. A role has no kind of place: the same role can be given anywhere. Seven are built in (FR-04.2): Requester, Reader, Editor, Resolver, Maintainer, Manager and Admin. A role also carries a **tier**, the Plane integer it gives in a project: none for Requester, Resolver and Admin, 5 for Reader, 15 for Editor, 20 for Maintainer and Manager. A custom role has the lowest tier that its project keys need.
+- **Audience**: people, teams, departments or everyone (FR-03.5). One table, one picker, used for grants, shared views and dashboards.
+- **Grant**: audience + role + place.
+
+**The one rule.** A person holds permission K at place Q when there is a live grant whose audience contains the person, whose role contains K, and whose place is in the chain of Q, and K acts on the kind of Q. So a role given on a department holds in its folders, projects, lists and types, and in everything that is added there later. Nothing is copied downwards, so nothing can be left behind. There are no deny rules and there is no "private" switch: a person's permissions at a place are the union over the grants on its chain (FR-04.4), and what must stay closed is put in a place of its own.
+
+**One key does not flow.** `type.requests.read` counts only from a grant on that very type. It is what the Reader role holds for requests. So reading a department or a folder never opens a request (FR-04.6), and a Reader who is to see the requests of one type is given the role on that type. The code calls such a key *direct*.
+
+**What is not given on the organization.** A role that manages a place or opens requests starts at a department: on the organization only Admin, Requester, Reader, Editor and custom roles made of their keys can be given. Admin holds only `org.*` keys and is given to named people only, as before. So no grant on the organization can ever open a request, and FR-04.7 stays true by construction.
+
+**Approver is not a grant.** Who approves comes from the steps of the request type (7.3). "People and roles" of a type shows these lines beside the grants, with the step as their source, and they are changed in the step. An approver opens only the requests that reach their step (5.3).
+
+**The department's default (FR-04.15).** A new department gets one ordinary grant: its members, the role Reader, the department. It is what lets a department's people read the department's projects and lists. The department's managers can change its role or remove it like any other grant, and it is recognised by its shape (audience: exactly the department; place: the same department), not by a flag.
+
+`access.held(user_id)` keeps its form, `{(kind, id): Held}`, and is still read once per HTTP request. It is now built from the person's live grants and the tree of places, which `places.tree()` loads in three queries (folders, placements, types). `Held` gains two fields: `flowing`, every key of the roles that reach the place whether or not it acts there, which the granting limit needs (6.3); and `sources`, for each role the place of the grant it comes from, which "People and roles" and "why" show (6.4). `tier` is the highest tier among the roles that reach a project.
 
 ### 6.2 How grants coexist with Plane's tables
 
@@ -364,18 +381,18 @@ The **projector** keeps Plane's tables equal to what the grants say:
 | Plane table | Written as |
 |---|---|
 | `workspace_members` | One active row with role 15 for every active person. Never 20. |
-| `project_members` | For each ordinary project, one row per person holding any grant there, with the highest tier among their roles. When the last grant goes, the row is **deactivated** (`is_active = false`), and the same row is reactivated if a grant returns. Never for a queue project. |
+| `project_members` | For each project and list, one row per person whom a role with a tier reaches there, with the highest tier among those roles. The role may be given on the project, on its folder, on its department or on the organization (6.1). When the last such role goes, the row is **deactivated** (`is_active = false`), and the same row is reactivated if one returns. Never for a queue project. |
 | `instance_admins` | One row for the emergency account only. |
 
 **A membership row is never soft-deleted.** Plane's soft delete sets only `deleted_at` (`plane/db/mixins.py:47-52`) and leaves `is_active` true. Plane removes a member by setting `is_active = false` (`plane/app/views/workspace/member.py:174-176`), and of its roughly 80 membership joins of the form `project__project_projectmember__is_active=True`, the review counted 66 that never test `deleted_at`, because a join does not pass through the model manager. A soft-deleted row would therefore keep giving access. Reusing one row also keeps the pair unique: the unique index covers only rows whose `deleted_at` is null (`plane/db/models/project.py:296-301`), so delete-and-add would leave two rows and double every count. The minute reconcile also deactivates any membership row it finds with `deleted_at` set, which covers rows that Plane's own cascade soft-deleted.
 
-**Viewer.** Projects are created with `guest_view_all_features = true`, so tier 5 sees every item instead of Plane's "only own items" (`plane/app/permissions/base.py:106-141` hides items from a guest when the flag is off). That helper makes nothing read-only. "Changes nothing" is enforced by the gate's write level (5.5).
+**Reader.** Projects are created with `guest_view_all_features = true`, so tier 5 sees every item instead of Plane's "only own items" (`plane/app/permissions/base.py:106-141` hides items from a guest when the flag is off). That helper makes nothing read-only. "Comments and changes nothing else" is enforced by the gate's write level (5.5).
 
-**One writer.** The projector runs inside the transaction that changes a grant or membership, for the people affected, and a Celery beat job reconciles everything once a minute. Plane's endpoints that write these tables are answered by our views, which change grants and let the projector write the rows. This meets FR-03.6 without anyone signing in again, because Plane reads these rows on every request. The two lists Plane caches per person for two hours are cleared by the projector (5.4), and an open page connection is checked again within 60 seconds (patch L2).
+**One writer.** The projector runs inside the transaction that changes a grant, a membership or the place of something (6.7), for the people affected, and a Celery beat job reconciles everything once a minute. The projector itself did not change with version 2.0: it reads each person's tier for each project from `access.held()`, which now also holds what flows down. Creating a project in a department therefore writes the rows of everybody who has a role above it in the same transaction. Plane's endpoints that write these tables are answered by our views, which change grants and let the projector write the rows. This meets FR-03.6 without anyone signing in again, because Plane reads these rows on every request. The two lists Plane caches per person for two hours are cleared by the projector (5.4), and an open page connection is checked again within 60 seconds (patch L2).
 
-**Creating a project.** Plane's create window and address are kept. Our view at that address requires `org.project.create`, calls Plane's serializer with `network = 0`, copies the organization's time zone, and gives the creator a grant of the Project manager role, from which the projector writes the membership row. The person chosen as project lead gets the same role, as in Plane. Plane's own view would create a public project and write a membership row with no grant behind it (`plane/app/views/project/base.py:259-284`), which the reconcile would remove a minute later.
+**Creating a project or a list.** Plane's create window and address are kept. Our view at that address takes the place (`department`, `folder`) and the `kind` (TK-400), requires what 6.7 says for that place, calls Plane's serializer with `network = 0`, copies the organization's time zone, and gives the creator a grant of the Manager role on the new project unless they are a Manager there already through a place above; the projector writes the membership rows. The person chosen as project lead gets the same role, as in Plane. Plane's own view would create a public project and write a membership row with no grant behind it (`plane/app/views/project/base.py:259-284`), which the reconcile would remove a minute later.
 
-**Project members.** Plane's project "Members" page is kept. Its addresses are answered by our views: the list returns the projected rows plus the groups and departments that hold a grant, adding a member creates a grant, changing a role replaces a grant, and removing a member revokes the person's direct grants. A person who has access only through a group is shown with that group, and is removed by changing the group.
+**People and roles.** One window shows, for any place, who has which role and where it comes from: `GET /api/od/grants/?place=` (section 10) returns the grants on the place itself, the grants on the places above it marked with that place, and for a type the approvers of its steps. A role that comes from above is changed above. Plane's project "Members" page opens this window; its addresses are still answered by our views, so that Plane's own screens that list members (assignee pickers, mentions) keep working: the list returns the projected rows, adding a member creates a grant on the project, changing a level replaces the person's direct grants there, and removing a member revokes them. A person who has access through a team, a department or a place above is shown with that source and is not removed here.
 
 ### 6.3 How org admins lose content access
 
@@ -385,82 +402,165 @@ The Org admin role holds only `org.*` permissions: people, roles, departments, b
 
 **Overview (FR-04.8).** `ins.overview.counts()` runs fixed aggregate queries and returns numbers keyed by department, request type, status and age band, plus each project's name, managers and task count. It never selects a title, answer, comment, file or person from a request.
 
-**Giving oneself access (FR-04.12).** Permissions are not the only way to reach content. A person also reaches requests by being in a group or department that an audience or an approval step names, by being someone's manager, and by being someone's stand-in. So the service compares the acting person's **reach** before and after every change they make. Reach is four sets:
+**Giving oneself access (FR-04.12).** Permissions are not the only way to reach content. A person also reaches requests by being in a team or department that an audience or an approval step names, by being someone's manager, and by being someone's stand-in. So the service compares the acting person's **reach** before and after every change they make. Reach is four sets:
 
 | Set | Grows when the person |
 |---|---|
 | Permissions in each place | gains a grant, or a role they hold gains a permission |
-| Groups and departments they belong to, and audience entries that name them | adds themselves to a group or department, or to a request type's lists |
+| Teams and departments they belong to, and audience entries that name them | adds themselves to a team or department, or to an approval step |
 | People they manage | makes themselves someone's manager |
 | People they stand in for | names themselves as someone's stand-in |
 
-The change service is the one place that edits grants, roles, groups, department membership, audiences, managers and leave, so it computes reach before and after inside its transaction. Changes wait for each other on one database lock, so two of them cannot each be right alone and wrong together; with up to 250 people this costs nothing anyone would notice. If any set grew for the acting person, the change is refused without a written reason. With one, it is recorded as "self-granted" with that reason, and the managers of each affected department or project are notified; for a manager or stand-in change the person concerned is notified as well. Group and department membership counts even when the group confers nothing today, because it may tomorrow.
+The change service is the one place that edits grants, roles, teams, department membership, audiences, managers and leave, so it computes reach before and after inside its transaction. Changes wait for each other on one database lock, so two of them cannot each be right alone and wrong together; with up to 250 people this costs nothing anyone would notice. If any set grew for the acting person, the change is refused without a written reason. With one, it is recorded as "self-granted" with that reason, and the managers of each affected department or project are notified; for a manager or stand-in change the person concerned is notified as well. Team and department membership counts even when the team confers nothing today, because it may tomorrow. Permissions are compared at every place, with what flows down: a grant on a department grows the person's set in each place below it.
 
 **Emergency access (FR-04.11).** `POST /api/od/items/{number}/emergency-access` with a reason creates an `od_org_item_access` row that expires after 24 hours, writes the audit entry and notifies the managers. It takes the number an org admin sees in the audit log, such as `IT-142`. The item is then shown through our read-only item view, for requests and for project tasks alike, because Plane's own endpoints cannot show one item of a project to a non-member. Personal tasks have no such endpoint (FR-29.2).
 
-**Granting (FR-04.14).** A person needs the grant permission of the place (`dept.access.grant` or `project.access.grant`) and may only grant roles whose permissions they hold there. The same limit applies to **membership**: a person who adds someone to a group or department must hold every permission that the group or department confers through its grants, in each place. Without this, the manager of a department that holds a strong role could hand that role to anyone by adding them. Two further rules keep this simple: organization roles can be granted to named people only, never to a group, a department or everyone; and holders of `org.access.manage` are the stated exception to the limit, with FR-04.12 as the safeguard (section 15, conflict 1).
+**Granting (FR-04.14).** A person needs the grant permission at the place (`dept.access.grant` for a department, a folder or a type, `project.access.grant` for a project or list) and may only give roles whose keys they hold there. "Hold" is asked of `Held.flowing` (6.1), because a role given on a department also gives what its keys do further down: a Manager of a department may give Editor on it although `project.items.write` does not act on a department. `type.requests.read` counts as held by whoever holds `dept.requests.read_all` there. The same limit applies to **membership**: a person who adds someone to a team or department must hold every key that the team or department confers through its grants, in each place; a team's lead holds them by being a member (TK-404). Without this, the manager of a department that holds a strong role could hand that role to anyone by adding them. Three further rules keep this simple: Admin is given to named people only, never to a team, a department or everyone; only Admin, Requester, Reader and Editor are given on the organization (6.1); and holders of `org.access.manage` are the stated exception to the limit, with FR-04.12 as the safeguard (section 15, conflict 1). Moving a place is the second stated exception (6.7).
 
 ### 6.4 "Why does this person have access?" (FR-04.5)
 
-`access.explain(person, place_or_item)` returns one line per reason: the grant, the audience entry that matched the person (directly, group G, department D, or everyone), and for a request the item-level reasons from the table in 5.3. The same function backs "who will be able to read this" on the request form (FR-11.7), run for the request type before submission.
+`access.explain(person, place_or_item)` returns one line per reason: the grant, the place it was given on when that is a place above, the audience entry that matched the person (directly, team T, department D, or everyone), and for a request the item-level reasons from the table in 5.3. The same function backs "who will be able to read this" on the request form (FR-11.7), run for the request type before submission.
 
-Explaining a **place** needs `org.access.manage` or the grant permission of that place. Explaining an **item** also requires that the caller can open the item. Otherwise the answer would tell an org admin who requested and who approves, which FR-04.8 forbids.
+Explaining a **place** needs `org.access.manage` or the grant permission at that place. Explaining an **item** also requires that the caller can open the item. Otherwise the answer would tell an org admin who requested and who approves, which FR-04.8 forbids.
 
 ### 6.5 Permission catalogue
 
-Tiers in brackets are the Plane level a project permission needs. Built-in roles: OA Org admin, DM Department manager, RS Resolver, PM Project manager, ME Member, VI Viewer.
+"Acts on" names the kinds of place where a key means something: O organization, D department, F folder, P project or list, T request type or issue type. A key held above a place counts at the place when it acts on its kind (6.1). Tiers in brackets are the Plane level a key needs in a project. Built-in roles: AD Admin, MG Manager, MT Maintainer, ED Editor, RD Reader, RS Resolver, RQ Requester.
 
-| Key | Allows | Built-in roles |
+| Key | Acts on | Allows | Built-in roles |
+|---|---|---|---|
+| `org.people.manage` | O | Invite, edit and deactivate people; set managers; set leave for others | AD |
+| `org.groups.manage` | O | Create and edit teams of the organization and of any department, with their members and leads | AD |
+| `org.departments.manage` | O | Create departments and name their managers | AD |
+| `org.roles.manage` | O | Create and edit custom roles | AD |
+| `org.access.manage` | O | Give and take any role in any place; the exception in FR-04.14 | AD |
+| `org.settings.manage` | O | Organization settings, branding, help links, the organization's status sets, labels, work item types and fields, shared views left by people who are gone | AD |
+| `org.signin.manage` | O | Sign-in methods | AD |
+| `org.email.manage` | O | Email relay and the failure list | AD |
+| `org.ai.manage` | O | AI server | AD |
+| `org.audit.read` | O | Read and export the audit log | AD |
+| `org.overview.read` | O | The overview counts | AD |
+| `org.requests.read_shared` | O | Read requests that a department opened to org admins (FR-04.9, FR-04.10) | AD |
+| `org.emergency.use` | O | Emergency access to one item | AD |
+| `org.jobs.read` | O | Background jobs and backup status | AD |
+| `org.project.create` | O | Create a shared project, and make a project shared by moving it out of its department | AD |
+| `org.clients.manage` | O | Clients (M5) | AD |
+| `dept.settings.manage` | D | The department's request statuses, calendar, time targets and automation rules | MG |
+| `dept.members.manage` | D | Add and remove department members; create the department's teams and manage their members and leads | MG |
+| `dept.structure.manage` | D, F | Create, rename, order, move and delete folders, projects and lists; the department's status sets, labels, work item types and fields | MG, MT |
+| `dept.types.manage` | D, F, T | Create request types and issue types; forms, approval steps, publishing, the "org admins can read" switch | MG |
+| `dept.access.grant` | D, F, T | Give and take roles there, within FR-04.14 | MG |
+| `dept.requests.read_all` | T | Read every submitted request of the type | MG |
+| `dept.requests.assign` | T | Assign, reassign, give to a team and change priority | MG |
+| `dept.requests.resolve` | T | See the type's requests once they are open, take them and solve them | MG, RS |
+| `dept.requests.submit_for` | T | Send a request for someone else (FR-11.5) | MG |
+| `dept.requests.share` | T | Share one request with org admins | MG |
+| `type.request` | T | Send a request to the type and follow one's own | RQ |
+| `type.requests.read` | T, direct | Open and comment on every submitted request of the type. Counts only from a grant on the type itself | RD, MG |
+| `project.read` [5] | P | Read the project or list, its work items and docs, and comment | MG, MT, ED, RD |
+| `project.items.write` [15] | P | Create and edit work items, files, docs and views | MG, MT, ED |
+| `project.manage` [20] | P | Project settings, features, statuses, labels, archiving; delete what others made in it | MG, MT |
+| `project.delete` [20] | P | Delete the project or list | MG |
+| `project.access.grant` [20] | P | Give and take roles on the project, within FR-04.14 | MG |
+| `project.fields.manage` | P | Work item types and custom fields | MG, MT |
+| `project.import` | P | CSV import and undo | MG, MT |
+| `project.baseline.manage` | P | Save and delete baselines | MG, MT |
+| `project.reports.create` | P | Create PDF reports | MG, MT |
+| `project.automation.manage` | P | Automation rules | MG |
+| `project.time.log` | P | Log own time | MG, MT, ED |
+| `project.time.manage` | P | Edit others' time, lock periods | MG |
+| `project.money.read` | P | See rates, costs and budgets | MG |
+| `project.money.manage` | P | Set rates, budgets and expenses | MG |
+
+`org.groups.manage` keeps its name although groups are teams now, so that stored roles and the audit log stay readable.
+
+A custom role picks any keys. Its tier is the highest that its keys need, and a role with a project key that needs no tier still gets 5, because nothing in a project can be done without reading it. A custom role cannot hold part of what a Plane level brings: section 15 lists this limit.
+
+**The manager of a department** is a person who holds `dept.access.grant` on the department itself. The built-in Manager role given on the department is the usual way. A Manager of a folder or of one type is a manager there and not of the department: approval fallbacks, stand-ins and the "at least one manager" rule (9.2) ask for the department.
+
+### 6.6 Maintainer and Plane's level 20
+
+Plane asks for level 20 on states and labels (`plane/app/views/state/base.py:56-127`, `plane/app/views/issue/label.py:42-93`), so a Maintainer, who looks after statuses and labels, must be written into `project_members` with 20. Level 20 opens more than that in Plane. The list below is every place in `plane/app/views` where a project route asks for 20 alone, found by reading every `allow_permission` that names only `ROLE.ADMIN` and every test for `role=20` or `ROLE.ADMIN.value`. Each has a decision. "Gate" means the extra permission the `project` decision asks for before Plane's view runs (5.5).
+
+| What level 20 opens in Plane | Citation | Decision |
 |---|---|---|
-| **Organization** | | |
-| `org.people.manage` | Invite, edit and deactivate people; set managers; set leave for others | OA |
-| `org.groups.manage` | Create and edit groups and their members | OA |
-| `org.departments.manage` | Create departments and name their managers | OA |
-| `org.roles.manage` | Create and edit custom roles | OA |
-| `org.access.manage` | Grant and revoke any role in any place; the exception in FR-04.14 | OA |
-| `org.settings.manage` | Organization settings, branding, help links, shared views left by people who are gone | OA |
-| `org.signin.manage` | Sign-in methods | OA |
-| `org.email.manage` | Email relay and the failure list | OA |
-| `org.ai.manage` | AI server | OA |
-| `org.audit.read` | Read and export the audit log | OA |
-| `org.overview.read` | The overview counts | OA |
-| `org.requests.read_shared` | Read requests that a department opened to org admins (FR-04.9, FR-04.10) | OA |
-| `org.emergency.use` | Emergency access to one item | OA |
-| `org.jobs.read` | Background jobs and backup status | OA |
-| `org.project.create` | Create a project | OA |
-| `org.clients.manage` | Clients (M5) | OA |
-| **Department** | | |
-| `dept.settings.manage` | Statuses, calendar, time targets, automation rules | DM |
-| `dept.members.manage` | Add and remove department members | DM |
-| `dept.types.manage` | Request types, forms, approval chains, publishing, the "org admins can read" switch | DM |
-| `dept.access.grant` | Grant department roles, within FR-04.14 | DM |
-| `dept.requests.read_all` | Read every submitted request of the department | DM |
-| `dept.requests.assign` | Assign, reassign and change priority | DM |
-| `dept.requests.resolve` | Be listed as a resolver of a request type | DM, RS |
-| `dept.requests.submit_for` | Submit a request for someone else (FR-11.5) | DM |
-| `dept.requests.share` | Share one request with org admins | DM |
-| **Project** | | |
-| `project.read` [5] | Read the project and its work items | PM, ME, VI |
-| `project.items.write` [15] | Create and edit work items, comments, files, views | PM, ME |
-| `project.manage` [20] | Project settings, states, labels, deleting the project | PM |
-| `project.access.grant` [20] | Add members and grant project roles, within FR-04.14 | PM |
-| `project.fields.manage` | Work item types and custom fields | PM |
-| `project.automation.manage` | Automation rules | PM |
-| `project.import` | CSV import and undo | PM |
-| `project.baseline.manage` | Save and delete baselines | PM |
-| `project.reports.create` | Create PDF reports | PM |
-| `project.time.log` | Log own time | PM, ME |
-| `project.time.manage` | Edit others' time, lock periods | PM |
-| `project.money.read` | See rates, costs and budgets | PM |
-| `project.money.manage` | Set rates, budgets and expenses | PM |
+| Create, change, delete a state; mark the default | `state/base.py:56, 73, 117, 127` | Maintainer. Gate: `project.manage`. In a project that uses a status set these addresses are answered by our view, see the status sets section |
+| Create, change, delete labels; create many | `issue/label.py:26, 42, 57, 85, 93` | Maintainer. Gate: `project.manage` |
+| Change the project: name, description, identifier, lead, cover, features, default assignee and state | `project/base.py:315-400` | Maintainer. Gate: `project.manage`, as today. The gate goes on removing `network` and `guest_view_all_features`, and for a list also `cycle_view` and `module_view` |
+| Archive and restore the project | `project/base.py:428-443` (Plane asks for 15) | Maintainer. Gate: `project.manage`, as today |
+| **Delete the project** | `project/base.py:315-400` | **Manager only.** Gate: the new key `project.delete` in place of `project.manage`. Audited as today |
+| **Add a member, change a member's level, remove a member** | `project/member.py:56, 222, 316` | **Manager only.** Answered by our views (6.2), which ask for `project.access.grant` |
+| Project invitations | `project/invite.py:57-69` | Disabled since M1 (5.5). No change |
+| Publish, change and unpublish a board | `project/base.py:565, 606, 610` | Disabled since M1, and guard G4. No change |
+| Delete a work item that somebody else created; delete many | `issue/base.py:718, 776` | Maintainer. Gate: `project.manage` for the bulk address; the single address stays as Plane has it (creator or 20). Audited as today |
+| Edit or delete somebody else's comment | `issue/comment.py:147, 185` | Maintainer |
+| Delete somebody else's attachment; set the project cover | `issue/attachment.py:71, 180`, `asset/v2.py:60-79` | Maintainer |
+| Delete somebody else's cycle, module, saved view or doc | `cycle/base.py:479`, `module/base.py:725`, `view/base.py:407`, `page/base.py:375-388` | Maintainer |
+| Edit, accept, decline or delete an intake item of somebody else | `intake/base.py:335, 359, 554` | Maintainer |
+| Estimates | `estimate/base.py:36-209` | Plane asks for 15 here, not 20. No decision needed |
+| Everything that asks for 20 in the **workspace**: webhooks, workspace settings and members, other people's workspace views and drafts, the workspace statistics, the estimates list, workspace assets | `webhook/base.py`, `workspace/base.py:158-169`, `workspace/member.py:96-141`, `view/base.py:149`, `workspace/draft.py:223-236`, `analytic/base.py:436`, `workspace/estimate.py:34`, `asset/v2.py:58, 444` | Nobody has it (guard G1). No change |
 
-A custom project role picks one tier and any of the keys without a tier. A custom department or organization role picks any keys of its place type.
+So two things of level 20 are held back from a Maintainer: people and roles, and deleting the project. Both were already behind our own views or a gate permission, which is why the difference between Maintainer and Manager needs no patch in Plane. What a Maintainer gains over an Editor in Plane's own screens is the project's settings pages and the right to remove other people's work in it.
+
+In the web app Plane shows the settings of a project to level 20. Two entries are shown by our permissions instead (`GET /api/od/me/`): "Delete project" needs `project.delete`, and "People and roles", which replaces Plane's Members page, is read-only without `project.access.grant`.
+
+Our own project keys that have no tier (6.5) decide the rest: fields, import, baselines and reports are a Maintainer's; automation, other people's time and money are a Manager's.
+
+### 6.7 Creating, moving and deleting places
+
+One service, `org.places`, is the only code that creates, moves and deletes places, as `org.changes` is for grants. Each of its changes ends with the projector for the people whose roles reach the place before or after.
+
+**Creating.**
+
+| New place | Needed, at the place it is put in | The creator becomes |
+|---|---|---|
+| Department | `org.departments.manage` | Nothing by this. At least one manager is named (FR-03.3) |
+| Shared project | `org.project.create` | Manager of it |
+| Folder | `dept.structure.manage` on the department | Nothing more: they keep what they hold from above |
+| Project or list | `dept.structure.manage` on the department or folder | Manager of it, unless they already are through a place above |
+| Request type or issue type | `dept.types.manage` on the department or folder | Nothing more: they are a Manager there already |
+
+A Maintainer who creates a project becomes its Manager, as the creator of a project does today. A Maintainer who creates a folder does not become its Manager: that role would let them build request types in the folder and read what is sent to them.
+
+**Moving.** A project, a list and a folder may be moved to another department, into or out of a folder, and a project or list also to the organization (shared) and back. A request type or issue type moves only between the folders of its own department, because its requests are numbered in that department's queue; so a folder that holds types stays in its department.
+
+| Step of the move | Needed |
+|---|---|
+| Out of a department or folder | `dept.structure.manage` there; `dept.types.manage` there for a type |
+| Out of the organization (a shared project) | `project.manage` on the project |
+| Into a department or folder | `dept.structure.manage` there; `dept.types.manage` there for a type |
+| Into the organization | `org.project.create` |
+
+The moved thing takes the roles of its new chain and keeps the grants given on itself and below. Nothing is copied.
+
+The **preview** is one function, `places.preview(thing, target)`, which works out `held` for everyone on both chains before and after: who gains access (with the role and the grant it comes from), who loses it, who keeps it, and what changes for statuses and labels (status sets section). `GET /api/od/places/preview/` returns it with a `token`, a hash of the answer. `PUT /api/od/places/` (TK-400) must carry that `token` whenever the move changes anybody's access; if the preview is no longer true, the answer is `409 preview_changed` with the new one. So what the person saw is what happens.
+
+Moving is the stated exception to FR-04.14: a Maintainer cannot give roles, but a move they make gives the thing to everybody who holds a role at the new place. The owner accepted this on 2026-12-17. In return every move that changes access is recorded with the lists of the preview, and the holders of `dept.access.grant` at the old and the new place are notified. The mover's own reach cannot grow by a move, because they must already hold `dept.structure.manage` on both sides, so FR-04.12 needs no extra case.
+
+**Deleting.** A folder is deleted only when empty (TK-400). Deleting a folder or a type revokes the grants on it in the same transaction, each with its audit entry; the foreign key would remove them silently otherwise. A project is deleted through Plane's address behind `project.delete`.
+
+### 6.8 The migration to the one rule
+
+The change of rule must not open anything by itself. All data is converted by **one migration in one transaction**, which compares every person's access before and after and refuses itself when anybody gained. It is `req/migrations/…_one_rule.py`, because `req` is the last app in the order of dependencies and a migration may change the tables of `org` through the historical models. A schema migration in `org` goes before it and adds what it needs (the new columns of `od_org_grant`, `place_type` of `od_org_role` made empty-able, the table `od_org_access_snapshot`); two schema migrations follow it and drop what is left over (`od_org_role.place_type`; the three audience columns of `od_req_type`). The steps of the data migration:
+
+1. **Snapshot.** It fills `od_org_access_snapshot` with what every active person can reach under the old rule, using SQL written in the migration, so that later code changes cannot alter it: `(user_id, kind, target_id, level)` with kind `project` (level: the tier in `project_members`), `request` (every request the old `visible_to()` lines open, one row per request), `resolves` (every type whose open requests the person may take), `requests_to` (every type the person may send to) and `permission` (key and place).
+2. **Roles.** `place_type` leaves `od_org_role`. The six built-in rows become: `org_admin` → `admin`, `department_manager` → `manager`, `resolver` → `resolver`, `project_manager` → `manager`, `member` → `editor`, `viewer` → `reader`; `requester` and `maintainer` are new. Grants of the two merged roles point at `manager`. A Manager holds the keys of both old roles, and each key acts only on its own kinds, so a former Project manager gains nothing in a department and a former Department manager nothing in a project that is not in their department.
+3. **Custom roles** keep their keys. `dept.requests.resolve` is taken out of every custom role, because under the old rule it only made a person eligible and under the new one it opens every open request below the grant; step 5 gives the same people the Resolver role where they were listed.
+4. **Grants** gain `folder_id` and `type_id`. Existing rows keep their place.
+5. **The lists of a request type become grants on the type.** Requester list: one grant of Requester per line of the audience. Viewer list: one grant of Reader per line. Resolver list: a line of the audience becomes a grant of Resolver only if every person in it held `dept.requests.resolve` in the department; otherwise the line is replaced by one grant for each person in it who did. Then every Resolver grant on a department is revoked, with an audit entry: it opened nothing by itself before, and would open every type now. The three audience columns of `od_req_type` are dropped in a following migration.
+6. **Projects that were put into a department before this migration** (TK-400 lets managers do that) would open to everybody who holds a role on the department or folder. For each of them the migration works out, with the department's default of step 7 included, whether anybody would gain a tier. If nobody would, the project stays where it is. If somebody would, the project is put back among the shared projects, the place it had is written into the audit entry, and the holders of `project.access.grant` on it and the managers of the department are told: "Network upgrade was taken out of IT, because putting it there now gives it to 17 more people. Move it into IT again to do that; you will see the list first." Moving it back is the ordinary move with its preview (6.7).
+7. **The default.** Every department gets the grant "members: Reader on the department" (6.1). After step 6 it opens nothing: a department holds no project that it could open.
+8. **Compare.** It calls `access.compare.after()`, which works out the same five sets with the new code, and raises, which rolls every step back, when any person has a `request`, `resolves` or `requests_to` row that the snapshot lacks, or a higher tier in any project. Losses are written to the audit log and printed; the expected ones are listed there (a person who was eligible to resolve and on no type's list). The snapshot table is kept as the record of what was compared, and is dropped by a later migration. On an empty database the migration does nothing. `od_access_compare`, a management command with the same function, shows the comparison at any later time against a snapshot it takes itself, for the access matrix test (11.10).
+
+What changes on purpose, and is therefore not a finding of the comparison: a Reader may comment where a Viewer could not (5.5); a Manager of a department may take requests of every type in it, where a Department manager had to be on the type's resolver list (they could read all of them before, and could assign them to themselves).
+
+If the migration refuses itself, the old columns are all still there and the version before goes on working; the answer names each person and what they would have gained.
 
 ## 7. Approval engine
 
 ### 7.1 Definitions are versioned
 
-A request type has a working draft and zero or more published versions. Publishing validates the draft (at least one resolver, FR-09.7; conditions refer to existing questions) and writes a new immutable `od_req_type_version` row holding the form, the chain and the time targets. A request points at the version it was submitted under and never changes it (FR-09.5, FR-15 edge). The three audiences (who can request, who resolves, who can also view) are live, because the specs expect a resolver who leaves to lose their requests at once. The resolver list counts only people who hold `dept.requests.resolve` in the department: the Resolver role makes a person eligible, and the type's list decides which requests they see (FR-09.6).
+A request type has a working draft and zero or more published versions. Publishing validates the draft (at least one resolver, FR-09.7; conditions refer to existing questions) and writes a new immutable `od_req_type_version` row holding the form, the chain and the time targets. A request points at the version it was submitted under and never changes it (FR-09.5, FR-15 edge). Who may send, resolve and read is no part of the definition: these are roles on the type or on a place above it (6.1), and they are live, because the specs expect a resolver who leaves to lose their requests at once (FR-09.6). "At least one resolver" means that somebody holds `dept.requests.resolve` on the type.
 
 Conditions on questions, steps and chains (FR-09.3, FR-12.9) are small JSON trees of field, operator and value joined by "and" and "or". They are built by the form designer and evaluated by one function. They are never text and never code (NFR-05).
 
@@ -506,7 +606,7 @@ stateDiagram-v2
 
 Reopening a closed request creates a new draft of the same type, filled with the old answers and linked to the old request (FR-13 edge). It goes through approval like any other.
 
-The ten statuses are rows of `od_req_status`. Each points at a Plane state in the queue project so that filters, dashboards and `completed_at` work as for tasks. Department managers may rename and add statuses whose standard status is Open, In progress, Waiting for requester or Resolved (FR-13.5). When a person leaves a type's resolver audience, the membership change calls `service.release()` for their requests that are In progress or Waiting for requester, which returns each to Open and unassigned (FR-13 edge). `service.assign()` and `service.set_priority()` need `dept.requests.assign`; a resolver may take an unassigned request and may hand their own request back (FR-13.4). `service.transition()` accepts a manual move only when both the current and the target status are in that set, so approval statuses change only through decisions (FR-12.13) and automation rules cannot skip a step (FR-17.5).
+The ten statuses are rows of `od_req_status`. Each points at a Plane state in the queue project so that filters, dashboards and `completed_at` work as for tasks. Department managers may rename and add statuses whose standard status is Open, In progress, Waiting for requester or Resolved (FR-13.5). When a person no longer holds `dept.requests.resolve` on a type (a grant was revoked, they left a team, the type was moved), the change calls `service.release()` for their requests of that type that are In progress or Waiting for requester, which takes them off each one and returns it to Open if nobody else is on it (FR-13 edge). `service.assign()` and `service.set_priority()` need `dept.requests.assign` on the type; a resolver may take an unassigned request and may hand their own request back (FR-13.4). `service.transition()` accepts a manual move only when both the current and the target status are in that set, so approval statuses change only through decisions (FR-12.13) and automation rules cannot skip a step (FR-17.5).
 
 ### 7.3 Working out approvers
 
@@ -515,21 +615,21 @@ At submission the engine works out every step of the chain and shows the result 
 One function, `approvers.resolve(step)`, is used at submission, when a step starts, and by the repair command below. It runs in this order:
 
 1. **Condition.** If the step's condition is false, mark it skipped with the reason.
-2. **Expand** named people, groups, "requester's manager" and "department manager" into people. "Department manager" means a manager of the department that owns the request type, whichever departments the requester belongs to.
-3. **Substitute.** Remove the requester and the person who submitted on their behalf (FR-12.10). If one of them was named, or a role pointed at them, put their own manager in their place. If they were in a group, the other members decide; if there are none, their manager does.
+2. **Expand** named people, teams, "requester's manager" and "department manager" into people. "Department manager" means a manager of the department that owns the request type (6.5), whichever departments the requester belongs to.
+3. **Substitute.** Remove the requester and the person who submitted on their behalf (FR-12.10). If one of them was named, or a role pointed at them, put their own manager in their place. If they were in a team, the other members decide; if there are none, their manager does.
 4. **Drop** everyone who is not eligible. Eligible means active, and neither the requester nor the submitter. Substitutes added in step 3 pass through this test like everyone else.
 5. **Merge** duplicates, keeping all sources. This runs last, so a substitute who was already in the step becomes one assignment and the unique pair `(step_id, approver_id)` cannot be violated.
-6. **Fallback.** If nobody is left, use the managers of the department that owns the type, then the holders of `org.access.manage`, each passed through steps 4 and 5. A fallback step always uses the rule "any", whatever the step said, so one decision is enough. The step is flagged (FR-12.11). The assignment is what gives a fallback approver access to this one request.
+6. **Fallback.** If nobody is left, use the step's alternative if it has one, then the managers of the department that owns the type, then the holders of `org.access.manage`, each passed through steps 4 and 5. A fallback step always uses the rule "any", whatever the step said, so one decision is enough. The step is flagged (FR-12.11). The assignment is what gives a fallback approver access to this one request.
 7. **Blocked.** If still nobody is left, the step is blocked. The request waits, and org admins are told that a request of that type in that department has no approver. They are not shown the request.
 
-When a step starts, steps 4 to 7 run on the assignments already stored for it, and those left become `waiting` (FR-12.5). Groups are not expanded again, so people already worked out stay even if their group changed since.
+When a step starts, steps 4 to 7 run on the assignments already stored for it, and those left become `waiting` (FR-12.5). Teams are not expanded again, so people already worked out stay even if their team changed since.
 
 **A step that is already active is repaired, not left waiting (FR-12.11).** `service.repair_step(request)` takes the request's lock, marks the `waiting` assignment of every approver who is no longer eligible as `removed` (a `decided` assignment is never touched), runs steps 6 and 7 if no `waiting` or `decided` assignment remains, and then checks whether the step is now complete: under "all", the remaining decisions may already be enough. It is called from three places:
 
 - **Deactivation.** Deactivating a person writes one job per request in which they hold a `waiting` or `upcoming` assignment. Jobs are used, and not one large transaction, so that each request is changed under its own lock.
 - If a fallback names a person whose assignment in the step was removed earlier, that row is used again, because the pair `(step_id, approver_id)` is unique.
 - **The minute check.** It runs the command for every active step that has an approver who is no longer eligible, and for every blocked step. This also closes the race in which a submission and a deactivation commit at the same moment and neither sees the other.
-- **Leaving a group** does not call it: FR-12.5 keeps people who were already worked out.
+- **Leaving a team** does not call it: FR-12.5 keeps people who were already worked out.
 
 **Stand-ins (FR-16).** One function, `standins.refresh(assignment)`, sets and clears `stand_in`. It runs for `waiting` assignments only, when a step starts, when leave is saved, changed or cancelled, each morning, and at the end of the minute check. An `upcoming` assignment never has a stand-in, so nobody can open a request before they are asked to decide.
 
@@ -537,6 +637,13 @@ When a step starts, steps 4 to 7 run on the assignments already stored for it, a
 - If the approver is on leave, the stand-in is the first eligible person among: the person the approver chose, the approver's manager, then the managers of the department that owns the type. The list ends there. Org admins are never on it: an approver on leave is still active and can decide, so FR-12.11 does not apply, and an org admin who could set leave for others would otherwise become stand-in without naming himself. Eligible here adds "not on leave" to the test of step 4. If nobody is eligible the assignment keeps no stand-in and the approver can still decide.
 - The approver can always decide. The first decision by either counts, and the decision row stores both `decided_by` and `on_behalf_of`, which renders as "Sara for Omar".
 - **One decision closes every assignment in the step in which the decider is the approver or the stand-in.** So a person who stands in for two approvers of an "all" step, or who is an approver and a stand-in, decides once. The others are listed in `also_counts_for`.
+
+**Alternative, time target and handing over (FR-12.14 to FR-12.17).** A step of the definition may carry three more things, each optional: `alternative` (lines of the same kinds as the approvers), `target` (working minutes on the department's calendar, 11.5) and `hand_over` (a switch, off unless set, and accepted only with a target). They are separate on purpose: a time target shows lateness and reminds without ever handing the step to anybody.
+
+- When a step with a target starts, `remind_at` is set to half of the target and `escalate_at` to its end, both in working time. At `remind_at` a job reminds the approvers who have not decided, and their stand-ins.
+- At `escalate_at` the step is **late**. The approvers and the requester are told, the request shows by how much ("Step late by 4h"), and the managers of the type see it among the late requests. Nothing is decided: a late step waits until a person decides it, however long that takes. There is no automatic approval anywhere in the engine.
+- If `hand_over` is on, the same job calls `service.hand_over(step)` once: it expands the alternative through steps 2 to 5 above, or takes the managers of the department when the step has no alternative or nobody in it is eligible, and creates `waiting` assignments for them with the source `alternative` or `managers`. The first approvers keep theirs. One decision by a person who was handed the step closes every assignment in it that is still waiting, and lists those approvers in `also_counts_for`, as a stand-in's decision does. `handed_over_at` is set, and the audit log and the request's activity say who was asked and why.
+- Before a step is handed over, its alternative has no assignment, is not in anybody's "Approvals" tab and cannot open the request. An alternative is shown in "People and roles" of the type as an approver, with the step as its source.
 
 ### 7.4 Concurrency and immutability
 
@@ -706,18 +813,21 @@ The tables below are new, live in our own migrations, and have a UUID key, `crea
 |---|---|---|
 | `od_org_person` | `user_id` (key), `manager_id`, `deactivated_at` | `manager_id <> user_id`. Loops refused by walking up the chain, which is safe because changes wait for each other (6.3, FR-02.5). The person's language is Plane's `profiles.language` (`plane/db/models/user.py:251`), which Plane's language picker writes; we keep no copy |
 | `od_org_leave` | `user_id`, `starts_on`, `ends_on`, `stand_in_id`, `set_by` | `ends_on >= starts_on`, `stand_in_id <> user_id` |
-| `od_org_group`, `od_org_group_member` | `name_en/ar`; `group_id`, `user_id` | Unique `(group_id, user_id)` |
+| `od_org_team`, `od_org_team_member` | `name_en/ar`, `department_id` (empty: a team of the organization); `team_id`, `user_id`, `is_lead` | Unique `(team_id, user_id)`. Names unique per owner in each language. A lead is a member (TK-404) |
+| `od_org_folder` | `department_id`, `name_en/ar`, `sort_order` | One level: no parent. Names unique in the department in each language (TK-400) |
+| `od_org_project_place` | `project_id` (key, one-to-one with Plane's `projects`), `department_id`, `folder_id`, `kind` (project, list), `sort_order` | A folder's department must be the row's department. A project without a row is a shared project of the organization. A queue project never has a row (TK-400) |
 | `od_org_department` | `name_en/ar`, `code`, `queue_project_id`, `calendar_id` | Unique `code`, unique `queue_project_id` |
 | `od_org_department_member` | `department_id`, `user_id` | Unique pair |
-| `od_org_audience`, `od_org_audience_entry` | `audience_id`, `kind` (everyone, person, group, department), `user_id`, `group_id`, `department_id` | Check that the column matching `kind` is the only one set. Unique entry |
-| `od_org_role` | `key` (built-in only), `name_en/ar`, `place_type`, `permissions` (text array), `tier`, `is_builtin` | Built-in rows cannot be edited or deleted |
-| `od_org_grant` | `role_id`, `audience_id`, `place_type`, `department_id`, `project_id`, `created_by`, `revoked_at` | Check that the place columns match `place_type`. Indexes on `department_id`, `project_id`, `audience_id` |
+| `od_org_audience`, `od_org_audience_entry` | `audience_id`, `kind` (everyone, person, team, department), `user_id`, `team_id`, `department_id` | Check that the column matching `kind` is the only one set. Unique entry |
+| `od_org_role` | `key` (built-in only), `name_en/ar`, `permissions` (text array), `tier` (empty, 5, 15 or 20), `is_builtin` | Built-in rows cannot be edited or deleted. No `place_type`: a role is the same everywhere (6.1) |
+| `od_org_grant` | `role_id`, `audience_id`, `place_type` (organization, department, folder, project, type), `department_id`, `folder_id`, `project_id`, `type_id`, `created_by`, `revoked_at` | Check that exactly the column matching `place_type` is set. `folder_id` and `type_id` are foreign keys by name (`org.Folder`, `req.RequestType`), deleted with their row after `org.places` has revoked them (6.7). Indexes on each place column and on `audience_id` |
+| `od_org_access_snapshot` | `user_id`, `kind`, `target_id`, `level` | Written once by the migration of 6.8, read by its comparison. No foreign keys. Dropped by a later migration |
 | `od_org_item_access` | `issue_id`, `user_id`, `reason`, `granted_by`, `expires_at` | Emergency access only. Index `(user_id, issue_id)` |
-| `od_org_invitation` | `invite_id` (key, one-to-one with Plane's `workspace_member_invites`), `token_hash`, `mailed_hash`, `expires_at`, `preset` (manager, groups, departments, grants, locale), `invited_by` | Plane's row holds the email, the inviter and the accepted mark, and is unique per email (`plane/db/models/workspace.py:244-249`), so Plane's Members page lists pending invitations by itself. Plane's own `token` column is filled with a random value that is never sent; only the hash of our secret is stored. The email has a link of its own, made anew at each attempt to send it (`mailed_hash`), so that the link shown to the inviter goes on working. An invitation is worth nothing once its inviter may no longer manage people. Inviting an address again renews the same row with a new secret and expiry |
+| `od_org_invitation` | `invite_id` (key, one-to-one with Plane's `workspace_member_invites`), `token_hash`, `mailed_hash`, `expires_at`, `preset` (manager, teams, departments, grants, locale), `invited_by` | Plane's row holds the email, the inviter and the accepted mark, and is unique per email (`plane/db/models/workspace.py:244-249`), so Plane's Members page lists pending invitations by itself. Plane's own `token` column is filled with a random value that is never sent; only the hash of our secret is stored. The email has a link of its own, made anew at each attempt to send it (`mailed_hash`), so that the link shown to the inviter goes on working. An invitation is worth nothing once its inviter may no longer manage people. Inviting an address again renews the same row with a new secret and expiry |
 | `od_org_provider` | `provider`, `enabled`, `allowed_domains`, `settings`, `last_test_at`, `last_test_ok`, `last_test_problem`, `tested_hash` | Unique `provider`. `tested_hash` says which settings the last test was about. The client ID, the secret and the switch stay in Plane's configuration table, where the console changes them too |
 | `od_org_totp` | `user_id` (key), `secret_encrypted`, `confirmed_at`, `recovery_hashes`, `last_step` | |
 
-A **department manager** is a person who holds the built-in Department manager role in that department through any audience. There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a group) checks inside its transaction that at least one active manager remains (FR-03.3). Changes wait for each other (6.3), so two people cannot each remove one of the last two managers. A **project manager** is a holder of `project.manage`.
+A **department manager** is a person who holds `dept.access.grant` on the department itself, through any audience (6.5). There is no separate flag, so the access rule and the approval rule cannot disagree. Every change that could remove one (revoking a grant, deactivating a person, shrinking a team, changing a custom role) checks inside its transaction that at least one active manager remains (FR-03.3). Changes wait for each other (6.3), so two people cannot each remove one of the last two managers. A **project manager** is a holder of `project.manage`.
 
 Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_account_id`; `plane/authentication/adapter/oauth.py:101-130`).
 
@@ -741,12 +851,12 @@ Sign-in identities use Plane's existing `accounts` table (`provider`, `provider_
 
 | Table | Key columns | Constraints and indexes |
 |---|---|---|
-| `od_req_type` | `item_type_id`, `department_id`, `state` (draft, published, retired), `draft`, `current_version_id`, `requester_audience_id`, `resolver_audience_id`, `viewer_audience_id`, `admins_can_read` | |
+| `od_req_type` | `item_type_id`, `department_id`, `folder_id`, `state` (draft, published, retired), `draft`, `current_version_id`, `admins_can_read` | A folder must belong to the type's department (TK-400). Who requests, resolves and reads are grants on the type (6.1); the three audience columns of version 1.2 are gone (6.8). The category, request or issue, is on `od_items_type` |
 | `od_req_type_version` | `type_id`, `number`, `definition` (form, chain, targets), `published_by`, `published_at` | Unique `(type_id, number)`. Guard G5. `published_by` is a plain value with no foreign key |
 | `od_req_help_link` | `type_id`, `url`, `title_en/ar` | `url` starts with `https://` |
 | `od_req_status` | `department_id`, `standard`, `name_en/ar`, `state_id` (Plane state), `is_system` | Unique `state_id` |
 | `od_req_request` | `issue_id` (key), `type_id`, `type_version_id`, `department_id`, `requester_id`, `submitted_by`, `status_id`, `cycle`, `admins_can_read`, `shared_with_admins_at`, `shared_by`, `idempotency_key`, `submitted_at`, `opened_at`, `resolved_at`, `closed_at`, `reopened_from_id`, `blocked` | Unique `(submitted_by, idempotency_key)`. Indexes `(department_id, status_id)`, `(type_id, opened_at)`, `(requester_id)` |
-| `od_req_step` | `request_id`, `cycle`, `number`, `name_en/ar`, `rule` (all, any), `state`, `skip_reason`, `flagged_fallback`, `activated_at`, `completed_at`, `remind_at`, `escalate_at` | Unique `(request_id, cycle, number)` |
+| `od_req_step` | `request_id`, `cycle`, `number`, `name_en/ar`, `rule` (all, any), `state`, `skip_reason`, `flagged_fallback`, `activated_at`, `completed_at`, `remind_at`, `escalate_at`, `handed_over_at` | Unique `(request_id, cycle, number)`. `escalate_at` is the end of the step's time target (7.3). Partial index on `escalate_at` for active steps |
 | `od_req_assignment` | `request_id`, `step_id`, `approver_id`, `sources`, `stand_in_id`, `state` (upcoming, waiting, decided, superseded, removed, cancelled) | Unique `(step_id, approver_id)`. Indexes `(approver_id, state)`, `(stand_in_id, state)` for the "Approvals" tab, and `(request_id)` for the visibility check |
 | `od_req_decision` | `request_id`, `step_id`, `assignment_id`, `decided_by`, `on_behalf_of`, `decision`, `comment`, `also_counts_for`, `decided_at` | Unique `assignment_id`. Comment required unless approving. Guard G5. All IDs are plain values with no foreign key |
 | `od_req_target` | `request_id`, `kind` (response, resolution), `minutes`, `calendar_id`, `started_at`, `due_at`, `warn_at`, `paused_at`, `remaining_minutes`, `warned_at`, `breached_at`, `completed_at`, `met` | Unique `(request_id, kind)`. Partial indexes on `warn_at` and `due_at` for unfinished targets |
@@ -811,12 +921,12 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | Plane address | What our view does | From |
 |---|---|---|
 | `members/` `GET`, `PATCH`, `DELETE` | Plane's list. Each row also has `od`, with `manager: {id, display_name}` for everybody. Who holds `org.people.manage` also reads `departments: [{id, code, label}]`, `groups: [{id, label}]`, `roles: [{label, place_kind, place_label}]` (`null` for a place whose name they may not know), `last_seen` and `deactivated_at`. The manager of a department reads `departments`, `groups`, `roles` and `last_seen` of its members, without places whose name they may not know. Deactivated people are listed only with `?include_inactive=1` and `org.people.manage`. `PATCH {od: {manager}, reason}` needs `org.people.manage` and ignores Plane's `role`. Removing a member is deactivation (11.8): `409 use_deactivate` | M1 |
-| `invitations/` `GET`, `POST`, `DELETE` | Creates Plane's invitation row and our extension row. Accepts `manager`, `groups[]`, `departments[]`, `grants[]`, `locale`, or a CSV `file` with the columns `email`, `manager_email`, `groups`, `departments`, `locale`. Answers `201 [{id, email, expires_at, link}]`; the link is returned once, so it can be copied when no relay is set (FR-30 edge). With `?preview=1` a file is only checked: `{rows, problems: [{row, column, value, code, message}]}`. Without it, a file with a problem is refused whole: `422 csv_has_problems`. All of it needs `org.people.manage`. Each row of the list has `od: {expires_at, expired}` | M1 |
+| `invitations/` `GET`, `POST`, `DELETE` | Creates Plane's invitation row and our extension row. Accepts `manager`, `teams[]`, `departments[]`, `grants[]`, `locale`, or a CSV `file` with the columns `email`, `manager_email`, `groups`, `departments`, `locale`. Answers `201 [{id, email, expires_at, link}]`; the link is returned once, so it can be copied when no relay is set (FR-30 edge). With `?preview=1` a file is only checked: `{rows, problems: [{row, column, value, code, message}]}`. Without it, a file with a problem is refused whole: `422 csv_has_problems`. All of it needs `org.people.manage`. Each row of the list has `od: {expires_at, expired}` | M1 |
 | `projects/` `POST` | Creates a secret project and gives the Project manager role to the creator and to the chosen lead (6.2). Needs `org.project.create`. A name or code that is taken is refused as in Plane: `400 {name: ["PROJECT_NAME_ALREADY_EXIST"]}` | M1 |
 | `project-identifiers/` `GET` | Answers `{exists: 0 or 1}` and no IDs | M1 |
 | `/api/users/last-visited-workspace/` `GET` | Our one workspace and the caller's active projects (5.5) | M1 |
-| `projects/{id}/members/` `GET` | Plane's list. Each row also has `od: {roles: [{id, key, name}], via: [{kind, id, label, role}]}`: every role of the person here, and the line of an audience that each comes from, with the ID of that role. `kind` is `person`, `group`, `department` or `everyone` (without `id`). With `?audiences=true` the answer is `{results, audiences}`: the same list, and the grants that name a group, a department or everyone, as in `GET /api/od/grants/`: `{id, role: {id, key, name}, audience: [{kind, id, label}], place, by, since}`. Group names are for those who decide about access here, so for all others `via` and `audiences` are empty | M1 |
-| `projects/{id}/members/` `POST` | `{members: [{member_id, role}]}` as Plane sends it answers `201` with Plane's rows and `od`. `{audience: {kind, id}, role}` adds a group or department and answers `201` with a row of `audiences`. `role` is a tier number, as Plane sends, or one of our role IDs. Adding and changing take a `reason` and refuse with the codes of `POST /api/od/grants/`. These and removing need `project.access.grant` here or `org.access.manage` | M1 |
+| `projects/{id}/members/` `GET` | Plane's list. Each row also has `od: {roles: [{id, key, name}], via: [{kind, id, label, role}]}`: every role of the person here, and the line of an audience that each comes from, with the ID of that role. `kind` is `person`, `group`, `department` or `everyone` (without `id`). With `?audiences=true` the answer is `{results, audiences}`: the same list, and the grants that name a team, a department or everyone, as in `GET /api/od/grants/`: `{id, role: {id, key, name}, audience: [{kind, id, label}], place, by, since}`. Group names are for those who decide about access here, so for all others `via` and `audiences` are empty | M1 |
+| `projects/{id}/members/` `POST` | `{members: [{member_id, role}]}` as Plane sends it answers `201` with Plane's rows and `od`. `{audience: {kind, id}, role}` adds a team or department and answers `201` with a row of `audiences`. `role` is a tier number, as Plane sends, or one of our role IDs. Adding and changing take a `reason` and refuse with the codes of `POST /api/od/grants/`. These and removing need `project.access.grant` here or `org.access.manage` | M1 |
 | `projects/{id}/members/{id}/` `GET`, `PATCH`, `DELETE` | `PATCH {role}` replaces every role the person has here by name, and nothing else in the body is read. It answers Plane's row with `od`. `DELETE` takes the same roles: `204`, and the person stays if a group still brings them in. `409 access_through_group` when they have none by name. A group is removed with `DELETE /api/od/grants/{id}/` | M1 |
 | `users/notifications/` `GET` | Plane's list also returns our notices, which Plane's own query leaves out while its unread count includes them (`plane/app/views/notification/base.py:64-66, 207-217`) | M1 |
 | `projects/{id}/issues/{id}/history/` and the activity lists | Rewrites the number of an item the reader cannot open to "a private item" (5.4) | M1 |
@@ -832,21 +942,23 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 
 | Call | Body or query | Result |
 |---|---|---|
-| `GET /api/od/me/` | | The caller's permissions by place, departments, language, and which settings pages to show |
+| `GET /api/od/me/` | | The caller's permissions by place (`organization`, `departments`, `folders`, `projects`, `types`, each with what flows down already counted), departments, teams, language, and which settings pages to show |
 | `GET /api/od/me/work-tabs/` | | `{tabs: [{key, count}], sidebar_count}`: which "Your work" tabs this person has and the count on each or `null`, plus the one count for the sidebar. Keys in this order: `requests`, `to-resolve`, `approvals`. A tab that would be empty for good is absent. M2 with personal tasks; requests, to resolve and approvals join in M3 |
 | `GET`, `POST /api/od/me/personal-tasks/`; `PATCH`, `DELETE …/{id}/` | `{title, notes, due_on, priority, checklist, remind_at, repeat, done}` | `GET`: everything open and the last 100 finished. `repeat` is `{unit, every, days}`, where 0 is Monday; without a due date it starts today, and without a date it ends |
 | `POST /api/od/me/personal-tasks/{id}/move/` | `{project_id}` | `201 {id, project_id, sequence_id}`. Makes a work item as Plane does, assigned to the owner, with notes and checklist as its description. `404` without `project.read`, `403` without `project.items.write`, `422 task_is_done` |
 | `GET /api/od/home/shortcuts/`, `GET /api/od/home/waiting/`, `GET /api/od/portal/types/?top=6` | | Data for the three Home widgets: shortcuts (M1); at most five decisions and confirmations waiting for the person; the six request types the person used most (both M3) |
-| `GET`, `PATCH /api/od/people/{id}/` | `{manager, locale, departments[], groups[]}` | `locale` is written to Plane's `profiles.language`. `409 manager_loop`; `422 reason_required` when the change widens the caller's own reach (6.3), with `details.grows`: one line each, `{kind: "permissions", place, label, permissions[]}` or `{kind: "group", "department" or "manages", id, label}`. The same refusal comes from every address that changes access, and the same call with a `reason` is accepted. The `label` of a place is null when the caller may not know its name |
+| `GET`, `PATCH /api/od/people/{id}/` | `{manager, locale, departments[], teams[]}` | `locale` is written to Plane's `profiles.language`. `409 manager_loop`; `422 reason_required` when the change widens the caller's own reach (6.3), with `details.grows`: one line each, `{kind: "permissions", place, label, permissions[]}` or `{kind: "group", "department" or "manages", id, label}`. The same refusal comes from every address that changes access, and the same call with a `reason` is accepted. The `label` of a place is null when the caller may not know its name |
 | `POST /api/od/people/{id}/deactivate` | `{confirm}` | Without `confirm`: `200 {open_requests, pending_approvals}`, two totals with no department and no request type, because a name beside a request type would tell who filed what. The preview is recorded in the audit log. With `confirm: true`: deactivates, `204`. `409 last_org_admin`, `last_manager`, `own_account`, `last_console_account`. `POST .../reactivate` opens the account again with the access its grants give today. The managers of each department are sent the list of what is affected in their department (FR-02.6) |
-| `GET`, `POST /api/od/groups/`, `…/{id}/members/` | | `403 confers_more_than_you_hold` (6.3), with the `group` or `department` in `details`. Deleting a group in use: `409 group_in_use` with the answer of the next row in `details` |
-| `GET /api/od/groups/{id}/usage/` | | Where the group is used: grants, request type lists, approval steps, shared views, dashboards. Names where the caller may see the place, counts otherwise (FR-03 edge): `{uses: [{kind, place, label, role}], hidden: {project: 2}}` |
-| `GET /api/od/audience-options/` | | `{results: [{kind: "group" or "department", id, label, members: [person IDs]}]}`, for the one field that people, groups and departments are chosen in (FR-03.5). For everyone who decides about access or request types anywhere; `403` for others. People come from Plane's member list |
+| `GET`, `POST /api/od/teams/`, `…/{id}/`, `…/{id}/members/`, `GET /api/od/me/teams/` | | As TK-404 fixes them. `403 confers_more_than_you_hold` (6.3), with the `team` or `department` in `details`. Deleting a team in use: `409 team_in_use` with the answer of the next row in `details` |
+| `GET /api/od/teams/{id}/usage/` | | Where the team is used: grants, approval steps, items given to it, shared views, dashboards. Names where the caller may see the place, counts otherwise (FR-03 edge): `{uses: [{kind, place, label, role}], hidden: {project: 2}}` |
+| `GET /api/od/audience-options/` | | `{results: [{kind: "team" or "department", id, label, members: [person IDs]}]}`, for the one field that people, teams and departments are chosen in (FR-03.5). For everyone who decides about access or request types anywhere; `403` for others. People come from Plane's member list |
 | `GET`, `POST /api/od/departments/`, `…/{id}/members/` | | Members are managed with `dept.members.manage` there (FR-03.4) or with `org.departments.manage` (FR-03.1). Changes wait for each other (6.3), so two people cannot each remove one of its last two managers. `409 last_manager` |
-| `GET`, `POST /api/od/roles/`, `PATCH …/{id}/` | `{name, place_type, permissions[], tier}`; `?place_type=` | The list also carries `meta.permissions`, the catalogue of 6.5. A project role is returned with the permissions its level brings. `PATCH` takes a `reason`. `409 builtin_role`; `422 wrong_permission`; `403 cannot_grant_more_than_you_hold` |
-| `GET /api/od/grants/?place=`, `POST /api/od/grants/`, `DELETE …/{id}/` | `{role, audience, place, reason}` | The list needs `org.access.manage` or the grant permission of the place, and is what the "Roles and access" page shows for any place. In the address, `place` is its JSON, such as `{"project": "…"}`. `201`; `422 wrong_place`, `org_role_needs_named_people`, `reason_required`; `403 cannot_grant_more_than_you_hold` with the missing `permissions` in `details`; `409 last_manager`, `last_org_admin` |
-| `GET /api/od/places/` | | `{results: [{kind: "department" or "project", id, label}]}`, every one by name, to choose a place on "Roles and access" (5.4). Needs `org.access.manage`. It tells the name and nothing else |
-| `GET /api/od/access/explain/` | `?person=&place=` or `?person=&item=` | `{reasons: [{kind, grant, place, label, role, via, by, since, until}]}`, one for each way in. `kind` is `grant` or `emergency_access`; `via` is a line of the audience. With the organization as place: the person's access everywhere |
+| `GET`, `POST /api/od/roles/`, `PATCH …/{id}/` | `{name, permissions[]}` | A row is `{id, key, name, permissions[], tier, is_builtin}`; the tier follows from the keys (6.5). The list also carries `meta.permissions`, the catalogue of 6.5 with `acts_on` for each key. `PATCH` takes a `reason`. `409 builtin_role`; `422 wrong_permission`; `403 cannot_grant_more_than_you_hold` |
+| `GET /api/od/grants/?place=`, `POST /api/od/grants/`, `PATCH`, `DELETE …/{id}/` | `{role, audience, place, reason}`; `PATCH {role, reason}` | "People and roles" of one place. In the address, `place` is its JSON, such as `{"folder": "…"}`. The answer: `{place: {kind, id, label, above: [{kind, id, label}]}, can: ["give"], roles: [{id, key, name, meaning}], results: [ROW]}`. `roles` are those the caller may give on this place, each with one line that says what it means on this kind of place, in the reader's language. `ROW = {id, role: {id, key, name}, audience: [{kind, id, label, detail}], source: {kind, place, step}, can_change, opens_requests, by, since}`. `source.kind` is `here` for a grant on this place, `above` with the `place` it was given on, `default` for the department's default (6.1), and `step` with `{number, name}` for an approver worked out from a step of a type, whose `id` is empty and whose audience may have the kind `relation` ("The requester's manager"). `opens_requests` is false on a row whose role reads projects and opens no request here, so the window can say so. Rows are ordered: here, default, above, step. The list needs the grant permission at the place or `org.access.manage`; for a project or list `project.read` is enough, as Plane's member list was. `PATCH` changes the role of one grant in one transaction with one audit entry. `201`; `422 wrong_place`, `admin_needs_named_people`, `not_on_the_organization`, `reason_required`; `403 cannot_grant_more_than_you_hold` with the missing `permissions` in `details`; `409 last_manager`, `last_org_admin` |
+| `GET /api/od/places/` | | `{results: [{kind, id, label}]}`, every department, folder, project, list and type by name, to choose a place in the settings (5.4). Needs `org.access.manage`. It tells the name and nothing else |
+| `GET /api/od/places/preview/` | `?kind=&id=&department=&folder=` | What a move would change (6.7): `{token, gain: [P], lose: [P], keep: [P], statuses: {from_set, to_set, remap: [{from, to, items}]} or null, labels: {kept_as_own: n}, told: [{kind, id, label}]}` with `P = {who: {kind, id, label, people}, role: {key, name}, source: {kind, place}}` and `gain_people`, `lose_people`, `keep_people` as totals. The rights of 6.7; a place the caller may not know is 404 |
+| `PUT /api/od/places/` | `{kind, id, department, folder, before, token}` | TK-400's address. `token` is required when the move changes anybody's access. `409 preview_changed` with the new preview in `details`; `422 type_stays_in_department`, `folder_holds_types` |
+| `GET /api/od/access/explain/` | `?person=&place=` or `?person=&item=` | `{reasons: [{kind, grant, place, label, role, via, by, since, until}]}`, one for each way in. `kind` is `grant` or `emergency_access`; `place` is where the grant was given, which may be above the place asked about; `via` is a line of the audience. With the organization as place: the person's access everywhere |
 | `POST /api/od/items/{number}/emergency-access` | `{reason}` | `201 {expires_at}` |
 | `GET /api/od/items/{number}/` | | Read-only item with the fields, comments and files the caller may see |
 | `GET /api/od/overview/` | | `{requests: [{department, type, status, age_band, count}], projects: [{name, managers, task_count}]}`. Drafts are not counted |
@@ -1821,7 +1933,7 @@ Each row is one work package. "After" lists the packages that must be finished f
 | 11 | Arabic translation of Plane | `locales/ar` for 28 namespaces, in four parts, reviewed by an Arabic reader | FR-07.1, .6 | 10 | TK-022 to 025 |
 | 12 | Our catalogues and Plane's toasts | Parity check for our catalogues on web and server, bilingual name helper on the web; the literal catalogue, its collector script and the toast patch (W20, first file) | FR-07.1, .3, .5, .6 | 10 | TK-026 |
 | 13 | Notices | `core.notify()`, which refuses a notice about an item until `org` has registered its "may open" check (package 15); the notification list at Plane's address, patch W13, preferences table | FR-14.2, FR-04.11, FR-04.12 | 6, 7 | TK-027, 028 |
-| 14 | People, groups, departments | Bootstrap of the single workspace and its system owner; person record, manager with loop check, groups, departments (name, code, members), audiences; the change service | FR-02.5, FR-03 | 4, 6 | TK-029, 030 |
+| 14 | People, teams, departments | Bootstrap of the single workspace and its system owner; person record, manager with loop check, teams, departments (name, code, members), audiences; the change service | FR-02.5, FR-03 | 4, 6 | TK-029, 030 |
 | 15 | Roles and grants | Built-in roles seeded, custom roles, grants, `can`, `permissions`, `explain`, the grant and membership limits, the reach comparison with its reason and notices; the bootstrap command names the first org admin | FR-04.1 to 04.5, 04.12, 04.14 | 14, 13 | TK-031, 032 |
 | 16 | Projector | Sync into Plane's tables by deactivating and reactivating rows, minute reconcile, clearing of Plane's two per-person caches. Its migration turns existing workspace admins into members and then applies guard G1. Every Plane screen used by a member and by a project manager is exercised without a workspace admin | FR-03.6, FR-04.7 | 15 | TK-033, 034 |
 | 17 | Settings shell | `GET /api/od/me/`, the web access store, every M1 settings page and route registered with a placeholder, shown by permission (W15), organization settings on "General"; Webhooks and API tokens hidden | FR-07.1, NFR-15 | 15, 12, 9 | TK-035, 036 |
@@ -1865,7 +1977,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 |---|---|---|
 | FR-01 | `core.branding`; patches W2, W3, W6, W10, A2. Promotions: patches W19, A4 and the promotions check | 11.3 |
 | FR-02 | Plane's Members page and invitation rows, answered by `org`; patches P1, P2, W16 | 4.1, 9.2, 10, 11.8 |
-| FR-03 | `org` groups, departments, audiences, projector; settings tabs through W15 | 6.1, 6.2, 9.2 |
+| FR-03 | `org` teams, departments, audiences, projector; settings tabs through W15 | 6.1, 6.2, 9.2 |
 | FR-04 | `org.access`, gate, guards, `ins.overview`, item access; Plane's project Members page (W17) | 5, 6 |
 | FR-05 | `org.identity`, console TOTP; patches P1, P3, A3 | 11.8 |
 | FR-06 | `core.audit` | 11.6 |
@@ -1922,7 +2034,7 @@ Each was resolved with the closest sound design. Where a criterion's wording had
 
 | # | Conflict | Resolution | Spec changed |
 |---|---|---|---|
-| 1 | **FR-04.14 against FR-04.7 and FR-04.12.** Nobody may grant what they do not hold, but org admins hold no content permissions and are expected to assign roles | Org admins are the one exception to the limit, and FR-04.12 is the safeguard. The limit also covers membership of a group or department (6.3) | FR-04.14 |
+| 1 | **FR-04.14 against FR-04.7 and FR-04.12.** Nobody may grant what they do not hold, but org admins hold no content permissions and are expected to assign roles | Org admins are the one exception to the limit, and FR-04.12 is the safeguard. The limit also covers membership of a team or department (6.3) | FR-04.14 |
 | 2 | **FR-06.1 and FR-06.3 against FR-04.13 and FR-04.8.** The log must record decisions and refer to requests by number, but must not reveal the people involved | For a reader who may not open the item, the entry shows time, action, place and number only, and a filter cannot reveal what is hidden (11.6) | FR-06.3 |
 | 3 | **FR-20.10 against FR-04.13.** Saying "some are left out" because hidden items matched would reveal them | The notice is decided from the card's scope alone, never from data | FR-20.10 |
 | 4 | **FR-26.5 and the FR-22 edge against FR-04.13.** "Other work" hours and "Private task" dependencies reveal that hidden work exists | Both are built as written and named as exceptions. Each shows only what its own requirement names | FR-04.13 |
@@ -1930,7 +2042,7 @@ Each was resolved with the closest sound design. Where a criterion's wording had
 | 6 | **FR-16.1 against FR-04.7.** An org admin sets a stand-in for anyone and could name himself | Naming oneself is giving oneself access: reason, record and notice (6.3) | FR-16.1 |
 | 7 | **FR-17.3 against FR-17.4.** A department's rule creates "a linked task", but tasks belong to projects | The task may be created in a project where the rule's author may add tasks | FR-17.4 |
 | 8 | **FR-04.6 against FR-11.5.** The person who submits for someone else reads the request but is not in the list of readers | Added to the list | FR-04.6 |
-| 9 | **FR-04.2 against FR-09.6.** A department-wide Resolver role would read every type, while each type has its own resolver list | The type's list decides. The role only makes a person eligible to be listed | FR-09.6 |
+| 9 | **FR-04.2 against FR-09.6.** A department-wide Resolver role would read every type, while each type has its own resolver list | Version 1.2: the type's list decided, and the role only made a person eligible. Version 2.0: the role itself is given where it shall hold, on one type, on a folder or on the department, and the list is gone (6.1, 6.8) | FR-09.6, FR-04.2 |
 | 10 | **FR-13.6 against FR-04.6.** A resolver may also be the requester or an approver of the same request | Such a person does not see its private notes, whatever else they are | FR-13.6 |
 | 11 | **FR-13.3 against drafts.** "Department managers shall see all of them" would include drafts never submitted | "All submitted requests" | FR-13.3 |
 | 12 | **A-10 against FR-12.12 and FR-06.5.** Records can be deleted, but decisions and audit entries cannot | Deleting a request removes its content and decisions and leaves the audit entry with its number (9.6) | SRS A-10 |
@@ -2056,3 +2168,21 @@ These statements come from reading code or from general knowledge and were not r
 Followed from the interface design without a decision being needed: branding on "General"; one page "Departments and groups" and one "Roles and access"; the overview on Plane's Overview tab; "why" as a drawer; About as a dialog; `applyBrand` in place of Plane's theme function, the colour test against `#F2F2F3`, the default colour; IBM Plex Sans Arabic; two more AI settings (wait limit, questions per hour); the files of its section 15.8 are in the register.
 
 Not followed, for privacy: the deactivation dialog keeps two totals (4.3).
+
+### 18.2 Changes in version 2.0
+
+The owner confirmed a new structure on 2026-12-17: [plans/structure.md](plans/structure.md), drawn in [mockups/structure.html](mockups/structure.html). SRS 2.0 has the requirements.
+
+| What | Before | Now | Where |
+|---|---|---|---|
+| Places | Organization, departments, projects, side by side | One tree: organization, department, folder, project or list, request type or issue type | 6.1, 9.2 |
+| Roles | Six, each for one kind of place | Seven, the same everywhere; Approver comes from the steps | 6.1, 6.5 |
+| Grants | On the organization, a department or a project; no effect below | On any place; they hold in everything below, also in what is added later | 6.1 |
+| Who requests, resolves and reads a request type | Three audiences on the type, and a department role that made a person eligible | Roles on the type or above; reading requests needs the role on the type itself | 5.3, 7.1, 6.5 |
+| Department members | No access by membership | One ordinary grant, Reader on the department, which its managers may change | 6.1 |
+| Viewer | Changed nothing | Reader: comments too | 5.5 |
+| Project manager | One role with everything of level 20 | Maintainer and Manager, both level 20; people, roles and deleting are the Manager's | 6.6 |
+| Groups | Flat | Teams, of the organization or of one department, each with leads | 9.2, TK-404 |
+| Moving a project | Not possible | With a preview of who gains and loses, and a token that binds the move to it | 6.7, 10 |
+| Approval steps | Reminder and escalation time | Alternative, time target, and handing over as a separate switch | 7.3 |
+| Migration | | One transaction that compares everyone's access before and after and refuses itself | 6.8 |
