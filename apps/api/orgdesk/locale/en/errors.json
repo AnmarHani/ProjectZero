@@ -1,0 +1,7 @@
+{
+  "not_found": "This page does not exist, or you do not have access to it.",
+  "forbidden": "You do not have access to do this. Ask an org admin if you need it.",
+  "conflict": "Someone else changed this first. Reload the page to see the latest version.",
+  "invalid": "Some answers need a correction before this can be saved.",
+  "read_only_role": "You can view this project, but not change it. Ask a project manager for access."
+}
