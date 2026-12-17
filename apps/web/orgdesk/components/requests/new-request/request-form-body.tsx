@@ -2,14 +2,18 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { DialogActions, DialogBody, DialogMain } from "@makeplane/propel/components/dialog";
-import { ChevronDownOutline } from "@makeplane/propel/icons";
+import { Icon } from "@makeplane/propel/components/icon";
+import { ChevronDownOutline, UndoOutline } from "@makeplane/propel/icons";
 import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 import { OrgdeskFormRenderer } from "@/orgdesk/components/forms/form-renderer";
-import { label } from "@/orgdesk/i18n/label";
+import { dayText } from "@/orgdesk/i18n/dates";
+import { isolated, label } from "@/orgdesk/i18n/label";
+import type { TDecision } from "../types";
 import { OrgdeskAfterYouSend } from "./after-you-send";
 import { LeaveButton } from "./leave";
 import { useNewRequest } from "./use-new-request";
@@ -41,18 +45,46 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** What the approver wrote, over the answers it is about. */
+function SentBack({ decision: { by, at, comment } }: { decision: TDecision }) {
+  const { t, currentLocale } = useTranslation();
+  return (
+    <div className="pb-5">
+      <Banner
+        placement="inline"
+        size="sm"
+        variant="warning"
+        icon={<Icon icon={<UndoOutline className="rtl:-scale-x-100" />} />}
+        title={t("od-approvals:sent_back_by", {
+          name: isolated(by?.display_name ?? ""),
+          date: isolated(dayText(at, currentLocale)),
+        })}
+        description={
+          <span dir="auto" className="block whitespace-pre-wrap text-secondary">
+            {comment}
+          </span>
+        }
+      />
+    </div>
+  );
+}
+
 type Props = TWanted & {
-  /** The request was sent or kept as a draft. */
+  /** The request was sent or kept for later. */
   onDone: () => void;
 };
 
-/** The questions of a request type under Plane's title, or of a draft when there is a `requestId`. */
-export function OrgdeskRequestFormBody({ typeId, requestId, onDone }: Props) {
+/** The questions of a request type under Plane's title, or of a request that was begun when there is a `requestId`:
+ * a draft, or one that was sent back. */
+export function OrgdeskRequestFormBody({ onDone, ...wanted }: Props) {
   const { t, currentLocale } = useTranslation();
   const { request, error, retry, answers, errors, change, notice, busy, isChanged, saveDraft } = useNewRequest(
-    { typeId, requestId },
+    wanted,
     onDone
   );
+  const { requestId, isAgain } = wanted;
+  const what = isAgain ? "changes" : "draft";
+  const sentBack = request?.draft?.sentBack;
   const form = request?.form;
 
   const questions = () => {
@@ -88,6 +120,7 @@ export function OrgdeskRequestFormBody({ typeId, requestId, onDone }: Props) {
             <div className="vertical-scrollbar -me-1.5 scrollbar-sm text-body-xs-regular text-secondary outline-none" />
           }
         >
+          {sentBack && <SentBack decision={sentBack.decision} />}
           {questions()}
         </DialogBody>
         {request && form && (
@@ -109,12 +142,12 @@ export function OrgdeskRequestFormBody({ typeId, requestId, onDone }: Props) {
         )}
       </DialogMain>
       <DialogActions>
-        <LeaveButton isChanged={isChanged && !!form} onSaveDraft={saveDraft} />
+        <LeaveButton isChanged={isChanged && !!form} what={what} onSave={saveDraft} />
         <Button
           variant="secondary"
           size="md"
           stretch="auto"
-          label={t(busy === "save" ? "od-new-request:draft.saving" : "od-new-request:draft.save")}
+          label={t(`od-new-request:${what}.${busy === "save" ? "saving" : "save"}`)}
           loading={busy === "save"}
           disabled={!form || !!busy}
           onClick={saveDraft}
@@ -124,7 +157,7 @@ export function OrgdeskRequestFormBody({ typeId, requestId, onDone }: Props) {
           size="md"
           stretch="auto"
           type="submit"
-          label={t(busy === "send" ? "od-new-request:sending" : "od-new-request:send")}
+          label={t(`od-new-request:${busy === "send" ? "sending" : isAgain ? "send_again" : "send"}`)}
           loading={busy === "send"}
           disabled={!form || !request?.steps || !!busy}
         />

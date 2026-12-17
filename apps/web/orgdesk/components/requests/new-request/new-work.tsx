@@ -15,8 +15,8 @@ export function OrgdeskNewWork({ work }: { work: TNewWork }) {
 
   const body = () => {
     if (choice.kind === "request") {
-      const { typeId, requestId } = choice;
-      return <OrgdeskRequestFormBody key={requestId ?? typeId} typeId={typeId} requestId={requestId} onDone={close} />;
+      const { kind: _, ...wanted } = choice;
+      return <OrgdeskRequestFormBody key={wanted.requestId ?? wanted.typeId} {...wanted} onDone={close} />;
     }
     if (choice.kind === "personal") return <PersonalTaskBody onDone={close} />;
     return (

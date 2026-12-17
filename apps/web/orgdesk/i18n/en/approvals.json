@@ -32,5 +32,62 @@
     "your_changes": "Waiting for your changes.",
     "changes": "Waiting for changes from {name}."
   },
-  "before": "The people are worked out when you send."
+  "before": "The people are worked out when you send.",
+  "step": "Step {number} of {of}: {name}",
+  "tab": {
+    "filter": "Decided",
+    "waiting": {
+      "order": "Oldest first. Open a request to read it and decide.",
+      "group": "Waiting for your decision",
+      "empty": "No decisions waiting.",
+      "empty_text": "Requests that need your decision appear here."
+    },
+    "decided": {
+      "order": "Newest first. A decision is final.",
+      "group": "Your decisions",
+      "empty": "You have not decided on a request yet."
+    }
+  },
+  "decide": {
+    "name": "Your decision",
+    "title": "Your decision on step {number}, {name}",
+    "final": "It is final and is recorded with your name.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "send_back": "Send back",
+    "reason": {
+      "reject": "Why are you rejecting it?",
+      "send_back": "What has to change?"
+    },
+    "reads": {
+      "reject": "The requester will see this. Rejecting closes the request.",
+      "send_back": "The requester will see this, and can then change the request and send it again."
+    },
+    "reason_missing": "Give a reason. The requester will see it.",
+    "confirm": {
+      "reject": "Reject request",
+      "send_back": "Send back to {name}"
+    },
+    "not_recorded": "Not recorded. Try again.",
+    "no_answer": "The server did not answer, so it is not known whether this was recorded. Try again: a decision is recorded only once."
+  },
+  "recorded": {
+    "approve": "Approved.",
+    "reject": "Rejected.",
+    "send_back": "Sent back.",
+    "next_step": "{number} goes to step {step}, {name}.",
+    "same_step": "{number} still waits for others at this step.",
+    "work": "{number} goes to {department}.",
+    "reason": "{name} can read your reason."
+  },
+  "by_other": {
+    "approve": "{name} approved this step {ago}.",
+    "reject": "{name} rejected this request {ago}.",
+    "send_back": "{name} sent this request back {ago}.",
+    "somebody": "Somebody else",
+    "nothing_more": "Nothing more is needed from you."
+  },
+  "locked": "Answers cannot be changed while approvers decide.",
+  "again": "Edit and send again",
+  "sent_back_by": "{name} sent this back {date}"
 }

@@ -142,3 +142,10 @@
 :root[lang="ar"] * {
   letter-spacing: 0 !important;
 }
+
+/* Toasts stand above the bar at the bottom edge of a request and leave its buttons free. They wait a moment before they
+   move, because the bar goes and comes back when the next request opens. */
+[role="region"][aria-live][aria-label="Notifications"] {
+  margin-block-end: var(--od-request-bar, 0);
+  transition: margin-block-end 0.2s 0.4s;
+}

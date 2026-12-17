@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { LockOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { renderFormattedDate } from "@plane/utils";
 import type { TRequestAnswer, TRequestDetail } from "../types";
@@ -38,6 +39,12 @@ export function RequestAnswers({ request }: { request: TRequestDetail }) {
           </dl>
         </section>
       ))}
+      {request.od.status.standard === "waiting_for_approval" && (
+        <p className="flex items-start gap-1.5 text-caption-md-regular text-tertiary">
+          <LockOutline className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {t("od-approvals:locked")}
+        </p>
+      )}
     </div>
   );
 }

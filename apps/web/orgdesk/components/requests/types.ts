@@ -82,6 +82,21 @@ export type TDecision = {
   at: string;
 };
 
+/** A request with the one time that the reader was asked to decide on it. */
+export type TApprovalRow = Omit<TRequestRow, "od"> & {
+  od: TRequestRow["od"] & {
+    assignment: {
+      id: string;
+      step: { number: number; of: number; name: string };
+      waiting_since: string;
+      /** Once the reader has decided. */
+      decision?: Omit<TDecision, "by">;
+    };
+  };
+};
+
+export type TMyAssignment = { id: string; step_number: number; step_name: string };
+
 export type TRouteStep = {
   kind: "step";
   number: number;
@@ -132,6 +147,8 @@ export type TRequestDetail = Omit<TRequestRow, "od"> & {
     route: TRouteStop[];
     readers: TRequestReaders;
     actions: TRequestAction[];
+    /** While the reader is asked to decide. */
+    my_assignment: TMyAssignment | null;
     submitted_at: string | null;
     opened_at: string | null;
     resolved_at: string | null;

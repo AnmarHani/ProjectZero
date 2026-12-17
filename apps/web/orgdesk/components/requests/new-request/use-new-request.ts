@@ -14,16 +14,18 @@ import { inputId } from "@/orgdesk/components/forms/field-input";
 import type { TAnswerErrors, TAnswers, TForm } from "@/orgdesk/components/forms/types";
 import { firstInvalid, validateAnswers } from "@/orgdesk/components/forms/validate";
 import { label } from "@/orgdesk/i18n/label";
+import { approvalService } from "@/orgdesk/services/approval.service";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { portalService } from "@/orgdesk/services/portal.service";
 import type { TPortalStep, TPortalTypeDetail, TRequestDraft } from "@/orgdesk/services/portal.service";
 import { useRefreshRequests } from "../detail/use-request";
 import { requestHref } from "../detail/which-item";
 import { useNames } from "../route/stop";
+import type { TOpening } from "./open";
 import { useNewWorkWindow } from "./use-new-work";
 import { useRequestTypes } from "./use-request-types";
 
-export type TWanted = { typeId?: string; requestId?: string };
+export type TWanted = TOpening;
 
 type TNewRequest = Omit<TPortalTypeDetail, "version" | "form" | "steps"> & {
   /** Null when the request was sent in the meantime. */
@@ -36,6 +38,7 @@ type TNewRequest = Omit<TPortalTypeDetail, "version" | "form" | "steps"> & {
 const load = async ({ typeId = "", requestId }: TWanted): Promise<TNewRequest> => {
   if (!requestId) return portalService.type(typeId);
   const draft = await portalService.draft(requestId);
+  if (draft.sentBack) return { ...draft.type, steps: draft.sentBack.steps, form: draft.form, draft };
   const type = await portalService.type(draft.type.id).catch((error: TOdError) => {
     if (error.code === "not_found") return null;
     throw error;
@@ -43,7 +46,7 @@ const load = async ({ typeId = "", requestId }: TWanted): Promise<TNewRequest> =
   return { ...draft.type, steps: null, ...type, form: draft.form, draft };
 };
 
-/** The form of a type, or a draft with the form of its type. Every window reads a draft again. */
+/** The form of a type, or a request that was begun with the form it was begun with. Every window reads that again. */
 export function useRequestForm({ typeId, requestId }: TWanted, windowId: string) {
   const { data: currentUser } = useUser();
   const what = requestId ? [requestId, windowId] : typeId ? [typeId] : null;
@@ -68,7 +71,7 @@ type TKept = {
 const isGiven = (answer: TAnswers[string]) => answer !== null && answer !== "" && answer !== false;
 
 /** Everything between choosing a request type and sending the request. */
-export function useNewRequest({ typeId, requestId: openedId }: TWanted, onDone: () => void) {
+export function useNewRequest({ typeId, requestId: openedId, isAgain }: TWanted, onDone: () => void) {
   const { t, currentLocale } = useTranslation();
   const { workspaceSlug = "" } = useParams();
   const refreshRequests = useRefreshRequests();
@@ -174,11 +177,12 @@ export function useNewRequest({ typeId, requestId: openedId }: TWanted, onDone: 
           if (refusal.code === "not_editable" && kept.requestId) return kept.requestId;
           throw refusal;
         });
-        const { number, next } = await portalService.submit(id, kept.key);
+        const sendIt = isAgain ? approvalService.resubmit : portalService.submit;
+        const { number, next } = await sendIt(id, kept.key);
         const approvers = next.kind === "approval" ? next.waiting_for.map(({ display_name }) => display_name) : [];
         finish({
           type: "success",
-          title: t("od-new-request:sent", { number }),
+          title: t(`od-new-request:${isAgain ? "sent_again" : "sent"}`, { number }),
           message:
             approvers.length > 0 ? t("od-new-request:sent_waiting", { people: namesText(approvers) }) : undefined,
           actionItems: [{ label: t("od-new-request:open"), href: requestHref(workspaceSlug, number), primary: true }],
@@ -196,8 +200,8 @@ export function useNewRequest({ typeId, requestId: openedId }: TWanted, onDone: 
         await save();
         finish({
           type: "success",
-          title: t("od-new-request:draft.saved"),
-          message: t("od-new-request:draft.where"),
+          title: t(`od-new-request:${isAgain ? "changes" : "draft"}.saved`),
+          message: t(`od-new-request:${isAgain ? "changes" : "draft"}.where`),
         });
       } catch (refusal) {
         await refused(refusal as TOdError, "not_saved");

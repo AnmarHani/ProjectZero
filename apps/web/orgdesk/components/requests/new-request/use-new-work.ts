@@ -10,11 +10,10 @@ import { useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 import { useUser } from "@/hooks/store/user";
 import { currentOpening, forgetOpening } from "./open";
+import type { TOpening } from "./open";
 
 /** What the window makes. `none`: the person has not chosen yet. */
-export type TChoice =
-  | { kind: "project" | "personal" | "none" }
-  | { kind: "request"; typeId?: string; requestId?: string };
+export type TChoice = { kind: "project" | "personal" | "none" } | ({ kind: "request" } & TOpening);
 
 type TWindow = { data?: Partial<TIssue>; isDraft?: boolean; isProjectSelectionDisabled?: boolean };
 
@@ -82,13 +81,18 @@ export function useNewWork({ methods, titleRef, isForAll, hasProjects, onClose }
       if (input?.value && input.value === filledIn.current) input.select();
     });
 
+  const heading = () => {
+    if (choice.kind === "personal") return "od-personal:new";
+    return choice.kind === "request" && choice.isAgain ? "od-approvals:again" : "od-new-request:title";
+  };
+
   return {
     windowId,
     choice,
     isProject: choice.kind === "project",
     isForAll,
     hasProjects,
-    heading: t(choice.kind === "personal" ? "od-personal:new" : "od-new-request:title"),
+    heading: t(heading()),
     choose: (next: TChoice) => {
       if (next.kind !== "request") fillIn("");
       setChoice(next);

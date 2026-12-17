@@ -13,6 +13,7 @@ import { BlockingOutline, EditOutline, LinkOutline, MoreHorizontalOutline } from
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { copyUrlToClipboard } from "@plane/utils";
+import { OrgdeskDecision } from "../approvals/decision-bar";
 import { openNewRequest } from "../new-request/open";
 import { RESOLVE_ACTIONS } from "../resolve/actions";
 import type { TRequestAction, TRequestDetail } from "../types";
@@ -32,6 +33,8 @@ type TCommand = {
   isMain?: boolean;
   /** Without this other key it stands in the menu. */
   onlyWith?: TRequestAction;
+  /** Another key that does the same and more. */
+  unless?: TRequestAction;
   place: "button" | "menu";
 } & (
   | { run: (request: TRequestDetail) => unknown }
@@ -39,7 +42,12 @@ type TCommand = {
   | { Dialog: ComponentType<TRequestDialogProps> }
 );
 
-type TBar = { key: TRequestAction; place: "bar"; Component: ComponentType<{ request: TRequestDetail }> };
+type TBarProps = {
+  request: TRequestDetail;
+  /** The bar has done its work and goes. Called before the request is loaded again. */
+  onDone?: () => unknown;
+};
+type TBar = { key: TRequestAction; place: "bar"; Component: ComponentType<TBarProps> };
 
 /**
  * What the keys of `od.actions` look like. A key that is not here is not shown. The first two buttons are buttons, the
@@ -51,9 +59,19 @@ export const REQUEST_ACTIONS: (TCommand | TBar)[] = [
     place: "button",
     label: "od-requests:edit",
     icon: EditOutline,
+    unless: "resubmit",
     run: ({ id }) => openNewRequest({ requestId: id }),
   },
   ...RESOLVE_ACTIONS,
+  {
+    key: "resubmit",
+    place: "button",
+    label: "od-approvals:again",
+    icon: EditOutline,
+    isMain: true,
+    run: ({ id }) => openNewRequest({ requestId: id, isAgain: true }),
+  },
+  { key: "decide", place: "bar", Component: OrgdeskDecision },
   {
     key: "cancel",
     place: "menu",
@@ -64,8 +82,6 @@ export const REQUEST_ACTIONS: (TCommand | TBar)[] = [
   },
 ];
 
-const allowedFor = ({ od }: TRequestDetail) => REQUEST_ACTIONS.filter(({ key }) => od.actions.includes(key));
-
 /** The buttons and the menu in the header of the panel and of the page. */
 export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) {
   const { t } = useTranslation();
@@ -75,9 +91,11 @@ export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) 
   const box = useRef<HTMLDivElement>(null);
   const [runningKey, setRunningKey] = useState<string | null>(null);
 
-  const commands = allowedFor(request).filter((action) => action.place !== "bar");
-  const isButton = ({ place, onlyWith }: TCommand) =>
-    place === "button" && (!onlyWith || request.od.actions.includes(onlyWith));
+  const { actions } = request.od;
+  const commands = REQUEST_ACTIONS.filter((action) => action.place !== "bar").filter(
+    ({ key, unless }) => actions.includes(key) && !(unless && actions.includes(unless))
+  );
+  const isButton = ({ place, onlyWith }: TCommand) => place === "button" && (!onlyWith || actions.includes(onlyWith));
   const buttons = commands.filter(isButton).slice(0, 2);
   const inMenu = commands.filter((action) => !buttons.includes(action));
 
@@ -157,8 +175,14 @@ export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) 
   );
 }
 
-export function OrgdeskRequestBar({ request }: { request: TRequestDetail }) {
-  return allowedFor(request).map(
-    (action) => action.place === "bar" && <action.Component key={action.key} request={request} />
+/** Give it the ID of the request as its `key`. */
+export function OrgdeskRequestBar({ request, onDone }: TBarProps) {
+  const bars = REQUEST_ACTIONS.filter((action) => action.place === "bar");
+  const allowed = bars.map(({ key }) => key).filter((key) => request.od.actions.includes(key));
+  const [shown, setShown] = useState(allowed);
+  if (allowed.some((key) => !shown.includes(key))) setShown([...shown, ...allowed]);
+  // One that was there stays until another request opens, because it may have to say what came between.
+  return bars.map(
+    ({ key, Component }) => shown.includes(key) && <Component key={key} request={request} onDone={onDone} />
   );
 }

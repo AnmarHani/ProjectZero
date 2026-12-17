@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useRef } from "react";
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { Loader } from "@plane/blocks/skeleton";
@@ -22,6 +23,7 @@ export const OrgdeskRequestPage = observer(function OrgdeskRequestPage({ workIte
   const { t } = useTranslation();
   const isWide = useSize()[0] >= 768;
   const { isPlane, request, error, retry } = useRequestAt(workItem);
+  const main = useRef<HTMLDivElement>(null);
 
   if (isPlane) return children;
   if (!request && error) return <CouldNotLoad title={t("od-requests:could_not_load_one")} retry={retry} />;
@@ -47,8 +49,17 @@ export const OrgdeskRequestPage = observer(function OrgdeskRequestPage({ workIte
     <div className="flex size-full flex-col overflow-hidden">
       <PageHead title={`${request.od.number} ${request.name}`} />
       <div className="flex min-h-0 flex-1">
-        <div className="vertical-scrollbar scrollbar-md h-full min-w-0 flex-1 overflow-y-auto px-8 py-6">
-          <OrgdeskRequestView request={request} column={isWide ? "main" : undefined} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div
+            ref={main}
+            role="group"
+            aria-label={request.name}
+            tabIndex={-1}
+            className="vertical-scrollbar scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 py-6 outline-none"
+          >
+            <OrgdeskRequestView request={request} column={isWide ? "main" : undefined} />
+          </div>
+          <OrgdeskRequestBar key={request.id} request={request} onDone={() => main.current?.focus()} />
         </div>
         {isWide && (
           <div className="vertical-scrollbar scrollbar-md h-full w-80 shrink-0 overflow-y-auto border-s border-subtle px-6 py-6">
@@ -56,7 +67,6 @@ export const OrgdeskRequestPage = observer(function OrgdeskRequestPage({ workIte
           </div>
         )}
       </div>
-      <OrgdeskRequestBar request={request} />
     </div>
   );
 });

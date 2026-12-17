@@ -32,6 +32,14 @@ export function useRefreshRequests() {
   );
 }
 
+/** Forgets a request that is left after a decision. Otherwise it would come back for a moment as it was before. */
+export function useForgetRequest() {
+  const { data: currentUser } = useUser();
+  const { mutate } = useSWRConfig();
+  return (number: string) =>
+    mutate(["od-request", currentUser?.id, number.toUpperCase()], undefined, { revalidate: false });
+}
+
 const openRequest = () => document.querySelector<HTMLElement>("[data-request-state]");
 
 /** Runs a command on a request. When the server refuses, its sentence is the toast. Either way the screen shows what

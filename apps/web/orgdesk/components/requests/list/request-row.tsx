@@ -60,7 +60,7 @@ export function RequestRowFrame({ number, name, href, isOpen, onOpen, children, 
           { "pe-2": actions }
         )}
       >
-        <bdi className="min-w-14 shrink-0 text-caption-md-medium text-tertiary">{number}</bdi>
+        <bdi className="min-w-14 shrink-0 text-caption-md-medium text-tertiary tabular-nums">{number}</bdi>
         <bdi className="min-w-0 flex-1 truncate text-body-xs-medium text-primary md:min-w-60">{name}</bdi>
         <span className="flex min-w-0 items-center gap-2 max-md:w-full max-md:flex-wrap">{children}</span>
       </ControlLink>

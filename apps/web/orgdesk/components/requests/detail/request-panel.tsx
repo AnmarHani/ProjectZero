@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "react-router";
 import { Drawer, DrawerPanel } from "@makeplane/propel/components/drawer";
@@ -18,17 +18,30 @@ import { OrgdeskRequestView } from "./request-view";
 import { useRequest } from "./use-request";
 import { requestHref } from "./which-item";
 
-type Props = { number: string; onClose: () => void };
+type Props = {
+  number: string;
+  onClose: () => void;
+  /** Goes on to another request, after the person has done here what the list is about. */
+  onDone?: () => Promise<void>;
+};
 
 /** A request beside the list it was opened from, in the place of Plane's peek of a work item. */
-export function OrgdeskRequestPanel({ number, onClose }: Props) {
+export function OrgdeskRequestPanel({ number, onClose, onDone }: Props) {
   const { t } = useTranslation();
   const { workspaceSlug = "" } = useParams();
   const { request, isMissing, error, retry } = useRequest(number);
   const [container, setContainer] = useState<HTMLElement | null>(null);
+  const body = useRef<HTMLDivElement>(null);
   // It is there once the page is drawn.
   useEffect(() => setContainer(document.getElementById("full-screen-portal")), []);
   if (!container) return null;
+
+  const goOn = async () => {
+    await onDone?.();
+    // The bar with the pressed button goes, and the keyboard stays in the panel.
+    body.current?.scrollTo(0, 0);
+    body.current?.focus();
+  };
 
   const content = () => {
     if (request) return <OrgdeskRequestView request={request} />;
@@ -51,9 +64,12 @@ export function OrgdeskRequestPanel({ number, onClose }: Props) {
       open
       swipeDirection="right"
       onOpenChange={(_open, { reason, event, cancel }) => {
-        const isOnRow = event.target instanceof Element && event.target.closest("[data-request-row]");
-        // Another row of the list changes what the panel shows.
-        if (reason === "focus-out" || (reason === "outside-press" && isOnRow)) cancel();
+        const isOn = (what: string) => event.target instanceof Element && !!event.target.closest(what);
+        // Another row of the list changes what the panel shows. An open field closes before the panel does.
+        const isOurs =
+          (reason === "outside-press" && isOn("[data-request-row]")) ||
+          (reason === "escape-key" && isOn("[data-own-escape]"));
+        if (reason === "focus-out" || isOurs) cancel();
         else onClose();
       }}
     >
@@ -82,10 +98,18 @@ export function OrgdeskRequestPanel({ number, onClose }: Props) {
           </div>
           {request && <OrgdeskRequestActions request={request} />}
         </div>
-        <div className="vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8">{content()}</div>
+        <div
+          ref={body}
+          role="group"
+          aria-label={request?.name ?? number}
+          tabIndex={-1}
+          className="vertical-scrollbar -mx-8 scrollbar-md min-h-0 flex-1 overflow-y-auto px-8 outline-none"
+        >
+          {content()}
+        </div>
         {request && (
           <div className="-mx-8 -mt-6 -mb-7 shrink-0 empty:hidden">
-            <OrgdeskRequestBar request={request} />
+            <OrgdeskRequestBar key={request.id} request={request} onDone={goOn} />
           </div>
         )}
       </DrawerPanel>

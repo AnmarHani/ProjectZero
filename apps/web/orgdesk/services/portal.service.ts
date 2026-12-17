@@ -2,7 +2,7 @@
 
 import type { TLogoProps } from "@plane/types";
 import type { TAnswers, TForm } from "@/orgdesk/components/forms/types";
-import type { TPerson, TRequestDetail, TRequestReaders } from "@/orgdesk/components/requests/types";
+import type { TDecision, TPerson, TRequestDetail, TRequestReaders } from "@/orgdesk/components/requests/types";
 import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
 
@@ -41,6 +41,8 @@ export type TRequestDraft = {
   title: string;
   answers: TAnswers;
   type: Pick<TPortalTypeDetail, "id" | "name" | "icon" | "department" | "readers">;
+  /** It was sent and came back, with the steps it goes through again. */
+  sentBack: { decision: TDecision; steps: TPortalStep[] } | null;
 };
 
 export type TSavedRequest = { id: string; number: string; status: { standard: string; label: string } };
@@ -52,6 +54,21 @@ export type TSentRequest = TSavedRequest & {
 
 type TContent = { title: string; answers: TAnswers };
 
+const sentBackOf = ({ od: { status, route } }: TRequestDetail): TRequestDraft["sentBack"] => {
+  const steps = route.filter((stop) => stop.kind === "step");
+  const decision = steps.flatMap(({ decisions }) => decisions).find((made) => made.decision === "send_back");
+  if (status.standard !== "changes_requested" || !decision) return null;
+  return {
+    decision,
+    steps: steps.map(({ number, name, rule, approvers }) => ({
+      number,
+      name,
+      rule,
+      approvers: approvers.map(({ display_name: label }) => ({ label, count: null })),
+    })),
+  };
+};
+
 const nameOf = (label: string): TName => ({ en: "", ar: "", label });
 
 /** What a person may ask for, and the request they are writing. */
@@ -62,20 +79,27 @@ class PortalService extends OdApiService {
     );
   type = (typeId: string) => this.call<TPortalTypeDetail>("get", `/portal/types/${typeId}/`);
   draft = (id: string): Promise<TRequestDraft> =>
-    this.call<TRequestDetail>("get", `/requests/${id}/`).then(({ name, od: { type, department, ...od } }) => ({
-      form: od.form,
-      title: name,
-      answers: Object.fromEntries(
-        od.answers.flatMap(({ items }) => items.map(({ field_id, value }) => [field_id, value]))
-      ),
-      type: {
-        id: type.id,
-        name: nameOf(type.label),
-        icon: type.icon,
-        department: { id: department.id, code: department.code, name: nameOf(department.label) },
-        readers: od.readers,
-      },
-    }));
+    this.call<TRequestDetail>("get", `/requests/${id}/`).then((request) => {
+      const {
+        name,
+        od: { type, department, ...od },
+      } = request;
+      return {
+        form: od.form,
+        title: name,
+        answers: Object.fromEntries(
+          od.answers.flatMap(({ items }) => items.map(({ field_id, value }) => [field_id, value]))
+        ),
+        type: {
+          id: type.id,
+          name: nameOf(type.label),
+          icon: type.icon,
+          department: { id: department.id, code: department.code, name: nameOf(department.label) },
+          readers: od.readers,
+        },
+        sentBack: sentBackOf(request),
+      };
+    });
   createDraft = (request: TContent & { type: string }) => this.call<TSavedRequest>("post", "/requests/", request);
   saveDraft = (id: string, content: TContent) => this.call<TSavedRequest>("patch", `/requests/${id}/`, content);
   /** The same `key` gives the same request again, so a second press sends nothing twice. */

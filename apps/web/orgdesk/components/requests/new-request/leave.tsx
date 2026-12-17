@@ -15,16 +15,23 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { useNewWorkWindow } from "./use-new-work";
 
+type Props = {
+  isChanged: boolean;
+  /** What would be saved. */
+  what?: "draft" | "changes";
+  onSave?: () => void;
+};
+
 /**
  * "Discard", as in Plane's window: closes it, or asks first when something would be lost. Escape does the same. Without
- * `onSaveDraft` there is no draft to keep.
+ * `onSave` there is nothing to keep it in.
  */
-export function LeaveButton({ isChanged, onSaveDraft }: { isChanged: boolean; onSaveDraft?: () => void }) {
+export function LeaveButton({ isChanged, what = "draft", onSave }: Props) {
   const { t } = useTranslation();
   const { busy, close } = useNewWorkWindow();
   const [isAsking, setIsAsking] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const texts = onSaveDraft ? "draft" : "task";
+  const texts = onSave ? what : "task";
 
   const leave = () => {
     if (busy) return;
@@ -77,21 +84,21 @@ export function LeaveButton({ isChanged, onSaveDraft }: { isChanged: boolean; on
               onClick={() => setIsAsking(false)}
             />
             <Button
-              variant={onSaveDraft ? "secondary" : "primary"}
+              variant={onSave ? "secondary" : "primary"}
               size="md"
               stretch="auto"
               label={t("discard")}
               onClick={close}
             />
-            {onSaveDraft && (
+            {onSave && (
               <Button
                 variant="primary"
                 size="md"
                 stretch="auto"
-                label={t("od-new-request:draft.save")}
+                label={t(`od-new-request:${what}.save`)}
                 onClick={() => {
                   setIsAsking(false);
-                  onSaveDraft();
+                  onSave();
                 }}
               />
             )}

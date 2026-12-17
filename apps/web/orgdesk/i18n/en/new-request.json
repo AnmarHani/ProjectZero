@@ -38,8 +38,10 @@
     "no_admins": "Org admins cannot read it."
   },
   "send": "Send request",
+  "send_again": "Send again",
   "sending": "Sending…",
   "sent": "Request {number} sent.",
+  "sent_again": "Request {number} sent again.",
   "sent_waiting": "Waiting for {people}.",
   "open": "Open",
   "not_sent": "Not sent. Check your connection and send again.",
@@ -52,11 +54,21 @@
     "saved": "Draft saved.",
     "where": "It is in Your work, under Requests."
   },
+  "changes": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "where": "The request waits until you send it again."
+  },
   "leave": {
     "stay": "Keep writing",
     "draft": {
       "title": "Save this draft?",
       "text": "Your answers then stay in Your work, under Requests, until you send the request."
+    },
+    "changes": {
+      "title": "Save your changes?",
+      "text": "They then stay in the request until you send it again."
     },
     "task": {
       "title": "Discard this task?",
