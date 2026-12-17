@@ -20,21 +20,20 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   // current time hook
   const { currentTime } = useCurrentTime();
   // store hooks
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation(); // ORGDESK-PATCH(W20)
 
   const hour = new Intl.DateTimeFormat("en-US", {
     hour12: false,
     hour: "numeric",
   }).format(currentTime);
 
-  const date = new Intl.DateTimeFormat("en-US", {
+  // ORGDESK-PATCH(W20) begin
+  const date = new Intl.DateTimeFormat(currentLocale === "ar" ? "ar-u-nu-latn-ca-gregory" : "en-US", {
+    weekday: "long",
     month: "short",
     day: "numeric",
   }).format(currentTime);
-
-  const weekDay = new Intl.DateTimeFormat("en-US", {
-    weekday: "long",
-  }).format(currentTime);
+  // ORGDESK-PATCH(W20) end
 
   const timeString = new Intl.DateTimeFormat("en-US", {
     timeZone: user?.user_timezone,
@@ -54,7 +53,8 @@ export function UserGreetingsView(props: IUserGreetingsView) {
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>
         <div>
-          {weekDay}, {date} {timeString}
+          {/* ORGDESK-PATCH(W20) */}
+          {date} {timeString}
         </div>
       </h5>
     </div>

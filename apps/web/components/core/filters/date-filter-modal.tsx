@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { getDefaultOptions } from "date-fns"; // ORGDESK-PATCH(W20)
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
 import { Calendar } from "@makeplane/propel/components/calendar";
@@ -102,6 +103,7 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                       const date2Value = getDate(watch("date2"));
                       return (
                         <Calendar
+                          locale={getDefaultOptions().locale} // ORGDESK-PATCH(W20)
                           selected={dateValue}
                           defaultMonth={dateValue}
                           onSelect={(date: Date | undefined) => {
@@ -124,6 +126,7 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                         const date1Value = getDate(watch("date1"));
                         return (
                           <Calendar
+                            locale={getDefaultOptions().locale} // ORGDESK-PATCH(W20)
                             selected={dateValue}
                             defaultMonth={dateValue}
                             onSelect={(date: Date | undefined) => {

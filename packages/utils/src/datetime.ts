@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
+import { differenceInDays, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
+import { formatDate as format } from "./orgdesk/format"; // ORGDESK-PATCH(W20)
 import { isNumber } from "lodash-es";
 
 // Format Date Helpers

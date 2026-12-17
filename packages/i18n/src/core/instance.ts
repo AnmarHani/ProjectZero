@@ -27,6 +27,12 @@ i18nInstance
 // ORGDESK-PATCH(W7) begin
 i18nInstance.on("languageChanged", (language) => applyDirection(i18nInstance, language));
 
+/** Calls the listener with the language of the page, now and at every change, before the page is drawn again. */
+export const onLanguage = (listener: (language: string) => void): void => {
+  listener(i18nInstance.resolvedLanguage ?? i18nInstance.language ?? initialLng);
+  i18nInstance.on("languageChanged", listener);
+};
+
 /** Our texts. Call it before the first page is drawn. */
 export const registerCatalogueLoader = (load: () => TCatalogues): void => addCatalogues(i18nInstance, load());
 

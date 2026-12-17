@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { addDays } from "date-fns";
+import { addDays, getDefaultOptions } from "date-fns"; // ORGDESK-PATCH(W20)
 // ui
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
@@ -57,6 +57,7 @@ export function InboxIssueSnoozeModal(props: InboxIssueSnoozeModalProps) {
         <DialogMain>
           <DialogBody>
             <Calendar
+              locale={getDefaultOptions().locale} // ORGDESK-PATCH(W20)
               selected={date}
               defaultMonth={date}
               onSelect={(selected: Date | undefined) => {

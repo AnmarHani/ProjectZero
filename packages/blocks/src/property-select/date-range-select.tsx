@@ -5,7 +5,10 @@
  */
 
 import { useState } from "react";
-import { format } from "date-fns";
+// ORGDESK-PATCH(W20) begin
+import { getDefaultOptions } from "date-fns";
+import { formatDate as format } from "@plane/utils";
+// ORGDESK-PATCH(W20) end
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
@@ -144,6 +147,7 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
       }}
     >
       <Calendar
+        locale={getDefaultOptions().locale} // ORGDESK-PATCH(W20)
         mode="range"
         selected={shown.from ? { from: shown.from, to: shown.to ?? undefined } : undefined}
         defaultMonth={value.from ?? defaultMonth}
