@@ -98,6 +98,16 @@ def test_a_required_question(item, form):
     assert refused(item, {reason: ""}, form, check_required=True) == {reason: "required"}
 
 
+def test_a_required_checkbox_must_be_ticked(item, laptop):
+    form = fields.sync_questions(laptop, [question("I have read the rules", "checkbox", required=True)])
+    [rules] = ids(form)
+    assert refused(item, {rules: False}, form, check_required=True) == {rules: "required"}
+    values.set(item.id, {rules: False}, form, check_required=False)
+    assert refused(item, {}, form, check_required=True) == {rules: "required"}
+    values.set(item.id, {rules: True}, form, check_required=True)
+    values.set(item.id, {}, form, check_required=True)
+
+
 def test_all_errors_come_together_and_nothing_is_saved(item, form):
     reason, details, price, needed_by, size, urgent = ids(form)
     answers = {details: "fine", price: "much", needed_by: "2027-02-31", size: reason, urgent: "yes"}

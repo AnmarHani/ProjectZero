@@ -47,9 +47,11 @@ def set(issue_id, answers, questions, *, check_required):
         )
 
     if check_required:
-        after = {str(field_id): True for field_id in stored.values_list("field_id", flat=True)} | new
+        after = {str(value.field_id): value for value in stored} | new
         for question in questions:
-            if question["required"] and after.get(question["field_id"]) is None:
+            value = after.get(question["field_id"])
+            # "I have read the rules" is not answered by leaving the box empty.
+            if question["required"] and (value is None or value.value_bool is False):
                 errors.setdefault(question["field_id"], "required")
     if errors:
         raise Invalid("invalid_answers", {"fields": errors}, message_key="fields.errors.invalid_answers")
