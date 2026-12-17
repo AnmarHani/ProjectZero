@@ -71,6 +71,8 @@ def test_the_manager_resolves_if_nobody_else_is_named(mona):
 
 
 def test_writes_nothing_unless_it_can_and_is_told_to(mona, omar, make_user, workspace):
+    with pytest.raises(CommandError, match="--manager"):
+        demo("--approver", "mona@example.com", "--yes")
     make_user("gone@example.com", is_active=False)
     told = demo("--manager", "mona@example.com", "--resolver", "omar@example.com")
     assert "mona@example.com" in told and "omar@example.com" in told and "--yes" in told
@@ -81,6 +83,27 @@ def test_writes_nothing_unless_it_can_and_is_told_to(mona, omar, make_user, work
     with pytest.raises(CommandError, match="DEMO"):
         demo("--manager", "mona@example.com", "--yes")
     assert not Department.objects.exists() and not Grant.objects.exists() and not RequestType.objects.exists()
+
+
+@pytest.mark.fr("FR-12.1")
+@pytest.mark.parametrize("at_once", [True, False])
+def test_adds_two_approval_steps_as_the_next_version(mona, omar, at_once):
+    new, steps = ("--manager", "mona@example.com"), ("--approver", "omar@example.com")
+    if at_once:
+        demo(*new, *steps, "--yes")
+    else:
+        demo(*new, "--yes")
+        assert "two approval steps" in demo(*steps)
+        assert TypeVersion.objects.count() == 1, "it was not told to"
+        demo(*steps, "--yes")
+    type = RequestType.objects.get()
+    assert type.current_version.number == 2
+    assert [(step["rule"], step["approvers"]) for step in types.definition(type)["chain"]["steps"]] == [
+        ("any", [{"kind": "role", "role": "department_manager"}]),
+        ("any", [{"kind": "person", "id": str(omar.id)}]),
+    ]
+    assert demo(*steps, "--yes") == "Demo desk already exists.\n"
+    assert TypeVersion.objects.count() == 2
 
 
 @pytest.mark.fr("FR-04.13")

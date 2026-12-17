@@ -25,8 +25,8 @@ ICON = {"in_use": "emoji", "emoji": {"value": "128187"}}
 
 @dataclass
 class Canary:
-    """Two private projects and the queue of a department, with the same content, and a request type of the department
-    with two requests. Every text in them is a marker that appears nowhere else."""
+    """Two private projects and the queue of a department, with the same content, and two request types of the
+    department with three requests. Every text in them is a marker that appears nowhere else."""
 
     workspace: plane.Workspace
     people: dict = field(default_factory=dict)
@@ -78,9 +78,12 @@ def build_canary():
     canary.ids["q"] = _queue(canary, owner)
     request_type = _request_type(canary)
     sent, draft = _requests(canary, request_type)
+    waiting = _waiting(canary)
     for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
         ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
         ids.request_number, ids.request_draft_number = (queues.number(row.issue) for row in (sent, draft))
+        ids.request_waiting, ids.request_waiting_number = str(waiting.pk), queues.number(waiting.issue)
+        ids.type_with_steps = str(waiting.type_id)
     return canary
 
 
@@ -191,6 +194,42 @@ def _requests(canary, type):
         return service.create_draft(requester, type.id, canary.mark(key, "title"), answers)
 
     return service.submit(requester, write("request_open").pk), write("request_draft")
+
+
+def _waiting(canary):
+    """One that `requester` sent under a type with two approval steps. It waits for `approver`, who decides first.
+    Nobody has told `approver_of_later_step` of it."""
+
+    def text(name):
+        return {"en": canary.mark("request_waiting", name), "ar": ""}
+
+    def step(name, approver):
+        return {"key": name, "name": text(name), "rule": "all", "approvers": [person(employee(canary, approver))]}
+
+    def person(user):
+        return {"kind": "person", "id": str(user.id)}
+
+    requester = canary.people["requester"]
+    question = {
+        "key": "q",
+        "field_id": None,
+        "type": "text",
+        "label": text("question"),
+        "help": {"en": "", "ar": ""},
+        "required": True,
+        "options": [],
+    }
+    section = {"key": "s", "title": text("section"), "questions": [question]}
+    steps = [step("first step", "approver"), step("second step", "approver_of_later_step")]
+    with changes.change(canary.people["department_manager"], "canary") as ch:
+        type = types.create(ch, canary.department, text("request type with steps"), ICON)
+        types.save_draft(ch, type, {"form": {"sections": [section]}, "chain": {"steps": steps}})
+        types.set_people(ch, type, requesters=[person(requester)], resolvers=[person(canary.people["resolver"])])
+        types.publish(ch, type)
+    [question] = types.questions_of(types.definition(type))
+    answers = {question["field_id"]: canary.mark("request_waiting", "answer")}
+    draft = service.create_draft(requester, type.id, canary.mark("request_waiting", "title"), answers)
+    return service.submit(requester, draft.pk)
 
 
 def _project(canary, side, author):

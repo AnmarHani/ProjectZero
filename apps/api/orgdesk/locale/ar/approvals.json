@@ -1,0 +1,7 @@
+{
+  "role.requester_manager": "مديرك المباشر",
+  "role.department_manager": "مديرو قسم {department}",
+  "group_decides": "الموافقة على الطلبات",
+  "waiting": "بانتظار الموافقة (الخطوة {number} من {of}: {name})",
+  "blocked": "بانتظار الموافقة (الخطوة {number} من {of}: {name}). لا أحد يمكنه اتخاذ القرار في هذه الخطوة بعد."
+}

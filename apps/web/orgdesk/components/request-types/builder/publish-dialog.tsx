@@ -28,7 +28,6 @@ const TAB_OF: Record<string, string> = {
   step_without_name: "approval",
   step_without_approver: "approval",
   approver_gone: "approval",
-  steps_not_ready: "approval",
 };
 
 type Props = {

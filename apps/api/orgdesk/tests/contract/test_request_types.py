@@ -386,8 +386,9 @@ class TestSteps:
             {"code": "step_without_approver", "key": "st2"},
             {"code": "approver_gone", "key": "st3"},
             {"code": "approver_gone", "key": "st4"},
-            {"code": "steps_not_ready"},
         ]
+        call("PATCH", address, {"draft": with_steps(step("st1", MANAGER, person(sara)))})
+        assert call("POST", f"{address}publish/", {"reason": "I pay for it"}).json()["version"] == 1
 
 
 @pytest.mark.fr("FR-09.4")

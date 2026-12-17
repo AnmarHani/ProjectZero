@@ -65,19 +65,25 @@ def test_a_closed_project_looks_like_one_that_does_not_exist(answers):
 def test_a_closed_request_looks_like_one_that_does_not_exist(canary, answers):
     """Asked for by its ID or its number, read or changed."""
     body, ids = not_found_response(RequestFactory().get("/")).content.decode(), canary.ids["q"]
-    different, asked = defaultdict(set), set()
+    requests = {
+        "request_open": (ids.request, ids.request_number),
+        "request_draft": (ids.request_draft, ids.request_draft_number),
+        "request_waiting": (ids.request_waiting, ids.request_waiting_number),
+    }
+    different, asked = defaultdict(set), defaultdict(set)
     for (person, call), answer in answers.items():
         if not call.route.startswith("api/od/requests/<"):
             continue
-        is_draft = ids.request_draft in call.url or ids.request_draft_number in call.url
-        asked.add((call.name, is_draft))
-        if person in ALLOW["request_draft" if is_draft else "request_open"]:
+        [which] = [key for key, refs in requests.items() if call.url.split("/")[4] in refs]
+        asked[call.name].add(which)
+        if person in ALLOW[which]:
             continue
         expected = answer.status == 401 if person in SIGNED_OUT else (answer.status, answer.body) == (404, body)
         if not expected:
-            different[call.name].add((person, is_draft, answer.status))
+            different[call.name].add((person, which, answer.status))
     assert dict(different) == {}
-    assert len(asked) == 8, "reading, saving, sending and cancelling, each for both requests"
+    names = {f"{method} {route}" for route, method, _ in swept_routes() if route.startswith("api/od/requests/<")}
+    assert asked == {name: set(requests) for name in names}, "each address for each request"
 
 
 def test_no_call_breaks_the_server(answers):

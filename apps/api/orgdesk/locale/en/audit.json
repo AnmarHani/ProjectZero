@@ -148,6 +148,7 @@
   "key.grows": "Access gained",
   "key.resolves": "Resolves requests",
   "key.views": "Can view requests",
+  "key.approves": "Approves requests",
   "key.left_out": "Left out",
   "key.expires_at": "Valid until",
   "key.format": "Format",

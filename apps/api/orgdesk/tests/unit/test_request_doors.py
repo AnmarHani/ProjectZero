@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import orgdesk
-from orgdesk.req.models import Request, UnscopedAccess
+from orgdesk.req.models import Assignment, Decision, Request, Step, UnscopedAccess
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-04.6")]
 
@@ -39,13 +39,14 @@ def files_with(pattern, folder=""):
         lambda requests: requests.filter(),
         lambda requests: requests.count(),
         lambda requests: requests.create(),
-        lambda requests: requests.select_related("issue"),
+        lambda requests: requests.select_related(),
         lambda requests: requests.in_bulk(),
     ],
 )
-def test_requests_are_not_read_without_saying_who_asks(ask):
+@pytest.mark.parametrize("model", [Request, Step, Assignment, Decision])
+def test_requests_are_not_read_without_saying_who_asks(model, ask):
     with pytest.raises(UnscopedAccess):
-        ask(Request.objects)
+        ask(model.objects)
 
 
 def test_who_reads_all_of_them_is_on_the_list():

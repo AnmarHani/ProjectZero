@@ -8,7 +8,7 @@ from operator import or_
 from django.db.models import Q
 
 from orgdesk.core import i18n
-from orgdesk.req import readers, types
+from orgdesk.req import chain, readers, types
 
 NAMES = [f"{owner}__name_{locale}" for owner in ("item_type", "department") for locale in i18n.LOCALES]
 
@@ -38,7 +38,7 @@ def describe(type):
         "department": _place(type.department, locale),
         "version": version.number,
         "form": form(version.definition, locale),
-        "steps": [],
+        "steps": chain.as_written(version.definition["chain"]["steps"], type.department),
         "readers": {"groups": readers.for_type(type), "admins_can_read": type.admins_can_read},
         "help_links": [],
     }

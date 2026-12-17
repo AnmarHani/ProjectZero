@@ -23,11 +23,12 @@ ORDER = ("you", "approvers", "resolvers", "managers", "viewers")
 _groups = {}
 
 
-def register(kind, fn):
-    """`fn(type)` returns the `item`s of this group for requests of the type."""
+def register(kind, fn, of_sent=None):
+    """`fn(type)` returns the `item`s of this group for requests of the type. `of_sent(request)` gives them once a
+    request is sent, if they do not follow the type any more."""
     if kind in _groups:
         raise ValueError(f"The readers already have {kind!r}")
-    _groups[kind] = fn
+    _groups[kind] = fn, of_sent
 
 
 def item(label, count=None):
@@ -35,16 +36,20 @@ def item(label, count=None):
     return {"label": label, "count": count}
 
 
-def for_type(type):
-    """The groups that have somebody in them."""
-    found = ((kind, _groups[kind](type)) for kind in ORDER if kind in _groups)
+def for_type(type, sent=None):
+    """The groups that have somebody in them. `sent` is a request that is not a draft any more."""
+    found = []
+    for kind in ORDER:
+        if kind in _groups:
+            of_type, of_sent = _groups[kind]
+            found.append((kind, of_sent(sent) if sent and of_sent else of_type(type)))
     return [{"kind": kind, "items": items} for kind, items in found if items]
 
 
 def of(request, user_id):
     """The same for one request, as any person who may open it is told. Once it is sent, it does not depend on the
     type any more whether the org admins read it."""
-    groups = for_type(request.type)
+    groups = for_type(request.type, request if request.submitted_at else None)
     if not is_theirs(request, user_id):
         groups = [group for group in groups if group["kind"] != "you"]
     if request.requester and request.requester_id != user_id:
@@ -57,7 +62,7 @@ def _you(type):
     return [item(get_current_user().display_name)]
 
 
-def _people(user_ids):
+def by_name(user_ids):
     names = people.active().filter(id__in=user_ids).order_by(Lower("display_name"), "id")
     return [item(name) for name in names.values_list("display_name", flat=True)]
 
@@ -86,6 +91,6 @@ def _entry(entry):
 
 
 register("you", _you)
-register("resolvers", lambda type: _people(types.resolvers(type)))
-register("managers", lambda type: _people(managers.department_managers(type.department_id)))
+register("resolvers", lambda type: by_name(types.resolvers(type)))
+register("managers", lambda type: by_name(managers.department_managers(type.department_id)))
 register("viewers", _viewers)

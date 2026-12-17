@@ -55,6 +55,19 @@ def person(user):
     return {"kind": "person", "id": str(user.id)}
 
 
+REQUESTERS_MANAGER = {"kind": "role", "role": "requester_manager"}
+DEPARTMENT_MANAGER = {"kind": "role", "role": "department_manager"}
+
+
+def step(name, *approvers, rule="all"):
+    return {"key": f"step {name}", "name": both(name), "rule": rule, "approvers": list(approvers)}
+
+
+def with_steps(*steps):
+    """The usual form with approval steps."""
+    return draft(*QUESTIONS) | {"chain": {"steps": list(steps)}}
+
+
 def publish(manager, department, name=NAME, form=None, requesters=(EVERYONE,), resolvers=(), viewers=(), **switches):
     with changes.change(manager, "test") as ch:
         type = types.create(ch, department, name, ICON)

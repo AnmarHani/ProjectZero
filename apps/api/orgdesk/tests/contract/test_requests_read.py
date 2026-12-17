@@ -228,9 +228,9 @@ class TestDetail:
         ]
         times = {name: od.pop(name) for name in ("submitted_at", "opened_at")}
         assert all(times.values())
+        assert [stop["kind"] for stop in od.pop("route")] == ["submitted", "work", "done"]
         assert od == {
             "form": None,
-            "route": [],
             "readers": {
                 "groups": [
                     {"kind": "you", "items": [{"label": "Sara", "count": None}]},
@@ -324,7 +324,7 @@ def test_others_add_to_it(desk, monkeypatch):  # noqa: F811
     assert [row["od"]["step"] for row in listed(desk.sara)] == [None, 2]
     shown = read(desk.omar, one)["od"]
     assert (shown["step"], shown["route"], shown["actions"]) == (1, ["x"], ["assign"])
-    assert read(desk.omar, two)["od"]["route"] == []
+    assert read(desk.omar, two)["od"]["route"] != ["x"]
 
 
 @pytest.mark.fr("FR-04.13")

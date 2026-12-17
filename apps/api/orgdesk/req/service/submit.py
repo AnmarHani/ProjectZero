@@ -8,6 +8,7 @@ from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.items import values
 from orgdesk.req import events, queues, types
 from orgdesk.req.models import Request, Status
+from orgdesk.req.service import approval
 from orgdesk.req.service.base import locked, set_status
 from orgdesk.req.service.drafts import is_theirs
 
@@ -59,7 +60,7 @@ def _submit(user, request_id, key):
         request.save()
         _record("request.submitted", request, user)
         events.emit("submitted", request, user)
-        set_status(request, Standard.OPEN, user)
+        approval.start(request, user)
     return request
 
 

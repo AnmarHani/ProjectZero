@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 from importlib import import_module
+from uuid import uuid4
 
 import pytest
 from django.apps import apps
@@ -10,6 +11,7 @@ from django.utils import timezone
 
 from orgdesk.org import access, changes, departments, projector, roles
 from orgdesk.org.models import Grant, Role
+from orgdesk.req.models import Decision
 from orgdesk.tests.give import give
 from plane.db.models import (
     APIToken,
@@ -192,6 +194,27 @@ def test_g6_a_request_has_no_relations(queue, project):
     relation = IssueRelation.objects.create(issue=tasks[0], related_issue=tasks[1], project=project)
     with pytest.raises(IntegrityError, match="Guard G6"), transaction.atomic():
         IssueRelation.objects.filter(id=relation.id).update(related_issue=request)
+
+
+@pytest.mark.fr("FR-12.12")
+def test_g5_a_decision_stays_as_it_was_made(db):
+    decision = Decision(
+        request_id=uuid4(), step_id=uuid4(), assignment_id=uuid4(), decided_by=uuid4(), decision="approve"
+    )
+    decision.save(force_insert=True)
+    row = Decision.objects.system("test").filter(pk=decision.pk)
+    for write in (lambda: row.update(decision="reject"), row.delete, decision.save, decision.delete):
+        with pytest.raises(IntegrityError, match="Guard G5"), transaction.atomic():
+            write()
+    assert row.get().decision == "approve"
+    for values, rule in {
+        ("assignment_id", decision.assignment_id): "assignment_id",
+        ("decision", "reject"): "od_req_decision_says_why",
+        ("decision", "send_back"): "od_req_decision_says_why",
+    }.items():
+        fields = {name: uuid4() for name in ("request_id", "step_id", "assignment_id", "decided_by")}
+        with pytest.raises(IntegrityError, match=rule), transaction.atomic():
+            Decision(**{**fields, "decision": "approve", **dict([values])}).save(force_insert=True)
 
 
 def test_g3_and_g6_can_be_removed(queue, project, make_user):

@@ -15,6 +15,8 @@ ALLOW = {
     "type_draft": {"department_manager"},
     "request_open": {"requester", "resolver", "department_manager"},
     "request_draft": {"requester"},
+    # It waits at its first step. Whoever decides later does not know of it yet, and neither does the resolver.
+    "request_waiting": {"requester", "approver", "department_manager"},
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.

@@ -2,8 +2,18 @@
 
 """The approval steps of a request type, in order. They are part of its draft and its versions."""
 
+from functools import reduce
+from operator import or_
+
+from django.db.models import Q
+
+from orgdesk.core import i18n
+from orgdesk.core.permissions import DEPARTMENT
 from orgdesk.org import people
-from orgdesk.org.models import Group
+from orgdesk.org.access import reach, usage
+from orgdesk.org.models import Group, GroupMember
+from orgdesk.org.views.members import MEMBER_COUNT
+from orgdesk.req.models import RequestType
 
 MOST_STEPS, MOST_APPROVERS = 10, 50
 RULES = ("all", "any")
@@ -26,5 +36,62 @@ def missing(steps):
             yield {"code": "approver_gone", "key": step["key"]}
 
 
+def as_written(steps, department):
+    """The steps as whoever sends a request is told before: people by name, groups by name and size, and the roles in
+    words. Who it will be is worked out when the request is sent."""
+    locale = i18n.current_locale()
+    place = i18n.label(department.name_en, department.name_ar, locale)
+    called = {role: (i18n.t(f"approvals.role.{role}", locale, department=place), None) for role in ROLES}
+    active = people.active().filter(id__in=_ids(steps, "person"))
+    called |= {str(id): (name, None) for id, name in active.values_list("id", "display_name")}
+    groups = Group.objects.labelled(locale).annotate(size=MEMBER_COUNT).filter(id__in=_ids(steps, "group"))
+    called |= {str(group.id): (group.label, group.size) for group in groups}
+    return [
+        {
+            "number": number,
+            "name": i18n.name(step["name"]["en"], step["name"]["ar"], locale),
+            "rule": step["rule"],
+            "approvers": [
+                {"label": called[key][0], "count": called[key][1]}
+                for one in step["approvers"]
+                if (key := one.get("role") or one["id"]) in called
+            ],
+        }
+        for number, step in enumerate(steps, 1)
+    ]
+
+
 def _ids(steps, kind):
     return [approver["id"] for step in steps for approver in step["approvers"] if approver["kind"] == kind]
+
+
+def _names(kind, ids, column="current_version__definition"):
+    """That the steps of a request type, as they are published, name one of these people or groups."""
+    lines = [{"chain": {"steps": [{"approvers": [{"kind": kind, "id": str(id)}]}]}} for id in ids]
+    return reduce(or_, (Q(**{f"{column}__contains": line}) for line in lines), Q(pk__in=[]))
+
+
+def _approves(kind, ids):
+    types = RequestType.objects.filter(_names(kind, ids)).values_list("id", "department_id")
+    return {reach.Part("approves", id, (DEPARTMENT, department_id)) for id, department_id in types}
+
+
+# Apart, because who is named stays an approver after leaving the group that is named too.
+reach.register_provider("approver_of", lambda user_id: _approves("person", [user_id]))
+reach.register_provider(
+    "approver_of_by_group",
+    lambda user_id: _approves("group", GroupMember.objects.filter(user=user_id).values_list("group", flat=True)),
+)
+
+
+@usage.register_source
+def _uses(group):
+    """One line for each department, as for the lists of its request types. A draft counts too: it could not be
+    published without the group."""
+    types = RequestType.objects.filter(_names("group", [group.id]) | _names("group", [group.id], "draft"))
+    for department_id in types.values_list("department_id", flat=True).distinct():
+        yield {
+            "kind": "request_type",
+            "place": {DEPARTMENT: department_id},
+            "role": i18n.t("approvals.group_decides"),
+        }

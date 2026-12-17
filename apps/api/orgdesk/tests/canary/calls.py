@@ -177,7 +177,7 @@ COUNT_ROUTES = {
     ("requester", "POST api/od/requests/"): "The only one who may send the request type",
     **{
         (person, name): _OPENS_IT
-        for person in ("requester", "resolver", "department_manager")
+        for person in ("requester", "resolver", "department_manager", "approver")
         for name in (
             "GET api/od/requests/<str:ref>/",
             "PATCH api/od/requests/<str:ref>/",
@@ -257,16 +257,19 @@ def all_calls(canary):
 
 def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
-    request that is still a draft, both requests by their number, and those of the other project's content in an
-    address of this project."""
+    requests that are a draft or wait for approval, all requests by their number, the type with approval steps, and
+    those of the other project's content in an address of this project."""
     yield ids
     if "<uuid:page_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "page": ids.private_page})
     if "<uuid:request_id>" in route or "<str:ref>" in route:
-        yield SimpleNamespace(**{**vars(ids), "request": ids.request_draft})
+        for request in (ids.request_draft, ids.request_waiting):
+            yield SimpleNamespace(**{**vars(ids), "request": request})
     if "<str:ref>" in route:
-        for number in (ids.request_number, ids.request_draft_number):
+        for number in (ids.request_number, ids.request_draft_number, ids.request_waiting_number):
             yield SimpleNamespace(**{**vars(ids), "request": number})
+    if "<uuid:type_id>" in route:
+        yield SimpleNamespace(**{**vars(ids), "request_type": ids.type_with_steps})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
 

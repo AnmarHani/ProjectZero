@@ -111,14 +111,26 @@ def department_member_not_resolver(canary):
 
 @persona
 def requester(canary):
-    """Wrote both requests, and is the only one who may send the request type."""
+    """Wrote all the requests, and is the only one who may send the request types."""
     return sign_in(canary.people["requester"])
 
 
 @persona
 def resolver(canary):
-    """On the list of the request type."""
+    """On the list of both request types."""
     return sign_in(canary.people["resolver"])
+
+
+@persona
+def approver(canary):
+    """Decides at the first step of the request that waits."""
+    return sign_in(canary.people["approver"])
+
+
+@persona
+def approver_of_later_step(canary):
+    """Will decide at its second step."""
+    return sign_in(canary.people["approver_of_later_step"])
 
 
 @persona

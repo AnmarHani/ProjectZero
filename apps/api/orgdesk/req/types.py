@@ -214,12 +214,7 @@ def _missing(type):
         ]
         if question["type"] == "dropdown" and not question["options"]:
             problems.append({"code": "dropdown_without_options", "key": question["key"]})
-    steps = type.draft["chain"]["steps"]
-    problems += chain.missing(steps)
-    if steps:
-        # Until TK-113 makes requests wait, a request would go past its approvers.
-        problems.append({"code": "steps_not_ready"})
-    return problems
+    return [*problems, *chain.missing(type.draft["chain"]["steps"])]
 
 
 def _save_changed(ch, type, parts, before=None, after=None):

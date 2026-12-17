@@ -4,7 +4,7 @@
 
 from orgdesk.core import audit
 from orgdesk.core.errors import Conflict
-from orgdesk.org import audience
+from orgdesk.org import audience, people
 from orgdesk.org.access import limits, usage
 from orgdesk.org.models import Group, GroupMember
 
@@ -13,6 +13,12 @@ audit.register_action("group.renamed", "group")
 audit.register_action("group.deleted", "group")
 audit.register_action("group.member_added", "group", keys=("user_id",))
 audit.register_action("group.member_removed", "group", keys=("user_id",))
+
+
+def member_ids(group_id):
+    """The IDs of the active people in it. Nobody is in a group that is gone."""
+    inside = GroupMember.objects.filter(group=group_id).values("user")
+    return set(people.active().filter(id__in=inside).values_list("id", flat=True))
 
 
 def create(ch, *, name_en="", name_ar=""):

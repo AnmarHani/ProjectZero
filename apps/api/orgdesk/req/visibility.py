@@ -5,7 +5,7 @@
 from functools import reduce
 from operator import or_
 
-from django.db.models import Case, Exists, Q, Value, When
+from django.db.models import Case, Exists, OuterRef, Q, Value, When
 
 from orgdesk.core.permissions import (
     DEPARTMENT,
@@ -16,9 +16,13 @@ from orgdesk.core.permissions import (
 )
 from orgdesk.org import access, audience, people
 from orgdesk.org.access.read import emergency_access
-from orgdesk.req.models import Request
+from orgdesk.req.models import Assignment, Request
 
 NOBODY = Q(pk__in=[])
+
+State = Assignment.State
+# Whoever was asked keeps access after the decision, also after one that somebody else made.
+APPROVES = (State.WAITING, State.DECIDED, State.SUPERSEDED)
 
 
 def predicate(user_id):
@@ -38,6 +42,7 @@ def _lines(user_id):
     """A draft belongs to who writes it. So every line but the first needs the time when the request was sent."""
     audiences = audience.audiences_of(user_id)
     sent = Q(submitted_at__isnull=False)
+    asked = Assignment.objects.asked(user_id).filter(state__in=APPROVES, request=OuterRef("pk"))
     admin = sent if access.can(user_id, ORG_REQUESTS_READ_SHARED, {ORGANIZATION: True}) else NOBODY
 
     def where(permission):
@@ -45,6 +50,7 @@ def _lines(user_id):
 
     return {
         "requester": Q(requester=user_id) | Q(submitted_by=user_id),
+        "approver": sent & Q(Exists(asked)),
         # Not before it is open: what was rejected or cancelled on the way never reaches the one who does the work.
         "resolver": sent
         & Q(opened_at__isnull=False, type__resolver_audience__in=audiences)
