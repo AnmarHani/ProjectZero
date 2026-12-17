@@ -10,6 +10,7 @@ from orgdesk.core import i18n
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.org import changes, identity, invitations
 from orgdesk.org.identity import resolve_user
+from orgdesk.org.models import Provider
 from orgdesk.tests.give import ORG, give
 from orgdesk.tests.unit.test_mail import configure
 from plane.authentication.adapter.error import AuthenticationException
@@ -25,10 +26,10 @@ PASSWORD = "Correct-Horse-7-Battery"
 
 
 @pytest.fixture(autouse=True)
-def installed(monkeypatch, settings, workspace):
+def installed(monkeypatch, workspace):
     monkeypatch.setattr(app, "send_task", lambda *args, **kwargs: None)
     monkeypatch.setattr("plane.authentication.rate_limit.authentication_throttle_allows", lambda request: True)
-    settings.OD_GOOGLE_DOMAINS = ["example.org"]
+    Provider.objects.create(provider="google", allowed_domains=["example.org"])
     configure(IS_GOOGLE_ENABLED="1", GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="x")
     Instance.objects.create(
         instance_name="x", instance_id="x", current_version="x", last_checked_at=timezone.now(), is_setup_done=True
@@ -147,8 +148,8 @@ def test_a_linked_account_that_left_the_organizations_google_is_refused_too(sara
 
 
 @pytest.mark.fr("FR-05.2")
-def test_nobody_comes_in_with_google_while_no_domain_is_approved(sara, google, settings):
-    settings.OD_GOOGLE_DOMAINS = []
+def test_nobody_comes_in_with_google_while_no_domain_is_approved(sara, google):
+    Provider.objects.update(allowed_domains=[])
     assert refusal(google()) == refusal(google(hd=None)) == "DOMAIN_NOT_ALLOWED"
 
 

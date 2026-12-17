@@ -61,13 +61,29 @@ def apply(configurations, incoming):
 
 
 def set_values(actor, values, *, action):
-    """Write configuration keys by the same rules, create those that do not exist, and log what changed.
+    """Write configuration keys and log what changed.
 
     The entry holds the names of the changed keys as "keys", and the values before and after of those that are not
     secret. Register `action` with "keys" and with each key whose value the log may show.
     """
     from orgdesk.core import audit  # Plane's own tests load this module without our apps, so without our tables
 
+    with transaction.atomic():
+        changed = write(values)
+        if not changed:
+            return
+        shown = [row for row in changed if not row.is_encrypted]
+        audit.record(
+            action,
+            actor=actor,
+            before={row.key: row.value_before for row in shown},
+            after={"keys": sorted(row.key for row in changed), **{row.key: row.value for row in shown}},
+        )
+
+
+def write(values):
+    """The same for a caller that keeps its own log. Follows the rules of `apply`, and creates keys that do not exist.
+    Returns the rows that changed, with the old value of each as `value_before`."""
     with transaction.atomic():
         for key in values:
             planes = PLANES.get(key, {})
@@ -81,17 +97,12 @@ def set_values(actor, values, *, action):
         rows = InstanceConfiguration.objects.select_for_update()
         before = {row.key: row.value for row in rows}
         changed = [row for row in apply(rows.filter(key__in=values), values) if row.value != before[row.key]]
-        if not changed:
-            return
-        InstanceConfiguration.objects.bulk_update(changed, ["value"])
-        shown = [row for row in changed if not row.is_encrypted]
-        audit.record(
-            action,
-            actor=actor,
-            before={row.key: before[row.key] for row in shown},
-            after={"keys": sorted(row.key for row in changed), **{row.key: row.value for row in shown}},
-        )
-        transaction.on_commit(_clear_planes_cache)
+        for row in changed:
+            row.value_before = before[row.key]
+        if changed:
+            InstanceConfiguration.objects.bulk_update(changed, ["value"])
+            transaction.on_commit(_clear_planes_cache)
+        return changed
 
 
 def _clear_planes_cache():

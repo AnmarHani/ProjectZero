@@ -20,7 +20,7 @@ from orgdesk.core.mail_models import Email
 from orgdesk.core.models import OrgSettings
 from orgdesk.org import access, changes, invitations, people, projector, roles
 from orgdesk.org.gate.disabled import DISABLED
-from orgdesk.org.models import Department, Group, Invitation, Person
+from orgdesk.org.models import Department, Group, Invitation, Person, Provider
 from orgdesk.tests.give import ORG, give, take
 from orgdesk.tests.unit.test_mail import Relay, configure, run_jobs_now
 from plane.authentication.provider.oauth.google import GoogleOAuthProvider
@@ -142,10 +142,10 @@ def sign_in(email=SARA):
 
 
 @pytest.fixture
-def google(monkeypatch, settings):
+def google(monkeypatch):
     """`google("sara@example.com")`: comes back from Google with this address. Returns where the browser is sent."""
     configure(IS_GOOGLE_ENABLED="1", GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="x")
-    settings.OD_GOOGLE_DOMAINS = ["example.com", "example.org"]
+    Provider.objects.create(provider="google", allowed_domains=["example.com", "example.org"])
 
     def come_back(email, verified=True):
         told = {"email": email, "verified_email": verified, "id": email.lower(), "hd": "example.com"}

@@ -67,7 +67,6 @@ MATRIX = {
 # TK-077 empties this list.
 PENDING = {
     "org.settings.manage": "TK-035",
-    "org.signin.manage": "TK-045",
     "org.email.manage": "TK-059",
     "org.ai.manage": "TK-062",
     "org.audit.read": "TK-064",

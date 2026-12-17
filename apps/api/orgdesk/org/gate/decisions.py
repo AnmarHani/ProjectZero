@@ -404,7 +404,6 @@ _add(
         "sign-out/": "POST",
         "get-csrf-token/": "GET",
         "google/": "GET",
-        "google/callback/": "GET",
         "email-check/": "POST",
         "forgot-password/": "POST",
         "reset-password/<uidb64>/<token>/": "POST",

@@ -7,12 +7,12 @@ provider, and only when the provider has verified it and it is on an approved do
 is given to the next person, the ID never is.
 """
 
-from django.conf import settings
 from django.db import transaction
 
 from orgdesk.core import audit, notify
 from orgdesk.core.permissions import ORG_SIGNIN_MANAGE, ORGANIZATION
 from orgdesk.org import access
+from orgdesk.org.models import Provider
 from plane.authentication.adapter.error import AUTHENTICATION_ERROR_CODES, AuthenticationException
 from plane.db.models import Account, User
 
@@ -29,7 +29,7 @@ audit.register_action("signin.refused_domain", "signin", keys=("provider", "doma
 
 
 def approved_domains(provider):
-    return settings.OD_GOOGLE_DOMAINS if provider == GOOGLE else []
+    return Provider.objects.filter(provider=provider).values_list("allowed_domains", flat=True).first() or []
 
 
 def domain_of(email):
@@ -40,6 +40,11 @@ def is_member(provider, hd, domains):
     """Whether the provider says that the account belongs to the organization. Anybody can open a Google account of
     their own with a work address, and keep it after they left. Only `hd` tells it from one of the organization's."""
     return bool(domains) and (provider != GOOGLE or (hd or "").lower() in domains)
+
+
+def is_allowed(provider, email, hd, domains):
+    """Whether the address of the account counts."""
+    return is_member(provider, hd, domains) and domain_of(email) in domains
 
 
 def resolve_user(provider, provider_account_id, email, email_verified, hd=None):
@@ -65,7 +70,7 @@ def _find(provider, provider_account_id, email, email_verified, hd):
 
     if not email_verified:
         raise _refusal("OAUTH_PROVIDER_UNVERIFIED_EMAIL", email)
-    if domain_of(email) not in domains:
+    if not is_allowed(provider, email, hd, domains):
         raise _wrong_domain(provider, email, domains)
     user = User.objects.filter(email=email).first()
     if user and user.accounts.filter(provider=provider).exists():

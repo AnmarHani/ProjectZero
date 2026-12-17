@@ -6,6 +6,7 @@ from orgdesk.org.models.grant import Grant, ItemAccess
 from orgdesk.org.models.group import Group, GroupMember
 from orgdesk.org.models.invitation import Invitation
 from orgdesk.org.models.person import Person
+from orgdesk.org.models.provider import Provider
 from orgdesk.org.models.role import Role
 
 __all__ = [
@@ -19,5 +20,6 @@ __all__ = [
     "Invitation",
     "ItemAccess",
     "Person",
+    "Provider",
     "Role",
 ]
