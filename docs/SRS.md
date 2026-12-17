@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.4
+version: 1.5
 ---
 
 # Software requirements
@@ -33,7 +33,7 @@ Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 32 features in section 5.
+**In:** the 33 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
@@ -89,6 +89,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-30](specs/FR-30-email-delivery.md) | Email delivery through an SMTP relay | Must | M1 |
 | [FR-31](specs/FR-31-ai-server.md) | Our own AI server for writing help | Should | M1 |
 | [FR-32](specs/FR-32-ai-task-assistant.md) | AI task assistant | Should | M2 |
+| [FR-33](specs/FR-33-meetings.md) | Meetings as a work item type, created from Calendly bookings | Should | M2 |
 
 ## 6. Milestones
 
@@ -96,7 +97,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 |---|---|---|
 | **M0** Setup | Plane running safely, these requirements | You approve this document |
 | **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
-| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32 | A department manager builds a "New device" form without a developer |
+| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32, FR-33 | A department manager builds a "New device" form without a developer |
 | **M3** Requests | FR-11 to FR-16, FR-18 | A request passes two steps, is sent back, resubmitted, approved, resolved and rated |
 | **M4** Dashboards and automation | FR-17, FR-19, FR-20 | A dashboard shows average resolution time and spend by department |
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | A project manager exports a branded client PDF |
@@ -154,6 +155,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-12-17 | At the owner's request: a work item type "Meeting", and meetings booked in Calendly become such work items by themselves (FR-33, M2). Accepted as proposed. The system reads Calendly's API for this, which is one more connection to the outside; it sends no data about people, projects or work (NFR-06). |
 | 1.4 | 2026-12-17 | Design review 2: FR-02.6 shows totals only, FR-17.4 keeps request text out of linked tasks, FR-32.10 records nothing about personal tasks, FR-32.11 names two more places. Each change tightens privacy or names what the design already does. |
 | 1.3 | 2026-12-17 | Design review 1: conflicts between criteria resolved by rewording FR-02.6, FR-04.6, FR-04.13, FR-04.14, FR-06.3, FR-09.6, FR-13.3, FR-13.6, FR-14.1, FR-16.1, FR-17.4, FR-20.10, FR-29.3 and A-10. No privacy rule was loosened and no owner decision changed. |
 | 1.2 | 2026-12-17 | At the owner's request: features are built into Plane's existing pages (NFR-15, FR-29.4), Plane's promotions are removed (FR-01.6 to 01.8), and an AI task assistant is added (FR-32). Review findings added FR-31.12 to 31.14. |

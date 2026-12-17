@@ -888,6 +888,147 @@ Each row names the Plane page it extends or the new page it is. The layout decis
 | CSV import and export | 28 | CsvImportWizard; Plane's exporter (`apps/web/components/exporter/export-modal.tsx:47`) | Three steps on one page: match columns, preview with problems, import. "Undo import" stays on the result for 24 hours. |
 | About | 01.5 | A dialog from the help menu | Product name, version, licence (AGPL-3.0) and the source code link. Branding cannot hide it. |
 
+### 8.24 Meetings and the Calendly page (FR-33)
+
+Added on 2026-12-17. Architecture and data are in `design.md` section 11.12. A Meeting is a work item, so it lives in Plane's work item places and adds one section to them. The only new page is a settings page, the eighth in the list of 6.1: Plane has no page for a connection to another product once Webhooks and Integrations are hidden (5.4).
+
+**Lives in:** the page "Meetings" of the workspace settings (`apps/web/orgdesk/settings/meetings/`), after "AI"; Plane's "New work item" window, Properties panel, peek view, list, board, table and calendar layouts (`apps/web/orgdesk/meetings/`).
+
+```
+Settings > Meetings
+Meetings booked in Calendly can become work items of the type Meeting in your projects.
+
+Calendly
+Connected as Mona Aziz since 17 Dec 2026.                    [Test the connection]  [Disconnect]
+Personal access token   [ ••••••••  saved ]  Enter a new one to replace it.   [Replace token]
+(i) Calendly was last read at 10:45. 38 meetings follow Calendly.                    [Read now]
+
+Where booked meetings go                                              [Read the list again]
+A booking of a linked event type becomes a Meeting in that project. Bookings of all other
+event types are ignored, and nothing about them is kept.
+Event type in Calendly        Owner            Project
+Client kickoff                Sales team       [ Acme rollout       v ]
+30 minute meeting             Sara Haddad      [ Not linked         v ]
+Quarterly review              Omar Khalil      [ Key accounts       v ]   Switched off in Calendly
+Changes on this page go to the audit log. Names and addresses of people who book never do.
+```
+
+- **The page before a connection** shows only the token field, the sentence that says what the token is used for, and "Connect". The sentence stands above the button, because consequences come before the action (`voice.md`).
+- **Chosen:** the result of "Connect" and of "Test the connection" inline under the field, as on the Email page (8.15), with one fixed sentence per failure. **Rejected:** a toast, because the admin needs the text while creating a new token in Calendly.
+- **Chosen:** one table of event types with a project select in each row. **Rejected:** a list of links with an "Add link" dialog: the admin would have to know the event types by heart, and an unlinked one would be invisible.
+- **Linking asks first.** The dialog names who will see the participants and that the project's managers are told. Removing a link and disconnecting ask too, and say what stays.
+- The project select uses Plane's project dropdown. It lists the projects the admin may name (`design.md` 11.12). Token field and event type names stay left to right in Arabic; names typed in Calendly use `dir="auto"`.
+- **Empty:** no event types yet. **Loading:** skeleton rows. **Error:** the saved links with a line that Calendly could not be read. **No access:** the page is absent from the settings list.
+
+**The Meeting in Plane's window and panel.**
+
+```
++-- New meeting ------------------------------------------------------------+
+| [ Acme rollout v ]  ( Work item | Meeting )                                |
+| Kickoff with Acme                                                          |
+| Description…                                                               |
+| [State] [Priority] [Assignees] [Labels] [Start date] [Due date] …          |
+| Meeting                                                                    |
+| Starts *  [ 19 Jan 2027 ] [ 10:00 ]      Ends *  [ 19 Jan 2027 ] [ 10:30 ] |
+| Place     [                    ]         Join link [ https://…          ]  |
+| Participants   Lina Mansour  lina@acme.example  [Remove]   [Add a participant] |
+|                                                [ Discard ]  [ Save ]       |
++----------------------------------------------------------------------------+
+
+Properties                                   (item page and peek view)
+…Plane's rows: State, Assignees, Priority, Start date, Due date…
+Meeting
+  Starts        Tue 19 Jan 2027, 10:00
+  Ends          Tue 19 Jan 2027, 10:30        Times are shown in your time zone, Asia/Riyadh.
+  Place         Zoom                          [Join]
+  Hosts in Calendly   Sara Haddad, Omar Khalil
+  Participants  Lina Mansour  lina@acme.example   > Answers
+                Huda Al-Sayed  In your organization
+  Booked in Calendly. Time, place and participants are changed there.
+```
+
+- **The switch** "Work item | Meeting" is a propel segmented control beside Plane's project chip. It shows when a project is chosen, and not for a request type or a personal task. With "Meeting" the window's title is "New meeting", and the block appears under Plane's property chips, where the custom fields of TK-205 are. Start and due date chips follow the block as the person types, so the window never shows two different days.
+- **The inputs are those of the custom fields** (TK-203): date and time, link. The end starts 30 minutes after the start. Nothing here is a new component: the section is Plane's `IssueDetailSidebarGroup` with `SidebarPropertyListItem` rows.
+- **A Meeting that follows Calendly is read-only in this section**, with the last line of the picture as the reason. Title, description, status, labels, assignees and comments stay editable.
+- **Moved and cancelled** are one line each at the top of the section, with Plane's warning and danger text colours and an icon, never colour alone: "Moved in Calendly on 12 Jan. It was Tue 19 Jan, 10:00." and "Cancelled in Calendly on 12 Jan by the person who booked. Reason: …".
+- **Participants** show name and email. A participant whose address is an account shows that person's name and "In your organization". "Answers" opens what the person wrote when booking. Above 50, the last line is "and 12 more".
+- **Rows.** List, board and table rows get one chip after Plane's date chips, "10:00 to 10:30", and "Join" when there is a link; both are Plane's property chips. The calendar block shows the start time before the title. Plane's state chip already says Cancelled. The type is not drawn as an icon of its own in this version: the chip is what tells a Meeting from a task.
+- **States.** Loading: the section shows two skeleton rows. Error: "Could not load the meeting. Retry." in the section; Plane's part of the item still works. Saving fails after the item was created: the toast of the table below, with "Open". No access: the section is absent, like the item.
+- **Phone.** The block is one column. The time chip is the first chip to stay when a row is narrow.
+- **Chosen:** a section of the Properties panel. **Rejected:** a tab or a page "Meetings", because the calendar layout with a filter is that page already (rule 3 of section 1).
+
+**Every text, in both languages.** Namespace `od-meetings` on the web; the server's failures and notices are in `locale/{en,ar}/meetings.json`. Calendly, Zoom and the scope names stay in Latin letters and are isolated. The Arabic follows `voice.md`: verbal nouns on buttons, no verb that agrees with a person, and no word for "successfully". A person who booked is «صاحب الحجز», a host is «المضيف», a participant is «مشارك», and an event type is «نوع الحدث»; these four are new terms for `research/arabic-terms.md` and wait for the native reviewer like the rest (FR-07.6).
+
+| Where | English | Arabic |
+|---|---|---|
+| Page name, type name | Meetings · Meeting | الاجتماعات · اجتماع |
+| Page, first line | Meetings booked in Calendly can become work items of the type Meeting in your projects. | الاجتماعات المحجوزة عبر Calendly يمكن أن تصبح عناصر عمل من نوع «اجتماع» في مشاريعكم. |
+| Not connected | Calendly is not connected. | Calendly غير مرتبط. |
+| Token field | Personal access token | رمز الوصول الشخصي |
+| Token help | Create it in Calendly as an owner or admin of your Calendly organization, with the scopes users:read, event_types:read and scheduled_events:read. | يُنشأ في Calendly بحساب مالك مؤسستكم هناك أو أحد مسؤوليها، بالنطاقات users:read و event_types:read و scheduled_events:read. |
+| Before connecting | With this token {product} reads the upcoming meetings of your whole Calendly organization every 15 minutes. It keeps only meetings of event types that you link to a project below. | بهذا الرمز يقرأ {product} كل 15 دقيقة الاجتماعات القادمة لمؤسستكم كلها في Calendly، ولا يحتفظ إلا باجتماعات أنواع الأحداث التي تُربط بمشروع في الأسفل. |
+| Buttons | Connect · Replace token · Test the connection · Disconnect · Read now · Read the list again | ربط · استبدال الرمز · اختبار الاتصال · قطع الاتصال · قراءة الآن · قراءة القائمة من جديد |
+| While checking | Checking the token with Calendly. | جارٍ التحقق من الرمز لدى Calendly. |
+| Connected | Connected as {name} since {date}. | مرتبط بحساب {name} منذ {date}. |
+| Saved token | A token is saved. Enter a new one to replace it. | يوجد رمز محفوظ، ولاستبداله يُكتب رمز جديد. |
+| Test passed | It works. Calendly answered as {name}, and the token can read the event types and meetings of the whole organization. | الاتصال يعمل. أجاب Calendly بحساب {name}، والرمز يتيح قراءة أنواع الأحداث واجتماعات المؤسسة كلها. |
+| Token refused | Calendly refused the token. Check that it was copied whole and has not been revoked. | رفض Calendly الرمز. يلزم التأكد من نسخه كاملًا ومن أنه لم يُلغَ. |
+| Scope missing | The token lacks a scope: {scopes}. Create a new token that has it. | ينقص الرمز نطاق: {scopes}. يلزم إنشاء رمز جديد يتضمنه. |
+| Not an admin's token | This token cannot read the whole organization. Use the token of an owner or admin of your Calendly organization. | هذا الرمز لا يتيح قراءة المؤسسة كلها. يلزم رمز مالك مؤسستكم في Calendly أو أحد مسؤوليها. |
+| Not reachable | Calendly could not be reached from this server. Check that the server may open api.calendly.com. | تعذر الوصول إلى Calendly من هذا الخادم. يلزم التأكد من أن الخادم مسموح له بفتح api.calendly.com. |
+| No usable answer | Calendly did not give a usable answer. Try again in a few minutes. | لم يُعطِ Calendly إجابة صالحة. يمكنك المحاولة بعد دقائق. |
+| Another organization | This token belongs to another Calendly organization. Disconnect first, then connect the new one. | هذا الرمز يخص مؤسسة أخرى في Calendly. يلزم قطع الاتصال أولًا ثم ربط المؤسسة الجديدة. |
+| Status, good | Calendly was last read at {time}. Meetings that follow Calendly: {count}. | آخر قراءة من Calendly في {time}. عدد الاجتماعات التي تتبع Calendly: {count}. |
+| Status, failing | Calendly has not answered since {time}. The next try is at {next}. Meetings already here stay as they are. | لم يُجب Calendly منذ {time}. المحاولة التالية في {next}. الاجتماعات الموجودة هنا تبقى كما هي. |
+| Status, refused | Calendly refused the token on {time}. Reading has stopped. Enter a new token. | رفض Calendly الرمز في {time} فتوقفت القراءة. يلزم إدخال رمز جديد. |
+| Status, unreadable | The saved token can no longer be read. Enter it again. | تعذرت قراءة الرمز المحفوظ. يلزم إدخاله من جديد. |
+| Read now, toast | Calendly is being read now. | تجري قراءة Calendly الآن. |
+| Read now, too soon | Calendly was read less than a minute ago. | قُرئ Calendly قبل أقل من دقيقة. |
+| Disconnect dialog | Disconnect Calendly? The token and all links to projects are deleted. Meetings already created stay in their projects. They no longer follow changes made in Calendly, and their time and place can then be changed here. | قطع الاتصال بـ Calendly؟ يُحذف الرمز وجميع الروابط بالمشاريع. الاجتماعات التي أُنشئت تبقى في مشاريعها، ولا تتبع بعد ذلك ما يتغير في Calendly، ويمكن عندئذ تعديل وقتها ومكانها هنا. |
+| Disconnected, toast | Calendly is disconnected. | تم قطع الاتصال بـ Calendly. |
+| Links, heading | Where booked meetings go | أين تذهب الاجتماعات المحجوزة |
+| Links, about | A booking of a linked event type becomes a Meeting in that project. Bookings of all other event types are ignored, and nothing about them is kept. | حجز من نوع حدث مربوط يصبح اجتماعًا في ذلك المشروع. الحجوزات من سائر الأنواع تُتجاهل ولا يُحفظ عنها شيء. |
+| Columns | Event type in Calendly · Owner · Project | نوع الحدث في Calendly · صاحبه · المشروع |
+| Select, empty | Not linked | غير مربوط |
+| Row marks | Switched off in Calendly · No longer in Calendly · This project is archived. New meetings are not created. | موقوف في Calendly · لم يعد موجودًا في Calendly · هذا المشروع مؤرشف، فلا تُنشأ اجتماعات جديدة. |
+| Link dialog | Link "{type}" to {project}? Upcoming meetings of this type, up to 60 days ahead, appear in {project} within 15 minutes, and every new booking after that. Everyone who can open {project} will see the names, email addresses and answers of the people who booked. The project's managers are told. | ربط «{type}» بمشروع {project}؟ الاجتماعات القادمة من هذا النوع، حتى 60 يومًا، تظهر في {project} خلال 15 دقيقة، ثم كل حجز جديد. كل من يستطيع فتح {project} سيرى أسماء أصحاب الحجز وعناوين بريدهم وإجاباتهم. ويُبلَّغ مديرو المشروع. |
+| Link dialog, moving | Meetings already in {old} stay there. | الاجتماعات الموجودة في {old} تبقى فيه. |
+| Unlink dialog | Remove the link of "{type}"? New bookings of this type are ignored from now on. Meetings already in {project} stay there and no longer follow Calendly. The project's managers are told. | إزالة ربط «{type}»؟ تُتجاهل الحجوزات الجديدة من هذا النوع من الآن. الاجتماعات الموجودة في {project} تبقى فيه ولا تتبع Calendly بعد ذلك. ويُبلَّغ مديرو المشروع. |
+| Dialog buttons | Link · Remove link · Cancel | ربط · إزالة الربط · إلغاء |
+| No event types | Calendly has no event types yet. Create one in Calendly, then read the list again. | لا توجد أنواع أحداث في Calendly حتى الآن. بعد إنشاء نوع هناك تُقرأ القائمة من جديد. |
+| List not read | The list could not be read from Calendly. The links below are the saved ones. | تعذرت قراءة القائمة من Calendly. الروابط أدناه هي المحفوظة. |
+| Foot line | Changes on this page go to the audit log. Names and addresses of people who book never do. | التغييرات في هذه الصفحة تُسجَّل في سجل التدقيق، أما أسماء أصحاب الحجز وعناوينهم فلا تُسجَّل أبدًا. |
+| Permission, on Roles and access | Connect Calendly and choose the projects that booked meetings go to | ربط Calendly واختيار المشاريع التي تذهب إليها الاجتماعات المحجوزة |
+| Notice: refused | Calendly refused the token. Booked meetings no longer arrive. Enter a new token on the Meetings settings page. | رفض Calendly الرمز. لم تعد الاجتماعات المحجوزة تصل، ويلزم إدخال رمز جديد في صفحة إعدادات الاجتماعات. |
+| Notice: failing | Calendly has not answered for an hour. Meetings are not updated until it answers again. The Meetings settings page shows the reason. | Calendly لا يُجيب منذ ساعة. لا تُحدَّث الاجتماعات إلى أن يُجيب من جديد، والسبب معروض في صفحة إعدادات الاجتماعات. |
+| Notice: linked | Calendly meetings now arrive in {project}. {admin} linked the event type "{type}". Each booking becomes a Meeting in this project, with the names and email addresses of the people who booked. | اجتماعات Calendly تصل الآن إلى {project}. ربط من {admin} لنوع الحدث «{type}». كل حجز منه يصبح اجتماعًا في هذا المشروع، مع أسماء أصحاب الحجز وعناوين بريدهم. |
+| Notice: unlinked | Calendly meetings no longer arrive in {project}. {admin} removed the link of the event type "{type}". Meetings already here stay and can be changed here. | اجتماعات Calendly لم تعد تصل إلى {project}. إزالة من {admin} لربط نوع الحدث «{type}». الاجتماعات الموجودة تبقى ويمكن تعديلها هنا. |
+| Window: switch, title | Work item · Meeting · New meeting | عنصر عمل · اجتماع · اجتماع جديد |
+| Section heading | Meeting | الاجتماع |
+| Rows | Starts · Ends · Place · Join link · Hosts in Calendly · Participants | يبدأ · ينتهي · المكان · رابط الانضمام · المضيفون في Calendly · المشاركون |
+| Time zone line | Times are shown in your time zone, {zone}. | الأوقات معروضة بمنطقتك الزمنية، {zone}. |
+| Row chip | {start} to {end} | من {start} إلى {end} |
+| Join | Join | انضمام |
+| Link not ready | The link is not ready yet. Calendly is still creating it. | الرابط غير جاهز بعد، وما زال Calendly ينشئه. |
+| Link failed | Calendly could not create the link. The details are in Calendly. | تعذر على Calendly إنشاء الرابط، والتفاصيل في Calendly. |
+| Phone | Phone call. The number is in Calendly. | مكالمة هاتفية. الرقم في Calendly. |
+| Follows Calendly | Booked in Calendly. Time, place and participants are changed there. | حُجز عبر Calendly، ويُعدَّل الوقت والمكان والمشاركون هناك. |
+| Moved | Moved in Calendly on {date}. It was {old}. | نُقل في Calendly بتاريخ {date}، وكان موعده {old}. |
+| Cancelled | Cancelled in Calendly on {date} by the host. · Cancelled in Calendly on {date} by the person who booked. · Reason: {reason} | أُلغي في Calendly بتاريخ {date} من المضيف. · أُلغي في Calendly بتاريخ {date} من صاحب الحجز. · السبب: {reason} |
+| Participants | Add a participant · Name · Email (optional) · Remove · Answers · In your organization | إضافة مشارك · الاسم · البريد الإلكتروني (اختياري) · إزالة · الإجابات · من داخل المؤسسة |
+| More participants | and {count} more | و{count} آخرون (with the plural forms of the string file) |
+| No participants | Nobody else is listed. | لا مشاركين آخرين. |
+| Outside people | Participants from outside get no account and no message from {product}. | المشاركون من خارج المؤسسة لا يُنشأ لهم حساب ولا تصلهم رسائل من {product}. |
+| Answers removed | Answers are removed 30 days after the meeting. | تُحذف الإجابات بعد 30 يومًا من الاجتماع. |
+| Participants removed | Names and answers were removed 30 days after the meeting was cancelled. | حُذفت الأسماء والإجابات بعد 30 يومًا من إلغاء الاجتماع. |
+| Dates follow | Start date and due date follow the meeting. | تاريخ البدء وتاريخ الاستحقاق يتبعان موعد الاجتماع. |
+| End before start | The end is before the start. Choose a later end. | وقت الانتهاء يسبق وقت البدء. يلزم اختيار وقت انتهاء لاحق. |
+| Too long | A meeting can last 7 days at most. | أقصى مدة للاجتماع 7 أيام. |
+| Too many | A meeting holds 50 participants at most. | أقصى عدد للمشاركين في الاجتماع 50. |
+| Set in Calendly, refused | This meeting was booked in Calendly. Change its time, place and participants there. | حُجز هذا الاجتماع عبر Calendly، ويُعدَّل وقته ومكانه والمشاركون فيه هناك. |
+| Not saved, toast | The work item was created. Its meeting time was not saved. · Open | أُنشئ عنصر العمل، ولم يُحفظ وقت الاجتماع. · فتح |
+| Load failed | Could not load the meeting. Retry. | تعذر تحميل الاجتماع. إعادة المحاولة. |
+
 ## 9. AI screens (FR-31, FR-32) · mockup 9
 
 The organization's server is small. A first answer can take a minute while the model loads, and a long one several minutes. Every AI screen is designed around four moments: waiting, writing, stopping and failing. Three rules hold everywhere.

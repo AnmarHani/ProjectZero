@@ -72,7 +72,7 @@ flowchart LR
   api -->|text a person chose to send| ai[(owner's AI server<br/>OpenAI-compatible)]
 ```
 
-Outbound connections are limited to the SMTP relay, the sign-in provider, the backup target and the AI server the org admin entered. Plane's telemetry, version check, link previews and image search are switched off (section 11.9).
+Outbound connections are limited to the SMTP relay, the sign-in provider, the backup target, the AI server the org admin entered and Calendly while an org admin has connected it. Plane's telemetry, version check, link previews and image search are switched off (section 11.9).
 
 ## 3. Decisions at a glance
 
@@ -1134,7 +1134,7 @@ Jobs that use it: target warnings and breaches, approval reminders and escalatio
 | AI calls to OpenAI's cloud | `plane/app/views/external/base.py:131` | Routes disabled. AI help calls only the server the org admin entered (11.11) |
 | Usage metrics queued again at each API start | Plane's start command | The telemetry flag is forced off, and the task does nothing when it is off |
 
-The only outbound calls that remain are the email relay, the sign-in provider, the backup target and the AI server.
+The only outbound calls that remain are the email relay, the sign-in provider, the backup target, the AI server and, while an org admin has connected it, Calendly (11.12).
 
 ### 11.10 Errors, logging and tests
 
@@ -1262,6 +1262,154 @@ Plane's multi-select is switched off in this edition (`apps/web/hooks/use-bulk-o
 **Failures.** Each has a fixed message: the server cannot be reached; it is still starting; it took too long; the chosen model is no longer offered (org admins are notified once); the text is too long; the server is busy. A failure never leaves anything half saved, because the model saves nothing.
 
 **For the owner's AI server.** Only the API container should be able to reach it, its prompt logging and its own web page should be off, and the model's "thinking" should be off: at this speed, thinking text that we then throw away costs minutes. These are settings of that server, not of ours, and the deployment guide names them.
+
+### 11.12 Meetings and Calendly (FR-33)
+
+Added on 2026-12-17 for SRS 1.5. This section is whole in itself: it names what it adds to the tables of sections 2, 4.1, 6.5, 9.3, 10, 11.9 and 12, and those tables are read together with it.
+
+**What Plane has today.**
+
+| Part | State in `v1.5.2` |
+|---|---|
+| Time of a work item | `start_date` and `target_date` are dates without a time (`plane/db/models/issue.py:147-148`). The calendar layout places an item by `target_date` (`apps/web/components/issues/issue-layouts/calendar/base-calendar-root.tsx:100`) |
+| Type of a work item | `issues.type` points at `issue_types`, which has no endpoint and no screen in this edition. The create serializer takes the key `type`; the web form sends `type_id`, which is ignored (`plane/app/serializers/issue.py:84-117`, `apps/web/components/issues/issue-modal/form.tsx:240`). Neither list rows nor the item detail return the type (`plane/utils/grouper.py:106-130`) |
+| Stubs on the web | `getIssueTypeIdOnProjectChange` and the two custom property functions in the window's provider (`C/issues/issue-modal/provider.tsx:37-54`) |
+| Meetings, calendars of other products | Nothing |
+
+**A Meeting is a Plane work item with one row of ours beside it.** The same pattern as a request (`od_req_request`) and a dependency (`od_proj_dependency`).
+
+| | A. Custom fields of the type (date and time, link, person) | B. Chosen: extension row `od_items_meeting` |
+|---|---|---|
+| Exact time | A date-and-time field per item, in `od_items_value` | Two columns |
+| Only on Meetings | No. A field for one work item type exists only for request types (TK-201); an organization field would show on every task | By construction |
+| Participants | A Person field holds one person, and somebody without an account cannot be a person | A list in the row |
+| Calendly wins for time and place | The general value address (TK-202) would need a lock per item | The row's own address refuses |
+| Data of outside people | Spread over value rows that filters, exports, cards and formulas read | One column that nothing else reads, and that can be emptied |
+| Columns, filters, totals | For free | By day only, through Plane's two dates |
+
+B is chosen. What A would give is kept as far as it is cheap: the row's day is written into Plane's `start_date` and `target_date`, so Plane's calendar, timeline, date filters, date sorting and dashboards by date work for Meetings without a change. A project's own custom fields show on a Meeting as on any work item. The inputs and checks for date-and-time and link are those of the custom fields (`fields.clean`, TK-200; the inputs of TK-203), not second ones.
+
+| Part of a Meeting | Where it is kept | Who writes it |
+|---|---|---|
+| Title | Plane's `name` | Calendly's event name when the Meeting is created, people afterwards |
+| Notes and outcome | Plane's description, with its history and AI help | People only |
+| Status | Plane's state | People. The reading sets the project's first state of the group `cancelled` once, when Calendly cancels |
+| Hosts | Plane's assignees, for hosts who are active accounts with `project.items.write` there. All hosts by name in `hosts` | The reading for those it assigned; people for the rest |
+| Day | Plane's `start_date`, `target_date`: the days of start and end in the organization's time zone | Always the system, from the row |
+| Start, end, place, join link, participants | `od_items_meeting` | Calendly while the Meeting follows it, else people |
+| Type | Plane's `issues.type` = the one `issue_types` row "Meeting" | The system |
+
+**Tables** (app `items`).
+
+| Table | Key columns | Constraints and indexes |
+|---|---|---|
+| `od_items_type` (changed) | New column `key`: empty, or the name of a built-in type. The one built-in row has `key = "meeting"`, category `task`, and neither a project nor a department | Unique `key` where not empty. The check "exactly one of project and department" becomes "exactly one, or a `key` and neither". The row and its `issue_types` row are made at first use, because the workspace does not exist when migrations run |
+| `od_items_meeting` | `issue_id` (one-to-one, may be empty), `starts_at`, `ends_at`, `place_kind` (empty, `physical`, `online`, `phone`, `other`), `place`, `join_url`, `join_state` (empty, `pending`, `failed`), `hosts` `[{name, user_id}]`, `people` `[{kind: invitee or guest, name, email, user_id, answers: [{question, answer}]}]`, `more_people`, `source_event` (Calendly's event URI), `source_type` (its event type URI), `source_updated_at`, `source_people`, `cancelled_at`, `cancelled_by` (`host`, `invitee`), `cancel_reason`, `moved_at`, `moved_from`, `emptied` (nothing, `answers`, `people`) | `ends_at > starts_at`. Unique `issue_id`; unique `source_event`, which is what makes one Meeting per booking (FR-33.20). Index `(starts_at)`. `issue_id` is `SET NULL`: Plane's purge is never stopped (9.6), and a row without an item is what remembers that a deleted Meeting must not come back (FR-33.19) |
+| `od_items_calendly_link` | `event_type` (URI), `name`, `owner`, `project_id`, `created_by` | Unique `event_type`. `project_id` is `CASCADE`. `name` and `owner` are copies, so that the page can show a link while Calendly is down |
+
+The connection is five keys in Plane's configuration table, written with `core.secrets` like the email password and the AI key: `CALENDLY_TOKEN` (encrypted; a line in `secrets.DEPENDENT`), `CALENDLY_ORGANIZATION` (URI), `CALENDLY_ACCOUNT` (the name of the Calendly user the token belongs to), `CALENDLY_CONNECTED_AT` and `CALENDLY_STATUS` (JSON: `state`, `last_ok_at`, `last_try_at`, `failing_since`, `problem`, `told`, and the counts of the last reading).
+
+**A Meeting follows Calendly** when it has a `source_event`, a link exists for its `source_type`, and the connection is on. This is worked out when it is read and stored nowhere, so removing a link or the connection frees its Meetings without a second step (FR-33.28).
+
+**Who connects.**
+
+| | One connection for the organization | A connection per person | Both |
+|---|---|---|---|
+| Secrets kept | 1 | Up to 250 | 251 |
+| What a token can read | Every meeting of the Calendly organization | That person's meetings | — |
+| Work for people | One org admin, once | Each person creates a token in Calendly | — |
+| Calls | One reading for all | One reading per person | — |
+| Pages | One settings page | Plus a page in every profile, its states and its failures | Both |
+
+The organization connection is chosen. Its risk, a token that reads everybody's meetings, is met by what is kept: a booking whose event type is not linked is compared in memory and dropped, and no line of it reaches a table or a log (FR-33.13).
+
+**Where a booking lands.** An event type is linked to one project by a holder of `org.meetings.manage`. No link, no Meeting. Rejected: a personal task of the host for unlinked bookings. It would store every employee's meetings with the people they meet, and a personal task has no time, place or type (9.3), so it would be a second kind of meeting. The projects offered are those the caller may name anyway: all of them with `org.access.manage` (as `GET /api/od/places/`), otherwise the ones the caller can read. The managers of a project are told when a link to it is made or removed, because its members will see the participants.
+
+**Matching people.** One function, `meetings.match(emails)`, compares an address with the sign-in address of an active account that is not a bot, whole and without regard to case. Nothing is ever matched by name. A host's address is the one of their Calendly account, so a matched host may become an assignee. An invitee's or guest's address was typed into a booking form by somebody outside and proves nothing: a match only shows the account's name with "In your organization", and gives no assignment, no subscription, no notice and no access (FR-33.14, FR-33.15). An address that matches nobody creates nothing.
+
+**Outgoing calls.** `orgdesk/items/calendly/client.py` is the only module that talks to Calendly. The pages named were read on 2026-12-17 under `https://developer.calendly.com/api-docs/calendly-api/`.
+
+| Call | When | Scope | What is read from the answer |
+|---|---|---|---|
+| `GET /users/me` | Connect, test | `users:read` | `resource.uri`, `name`, `current_organization` |
+| `GET /event_types?organization=&count=&page_token=` | Connect, test, the settings page | `event_types:read` | `uri`, `name`, `active`, `kind`, `deleted_at`, `profile.type`, `profile.name` |
+| `GET /scheduled_events?organization=&status=active&min_start_time=&max_start_time=&sort=start_time:asc&count=&page_token=` | Connect, test, every reading | `scheduled_events:read` | `uri`, `name`, `status`, `start_time`, `end_time`, `event_type`, `updated_at`, `location` (`type`, `location`, `join_url`, `status`), `event_memberships` (`user_name`, `user_email`), `event_guests` (`email`), `invitees_counter` (`total`, `active`), `cancellation` (`canceler_type`, `reason`, `created_at`), and `pagination.next_page_token` |
+| `GET /scheduled_events/{uuid}` | A known Meeting is missing from the list | `scheduled_events:read` | The same event |
+| `GET /scheduled_events/{uuid}/invitees?count=` | A new or changed Meeting, and a missing one | `scheduled_events:read` | `uri`, `name`, `email`, `status`, `rescheduled`, `old_invitee`, `new_invitee`, `questions_and_answers` (`question`, `answer`) |
+
+Never read into a variable that is kept: `cancel_url`, `reschedule_url`, `text_reminder_number`, `tracking`, `payment`, and the phone number in `location` of a call (FR-33.25).
+
+Guards, each with a test:
+
+- The host is the constant `https://api.calendly.com`. No address taken from an answer is ever opened: the next page is asked for with `next_page_token`, and a URI in an answer is used only as a name, after a check that it starts with the constant and ends in the expected form. Redirects are refused.
+- `httpx` with certificate checks on, `trust_env=False`, 10 seconds to connect and 20 for an answer, and an answer of more than 2 MB is refused. A proxy is used only when the deployment names one in `OD_OUTBOUND_PROXY`. The `api` and the `worker` containers must be allowed to open `api.calendly.com` on port 443.
+- What is sent: the token in the `Authorization` header and the parameters above. Nothing about our people, projects or work items leaves (NFR-06).
+- The token and the answers are never logged; `httpx` logs at warning level as in `ai/client.py`. A failure is kept as a code and an HTTP status.
+- `X-RateLimit-Remaining` and `X-RateLimit-Reset` are read on every answer. At zero, or on 429, the client waits the seconds Calendly names, at most 60, and goes on (FR-33.23).
+- 401 is `token_refused`. 403 with the title `Insufficient scope` is `scope_missing` with Calendly's `required_scopes`; any other 403 is `not_org_admin`. No connection is `unreachable`; everything else is `no_answer`.
+
+**The reading.** Beat queues the job `meetings.tick` every 15 minutes, with a `dedupe_key`. The handler first does the upkeep below, then reads Calendly if the connection is on and not refused. A second reading that starts while one runs ends at once (a key in Valkey, added atomically, 15 minutes); correctness does not rest on it, because `source_event` is unique.
+
+1. **List.** All active events of the organization that start between now and now plus 60 days, 100 per page.
+2. **Missing.** For each row with a `source_event` whose type is linked, whose start lies inside the window and which is not in the list, at most 50 per reading: get the event and its invitees. A row that was moved beyond the window is looked at again when its start comes inside it. If an invitee is `rescheduled` and has a `new_invitee`, the new event's URI is taken from that URI and the same row is pointed at the new event: new time, `moved_at`, `moved_from` (FR-33.16). This also follows a Meeting that moved beyond the 60 days, with one more call for the new event, and a row whose item was deleted, which stays deleted. Otherwise the event was cancelled: `cancelled_at`, `cancelled_by`, `cancel_reason`, and the cancelled state unless the item is already completed or cancelled (FR-33.17).
+3. **Listed.** For each listed event whose type is linked: a row exists and its item is neither deleted nor archived, then time, place, join link and hosts are compared and written where they differ, and the invitees are asked for again only when `updated_at` or `invitees_counter.active` changed. No row exists: ask for the invitees and create the item as Plane does (its create serializer, with the system owner as the creator, the key `type`, Plane's history line, no notice), then the row. At most 100 new Meetings per reading; the rest come with the next one.
+
+A reading stops after 10 minutes and the next one goes on; every step can be repeated without harm. Nothing is written for a listed event whose type is not linked.
+
+| | Number |
+|---|---|
+| Window | Now to 60 days ahead, by start time. A booking never read before it started is never created |
+| Interval | 15 minutes |
+| Calls per reading | One per 100 active events of the whole organization in the window, plus one per new or changed linked Meeting, plus two or three per missing one |
+| 250 people, three bookings each a week | About 6,500 events in the window: 65 list calls, about 70 in all, 6,700 a day |
+| Against the limit | Paid plans allow 500 calls a minute. The Free plan allows 50, so a reading waits once and takes about two minutes |
+| First reading after a link | The upcoming bookings of that type, 100 per reading |
+
+**Upkeep**, in the same job, also when Calendly is not connected:
+
+- Plane's two dates are set from the row for every Meeting where they differ (FR-33.5).
+- A row whose item is deleted, or gone, is emptied of people, place and link (FR-33.27). If it has no `source_event` it is deleted; otherwise it is kept until its `ends_at` has passed, and then deleted.
+- `people[].answers` are removed 30 days after `ends_at`; for a cancelled Meeting `people` is emptied 30 days after `cancelled_at`. `emptied` says which, so the screen can say why the list is empty (FR-33.26).
+
+**Failures.** A refused token sets the state `refused`: reading stops until a new token is saved, and the holders of `org.meetings.manage` get one notice. Any other failure sets `failing` with `failing_since`; after one hour the same people get one notice, and `told` keeps it at one. The next good reading clears both. The handler catches Calendly's failures itself, so the job table lists only faults of our own code (NFR-09).
+
+**Endpoints.** All under `/api/od/`, each ending in a slash.
+
+| Call | Body | Result |
+|---|---|---|
+| `GET settings/meetings/` | | `{calendly: {state: off, ok, failing, refused or unreadable, account, connected_at, token_set, status, following}, window_days, interval_minutes}`. Never the token. Needs `org.meetings.manage`, as do the next six |
+| `PUT settings/meetings/calendly/` | `{token}` | Runs the three checks (`users/me`, one event type, one event of the organization), then saves. `422 calendly_check_failed` with `details.problem` and, for a missing scope, `details.scopes`. `409 other_organization` |
+| `POST settings/meetings/calendly/test/` | | `{ok, account, problem, explanation, at}` for the saved token |
+| `DELETE settings/meetings/calendly/` | | `204`. Deletes the token, the other keys and every link in one transaction |
+| `GET settings/meetings/calendly/event-types/` | | `{results: [{uri, name, owner, kind, active, gone, project: {id, label, archived}}], projects: [{id, label}], problem}`: Calendly's list joined with the links. When Calendly cannot be read, the saved links and the `problem` |
+| `PUT settings/meetings/calendly/links/` | `{event_type, project}` | The row. `project: null` removes the link. `404` for a project the caller may not name; `422 unknown_event_type` |
+| `POST settings/meetings/calendly/read-now/` | | `202`. Queues a reading now. `429 too_soon` within one minute of the last |
+| `GET meetings/meta/` | | `{type_id, in_use}` for every signed-in person. `in_use` says whether a project the caller can read has a Meeting, so that lists ask for nothing where there are none |
+| `POST meetings/read/` | `{ids}`, at most 200 | `{meetings: {item_id: Meeting}}`. An item that is closed to the caller, does not exist or is not a Meeting is absent |
+| `PUT items/{item_id}/meeting/` | `{starts_at, ends_at, place, join_url, people: [{name, email}]}` | `200 Meeting`. Makes the item a Meeting or changes it. The one 404 when the caller cannot open the item, 403 without `project.items.write`, `409 set_in_calendly` while it follows Calendly, `422 invalid_meeting` with `details.fields` |
+
+`Meeting` is `{item_id, starts_at, ends_at, place_kind, place, join_url, join_state, hosts, people, more_people, source: manual or calendly, set_in_calendly, moved: {at, from}, cancelled: {at, by, reason}, emptied, can_edit}`.
+
+**Permissions.** One new key in the catalogue of 6.5: `org.meetings.manage`, "connect Calendly and choose the projects that booked meetings go to", held by the built-in Org admin role. It opens the settings page "Meetings" and gives no right to read a Meeting. Reading and changing a Meeting need what its work item needs: `project.read` and `project.items.write`, checked with `access.visible_issue_ids` and `access.can`. Emergency access to the item (FR-04.11) includes its Meeting part.
+
+**Audit and notices.** Actions `calendly.connected`, `calendly.disconnected`, `calendly.link_changed` (the event type's URI, the project before and after) and `meetings.person_forgotten` (a count). Nothing is recorded for a Meeting that the reading creates or changes: it is not a person's change, and an entry would carry who met whom. Notice kinds, none about an item: `meetings.calendly_refused` and `meetings.calendly_failing` to the holders of the permission, `meetings.linked` and `meetings.unlinked` to the holders of `project.manage` in the project. Nobody is told about a single Meeting; Calendly sends its own emails.
+
+**Privacy.** `people`, `place`, `join_url` and `cancel_reason` are returned by `meetings/read/` alone, after the item check. They are in no Plane row, so Plane's search, export, history, description versions, notifications and emails cannot hold them, and they are no source for filters, cards, formulas or AI prompts. The canary fixture gets a Meeting with a marker in each of them. `manage.py od_meetings_forget <email>` empties one address with its name and answers from every row and records the count (FR-33.29).
+
+**Web.** `apps/web/orgdesk/meetings/`. Nothing here is a new page except the settings page, which joins the list of 4.3 as `/settings/meetings`; a settings page is where Plane's layout puts such a form (4.2, row 3).
+
+| ID | File | Change | Why | Files |
+|---|---|---|---|---|
+| W15 (more rows) | `T/settings.ts`, `K/settings/workspace.ts` | The page key `meetings` | FR-33.6 | 2 |
+| WM1 | `C/issues/issue-modal/form.tsx`, `C/issues/issue-modal/provider.tsx` | The switch "Work item or Meeting" beside the project chip and the Meeting block under the property chips; the block is checked and saved by the two provider functions that TK-205 fills | FR-33.3 | 2 |
+| WM1 | `C/issues/issue-detail/sidebar-sections.tsx` | The section "Meeting" in the Properties panel, which the item page and the peek view share | FR-33.2 | 1 |
+| WM1 | `C/issues/issue-layouts/properties/all-properties.tsx`, `C/issues/issue-layouts/calendar/issue-block.tsx` | The time and "Join" in the rows of list, board and table, and the time before the title in the calendar | FR-33.4 | 2 |
+
+Rows and the item page learn that an item is a Meeting from `meetings/read/`, asked once per page of rows as custom values are (TK-203), and only while `in_use` is true.
+
+**Read with this section.** Section 2 and 11.9: Calendly's API is a fifth outbound connection, made only while an org admin has connected it. 4.1: FR-33 extends Plane's work item, "New work item" window, Properties panel, list, board, table and calendar layouts, and adds one workspace settings page. 6.5: the key above. 9.3: the tables above. 10: the endpoints above. 12: the rows above. 14.1: FR-33 is `items.meetings`, `items.calendly`, patch WM1.
+
+**Not verified.** The largest `count` Calendly accepts is not on the pages read; 100 is assumed and kept in one constant, and with 20 a reading for 250 people is 325 calls, still below the paid limit. Whether `updated_at` of an event changes when a join link is filled in is not stated, so place and link are compared at every reading, which costs no call. The pages say that a rescheduled booking gets a new invitee under a new event; that the old event is then cancelled is not stated, and step 2 does not depend on it. No call was made to Calendly: there is no token here.
 
 ## 12. Plane files to patch
 
@@ -1446,7 +1594,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | NFR-03 | Default-deny gate that checks membership and write level before Plane's code runs, one access module, managers that refuse unscoped reads, database guards, canary sweep over every route that returns data, including counts |
 | NFR-04 | HTTPS ends at the owner's load balancer; secure cookies and HSTS; only the proxy publishes a port |
 | NFR-05 | Formulas and conditions are parsed into trees and interpreted against a fixed function table; filters and cards go through the ORM |
-| NFR-06 | Telemetry, APM, the version check, link previews and image search are removed; emails carry their own images; the only outbound calls are the relay, the sign-in provider, the backup target and the AI server the org admin entered |
+| NFR-06 | Telemetry, APM, the version check, link previews and image search are removed; emails carry their own images; the only outbound calls are the relay, the sign-in provider, the backup target, the AI server the org admin entered and Calendly while it is connected |
 | NFR-07 | Daily backup container; `restore-test.sh` before launch and each quarter, recorded and shown to org admins |
 | NFR-08 | Off-server copy each day gives at most 24 hours of loss; a scripted restore onto a fresh server meets four hours, to be timed in the first drill |
 | NFR-09 | Job table with five retries and a failure page; Celery failure signal for Plane's tasks |
