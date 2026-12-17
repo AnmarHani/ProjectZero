@@ -15,10 +15,11 @@ from django.test import RequestFactory
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes
 from orgdesk.org.models import Department
+from orgdesk.req.content.comments import PRIVATE
 from orgdesk.req.models import Request, Status
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
-from plane.db.models import Project
+from plane.db.models import IssueComment, Project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-03")]
 
@@ -27,10 +28,10 @@ TIME = r'"\d{4}-\d\d-\d\dT[^"]*"'
 
 
 def steady(body):
-    """The answer without times, the signatures of links to files, which hold the time too, and the ID of a settings row
-    that Plane makes when it is first read."""
+    """The answer without times, the signatures of links to files, which hold the time too, and the ID of what the call
+    itself has made: a settings row that Plane makes when it is first read, a comment, a draft."""
     body = re.sub(r'X-Amz-[^"]*', "", re.sub(TIME, '"time"', body))
-    return re.sub(r'"id":"[0-9a-f-]{36}","created_at":"time"', '"id":"new"', body)
+    return re.sub(r'"id":"[0-9a-f-]{36}"(?=,"(created_at":"time"|comment_html"|number"))', '"id":"new"', body)
 
 
 def _remove_project(project):
@@ -44,6 +45,10 @@ def _remove_project(project):
 
 def _remove_request(request_id):
     Request.objects.system("test").get(pk=request_id).issue.delete(soft=False)
+
+
+def _remove_private_note(request_id):
+    assert IssueComment.objects.filter(issue=request_id, access=PRIVATE).delete() == 1
 
 
 @pytest.fixture(scope="module")
@@ -79,6 +84,22 @@ def without_draft(canary, ask_without):
     )
 
 
+@pytest.fixture(scope="module")
+def without_private_notes(canary, ask_without):
+    """Our answers about requests without the private note, for each request that has one."""
+    ids = canary.ids["q"]
+    notes = {
+        "private_note": ids.request,
+        "note_on_request_by_resolver": ids.request_by_resolver,
+        "note_on_request_waiting": ids.request_waiting,
+    }
+
+    def about_requests(call):
+        return call.route.startswith(("api/od/requests/", "api/od/me/"))
+
+    return [ask_without(key, partial(_remove_private_note, id), about_requests) for key, id in notes.items()]
+
+
 def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without):
     different = defaultdict(list)
     for (person, call), answer in (pair for found in without for pair in found.items()):
@@ -101,6 +122,17 @@ def test_nobody_can_tell_that_a_request_is_being_written(answers, without_draft)
     different = {
         (person, call.name)
         for (person, call), answer in without_draft.items()
+        if (answer.status, steady(answer.body)) != (answers[person, call].status, steady(answers[person, call].body))
+    }
+    assert different == set()
+
+
+@pytest.mark.fr("FR-13.6")
+def test_nobody_can_tell_that_there_is_a_private_note(answers, without_private_notes):
+    """Neither the requester nor an approver, also when they resolve or manage such requests."""
+    different = {
+        (person, call.name)
+        for (person, call), answer in (pair for found in without_private_notes for pair in found.items())
         if (answer.status, steady(answer.body)) != (answers[person, call].status, steady(answers[person, call].body))
     }
     assert different == set()

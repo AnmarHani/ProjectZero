@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+_MANAGERS = {"department_manager", "manager_who_approves"}
 # Item key -> the people who may see it. Everybody else must see nothing of it.
 ALLOW = {
     "item_a": {"member", "viewer", "member_of_both_projects"},
@@ -11,12 +12,17 @@ ALLOW = {
     "own_q": set(),
     # A request type is read where it is managed and where it is sent. What is not published yet stays where it is
     # managed. A request shows the form that it was written in.
-    "type_published": {"department_manager", "requester", "resolver"},
-    "type_draft": {"department_manager"},
-    "request_open": {"requester", "resolver", "department_manager"},
+    "type_published": {"requester", "resolver", *_MANAGERS},
+    "type_draft": _MANAGERS,
+    "request_open": {"requester", "resolver", *_MANAGERS},
     "request_draft": {"requester"},
     # It waits at its first step. Whoever decides later does not know of it yet, and neither does the resolver.
-    "request_waiting": {"requester", "approver", "department_manager"},
+    "request_waiting": {"requester", "approver", *_MANAGERS},
+    "request_by_resolver": {"resolver", *_MANAGERS},
+    # Notes are for those who do the work, unless they asked for it or decide about it, now or at a later step.
+    "private_note": {"resolver", *_MANAGERS},
+    "note_on_request_by_resolver": _MANAGERS,
+    "note_on_request_waiting": {"department_manager"},
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.
@@ -34,6 +40,7 @@ NAMED_THERE = {
     ("org_admin_no_other_grant", "GET api/od/overview/"): {"item_a: project name", "item_b: project name"},
     # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
     ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
+    ("manager_who_approves", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
     # FR-04.11: one item and what belongs to it. Nothing else of its project, not even its name.
     ("emergency_access", "GET api/od/items/<str:number>/"): {

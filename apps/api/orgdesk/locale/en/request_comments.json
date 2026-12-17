@@ -1,0 +1,6 @@
+{
+  "empty": "There is nothing to send yet. Write a comment first.",
+  "unreadable": "This comment is too long or could not be read. Shorten it and send it again.",
+  "not_sent": "Comments are possible once the request is sent.",
+  "no_private_notes": "Only resolvers and managers who are not part of this request can write private notes on it."
+}

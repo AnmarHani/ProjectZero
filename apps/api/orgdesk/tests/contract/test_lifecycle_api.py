@@ -273,7 +273,10 @@ class TestDetail:
         request = send(desk.sara, desk.laptop)
 
         def actions():
-            return {name: od(getattr(people, name), request)["actions"] for name in "omar nour mona sara vera".split()}
+            """Without those for comments."""
+            found = {name: od(getattr(people, name), request)["actions"] for name in "omar nour mona sara vera".split()}
+            talk = {"comment", "private_note"}
+            return {name: [key for key in keys if key not in talk] for name, keys in found.items()}
 
         manager = ["assign", "resolve", "set_priority", "set_status"]
         nobody = dict.fromkeys(("omar", "nour", "mona", "sara", "vera"), [])

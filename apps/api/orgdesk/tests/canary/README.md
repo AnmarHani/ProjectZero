@@ -1,6 +1,6 @@
 # The canary sweep
 
-Proves that nobody sees content, a count or a hint of something they may not open. Two private projects, the queue of a department, two request types and three requests, one still a draft and one waiting for approval, are filled with texts that appear nowhere else, the markers. Every kind of person then makes every call that can return content, and no marker may come back to someone who is not on its list.
+Proves that nobody sees content, a count or a hint of something they may not open. Two private projects, the queue of a department, two request types and four requests, one still a draft, one waiting for approval and one sent by a resolver, are filled with texts that appear nowhere else, the markers. Every kind of person then makes every call that can return content, and no marker may come back to someone who is not on its list.
 
 Run it with `deployments/orgdesk/test-api.sh ours orgdesk/tests/canary` (two to five minutes). Up to six processes share the people among themselves, each with its own copy of the database, and fewer while memory is short.
 

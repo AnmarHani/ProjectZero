@@ -154,6 +154,10 @@ BODIES = {
     "POST api/od/requests/<uuid:request_id>/assign/": [{"resolver": None}],
     "POST api/od/requests/<uuid:request_id>/priority/": [{"priority": "high"}],
     "POST api/od/requests/<uuid:request_id>/status/": [{"status": "resolved"}],
+    "POST api/od/requests/<uuid:request_id>/comments/": [
+        {"body": "x", "private": False},
+        {"body": "x", "private": True},
+    ],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -164,6 +168,7 @@ _USES_OF_A_GROUP = (
 )
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
+_MAY_ASK = "They may send the request type"
 _RESOLVES = "They resolve what is asked for in this queue"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
 _KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
@@ -182,13 +187,16 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "GET api/od/overview/"): "FR-04.8: how many tasks and members every project has",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
-    ("requester", "POST api/od/requests/"): "The only one who may send the request type",
+    ("requester", "POST api/od/requests/"): _MAY_ASK,
+    ("resolver", "POST api/od/requests/"): _MAY_ASK,
     **{
         (person, name): _OPENS_IT
-        for person in ("requester", "resolver", "department_manager", "approver")
+        for person in ("requester", "resolver", "department_manager", "approver", "manager_who_approves")
         for name in (
             "GET api/od/requests/<str:ref>/",
             "PATCH api/od/requests/<str:ref>/",
+            f"GET {_ONE_REQUEST}comments/",
+            f"POST {_ONE_REQUEST}comments/",
             *(f"POST {_ONE_REQUEST}{command}/" for command in _COMMANDS),
         )
     },
@@ -199,6 +207,7 @@ COUNT_ROUTES = {
     },
     ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
     ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
+    ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
@@ -272,21 +281,23 @@ def all_calls(canary):
 
 def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
-    requests that are a draft or wait for approval, all requests by their number, the type with approval steps, and
-    those of the other project's content in an address of this project."""
+    requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the type with
+    approval steps, and those of the other project's content in an address of this project."""
     yield ids
+    requests = ("request", "request_draft", "request_waiting", "request_by_resolver")
+    numbers = [getattr(ids, f"{name}_number") for name in requests]
     if "<uuid:page_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "page": ids.private_page})
     if "<uuid:request_id>" in route or "<str:ref>" in route:
-        for request in (ids.request_draft, ids.request_waiting):
-            yield SimpleNamespace(**{**vars(ids), "request": request})
+        for name in requests[1:]:
+            yield SimpleNamespace(**{**vars(ids), "request": getattr(ids, name)})
     if "<str:ref>" in route:
-        for number in (ids.request_number, ids.request_draft_number, ids.request_waiting_number):
+        for number in numbers:
             yield SimpleNamespace(**{**vars(ids), "request": number})
     if "<uuid:type_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "request_type": ids.type_with_steps})
     if "<str:number>" in route:
-        for number in (ids.request_number, ids.request_draft_number, ids.request_waiting_number):
+        for number in numbers:
             yield SimpleNamespace(**{**vars(ids), "item_number": number})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})

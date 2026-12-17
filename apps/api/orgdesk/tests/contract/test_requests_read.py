@@ -239,7 +239,8 @@ class TestDetail:
                 ],
                 "admins_can_read": False,
             },
-            "actions": ["cancel"],
+            "actions": ["cancel", "comment"],
+            "comment_count": 0,
             "resolved_at": None,
             "closed_at": None,
             "type_version": 1,
@@ -310,7 +311,7 @@ class TestDetail:
 def test_what_each_person_may_do(desk):  # noqa: F811
     request = send(desk.sara, desk.laptop)
     found = {user.display_name: read(user, request)["od"]["actions"] for user in (desk.sara, desk.omar, desk.mona)}
-    assert found["Sara"] == ["cancel"]
+    assert found["Sara"] == ["cancel", "comment"]
     assert not {"cancel", "edit", "submit"} & {*found["Omar"], *found["Mona"]}
     assert "cancel" not in read(desk.sara, in_status(desk, request, "resolved"))["od"]["actions"]
     assert read(desk.sara, service.cancel(desk.sara, write(desk.sara, desk.laptop).pk))["od"]["actions"] == []

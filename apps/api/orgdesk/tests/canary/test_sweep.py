@@ -69,6 +69,7 @@ def test_a_closed_request_looks_like_one_that_does_not_exist(canary, answers):
         "request_open": (ids.request, ids.request_number),
         "request_draft": (ids.request_draft, ids.request_draft_number),
         "request_waiting": (ids.request_waiting, ids.request_waiting_number),
+        "request_by_resolver": (ids.request_by_resolver, ids.request_by_resolver_number),
     }
     different, asked = defaultdict(set), defaultdict(set)
     for (person, call), answer in answers.items():
