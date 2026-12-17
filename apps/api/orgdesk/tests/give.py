@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from orgdesk.core.permissions import CATALOGUE
+from orgdesk.org import audience, changes, roles
+from orgdesk.org.models import Grant, Role
+
+ORG = {"organization": True}
+EVERYONE = {"kind": "everyone"}
+
+
+def give(who, role, place):
+    """`give(sara, "member", {"project": id})`: the row a grant leaves. Nothing is asked and nothing is recorded.
+
+    Instead of a person, `who` may be the entries of an audience. Instead of the key of a built-in role, `role` may be
+    a role, or a list of permissions for a new role with exactly these.
+    """
+    entries = who if isinstance(who, list) else [{"kind": "person", "id": who.id}]
+    with changes.automatic():
+        if isinstance(role, str):
+            role = roles.builtin(role)
+        elif isinstance(role, list):
+            [place_type] = place
+            tier = max([CATALOGUE[key].tier or 5 for key in role]) if place_type == "project" else None
+            role = Role.objects.create(name_en="Test", place_type=place_type, permissions=role, tier=tier)
+        return Grant.objects.create(role=role, audience=audience.make(entries), **Grant.columns(place))

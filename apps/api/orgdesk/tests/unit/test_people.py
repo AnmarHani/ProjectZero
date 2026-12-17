@@ -9,7 +9,7 @@ from django.db import IntegrityError, connection, transaction
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict
 from orgdesk.core.models import OrgSettings
-from orgdesk.org import changes, people
+from orgdesk.org import access, changes, people
 from orgdesk.org.models import Person
 from orgdesk.org.workspace import system_owner, the_workspace
 from plane.db.models import User, Workspace, WorkspaceMember
@@ -41,6 +41,18 @@ class TestBootstrap:
         assert (the_workspace(), the_workspace().name) == (first, "Northwind")
         assert OrgSettings.objects.count() == 1
         assert User.objects.filter(is_bot=False).values_list("email", flat=True).get() == "sara@example.com"
+
+    @pytest.mark.fr("FR-04.2")
+    def test_names_the_first_org_admin(self, make_user):
+        sara = make_user("sara@example.com")
+        for _ in range(2):
+            bootstrap(org_admin="sara@example.com")
+        assert access.can(sara.id, "org.access.manage", {"organization": True})
+        entry = AuditEntry.objects.get()
+        assert (entry.action, entry.actor_id, entry.reason) == ("grant.created", system_owner().id, "bootstrap")
+        make_user("gone@example.com", is_active=False)
+        with pytest.raises(CommandError, match="switched off"):
+            bootstrap(org_admin="gone@example.com")
 
     def test_the_owner_can_do_nothing(self):
         bootstrap()

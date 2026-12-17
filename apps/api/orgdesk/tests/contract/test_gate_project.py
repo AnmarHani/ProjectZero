@@ -8,6 +8,8 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.core import hooks
+from orgdesk.org import access
+from orgdesk.tests.give import give
 from plane.db.models import Issue, Module, Project, ProjectMember, State, WorkspaceMember
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-04.13")]
@@ -145,6 +147,16 @@ def test_managing_a_project_needs_the_permission_too(person, project, answers, m
     answers["can"] = lambda *question: asked.append(question) or True
     assert send(admin, method, url, {"name": "Renamed"}).status_code < 300
     assert asked == [(admin.user.id, "project.manage", {"project": project.id})]
+
+
+def test_a_project_manager_deletes_their_own_project(person, project, answers):
+    answers["can"] = access.can
+    manager, admin, url = person(20), person(20), f"{W}projects/{project.id}/"
+    give(manager.user, "project_manager", {"project": project.id})
+    give(admin.user, "member", {"project": project.id})
+    assert send(admin, "delete", url).status_code == 403, "the level in Plane is not enough"
+    assert send(manager, "delete", url).status_code == 204
+    assert not Project.objects.filter(id=project.id).exists()
 
 
 class TestProjectsStaySecret:

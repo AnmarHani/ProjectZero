@@ -10,7 +10,8 @@ from django.utils import timezone
 
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes
-from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember
+from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Role
+from orgdesk.tests.give import give
 from plane.db import models as plane
 from plane.license.models import Instance
 
@@ -236,10 +237,14 @@ def _project(canary, side, author):
     )
 
     with changes.automatic():
-        department = Department.objects.create(name_en=private("department"), code=f"CAN{side.upper()}")
+        name = canary.mark(f"department_{side}", "department")
+        department = Department.objects.create(name_en=name, code=f"CAN{side.upper()}")
         DepartmentMember.objects.create(department=department, user=author)
         group = Group.objects.create(name_en=canary.mark("group", f"group {side}"))
         GroupMember.objects.create(group=group, user=author)
+        # Everybody signed in may read the names of roles, so this one is not a marker.
+        role = Role.objects.create(name_en="Reader", place_type="project", tier=5, permissions=["project.read"])
+    grant = give([{"kind": "group", "id": group.id}], role, {"project": project.id})
 
     ids = {
         "project": project,
@@ -268,6 +273,8 @@ def _project(canary, side, author):
         "person": author,
         "department": department,
         "group": group,
+        "role": role,
+        "grant": grant,
     }
     names = {"identifier": project.identifier, "number": str(issue.sequence_id)}
     return SimpleNamespace(**{name: str(row.id) for name, row in ids.items()}, **names), issue

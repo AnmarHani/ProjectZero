@@ -7,14 +7,12 @@ import pytest
 from django.db import IntegrityError, transaction
 from django.test import Client
 
-from orgdesk.core import hooks
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.org import audience, changes, departments, groups
 from orgdesk.org.models import Department, Group
+from orgdesk.tests.give import ORG, give
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-03.1")]
-
-ORG = {"organization": True}
 
 
 @pytest.fixture
@@ -40,11 +38,9 @@ def call(omar):
 
 
 @pytest.fixture
-def allow(monkeypatch, omar):
+def allow(omar):
     """`allow("org.groups.manage", ORG)`: Omar holds this permission there. Nobody holds any other."""
-    held = []
-    monkeypatch.setitem(hooks._hooks, "can", lambda user_id, *asked: user_id == omar.id and asked in held)
-    return lambda *permission: held.append(permission)
+    return lambda permission, place: give(omar, [permission], place)
 
 
 @pytest.fixture

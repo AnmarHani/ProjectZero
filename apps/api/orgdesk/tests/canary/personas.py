@@ -5,6 +5,7 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.tests.canary.fixture import employee
+from orgdesk.tests.give import ORG, give
 from plane.db.models import ProjectMember
 from plane.license.models import Instance, InstanceAdmin
 
@@ -77,6 +78,14 @@ def deactivated_person(canary):
     user.is_active = False
     user.save()
     return client
+
+
+@persona
+def org_admin_no_other_grant(canary):
+    """Runs the organization and reads nothing inside its projects."""
+    user = employee(canary, "org_admin_no_other_grant")
+    give(user, "org_admin", ORG)
+    return sign_in(user)
 
 
 @persona

@@ -11,7 +11,9 @@ The change, its log entries and everything that follows from it are saved togeth
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import wraps
 
+from crum import get_current_request
 from django.db import connection, transaction
 
 from orgdesk.core import audit
@@ -76,3 +78,28 @@ def is_open():
 def require():
     if not is_open():
         raise RuntimeError("Write this inside `changes.change(...)`")
+
+
+def once_per_request(read):
+    """Keep what `read(user_id)` says about a person until the request ends, and no longer.
+
+    Inside a change it is read each time, and after a change it is read again.
+    """
+
+    @wraps(read)
+    def kept(user_id):
+        request = get_current_request()
+        if request is None or is_open():
+            return read(user_id)
+        known = request.__dict__.setdefault("od_kept", {})
+        if (read, user_id) not in known:
+            known[read, user_id] = read(user_id)
+        return known[read, user_id]
+
+    return kept
+
+
+@before_commit
+def _forget(ch):
+    if request := get_current_request():
+        request.__dict__.pop("od_kept", None)

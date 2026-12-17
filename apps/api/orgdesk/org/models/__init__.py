@@ -2,7 +2,20 @@
 
 from orgdesk.org.models.audience import Audience, AudienceEntry
 from orgdesk.org.models.department import Department, DepartmentMember
+from orgdesk.org.models.grant import Grant, ItemAccess
 from orgdesk.org.models.group import Group, GroupMember
 from orgdesk.org.models.person import Person
+from orgdesk.org.models.role import Role
 
-__all__ = ["Audience", "AudienceEntry", "Department", "DepartmentMember", "Group", "GroupMember", "Person"]
+__all__ = [
+    "Audience",
+    "AudienceEntry",
+    "Department",
+    "DepartmentMember",
+    "Grant",
+    "Group",
+    "GroupMember",
+    "ItemAccess",
+    "Person",
+    "Role",
+]

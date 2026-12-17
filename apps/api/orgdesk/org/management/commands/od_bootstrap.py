@@ -8,6 +8,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from orgdesk.core.models import OrgSettings
+from orgdesk.core.permissions import ORGANIZATION
+from orgdesk.org import audience, changes, grants, people, roles
 from plane.db.models import Profile, User, Workspace
 
 # `.invalid` is reserved: no mail can reach it and no sign-in provider can vouch for it.
@@ -48,5 +50,11 @@ class Command(BaseCommand):
         OrgSettings.get()
 
         if org_admin:
-            Profile.objects.get_or_create(user=_account(org_admin))
+            person = _account(org_admin)
+            if not people.active().contains(person):
+                raise CommandError(f"The account {person.email} is switched off, so it cannot be an org admin.")
+            Profile.objects.get_or_create(user=person)
+            with changes.change(system, "bootstrap") as ch:
+                only_them = audience.make([{"kind": "person", "id": person.id}])
+                grants.give(ch, roles.builtin("org_admin"), only_them, {ORGANIZATION: True})
         self.stdout.write(f"Workspace {workspace.name} ({workspace.slug}) is ready.")

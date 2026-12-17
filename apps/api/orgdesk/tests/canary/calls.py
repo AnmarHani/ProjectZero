@@ -48,6 +48,8 @@ PARAMETERS = {
     "task_id": "personal_task",
     "department_id": "department",
     "group_id": "group",
+    "role_id": "role",
+    "grant_id": "grant",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -105,21 +107,34 @@ QUERIES = {
     "/projects/": ["per_page=10&cursor=10:0:0"],
     "/project-identifiers/": ["name={identifier}"],
     "/export-issues/": ["per_page=10&cursor=10:0:0"],
+    "api/od/grants/": [
+        'place={{"project":"{project}"}}',
+        'place={{"department":"{department}"}}',
+        'place={{"organization":true}}',
+    ],
 }
 # Method and end of an address -> bodies. The IDs of the other project are what a curious person would send.
 BODIES = {
     "POST /issue-relation/": [{"relation_type": "blocking", "issues": ["{other.issue}"]}],
     "POST /sub-issues/": [{"sub_issue_ids": ["{other.issue}"]}],
     "POST /export/": [{"date": "{today}"}],
+    "POST api/od/grants/": [
+        {"role": "{role}", "audience": [{"kind": "group", "id": "{other.group}"}], "place": {"project": "{project}"}}
+    ],
+    "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
 _FILE_ID = "It tells that a file with this ID exists. The ID is random and shown only with the file"
+_WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and nothing of its content"
 _SOFT_DELETED = "TK-033: the projector switches such a membership off"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
     ("console_admin", "GET api/instances/workspaces/"): "The console shows how many projects there are",
+    ("org_admin_no_other_grant", "GET api/od/grants/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "POST api/od/grants/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "DELETE api/od/grants/<uuid:grant_id>/"): _WHO_HAS_ACCESS,
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,

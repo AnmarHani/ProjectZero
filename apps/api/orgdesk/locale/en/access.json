@@ -1,0 +1,12 @@
+{
+  "org_admin": "Org admin",
+  "department_manager": "Department manager",
+  "resolver": "Resolver",
+  "project_manager": "Project manager",
+  "member": "Member",
+  "viewer": "Viewer",
+  "everyone": "Everyone",
+  "builtin_role": "This role is built in, so it cannot be changed. Create a new role instead.",
+  "wrong_permission": "Some of the chosen permissions belong to another kind of place or need a higher level. Remove them or raise the level.",
+  "wrong_place": "This role is for another kind of place. Choose a role made for this one."
+}

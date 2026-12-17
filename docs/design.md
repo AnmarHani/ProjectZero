@@ -835,8 +835,8 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `GET`, `POST /api/od/groups/`, `…/{id}/members/` | | `403 confers_more_than_you_hold` (6.3) |
 | `GET /api/od/groups/{id}/usage` | | Where the group is used: grants, request type lists, approval steps, shared views, dashboards. Names where the caller may see the place, counts otherwise (FR-03 edge) |
 | `GET`, `POST /api/od/departments/`, `…/{id}/members/` | | Members are managed with `dept.members.manage` (FR-03.4). Changes wait for each other (6.3), so two people cannot each remove one of its last two managers. `409 last_manager` |
-| `GET`, `POST`, `PATCH /api/od/roles/` | `{name, place_type, permissions[], tier}` | `409 builtin_role` |
-| `GET /api/od/grants/?place=`, `POST /api/od/grants/`, `DELETE …/{id}/` | `{role, audience, place, reason}` | The list needs `org.access.manage` or the grant permission of the place, and is what the "Roles and access" page shows for any place. `201`; `403 cannot_grant_more_than_you_hold`; `422 reason_required` |
+| `GET`, `POST /api/od/roles/`, `PATCH …/{id}/` | `{name, place_type, permissions[], tier}`; `?place_type=` | The list also carries `meta.permissions`, the catalogue of 6.5. A project role is returned with the permissions its level brings. `409 builtin_role`; `422 wrong_permission` |
+| `GET /api/od/grants/?place=`, `POST /api/od/grants/`, `DELETE …/{id}/` | `{role, audience, place, reason}` | The list needs `org.access.manage` or the grant permission of the place, and is what the "Roles and access" page shows for any place. In the address, `place` is its JSON, such as `{"project": "…"}`. `201`; `422 wrong_place`; `403 cannot_grant_more_than_you_hold`; `422 reason_required` |
 | `GET /api/od/access/explain` | `?person=&place=` or `?person=&item=` | `{reasons: [{kind, role, via, since}]}` |
 | `POST /api/od/items/{number}/emergency-access` | `{reason}` | `201 {expires_at}` |
 | `GET /api/od/items/{number}/` | | Read-only item with the fields, comments and files the caller may see |

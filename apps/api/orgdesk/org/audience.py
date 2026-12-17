@@ -5,7 +5,6 @@
 An entry is written as the web sends it: `{"kind": "group", "id": …}`, or `{"kind": "everyone"}`.
 """
 
-from crum import get_current_request
 from django.db.models import Count, Exists, OuterRef, Q
 
 from orgdesk.org import changes, people
@@ -30,9 +29,9 @@ def make(entries):
     return audience
 
 
-def members(audience):
-    """The IDs of the active people in it."""
-    entries = audience.entries.all()
+def members(*audiences):
+    """The IDs of the active people in any of them."""
+    entries = AudienceEntry.objects.filter(audience__in=audiences)
     found = people.active()
     if not entries.filter(kind=Kind.EVERYONE).exists():
         found = found.filter(
@@ -43,27 +42,9 @@ def members(audience):
     return set(found.values_list("id", flat=True))
 
 
+@changes.once_per_request
 def audiences_of(user_id):
-    """The IDs of the audiences a person is in, directly or through a group, a department or "everyone".
-
-    Read once per request. A change in the same request counts at once.
-    """
-    request = get_current_request()
-    if request is None or changes.is_open():
-        return _audiences_of(user_id)
-    known = request.__dict__.setdefault("od_audiences", {})
-    if user_id not in known:
-        known[user_id] = _audiences_of(user_id)
-    return known[user_id]
-
-
-@changes.before_commit
-def _forget(ch):
-    if request := get_current_request():
-        request.__dict__.pop("od_audiences", None)
-
-
-def _audiences_of(user_id):
+    """The IDs of the audiences a person is in, directly or through a group, a department or "everyone"."""
     if not people.active().filter(id=user_id).exists():
         return set()
     entries = AudienceEntry.objects.filter(
