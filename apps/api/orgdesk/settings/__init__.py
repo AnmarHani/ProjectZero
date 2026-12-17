@@ -40,3 +40,5 @@ def extend(settings):
     middleware = [TRUSTED_PROXY, *settings["MIDDLEWARE"]]
     middleware.insert(middleware.index("crum.CurrentRequestUserMiddleware") + 1, ROUTE_GATE)
     settings["MIDDLEWARE"] = middleware
+
+    settings["EMAIL_BACKEND"] = "orgdesk.core.mail.backend.EmailBackend"
