@@ -33,4 +33,5 @@ def fake_ai(_fake_ai_server):
         seen.clear()
     _fake_ai_server.offers, _fake_ai_server.key = ["plain", "proposals", "refuse", "silent", "slow"], None
     _fake_ai_server.props, _fake_ai_server.refuses = None, set()
+    _fake_ai_server.says, _fake_ai_server.go_on = None, False
     return _fake_ai_server

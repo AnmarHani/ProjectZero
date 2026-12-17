@@ -5,7 +5,7 @@
 import re
 from typing import NamedTuple
 
-from orgdesk.ai.assistant.help import same_spelling
+from orgdesk.ai.spelling import same_spelling
 from orgdesk.core import i18n
 from plane.db.models import StateGroup
 
@@ -40,6 +40,11 @@ GROUPS = {
 }
 
 
+def group(word):
+    """The group that a word names by itself, without a project, or None."""
+    return next((key for key, known in GROUPS.items() if _form(word) in known.words), None)
+
+
 def match(word, states):
     """`(state, None)` or `(None, "no_such_status")`.
 
@@ -49,8 +54,8 @@ def match(word, states):
     asked = _form(word)
     if named := next((state for state in states if asked in _names(state)), None):
         return named, None
-    group = next((key for key, known in GROUPS.items() if asked in known.words), None)
-    there = [state for state in states if state["group"] == group]
+    meant = group(word)
+    there = [state for state in states if state["group"] == meant]
     if not there:
         return None, "no_such_status"
     return next((state for state in there if state["default"]), there[0]), None

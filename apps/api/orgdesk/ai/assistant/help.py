@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from orgdesk.ai import prompts
-from orgdesk.ai.assistant import meta
+from orgdesk.ai.assistant import sight
+from orgdesk.ai.spelling import MARKS, SAME_LETTER
 from orgdesk.org import workspace
 
 FOLDER = Path(__file__).parent / "help"
@@ -23,8 +24,6 @@ IN_TITLE, IN_WORDS, IN_BODY = 3, 2, 1
 EACH, TOGETHER = 1.5, 6
 MORE = 3
 
-MARKS = re.compile(r"[\u0610-\u061a\u0640\u064b-\u065f\u0670]")
-SAME_LETTER = str.maketrans("أإآٱىة", "اااايه")
 ARTICLE = re.compile(r"^(?:[وفبك]?ال|لل)(?=\w{2})")
 WORD = re.compile(r"\w+")
 BUTTON = re.compile(r"\*\*(.+?)\*\*")
@@ -40,11 +39,6 @@ class Text(NamedTuple):
     permission: str | None
 
 
-def same_spelling(text):
-    """The text in the one form in which to compare words: small letters, no Arabic marks, one alef, single spaces."""
-    return " ".join(MARKS.sub("", text.lower()).translate(SAME_LETTER).split())
-
-
 def find(text, language, user):
     """The help text for a question, in `language`, and up to three others that fit, as keys and titles.
 
@@ -55,7 +49,7 @@ def find(text, language, user):
         return None, []
     best, *others = (_texts(language)[key] for key in keys[: MORE + 1])
     page = best.page
-    if page and best.permission and not meta.holds_anywhere(user.id, best.permission):
+    if page and best.permission and not sight.holds_anywhere(user, best.permission):
         page = None
     page = page and page.format(workspace=workspace.the_workspace().slug, person=user.id)
     return best._replace(page=page), [{"key": other.key, "title": other.title} for other in others]

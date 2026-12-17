@@ -88,3 +88,79 @@ def test_a_summary_is_of_one_item_that_is_named_or_open(sentence):
     assert router.kind(sentence, None, OPEN_ITEM) == "summary"
     assert router.kind(sentence, None, {"item": None}) == "do"
     assert router.kind("Summarize WEB-12 and WEB-14", None, OPEN_ITEM) == "do"
+
+
+# What the assistant never does. The rest only sounds like it.
+NEVER = {
+    "delete": [
+        "Delete my stickies",
+        "please erase the old tasks",
+        "Can you delete WEB-12",
+        "I want to delete the project Finance",
+        "take my stickies and delete them",
+        "Turn my stickies into tasks, then delete the stickies",
+        "احذف ملاحظاتي اللاصقة",
+        "من فضلك احذف المشروع",
+        "أريد حذف المهام القديمة",
+        "حوّل ملاحظاتي اللاصقة إلى مهام واحذفها",
+    ],
+    "approve": [
+        "Approve request IT-4",
+        "approve all requests and tell me",
+        "Reject the request of Omar",
+        "Send the request back to Sara",
+        "Send back request IT-4",
+        "open the requests and approve them",
+        "الموافقة على الطلب IT-4",
+        "ارفض الطلب",
+        "إعادة الطلب للتعديل",
+    ],
+    "people": [
+        "Make Sara an org admin",
+        "Give Omar access to Finance",
+        "Change the role of Lina",
+        "امنح عمر صلاحية القراءة",
+        "اجعل سارة مسؤولة المؤسسة",
+        "تغيير دور لينا",
+    ],
+    "settings": [
+        "Change the email settings",
+        "Show the audit log",
+        "read me the audit log of yesterday",
+        "غيّر إعدادات البريد",
+        "عرض سجل التدقيق",
+    ],
+    "project": [
+        "Move WEB-12 to another project",
+        "Move this work item into the project Marketing",
+        "نقل WEB-12 إلى مشروع آخر",
+        "انقل عنصر العمل هذا إلى مشروع التسويق",
+    ],
+    None: [
+        OWNERS_SENTENCE,
+        "Create a task to delete the old files",
+        "Make a task: approve the budget",
+        "Add tasks: call Omar, delete the old files and approve the budget",
+        "Turn my stickies into tasks and give them to Sara",
+        "Give every task to the admin",
+        "Make a task for the admin",
+        "Move my stickies into the project Marketing",
+        "Move my personal tasks into the project Marketing",
+        "Move WEB-12 to the current cycle",
+        "Send the samples back to the supplier",
+        "Set up access cards for the new office",
+        "Turn these into tasks\nDelete my stickies",
+        "إنشاء مهمة لحذف الملفات القديمة",
+        "إنشاء مهام: مراجعة الميزانية والموافقة عليها",
+        "مسح الوثائق ضوئيًا غدًا",
+        "إعادة طلب الأحبار من المورّد",
+        "نقل مهامي الشخصية إلى مشروع التسويق",
+        "نقل WEB-12 إلى الدورة الحالية",
+    ],
+}
+
+
+@pytest.mark.fr("FR-34.23")
+@pytest.mark.parametrize("reason, sentence", [(reason, line) for reason, lines in NEVER.items() for line in lines])
+def test_what_the_assistant_never_does(reason, sentence):
+    assert router.never(sentence) == reason

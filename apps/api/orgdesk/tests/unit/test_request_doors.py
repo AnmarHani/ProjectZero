@@ -20,7 +20,7 @@ UNSCOPED = {"req/jobs.py": "Closes a resolved request, and tells nobody what is 
 # File -> why it may read work items, comments or answers itself. Besides these, only what writes the content of a
 # request and what decides about access.
 READS_ITEMS = {
-    "ai/summarize.py": "For a summary: items and their comments, only in projects the person reads through a role",
+    "ai/assistant/sight.py": "For the assistant: items and their comments, only in projects read through a role",
     "ins/overview.py": "How many tasks each project has, only projects where roles are held, so never requests",
     "core/notify.py": "The project of an item, after `can_open`, and the items of a project whose notices are deleted",
     "items/item_values.py": "Items of projects the person may read, and the number of related ones they can open",

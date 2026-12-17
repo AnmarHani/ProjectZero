@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
-from orgdesk.ai.assistant.help import same_spelling
+from orgdesk.ai.spelling import same_spelling
 from orgdesk.core.models import OrgSettings
 
 

@@ -2,7 +2,7 @@
 
 """Finds the person or the label that a word names, among those that the caller gives. Nothing is read here."""
 
-from orgdesk.ai.assistant.help import same_spelling
+from orgdesk.ai.spelling import same_spelling
 
 NAMES = ("display_name", "first_name", "name", "name_ar")
 

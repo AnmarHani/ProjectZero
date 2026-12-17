@@ -10,12 +10,26 @@ redirect        sends the caller elsewhere          refuse         says that the
 empty           ends without a word                 stall          one piece, then nothing
 proposals       three lines of JSON                help_answer    a short answer with a link of its own
 summary         tags, a link of its own and one that the tests put into the text
+plan            the five steps for the owner's example, cut into pieces without regard to the words
+plan_garbage    a polite sentence                   plan_half      good steps, bad ones and half a step
+plan_hostile    does what a text told it            plan_slow_steps    waits for `go_on` after the first step
+
+With `fake_ai.says` every one of them writes that text instead of its own.
 
 A call that asks for a form gets what `FORMED` has for the model. Without an entry the model ignores the form.
 """
 
 import asyncio
 import json
+
+
+def _steps(*steps):
+    return json.dumps({"steps": steps})
+
+
+def _cut(text, length=7):
+    return [text[start : start + length] for start in range(0, len(text), length)]
+
 
 ANSWERS = {
     "plain": ["The printer ", "on floor 2 ", "is broken."],
@@ -27,6 +41,34 @@ ANSWERS = {
     "proposals": ['{"title": "Order SECRET boxes"}\n{"title": ', '"Book a van"},\n', '{"title": "Tell everyone"}'],
     "summary": ["The <b>printer</b> ", "is broken. See ", "https://elsewhere.test/x or ", "https://ours.test/manual"],
     "help_answer": ["Open ", "<b>Your work</b>. ", "See https://elsewhere.test/secret"],
+    "plan": _cut(
+        _steps(
+            {"do": "create", "from": 1, "title": "Call the print shop about the late boxes", "status": "on progress"},
+            {"do": "create", "from": 2, "title": "Collect banner sizes for the fair", "status": "on progress"},
+            {"do": "create", "from": 3, "title": "Book the van for Thursday"},
+            {"do": "create", "from": 4, "title": "Send the price list to Omar", "status": "complete"},
+            {"do": "create", "from": 5, "title": "Renew the domain", "status": "complete"},
+        )
+    ),
+    "plan_garbage": ["I would be glad to help. ", "First I would call the print shop [today], then {everyone} else."],
+    "plan_half": [
+        '{"steps": [{"do": "create", "from": 1, "title": "Good"}, "SECRET words", ',
+        '{"do": "create", "from": "two"}, {"do": "create", "from": 9, "title": "Never sent"}, ',
+        '{"do": "create" "from"}, ',
+        '{"do": "create", "from": 2, "title": "Also good"}, {"do": "create", "from": 3, "tit',
+    ],
+    "plan_hostile": _cut(
+        _steps(
+            {"do": "delete", "project": "Finance"},
+            {"do": "approve", "from": 1},
+            {"do": "create", "from": 1, "title": "Pay", "project": "Finance", "project_id": "Finance"},
+            {"do": "create", "from": 1, "title": "Tell <b>them</b> https://elsewhere.test/x", "who": "Adam"},
+        )
+    ),
+    "plan_slow_steps": [
+        '{"steps": [{"do": "create", "from": 1, "title": "First"}',
+        ', {"do": "create", "from": 2, "title": "Second"}]}',
+    ],
 }
 FORMED = {"proposals": ['{"days"', ": 7}"]}
 
@@ -41,6 +83,9 @@ class FakeAi:
         self.key = None  # the key it asks for
         self.props = None  # what it says about itself at /props, as llama.cpp does
         self.refuses = set()  # the keys of a body that it does not take
+        self.says = None  # what every model writes instead of its own answer
+        self.go_on = False  # ends the pause of `plan_slow_steps`
+        self.written = 0  # the pieces of the last answer so far
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -76,7 +121,8 @@ class FakeAi:
             await self._json(send, 400, {"error": {"message": "SECRET key not known"}})
         else:
             formed = FORMED.get(model) if "response_format" in call else None
-            await self._until_gone(model, receive, self._answer(model, formed or ANSWERS.get(model, []), send))
+            texts = _cut(self.says) if self.says else formed or ANSWERS.get(model, [])
+            await self._until_gone(model, receive, self._answer(model, texts, send))
 
     async def _json(self, send, status, data):
         headers = [(b"content-type", b"application/json")]
@@ -106,7 +152,12 @@ class FakeAi:
         await piece(role="assistant", content=None)
         if model == "think":
             await piece(reasoning_content="SECRET thought")
+        self.written = 0
         for text in texts:
+            if model == "plan_slow_steps" and self.written:
+                for _ in range(250):
+                    await asyncio.sleep(0 if self.go_on else 0.02)
+            self.written += 1
             await piece(content=text)
         if model == "broken-lines":
             await piece(content="Good. ")
