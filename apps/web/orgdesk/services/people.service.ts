@@ -77,6 +77,12 @@ class PeopleService extends OdApiService {
   setManager = (slug: string, rowId: string, manager: string | null, reason?: string) =>
     this.call<TMemberRow>("patch", `${this.members(slug)}${rowId}/`, { od: { manager }, reason });
 
+  /** How much depends on a person, as two totals. Which requests these are is for the managers of each department. */
+  dependsOn = (userId: string) =>
+    this.call<{ open_requests: number; pending_approvals: number }>("post", `/people/${userId}/deactivate/`);
+  deactivate = (userId: string) => this.call<void>("post", `/people/${userId}/deactivate/`, { confirm: true });
+  reactivate = (userId: string) => this.call<void>("post", `/people/${userId}/reactivate/`);
+
   invitations = (slug: string) => this.call<TInvitation[]>("get", this.invitationsOf(slug));
   invite = (slug: string, emails: string[], preset: TPreset = {}) =>
     this.call<TNewInvitation[]>("post", this.invitationsOf(slug), {

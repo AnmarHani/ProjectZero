@@ -6,7 +6,13 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { AccessAndRolesOutline, HierarchyOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import {
+  AccessAndRolesOutline,
+  HierarchyOutline,
+  MoreHorizontalOutline,
+  UserMinusOutline,
+  UserPlusOutline,
+} from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { getFileURL, renderFormattedDate } from "@plane/utils";
 import { DataTable } from "@/components/common/data-table";
@@ -14,6 +20,7 @@ import type { DataTableColumn } from "@/components/common/data-table";
 import { AccessExplainer } from "@/orgdesk/access/access-explainer";
 import type { TMemberRow } from "@/orgdesk/services/people.service";
 import { useAccess } from "@/orgdesk/store/use-access";
+import { AccountDialog } from "./account-dialog";
 import { ManagerDialog } from "./manager-dialog";
 
 /** More than this makes a row hard to read. The window about a person's access has them all. */
@@ -31,9 +38,10 @@ export const nameOf = ({ first_name, last_name, display_name }: TMemberRow["memb
 
 export function PeopleTable({ slug, people, hasLeft, onChanged }: Props) {
   const { t } = useTranslation();
-  const { can } = useAccess();
+  const { can, me } = useAccess();
   const [asked, setAsked] = useState<TMemberRow | null>(null);
   const [changing, setChanging] = useState<TMemberRow | null>(null);
+  const [account, setAccount] = useState<TMemberRow | null>(null);
 
   const canExplain = can("org.access.manage");
   const canManage = can("org.people.manage");
@@ -103,7 +111,7 @@ export function PeopleTable({ slug, people, hasLeft, onChanged }: Props) {
           },
         ]
       : []),
-    ...(!hasLeft && (canExplain || canManage)
+    ...(canManage || (canExplain && !hasLeft)
       ? [
           {
             key: "actions",
@@ -123,18 +131,33 @@ export function PeopleTable({ slug, people, hasLeft, onChanged }: Props) {
                     }
                   />
                   <MenuContent side="bottom" align="end">
-                    {canExplain && (
+                    {canExplain && !hasLeft && (
                       <MenuItem
                         icon={<Icon icon={AccessAndRolesOutline} />}
                         label={t("od-access:why.ask")}
                         onClick={() => setAsked(row)}
                       />
                     )}
-                    {canManage && (
+                    {canManage && !hasLeft && (
                       <MenuItem
                         icon={<Icon icon={HierarchyOutline} />}
                         label={t("od-people:change_manager")}
                         onClick={() => setChanging(row)}
+                      />
+                    )}
+                    {canManage && !hasLeft && row.member.id !== me?.id && (
+                      <MenuItem
+                        variant="danger"
+                        icon={<Icon icon={UserMinusOutline} />}
+                        label={t("od-people:deactivate.do")}
+                        onClick={() => setAccount(row)}
+                      />
+                    )}
+                    {canManage && hasLeft && (
+                      <MenuItem
+                        icon={<Icon icon={UserPlusOutline} />}
+                        label={t("od-people:reactivate.do")}
+                        onClick={() => setAccount(row)}
                       />
                     )}
                   </MenuContent>
@@ -158,6 +181,14 @@ export function PeopleTable({ slug, people, hasLeft, onChanged }: Props) {
       )}
       {changing && (
         <ManagerDialog slug={slug} person={changing} onChanged={onChanged} onClose={() => setChanging(null)} />
+      )}
+      {account && (
+        <AccountDialog
+          person={account}
+          action={hasLeft ? "reactivate" : "deactivate"}
+          onChanged={onChanged}
+          onClose={() => setAccount(null)}
+        />
       )}
     </>
   );

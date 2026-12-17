@@ -857,7 +857,7 @@ Huda Al-Sayed     huda@example.org      Mona Aziz      IT              Departmen
 ```
 
 - A row's menu has: Why does this person have access, Change manager, Set leave and stand-in, Deactivate. Invitations show their expiry and offer Copy link, Send again and Cancel. Copy link is the route when email is not set up (FR-30, edge case).
-- Deactivate opens a dialog that lists what depends on the person before anything happens (FR-02.6): "Omar Khalil is the only approver of 'Leave' step 1, has 4 open requests assigned and 2 decisions waiting." with a link to each, then Deactivate. The last org admin's Deactivate is disabled with the reason beside it.
+- Deactivate opens a dialog that says what happens and how much depends on the person (FR-02.6): "4 open requests and 2 approvals depend on this person. The managers of each department see which ones." It names no request (`design.md` 4.3). What the organization cannot do without, such as its last org admin, is refused there with the reason. The tab Deactivated has Reactivate.
 - A manager choice that would make a loop is refused in the field: "Sara Haddad already reports to Lina Mansour, directly or through others."
 - **Chosen:** a table with three tabs. **Rejected:** an organization chart as the main view, because admins search by name far more often than they browse the tree.
 - **Empty:** Invitations: "No open invitations." **Loading:** skeleton rows. **Error:** CSV import shows a preview with a problem list before anything is saved: "Row 14: 'hr-team' is not a group." **No access:** org admins only. Department managers get the same table limited to their department's members (FR-03.4).

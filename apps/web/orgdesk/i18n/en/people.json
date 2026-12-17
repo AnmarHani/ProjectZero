@@ -22,6 +22,20 @@
   "change_manager": "Change manager",
   "manager_of": "Manager of {name}",
   "manager_about": "Requests that need the manager's approval go to this person.",
+  "deactivate": {
+    "do": "Deactivate",
+    "title": "Deactivate {name}",
+    "text": "They are signed out everywhere at once and cannot sign in again. Their groups and roles are kept, and so is the record of their work.",
+    "counting": "Counting what depends on this person.",
+    "unknown": "What depends on this person could not be counted.",
+    "nothing": "No open request and no approval depends on this person.",
+    "depends": "{requests, plural, =0 {No open requests} one {# open request} other {# open requests}} and {approvals, plural, =0 {no approvals} one {# approval} other {# approvals}} depend on this person. The managers of each department see which ones."
+  },
+  "reactivate": {
+    "do": "Reactivate",
+    "title": "Reactivate {name}",
+    "text": "They can sign in again and have the access that their groups and roles give them today."
+  },
   "link_until": "Link works until",
   "expired": "Expired",
   "send_again": "Send again",
