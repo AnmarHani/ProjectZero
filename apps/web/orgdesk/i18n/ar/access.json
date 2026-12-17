@@ -1,0 +1,28 @@
+{
+  "everyone": "الجميع",
+  "type_a_name": "كتابة اسم",
+  "no_match": "لا يوجد شخص أو مجموعة أو قسم بهذا الاسم.",
+  "nobody": "لا يوجد أعضاء بعد.",
+  "could_not_load": "تعذّر تحميل المجموعات والأقسام.",
+  "remove": "إزالة {name}",
+  "members_of": "أعضاء {name}",
+  "kind": {
+    "person": "الأشخاص",
+    "group": "المجموعات",
+    "department": "الأقسام"
+  },
+  "reason": {
+    "title": "يلزم ذكر السبب",
+    "label": "السبب",
+    "save": "الحفظ مع هذا السبب"
+  },
+  "gains": {
+    "organization": "صلاحيات أوسع في المؤسسة كلها",
+    "department": "القسم: {name}",
+    "project": "المشروع: {name}",
+    "group": "المجموعة: {name}",
+    "manages": "الإدارة المباشرة: {name}",
+    "stand_ins": "النيابة عن: {name}",
+    "unknown": "اسم غير متاح لك بعد"
+  }
+}

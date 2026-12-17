@@ -278,3 +278,20 @@ class TestPerson:
             assert not {"groups", "departments"} & call("GET", f"people/{person.id}/").json().keys()
         allow("org.people.manage", ORG)
         assert len(call("GET", f"people/{sara.id}/").json()["groups"]) == 1
+
+
+@pytest.mark.fr("FR-03.5")
+@pytest.mark.parametrize("permission", ["dept.types.manage", "dept.access.grant", "org.access.manage"])
+def test_who_puts_people_on_lists_sees_what_to_choose_from(call, allow, add, sara, omar, permission):
+    approvers, it = add(groups, sara, omar), add(departments, sara, code="IT")
+    nobody = add(groups, name_en="Nobody yet")
+    assert call("GET", "audience-options/").status_code == 403, "a member of both, who decides nothing"
+
+    allow(permission, ORG if permission.startswith("org.") else {"department": it.id})
+    sara.is_active = False
+    sara.save(update_fields=["is_active"])
+    assert sorted(call("GET", "audience-options/").json()["results"], key=lambda row: row["label"]) == [
+        {"kind": "group", "id": str(approvers.id), "label": "Approvers", "members": [str(omar.id)]},
+        {"kind": "department", "id": str(it.id), "label": "IT", "members": []},
+        {"kind": "group", "id": str(nobody.id), "label": "Nobody yet", "members": []},
+    ]

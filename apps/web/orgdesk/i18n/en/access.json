@@ -1,0 +1,28 @@
+{
+  "everyone": "Everyone",
+  "type_a_name": "Type a name",
+  "no_match": "No person, group or department has this name.",
+  "nobody": "Nobody is in it yet.",
+  "could_not_load": "Groups and departments did not load.",
+  "remove": "Remove {name}",
+  "members_of": "Members of {name}",
+  "kind": {
+    "person": "People",
+    "group": "Groups",
+    "department": "Departments"
+  },
+  "reason": {
+    "title": "A reason is needed",
+    "label": "Reason",
+    "save": "Save with this reason"
+  },
+  "gains": {
+    "organization": "More rights in the whole organization",
+    "department": "Department: {name}",
+    "project": "Project: {name}",
+    "group": "Group: {name}",
+    "manages": "You become the manager of {name}",
+    "stand_ins": "You stand in for {name}",
+    "unknown": "one you cannot see yet"
+  }
+}
