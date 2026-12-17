@@ -4,12 +4,14 @@ description: Interface design for the internal project management and request pl
 project: ClickUp
 type: design
 status: proposed
-version: 2.0
+version: 2.1
 ---
 
 # Interface design
 
 This document decides how the product looks, reads and behaves. Version 2.0 replaces the navigation of version 1.0. The owner's decision is NFR-15: every feature extends Plane's pages, navigation and components, a new page or component exists only where nothing in Plane fits, and nothing is built twice.
+
+Version 2.1 follows the structure the owner confirmed on 2026-12-17, drawn in [mockups/structure.html](mockups/structure.html): section 3, the changed rows of section 5, 8.1, 8.3 to 8.5, 8.10 and the new screens 8.26 to 8.32. Those sections point at that picture and say only what it cannot show.
 
 Architecture and data are in [design.md](design.md). The way the product sounds is in [voice.md](voice.md). Pictures of the design, made from the running app, are in [mockups/integrated.html](mockups/integrated.html).
 

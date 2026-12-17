@@ -9,7 +9,7 @@ version: 2.0
 
 # System design
 
-This document answers [SRS.md](SRS.md) 1.4 and the 32 feature specs in [specs/](specs/). Terms follow [GLOSSARY.md](../GLOSSARY.md). Look and layout are in `design-ui.md` and are not decided here; section 4.3 lists what that document needs from this one. Each significant decision has an ADR in the vault under `50 Decisions/ClickUp/`.
+This document answers [SRS.md](SRS.md) 2.1 and the 38 feature specs in [specs/](specs/). Terms follow [GLOSSARY.md](../GLOSSARY.md). Look and layout are in `design-ui.md` and are not decided here; section 4.3 lists what that document needs from this one. Each significant decision has an ADR in the vault under `50 Decisions/ClickUp/`.
 
 Version 1.1 answers [reviews/design-review-1.md](reviews/design-review-1.md) and the owner's rule that this product extends Plane and is not a second platform beside it (NFR-15). Section 18 lists what changed. Version 1.2 answers [reviews/design-review-2.md](reviews/design-review-2.md), which passed the design for building; section 18.1 lists those edits and how this document was brought into agreement with `design-ui.md` 2.0. Sections 11.12 (SRS 1.5) and 11.13 (SRS 1.6) were added afterwards and have not been through a design review.
 
