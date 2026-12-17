@@ -858,15 +858,17 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 |---|---|---|
 | `GET /api/od/portal/types/` | `?q=` | Types the caller may submit, grouped by department |
 | `GET /api/od/portal/types/{id}/` | `?for=` person | Form of the current version, help links, and `readers`: who will be able to read it |
-| `POST /api/od/requests/` | `{type, for, answers}` | `201` draft |
-| `POST /api/od/requests/{id}/submit` | Header `Idempotency-Key` | `200 {number, status, steps: [{number, name, rule, state, skip_reason, approvers[], flagged}], next}`; `422` with per-question errors |
+| `POST /api/od/requests/` | `{type, title, answers: {field_id: value}}` (`for` comes with FR-11.5) | `201 {id, number, status: {standard, label}}`, a draft. `title` and `answers` may be missing. An answer that does not fit its question: `422 invalid_answers` with `details.fields: {field_id: code}`. `404` for a type the caller may not submit |
+| `PATCH /api/od/requests/{id}/` | `{title, answers}` | `200 {id, number, status}`. What is left out stays, and so does an answer whose question is not in `answers`; `null` or `""` removes it. `409 not_editable` once it is sent or cancelled |
+| `POST /api/od/requests/{id}/submit/` | Header `Idempotency-Key`, at most 64 characters | `200 {id, number, status, steps: [{number, name, rule, state, skip_reason, approvers[], flagged}], next: {kind: "queue", department: name}}`. `422 invalid_answers` names everything that is missing or wrong in the form as it is published now, a missing title under the key `title`. `409 type_closed` when the type was retired or the caller may not send it any more; the draft stays. The same key again gives the request that was sent the first time, also when the call names another draft. Another key or none: `409 already_submitted`. A draft that was cancelled: `409 not_editable` |
+| `POST /api/od/requests/{id}/cancel/` | | `200 {id, number, status}`. For the requester and whoever submitted it, until it is resolved, drafts included. `409 cannot_cancel` for others who can open it |
 | `GET /api/od/requests/{id}/` | | Status label such as "Waiting for approval (step 2 of 3: IT budget)", who it waits for, answers, public comments; private notes only for resolvers and managers |
 | `GET /api/od/approvals/mine/` | | Assignments in state `waiting` where the caller is approver or stand-in, oldest first |
 | `POST /api/od/approvals/{assignment}/decide` | `{decision: approve, reject or send_back, comment}` | `200`; `409 already_decided {by, at}`; `403 own_request` |
 | `GET /api/od/queues/{department}/items` | `filters`, `group_by`, `order_by`, `cursor` | Same row shape as Plane's task lists, plus `fields` |
 | `POST /api/od/requests/{id}/take` | | `200`; `409 already_taken {by}` |
 | `POST /api/od/requests/{id}/status` | `{status}` | `200`; `409 not_a_working_status` |
-| `POST /api/od/requests/{id}/{resolve, confirm, reopen, cancel, share-with-admins}` | | `200` |
+| `POST /api/od/requests/{id}/{resolve, confirm, reopen, share-with-admins}` | | `200` |
 | `POST /api/od/requests/{id}/assign`, `…/priority` | `{resolver}`, `{priority}` | `200`. Needs `dept.requests.assign` (FR-13.4) |
 | `POST /api/od/requests/{id}/comments` | `{body, private}` | `201`. A mention of a person who cannot open the request is saved as plain text |
 | `GET /api/od/requests/{id}/mention-candidates` | `?q=` | Only people who can open this request (FR-14.2) |

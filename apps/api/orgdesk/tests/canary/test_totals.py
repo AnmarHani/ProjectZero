@@ -13,7 +13,7 @@ from django.db import transaction
 
 from orgdesk.org import changes
 from orgdesk.org.models import Department
-from orgdesk.req.models import Status
+from orgdesk.req.models import Request, Status
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
 from orgdesk.tests.canary.sweep import ask_all
@@ -39,6 +39,7 @@ def without(canary, clients, calls):
         outside = {person: client for person, client in clients.items() if person not in ALLOW[f"item_{side}"]}
         project = canary.ids[side].project
         with transaction.atomic():
+            Request.objects.system("test").filter(department__queue_project=project).delete()
             Status.objects.filter(department__queue_project=project).delete()
             with changes.automatic():
                 Department.objects.filter(queue_project=project).update(queue_project=None)

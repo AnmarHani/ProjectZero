@@ -55,6 +55,7 @@ PARAMETERS = {
     "role_id": "role",
     "grant_id": "grant",
     "type_id": "request_type",
+    "request_id": "request",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -136,6 +137,8 @@ BODIES = {
     ],
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "PATCH api/od/request-types/<uuid:type_id>/": [{"admins_can_read": True}],
+    "POST api/od/requests/": [{"type": "{request_type}", "title": "x"}],
+    "PATCH api/od/requests/<uuid:request_id>/": [{"title": "x"}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -144,6 +147,8 @@ _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and 
 _USES_OF_A_GROUP = (
     "Whoever manages groups sees in how many closed places one is used, because that keeps it from deletion"
 )
+_OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
+_ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -157,6 +162,12 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
+    ("requester", "POST api/od/requests/"): "The only one who may send the request type",
+    **{
+        (person, name): _OPENS_IT
+        for person in ("requester", "resolver", "department_manager")
+        for name in (f"PATCH {_ONE_REQUEST}", f"POST {_ONE_REQUEST}submit/", f"POST {_ONE_REQUEST}cancel/")
+    },
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
@@ -227,11 +238,13 @@ def all_calls(canary):
 
 
 def _variants(route, ids, other):
-    """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, and
-    those of the other project's content in an address of this project."""
+    """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
+    request that is still a draft, and of the other project's content in an address of this project."""
     yield ids
     if "<uuid:page_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "page": ids.private_page})
+    if "<uuid:request_id>" in route:
+        yield SimpleNamespace(**{**vars(ids), "request": ids.request_draft})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
 

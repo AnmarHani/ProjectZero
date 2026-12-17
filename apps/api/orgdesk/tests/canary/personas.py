@@ -5,7 +5,8 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.org import changes, departments, projector
-from orgdesk.tests.canary.fixture import employee
+from orgdesk.req import types
+from orgdesk.tests.canary.fixture import ICON, employee
 from orgdesk.tests.give import ORG, give, take
 from plane.db.models import ProjectMember
 from plane.license.models import Instance, InstanceAdmin
@@ -104,6 +105,38 @@ def department_member_not_resolver(canary):
     user = employee(canary, "department_member_not_resolver")
     with changes.change(user, "canary") as ch:
         departments.add_member(ch, canary.department, user)
+    return sign_in(user)
+
+
+@persona
+def requester(canary):
+    """Wrote both requests, and is the only one who may send the request type."""
+    return sign_in(canary.people["requester"])
+
+
+@persona
+def resolver(canary):
+    """On the list of the request type."""
+    return sign_in(canary.people["resolver"])
+
+
+@persona
+def resolver_of_another_type(canary):
+    """Has the same role in the same department."""
+    user = employee(canary, "resolver_of_another_type")
+    give(user, "resolver", {"department": canary.department.id})
+    with changes.change(canary.people["department_manager"], "canary") as ch:
+        other = types.create(ch, canary.department, {"en": "Another type", "ar": ""}, ICON)
+        types.set_people(ch, other, resolvers=[{"kind": "person", "id": user.id}])
+    return sign_in(user)
+
+
+@persona
+def manager_of_another_department(canary):
+    user = employee(canary, "manager_of_another_department")
+    with changes.change(canary.workspace.owner, "canary") as ch:
+        other = departments.create(ch, code="OTHER", name_en="Another desk")
+    give(user, "department_manager", {"department": other.id})
     return sign_in(user)
 
 

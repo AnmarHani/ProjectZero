@@ -145,7 +145,7 @@ def _summary(type):
     return {
         "id": type.id,
         "department_id": type.department_id,
-        "name": {"en": en, "ar": ar, "label": i18n.label(en, ar, i18n.current_locale())},
+        "name": i18n.name(en, ar, i18n.current_locale()),
         "icon": type.item_type.issue_type.logo_props,
         "state": type.state,
         "version": type.current_version and type.current_version.number,

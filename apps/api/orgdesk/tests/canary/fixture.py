@@ -12,19 +12,20 @@ from django.utils import timezone
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
-from orgdesk.req import types
-from orgdesk.tests.give import EVERYONE, give
+from orgdesk.req import service, types
+from orgdesk.tests.give import give
 from plane.db import models as plane
 from plane.license.models import Instance
 
 SLUG = "northwind"
 AUTHORS = {"a": "member", "b": "member_of_another_project"}
+ICON = {"in_use": "emoji", "emoji": {"value": "128187"}}
 
 
 @dataclass
 class Canary:
-    """Two private projects and the queue of a department, with the same content, and a request type of the department.
-    Every text in them is a marker that appears nowhere else."""
+    """Two private projects and the queue of a department, with the same content, and a request type of the department
+    with two requests. Every text in them is a marker that appears nowhere else."""
 
     workspace: plane.Workspace
     people: dict = field(default_factory=dict)
@@ -74,9 +75,10 @@ def build_canary():
     _relation(canary, "b", "a", "blocked_by", "blocking")
     _relation(canary, "a", "b", "relates_to", "relates_to")
     canary.ids["q"] = _queue(canary, owner)
-    request_type = str(_request_type(canary).id)
-    for ids in canary.ids.values():  # There is only one, and everybody asks for it.
-        ids.request_type = request_type
+    request_type = _request_type(canary)
+    sent, draft = _requests(canary, request_type)
+    for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
+        ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
     return canary
 
 
@@ -129,37 +131,64 @@ def _queue(canary, owner):
 
 
 def _request_type(canary):
-    """One that is published to everyone, with a question in its draft that is not published yet."""
+    """One that is published to `requester` alone, with a question in its draft that is not published yet."""
 
     def both(key, name):
         return {"en": canary.mark(key, name), "ar": canary.mark(key, f"{name}, Arabic")}
 
-    def question(key, name):
+    def question(key, name, type="dropdown"):
+        options = [f"{name}, option"] if type == "dropdown" else []
         return {
             "key": name,
             "field_id": None,
-            "type": "dropdown",
+            "type": type,
             "label": both(key, name),
             "help": both(key, f"{name}, help"),
             "required": True,
-            "options": [{"key": f"{name}, option", "id": None, "label": both(key, f"{name}, option")}],
+            "options": [{"key": each, "id": None, "label": both(key, each)} for each in options],
         }
 
-    def section(key, name):
-        return {"key": name, "title": both(key, name), "questions": [question(key, f"question in {name}")]}
+    def section(key, name, *questions):
+        return {"key": name, "title": both(key, name), "questions": list(questions)}
 
-    manager = canary.people["department_manager"]
-    icon = {"in_use": "emoji", "emoji": {"value": "128187"}}
+    manager, requester, resolver = (
+        canary.people["department_manager"],
+        employee(canary, "requester"),
+        employee(canary, "resolver"),
+    )
+    give(resolver, "resolver", {"department": canary.department.id})
+    form = section(
+        "type_published",
+        "section",
+        question("type_published", "question"),
+        question("type_published", "short question", "text"),
+        question("type_published", "long question", "long_text"),
+    )
     with changes.change(manager, "canary") as ch:
-        type = types.create(ch, canary.department, both("type_published", "request type"), icon)
-        types.save_draft(
-            ch, type, {"form": {"sections": [section("type_published", "section")]}, "chain": {"steps": []}}
-        )
-        types.set_people(ch, type, requesters=[EVERYONE], resolvers=[{"kind": "person", "id": manager.id}])
+        type = types.create(ch, canary.department, both("type_published", "request type"), ICON)
+        types.save_draft(ch, type, {"form": {"sections": [form]}, "chain": {"steps": []}})
+        requesters, resolvers = ([{"kind": "person", "id": user.id}] for user in (requester, resolver))
+        types.set_people(ch, type, requesters=requesters, resolvers=resolvers)
         types.publish(ch, type)
-        sections = [*type.draft["form"]["sections"], section("type_draft", "new section")]
-        types.save_draft(ch, type, {**type.draft, "form": {"sections": sections}})
+        new = section("type_draft", "new section", question("type_draft", "new question"))
+        types.save_draft(ch, type, {**type.draft, "form": {"sections": [*type.draft["form"]["sections"], new]}})
     return type
+
+
+def _requests(canary, type):
+    """One that was sent and one that is still being written, both by `requester`."""
+    requester = canary.people["requester"]
+    choice, short, long = types.questions_of(types.definition(type))
+
+    def write(key):
+        answers = {
+            choice["field_id"]: choice["options"][0]["id"],
+            short["field_id"]: canary.mark(key, "short answer"),
+            long["field_id"]: canary.mark(key, "long answer"),
+        }
+        return service.create_draft(requester, type.id, canary.mark(key, "title"), answers)
+
+    return service.submit(requester, write("request_open").pk), write("request_draft")
 
 
 def _project(canary, side, author):

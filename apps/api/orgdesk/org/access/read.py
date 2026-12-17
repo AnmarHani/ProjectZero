@@ -95,11 +95,27 @@ def can_open(user_id, issue_id):
 
 
 def visible_issue_ids(user_id, issue_ids):
-    """The IDs of those items that the person may read, through a role in the project or through emergency access."""
+    """The IDs of those items that the person may read: in a project through a role there or through emergency access,
+    in the queue of a department as `register_queue_rule` says."""
     readable = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
     lent = emergency_access(user_id).values("issue")
-    found = Issue.objects.filter(Q(project__in=readable) | Q(id__in=lent), id__in=issue_ids, project__deleted_at=None)
-    return set(found.values_list("id", flat=True))
+    rows = Issue.objects.filter(
+        Q(project__in=readable) | Q(id__in=lent), id__in=issue_ids, project__in=places.projects()
+    )
+    found = set(rows.values_list("id", flat=True))
+    return found if len(found) == len(issue_ids) else found | _queue_rule(user_id, issue_ids)
+
+
+def _queue_rule(user_id, issue_ids):
+    return set()
+
+
+def register_queue_rule(fn):
+    """`fn(user_id, issue_ids)` returns the IDs of those requests that the person may read. `orgdesk.req` has the rule,
+    which this app may not import. Until it is there, nobody reads a request."""
+    global _queue_rule
+    _queue_rule = fn
+    return fn
 
 
 def emergency_access(user_id):

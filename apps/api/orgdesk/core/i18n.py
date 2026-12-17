@@ -26,6 +26,11 @@ def label(en, ar, locale):
     return (ar or en) if locale == "ar" else (en or ar)
 
 
+def name(en, ar, locale):
+    """Such a name as the web gets it."""
+    return {"en": en, "ar": ar, "label": label(en, ar, locale)}
+
+
 def locale_of(user):
     """The person's language if we offer it, otherwise the organization's. `user` may be anonymous or None."""
     profile = getattr(user, "profile", None) if getattr(user, "is_authenticated", False) else None

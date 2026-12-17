@@ -12,6 +12,9 @@ ALLOW = {
     # A request type is read where it is managed. What is not published yet stays there.
     "type_published": {"department_manager"},
     "type_draft": {"department_manager"},
+    # No address reads a request yet.
+    "request_open": set(),
+    "request_draft": set(),
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.
@@ -20,18 +23,15 @@ ALLOW = {
     "invitation_secret": set(),
 }
 
+_ALL_GROUPS = {"department_a: department", "department_b: department", "group: group a", "group: group b"}
 # (person, method and address) -> the only closed fields that this address is meant to show them, with the
 # requirement that says so. Every other field there is still a leak.
 NAMED_THERE = {
     # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
     ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
     # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
-    ("department_manager", "GET api/od/audience-options/"): {
-        "department_a: department",
-        "department_b: department",
-        "group: group a",
-        "group: group b",
-    },
+    ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
+    ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
 }
 
 # (person, method and address) -> why this leak is known and what closes it.

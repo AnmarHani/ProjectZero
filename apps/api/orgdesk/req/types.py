@@ -71,7 +71,7 @@ def save_draft(ch, type, draft):
         return
     if problems := _problems(draft):
         raise Invalid("invalid_draft", {"problems": problems}, message_key="request_types.invalid_draft")
-    synced = iter(fields.sync_questions(type.item_type, _questions(draft)))
+    synced = iter(fields.sync_questions(type.item_type, questions_of(draft)))
     sections = [
         {**section, "questions": [next(synced) for _ in section["questions"]]} for section in draft["form"]["sections"]
     ]
@@ -164,13 +164,14 @@ def _check_name(name):
         raise Invalid("no_name", message_key="request_types.no_name")
 
 
-def _questions(draft):
-    return [question for section in draft["form"]["sections"] for question in section["questions"]]
+def questions_of(definition):
+    """Those of a draft or a version, in the order of the form."""
+    return [question for section in definition["form"]["sections"] for question in section["questions"]]
 
 
 def _problems(draft):
     """What keeps a draft from being saved. Empty texts do not: a draft is saved while it is being written."""
-    sections, questions = draft["form"]["sections"], _questions(draft)
+    sections, questions = draft["form"]["sections"], questions_of(draft)
     steps = draft["chain"]["steps"]
     problems = []
 
@@ -195,7 +196,7 @@ def _problems(draft):
 
 def _missing(type):
     """What keeps a draft from being published."""
-    questions = _questions(type.draft)
+    questions = questions_of(type.draft)
     problems = [
         {"code": code}
         for code, is_missing in {
