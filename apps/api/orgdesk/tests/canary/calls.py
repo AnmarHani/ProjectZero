@@ -45,6 +45,7 @@ PARAMETERS = {
     "estimate_id": "estimate",
     "comment_id": "comment",
     "favorite_id": "folder",
+    "task_id": "personal_task",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from crum import impersonate
 from django.utils import timezone
 
+from orgdesk.items.personal_models import PersonalTask
 from plane.db import models as plane
 from plane.license.models import Instance
 
@@ -185,6 +186,13 @@ def _project(canary, side, author):
     draft = plane.DraftIssue.objects.create(name=private("draft"), workspace=workspace, **inside)
     plane.Sticky.objects.create(name=private("note to self"), owner=author, **anywhere)
     plane.WorkspaceUserLink.objects.create(title=private("quick link"), url="https://x.test", owner=author, **anywhere)
+    personal_task = PersonalTask(
+        owner=author,
+        title=private("personal task"),
+        notes=private("personal task, notes"),
+        checklist=[{"text": private("personal task, checklist"), "done": False}],
+    )
+    personal_task.save()
     folder = plane.UserFavorite.objects.create(
         name=private("folder of favourites"), is_folder=True, entity_type="folder", user=author, **anywhere
     )
@@ -237,6 +245,7 @@ def _project(canary, side, author):
         "workspace_view": own_view,
         "draft": draft,
         "folder": folder,
+        "personal_task": personal_task,
         "membership": membership,
         "person": author,
     }
