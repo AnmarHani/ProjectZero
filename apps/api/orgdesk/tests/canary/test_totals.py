@@ -26,8 +26,9 @@ TIME = r'"\d{4}-\d\d-\d\dT[^"]*"'
 
 
 def steady(body):
-    """The answer without times, and without the ID of a settings row that Plane makes when it is first read."""
-    body = re.sub(TIME, '"time"', body)
+    """The answer without times, the signatures of links to files, which hold the time too, and the ID of a settings row
+    that Plane makes when it is first read."""
+    body = re.sub(r'X-Amz-[^"]*', "", re.sub(TIME, '"time"', body))
     return re.sub(r'"id":"[0-9a-f-]{36}","created_at":"time"', '"id":"new"', body)
 
 

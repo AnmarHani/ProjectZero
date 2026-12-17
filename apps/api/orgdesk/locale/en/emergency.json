@@ -1,0 +1,5 @@
+{
+  "already_open": "You can already read {number}, so it needs no emergency access.",
+  "granted_title": "{name} opened {number} with emergency access",
+  "granted_text": "{name} can read {number} until {until}, and cannot change it. The reason given: {reason}"
+}

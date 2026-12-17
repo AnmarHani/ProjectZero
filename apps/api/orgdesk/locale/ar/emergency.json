@@ -1,0 +1,5 @@
+{
+  "already_open": "قراءة {number} متاحة لك بالفعل، ولا تحتاج إلى وصول طارئ.",
+  "granted_title": "وصول طارئ إلى {number} باسم {name}",
+  "granted_text": "قراءة {number} متاحة لـ {name} حتى {until}، دون إمكانية التعديل. السبب المذكور: {reason}"
+}

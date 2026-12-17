@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from datetime import timedelta
+
 from django.conf import settings
 from django.test import Client
 from django.utils import timezone
 
 from orgdesk.org import changes, departments, projector
+from orgdesk.org.models import ItemAccess
 from orgdesk.req import types
 from orgdesk.tests.canary.fixture import ICON, employee
 from orgdesk.tests.give import ORG, give, take
@@ -159,6 +162,26 @@ def org_admin_no_other_grant(canary):
     user = employee(canary, "org_admin_no_other_grant")
     give(user, "org_admin", ORG)
     return sign_in(user)
+
+
+def _with_emergency_access(canary, name, until):
+    """May use emergency access and has nothing else, with one row for the item of project A."""
+    user = employee(canary, name)
+    give(user, ["org.emergency.use"], ORG)
+    with changes.automatic():
+        expires_at = timezone.now() + until
+        ItemAccess.objects.create(issue=canary.item_a, user=user, reason="x", granted_by=user, expires_at=expires_at)
+    return sign_in(user)
+
+
+@persona
+def emergency_access(canary):
+    return _with_emergency_access(canary, "emergency_access", timedelta(hours=24))
+
+
+@persona
+def emergency_access_expired(canary):
+    return _with_emergency_access(canary, "emergency_access_expired", timedelta(0))
 
 
 @persona

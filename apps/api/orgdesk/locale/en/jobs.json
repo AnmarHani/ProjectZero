@@ -10,6 +10,7 @@
   "kind.core.email.resend": "Email",
   "kind.items.remind": "Reminder to self",
   "kind.org.person_left": "Follow-up to a deactivation",
+  "kind.emergency_access.expire": "End of an emergency access",
   "kind.email": "Email",
   "kind.export": "Export",
   "kind.clean_up": "Daily clean-up",

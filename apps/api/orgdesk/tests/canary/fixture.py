@@ -84,6 +84,7 @@ def build_canary():
         ids.request_number, ids.request_draft_number = (queues.number(row.issue) for row in (sent, draft))
         ids.request_waiting, ids.request_waiting_number = str(waiting.pk), queues.number(waiting.issue)
         ids.type_with_steps = str(waiting.type_id)
+        ids.item_number = f"{ids.identifier}-{ids.number}"
     return canary
 
 

@@ -72,7 +72,6 @@ PENDING = {
     "org.audit.read": "TK-064",
     "org.overview.read": "TK-066",
     "org.requests.read_shared": "M3",
-    "org.emergency.use": "TK-054",
     "org.jobs.read": "TK-065",
     "org.clients.manage": "M5",
     "dept.settings.manage": "M3",

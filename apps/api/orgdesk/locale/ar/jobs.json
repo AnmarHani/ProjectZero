@@ -10,6 +10,7 @@
   "kind.core.email.resend": "رسالة بريد",
   "kind.items.remind": "تذكير شخصي",
   "kind.org.person_left": "متابعة بعد تعطيل حساب",
+  "kind.emergency_access.expire": "انتهاء وصول طارئ",
   "kind.email": "رسالة بريد",
   "kind.export": "تصدير",
   "kind.clean_up": "التنظيف اليومي",

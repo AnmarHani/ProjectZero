@@ -57,6 +57,7 @@ PARAMETERS = {
     "type_id": "request_type",
     "request_id": "request",
     "ref": "request",
+    "number": "item_number",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -147,6 +148,7 @@ BODIES = {
     ],
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "PATCH api/od/request-types/<uuid:type_id>/": [{"admins_can_read": True}],
+    "POST api/od/items/<str:number>/emergency-access/": [{"reason": "x"}],
     "POST api/od/requests/": [{"type": "{request_type}", "title": "x"}],
     "PATCH api/od/requests/<str:ref>/": [{"title": "x"}],
     "PATCH api/instances/": [{"instance_name": "x"}],
@@ -160,6 +162,7 @@ _USES_OF_A_GROUP = (
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
+_KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -186,6 +189,12 @@ COUNT_ROUTES = {
         )
     },
     ("requester", "GET api/od/me/requests/"): _HAS_ASKED,
+    **{
+        (person, "POST api/od/items/<str:number>/emergency-access/"): _KNOWS_THE_NUMBER
+        for person in ("org_admin_no_other_grant", "emergency_access", "emergency_access_expired")
+    },
+    ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
+    ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
@@ -270,6 +279,9 @@ def _variants(route, ids, other):
             yield SimpleNamespace(**{**vars(ids), "request": number})
     if "<uuid:type_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "request_type": ids.type_with_steps})
+    if "<str:number>" in route:
+        for number in (ids.request_number, ids.request_draft_number, ids.request_waiting_number):
+            yield SimpleNamespace(**{**vars(ids), "item_number": number})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
 

@@ -53,3 +53,4 @@ def extend(settings):
     settings["TRUSTED_PROXIES"] = networks(os.environ.get("TRUSTED_PROXIES", ""))
     settings["OD_BACKUP_TARGET"] = os.environ.get("OD_BACKUP_TARGET", "")
     settings["OD_INVITATION_DAYS"] = int(os.environ.get("OD_INVITATION_DAYS") or 7)
+    settings["OD_EMERGENCY_HOURS"] = int(os.environ.get("OD_EMERGENCY_HOURS") or 24)

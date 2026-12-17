@@ -20,9 +20,12 @@ UNSCOPED = {}
 # File -> why it may read work items, comments or answers itself. Besides these, only what writes the content of a
 # request and what decides about access.
 READS_ITEMS = {
+    "ins/overview.py": "How many tasks each project has, only projects where roles are held, so never requests",
     "core/notify.py": "The project of an item, after `can_open`, and the items of a project whose notices are deleted",
     "ins/overview.py": "How many items each project has, without the queues, and nothing of what is in them",
     "org/gate/audit_actions.py": "The numbers of the items that Plane has deleted in a project of the caller",
+    "org/emergency.py": "The item with a number, only in projects where roles are held, so never a request",
+    "org/views/item_view.py": "The item that `org/emergency.py` found and what belongs to it, after `can_open`",
 }
 MAY_READ_ITEMS = ("items/values.py", "org/access/", "req/content/", "req/service/")
 

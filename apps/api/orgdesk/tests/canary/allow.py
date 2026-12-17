@@ -35,6 +35,19 @@ NAMED_THERE = {
     # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
     ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
+    # FR-04.11: one item and what belongs to it. Nothing else of its project, not even its name.
+    ("emergency_access", "GET api/od/items/<str:number>/"): {
+        "item_a: item",
+        "item_a: item, description",
+        "item_a: state",
+        "item_a: label",
+        "item_a: comment",
+        "item_a: link title",
+        "item_a: link address",
+        "item_a: file name",
+        "item_a: file address",
+        "item_a: history",
+    },
 }
 
 # (person, method and address) -> why this leak is known and what closes it.

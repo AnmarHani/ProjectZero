@@ -14,6 +14,7 @@ x-api: &api
     # Only to warn org admins while no off-server target is set.
     OD_BACKUP_TARGET: ${OD_BACKUP_TARGET:-}
     OD_INVITATION_DAYS: ${OD_INVITATION_DAYS:-7}
+    OD_EMERGENCY_HOURS: ${OD_EMERGENCY_HOURS:-24}
   depends_on: !override
     - plane-db
     - plane-redis
