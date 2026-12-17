@@ -9,5 +9,7 @@
     "title": "Page not found",
     "text": "This page does not exist, or you do not have access to it.",
     "home": "Go to Home"
-  }
+  },
+  "support": "Need help?",
+  "sign_in": "Sign in to {product}"
 }

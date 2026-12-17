@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { withProductName } from "./brand";
+import { withProductName } from "@plane/utils";
 import ARABIC from "./literals/ar.json";
 
 const TEXTS: Record<string, string> = ARABIC;
@@ -20,9 +20,9 @@ const word = (value: string): string => (/^[a-z]+$/.test(value) && TEXTS[value])
  * A text that Plane wrote in English in its code, in the language of the page. An unknown text stays as it is, because it
  * was translated before or holds something that a person typed.
  */
-export function translateLiteral(text: string, productName: string): string {
+export function translateLiteral(text: string): string {
   const arabic = document.documentElement.lang === "ar";
-  if (TEXTS[text]) return withProductName(arabic ? TEXTS[text] : text, productName);
+  if (TEXTS[text]) return withProductName(arabic ? TEXTS[text] : text);
   if (!arabic) return text;
   for (const [pattern, translation] of PATTERNS) {
     const values = text.match(pattern);

@@ -52,17 +52,17 @@ test("a changed placeholder is a problem, also inside a plural", () => {
 
 test("a pop-up is in the language of the page", () => {
   speak("ar");
-  assert.equal(translateLiteral("Link copied", "Desk"), "تم نسخ الرابط");
-  assert.equal(translateLiteral("Something nobody collected", "Desk"), "Something nobody collected");
+  assert.equal(translateLiteral("Link copied"), "تم نسخ الرابط");
+  assert.equal(translateLiteral("Something nobody collected"), "Something nobody collected");
   speak("en");
-  assert.equal(translateLiteral("Link copied", "Desk"), "Link copied");
+  assert.equal(translateLiteral("Link copied"), "Link copied");
 });
 
 test("names inside a pop-up stay, and Plane's own words do not", () => {
   speak("ar");
-  assert.equal(translateLiteral("Plane (v2) has been archived successfully", "Desk"), "تمت أرشفة Plane (v2)");
-  assert.equal(translateLiteral("Page deleted by Sara", "Desk"), "حُذفت الصفحة بواسطة Sara");
-  assert.match(translateLiteral("The page couldn't be marked private. Please try again.", "Desk"), /«خاص»/);
+  assert.equal(translateLiteral("Plane (v2) has been archived successfully"), "تمت أرشفة Plane (v2)");
+  assert.equal(translateLiteral("Page deleted by Sara"), "حُذفت الصفحة بواسطة Sara");
+  assert.match(translateLiteral("The page couldn't be marked private. Please try again."), /«خاص»/);
 });
 
 test("a name falls back to the other language", () => {

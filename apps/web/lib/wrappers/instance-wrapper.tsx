@@ -7,6 +7,10 @@
 import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
+// ORGDESK-PATCH(W3) begin
+import { API_BASE_URL } from "@plane/constants";
+import { loadBrand } from "@plane/utils";
+// ORGDESK-PATCH(W3) end
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { InstanceNotReady, MaintenanceView } from "@/components/instance";
@@ -28,8 +32,16 @@ const InstanceWrapper = observer(function InstanceWrapper(props: TInstanceWrappe
     { revalidateOnFocus: false }
   );
 
+  // ORGDESK-PATCH(W3) begin: again when the person comes back to the tab, so a change shows without a restart
+  const { isLoading: isBrandLoading } = useSWR("ORGDESK_BRAND", () => loadBrand(API_BASE_URL), {
+    revalidateOnFocus: true,
+    focusThrottleInterval: 60_000,
+  });
+  // ORGDESK-PATCH(W3) end
+
   // loading state
-  if ((isLoading || isInstanceSWRLoading) && !instance)
+  // ORGDESK-PATCH(W3): waits for the branding too
+  if (((isLoading || isInstanceSWRLoading) && !instance) || isBrandLoading)
     return (
       <div className="relative flex h-screen w-full items-center justify-center">
         <LogoSpinner />

@@ -6,6 +6,10 @@
 
 import { observer } from "mobx-react";
 import useSWR from "swr";
+// ORGDESK-PATCH(A2) begin
+import { API_BASE_URL } from "@plane/constants";
+import { loadBrand } from "@plane/utils";
+// ORGDESK-PATCH(A2) end
 // hooks
 import { useInstance } from "@/hooks/store";
 
@@ -19,6 +23,8 @@ export const InstanceProvider = observer(function InstanceProvider(props: React.
     revalidateIfStale: false,
     errorRetryCount: 0,
   });
+
+  useSWR("ORGDESK_BRAND", () => loadBrand(API_BASE_URL), { errorRetryCount: 0 }); // ORGDESK-PATCH(A2)
 
   return <>{children}</>;
 });

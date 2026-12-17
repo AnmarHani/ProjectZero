@@ -175,6 +175,6 @@ const InstanceAuthenticationPage = observer(function InstanceAuthenticationPage(
   );
 });
 
-export const meta: Route.MetaFunction = () => [{ title: "Authentication Settings - Plane Web" }];
+export const meta: Route.MetaFunction = () => [{ title: "Authentication Settings - God Mode" }]; // ORGDESK-PATCH(A2)
 
 export default InstanceAuthenticationPage;

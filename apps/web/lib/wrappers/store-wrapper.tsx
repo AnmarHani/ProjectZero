@@ -13,8 +13,6 @@ import { useTheme } from "next-themes";
 import { DirectionProvider } from "@makeplane/propel/components/direction-provider";
 import { getDirection, useTranslation } from "@plane/i18n";
 // ORGDESK-PATCH(W3) end
-// helpers
-import { applyCustomTheme, clearCustomTheme } from "@plane/utils";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useRouterParams } from "@/hooks/store/use-router-params";
@@ -39,8 +37,6 @@ function StoreWrapper(props: TStoreWrapper) {
   const hasInitializedThemeRef = useRef(false);
   // Track current user to reset on logout/login
   const currentUserIdRef = useRef<string | undefined>(undefined);
-  // Track previous theme to detect transitions from custom theme
-  const previousThemeRef = useRef<string | undefined>(undefined);
 
   /**
    * Sidebar collapsed fetching from local storage
@@ -65,7 +61,6 @@ function StoreWrapper(props: TStoreWrapper) {
     // This handles both logout (userId becomes undefined) and login (userId changes)
     if (userId !== currentUserIdRef.current) {
       hasInitializedThemeRef.current = false;
-      previousThemeRef.current = undefined;
       currentUserIdRef.current = userId;
     }
 
@@ -75,38 +70,12 @@ function StoreWrapper(props: TStoreWrapper) {
     }
 
     // Apply theme from server profile (one-time only)
-    setTheme(userProfile?.theme?.theme || "system");
+    // ORGDESK-PATCH(W3): somebody's own colours would replace the organization's
+    setTheme(userProfile.theme.theme === "custom" ? "system" : userProfile.theme.theme);
 
     // Mark as initialized - prevents future syncs from server
     hasInitializedThemeRef.current = true;
   }, [userProfile?.id, userProfile?.theme?.theme, setTheme]);
-
-  /**
-   * Effect 2: Custom theme CSS application (runs on every change)
-   *
-   * This effect applies or clears custom theme CSS variables whenever
-   * the theme changes. It runs independently of the initial sync effect.
-   */
-  useEffect(() => {
-    if (!userProfile?.theme?.theme) return;
-
-    const currentTheme = userProfile?.theme?.theme;
-    const previousTheme = previousThemeRef.current;
-    const themeData = userProfile?.theme;
-
-    // Apply custom theme if current theme is custom
-    if (currentTheme === "custom" && themeData.primary && themeData.background && themeData.darkPalette !== undefined) {
-      applyCustomTheme(themeData.primary, themeData.background, themeData.darkPalette ? "dark" : "light");
-    }
-    // Clear custom theme CSS when switching away from custom
-    else if (previousTheme === "custom" && currentTheme !== "custom") {
-      clearCustomTheme();
-      // No reload needed - let CSS cascade handle it naturally
-    }
-
-    // Update previous theme for next comparison
-    previousThemeRef.current = currentTheme;
-  }, [userProfile?.theme]);
 
   useEffect(() => {
     if (!params) return;

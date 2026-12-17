@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-export const THEMES = ["light", "dark", "light-contrast", "dark-contrast", "custom"];
+export const THEMES = ["light", "dark", "light-contrast", "dark-contrast"]; // ORGDESK-PATCH(W3): no "custom"
 
 export interface I_THEME_OPTION {
   key: string;
@@ -74,15 +74,5 @@ export const THEME_OPTIONS: I_THEME_OPTION[] = [
       color2: "#3A8BE9",
     },
   },
-  {
-    key: "custom",
-    value: "custom",
-    i18n_label: "Custom theme",
-    type: "light",
-    icon: {
-      border: "#FFC9C9",
-      color1: "#FFF7F7",
-      color2: "#FF5151",
-    },
-  },
+  // ORGDESK-PATCH(W3): no "custom", which would replace the organization's colours
 ];

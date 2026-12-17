@@ -13,7 +13,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import { ArrowNarrowLeftOutline, NewTabOutline } from "@makeplane/propel/icons"; // ORGDESK-PATCH(A4)
-import { cn } from "@plane/utils";
+import { cn, withProductName } from "@plane/utils"; // ORGDESK-PATCH(A2)
 // hooks
 import { useInstance, useTheme } from "@/hooks/store";
 
@@ -25,6 +25,7 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
   const { isSidebarCollapsed, toggleSidebar } = useTheme();
 
   const redirectionLink = encodeURI(WEB_BASE_URL + "/");
+  const openLabel = withProductName("Open Plane"); // ORGDESK-PATCH(A2)
   const toggleSidebarLabel = isSidebarCollapsed
     ? t("aria_labels.projects_sidebar.expand_sidebar")
     : t("aria_labels.projects_sidebar.collapse_sidebar");
@@ -36,14 +37,14 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
       })}
     >
       {isSidebarCollapsed ? (
-        <Tooltip label="Redirect to Plane" side="right">
+        <Tooltip label={openLabel} side="right">
           <IconButton
             variant="secondary"
             size="md"
-            aria-label="Redirect to Plane"
+            aria-label={openLabel}
             showTooltip={false}
             nativeButton={false}
-            render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+            render={<a href={redirectionLink} aria-label={openLabel} />}
             icon={<Icon icon={NewTabOutline} />}
           />
         </Tooltip>
@@ -53,9 +54,9 @@ export const AdminSidebarHelpSection = observer(function AdminSidebarHelpSection
           size="sm"
           stretch="auto"
           nativeButton={false}
-          render={<a href={redirectionLink} aria-label="Redirect to Plane" />}
+          render={<a href={redirectionLink} aria-label={openLabel} />}
           icon={<Icon icon={NewTabOutline} />}
-          label="Redirect to Plane"
+          label={openLabel}
         />
       )}
       <div className={cn("flex items-center gap-1", isSidebarCollapsed ? "flex-col" : "ml-auto")}>

@@ -15,13 +15,13 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
   [EAuthModes.SIGN_IN]: {
-    pageTitle: "Sign up",
+    pageTitle: "Sign in", // ORGDESK-PATCH(W10): Plane has the two titles the wrong way round
     text: "auth.common.new_to_plane",
     linkText: "Sign up",
     linkHref: "/sign-up",
   },
   [EAuthModes.SIGN_UP]: {
-    pageTitle: "Sign in",
+    pageTitle: "Sign up",
     text: "auth.common.already_have_an_account",
     linkText: "Sign in",
     linkHref: "/sign-in",
@@ -30,9 +30,10 @@ const authContentMap = {
 
 type AuthHeaderProps = {
   type: EAuthModes;
+  hasLogo?: boolean; // ORGDESK-PATCH(W10)
 };
 
-export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps) {
+export const AuthHeader = observer(function AuthHeader({ type, hasLogo }: AuthHeaderProps) {
   const { t } = useTranslation();
   // store
   const { config } = useInstance();
@@ -42,6 +43,7 @@ export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps
   return (
     <AuthHeaderBase
       pageTitle={t(authContentMap[type].pageTitle)}
+      hasLogo={hasLogo}
       additionalAction={
         enableSignUpConfig && (
           <div className="flex flex-col items-end text-center text-body-xs-medium text-tertiary sm:flex-row sm:items-center sm:gap-2">
@@ -62,17 +64,21 @@ export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps
 type TAuthHeaderBase = {
   pageTitle: string;
   additionalAction?: React.ReactNode;
+  hasLogo?: boolean; // ORGDESK-PATCH(W10)
 };
 
 export function AuthHeaderBase(props: TAuthHeaderBase) {
-  const { pageTitle, additionalAction } = props;
+  const { pageTitle, additionalAction, hasLogo = true } = props;
   return (
     <>
       <PageHead title={pageTitle + " - Plane"} />
       <div className="sticky top-0 flex w-full flex-shrink-0 items-center justify-between gap-6">
-        <Link href="/">
-          <PlaneLockup height={20} width={95} className="text-primary" />
-        </Link>
+        {/* ORGDESK-PATCH(W10): the band of the sign-in page has it already */}
+        {hasLogo && (
+          <Link href="/">
+            <PlaneLockup height={20} width={95} className="text-primary" />
+          </Link>
+        )}
         {additionalAction}
       </div>
     </>

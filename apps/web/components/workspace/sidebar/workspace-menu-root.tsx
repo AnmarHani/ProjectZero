@@ -16,6 +16,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makepl
 import { ScrollArea } from "@makeplane/propel/components/scroll-area";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { useTranslation } from "@plane/i18n";
+import { OrgdeskBrandLogo } from "@plane/blocks/icons"; // ORGDESK-PATCH(W6)
 import { setToast } from "@plane/blocks/toast";
 import type { IWorkspace } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
@@ -124,13 +125,25 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
                 aria-label={t("aria_labels.projects_sidebar.open_workspace_switcher")}
               >
                 <div className="flex flex-grow items-center gap-2 truncate">
-                  <WorkspaceAvatar
-                    size="sm"
-                    src={getFileURL(activeWorkspace?.logo_url ?? "")}
-                    alt={activeWorkspace?.name}
-                    aria-hidden
+                  {/* ORGDESK-PATCH(W6) begin: the organization's logo, once there is one */}
+                  <OrgdeskBrandLogo
+                    height={20}
+                    className="max-w-40"
+                    fallback={
+                      <>
+                        <WorkspaceAvatar
+                          size="sm"
+                          src={getFileURL(activeWorkspace?.logo_url ?? "")}
+                          alt={activeWorkspace?.name}
+                          aria-hidden
+                        />
+                        <h4 className="truncate text-body-sm-medium text-primary">
+                          {activeWorkspace?.name ?? t("loading")}
+                        </h4>
+                      </>
+                    }
                   />
-                  <h4 className="truncate text-body-sm-medium text-primary">{activeWorkspace?.name ?? t("loading")}</h4>
+                  {/* ORGDESK-PATCH(W6) end */}
                 </div>
                 <ChevronDownOutline
                   className={cn("size-4 flex-shrink-0 text-placeholder duration-300", {

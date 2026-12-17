@@ -10,6 +10,7 @@ import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
 // plane internal packages
 import type { EAdminAuthErrorCodes, TAdminAuthErrorInfo } from "@plane/constants";
 import { API_BASE_URL } from "@plane/constants";
+import { withProductName } from "@plane/utils"; // ORGDESK-PATCH(A2)
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -108,8 +109,10 @@ export function InstanceSignInForm() {
       <div className="mt-10 flex w-full flex-grow flex-col items-center justify-center py-6">
         <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
           <FormHeader
-            heading="Manage your Plane instance"
-            subHeading="Configure instance-wide settings to secure your instance"
+            // ORGDESK-PATCH(A2) begin
+            heading={withProductName("Manage Plane")}
+            subHeading="Sign in to the admin console"
+            // ORGDESK-PATCH(A2) end
           />
           <form
             className="space-y-4"

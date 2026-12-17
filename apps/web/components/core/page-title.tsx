@@ -5,6 +5,7 @@
  */
 
 import { useEffect } from "react";
+import { withProductName } from "@plane/utils"; // ORGDESK-PATCH(W10)
 
 type PageHeadTitleProps = {
   title?: string;
@@ -16,7 +17,7 @@ export function PageHead(props: PageHeadTitleProps) {
 
   useEffect(() => {
     if (title) {
-      document.title = title ?? "Plane | Simple, extensible, open-source project management tool.";
+      document.title = withProductName(title); // ORGDESK-PATCH(W10)
     }
   }, [title]);
 
