@@ -27,6 +27,7 @@ from orgdesk.core.job_models import Job
 RETRY_AFTER = [timedelta(minutes=minutes) for minutes in (1, 5, 30, 120, 720)]
 STUCK_AFTER = timedelta(minutes=15)
 KEEP_DONE = timedelta(days=30)
+STOPPED = "Stopped before it was finished"
 
 _handlers = {}
 
@@ -182,7 +183,7 @@ def _finish(job, **values):
 def _release_stuck():
     """A job that still runs after 15 minutes was cut off, for example by a restart. That counts as a failure."""
     for job in Job.objects.filter(state=Job.State.RUNNING, started_at__lt=timezone.now() - STUCK_AFTER):
-        _record_failure(job, "Stopped before it was finished")
+        _record_failure(job, STOPPED)
 
 
 def clean():

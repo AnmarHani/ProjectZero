@@ -1,0 +1,22 @@
+{
+  "gone": "What it was about no longer exists.",
+  "too_slow": "It took longer than the server allows.",
+  "not_reachable": "A service it needs did not answer, for example the database or the file store.",
+  "stopped": "It was cut off before it was finished, for example by a restart of the server.",
+  "unknown": "It failed for a reason that is not known here. The server's log has the details.",
+  "cannot_retry": "It cannot be run again from here, because what it was given is not kept.",
+  "kind.reminder": "Reminder to self",
+  "kind.core.email": "Email",
+  "kind.core.email.resend": "Email",
+  "kind.email": "Email",
+  "kind.export": "Export",
+  "kind.clean_up": "Daily clean-up",
+  "kind.files": "File handling",
+  "kind.deletion": "Clean-up after a deletion",
+  "kind.history": "History of work items",
+  "kind.automatic_closing": "Automatic archiving and closing",
+  "kind.notices": "Notifications about work items",
+  "kind.pages": "History of pages",
+  "kind.recent": "List of recently visited things",
+  "kind.other": "Other background work"
+}
