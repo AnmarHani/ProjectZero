@@ -14,12 +14,15 @@ project=${OD_TEST_PROJECT:-orgdesk-test}
 
 dc() { docker compose -f docker-compose-test.yml -p "$project" "$@"; }
 # One run at a time for each database, and two on this machine. The others wait for their turn.
-exec 8>"/tmp/$project-database.lock" 9>/tmp/orgdesk-test.lock
+exec 8>"/tmp/$project-database.lock"
 flock 8
-if ! flock -n 9; then
+while :; do
+  exec 9>/tmp/orgdesk-test.lock
+  flock -n 9 && break
   exec 9>/tmp/orgdesk-test-2.lock
-  flock 9
-fi
+  flock -n 9 && break
+  sleep 2
+done
 
 in_container() {
   dc run --rm -T -v "$PWD:/repo:ro" -e ORGDESK_REPO=/repo \
