@@ -26,7 +26,7 @@ export const ORGDESK_SETTINGS_ICONS: Record<TOrgdeskSettingsPage, IconGlyph> = {
 };
 
 /** A page joins this list together with its route, so that nobody opens an empty one. */
-const BUILT = new Set<TWorkspaceSettingsTabs>(["departments", "roles", "email", "ai"]);
+const BUILT = new Set<TWorkspaceSettingsTabs>(["departments", "roles", "sign-in", "email", "ai"]);
 
 /** Who sees which page of the workspace settings: Plane's levels open its own pages, our server opens ours. */
 export const useSettingsPages = (workspaceSlug: string | undefined) => {
