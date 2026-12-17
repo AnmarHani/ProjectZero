@@ -72,7 +72,7 @@ class EmailBackend(DjangoBackend):
         quiet, self.fail_silently = self.fail_silently, False
         opened = False
         try:
-            self._check_settings()
+            self.check_settings()
             opened = self.open()
             sender = parseaddr(message_from_bytes(raw)["From"])[1]
             self.connection.sendmail(sender, recipients, raw)
@@ -90,7 +90,7 @@ class EmailBackend(DjangoBackend):
                 self.close()
             self.fail_silently = quiet
 
-    def _check_settings(self):
+    def check_settings(self):
         if not self.has_host:
             raise Conflict("email_not_set_up", message_key="mail.email_not_set_up")
         if self.username and not self.password:

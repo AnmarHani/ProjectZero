@@ -46,10 +46,10 @@ def send(to, kind, template, context, *, locale=None, private=False, dedupe_key=
     return jobs.enqueue("core.email", payload, run_at=run_at, dedupe_key=dedupe_key, private=private)
 
 
-def relay():
+def relay(timeout=None):
     """A connection with the saved relay settings."""
     host, user, password, port, tls, ssl, _ = get_email_configuration()
-    return EmailBackend(host, int(port or 587), user, password, use_tls=tls == "1", use_ssl=ssl == "1")
+    return EmailBackend(host, int(port or 587), user, password, use_tls=tls == "1", use_ssl=ssl == "1", timeout=timeout)
 
 
 def _merge(waiting, new):
