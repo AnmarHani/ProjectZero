@@ -7,7 +7,6 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Button } from "@makeplane/propel/components/button";
@@ -16,11 +15,13 @@ import { ExpandableSearch } from "@makeplane/propel/components/expandable-search
 import { MembersSettingsLoader } from "@/components/ui/loader/settings/members";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
-import { useUserPermissions } from "@/hooks/store/user";
+import { OrgdeskAddToProject } from "@/orgdesk/access/add-to-project";
+import { OrgdeskAudienceRows } from "@/orgdesk/access/audience-rows";
+import { useProjectAccess } from "@/orgdesk/access/use-project-access";
+import { useRoles } from "@/orgdesk/access/use-roles";
 // local imports
 import { MemberListFiltersDropdown } from "./dropdowns/filters/member-list";
 import { ProjectMemberListItem } from "./member-list-item";
-import { SendProjectInvitationModal } from "./send-project-invitation-modal";
 
 type TProjectMemberListProps = {
   projectId: string;
@@ -33,9 +34,12 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
   const [inviteModal, setInviteModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const {
-    project: { projectMemberIds, getFilteredProjectMemberDetails, filters },
+    project: { projectMemberIds, getFilteredProjectMemberDetails },
   } = useMember();
-  const { allowPermissions } = useUserPermissions();
+  // ORGDESK-PATCH(W17): roles from our catalogue; people, groups and departments are added in one window
+  const { decides, rowOf } = useProjectAccess(workspaceSlug, projectId);
+  const { data: roles } = useRoles("project");
+  const [appliedRoleFilters, setAppliedRoleFilters] = useState<string[]>([]);
 
   const { t } = useTranslation();
 
@@ -43,6 +47,8 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
     const memberDetails = projectId ? getFilteredProjectMemberDetails(userId, projectId.toString()) : null;
 
     if (!memberDetails?.member || !memberDetails.original_role) return false;
+    if (appliedRoleFilters.length > 0 && !rowOf(userId)?.od.roles.some(({ id }) => appliedRoleFilters.includes(id)))
+      return false;
 
     const fullName = `${memberDetails?.member.first_name} ${memberDetails?.member.last_name}`.toLowerCase();
     const displayName = memberDetails?.member.display_name.toLowerCase();
@@ -54,34 +60,21 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
     projectId ? getFilteredProjectMemberDetails(memberId, projectId.toString()) : null
   );
 
-  const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
-
   // Handler for role filter updates
-  const handleRoleFilterUpdate = (role: string) => {
-    if (projectId) {
-      const currentFilters = filters.getFilters(projectId);
-      const currentRoles = currentFilters?.roles || [];
-      const updatedRoles = currentRoles.includes(role)
-        ? currentRoles.filter((r) => r !== role)
-        : [...currentRoles, role];
-
-      filters.updateFilters(projectId, {
-        roles: updatedRoles.length > 0 ? updatedRoles : undefined,
-      });
-    }
-  };
-
-  // Get current role filters
-  const appliedRoleFilters = projectId ? filters.getFilters(projectId)?.roles || [] : [];
+  const handleRoleFilterUpdate = (role: string) =>
+    setAppliedRoleFilters((applied) =>
+      applied.includes(role) ? applied.filter((r) => r !== role) : [...applied, role]
+    );
 
   return (
     <>
-      <SendProjectInvitationModal
-        isOpen={inviteModal}
-        onClose={() => setInviteModal(false)}
-        projectId={projectId}
-        workspaceSlug={workspaceSlug}
-      />
+      {inviteModal && (
+        <OrgdeskAddToProject
+          onClose={() => setInviteModal(false)}
+          projectId={projectId}
+          workspaceSlug={workspaceSlug}
+        />
+      )}
       <div className="flex items-center justify-between gap-4 overflow-x-hidden pt-1 pb-3">
         <div className="text-body-md-semibold">{t("common.members")}</div>
         <div className="flex items-center gap-3">
@@ -97,8 +90,9 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
             appliedFilters={appliedRoleFilters}
             handleUpdate={handleRoleFilterUpdate}
             memberType="project"
+            roleOptions={roles?.map(({ id, name }) => ({ value: id, label: name.label })) ?? []}
           />
-          {isAdmin && (
+          {decides && (
             <Button
               variant="primary"
               size="md"
@@ -133,6 +127,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
           )}
         </div>
       )}
+      <OrgdeskAudienceRows projectId={projectId} workspaceSlug={workspaceSlug} />
     </>
   );
 });

@@ -50,6 +50,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferences";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { CAN_LEAVE_PROJECTS, CAN_PUBLISH_PROJECTS } from "@/orgdesk/switched-off";
 // local imports
 import { HIGHLIGHT_CLASS, highlightIssueOnDrop } from "../../issues/issue-layouts/utils";
 import { ProjectNavigation } from "./project-navigation";
@@ -394,7 +395,8 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                     <MenuContent side="bottom" align="start">
                       {/* TODO: Removed is_favorite logic due to the optimization in projects API */}
                       {/* publish project settings */}
-                      {isAdmin && (
+                      {/* ORGDESK-PATCH(W19): publishing and leaving are switched off on the server */}
+                      {CAN_PUBLISH_PROJECTS && isAdmin && (
                         <MenuItem
                           icon={<Icon icon={ShareAltOutline} />}
                           label={t("publish_project")}
@@ -419,7 +421,7 @@ export const SidebarProjectsListItem = observer(function SidebarProjectsListItem
                         }}
                       />
                       {/* leave project */}
-                      {!isAuthorized && (
+                      {CAN_LEAVE_PROJECTS && !isAuthorized && (
                         <MenuItem
                           icon={<Icon icon={LogOutOutline} />}
                           label={t("leave_project")}

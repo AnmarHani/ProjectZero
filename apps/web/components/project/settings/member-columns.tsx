@@ -22,6 +22,7 @@ import { getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { CAN_LEAVE_PROJECTS } from "@/orgdesk/switched-off";
 
 export interface RowData extends Pick<TProjectMembership, "original_role"> {
   member: IWorkspaceMember;
@@ -65,7 +66,8 @@ export function NameColumn(props: NameProps) {
             {first_name} {last_name}
           </span>
         </div>
-        {(isAdmin || id === currentUser?.id) && (
+        {/* ORGDESK-PATCH(W17): nobody leaves a project by themselves */}
+        {(id === currentUser?.id ? CAN_LEAVE_PROJECTS : isAdmin) && (
           <Menu>
             <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
               <MenuTrigger

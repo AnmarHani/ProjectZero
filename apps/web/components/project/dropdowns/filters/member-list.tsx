@@ -29,6 +29,8 @@ type Props = {
   appliedFilters: string[] | null;
   handleUpdate: (role: string) => void;
   memberType: "project" | "workspace";
+  // ORGDESK-PATCH(W17): the roles of a project come from our catalogue
+  roleOptions?: IRoleOption[];
 };
 
 const PROJECT_ROLE_OPTIONS: IRoleOption[] = [
@@ -50,7 +52,7 @@ export const MemberListFiltersDropdown = observer(function MemberListFiltersDrop
   // plane hooks
   const { t } = useTranslation();
   // derived values
-  const roleOptions = memberType === "project" ? PROJECT_ROLE_OPTIONS : WORKSPACE_ROLE_OPTIONS;
+  const roleOptions = props.roleOptions ?? (memberType === "project" ? PROJECT_ROLE_OPTIONS : WORKSPACE_ROLE_OPTIONS);
   const appliedFiltersCount = appliedFilters?.length ?? 0;
   const appliedFilterSet = new Set(appliedFilters);
 

@@ -13,6 +13,7 @@ import { DataTable } from "@/components/common/data-table";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { useProjectAccess } from "@/orgdesk/access/use-project-access";
 // plane web imports
 import { useProjectColumns } from "@/components/projects/settings/useProjectColumns";
 import type { RowData } from "@/components/projects/settings/useProjectColumns";
@@ -37,6 +38,7 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
   const {
     project: { removeMemberFromProject },
   } = useMember();
+  const { reload } = useProjectAccess(workspaceSlug, projectId);
   // helper hooks
   const { columns, removeMemberModal, setRemoveMemberModal } = useProjectColumns({
     projectId,
@@ -60,13 +62,16 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
           });
         });
     } else
-      await removeMemberFromProject(workspaceSlug.toString(), projectId.toString(), memberId).catch((err) =>
-        setToast({
-          type: "error",
-          title: "You can't remove the member from this project yet.",
-          message: err?.error || "Something went wrong. Please try again.",
-        })
-      );
+      // ORGDESK-PATCH(W17): a group may still bring the person in; our server says in `message` why it refused
+      await removeMemberFromProject(workspaceSlug.toString(), projectId.toString(), memberId)
+        .then(reload)
+        .catch((err) =>
+          setToast({
+            type: "error",
+            title: "You can't remove the member from this project yet.",
+            message: err?.message || err?.error || "Something went wrong. Please try again.",
+          })
+        );
   };
 
   if (!memberDetails) return null;

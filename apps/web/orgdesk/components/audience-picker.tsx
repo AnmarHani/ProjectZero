@@ -2,8 +2,6 @@
 
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import useSWR from "swr";
-import { Avatar } from "@makeplane/propel/components/avatar";
 import { Button } from "@makeplane/propel/components/button";
 import {
   Combobox,
@@ -19,15 +17,12 @@ import {
 } from "@makeplane/propel/components/combobox";
 import { Field, FieldHelperText, FieldLabelGroup } from "@makeplane/propel/components/field";
 import { Icon } from "@makeplane/propel/components/icon";
-import type { IconGlyph } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
-import { Popover, PopoverBody, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
-import { CloseOutline, GlobeOutline, HierarchyOutline, MembersOutline } from "@makeplane/propel/icons";
+import { CloseOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import { getFileURL } from "@plane/utils";
 import { useMember } from "@/hooks/store/use-member";
-import { accessService } from "@/orgdesk/services/access.service";
 import type { TEntry, TEntryKind } from "@/orgdesk/services/access.service";
+import { AudiencePicture, MemberCount, useAudienceOptions } from "./audience-entry";
 
 type Props = {
   label: string;
@@ -38,12 +33,6 @@ type Props = {
   /** What can be chosen, in the order of the list. */
   kinds: TEntryKind[];
   disabled?: boolean;
-};
-
-const ICONS: Partial<Record<TEntryKind, IconGlyph>> = {
-  everyone: GlobeOutline,
-  group: MembersOutline,
-  department: HierarchyOutline,
 };
 
 const keyOf = ({ kind, id }: TEntry) => `${kind}:${id ?? ""}`;
@@ -58,7 +47,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
     getUserDetails,
     workspace: { workspaceMemberIds, isUserSuspended },
   } = useMember();
-  const { data: options, error: loadError, mutate } = useSWR("od-audience-options", accessService.audienceOptions);
+  const { data: options, error: loadError, mutate } = useAudienceOptions();
 
   const membersOf = new Map(options?.map((option) => [keyOf(option), option.members]));
   const people = (workspaceMemberIds ?? [])
@@ -75,18 +64,15 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
   };
   const sections = kinds.map((kind) => ({ kind, items: offered[kind] }));
 
-  const pictureOf = ({ kind, id, label: name }: TEntry) => {
-    const glyph = ICONS[kind];
-    if (glyph) return <Icon icon={glyph} tint="tertiary" />;
-    return <Avatar size="xs" src={getFileURL(getUserDetails(id ?? "")?.avatar_url ?? "")} alt={name} />;
-  };
   /** People are found by every name they have, not only by the one that is shown. */
   const matches = (entry: TEntry, query: string) => {
     const person = entry.kind === "person" ? getUserDetails(entry.id ?? "") : undefined;
     const names = [entry.label, person?.first_name, person?.last_name, person?.email];
     return names.join(" ").toLowerCase().includes(query.trim().toLowerCase());
   };
-  const choose = (entries: TEntry[]) => {
+  const choose = (entries: TEntry[], reason: string) => {
+    // Escape would empty the whole field when its list is closed. One key must not take everyone off a list.
+    if (reason === "escape-key") return;
     const added = entries.find((entry) => !value.some((one) => isSame(one, entry)));
     // Everyone includes all the others.
     onChange(added?.kind === "everyone" ? [added] : entries);
@@ -100,30 +86,35 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
         modal={false}
         items={sections}
         value={value}
-        onValueChange={choose}
+        onValueChange={(entries, { reason }) => choose(entries, reason)}
+        // Escape closes the list and not also the window that the field is in.
+        onOpenChange={(_, { reason, event }) => reason === "escape-key" && event.stopImmediatePropagation()}
         itemToStringLabel={(entry) => entry.label}
         isItemEqualToValue={isSame}
         filter={matches}
         disabled={disabled}
       >
-        <ComboboxChips<TEntry> size="lg" placeholder={t("od-access:type_a_name")}>
-          {(entry) => (
-            <ComboboxChip
-              key={keyOf(entry)}
-              label={entry.label}
-              startContent={pictureOf(entry)}
-              endContent={<MemberCount of={entry.label} ids={membersOf.get(keyOf(entry))} />}
-              remove={
-                <IconButton
-                  variant="ghost"
-                  size="xs"
-                  aria-label={t("od-access:remove", { name: entry.label })}
-                  icon={<Icon icon={CloseOutline} />}
-                />
-              }
-            />
-          )}
-        </ComboboxChips>
+        {/* propel cuts a chip at 150 px, which is too short for the name of a department */}
+        <div className="whitespace-nowrap [&>*>div]:max-w-72 [&>*>input]:min-w-32">
+          <ComboboxChips<TEntry> size="lg" placeholder={t("od-access:type_a_name")}>
+            {(entry) => (
+              <ComboboxChip
+                key={keyOf(entry)}
+                label={entry.label}
+                startContent={<AudiencePicture entry={entry} />}
+                endContent={<MemberCount of={entry.label} ids={membersOf.get(keyOf(entry))} />}
+                remove={
+                  <IconButton
+                    variant="ghost"
+                    size="xs"
+                    aria-label={t("od-access:remove", { name: entry.label })}
+                    icon={<Icon icon={CloseOutline} />}
+                  />
+                }
+              />
+            )}
+          </ComboboxChips>
+        </div>
         <ComboboxContent>
           {loadError && (
             <div className="flex items-center justify-between gap-2 p-2 text-body-xs-regular text-tertiary">
@@ -148,7 +139,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
                       key={keyOf(entry)}
                       value={entry}
                       label={entry.label}
-                      icon={pictureOf(entry)}
+                      icon={<AudiencePicture entry={entry} />}
                       trailing={membersOf.get(keyOf(entry))?.length}
                     />
                   )}
@@ -160,35 +151,5 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
       </Combobox>
       <FieldHelperText size="lg" hint={hint} error={error} />
     </Field>
-  );
-});
-
-/** How many people a group or a department has, and who they are. */
-const MemberCount = observer(function MemberCount({ of: name, ids }: { of: string; ids: string[] | undefined }) {
-  const { t } = useTranslation();
-  const { getUserDetails } = useMember();
-  if (!ids) return null;
-  return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <button type="button" className="text-tertiary" aria-label={t("od-access:members_of", { name })}>
-            {ids.length}
-          </button>
-        }
-      />
-      <PopoverContent side="bottom" align="start">
-        <PopoverBody>
-          <ul className="max-h-64 max-w-64 overflow-y-auto text-body-xs-regular text-primary">
-            {ids.length === 0 && <li className="text-tertiary">{t("od-access:nobody")}</li>}
-            {ids.map((id) => (
-              <li key={id} className="truncate py-0.5">
-                <bdi>{getUserDetails(id)?.display_name}</bdi>
-              </li>
-            ))}
-          </ul>
-        </PopoverBody>
-      </PopoverContent>
-    </Popover>
   );
 });

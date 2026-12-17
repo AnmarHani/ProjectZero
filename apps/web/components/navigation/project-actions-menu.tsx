@@ -19,6 +19,7 @@ import { useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
+import { CAN_LEAVE_PROJECTS, CAN_PUBLISH_PROJECTS } from "@/orgdesk/switched-off";
 
 type Props = {
   workspaceSlug: string;
@@ -63,7 +64,8 @@ export function ProjectActionsMenu({
         />
         <MenuContent side="bottom" align="start">
           {/* Publish project settings */}
-          {isAdmin && (
+          {/* ORGDESK-PATCH(W19): publishing and leaving are switched off on the server */}
+          {CAN_PUBLISH_PROJECTS && isAdmin && (
             <MenuItem icon={<Icon icon={ShareAltOutline} />} label={t("publish_project")} onClick={onPublishModal} />
           )}
           <MenuItem icon={<Icon icon={LinkOutline} />} label={t("copy_link")} onClick={onCopyText} />
@@ -84,7 +86,7 @@ export function ProjectActionsMenu({
             }}
           />
           {/* Leave project */}
-          {!isAuthorized && (
+          {CAN_LEAVE_PROJECTS && !isAuthorized && (
             <MenuItem icon={<Icon icon={LogOutOutline} />} label={t("leave_project")} onClick={onLeaveProject} />
           )}
         </MenuContent>

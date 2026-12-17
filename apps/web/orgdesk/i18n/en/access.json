@@ -24,5 +24,24 @@
     "manages": "You become the manager of {name}",
     "stand_ins": "You stand in for {name}",
     "unknown": "one you cannot see yet"
+  },
+  "project": {
+    "through": "through {names}",
+    "same_through": "also through {names}",
+    "also_through": "also {role} through {names}",
+    "add": "Add to the project",
+    "who": "Who",
+    "role": "Role",
+    "add_button": "Add",
+    "role_not_changed": "The role was not changed",
+    "groups": "Groups and departments",
+    "groups_about": "Everyone in them has the role, for as long as they belong to them.",
+    "remove": {
+      "title": "Remove from the project",
+      "text": "Everyone in “{name}” loses the role “{role}” here, unless they also have it in another way."
+    },
+    "not_removed": "Not removed",
+    "since": "Since",
+    "choose_role": "Choose a role"
   }
 }

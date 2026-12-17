@@ -22,7 +22,10 @@ export const toOdError = (error: unknown): TOdError => {
   return { code: isAxiosError(error) && !error.response ? "network" : "unknown", message: "", details: {} };
 };
 
-/** Base class for our services. Addresses are relative to /api/od, and calls throw a `TOdError`. */
+/**
+ * Base class for our services. Addresses are relative to /api/od, and calls throw a `TOdError`. An address of Plane
+ * that our server answers is written in full, from "/api/" on.
+ */
 export class OdApiService extends APIService {
   constructor() {
     super(API_BASE_URL);
@@ -35,7 +38,8 @@ export class OdApiService extends APIService {
     config: AxiosRequestConfig = {}
   ): Promise<T> {
     try {
-      const response = await this.request({ ...config, method, url: `/api/od${path}`, data });
+      const url = path.startsWith("/api/") ? path : `/api/od${path}`;
+      const response = await this.request({ ...config, method, url, data });
       return response.data as T;
     } catch (error) {
       throw toOdError(error);
