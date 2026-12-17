@@ -146,6 +146,7 @@ export function ExportPageModal(props: Props) {
     }, 300);
   };
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- ORGDESK-PATCH(W7): Plane's own line, checked since this file is patched
   const initiateDownload = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -226,7 +227,8 @@ export function ExportPageModal(props: Props) {
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Export page</DialogTitle>
+              {/* ORGDESK-PATCH(W7) */}
+              <DialogTitle>Export doc</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody>

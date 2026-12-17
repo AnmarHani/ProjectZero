@@ -22,6 +22,7 @@ export { initPromise } from "./core";
 // ORGDESK-PATCH(W7) begin
 export { getDirection, onLanguage, registerCatalogueLoader } from "./core";
 export { registerTextRewrite } from "./orgdesk/format";
+export { reword, rewordCatalogue } from "./orgdesk/words";
 // ORGDESK-PATCH(W7) end
 
 // Constants

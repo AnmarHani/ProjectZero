@@ -45,7 +45,7 @@
   "command_menu": {
     "list": "الاقتراحات",
     "clear_context": "إزالة السياق (Backspace)",
-    "in_workspace": "نتائج البحث عن «{term}» في مساحة العمل:",
+    "in_workspace": "نتائج البحث عن «{term}» في المؤسسة:",
     "in_project": "نتائج البحث عن «{term}» في المشروع:",
     "no_cycles": "لا توجد دورات",
     "no_labels": "لا توجد وسوم",
@@ -53,7 +53,7 @@
     "no_projects": "لا توجد مشاريع",
     "no_settings": "لا توجد إعدادات",
     "no_views": "لا توجد طرق عرض",
-    "no_workspaces": "لا توجد مساحات عمل",
+    "no_workspaces": "لا توجد مؤسسات",
     "no_estimate": "لا توجد تقديرات"
   },
   "inbox": {

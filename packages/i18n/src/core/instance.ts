@@ -13,16 +13,26 @@ import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
 import { addCatalogues, applyDirection, ORGDESK_NAMESPACE } from "../orgdesk/catalogue";
 import type { TCatalogues } from "../orgdesk/catalogue";
 import { formatOptions, OrgdeskFormat } from "../orgdesk/format";
+import { rewordCatalogue } from "../orgdesk/words";
 // ORGDESK-PATCH(W7) end
 
 import type { i18n as I18nInstance } from "i18next";
 
+// oxlint-disable-next-line import/no-named-as-default-member -- ORGDESK-PATCH(W7): Plane's own line, checked since this file is patched
 export const i18nInstance: I18nInstance = i18n.createInstance();
 
 i18nInstance
   .use(OrgdeskFormat) // ORGDESK-PATCH(W7)
   .use(initReactI18next)
-  .use(resourcesToBackend((language: string, namespace: string) => import(`../locales/${language}/${namespace}.json`)));
+  // ORGDESK-PATCH(W7) begin
+  .use(
+    resourcesToBackend((language: string, namespace: string) =>
+      import(`../locales/${language}/${namespace}.json`).then((texts) =>
+        rewordCatalogue(language, namespace, texts.default ?? texts)
+      )
+    )
+  );
+// ORGDESK-PATCH(W7) end
 
 // ORGDESK-PATCH(W7) begin
 i18nInstance.on("languageChanged", (language) => applyDirection(i18nInstance, language));

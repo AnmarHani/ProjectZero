@@ -56,7 +56,7 @@ const PROJECT_FEATURES_LIST = {
   pages: {
     key: "pages",
     property: "page_view",
-    title: "Pages",
+    title: "Docs", // ORGDESK-PATCH(W7)
     description: "Write anything like you write anything.",
     icon: <PagesOutline className="h-5 w-5 flex-shrink-0 text-tertiary" />,
     isPro: false,

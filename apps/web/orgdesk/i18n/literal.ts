@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { reword } from "@plane/i18n";
 import { withProductName } from "@plane/utils";
 import ARABIC from "./literals/ar.json";
 
@@ -10,7 +11,7 @@ const PATTERNS = Object.keys(TEXTS)
   .filter((text) => text.includes("{1}"))
   .map((text) => {
     const literal = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\{\d\\\}/g, "(.+)");
-    return [new RegExp(`^${literal}$`), TEXTS[text]] as const;
+    return [new RegExp(`^${literal}$`), TEXTS[text], text] as const;
   });
 
 let arabic = false;
@@ -30,11 +31,15 @@ const word = (value: string): string => (/^[a-z]+$/.test(value) && TEXTS[value])
  * was translated before or holds something that a person typed.
  */
 export function translateLiteral(text: string): string {
-  if (TEXTS[text]) return withProductName(arabic ? TEXTS[text] : text);
-  if (!arabic) return text;
-  for (const [pattern, translation] of PATTERNS) {
+  if (TEXTS[text]) return withProductName(reword(arabic ? "ar" : "en", arabic ? TEXTS[text] : text, `literal:${text}`));
+  for (const [pattern, translation, english] of PATTERNS) {
     const values = text.match(pattern);
-    if (values) return translation.replace(/\{(\d)\}/g, (_, number: string) => word(values[Number(number)]));
+    if (!values) continue;
+    const given = (_: string, number: string) => (arabic ? word(values[Number(number)]) : values[Number(number)]);
+    return reword(arabic ? "ar" : "en", arabic ? translation : english, `literal:${english}`).replace(
+      /\{(\d)\}/g,
+      given
+    );
   }
   return text;
 }

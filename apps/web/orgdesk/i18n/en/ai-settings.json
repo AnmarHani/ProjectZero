@@ -1,7 +1,7 @@
 {
   "could_not_load": "The AI settings could not be loaded",
   "enabled": "AI help",
-  "enabled_about": "Shows the AI button wherever people write descriptions and pages. Off hides it at once and keeps the settings.",
+  "enabled_about": "Shows the AI button wherever people write descriptions and docs. Off hides it at once and keeps the settings.",
   "enabled_needs": "Save a server address and a model first.",
   "server": "AI server",
   "server_about": "Your organization's own server, such as llama.cpp, Ollama or vLLM. Changes apply at once.",

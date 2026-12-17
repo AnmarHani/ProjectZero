@@ -22,14 +22,14 @@ Straight Line 70 / Friend Who Knows 30. Straight Line gives short, literal sente
 
 ## Dials by surface
 
-| Surface | Formality | Warmth | Humor | Rhythm |
-|---|---|---|---|---|
-| Home request widget, a request as its requester sees it | low to mid | mid | none | short sentences |
-| Your work tabs, department queue | mid | low | none | fragments allowed in tables |
-| Builders and org admin pages | mid | low | none | even; one fact per sentence |
-| Errors and refusals | mid | low | none | what happened, why, what to do |
-| Emails | mid | mid | none | subject carries the status; body under 80 words |
-| PDF reports for clients | high | low | none | full sentences, no product terms |
+| Surface                                                 | Formality  | Warmth | Humor | Rhythm                                          |
+| ------------------------------------------------------- | ---------- | ------ | ----- | ----------------------------------------------- |
+| Home request widget, a request as its requester sees it | low to mid | mid    | none  | short sentences                                 |
+| Your work tabs, department queue                        | mid        | low    | none  | fragments allowed in tables                     |
+| Builders and org admin pages                            | mid        | low    | none  | even; one fact per sentence                     |
+| Errors and refusals                                     | mid        | low    | none  | what happened, why, what to do                  |
+| Emails                                                  | mid        | mid    | none  | subject carries the status; body under 80 words |
+| PDF reports for clients                                 | high       | low    | none  | full sentences, no product terms                |
 
 ## Move set
 
@@ -45,11 +45,11 @@ Straight Line 70 / Friend Who Knows 30. Straight Line gives short, literal sente
 
 ## Words in
 
-request, request type, approval, step, decision, approve, send back, reject, queue, take, resolve, time target, stand-in, personal task, work item, dashboard, card, org admin, emergency access, "can read", "is told", "waiting for", "late by", "left".
+request, request type, approval, step, decision, approve, send back, reject, queue, take, resolve, time target, stand-in, personal task, work item, dashboard, card, doc, organization, org admin, emergency access, "can read", "is told", "waiting for", "late by", "left".
 
 ## Words out
 
-ticket, issue, workflow, SLA, delegate, deputy, permission denied, invalid, submit (on buttons), please, sorry, oops, successfully, simply, just, user (for a person), superuser, workspace, god mode.
+ticket, issue, workflow, SLA, delegate, deputy, permission denied, invalid, submit (on buttons), please, sorry, oops, successfully, simply, just, user (for a person), superuser, workspace (the organization, or its name), page (for a doc; a page of a list or of the app stays a page), god mode.
 
 ## Anti-voice (never do this)
 
@@ -61,20 +61,20 @@ ticket, issue, workflow, SLA, delegate, deputy, permission denied, invalid, subm
 
 ## English: before and after
 
-| Where | Before | After |
-|---|---|---|
-| Status | Pending approval | Waiting for approval. Step 2 of 3: IT budget. Waiting for Huda Al-Sayed since Tuesday. |
-| Send button | Submit | Send request |
-| After sending | Your request has been submitted successfully! | Sent. Your request is IT-142. |
-| Field error | Invalid input | Enter the price as a number, for example 1850. |
-| File refused | Upload failed: file too large | quote.pdf is 31 MB. The limit is 25 MB. |
-| No access | 403 Forbidden. You do not have permission. | This page does not exist, or you do not have access to it. |
-| Empty approvals | No pending items | Nothing is waiting for you. New requests that need your decision appear here and in your email. |
-| Reject dialog | Are you sure? | Why are you rejecting it? Rejecting closes the request. It cannot be undone. |
-| Decided by someone else | Conflict: task already completed | Omar Khalil already approved this step. Nothing more is needed from you. |
-| Emergency access | Warning: this action will be logged | You will be able to read IT-142 for 24 hours. The IT department managers are told now, with your name and reason. |
-| Email subject | [OrgDesk] Notification: action required | IT-142 needs your decision: New laptop for design work |
-| SMTP test | SMTP error 535 | The relay refused the sign-in. Check the username and password. |
+| Where                   | Before                                        | After                                                                                                             |
+| ----------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Status                  | Pending approval                              | Waiting for approval. Step 2 of 3: IT budget. Waiting for Huda Al-Sayed since Tuesday.                            |
+| Send button             | Submit                                        | Send request                                                                                                      |
+| After sending           | Your request has been submitted successfully! | Sent. Your request is IT-142.                                                                                     |
+| Field error             | Invalid input                                 | Enter the price as a number, for example 1850.                                                                    |
+| File refused            | Upload failed: file too large                 | quote.pdf is 31 MB. The limit is 25 MB.                                                                           |
+| No access               | 403 Forbidden. You do not have permission.    | This page does not exist, or you do not have access to it.                                                        |
+| Empty approvals         | No pending items                              | Nothing is waiting for you. New requests that need your decision appear here and in your email.                   |
+| Reject dialog           | Are you sure?                                 | Why are you rejecting it? Rejecting closes the request. It cannot be undone.                                      |
+| Decided by someone else | Conflict: task already completed              | Omar Khalil already approved this step. Nothing more is needed from you.                                          |
+| Emergency access        | Warning: this action will be logged           | You will be able to read IT-142 for 24 hours. The IT department managers are told now, with your name and reason. |
+| Email subject           | [OrgDesk] Notification: action required       | IT-142 needs your decision: New laptop for design work                                                            |
+| SMTP test               | SMTP error 535                                | The relay refused the sign-in. Check the username and password.                                                   |
 
 ## Arabic
 
@@ -96,71 +96,71 @@ ticket, issue, workflow, SLA, delegate, deputy, permission denied, invalid, subm
 
 **Terms.**
 
-| English | Arabic | English | Arabic |
-|---|---|---|---|
-| Request | طلب | Request type | نوع الطلب |
-| Requester | مقدّم الطلب | Approver | المعتمِد |
-| Resolver | المنفّذ | Stand-in | البديل |
-| Approval chain | سلسلة الموافقات | Approval step | خطوة الموافقة |
-| Queue | قائمة القسم | Time target | المدة المستهدفة |
-| Department | قسم | Group | مجموعة |
-| Manager | المدير المباشر | Department manager | مدير القسم |
-| Org admin | مسؤول المؤسسة | Emergency access | الوصول الطارئ |
-| Task | مهمة | Personal task | مهمة شخصية |
-| Project | مشروع | Client | عميل |
-| Dashboard | لوحة | Card | بطاقة |
-| Form | نموذج | Custom field | حقل مخصص |
-| Formula | صيغة | Audit log | سجل التدقيق |
-| Your work | عملك | Approvals (tab) | الموافقات |
-| Personal tasks (tab) | المهام الشخصية | Requests (tab) | الطلبات |
-| To resolve (tab) | طلبات للتنفيذ | Departments (sidebar) | الأقسام |
-| Request type | نوع الطلب | New request | طلب جديد |
-| Waiting for you | بانتظارك | Read and decide | قراءة واتخاذ القرار |
-| Requester | مقدّم الطلب | Who can read this | من يستطيع قراءة هذا الطلب |
-| Approve | موافقة | Send back | إعادة للتعديل |
-| Reject | رفض | Take | استلام |
+| English              | Arabic          | English               | Arabic                    |
+| -------------------- | --------------- | --------------------- | ------------------------- |
+| Request              | طلب             | Request type          | نوع الطلب                 |
+| Requester            | مقدّم الطلب     | Approver              | المعتمِد                  |
+| Resolver             | المنفّذ         | Stand-in              | البديل                    |
+| Approval chain       | سلسلة الموافقات | Approval step         | خطوة الموافقة             |
+| Queue                | قائمة القسم     | Time target           | المدة المستهدفة           |
+| Department           | قسم             | Group                 | مجموعة                    |
+| Manager              | المدير المباشر  | Department manager    | مدير القسم                |
+| Org admin            | مسؤول المؤسسة   | Emergency access      | الوصول الطارئ             |
+| Task                 | مهمة            | Personal task         | مهمة شخصية                |
+| Project              | مشروع           | Client                | عميل                      |
+| Dashboard            | لوحة            | Card                  | بطاقة                     |
+| Form                 | نموذج           | Custom field          | حقل مخصص                  |
+| Formula              | صيغة            | Audit log             | سجل التدقيق               |
+| Your work            | عملك            | Approvals (tab)       | الموافقات                 |
+| Personal tasks (tab) | المهام الشخصية  | Requests (tab)        | الطلبات                   |
+| To resolve (tab)     | طلبات للتنفيذ   | Departments (sidebar) | الأقسام                   |
+| Request type         | نوع الطلب       | New request           | طلب جديد                  |
+| Waiting for you      | بانتظارك        | Read and decide       | قراءة واتخاذ القرار       |
+| Requester            | مقدّم الطلب     | Who can read this     | من يستطيع قراءة هذا الطلب |
+| Approve              | موافقة          | Send back             | إعادة للتعديل             |
+| Reject               | رفض             | Take                  | استلام                    |
 
 **Statuses.** مسودة، بانتظار الموافقة، مطلوب تعديل، مفتوح، قيد التنفيذ، بانتظار مقدّم الطلب، تم الحل، مغلق، مرفوض، ملغى.
 
 **Before and after.**
 
-| Where | Before (translated from English) | After (written in Arabic) |
-|---|---|---|
-| Status | في انتظار الموافقة المعلقة | بانتظار الموافقة. الخطوة 2 من 3: ميزانية تقنية المعلومات، بانتظار قرار هدى السيد منذ الثلاثاء. |
-| Send button | قم بإرسال الطلب | إرسال الطلب |
-| After sending | تم تقديم طلبك بنجاح! | تم الإرسال. رقم طلبك IT-142. |
-| Search hint | ابحث عن ما تحتاجه | بحث، مثلًا: حاسوب أو إجازة |
-| File refused | فشل الرفع: الملف كبير جدًا | حجم الملف quote.pdf هو 31 ميغابايت، والحد الأقصى 25 ميغابايت. |
-| No access | ليس لديك إذن للوصول، خطأ 403 | هذه الصفحة غير موجودة، أو ليست متاحة لك. |
-| Empty approvals | لا توجد عناصر معلقة | لا شيء بانتظارك. تظهر هنا وفي بريدك الطلبات الجديدة التي تحتاج إلى قرارك. |
-| Reject dialog | هل أنت متأكد؟ | ما سبب الرفض؟ الرفض يغلق الطلب، ولا يمكن التراجع عنه. |
-| Decision note | قرارك نهائي وسيتم تسجيله من خلال اسمك | قرارك نهائي ويُسجَّل باسمك. |
-| Stand-in record | هدى السيد وافقت نيابةً عن عمر خليل | موافقة من هدى السيد عن عمر خليل |
-| Emergency access | تحذير: سيتم تسجيل هذا الإجراء | ستتاح لك قراءة الطلب IT-142 مدة 24 ساعة، ويُبلَّغ مديرو قسم تقنية المعلومات الآن باسمك وبالسبب. |
+| Where            | Before (translated from English)      | After (written in Arabic)                                                                       |
+| ---------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Status           | في انتظار الموافقة المعلقة            | بانتظار الموافقة. الخطوة 2 من 3: ميزانية تقنية المعلومات، بانتظار قرار هدى السيد منذ الثلاثاء.  |
+| Send button      | قم بإرسال الطلب                       | إرسال الطلب                                                                                     |
+| After sending    | تم تقديم طلبك بنجاح!                  | تم الإرسال. رقم طلبك IT-142.                                                                    |
+| Search hint      | ابحث عن ما تحتاجه                     | بحث، مثلًا: حاسوب أو إجازة                                                                      |
+| File refused     | فشل الرفع: الملف كبير جدًا            | حجم الملف quote.pdf هو 31 ميغابايت، والحد الأقصى 25 ميغابايت.                                   |
+| No access        | ليس لديك إذن للوصول، خطأ 403          | هذه الصفحة غير موجودة، أو ليست متاحة لك.                                                        |
+| Empty approvals  | لا توجد عناصر معلقة                   | لا شيء بانتظارك. تظهر هنا وفي بريدك الطلبات الجديدة التي تحتاج إلى قرارك.                       |
+| Reject dialog    | هل أنت متأكد؟                         | ما سبب الرفض؟ الرفض يغلق الطلب، ولا يمكن التراجع عنه.                                           |
+| Decision note    | قرارك نهائي وسيتم تسجيله من خلال اسمك | قرارك نهائي ويُسجَّل باسمك.                                                                     |
+| Stand-in record  | هدى السيد وافقت نيابةً عن عمر خليل    | موافقة من هدى السيد عن عمر خليل                                                                 |
+| Emergency access | تحذير: سيتم تسجيل هذا الإجراء         | ستتاح لك قراءة الطلب IT-142 مدة 24 ساعة، ويُبلَّغ مديرو قسم تقنية المعلومات الآن باسمك وبالسبب. |
 
 ## AI text
 
 AI screens use the same voice as errors: literal, short, and exact about time. The product never calls the AI "I", never gives it a name, and never says "thinking" or "magic". It says what the server is doing and how long it has taken.
 
-| Moment | English | Arabic |
-|---|---|---|
-| Button | AI | الذكاء الاصطناعي |
-| Where the text goes | Only the selected text and your instruction go to {organization}'s AI server. | يُرسَل النص المحدد وتعليماتك فقط إلى خادم الذكاء الاصطناعي لدى {organization}. |
-| Waiting | Waiting for the AI server. 12 seconds so far. | بانتظار خادم الذكاء الاصطناعي. مضت 12 ثانية. |
-| Slow start | The first answer after a pause can take a minute while the model loads. | قد تستغرق أول إجابة بعد توقف دقيقة إلى أن يُحمَّل النموذج. |
-| Writing | Response, still being written. 34 seconds so far. | الإجابة قيد الكتابة. مضت 34 ثانية. |
-| Stop | Stop | إيقاف |
-| Stopped | You stopped it after 34 seconds. This is what was written. | أُوقفت بعد 34 ثانية. هذا ما كُتب. |
-| Accept | Replace selection · Insert below · Try again · Discard | استبدال النص المحدد · إدراج أسفله · إعادة المحاولة · تجاهل |
-| No answer | The AI server did not answer within 2 minutes. Your text has not been changed. | لم يُجب خادم الذكاء الاصطناعي خلال دقيقتين. لم يتغير نصك. |
-| Too long | This is too much text for the AI server. Select less text and try again. | النص أطول مما يقبله خادم الذكاء الاصطناعي. يلزم تحديد نص أقصر ثم إعادة المحاولة. |
-| Proposals | 5 proposals. Nothing is saved until you press Create. | 5 مقترحات. لا يُحفظ شيء قبل الضغط على «إنشاء». |
-| Unknown person | Nobody called "sam" in this project. | لا أحد باسم «sam» في هذا المشروع. |
-| Unreadable answer | The AI server's answer could not be read, so nothing was proposed. Your notes are unchanged. | تعذرت قراءة إجابة خادم الذكاء الاصطناعي، فلم يُقترح شيء. ملاحظاتك كما هي. |
-| Filter answer | The filter gives the result, not the AI. It shows only requests you can open. | النتيجة من عامل التصفية لا من الذكاء الاصطناعي، وتشمل الطلبات المتاحة لك فقط. |
-| Activity line | Made with AI help | أُنشئ بمساعدة الذكاء الاصطناعي |
-| Test passed | It works. {model} answered in 14 seconds. | الاتصال يعمل. أجاب {model} خلال 14 ثانية. |
-| Public address | This address is on the public internet. Text people send will leave your network. | هذا العنوان على الإنترنت العام. النصوص المرسلة ستغادر شبكتكم. |
+| Moment              | English                                                                                      | Arabic                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Button              | AI                                                                                           | الذكاء الاصطناعي                                                                 |
+| Where the text goes | Only the selected text and your instruction go to {organization}'s AI server.                | يُرسَل النص المحدد وتعليماتك فقط إلى خادم الذكاء الاصطناعي لدى {organization}.   |
+| Waiting             | Waiting for the AI server. 12 seconds so far.                                                | بانتظار خادم الذكاء الاصطناعي. مضت 12 ثانية.                                     |
+| Slow start          | The first answer after a pause can take a minute while the model loads.                      | قد تستغرق أول إجابة بعد توقف دقيقة إلى أن يُحمَّل النموذج.                       |
+| Writing             | Response, still being written. 34 seconds so far.                                            | الإجابة قيد الكتابة. مضت 34 ثانية.                                               |
+| Stop                | Stop                                                                                         | إيقاف                                                                            |
+| Stopped             | You stopped it after 34 seconds. This is what was written.                                   | أُوقفت بعد 34 ثانية. هذا ما كُتب.                                                |
+| Accept              | Replace selection · Insert below · Try again · Discard                                       | استبدال النص المحدد · إدراج أسفله · إعادة المحاولة · تجاهل                       |
+| No answer           | The AI server did not answer within 2 minutes. Your text has not been changed.               | لم يُجب خادم الذكاء الاصطناعي خلال دقيقتين. لم يتغير نصك.                        |
+| Too long            | This is too much text for the AI server. Select less text and try again.                     | النص أطول مما يقبله خادم الذكاء الاصطناعي. يلزم تحديد نص أقصر ثم إعادة المحاولة. |
+| Proposals           | 5 proposals. Nothing is saved until you press Create.                                        | 5 مقترحات. لا يُحفظ شيء قبل الضغط على «إنشاء».                                   |
+| Unknown person      | Nobody called "sam" in this project.                                                         | لا أحد باسم «sam» في هذا المشروع.                                                |
+| Unreadable answer   | The AI server's answer could not be read, so nothing was proposed. Your notes are unchanged. | تعذرت قراءة إجابة خادم الذكاء الاصطناعي، فلم يُقترح شيء. ملاحظاتك كما هي.        |
+| Filter answer       | The filter gives the result, not the AI. It shows only requests you can open.                | النتيجة من عامل التصفية لا من الذكاء الاصطناعي، وتشمل الطلبات المتاحة لك فقط.    |
+| Activity line       | Made with AI help                                                                            | أُنشئ بمساعدة الذكاء الاصطناعي                                                   |
+| Test passed         | It works. {model} answered in 14 seconds.                                                    | الاتصال يعمل. أجاب {model} خلال 14 ثانية.                                        |
+| Public address      | This address is on the public internet. Text people send will leave your network.            | هذا العنوان على الإنترنت العام. النصوص المرسلة ستغادر شبكتكم.                    |
 
 ## Rejections (append-only, dated)
 

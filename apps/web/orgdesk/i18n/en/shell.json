@@ -45,7 +45,7 @@
   "command_menu": {
     "list": "Suggestions",
     "clear_context": "Clear context (Backspace)",
-    "in_workspace": "Search results for \"{term}\" in workspace:",
+    "in_workspace": "Search results for \"{term}\" in the organization:",
     "in_project": "Search results for \"{term}\" in project:",
     "no_cycles": "No cycles found",
     "no_labels": "No labels found",
@@ -53,7 +53,7 @@
     "no_projects": "No projects found",
     "no_settings": "No settings found",
     "no_views": "No views found",
-    "no_workspaces": "No workspaces found",
+    "no_workspaces": "No organizations found",
     "no_estimate": "No estimate found"
   },
   "inbox": {

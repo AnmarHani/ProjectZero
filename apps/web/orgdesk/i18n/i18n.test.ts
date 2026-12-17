@@ -7,7 +7,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { check } from "./check";
+import { reword } from "@plane/i18n";
+import { check, checkPlane } from "./check";
 import { label } from "./label";
 import { setLiteralLanguage, translateLiteral } from "./literal";
 
@@ -59,7 +60,7 @@ test("a pop-up is in the language of the page", () => {
 test("names inside a pop-up stay, and Plane's own words do not", () => {
   setLiteralLanguage("ar");
   assert.equal(translateLiteral("Plane (v2) has been archived successfully"), "تمت أرشفة Plane (v2)");
-  assert.equal(translateLiteral("Page deleted by Sara"), "حُذفت الصفحة بواسطة Sara");
+  assert.equal(translateLiteral("Page deleted by Sara"), "حُذف المستند بواسطة Sara");
   assert.match(translateLiteral("The page couldn't be marked private. Please try again."), /«خاص»/);
 });
 
@@ -67,4 +68,27 @@ test("a name falls back to the other language", () => {
   assert.equal(label({ en: "IT", ar: "التقنية" }, "ar"), "التقنية");
   assert.equal(label({ en: "IT", ar: "" }, "ar"), "IT");
   assert.equal(label({ label: "IT" }, "en"), "IT");
+});
+
+test("Plane's words become ours, and a page of the app stays a page", () => {
+  assert.equal(reword("en", "Create your first Page"), "Create your first Doc");
+  assert.equal(
+    reword("en", "Open {page} in {workspace} for a workspace"),
+    "Open {page} in {workspace} for an organization"
+  );
+  assert.equal(
+    reword("en", "{count, plural, one {page} other {pages}} added"),
+    "{count, plural, one {doc} other {docs}} added"
+  );
+  assert.equal(reword("en", "Ask your Workspace Admin."), "Ask your org admin.");
+  assert.equal(
+    reword("en", "Go to page {page}", "accessibility:aria_labels.pagination.go_to_page"),
+    "Go to page {page}"
+  );
+  assert.equal(reword("ar", "في مساحة عملك، لمساحة العمل، والصفحات"), "في مؤسستك، للمؤسسة، والمستندات");
+  assert.equal(reword("ar", "نتائج"), "نتائج");
+});
+
+test("no text of Plane's says workspace once it is loaded", () => {
+  assert.deepEqual(checkPlane(path.join(HERE, "../../../../packages/i18n/src/locales")), []);
 });

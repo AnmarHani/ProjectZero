@@ -78,12 +78,14 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete page"
+      title="Delete doc" // ORGDESK-PATCH(W7)
       content={
         <>
-          Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
+          {/* ORGDESK-PATCH(W7) begin */}
+          Are you sure you want to delete the doc{" "}
+          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span>? It will be
           deleted permanently. This action cannot be undone.
+          {/* ORGDESK-PATCH(W7) end */}
         </>
       }
     />

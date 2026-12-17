@@ -10,60 +10,60 @@ Plane's translation guide keeps some feature names in Latin letters in every lan
 
 ## Things
 
-| English                    | Arabic             | Plural            | Note                                     |
-| -------------------------- | ------------------ | ----------------- | ---------------------------------------- |
-| Work item                  | عنصر عمل           | عناصر عمل         | Dual: عنصرا عمل، عنصري عمل               |
-| Sub-work item              | عنصر عمل فرعي      | عناصر عمل فرعية   |                                          |
-| Parent (item)              | العنصر الأصل       |                   |                                          |
-| Project                    | مشروع              | مشاريع            |                                          |
-| Workspace                  | مساحة العمل        | مساحات العمل      |                                          |
-| Cycle                      | دورة               | دورات             | Active cycles: الدورات النشطة            |
-| Module                     | وحدة               | وحدات             |                                          |
-| View                       | طريقة عرض          | طرق عرض           | The verb "to view" is عرض                |
-| Page                       | صفحة               | صفحات             |                                          |
-| Intake                     | الاستقبال          |                   | Not الوارد, which is the inbox           |
-| Inbox                      | صندوق الوارد       |                   |                                          |
-| Sticky                     | ملاحظة لاصقة       | ملاحظات لاصقة     |                                          |
-| Draft                      | مسودة              | مسودات            |                                          |
-| Archive                    | الأرشيف            |                   | The action: أرشفة. Undo: إلغاء الأرشفة   |
-| Favorites                  | المفضلة            |                   |                                          |
-| State                      | حالة               | حالات             |                                          |
-| Label                      | وسم                | وسوم              |                                          |
-| Priority                   | أولوية             | أولويات           | عاجلة، عالية، متوسطة، منخفضة، بلا أولوية |
-| Estimate                   | تقدير              | تقديرات           | Points: نقاط                             |
-| Property                   | خاصية              | خصائص             |                                          |
-| Custom field               | حقل مخصص           | حقول مخصصة        |                                          |
-| Work item type             | نوع عنصر العمل     | أنواع عناصر العمل |                                          |
-| Epic                       | إبيك               | إبيكات            | Never ملحمة                              |
-| Initiative                 | مبادرة             | مبادرات           |                                          |
-| Teamspace                  | مساحة الفريق       | مساحات الفرق      |                                          |
-| Milestone                  | معلم رئيسي         | معالم رئيسية      |                                          |
-| Release                    | إصدار              | إصدارات           |                                          |
-| Customer, client           | عميل               | عملاء             |                                          |
-| Comment                    | تعليق              | تعليقات           |                                          |
-| Mention                    | إشارة              | إشارات            |                                          |
-| Reaction                   | تفاعل              | تفاعلات           |                                          |
-| Attachment                 | مرفق               | مرفقات            |                                          |
-| Link                       | رابط               | روابط             |                                          |
-| Relation                   | علاقة              | علاقات            |                                          |
-| Activity                   | النشاط             |                   |                                          |
-| Notification               | إشعار              | إشعارات           |                                          |
-| Template                   | قالب               | قوالب             |                                          |
-| Automation                 | أتمتة              |                   |                                          |
-| Workflow                   | سير العمل          |                   |                                          |
-| Integration                | تكامل              | عمليات التكامل    |                                          |
-| Worklog                    | سجل الوقت          | سجلات الوقت       | Time tracking: تتبع الوقت                |
-| Analytics                  | التحليلات          |                   |                                          |
-| Dashboard                  | لوحة               | لوحات             |                                          |
-| Widget                     | أداة               | أدوات             |                                          |
-| Burndown chart             | مخطط العمل المتبقي |                   |                                          |
-| Scope                      | النطاق             |                   |                                          |
-| Access token               | رمز الوصول         | رموز الوصول       |                                          |
-| Admin console ("god mode") | وحدة تحكم المسؤول  |                   |                                          |
-| Command menu               | قائمة الأوامر      |                   |                                          |
-| Cover image                | صورة الغلاف        |                   |                                          |
-| Project ID                 | معرّف المشروع      |                   |                                          |
-| Folder                     | مجلد               | مجلدات            |                                          |
+| English                      | Arabic             | Plural            | Note                                                                                                |
+| ---------------------------- | ------------------ | ----------------- | --------------------------------------------------------------------------------------------------- |
+| Work item                    | عنصر عمل           | عناصر عمل         | Dual: عنصرا عمل، عنصري عمل                                                                          |
+| Sub-work item                | عنصر عمل فرعي      | عناصر عمل فرعية   |                                                                                                     |
+| Parent (item)                | العنصر الأصل       |                   |                                                                                                     |
+| Project                      | مشروع              | مشاريع            |                                                                                                     |
+| Organization (was Workspace) | المؤسسة            |                   | Never مساحة العمل. Use the organization's name, or no word: "Settings", not "Organization settings" |
+| Cycle                        | دورة               | دورات             | Active cycles: الدورات النشطة                                                                       |
+| Module                       | وحدة               | وحدات             |                                                                                                     |
+| View                         | طريقة عرض          | طرق عرض           | The verb "to view" is عرض                                                                           |
+| Doc (was Page)               | مستند              | مستندات           | Masculine: مستند جديد. A page of a list or of the app stays صفحة                                    |
+| Intake                       | الاستقبال          |                   | Not الوارد, which is the inbox                                                                      |
+| Inbox                        | صندوق الوارد       |                   |                                                                                                     |
+| Sticky                       | ملاحظة لاصقة       | ملاحظات لاصقة     |                                                                                                     |
+| Draft                        | مسودة              | مسودات            |                                                                                                     |
+| Archive                      | الأرشيف            |                   | The action: أرشفة. Undo: إلغاء الأرشفة                                                              |
+| Favorites                    | المفضلة            |                   |                                                                                                     |
+| State                        | حالة               | حالات             |                                                                                                     |
+| Label                        | وسم                | وسوم              |                                                                                                     |
+| Priority                     | أولوية             | أولويات           | عاجلة، عالية، متوسطة، منخفضة، بلا أولوية                                                            |
+| Estimate                     | تقدير              | تقديرات           | Points: نقاط                                                                                        |
+| Property                     | خاصية              | خصائص             |                                                                                                     |
+| Custom field                 | حقل مخصص           | حقول مخصصة        |                                                                                                     |
+| Work item type               | نوع عنصر العمل     | أنواع عناصر العمل |                                                                                                     |
+| Epic                         | إبيك               | إبيكات            | Never ملحمة                                                                                         |
+| Initiative                   | مبادرة             | مبادرات           |                                                                                                     |
+| Teamspace                    | مساحة الفريق       | مساحات الفرق      |                                                                                                     |
+| Milestone                    | معلم رئيسي         | معالم رئيسية      |                                                                                                     |
+| Release                      | إصدار              | إصدارات           |                                                                                                     |
+| Customer, client             | عميل               | عملاء             |                                                                                                     |
+| Comment                      | تعليق              | تعليقات           |                                                                                                     |
+| Mention                      | إشارة              | إشارات            |                                                                                                     |
+| Reaction                     | تفاعل              | تفاعلات           |                                                                                                     |
+| Attachment                   | مرفق               | مرفقات            |                                                                                                     |
+| Link                         | رابط               | روابط             |                                                                                                     |
+| Relation                     | علاقة              | علاقات            |                                                                                                     |
+| Activity                     | النشاط             |                   |                                                                                                     |
+| Notification                 | إشعار              | إشعارات           |                                                                                                     |
+| Template                     | قالب               | قوالب             |                                                                                                     |
+| Automation                   | أتمتة              |                   |                                                                                                     |
+| Workflow                     | سير العمل          |                   |                                                                                                     |
+| Integration                  | تكامل              | عمليات التكامل    |                                                                                                     |
+| Worklog                      | سجل الوقت          | سجلات الوقت       | Time tracking: تتبع الوقت                                                                           |
+| Analytics                    | التحليلات          |                   |                                                                                                     |
+| Dashboard                    | لوحة               | لوحات             |                                                                                                     |
+| Widget                       | أداة               | أدوات             |                                                                                                     |
+| Burndown chart               | مخطط العمل المتبقي |                   |                                                                                                     |
+| Scope                        | النطاق             |                   |                                                                                                     |
+| Access token                 | رمز الوصول         | رموز الوصول       |                                                                                                     |
+| Admin console ("god mode")   | وحدة تحكم المسؤول  |                   |                                                                                                     |
+| Command menu                 | قائمة الأوامر      |                   |                                                                                                     |
+| Cover image                  | صورة الغلاف        |                   |                                                                                                     |
+| Project ID                   | معرّف المشروع      |                   |                                                                                                     |
+| Folder                       | مجلد               | مجلدات            |                                                                                                     |
 
 ## People
 
@@ -127,22 +127,22 @@ Always the verbal noun.
 
 ## Words for integrations, sign-in and planning
 
-| English                  | Arabic                     | English                 | Arabic             |
-| ------------------------ | -------------------------- | ----------------------- | ------------------ |
-| Issue (GitHub, GitLab)   | مسألة، مسائل               | Pull or merge request   | طلب دمج            |
-| Trigger                  | المشغِّل                   | Condition               | شرط                |
-| Connected                | مرتبط                      | Disconnect              | قطع الاتصال        |
-| Client secret            | السر الخاص بالعميل         | Webhook secret          | سر Webhook         |
-| Slug                     | المعرّف المختصر            | Redirect URL            | رابط إعادة التوجيه |
-| Identity provider        | مزوّد هوية                 | Verified domain         | النطاق الموثّق     |
-| Instance, instance admin | النسخة، مسؤول النسخة       | Scope (of a permission) | النطاق             |
-| Target date              | التاريخ المستهدف           | Timezone                | المنطقة الزمنية    |
-| Theme                    | السمة                      | History                 | السجل              |
-| Section (of a page)      | مقطع (قسم is a department) | Refresh                 | إعادة تحميل        |
-| Quick link               | رابط سريع                  | Peek view               | عرض سريع           |
-| Upvote, downvote         | تأييد، معارضة              | Pending                 | قيد الانتظار       |
-| Hierarchy                | التسلسل الهرمي             | Timesheet               | جدول الوقت         |
-| Collection (of pages)    | مجموعة                     | Nested pages            | الصفحات المتداخلة  |
+| English                  | Arabic                     | English                 | Arabic              |
+| ------------------------ | -------------------------- | ----------------------- | ------------------- |
+| Issue (GitHub, GitLab)   | مسألة، مسائل               | Pull or merge request   | طلب دمج             |
+| Trigger                  | المشغِّل                   | Condition               | شرط                 |
+| Connected                | مرتبط                      | Disconnect              | قطع الاتصال         |
+| Client secret            | السر الخاص بالعميل         | Webhook secret          | سر Webhook          |
+| Slug                     | المعرّف المختصر            | Redirect URL            | رابط إعادة التوجيه  |
+| Identity provider        | مزوّد هوية                 | Verified domain         | النطاق الموثّق      |
+| Instance, instance admin | النسخة، مسؤول النسخة       | Scope (of a permission) | النطاق              |
+| Target date              | التاريخ المستهدف           | Timezone                | المنطقة الزمنية     |
+| Theme                    | السمة                      | History                 | السجل               |
+| Section (of a doc)       | مقطع (قسم is a department) | Refresh                 | إعادة تحميل         |
+| Quick link               | رابط سريع                  | Peek view               | عرض سريع            |
+| Upvote, downvote         | تأييد، معارضة              | Pending                 | قيد الانتظار        |
+| Hierarchy                | التسلسل الهرمي             | Timesheet               | جدول الوقت          |
+| Collection (of docs)     | مجموعة                     | Nested docs             | المستندات المتداخلة |
 
 ## Sentences that come back often
 
