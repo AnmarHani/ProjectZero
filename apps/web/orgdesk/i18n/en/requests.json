@@ -22,6 +22,7 @@
   "could_not_load": "Could not load this list.",
   "could_not_load_one": "Could not load this request.",
   "missing": "This request does not exist or you cannot open it.",
+  "open_as_page": "Open as page",
   "with": "{others, plural, =0 {With {name}} one {With {name} and # other} other {With {name} and # others}}",
   "resolver": "Resolver",
   "not_assigned": "Not assigned yet",

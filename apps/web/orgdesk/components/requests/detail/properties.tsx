@@ -108,7 +108,7 @@ export const RequestPropertyRow = observer(function RequestPropertyRow({ request
         <Fragment key={label}>
           {index > 0 && <div aria-hidden="true" className="me-3 h-7 shrink-0 border-s border-subtle max-md:hidden" />}
           <Tooltip label={`${label}: ${value}`}>
-            <div className="flex h-8 min-w-24 flex-1 items-center gap-2 pe-2 text-body-xs-regular text-primary max-md:first:col-span-2">
+            <div className="flex h-8 min-w-24 flex-1 items-center gap-2 pe-2 text-body-xs-regular text-primary max-md:first:col-span-2 max-md:last:col-span-2">
               <span className="sr-only">{label}</span>
               {content}
             </div>

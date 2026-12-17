@@ -22,6 +22,7 @@
   "could_not_load": "تعذّر تحميل هذه القائمة.",
   "could_not_load_one": "تعذّر تحميل هذا الطلب.",
   "missing": "هذا الطلب غير موجود أو لا يمكنك فتحه.",
+  "open_as_page": "فتح كصفحة",
   "with": "{others, plural, =0 {لدى {name}} zero {لدى {name}} one {لدى {name} وشخص آخر} two {لدى {name} وشخصين آخرين} few {لدى {name} و# أشخاص آخرين} many {لدى {name} و# شخصًا آخر} other {لدى {name} و# شخص آخر}}",
   "resolver": "المنفّذ",
   "not_assigned": "لم يُسند بعد",

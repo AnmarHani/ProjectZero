@@ -17,6 +17,10 @@ import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-butt
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectNavigationPreferences } from "@/hooks/use-navigation-preferences";
+// ORGDESK-PATCH(W25) begin
+import { OrgdeskRequestHeader } from "@/orgdesk/components/requests/detail/request-header";
+import { useRequestAt } from "@/orgdesk/components/requests/detail/use-request-at";
+// ORGDESK-PATCH(W25) end
 // local components
 import { WorkItemDetailsHeader } from "./work-item-header";
 
@@ -33,10 +37,12 @@ export const ProjectWorkItemDetailsHeader = observer(function ProjectWorkItemDet
   const issueDetails = issueId ? getIssueById(issueId?.toString()) : undefined;
   // preferences
   const { preferences: projectPreferences } = useProjectNavigationPreferences();
+  const { request } = useRequestAt(workItem?.toString() ?? ""); // ORGDESK-PATCH(W25)
 
   return (
     <>
-      {projectPreferences.navigationMode === "TABBED" && (
+      {/* ORGDESK-PATCH(W25): a request has no project whose tabs could stand here. */}
+      {projectPreferences.navigationMode === "TABBED" && (sidebarCollapsed || !request) && (
         <div className="z-20">
           <Row className="flex h-header w-full items-center gap-2 border-b border-subtle bg-surface-1">
             <div className="flex h-full w-full items-center gap-2 divide-x divide-subtle">
@@ -59,7 +65,8 @@ export const ProjectWorkItemDetailsHeader = observer(function ProjectWorkItemDet
           </Row>
         </div>
       )}
-      <AppHeader header={<WorkItemDetailsHeader />} />
+      {/* ORGDESK-PATCH(W25) */}
+      <AppHeader header={request ? <OrgdeskRequestHeader request={request} /> : <WorkItemDetailsHeader />} />
     </>
   );
 });

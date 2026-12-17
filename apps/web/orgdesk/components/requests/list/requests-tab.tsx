@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
-import { useLocation } from "react-router";
+import { useParams } from "react-router";
 import { Button } from "@makeplane/propel/components/button";
 import { HierarchyOutline } from "@makeplane/propel/icons";
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { Row } from "@plane/blocks/layout";
 import { useTranslation } from "@plane/i18n";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
+import { CouldNotLoad } from "@/orgdesk/components/could-not-load";
 import { ListGroup } from "@/orgdesk/components/list-group";
 import { OrgdeskRequestPanel } from "../detail/request-panel";
 import { useOpenRequest } from "../detail/use-open-request";
+import { requestHref } from "../detail/which-item";
 import { openNewRequest } from "../new-request/open";
 import { RequestStatusIcon } from "../status-chip";
 import { RequestTypeIcon } from "../type-icon";
@@ -40,7 +42,7 @@ function useHeading({ groupBy }: TDisplay) {
 /** Everything the person asked for, and the open request beside it. */
 export function RequestsTab() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { workspaceSlug = "" } = useParams();
   const { requests, error, retry, hasMore, isLoadingMore, loadMore } = useMyRequests();
   const { display, setDisplay } = useRequestDisplay();
   const headingOf = useHeading(display);
@@ -56,7 +58,7 @@ export function RequestsTab() {
       <OrgdeskRequestRow
         key={request.id}
         request={request}
-        href={`${pathname}?request=${number}`}
+        href={requestHref(workspaceSlug, number)}
         isOpen={number === openNumber}
         onOpen={() => (group === "draft" ? openNewRequest({ requestId: request.id }) : open(number))}
       />
@@ -64,22 +66,7 @@ export function RequestsTab() {
   };
 
   const content = () => {
-    if (!requests && error)
-      return (
-        <EmptyStateDetailed
-          align="center"
-          title={t("od-requests:could_not_load")}
-          customButton={
-            <Button
-              size="lg"
-              variant="secondary"
-              stretch="auto"
-              label={t("common.retry")}
-              onClick={() => void retry()}
-            />
-          }
-        />
-      );
+    if (!requests && error) return <CouldNotLoad title={t("od-requests:could_not_load")} retry={retry} />;
     if (!requests) return <ListLayoutLoader />;
     if (requests.length === 0)
       return (

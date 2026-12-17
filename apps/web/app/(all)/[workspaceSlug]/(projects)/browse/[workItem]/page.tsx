@@ -25,6 +25,7 @@ import { ProjectAuthWrapper } from "@/layouts/auth-layout/project-wrapper";
 // plane web imports
 import { useWorkItemProperties } from "@/hooks/use-issue-properties";
 import { WorkItemDetailRoot } from "@/components/browse/workItem-detail";
+import { OrgdeskRequestPage } from "@/orgdesk/components/requests/detail/request-page"; // ORGDESK-PATCH(W25)
 
 import type { Route } from "./+types/page";
 
@@ -159,4 +160,12 @@ export const IssueDetailsPage = observer(function IssueDetailsPage({ params }: R
   );
 });
 
-export default IssueDetailsPage;
+// ORGDESK-PATCH(W25) begin: a request opens at the address of a work item
+export default function ItemPage(props: Route.ComponentProps) {
+  return (
+    <OrgdeskRequestPage workItem={props.params.workItem}>
+      <IssueDetailsPage {...props} />
+    </OrgdeskRequestPage>
+  );
+}
+// ORGDESK-PATCH(W25) end

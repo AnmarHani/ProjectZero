@@ -2,17 +2,22 @@
 
 import { useRef, useState } from "react";
 import type { ComponentType } from "react";
+import { useParams } from "react-router";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import type { IconGlyph } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { BlockingOutline, EditOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { Tooltip } from "@makeplane/propel/components/tooltip";
+import { BlockingOutline, EditOutline, LinkOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
+import { copyUrlToClipboard } from "@plane/utils";
 import { openNewRequest } from "../new-request/open";
 import type { TRequestAction, TRequestDetail } from "../types";
 import { CancelDialog } from "./cancel-action";
 import { useRequestCommand } from "./use-request";
+import { requestHref } from "./which-item";
 
 export type TRequestDialogProps = { request: TRequestDetail; onClose: () => void };
 
@@ -58,6 +63,7 @@ const allowedFor = ({ od }: TRequestDetail) => REQUEST_ACTIONS.filter(({ key }) 
 /** The buttons and the menu in the header of the panel and of the page. */
 export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) {
   const { t } = useTranslation();
+  const { workspaceSlug = "" } = useParams();
   const command = useRequestCommand();
   const [asking, setAsking] = useState<TCommand | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -80,8 +86,27 @@ export function OrgdeskRequestActions({ request }: { request: TRequestDetail }) 
     setTimeout(() => document.activeElement === document.body && box.current?.focus());
   };
 
+  const copyLink = async () => {
+    await copyUrlToClipboard(requestHref(workspaceSlug, request.od.number));
+    setToast({
+      type: "success",
+      title: t("common.link_copied"),
+      message: t("common.link_copied_to_clipboard"),
+    });
+  };
+
   return (
     <div ref={box} tabIndex={-1} className="flex items-center gap-2 outline-none">
+      <Tooltip label={t("common.actions.copy_link")}>
+        <IconButton
+          variant="secondary"
+          size="md"
+          showTooltip={false}
+          aria-label={t("common.actions.copy_link")}
+          onClick={() => void copyLink()}
+          icon={<Icon icon={LinkOutline} />}
+        />
+      </Tooltip>
       {buttons.map((action) => (
         <Button
           key={action.key}
