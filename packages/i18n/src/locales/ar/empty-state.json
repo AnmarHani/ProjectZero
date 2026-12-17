@@ -1,269 +1,269 @@
 {
   "common_empty_state": {
     "progress": {
-      "title": "There're no progress metrics to show yet.",
-      "description": "Start setting property values in work items to see progress metrics here."
+      "title": "لا توجد مقاييس تقدم لعرضها حتى الآن.",
+      "description": "لعرض مقاييس التقدم هنا، يمكنك البدء بتعيين قيم الخصائص في عناصر العمل."
     },
     "updates": {
-      "title": "No updates yet.",
-      "description": "Once project members add updates it will appear here"
+      "title": "لا توجد تحديثات حتى الآن.",
+      "description": "ستظهر هنا التحديثات بعد أن يضيفها أعضاء المشروع"
     },
     "search": {
-      "title": "No matching results.",
-      "description": "No results found. Try adjusting your search terms."
+      "title": "لا توجد نتائج مطابقة.",
+      "description": "لم يتم العثور على نتائج. يمكنك تعديل عبارات البحث."
     },
     "not_found": {
-      "title": "Oops! Something seems wrong",
-      "description": "We are unable to fetch your plane account currently. This might be a network error.",
-      "cta_primary": "Try reloading"
+      "title": "عذرًا، يبدو أن هناك خطأً",
+      "description": "تعذّر جلب حساب Plane حاليًا. قد يكون السبب خطأً في الشبكة.",
+      "cta_primary": "إعادة التحميل"
     },
     "server_error": {
-      "title": "Server error",
-      "description": "We are unable to connect and fetch data from our server. Don't worry, we are working on it.",
-      "cta_primary": "Try reloading"
+      "title": "خطأ في الخادم",
+      "description": "تعذّر الاتصال بخادمنا وجلب البيانات. لا داعي للقلق، فنحن نعمل على حل المشكلة.",
+      "cta_primary": "إعادة التحميل"
     }
   },
   "project_empty_state": {
     "no_access": {
-      "title": "Seems like you don’t have access to this Project",
-      "restricted_description": "Contact admin to request for access and you can continue here.",
-      "join_description": "Click the button below to join it.",
-      "cta_primary": "Join project",
-      "cta_loading": "Joining project"
+      "title": "يبدو أنه ليس لديك صلاحية الوصول إلى هذا المشروع",
+      "restricted_description": "يمكنك التواصل مع المسؤول لطلب الوصول ثم المتابعة من هنا.",
+      "join_description": "يمكنك النقر على الزر أدناه للانضمام إليه.",
+      "cta_primary": "الانضمام إلى المشروع",
+      "cta_loading": "جارٍ الانضمام إلى المشروع"
     },
     "invalid_project": {
-      "title": "Project not found",
-      "description": "The project you are looking for does not exist."
+      "title": "المشروع غير موجود",
+      "description": "المشروع الذي تبحث عنه غير موجود."
     },
     "work_items": {
-      "title": "Start with your first work item.",
-      "description": "Work items are the building blocks of your project — assign owners, set priorities, and track progress easily.",
-      "cta_primary": "Create your first work item"
+      "title": "البدء بأول عنصر عمل.",
+      "description": "عناصر العمل هي اللبنات الأساسية لمشروعك: يمكنك تكليف المسؤولين وتحديد الأولويات وتتبع التقدم بسهولة.",
+      "cta_primary": "إنشاء أول عنصر عمل"
     },
     "cycles": {
-      "title": "Group and timebox your work in Cycles.",
-      "description": "Break work down by timeboxed chunks, work backwards from your project deadline to set dates, and make tangible progress as a team.",
-      "cta_primary": "Set your first cycle"
+      "title": "تجميع عملك وتحديد مدته الزمنية في دورات.",
+      "description": "يمكنك تقسيم العمل إلى أجزاء محددة المدة، وتحديد التواريخ بالعودة من موعد تسليم المشروع، وتحقيق تقدم ملموس مع الفريق.",
+      "cta_primary": "إعداد أول دورة"
     },
     "cycle_work_items": {
-      "title": "No work items to show in this cycle",
-      "description": "Create work items to begin monitoring your team's progress this cycle and achieve your goals on time.",
-      "cta_primary": "Create work item",
-      "cta_secondary": "Add existing work item"
+      "title": "لا توجد عناصر عمل لعرضها في هذه الدورة",
+      "description": "يمكنك إنشاء عناصر عمل لبدء متابعة تقدم فريقك في هذه الدورة وتحقيق أهدافك في موعدها.",
+      "cta_primary": "إنشاء عنصر عمل",
+      "cta_secondary": "إضافة عنصر عمل موجود"
     },
     "modules": {
-      "title": "Map your project goals to Modules and track easily.",
-      "description": "Modules are made up of interconnected work items. They assist in monitoring progress through project phases, each with specific deadlines and analytics to indicate how close you are to achieving those phases.",
-      "cta_primary": "Set your first module"
+      "title": "ربط أهداف مشروعك بالوحدات ومتابعتها بسهولة.",
+      "description": "تتكون الوحدات من عناصر عمل مترابطة. تساعد في متابعة التقدم عبر مراحل المشروع، ولكل مرحلة مواعيدها وتحليلاتها التي توضح مدى قربك من إنجازها.",
+      "cta_primary": "إعداد أول وحدة"
     },
     "module_work_items": {
-      "title": "No work items to show in this Module",
-      "description": "Create work items to begin monitoring this module.",
-      "cta_primary": "Create work item",
-      "cta_secondary": "Add existing work item"
+      "title": "لا توجد عناصر عمل لعرضها في هذه الوحدة",
+      "description": "يمكنك إنشاء عناصر عمل لبدء متابعة هذه الوحدة.",
+      "cta_primary": "إنشاء عنصر عمل",
+      "cta_secondary": "إضافة عنصر عمل موجود"
     },
     "views": {
-      "title": "Save custom views for your project",
-      "description": "Views are saved filters that help you quickly access the information you use most. Collaborate effortlessly as teammates share and tailor views to their specific needs.",
-      "cta_primary": "Create view"
+      "title": "حفظ طرق عرض مخصصة لمشروعك",
+      "description": "طرق العرض عوامل تصفية محفوظة تتيح لك الوصول سريعًا إلى المعلومات التي تستخدمها أكثر. ويتعاون الزملاء بسهولة بمشاركة طرق العرض وتكييفها بحسب احتياجاتهم.",
+      "cta_primary": "إنشاء طريقة عرض"
     },
     "no_work_items_in_project": {
-      "title": "No work items in the project yet",
-      "description": "Add work items to your project and slice your work into trackable pieces with views.",
-      "cta_primary": "Add work item"
+      "title": "لا توجد عناصر عمل في المشروع حتى الآن",
+      "description": "يمكنك إضافة عناصر عمل إلى مشروعك وتقسيم عملك إلى أجزاء قابلة للتتبع باستخدام طرق العرض.",
+      "cta_primary": "إضافة عنصر عمل"
     },
     "work_item_filter": {
-      "title": "No work items found",
-      "description": "Your current filter didn't return any results. Try changing the filters.",
-      "cta_primary": "Add work item"
+      "title": "لا توجد عناصر عمل",
+      "description": "لم يُرجع عامل التصفية الحالي أي نتائج. يمكنك تغيير عوامل التصفية.",
+      "cta_primary": "إضافة عنصر عمل"
     },
     "pages": {
-      "title": "Document everything — from notes to PRDs",
-      "description": "Pages let you capture and organize information in one place. Write meeting notes, project documentation, and PRDs, embed work items, and structure them with ready-to-use components.",
-      "cta_primary": "Create your first Page"
+      "title": "توثيق كل شيء، من الملاحظات إلى وثائق متطلبات المنتج",
+      "description": "تتيح لك الصفحات تدوين المعلومات وتنظيمها في مكان واحد. يمكنك كتابة ملاحظات الاجتماعات ووثائق المشروع ووثائق متطلبات المنتج (PRD)، وتضمين عناصر العمل، وتنظيمها بمكونات جاهزة للاستخدام.",
+      "cta_primary": "إنشاء أول صفحة"
     },
     "archive_pages": {
-      "title": "No archived pages yet",
-      "description": "Archive pages not on your radar. Access them here when needed."
+      "title": "لا توجد صفحات مؤرشفة حتى الآن",
+      "description": "يمكنك أرشفة الصفحات التي لا تحتاج إليها الآن، والوصول إليها من هنا عند الحاجة."
     },
     "intake_sidebar": {
-      "title": "Log Intake requests",
-      "description": "Submit new requests to be reviewed, prioritized, and tracked within your project's workflow.",
-      "cta_primary": "Create Intake request"
+      "title": "تسجيل طلبات الاستقبال",
+      "description": "يمكنك إرسال طلبات جديدة لمراجعتها وتحديد أولوياتها وتتبعها ضمن سير عمل مشروعك.",
+      "cta_primary": "إنشاء طلب استقبال"
     },
     "intake_main": {
-      "title": "Select an Intake work item to view its details"
+      "title": "لعرض تفاصيل عنصر عمل في الاستقبال، يمكنك تحديده"
     },
     "epics": {
-      "title": "Turn complex projects into structured epics.",
-      "description": "An epic helps you organize big goals into smaller, trackable tasks.",
-      "cta_primary": "Create an Epic",
-      "cta_secondary": "Documentation"
+      "title": "تحويل المشاريع المعقدة إلى إبيكات منظمة.",
+      "description": "يساعدك الإبيك على تنظيم الأهداف الكبيرة في مهام أصغر قابلة للتتبع.",
+      "cta_primary": "إنشاء إبيك",
+      "cta_secondary": "التوثيق"
     },
     "epic_work_items": {
-      "title": "You haven't added work items to this epic yet.",
-      "description": "Start by adding some work items to this epic and track them here.",
-      "cta_secondary": "Add work items"
+      "title": "لم تُضف عناصر عمل إلى هذا الإبيك بعد.",
+      "description": "يمكنك البدء بإضافة بعض عناصر العمل إلى هذا الإبيك وتتبعها هنا.",
+      "cta_secondary": "إضافة عناصر عمل"
     }
   },
   "workspace_empty_state": {
     "archive_epics": {
-      "title": "No archived epics yet",
-      "description": "You can archive epics that are completed or cancelled. Find them here once archived."
+      "title": "لا توجد إبيكات مؤرشفة حتى الآن",
+      "description": "يمكنك أرشفة الإبيكات المكتملة أو الملغاة. تجدها هنا بعد أرشفتها."
     },
     "archive_work_items": {
-      "title": "No archived work items yet",
-      "description": "Manually or through automation, you can archive work items that are completed or cancelled. Find them here once archived.",
-      "cta_primary": "Set automation"
+      "title": "لا توجد عناصر عمل مؤرشفة حتى الآن",
+      "description": "يمكن أرشفة عناصر العمل المكتملة أو الملغاة يدويًا أو تلقائيًا. تجدها هنا بعد أرشفتها.",
+      "cta_primary": "إعداد الأتمتة"
     },
     "archive_cycles": {
-      "title": "No archived cycles yet",
-      "description": "To tidy up your project, archive completed cycles. Find them here once archived."
+      "title": "لا توجد دورات مؤرشفة حتى الآن",
+      "description": "لترتيب مشروعك، يمكنك أرشفة الدورات المكتملة. تجدها هنا بعد أرشفتها."
     },
     "archive_modules": {
-      "title": "No archived Modules yet",
-      "description": "To tidy up your project, archive completed or cancelled modules. Find them here once archived."
+      "title": "لا توجد وحدات مؤرشفة حتى الآن",
+      "description": "لترتيب مشروعك، يمكنك أرشفة الوحدات المكتملة أو الملغاة. تجدها هنا بعد أرشفتها."
     },
     "home_widget_quick_links": {
-      "title": "Keep important references, resources, or docs handy for your work"
+      "title": "إبقاء المراجع أو الموارد أو المستندات المهمة في متناول يدك أثناء العمل"
     },
     "inbox_sidebar_all": {
-      "title": "Updates for your subscribed work items will appear here"
+      "title": "تظهر هنا تحديثات عناصر العمل التي تتابعها"
     },
     "inbox_sidebar_mentions": {
-      "title": "Mentions for your work items will appear here"
+      "title": "تظهر هنا الإشارات الخاصة بعناصر عملك"
     },
     "your_work_by_priority": {
-      "title": "No work item assigned yet"
+      "title": "لا توجد عناصر عمل مكلَّف بها حتى الآن"
     },
     "your_work_by_state": {
-      "title": "No work item assigned yet"
+      "title": "لا توجد عناصر عمل مكلَّف بها حتى الآن"
     },
     "views": {
-      "title": "No Views yet",
-      "description": "Add work items to your project and use views to filter, sort, and monitor progress effortlessly.",
-      "cta_primary": "Add work item"
+      "title": "لا توجد طرق عرض حتى الآن",
+      "description": "يمكنك إضافة عناصر عمل إلى مشروعك واستخدام طرق العرض للتصفية والترتيب ومتابعة التقدم بسهولة.",
+      "cta_primary": "إضافة عنصر عمل"
     },
     "drafts": {
-      "title": "Half-written work items",
-      "description": "To try this out, start adding a work item and leave it mid-way or create your first draft below. 😉",
-      "cta_primary": "Create draft work item"
+      "title": "عناصر عمل نصف مكتوبة",
+      "description": "لتجربة ذلك، يمكنك البدء بإضافة عنصر عمل وتركه في منتصف الطريق، أو إنشاء أول مسودة أدناه. 😉",
+      "cta_primary": "إنشاء مسودة عنصر عمل"
     },
     "projects_archived": {
-      "title": "No projects archived",
-      "description": "Looks like all your projects are still active—great job!"
+      "title": "لا توجد مشاريع مؤرشفة",
+      "description": "يبدو أن كل مشاريعك لا تزال نشطة، عمل رائع."
     },
     "analytics_projects": {
-      "title": "Create projects to visualize project metrics here."
+      "title": "يمكنك إنشاء مشاريع لعرض مقاييسها هنا بيانيًا."
     },
     "analytics_work_items": {
-      "title": "Create projects with work items and assignees to start tracking performance, progress, and team impact here."
+      "title": "يمكنك إنشاء مشاريع فيها عناصر عمل ومكلَّفون لبدء تتبع الأداء والتقدم وأثر الفريق هنا."
     },
     "analytics_no_cycle": {
-      "title": "Create cycles to organise work into time-bound phases and track progress across sprints."
+      "title": "يمكنك إنشاء دورات لتنظيم العمل في مراحل زمنية محددة وتتبع التقدم عبر السبرنتات."
     },
     "analytics_no_module": {
-      "title": "Create modules to organize your work and track progress across different stages."
+      "title": "يمكنك إنشاء وحدات لتنظيم عملك وتتبع التقدم عبر المراحل المختلفة."
     },
     "analytics_no_intake": {
-      "title": "Set up intake to manage incoming requests and track how they're accepted and rejected"
+      "title": "يمكنك إعداد الاستقبال لإدارة الطلبات الواردة وتتبع قبولها ورفضها"
     },
     "home_widget_stickies": {
-      "title": "Jot down an idea, capture an aha, or record a brainwave. Add a sticky to get started."
+      "title": "يمكنك تدوين فكرة أو لحظة إلهام أو خاطرة. إضافة ملاحظة لاصقة للبدء."
     },
     "stickies": {
-      "title": "Capture ideas instantly",
-      "description": "Create stickies for quick notes and to-dos, and keep them with you wherever you go.",
-      "cta_primary": "Create first sticky",
-      "cta_secondary": "Documentation"
+      "title": "تدوين الأفكار فورًا",
+      "description": "يمكنك إنشاء ملاحظات لاصقة للملاحظات السريعة والمهام، وإبقاءها معك أينما كنت.",
+      "cta_primary": "إنشاء أول ملاحظة لاصقة",
+      "cta_secondary": "التوثيق"
     },
     "active_cycles": {
-      "title": "No active cycles",
-      "description": "You don't have any ongoing cycles right now. Active cycles appear here when they include today's date."
+      "title": "لا توجد دورات نشطة",
+      "description": "ليست لديك دورات جارية الآن. تظهر الدورات النشطة هنا عندما تتضمن تاريخ اليوم."
     },
     "dashboard": {
-      "title": "Visualize your progress with dashboards",
-      "description": "Build customizable dashboards to track metrics, measure outcomes, and present insights effectively.",
-      "cta_primary": "Create new dashboard"
+      "title": "عرض تقدمك بيانيًا باللوحات",
+      "description": "يمكنك بناء لوحات قابلة للتخصيص لتتبع المقاييس وقياس النتائج وعرض الرؤى بفاعلية.",
+      "cta_primary": "إنشاء لوحة جديدة"
     },
     "wiki": {
-      "title": "Write a note, a doc, or a full knowledge base.",
-      "description": "Pages are thought spotting space in Plane. Take down meeting notes, format them easily, embed work items, lay them out using a library of components, and keep them all in your project's context.",
-      "cta_primary": "Create your page"
+      "title": "يمكنك كتابة ملاحظة أو مستند أو قاعدة معرفة كاملة.",
+      "description": "الصفحات مساحة لتدوين أفكارك في Plane. يمكنك تدوين ملاحظات الاجتماعات وتنسيقها بسهولة وتضمين عناصر العمل وتنظيمها بمكتبة من المكونات، وإبقاؤها كلها ضمن سياق مشروعك.",
+      "cta_primary": "إنشاء صفحتك"
     },
     "project_overview_state_sidebar": {
-      "title": "Enable project states",
-      "description": "Enable Project States to view and manage properties like state, priority, due dates and more."
+      "title": "تفعيل حالات المشروع",
+      "description": "يمكنك تفعيل حالات المشروع لعرض الخصائص وإدارتها، مثل الحالة والأولوية وتواريخ الاستحقاق وغيرها."
     }
   },
   "settings_empty_state": {
     "estimates": {
-      "title": "No estimates yet",
-      "description": "Define how your team measures effort and track it consistently across all work items.",
-      "cta_primary": "Add estimate system"
+      "title": "لا توجد تقديرات حتى الآن",
+      "description": "يمكنك تحديد الطريقة التي يقيس بها فريقك الجهد وتتبعه بشكل متسق في كل عناصر العمل.",
+      "cta_primary": "إضافة نظام تقدير"
     },
     "labels": {
-      "title": "No labels yet",
-      "description": "Create personalized labels to effectively categorize and manage your work items.",
-      "cta_primary": "Create your first label"
+      "title": "لا توجد وسوم حتى الآن",
+      "description": "يمكنك إنشاء وسوم مخصصة لتصنيف عناصر العمل وإدارتها بفاعلية.",
+      "cta_primary": "إنشاء أول وسم"
     },
     "exports": {
-      "title": "No exports yet",
-      "description": "You don't have any export records right now. Once you export data, all records will appear here."
+      "title": "لا توجد عمليات تصدير حتى الآن",
+      "description": "ليست لديك سجلات تصدير الآن. وبعد تصدير البيانات، ستظهر كل السجلات هنا."
     },
     "tokens": {
-      "title": "No Personal token yet",
-      "description": "Generate secure API tokens to connect your workspace with external systems and applications.",
-      "cta_primary": "Add access token"
+      "title": "لا توجد رموز شخصية حتى الآن",
+      "description": "يمكنك إنشاء رموز API آمنة لربط مساحة عملك بالأنظمة والتطبيقات الخارجية.",
+      "cta_primary": "إضافة رمز وصول"
     },
     "workspace_tokens": {
-      "title": "No Access tokens yet",
-      "description": "Generate secure API tokens to connect your workspace with external systems and applications.",
-      "cta_primary": "Add access token"
+      "title": "لا توجد رموز وصول حتى الآن",
+      "description": "يمكنك إنشاء رموز API آمنة لربط مساحة عملك بالأنظمة والتطبيقات الخارجية.",
+      "cta_primary": "إضافة رمز وصول"
     },
     "webhooks": {
-      "title": "No Webhook added yet",
-      "description": "Automate notifications to external services when project events occur.",
-      "cta_primary": "Add webhook"
+      "title": "لم تُضف Webhook بعد",
+      "description": "أتمتة إرسال الإشعارات إلى خدمات خارجية عند وقوع أحداث في المشروع.",
+      "cta_primary": "إضافة Webhook"
     },
     "work_item_types": {
-      "title": "Create and customize work item types",
-      "description": "Define unique work item types for your project. Each type can have its own properties, workflows, and fields - tailored to your project and team's needs.",
-      "cta_primary": "Enable"
+      "title": "إنشاء أنواع عناصر العمل وتخصيصها",
+      "description": "يمكنك تعريف أنواع عناصر عمل فريدة لمشروعك. لكل نوع خصائصه وسير عمله وحقوله، بما يناسب احتياجات مشروعك وفريقك.",
+      "cta_primary": "تفعيل"
     },
     "work_item_type_properties": {
-      "title": "Define the property and details you want to capture for this work item type. Customize it to match your project's workflow.",
-      "cta_secondary": "Add property"
+      "title": "يمكنك تحديد الخاصية والتفاصيل التي تريد تسجيلها لنوع عنصر العمل هذا، وتخصيصها لتناسب سير عمل مشروعك.",
+      "cta_secondary": "إضافة خاصية"
     },
     "templates": {
-      "title": "No templates yet",
-      "description": "Reduce setup time by creating templates for work items, and pages — and start new work in seconds.",
-      "cta_primary": "Create your first template"
+      "title": "لا توجد قوالب حتى الآن",
+      "description": "يمكنك تقليل وقت الإعداد بإنشاء قوالب لعناصر العمل والصفحات، وبدء العمل الجديد في ثوانٍ.",
+      "cta_primary": "إنشاء أول قالب"
     },
     "recurring_work_items": {
-      "title": "No recurring work item yet",
-      "description": "Set up recurring work items to automate repeat tasks and stay on schedule effortlessly.",
-      "cta_primary": "Create recurring work item"
+      "title": "لا توجد عناصر عمل متكررة حتى الآن",
+      "description": "يمكنك إعداد عناصر عمل متكررة لأتمتة المهام المتكررة والالتزام بالجدول بسهولة.",
+      "cta_primary": "إنشاء عنصر عمل متكرر"
     },
     "worklogs": {
-      "title": "Track timesheets for all members",
-      "description": "Log time on work items to view detailed timesheets for any team member across projects."
+      "title": "تتبع جداول الوقت لكل الأعضاء",
+      "description": "يمكنك تسجيل الوقت على عناصر العمل لعرض جداول وقت تفصيلية لأي عضو في الفريق عبر المشاريع."
     },
     "group_syncing": {
-      "title": "No group mappings yet"
+      "title": "لا توجد عمليات ربط للمجموعات حتى الآن"
     },
     "template_setting": {
-      "title": "No templates yet",
-      "description": "Reduce setup time by creating templates for projects, work items, and pages — and start new work in seconds.",
-      "cta_primary": "Create template"
+      "title": "لا توجد قوالب حتى الآن",
+      "description": "يمكنك تقليل وقت الإعداد بإنشاء قوالب للمشاريع وعناصر العمل والصفحات، وبدء العمل الجديد في ثوانٍ.",
+      "cta_primary": "إنشاء قالب"
     },
     "workflows": {
-      "title": "No workflows yet",
-      "description": "Create workflows to manage the progress of your work items.",
-      "cta_primary": "Add new workflow",
+      "title": "لا يوجد سير عمل حتى الآن",
+      "description": "يمكنك إنشاء سير عمل لإدارة تقدم عناصر العمل.",
+      "cta_primary": "إضافة سير عمل جديد",
       "states": {
-        "title": "Add states",
-        "description": "Select the states through which the work item progresses."
+        "title": "إضافة حالات",
+        "description": "يمكنك تحديد الحالات التي يمر بها عنصر العمل أثناء تقدمه."
       }
     }
   }

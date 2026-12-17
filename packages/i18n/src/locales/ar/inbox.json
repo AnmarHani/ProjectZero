@@ -2,85 +2,85 @@
   "inbox_issue": {
     "status": {
       "pending": {
-        "title": "Pending",
-        "description": "Pending"
+        "title": "قيد الانتظار",
+        "description": "قيد الانتظار"
       },
       "declined": {
-        "title": "Declined",
-        "description": "Declined"
+        "title": "مرفوض",
+        "description": "مرفوض"
       },
       "snoozed": {
-        "title": "Snoozed",
-        "description": "{days, plural, one{# day} other{# days}} to go"
+        "title": "مؤجل",
+        "description": "المتبقي: {days, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
       },
       "accepted": {
-        "title": "Accepted",
-        "description": "Accepted"
+        "title": "مقبول",
+        "description": "مقبول"
       },
       "duplicate": {
-        "title": "Duplicate",
-        "description": "Duplicate"
+        "title": "مكرر",
+        "description": "مكرر"
       }
     },
     "modals": {
       "decline": {
-        "title": "Decline work item",
-        "content": "Are you sure you want to decline work item {value}?"
+        "title": "رفض عنصر العمل",
+        "content": "هل تريد رفض عنصر العمل {value}؟"
       },
       "delete": {
-        "title": "Delete work item",
-        "content": "Are you sure you want to delete work item {value}?",
-        "success": "Work item deleted successfully"
+        "title": "حذف عنصر العمل",
+        "content": "هل تريد حذف عنصر العمل {value}؟",
+        "success": "تم حذف عنصر العمل"
       }
     },
     "errors": {
-      "snooze_permission": "Only project admins can snooze/Un-snooze work items",
-      "accept_permission": "Only project admins can accept work items",
-      "decline_permission": "Only project admins can deny work items"
+      "snooze_permission": "تأجيل عناصر العمل أو إلغاء تأجيلها متاح لمسؤولي المشروع فقط",
+      "accept_permission": "قبول عناصر العمل متاح لمسؤولي المشروع فقط",
+      "decline_permission": "رفض عناصر العمل متاح لمسؤولي المشروع فقط"
     },
     "actions": {
-      "accept": "Accept",
-      "decline": "Decline",
-      "snooze": "Snooze",
-      "unsnooze": "Un snooze",
-      "copy": "Copy work item link",
-      "delete": "Delete",
-      "open": "Open work item",
-      "mark_as_duplicate": "Mark as duplicate",
-      "move": "Move {value} to project work items"
+      "accept": "قبول",
+      "decline": "رفض",
+      "snooze": "تأجيل",
+      "unsnooze": "إلغاء التأجيل",
+      "copy": "نسخ رابط عنصر العمل",
+      "delete": "حذف",
+      "open": "فتح عنصر العمل",
+      "mark_as_duplicate": "تعليم كمكرر",
+      "move": "نقل {value} إلى عناصر عمل المشروع"
     },
     "source": {
-      "in-app": "in-app"
+      "in-app": "داخل التطبيق"
     },
     "order_by": {
-      "created_at": "Created at",
-      "updated_at": "Updated at",
-      "id": "ID"
+      "created_at": "تاريخ الإنشاء",
+      "updated_at": "تاريخ التحديث",
+      "id": "المعرّف"
     },
-    "label": "Intake",
-    "page_label": "{workspace} - Intake",
+    "label": "الاستقبال",
+    "page_label": "{workspace} - الاستقبال",
     "modal": {
-      "title": "Create intake work item"
+      "title": "إنشاء عنصر عمل في الاستقبال"
     },
     "tabs": {
-      "open": "Open",
-      "closed": "Closed"
+      "open": "مفتوحة",
+      "closed": "مغلقة"
     },
     "empty_state": {
       "sidebar_open_tab": {
-        "title": "No open work items",
-        "description": "Find open work items here. Create new work item."
+        "title": "لا توجد عناصر عمل مفتوحة",
+        "description": "تظهر هنا عناصر العمل المفتوحة. يمكنك إنشاء عنصر عمل جديد."
       },
       "sidebar_closed_tab": {
-        "title": "No closed work items",
-        "description": "All the work items whether accepted or declined can be found here."
+        "title": "لا توجد عناصر عمل مغلقة",
+        "description": "تظهر هنا كل عناصر العمل، سواء المقبولة أو المرفوضة."
       },
       "sidebar_filter": {
-        "title": "No matching work items",
-        "description": "No work item matches filter applied in intake. Create a new work item."
+        "title": "لا توجد عناصر عمل مطابقة",
+        "description": "لا يوجد عنصر عمل يطابق عامل التصفية المطبق في الاستقبال. يمكنك إنشاء عنصر عمل جديد."
       },
       "detail": {
-        "title": "Select a work item to view its details."
+        "title": "لعرض تفاصيل عنصر عمل، يمكنك تحديده."
       }
     }
   }

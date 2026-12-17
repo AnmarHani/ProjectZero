@@ -2,39 +2,39 @@
   "active_cycle": {
     "empty_state": {
       "progress": {
-        "title": "Add work items to the cycle to view it's progress"
+        "title": "لعرض تقدم الدورة، يمكنك إضافة عناصر عمل إليها"
       },
       "chart": {
-        "title": "Add work items to the cycle to view the burndown chart."
+        "title": "لعرض مخطط العمل المتبقي، يمكنك إضافة عناصر عمل إلى الدورة."
       },
       "priority_issue": {
-        "title": "Observe high priority work items tackled in the cycle at a glance."
+        "title": "تظهر هنا بنظرة واحدة عناصر العمل عالية الأولوية التي تُعالج في الدورة."
       },
       "assignee": {
-        "title": "Add assignees to work items to see a breakdown of work by assignees."
+        "title": "لعرض توزيع العمل بحسب المكلَّفين، يمكنك تكليف أعضاء بعناصر العمل."
       },
       "label": {
-        "title": "Add labels to work items to see the breakdown of work by labels."
+        "title": "لعرض توزيع العمل بحسب الوسوم، يمكنك إضافة وسوم إلى عناصر العمل."
       }
     }
   },
   "cycle": {
-    "label": "{count, plural, one {Cycle} other {Cycles}}",
-    "no_cycle": "No cycle"
+    "label": "{count, plural, zero {دورات} one {دورة} two {دورتان} few {دورات} many {دورات} other {دورات}}",
+    "no_cycle": "بلا دورة"
   },
   "active_cycle_analytics": {
     "empty_state": {
       "progress": {
-        "title": "Add work items to the cycle to view it's\n progress"
+        "title": "لعرض تقدم الدورة، يمكنك إضافة\n عناصر عمل إليها"
       },
       "priority": {
-        "title": "Observe high priority work items tackled in\n the cycle at a glance."
+        "title": "تظهر هنا بنظرة واحدة عناصر العمل\n عالية الأولوية التي تُعالج في الدورة."
       },
       "assignee": {
-        "title": "Add assignees to work items to see a\n breakdown of work by assignees."
+        "title": "لعرض توزيع العمل بحسب\n المكلَّفين، يمكنك تكليف أعضاء بعناصر العمل."
       },
       "label": {
-        "title": "Add labels to work items to see the\n breakdown of work by labels."
+        "title": "لعرض توزيع العمل بحسب\n الوسوم، يمكنك إضافة وسوم إلى عناصر العمل."
       }
     }
   }

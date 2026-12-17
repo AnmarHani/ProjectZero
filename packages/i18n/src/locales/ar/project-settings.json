@@ -1,528 +1,528 @@
 {
   "project_settings": {
     "general": {
-      "enter_project_id": "Enter project ID",
-      "please_select_a_timezone": "Please select a timezone",
+      "enter_project_id": "إدخال معرّف المشروع",
+      "please_select_a_timezone": "يمكنك تحديد منطقة زمنية",
       "archive_project": {
-        "title": "Archive project",
-        "description": "Archiving a project will unlist your project from your side navigation although you will still be able to access it from your projects page. You can restore the project or delete it whenever you want.",
-        "button": "Archive project"
+        "title": "أرشفة المشروع",
+        "description": "أرشفة المشروع تُخفيه من قائمة التنقل الجانبية، مع بقاء وصولك إليه من صفحة المشاريع. يمكنك استعادة المشروع أو حذفه في أي وقت.",
+        "button": "أرشفة المشروع"
       },
       "delete_project": {
-        "title": "Delete project",
-        "description": "When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered.",
-        "button": "Delete my project",
-        "confirm_description": "Are you sure you want to delete the project {projectName}? All data in this project will be permanently removed. This action cannot be undone.",
-        "success_message": "Project deleted successfully."
+        "title": "حذف المشروع",
+        "description": "عند حذف المشروع، تُزال كل بياناته وموارده نهائيًا ولا يمكن استرجاعها.",
+        "button": "حذف مشروعي",
+        "confirm_description": "هل تريد حذف المشروع {projectName}؟ ستُزال كل بيانات هذا المشروع نهائيًا. لا يمكن التراجع عن ذلك.",
+        "success_message": "تم حذف المشروع."
       },
       "toast": {
-        "success": "Project updated successfully",
-        "error": "Project could not be updated. Please try again."
+        "success": "تم تحديث المشروع",
+        "error": "تعذّر تحديث المشروع. يمكنك المحاولة مرة أخرى."
       },
-      "confirm_project_name_label": "Type the project name to continue.",
+      "confirm_project_name_label": "كتابة اسم المشروع للمتابعة.",
       "leave_project": {
-        "confirm_description": "Are you sure you want to leave the project {projectName}? Work items associated with you will become inaccessible."
+        "confirm_description": "هل تريد مغادرة المشروع {projectName}؟ ستصبح عناصر العمل المرتبطة بك غير متاحة."
       }
     },
     "members": {
-      "label": "Members",
-      "project_lead": "Project lead",
-      "project_lead_description": "Select the project lead for the project.",
-      "default_assignee": "Default assignee",
-      "default_assignee_description": "Select the default assignee for the project.",
-      "project_subscribers": "Project subscribers",
-      "project_subscribers_description": "Select members who will receive notifications for this project.",
+      "label": "الأعضاء",
+      "project_lead": "قائد المشروع",
+      "project_lead_description": "تحديد قائد المشروع.",
+      "default_assignee": "المكلَّف الافتراضي",
+      "default_assignee_description": "تحديد المكلَّف الافتراضي للمشروع.",
+      "project_subscribers": "متابعو المشروع",
+      "project_subscribers_description": "تحديد الأعضاء الذين سيصلهم إشعارات هذا المشروع.",
       "guest_super_permissions": {
-        "title": "Grant view access to all work items for guest users:",
-        "sub_heading": "This will allow guests to have view access to all the project work items."
+        "title": "منح الضيوف صلاحية عرض كل عناصر العمل:",
+        "sub_heading": "بذلك يتمكن الضيوف من عرض كل عناصر عمل المشروع."
       },
       "invite_members": {
-        "title": "Invite members",
-        "sub_heading": "Invite members to work on your project.",
-        "select_co_worker": "Select co-worker"
+        "title": "دعوة أعضاء",
+        "sub_heading": "دعوة أعضاء للعمل على مشروعك.",
+        "select_co_worker": "تحديد زميل"
       }
     },
     "states": {
-      "heading": "States",
-      "description": "Define and customize workflow states to track the progress of your work items.",
-      "describe_this_state_for_your_members": "Describe this state for your members.",
+      "heading": "الحالات",
+      "description": "يمكنك تحديد حالات سير العمل وتخصيصها لمتابعة تقدم عناصر العمل.",
+      "describe_this_state_for_your_members": "وصف هذه الحالة لأعضائك.",
       "empty_state": {
-        "title": "No states available for the {groupKey} group",
-        "description": "Please create a new state"
+        "title": "لا توجد حالات متاحة لمجموعة {groupKey}",
+        "description": "يمكنك إنشاء حالة جديدة"
       }
     },
     "labels": {
-      "heading": "Labels",
-      "description": "Create custom labels to categorize and organize your work items",
-      "label_title": "Label title",
-      "label_title_is_required": "Label title is required",
-      "label_max_char": "Label name should not exceed 255 characters",
+      "heading": "الوسوم",
+      "description": "يمكنك إنشاء وسوم مخصصة لتصنيف عناصر العمل وتنظيمها",
+      "label_title": "عنوان الوسم",
+      "label_title_is_required": "عنوان الوسم مطلوب",
+      "label_max_char": "يجب ألا يتجاوز اسم الوسم 255 حرفًا",
       "toast": {
-        "error": "Error while updating the label"
+        "error": "حدث خطأ أثناء تحديث الوسم"
       }
     },
     "estimates": {
-      "heading": "Estimates",
-      "description": "Set up estimation systems to track and communicate the effort required for each work item.",
-      "label": "Estimates",
-      "title": "Enable estimates for my project",
-      "enable_description": "They help you in communicating complexity and workload of the team.",
-      "no_estimate": "No estimate",
-      "new": "New estimate system",
+      "heading": "التقديرات",
+      "description": "يمكنك إعداد أنظمة التقدير لتتبع الجهد المطلوب لكل عنصر عمل وإيصاله.",
+      "label": "التقديرات",
+      "title": "تفعيل التقديرات لمشروعي",
+      "enable_description": "تساعدك على إيصال مدى تعقيد العمل وحجم الأعباء على الفريق.",
+      "no_estimate": "بلا تقدير",
+      "new": "نظام تقدير جديد",
       "create": {
-        "custom": "Custom",
-        "start_from_scratch": "Start from scratch",
-        "choose_template": "Choose a template",
-        "choose_estimate_system": "Choose an estimate system",
-        "enter_estimate_point": "Enter estimate",
-        "step": "Step {step} of {total}",
-        "label": "Create estimate"
+        "custom": "مخصص",
+        "start_from_scratch": "البدء من الصفر",
+        "choose_template": "اختيار قالب",
+        "choose_estimate_system": "اختيار نظام تقدير",
+        "enter_estimate_point": "إدخال التقدير",
+        "step": "الخطوة {step} من {total}",
+        "label": "إنشاء تقدير"
       },
       "toasts": {
         "created": {
           "success": {
-            "title": "Estimate created",
-            "message": "The estimate has been created successfully"
+            "title": "تم إنشاء التقدير",
+            "message": "تم إنشاء التقدير"
           },
           "error": {
-            "title": "Estimate creation failed",
-            "message": "We were unable to create the new estimate, please try again."
+            "title": "تعذّر إنشاء التقدير",
+            "message": "تعذّر إنشاء التقدير الجديد. يمكنك المحاولة مرة أخرى."
           }
         },
         "updated": {
           "success": {
-            "title": "Estimate modified",
-            "message": "The estimate has been updated in your project."
+            "title": "تم تعديل التقدير",
+            "message": "تم تحديث التقدير في مشروعك."
           },
           "error": {
-            "title": "Estimate modification failed",
-            "message": "We were unable to modify the estimate, please try again"
+            "title": "تعذّر تعديل التقدير",
+            "message": "تعذّر تعديل التقدير. يمكنك المحاولة مرة أخرى"
           }
         },
         "enabled": {
           "success": {
-            "title": "Success!",
-            "message": "Estimates have been enabled."
+            "title": "تم",
+            "message": "تم تفعيل التقديرات."
           }
         },
         "disabled": {
           "success": {
-            "title": "Success!",
-            "message": "Estimates have been disabled."
+            "title": "تم",
+            "message": "تم تعطيل التقديرات."
           },
           "error": {
-            "title": "Error!",
-            "message": "Estimate could not be disabled. Please try again"
+            "title": "خطأ",
+            "message": "تعذّر تعطيل التقدير. يمكنك المحاولة مرة أخرى"
           }
         },
         "reorder": {
           "success": {
-            "title": "Estimates re-ordered",
-            "message": "Estimates have been re-ordered in your project."
+            "title": "تمت إعادة ترتيب التقديرات",
+            "message": "تمت إعادة ترتيب التقديرات في مشروعك."
           },
           "error": {
-            "title": "Estimate re-order failed",
-            "message": "We were unable to re-order the estimates, please try again"
+            "title": "تعذّرت إعادة ترتيب التقديرات",
+            "message": "تعذّرت إعادة ترتيب التقديرات. يمكنك المحاولة مرة أخرى"
           }
         },
         "switch": {
           "success": {
-            "title": "Estimate system created",
-            "message": "Created and Enabled successfully"
+            "title": "تم إنشاء نظام التقدير",
+            "message": "تم الإنشاء والتفعيل"
           },
           "error": {
-            "title": "Error",
-            "message": "Something went wrong"
+            "title": "خطأ",
+            "message": "حدث خطأ"
           }
         }
       },
       "validation": {
-        "min_length": "Estimate needs to be greater than 0.",
-        "unable_to_process": "We are unable to process your request, please try again.",
-        "numeric": "Estimate needs to be a numeric value.",
-        "character": "Estimate needs to be a character value.",
-        "empty": "Estimate value cannot be empty.",
-        "already_exists": "Estimate value already exists.",
-        "unsaved_changes": "You have some unsaved changes, Please save them before clicking on done",
-        "remove_empty": "Estimate can't be empty. Enter a value in each field or remove those you don't have values for.",
-        "fill": "Please fill this estimate field",
-        "repeat": "Estimate value cannot be repeated"
+        "min_length": "يجب أن يكون التقدير أكبر من 0.",
+        "unable_to_process": "تعذّرت معالجة طلبك. يمكنك المحاولة مرة أخرى.",
+        "numeric": "يجب أن يكون التقدير قيمة رقمية.",
+        "character": "يجب أن يكون التقدير قيمة نصية.",
+        "empty": "لا يمكن أن تكون قيمة التقدير فارغة.",
+        "already_exists": "قيمة التقدير موجودة مسبقًا.",
+        "unsaved_changes": "توجد تغييرات غير محفوظة. يمكنك حفظها قبل النقر على «تم».",
+        "remove_empty": "لا يمكن ترك التقدير فارغًا. يمكنك إدخال قيمة في كل حقل أو إزالة الحقول التي لا قيمة لها.",
+        "fill": "يمكنك ملء حقل التقدير هذا",
+        "repeat": "لا يمكن تكرار قيمة التقدير"
       },
       "systems": {
         "points": {
-          "label": "Points",
-          "fibonacci": "Fibonacci",
-          "linear": "Linear",
-          "squares": "Squares",
-          "custom": "Custom"
+          "label": "نقاط",
+          "fibonacci": "فيبوناتشي",
+          "linear": "خطي",
+          "squares": "مربعات",
+          "custom": "مخصص"
         },
         "categories": {
-          "label": "Categories",
-          "t_shirt_sizes": "T-Shirt Sizes",
-          "easy_to_hard": "Easy to hard",
-          "custom": "Custom"
+          "label": "فئات",
+          "t_shirt_sizes": "مقاسات القمصان",
+          "easy_to_hard": "من السهل إلى الصعب",
+          "custom": "مخصص"
         },
         "time": {
-          "label": "Time",
-          "hours": "Hours"
+          "label": "الوقت",
+          "hours": "ساعات"
         }
       },
       "edit": {
-        "title": "Edit estimate system",
+        "title": "تعديل نظام التقدير",
         "add_or_update": {
-          "title": "Add, update or remove estimates",
-          "description": "Manage current system either adding, updating or removing the points or categories."
+          "title": "إضافة التقديرات أو تحديثها أو إزالتها",
+          "description": "يمكنك إدارة النظام الحالي بإضافة النقاط أو الفئات أو تحديثها أو إزالتها."
         },
         "switch": {
-          "title": "Change estimate type",
-          "description": "Convert your points system to categories system and vice versa."
+          "title": "تغيير نوع التقدير",
+          "description": "تحويل نظام النقاط إلى نظام فئات والعكس."
         }
       },
-      "switch": "Switch estimate system",
-      "current": "Current estimate system",
-      "select": "Select an estimate system"
+      "switch": "تبديل نظام التقدير",
+      "current": "نظام التقدير الحالي",
+      "select": "اختيار نظام تقدير"
     },
     "automations": {
-      "label": "Automations",
-      "heading": "Automations",
-      "description": "Configure automated actions to streamline your project management workflow and reduce manual tasks.",
+      "label": "الأتمتة",
+      "heading": "الأتمتة",
+      "description": "يمكنك ضبط إجراءات تلقائية لتبسيط سير إدارة مشروعك وتقليل المهام اليدوية.",
       "auto-archive": {
-        "title": "Auto-archive closed work items",
-        "description": "Plane will auto archive work items that have been completed or canceled.",
-        "duration": "Auto-archive work items that are closed for"
+        "title": "أرشفة عناصر العمل المغلقة تلقائيًا",
+        "description": "ستؤرشف Plane تلقائيًا عناصر العمل المكتملة أو الملغاة.",
+        "duration": "أرشفة عناصر العمل تلقائيًا بعد إغلاقها بمدة"
       },
       "auto-close": {
-        "title": "Auto-close work items",
-        "description": "Plane will automatically close work items that haven't been completed or canceled.",
-        "duration": "Auto-close work items that are inactive for",
-        "auto_close_status": "Auto-close status"
+        "title": "إغلاق عناصر العمل تلقائيًا",
+        "description": "ستغلق Plane تلقائيًا عناصر العمل التي لم تكتمل ولم تُلغَ.",
+        "duration": "إغلاق عناصر العمل غير النشطة تلقائيًا بعد مدة",
+        "auto_close_status": "حالة الإغلاق التلقائي"
       },
       "auto-remind": {
-        "title": "Auto-reminders",
-        "description": "Plane will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
-        "duration": "Send reminder before"
+        "title": "التذكيرات التلقائية",
+        "description": "سترسل Plane تذكيرات تلقائيًا عبر البريد الإلكتروني والإشعارات داخل التطبيق لإبقاء فريقك على المسار الصحيح مع المواعيد النهائية.",
+        "duration": "إرسال التذكير قبل الموعد بـ"
       }
     },
     "empty_state": {
       "labels": {
-        "title": "No labels yet",
-        "description": "Create labels to help organize and filter work items in you project."
+        "title": "لا توجد وسوم حتى الآن",
+        "description": "يمكنك إنشاء وسوم للمساعدة في تنظيم عناصر العمل وتصفيتها في مشروعك."
       },
       "estimates": {
-        "title": "No estimate systems yet",
-        "description": "Create a set of estimates to communicate the amount of work per work item.",
-        "primary_button": "Add estimate system"
+        "title": "لا توجد أنظمة تقدير حتى الآن",
+        "description": "يمكنك إنشاء مجموعة تقديرات لإيصال حجم العمل في كل عنصر عمل.",
+        "primary_button": "إضافة نظام تقدير"
       },
       "integrations": {
-        "title": "No integrations configured",
-        "description": "Configure GitHub and other integrations to sync your project work items."
+        "title": "لا توجد عمليات تكامل مضبوطة",
+        "description": "يمكنك ضبط GitHub وغيره من عمليات التكامل لمزامنة عناصر عمل مشروعك."
       }
     },
     "workflows": {
       "toggle": {
-        "title": "Enable workflows",
-        "description": "Set workflows to control work item movement",
-        "no_states_tooltip": "No states are added to the workflow.",
-        "no_work_item_types_tooltip": "No work item types are added to the workflow.",
-        "no_states_or_work_item_types_tooltip": "No states or work item types are added to the workflow.",
+        "title": "تفعيل سير العمل",
+        "description": "يمكنك ضبط سير العمل للتحكم في انتقال عناصر العمل",
+        "no_states_tooltip": "لم تُضف حالات إلى سير العمل.",
+        "no_work_item_types_tooltip": "لم تُضف أنواع عناصر عمل إلى سير العمل.",
+        "no_states_or_work_item_types_tooltip": "لم تُضف حالات أو أنواع عناصر عمل إلى سير العمل.",
         "toast": {
           "loading": {
-            "enabling": "Enabling workflows",
-            "disabling": "Disabling workflows"
+            "enabling": "جارٍ تفعيل سير العمل",
+            "disabling": "جارٍ تعطيل سير العمل"
           },
           "success": {
-            "title": "Success!",
-            "message": "Workflows enabled successfully."
+            "title": "تم",
+            "message": "تم تفعيل سير العمل."
           },
           "error": {
-            "title": "Error!",
-            "message": "Failed to enable workflows. Please try again."
+            "title": "خطأ",
+            "message": "تعذّر تفعيل سير العمل. يمكنك المحاولة مرة أخرى."
           }
         }
       },
-      "heading": "Workflows",
-      "description": "Automate work item transitions and set rules to control how tasks move through your project pipeline.",
-      "add_button": "Add new workflow",
-      "search": "Search workflows",
+      "heading": "سير العمل",
+      "description": "يمكنك أتمتة انتقالات عناصر العمل وضبط قواعد تتحكم في مسار المهام داخل مشروعك.",
+      "add_button": "إضافة سير عمل جديد",
+      "search": "بحث في سير العمل",
       "detail": {
-        "define": "Define workflow",
-        "add_states": "Add states",
+        "define": "تعريف سير العمل",
+        "add_states": "إضافة حالات",
         "unmapped_states": {
-          "title": "Unmapped states detected",
-          "description": "Some work items for the selected types are currently in states that do not exist in this workflow.",
-          "note": "If you enable this workflow, these items will automatically move to the initial state for this workflow.",
-          "label": "Missing states",
-          "tooltip": "Some work items are in states that are not mapped to this workflow. Open the workflow to review."
+          "title": "تم رصد حالات غير مرتبطة",
+          "description": "بعض عناصر العمل للأنواع المحددة موجودة حاليًا في حالات غير موجودة في سير العمل هذا.",
+          "note": "عند تفعيل سير العمل هذا، ستنتقل هذه العناصر تلقائيًا إلى الحالة الأولية له.",
+          "label": "الحالات المفقودة",
+          "tooltip": "بعض عناصر العمل في حالات غير مرتبطة بسير العمل هذا. يمكنك فتح سير العمل للمراجعة."
         }
       },
       "select_states": {
         "empty_state": {
-          "title": "All states are in use",
-          "description": "All defined states for this project are already present in your current workflow."
+          "title": "كل الحالات قيد الاستخدام",
+          "description": "كل الحالات المعرّفة لهذا المشروع موجودة بالفعل في سير العمل الحالي."
         }
       },
       "default_footer": {
-        "fallback_message": "This workflow applies to any work item type that is not assigned to a workflow."
+        "fallback_message": "يسري سير العمل هذا على أي نوع عنصر عمل غير مرتبط بسير عمل."
       },
       "create": {
-        "heading": "Create new workflow",
+        "heading": "إنشاء سير عمل جديد",
         "name": {
-          "placeholder": "Add a unique name",
+          "placeholder": "إضافة اسم فريد",
           "validation": {
-            "max_length": "Name must be less than 255 characters",
-            "required": "Name is required",
-            "invalid": "Name can only contain letters, numbers, spaces, hyphens, and apostrophes"
+            "max_length": "يجب أن يكون الاسم أقل من 255 حرفًا",
+            "required": "الاسم مطلوب",
+            "invalid": "يقتصر الاسم على الحروف والأرقام والمسافات والواصلات والفواصل العليا"
           }
         },
         "description": {
-          "placeholder": "Add a short description",
+          "placeholder": "إضافة وصف مختصر",
           "validation": {
-            "invalid": "Description can only contain letters, numbers, spaces, hyphens, and apostrophes"
+            "invalid": "يقتصر الوصف على الحروف والأرقام والمسافات والواصلات والفواصل العليا"
           }
         },
         "work_item_type": {
-          "label": "Work item type"
+          "label": "نوع عنصر العمل"
         },
         "success": {
-          "title": "Success!",
-          "message": "Workflow created successfully."
+          "title": "تم",
+          "message": "تم إنشاء سير العمل."
         },
         "error": {
-          "title": "Error!",
-          "message": "Failed to create workflow. Please try again."
+          "title": "خطأ",
+          "message": "تعذّر إنشاء سير العمل. يمكنك المحاولة مرة أخرى."
         }
       },
       "update": {
         "success": {
-          "title": "Success!",
-          "message": "Workflow updated successfully."
+          "title": "تم",
+          "message": "تم تحديث سير العمل."
         },
         "error": {
-          "title": "Error!",
-          "message": "Failed to update workflow. Please try again."
+          "title": "خطأ",
+          "message": "تعذّر تحديث سير العمل. يمكنك المحاولة مرة أخرى."
         }
       },
       "delete": {
-        "loading": "Deleting workflow",
+        "loading": "جارٍ حذف سير العمل",
         "success": {
-          "title": "Success!",
-          "message": "Workflow deleted successfully."
+          "title": "تم",
+          "message": "تم حذف سير العمل."
         },
         "error": {
-          "title": "Error!",
-          "message": "Failed to delete workflow. Please try again."
+          "title": "خطأ",
+          "message": "تعذّر حذف سير العمل. يمكنك المحاولة مرة أخرى."
         }
       },
       "add_states": {
         "success": {
-          "title": "Success!",
-          "message": "States added successfully."
+          "title": "تم",
+          "message": "تمت إضافة الحالات."
         },
         "error": {
-          "title": "Error!",
-          "message": "Failed to add states. Please try again."
+          "title": "خطأ",
+          "message": "تعذّرت إضافة الحالات. يمكنك المحاولة مرة أخرى."
         }
       }
     },
     "work_item_types": {
-      "heading": "Work item Types",
-      "description": "Create and customize different types of work items with unique properties"
+      "heading": "أنواع عناصر العمل",
+      "description": "يمكنك إنشاء أنواع مختلفة من عناصر العمل وتخصيصها بخصائص فريدة"
     },
     "features": {
       "cycles": {
-        "title": "Cycles",
-        "short_title": "Cycles",
-        "description": "Schedule work in flexible periods that adapt to this project's unique rhythm and pace.",
-        "toggle_title": "Enable cycles",
-        "toggle_description": "Plan work in focused timeframes."
+        "title": "الدورات",
+        "short_title": "الدورات",
+        "description": "يمكنك جدولة العمل في فترات مرنة تتكيف مع إيقاع هذا المشروع ووتيرته.",
+        "toggle_title": "تفعيل الدورات",
+        "toggle_description": "تخطيط العمل ضمن فترات زمنية مركّزة."
       },
       "modules": {
-        "title": "Modules",
-        "short_title": "Modules",
-        "description": "Organize work into sub-projects with dedicated leads and assignees.",
-        "toggle_title": "Enable modules",
-        "toggle_description": "Project members will be able to create and edit modules."
+        "title": "الوحدات",
+        "short_title": "الوحدات",
+        "description": "يمكنك تنظيم العمل في مشاريع فرعية لكل منها قادتها ومكلَّفوها.",
+        "toggle_title": "تفعيل الوحدات",
+        "toggle_description": "سيتمكن أعضاء المشروع من إنشاء الوحدات وتعديلها."
       },
       "views": {
-        "title": "Views",
-        "short_title": "Views",
-        "description": "Save custom sorts, filters, and display options or share them with your team.",
-        "toggle_title": "Enable views",
-        "toggle_description": "Project members will be able to create and edit views."
+        "title": "طرق العرض",
+        "short_title": "طرق العرض",
+        "description": "يمكنك حفظ خيارات الترتيب والتصفية والعرض المخصصة أو مشاركتها مع فريقك.",
+        "toggle_title": "تفعيل طرق العرض",
+        "toggle_description": "سيتمكن أعضاء المشروع من إنشاء طرق العرض وتعديلها."
       },
       "pages": {
-        "title": "Pages",
-        "short_title": "Pages",
-        "description": "Create and edit free-form content; notes, docs, anything.",
-        "toggle_title": "Enable pages",
-        "toggle_description": "Project members will be able to create and edit pages."
+        "title": "الصفحات",
+        "short_title": "الصفحات",
+        "description": "يمكنك إنشاء محتوى حر وتعديله: ملاحظات ومستندات وأي شيء آخر.",
+        "toggle_title": "تفعيل الصفحات",
+        "toggle_description": "سيتمكن أعضاء المشروع من إنشاء الصفحات وتعديلها."
       },
       "intake": {
-        "intake_responsibility": "Intake responsibility",
-        "intake_sources": "Intake sources",
-        "title": "Intake",
-        "short_title": "Intake",
-        "description": "Let non-members share bugs, feedback, and suggestions; without disrupting your workflow.",
-        "toggle_title": "Enable intake",
-        "toggle_description": "Let project members create in app intake requests.",
-        "toggle_tooltip_on": "Ask your Project Admin to turn this on.",
-        "toggle_tooltip_off": "Ask your Project Admin to turn this off.",
+        "intake_responsibility": "مسؤولية الاستقبال",
+        "intake_sources": "مصادر الاستقبال",
+        "title": "الاستقبال",
+        "short_title": "الاستقبال",
+        "description": "يمكنك إتاحة المجال لغير الأعضاء لمشاركة الأخطاء والملاحظات والاقتراحات دون تعطيل سير عملك.",
+        "toggle_title": "تفعيل الاستقبال",
+        "toggle_description": "إتاحة إنشاء طلبات استقبال داخل التطبيق لأعضاء المشروع.",
+        "toggle_tooltip_on": "يمكنك طلب تفعيل ذلك من مسؤول المشروع.",
+        "toggle_tooltip_off": "يمكنك طلب تعطيل ذلك من مسؤول المشروع.",
         "notify_assignee": {
-          "title": "Notify assignees",
-          "description": "For a new request to intake, default assignees will be alerted via notifications"
+          "title": "إشعار المكلَّفين",
+          "description": "عند ورود طلب جديد إلى الاستقبال، يُبلَّغ المكلَّفون الافتراضيون بإشعار"
         },
         "in_app": {
-          "title": "In-app",
-          "description": "Get new work items from Members and Guests in your workspace without disruption to your existing work items."
+          "title": "داخل التطبيق",
+          "description": "يمكنك استقبال عناصر عمل جديدة من الأعضاء والضيوف في مساحة عملك دون تعطيل عناصر عملك الحالية."
         },
         "email": {
-          "title": "Email",
-          "description": "Collect new work items from anyone who sends an email to a Plane email address.",
-          "fieldName": "Email ID"
+          "title": "البريد الإلكتروني",
+          "description": "يمكنك جمع عناصر عمل جديدة ممن يرسل بريدًا إلى عنوان البريد الإلكتروني الخاص بـ Plane.",
+          "fieldName": "معرّف البريد الإلكتروني"
         },
         "form": {
-          "title": "Forms",
-          "description": "Let folks outside your workspace create potential new work items for you via a dedicated and secure form.",
-          "fieldName": "Default form URL",
-          "create_forms": "Create Forms using work item types",
-          "manage_forms": "Manage forms",
-          "manage_forms_tooltip": "Ask your Workspace Admin to manage this.",
-          "create_form": "Create form",
-          "edit_form": "Edit form details",
-          "form_title": "Form title",
-          "form_title_required": "Form title is required",
-          "work_item_type": "Work item type",
-          "remove_property": "Remove property",
-          "select_properties": "Select properties",
-          "search_placeholder": "Search for properties",
+          "title": "النماذج",
+          "description": "يمكنك إتاحة المجال لمن هم خارج مساحة عملك لإنشاء عناصر عمل محتملة عبر نموذج مخصص وآمن.",
+          "fieldName": "رابط النموذج الافتراضي",
+          "create_forms": "إنشاء نماذج باستخدام أنواع عناصر العمل",
+          "manage_forms": "إدارة النماذج",
+          "manage_forms_tooltip": "يمكنك طلب إدارة ذلك من مسؤول مساحة العمل.",
+          "create_form": "إنشاء نموذج",
+          "edit_form": "تعديل تفاصيل النموذج",
+          "form_title": "عنوان النموذج",
+          "form_title_required": "عنوان النموذج مطلوب",
+          "work_item_type": "نوع عنصر العمل",
+          "remove_property": "إزالة الخاصية",
+          "select_properties": "تحديد الخصائص",
+          "search_placeholder": "بحث عن الخصائص",
           "toasts": {
-            "success_create": "Intake form created successfully",
-            "success_update": "Intake form updated successfully",
-            "error_create": "Failed to create intake form",
-            "error_update": "Failed to update intake form"
+            "success_create": "تم إنشاء نموذج الاستقبال",
+            "success_update": "تم تحديث نموذج الاستقبال",
+            "error_create": "تعذّر إنشاء نموذج الاستقبال",
+            "error_update": "تعذّر تحديث نموذج الاستقبال"
           }
         },
         "toasts": {
           "set": {
-            "loading": "Setting assignees...",
+            "loading": "جارٍ تحديد المكلَّفين…",
             "success": {
-              "title": "Success!",
-              "message": "Assignees set successfully."
+              "title": "تم",
+              "message": "تم تحديد المكلَّفين."
             },
             "error": {
-              "title": "Error!",
-              "message": "Something went wrong while setting assignees. Please try again."
+              "title": "خطأ",
+              "message": "حدث خطأ أثناء تحديد المكلَّفين. يمكنك المحاولة مرة أخرى."
             }
           }
         }
       },
       "time_tracking": {
-        "title": "Time tracking",
-        "short_title": "Time tracking",
-        "description": "Log time spent on work items and projects.",
-        "toggle_title": "Enable time tracking",
-        "toggle_description": "Project members will be able to log time worked."
+        "title": "تتبع الوقت",
+        "short_title": "تتبع الوقت",
+        "description": "يمكنك تسجيل الوقت المستغرق في عناصر العمل والمشاريع.",
+        "toggle_title": "تفعيل تتبع الوقت",
+        "toggle_description": "سيتمكن أعضاء المشروع من تسجيل وقت العمل."
       },
       "milestones": {
-        "title": "Milestones",
-        "short_title": "Milestones",
-        "description": "Milestones provide a layer to align work items toward shared completion dates.",
-        "toggle_title": "Enable milestones",
-        "toggle_description": "Organize work items by milestone deadlines."
+        "title": "المعالم الرئيسية",
+        "short_title": "المعالم الرئيسية",
+        "description": "توفر المعالم الرئيسية طبقة لمواءمة عناصر العمل مع مواعيد إنجاز مشتركة.",
+        "toggle_title": "تفعيل المعالم الرئيسية",
+        "toggle_description": "تنظيم عناصر العمل بحسب مواعيد المعالم الرئيسية."
       },
       "toasts": {
-        "loading": "Updating project feature...",
-        "success": "Project feature updated successfully.",
-        "error": "Something went wrong while updating project feature. Please try again."
+        "loading": "جارٍ تحديث ميزة المشروع…",
+        "success": "تم تحديث ميزة المشروع.",
+        "error": "حدث خطأ أثناء تحديث ميزة المشروع. يمكنك المحاولة مرة أخرى."
       }
     },
     "project_updates": {
-      "heading": "Project Updates",
-      "description": "Consolidated tracking and progress monitoring for this project"
+      "heading": "تحديثات المشروع",
+      "description": "تتبع موحّد ومراقبة للتقدم في هذا المشروع"
     },
     "templates": {
-      "heading": "Templates",
-      "description": "Save 80% time spent on creating projects, work items, and pages when you use templates."
+      "heading": "القوالب",
+      "description": "توفير 80% من الوقت المستغرق في إنشاء المشاريع وعناصر العمل والصفحات عند استخدام القوالب."
     },
     "cycles": {
       "auto_schedule": {
-        "heading": "Auto-schedule cycles",
-        "description": "Keep cycles moving without manual setup.",
-        "tooltip": "Automatically create new cycles based on your chosen schedule.",
-        "edit_button": "Edit",
+        "heading": "الجدولة التلقائية للدورات",
+        "description": "إبقاء الدورات متتابعة دون إعداد يدوي.",
+        "tooltip": "إنشاء دورات جديدة تلقائيًا بحسب الجدول الذي تختاره.",
+        "edit_button": "تعديل",
         "form": {
           "cycle_title": {
-            "label": "Cycle Title",
-            "placeholder": "Title",
-            "tooltip": "The title will be appended with numbers for subsequent cycles. For eg: Design - 1/2/3",
+            "label": "عنوان الدورة",
+            "placeholder": "العنوان",
+            "tooltip": "يُلحق بالعنوان رقم في الدورات اللاحقة. مثلًا: التصميم - 1/2/3",
             "validation": {
-              "required": "Cycle title is required",
-              "max_length": "Title must not exceed 255 characters"
+              "required": "عنوان الدورة مطلوب",
+              "max_length": "يجب ألا يتجاوز العنوان 255 حرفًا"
             }
           },
           "cycle_duration": {
-            "label": "Cycle Duration",
-            "unit": "Weeks",
+            "label": "مدة الدورة",
+            "unit": "أسابيع",
             "validation": {
-              "required": "Cycle duration is required",
-              "min": "Cycle duration must be at least 1 week",
-              "max": "Cycle duration cannot exceed 30 weeks",
-              "positive": "Cycle duration must be positive"
+              "required": "مدة الدورة مطلوبة",
+              "min": "يجب ألا تقل مدة الدورة عن أسبوع واحد",
+              "max": "يجب ألا تتجاوز مدة الدورة 30 أسبوعًا",
+              "positive": "يجب أن تكون مدة الدورة موجبة"
             }
           },
           "cooldown_period": {
-            "label": "Cooldown Period",
-            "unit": "days",
-            "tooltip": "Pause between cycles before the next begins.",
+            "label": "فترة التهدئة",
+            "unit": "أيام",
+            "tooltip": "فاصل زمني بين الدورات قبل بدء الدورة التالية.",
             "validation": {
-              "required": "Cooldown period is required",
-              "negative": "Cooldown period cannot be negative"
+              "required": "فترة التهدئة مطلوبة",
+              "negative": "لا يمكن أن تكون فترة التهدئة سالبة"
             }
           },
           "start_date": {
-            "label": "Cycle starts day",
+            "label": "يوم بدء الدورة",
             "validation": {
-              "required": "Start date is required",
-              "past": "Start date cannot be in the past"
+              "required": "تاريخ البدء مطلوب",
+              "past": "لا يمكن أن يكون تاريخ البدء في الماضي"
             }
           },
           "number_of_cycles": {
-            "label": "Number of future cycles",
+            "label": "عدد الدورات المستقبلية",
             "validation": {
-              "required": "Number of cycles is required",
-              "min": "At least 1 cycle is required",
-              "max": "Cannot schedule more than 3 cycles"
+              "required": "عدد الدورات مطلوب",
+              "min": "يلزم دورة واحدة على الأقل",
+              "max": "لا يمكن جدولة أكثر من 3 دورات"
             }
           },
           "auto_rollover": {
-            "label": "Auto-rollover work items",
-            "tooltip": "On the day a cycle completes, move all unfinished work items into the next cycle."
+            "label": "ترحيل عناصر العمل تلقائيًا",
+            "tooltip": "في يوم اكتمال الدورة، تُنقل كل عناصر العمل غير المنجزة إلى الدورة التالية."
           }
         },
         "toast": {
           "toggle": {
-            "loading_enable": "Enabling auto-schedule cycles",
-            "loading_disable": "Disabling auto-schedule cycles",
+            "loading_enable": "جارٍ تفعيل الجدولة التلقائية للدورات",
+            "loading_disable": "جارٍ تعطيل الجدولة التلقائية للدورات",
             "success": {
-              "title": "Success!",
-              "message": "Auto-schedule cycles toggled successfully."
+              "title": "تم",
+              "message": "تم تغيير حالة الجدولة التلقائية للدورات."
             },
             "error": {
-              "title": "Error!",
-              "message": "Failed to toggle auto-schedule cycles."
+              "title": "خطأ",
+              "message": "تعذّر تغيير حالة الجدولة التلقائية للدورات."
             }
           },
           "save": {
-            "loading": "Saving auto-schedule cycles configuration",
+            "loading": "جارٍ حفظ إعدادات الجدولة التلقائية للدورات",
             "success": {
-              "title": "Success!",
-              "message_create": "Auto-schedule cycles configuration saved successfully.",
-              "message_update": "Auto-schedule cycles configuration updated successfully."
+              "title": "تم",
+              "message_create": "تم حفظ إعدادات الجدولة التلقائية للدورات.",
+              "message_update": "تم تحديث إعدادات الجدولة التلقائية للدورات."
             },
             "error": {
-              "title": "Error!",
-              "message_create": "Failed to save auto-schedule cycles configuration.",
-              "message_update": "Failed to update auto-schedule cycles configuration."
+              "title": "خطأ",
+              "message_create": "تعذّر حفظ إعدادات الجدولة التلقائية للدورات.",
+              "message_update": "تعذّر تحديث إعدادات الجدولة التلقائية للدورات."
             }
           }
         }

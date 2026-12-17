@@ -1,154 +1,154 @@
 {
   "issue": {
-    "label": "{count, plural, one {Work item} other {Work items}}",
-    "all": "All Work items",
-    "edit": "Edit work item",
+    "label": "{count, plural, zero {عناصر عمل} one {عنصر عمل} two {عنصرا عمل} few {عناصر عمل} many {عناصر عمل} other {عناصر عمل}}",
+    "all": "كل عناصر العمل",
+    "edit": "تعديل عنصر العمل",
     "properties_overflow": {
-      "trigger_aria_label": "{count, plural, one {# more property} other {# more properties}}",
-      "label_overflow_indicator": "{count, plural, one {+# label} other {+# labels}}"
+      "trigger_aria_label": "{count, plural, zero {لا خصائص أخرى} one {خاصية أخرى} two {خاصيتان أخريان} few {# خصائص أخرى} many {# خاصية أخرى} other {# خاصية أخرى}}",
+      "label_overflow_indicator": "{count, plural, zero {+# وسم} one {+وسم واحد} two {+وسمان} few {+# وسوم} many {+# وسمًا} other {+# وسم}}"
     },
     "title": {
-      "label": "Work item title",
-      "required": "Work item title is required."
+      "label": "عنوان عنصر العمل",
+      "required": "عنوان عنصر العمل مطلوب."
     },
     "add": {
-      "press_enter": "Press 'Enter' to add another work item",
-      "label": "Add work item",
+      "press_enter": "الضغط على Enter لإضافة عنصر عمل آخر",
+      "label": "إضافة عنصر عمل",
       "cycle": {
-        "failed": "Work item could not be added to the cycle. Please try again.",
-        "success": "{count, plural, one {Work item} other {Work items}} added to the cycle successfully.",
-        "loading": "Adding {count, plural, one {work item} other {work items}} to the cycle"
+        "failed": "تعذّرت إضافة عنصر العمل إلى الدورة. يمكنك المحاولة مرة أخرى.",
+        "success": "{count, plural, zero {لم تُضف أي عناصر عمل إلى الدورة} one {تمت إضافة عنصر العمل إلى الدورة} two {تمت إضافة عنصري العمل إلى الدورة} few {تمت إضافة # عناصر عمل إلى الدورة} many {تمت إضافة # عنصر عمل إلى الدورة} other {تمت إضافة # عنصر عمل إلى الدورة}}",
+        "loading": "جارٍ إضافة {count, plural, zero {عناصر عمل} one {عنصر عمل} two {عنصري عمل} few {عناصر عمل} many {عناصر عمل} other {عناصر عمل}} إلى الدورة"
       },
-      "assignee": "Add assignees",
-      "start_date": "Add start date",
-      "due_date": "Add due date",
-      "parent": "Add parent work item",
-      "sub_issue": "Add sub-work item",
-      "dependency": "Add dependency",
-      "relation": "Add relation",
-      "link": "Add link",
-      "existing": "Add existing work item"
+      "assignee": "إضافة مكلَّفين",
+      "start_date": "إضافة تاريخ البدء",
+      "due_date": "إضافة تاريخ الاستحقاق",
+      "parent": "إضافة عنصر العمل الأصل",
+      "sub_issue": "إضافة عنصر عمل فرعي",
+      "dependency": "إضافة تبعية",
+      "relation": "إضافة علاقة",
+      "link": "إضافة رابط",
+      "existing": "إضافة عنصر عمل موجود"
     },
     "remove": {
-      "label": "Remove work item",
+      "label": "إزالة عنصر العمل",
       "cycle": {
-        "loading": "Removing work item from the cycle",
-        "success": "Work item removed from the cycle successfully.",
-        "failed": "Work item could not be removed from the cycle. Please try again."
+        "loading": "جارٍ إزالة عنصر العمل من الدورة",
+        "success": "تمت إزالة عنصر العمل من الدورة.",
+        "failed": "تعذّرت إزالة عنصر العمل من الدورة. يمكنك المحاولة مرة أخرى."
       },
       "module": {
-        "loading": "Removing work item from the module",
-        "success": "Work item removed from the module successfully.",
-        "failed": "Work item could not be removed from the module. Please try again."
+        "loading": "جارٍ إزالة عنصر العمل من الوحدة",
+        "success": "تمت إزالة عنصر العمل من الوحدة.",
+        "failed": "تعذّرت إزالة عنصر العمل من الوحدة. يمكنك المحاولة مرة أخرى."
       },
       "parent": {
-        "label": "Remove parent work item"
+        "label": "إزالة عنصر العمل الأصل"
       }
     },
-    "new": "New work item",
-    "adding": "Adding work item",
+    "new": "عنصر عمل جديد",
+    "adding": "جارٍ إضافة عنصر العمل",
     "create": {
-      "success": "Work item created successfully"
+      "success": "تم إنشاء عنصر العمل"
     },
     "priority": {
-      "urgent": "Urgent",
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
+      "urgent": "عاجلة",
+      "high": "عالية",
+      "medium": "متوسطة",
+      "low": "منخفضة"
     },
     "display": {
       "properties": {
-        "label": "Display Properties",
-        "id": "ID",
-        "issue_type": "Work item Type",
-        "sub_issue_count": "Sub-work item count",
-        "attachment_count": "Attachment count",
-        "created_on": "Created on",
-        "sub_issue": "Sub-work item",
-        "work_item_count": "Work item count"
+        "label": "خصائص العرض",
+        "id": "المعرّف",
+        "issue_type": "نوع عنصر العمل",
+        "sub_issue_count": "عدد عناصر العمل الفرعية",
+        "attachment_count": "عدد المرفقات",
+        "created_on": "تاريخ الإنشاء",
+        "sub_issue": "عنصر العمل الفرعي",
+        "work_item_count": "عدد عناصر العمل"
       },
       "extra": {
-        "show_sub_issues": "Show sub-work items",
-        "show_empty_groups": "Show empty groups"
+        "show_sub_issues": "عرض عناصر العمل الفرعية",
+        "show_empty_groups": "عرض المجموعات الفارغة"
       }
     },
     "layouts": {
-      "ordered_by_label": "This layout is ordered by",
-      "list": "List",
-      "kanban": "Board",
-      "calendar": "Calendar",
-      "spreadsheet": "Table",
-      "gantt": "Timeline",
+      "ordered_by_label": "هذا التخطيط مرتب بحسب",
+      "list": "قائمة",
+      "kanban": "لوحة",
+      "calendar": "تقويم",
+      "spreadsheet": "جدول",
+      "gantt": "مخطط زمني",
       "title": {
-        "list": "List Layout",
-        "kanban": "Board Layout",
-        "calendar": "Calendar Layout",
-        "spreadsheet": "Table Layout",
-        "gantt": "Timeline Layout"
+        "list": "تخطيط القائمة",
+        "kanban": "تخطيط اللوحة",
+        "calendar": "تخطيط التقويم",
+        "spreadsheet": "تخطيط الجدول",
+        "gantt": "تخطيط المخطط الزمني"
       }
     },
     "states": {
-      "active": "Active",
-      "backlog": "Backlog"
+      "active": "نشطة",
+      "backlog": "الأعمال المتراكمة"
     },
     "comments": {
-      "placeholder": "Add comment",
+      "placeholder": "إضافة تعليق",
       "switch": {
-        "private": "Switch to private comment",
-        "public": "Switch to public comment"
+        "private": "التحويل إلى تعليق خاص",
+        "public": "التحويل إلى تعليق عام"
       },
       "create": {
-        "success": "Comment created successfully",
-        "error": "Comment creation failed. Please try again later."
+        "success": "تم إنشاء التعليق",
+        "error": "تعذّر إنشاء التعليق. يمكنك المحاولة لاحقًا."
       },
       "update": {
-        "success": "Comment updated successfully",
-        "error": "Comment update failed. Please try again later."
+        "success": "تم تحديث التعليق",
+        "error": "تعذّر تحديث التعليق. يمكنك المحاولة لاحقًا."
       },
       "remove": {
-        "success": "Comment removed successfully",
-        "error": "Comment remove failed. Please try again later."
+        "success": "تمت إزالة التعليق",
+        "error": "تعذّرت إزالة التعليق. يمكنك المحاولة لاحقًا."
       },
       "upload": {
-        "error": "Asset upload failed. Please try again later."
+        "error": "تعذّر رفع الملف. يمكنك المحاولة لاحقًا."
       },
       "copy_link": {
-        "success": "Comment link copied to clipboard",
-        "error": "Error copying comment link. Please try again later."
+        "success": "تم نسخ رابط التعليق",
+        "error": "حدث خطأ أثناء نسخ رابط التعليق. يمكنك المحاولة لاحقًا."
       },
       "replies": {
         "create": {
-          "submit_button": "Add reply",
-          "placeholder": "Add reply"
+          "submit_button": "إضافة رد",
+          "placeholder": "إضافة رد"
         },
         "toast": {
           "fetch": {
             "error": {
-              "message": "Failed to fetch replies"
+              "message": "تعذّر جلب الردود"
             }
           },
           "create": {
             "success": {
-              "message": "Reply created successfully"
+              "message": "تم إنشاء الرد"
             },
             "error": {
-              "message": "Failed to create reply"
+              "message": "تعذّر إنشاء الرد"
             }
           },
           "update": {
             "success": {
-              "message": "Reply updated successfully"
+              "message": "تم تحديث الرد"
             },
             "error": {
-              "message": "Failed to update reply"
+              "message": "تعذّر تحديث الرد"
             }
           },
           "delete": {
             "success": {
-              "message": "Reply deleted successfully"
+              "message": "تم حذف الرد"
             },
             "error": {
-              "message": "Failed to delete reply"
+              "message": "تعذّر حذف الرد"
             }
           }
         }
@@ -156,294 +156,294 @@
     },
     "empty_state": {
       "issue_detail": {
-        "title": "Work item does not exist",
-        "description": "The work item you are looking for does not exist, has been archived, or has been deleted.",
+        "title": "عنصر العمل غير موجود",
+        "description": "عنصر العمل الذي تبحث عنه غير موجود أو مؤرشف أو محذوف.",
         "primary_button": {
-          "text": "View other work items"
+          "text": "عرض عناصر عمل أخرى"
         }
       },
       "no_access": {
-        "title": "You don't have access to this work item",
-        "description": "Contact a project admin to request access."
+        "title": "ليس لديك صلاحية الوصول إلى عنصر العمل هذا",
+        "description": "يمكنك التواصل مع مسؤول المشروع لطلب الوصول."
       }
     },
     "sibling": {
-      "label": "Sibling work items"
+      "label": "عناصر العمل المجاورة"
     },
     "archive": {
-      "description": "Only completed or canceled work items can be archived",
-      "label": "Archive Work item",
-      "confirm_message": "Are you sure you want to archive the work item? All your archived work items can be restored later.",
+      "description": "لا يمكن أرشفة إلا عناصر العمل المكتملة أو الملغاة",
+      "label": "أرشفة عنصر العمل",
+      "confirm_message": "هل تريد أرشفة عنصر العمل؟ يمكن استعادة كل عناصر العمل المؤرشفة لاحقًا.",
       "success": {
-        "label": "Archive success",
-        "message": "Your archives can be found in project archives."
+        "label": "تمت الأرشفة",
+        "message": "العناصر المؤرشفة موجودة في أرشيف المشروع."
       },
       "failed": {
-        "message": "Work item could not be archived. Please try again."
+        "message": "تعذّرت أرشفة عنصر العمل. يمكنك المحاولة مرة أخرى."
       },
-      "banner_message": "This work item has been archived. Visit the Archives section to restore it.",
-      "go_to_archives": "Go to archives"
+      "banner_message": "عنصر العمل هذا مؤرشف. يمكنك استعادته من قسم الأرشيف.",
+      "go_to_archives": "الانتقال إلى الأرشيف"
     },
     "restore": {
       "success": {
-        "title": "Restore success",
-        "message": "Your work item can be found in project work items."
+        "title": "تمت الاستعادة",
+        "message": "عنصر العمل موجود ضمن عناصر عمل المشروع."
       },
       "failed": {
-        "message": "Work item could not be restored. Please try again."
+        "message": "تعذّرت استعادة عنصر العمل. يمكنك المحاولة مرة أخرى."
       }
     },
-    "archived_banner": "This work item is archived. Restore it to make changes.",
-    "updated_time_ago": "Updated {time}",
-    "description_load_failed": "Couldn't load the description.",
-    "assignee_count": "{count, plural, one {# assignee} other {# assignees}}",
+    "archived_banner": "عنصر العمل هذا مؤرشف. يمكنك استعادته لإجراء تغييرات.",
+    "updated_time_ago": "تم التحديث {time}",
+    "description_load_failed": "تعذّر تحميل الوصف.",
+    "assignee_count": "{count, plural, zero {لا مكلَّفين} one {مكلَّف واحد} two {مكلَّفان} few {# مكلَّفين} many {# مكلَّفًا} other {# مكلَّف}}",
     "relation": {
-      "relates_to": "Relates to",
-      "duplicate": "Duplicate of",
-      "blocked_by": "Blocked by",
-      "blocking": "Blocking",
-      "start_before": "Starts Before",
-      "start_after": "Starts After",
-      "finish_before": "Finishes Before",
-      "finish_after": "Finishes After",
-      "implements": "Implements",
-      "implemented_by": "Implemented By"
+      "relates_to": "مرتبط بـ",
+      "duplicate": "مكرر من",
+      "blocked_by": "يعيقه",
+      "blocking": "يعيق",
+      "start_before": "يبدأ قبل",
+      "start_after": "يبدأ بعد",
+      "finish_before": "ينتهي قبل",
+      "finish_after": "ينتهي بعد",
+      "implements": "ينفّذ",
+      "implemented_by": "ينفّذه"
     },
-    "copy_link": "Copy work item link",
+    "copy_link": "نسخ رابط عنصر العمل",
     "delete": {
-      "label": "Delete work item",
-      "error": "Error deleting work item"
+      "label": "حذف عنصر العمل",
+      "error": "حدث خطأ أثناء حذف عنصر العمل"
     },
     "subscription": {
       "actions": {
-        "subscribed": "Work item subscribed successfully",
-        "unsubscribed": "Work item unsubscribed successfully"
+        "subscribed": "تمت متابعة عنصر العمل",
+        "unsubscribed": "تم إلغاء متابعة عنصر العمل"
       }
     },
     "select": {
-      "error": "Please select at least one work item",
-      "empty": "No work items selected",
-      "add_selected": "Add selected work items",
-      "select_all": "Select all",
-      "deselect_all": "Deselect all"
+      "error": "يجب تحديد عنصر عمل واحد على الأقل",
+      "empty": "لم يُحدد أي عنصر عمل",
+      "add_selected": "إضافة عناصر العمل المحددة",
+      "select_all": "تحديد الكل",
+      "deselect_all": "إلغاء تحديد الكل"
     },
-    "open_in_full_screen": "Open work item in full screen",
+    "open_in_full_screen": "فتح عنصر العمل بملء الشاشة",
     "duplicate": {
       "modal": {
-        "title": "Make a copy to another project",
-        "description1": "This creates a copy of the work item.",
-        "description2": "All property data will be removed while duplicating.",
-        "placeholder": "Select a project"
+        "title": "إنشاء نسخة في مشروع آخر",
+        "description1": "يُنشئ هذا نسخة من عنصر العمل.",
+        "description2": "ستُزال كل بيانات الخصائص عند إنشاء النسخة.",
+        "placeholder": "تحديد مشروع"
       }
     },
     "toast": {
       "duplicate": {
         "success": {
-          "message": "Work item duplicated successfully"
+          "message": "تم إنشاء نسخة من عنصر العمل"
         },
         "error": {
-          "message": "Failed to duplicate work item"
+          "message": "تعذّر إنشاء نسخة من عنصر العمل"
         }
       }
     },
     "pages": {
-      "link_pages": "Link pages",
-      "show_wiki_pages": "Show Wiki pages",
-      "link_pages_to": "Link pages to",
-      "linked_pages": "Linked pages",
-      "no_description": "This is an empty page. Why don't you write something inside and see it show up here like this placeholder",
+      "link_pages": "ربط الصفحات",
+      "show_wiki_pages": "عرض صفحات Wiki",
+      "link_pages_to": "ربط الصفحات بـ",
+      "linked_pages": "الصفحات المرتبطة",
+      "no_description": "هذه صفحة فارغة. يمكنك كتابة شيء فيها ليظهر هنا مكان هذا النص التوضيحي",
       "toasts": {
         "link": {
           "success": {
-            "title": "Pages updated",
-            "message": "Pages updated successfully"
+            "title": "تم تحديث الصفحات",
+            "message": "تم تحديث الصفحات"
           },
           "error": {
-            "title": "Pages update failed",
-            "message": "Pages update failed"
+            "title": "تعذّر تحديث الصفحات",
+            "message": "تعذّر تحديث الصفحات"
           }
         },
         "remove": {
           "success": {
-            "title": "Page removed",
-            "message": "Page removed successfully"
+            "title": "تمت إزالة الصفحة",
+            "message": "تمت إزالة الصفحة"
           },
           "error": {
-            "title": "Page removal failed",
-            "message": "Page removal failed"
+            "title": "تعذّرت إزالة الصفحة",
+            "message": "تعذّرت إزالة الصفحة"
           }
         }
       }
     },
     "vote": {
-      "click_to_upvote": "Click to upvote",
-      "click_to_downvote": "Click to downvote",
-      "click_to_view_upvotes": "Click to view upvotes",
-      "click_to_view_downvotes": "Click to view downvotes",
-      "title": "Votes",
-      "upvotes_count": "{count, plural, one {# upvote} other {# upvotes}}",
-      "downvotes_count": "{count, plural, one {# downvote} other {# downvotes}}",
-      "no_upvotes": "No upvotes yet",
-      "no_downvotes": "No downvotes yet"
+      "click_to_upvote": "النقر للتأييد",
+      "click_to_downvote": "النقر للمعارضة",
+      "click_to_view_upvotes": "النقر لعرض التأييدات",
+      "click_to_view_downvotes": "النقر لعرض المعارضات",
+      "title": "التصويت",
+      "upvotes_count": "{count, plural, zero {لا أصوات مؤيدة} one {صوت مؤيد واحد} two {صوتان مؤيدان} few {# أصوات مؤيدة} many {# صوتًا مؤيدًا} other {# صوت مؤيد}}",
+      "downvotes_count": "{count, plural, zero {لا أصوات معارضة} one {صوت معارض واحد} two {صوتان معارضان} few {# أصوات معارضة} many {# صوتًا معارضًا} other {# صوت معارض}}",
+      "no_upvotes": "لا توجد أصوات مؤيدة حتى الآن",
+      "no_downvotes": "لا توجد أصوات معارضة حتى الآن"
     }
   },
   "sub_work_item": {
     "update": {
-      "success": "Sub-work item updated successfully",
-      "error": "Error updating sub-work item"
+      "success": "تم تحديث عنصر العمل الفرعي",
+      "error": "حدث خطأ أثناء تحديث عنصر العمل الفرعي"
     },
     "remove": {
-      "success": "Sub-work item removed successfully",
-      "error": "Error removing sub-work item"
+      "success": "تمت إزالة عنصر العمل الفرعي",
+      "error": "حدث خطأ أثناء إزالة عنصر العمل الفرعي"
     },
     "empty_state": {
       "sub_list_filters": {
-        "title": "You don't have sub-work items that match the filters you've applied.",
-        "description": "To see all sub-work items, clear all applied filters.",
-        "action": "Clear filters"
+        "title": "لا توجد عناصر عمل فرعية تطابق عوامل التصفية المطبقة.",
+        "description": "لعرض كل عناصر العمل الفرعية، يمكنك مسح كل عوامل التصفية المطبقة.",
+        "action": "مسح عوامل التصفية"
       },
       "list_filters": {
-        "title": "You don't have work items that match the filters you've applied.",
-        "description": "To see all work items, clear all applied filters.",
-        "action": "Clear filters"
+        "title": "لا توجد عناصر عمل تطابق عوامل التصفية المطبقة.",
+        "description": "لعرض كل عناصر العمل، يمكنك مسح كل عوامل التصفية المطبقة.",
+        "action": "مسح عوامل التصفية"
       }
     }
   },
   "issue_relation": {
     "empty_state": {
       "search": {
-        "title": "No matching work items found"
+        "title": "لا توجد عناصر عمل مطابقة"
       },
       "no_issues": {
-        "title": "No work items found"
+        "title": "لا توجد عناصر عمل"
       }
     }
   },
   "issue_comment": {
     "empty_state": {
       "general": {
-        "title": "No comments yet",
-        "description": "Comments can be used as a discussion and follow-up space for the work items"
+        "title": "لا توجد تعليقات حتى الآن",
+        "description": "يمكن استخدام التعليقات مساحةً للنقاش والمتابعة حول عناصر العمل"
       }
     }
   },
   "bulk_operations": {
     "error_details": {
       "invalid_archive_state_group": {
-        "title": "Unable to archive work items",
-        "message": "Only work items belonging to Completed or Canceled state groups can be archived."
+        "title": "تعذّرت أرشفة عناصر العمل",
+        "message": "لا يمكن أرشفة إلا عناصر العمل التي تنتمي إلى مجموعتي الحالات «مكتمل» و«ملغى»."
       },
       "invalid_issue_start_date": {
-        "title": "Unable to update work items",
-        "message": "Start date selected succeeds the due date for some work items. Ensure start date to be before the due date."
+        "title": "تعذّر تحديث عناصر العمل",
+        "message": "تاريخ البدء المحدد يأتي بعد تاريخ الاستحقاق في بعض عناصر العمل. يجب أن يسبق تاريخ البدء تاريخ الاستحقاق."
       },
       "invalid_issue_target_date": {
-        "title": "Unable to update work items",
-        "message": "Due date selected precedes the start date for some work items. Ensure due date to be after the start date."
+        "title": "تعذّر تحديث عناصر العمل",
+        "message": "تاريخ الاستحقاق المحدد يسبق تاريخ البدء في بعض عناصر العمل. يجب أن يأتي تاريخ الاستحقاق بعد تاريخ البدء."
       },
       "invalid_state_transition": {
-        "title": "Unable to update work items",
-        "message": "State change is not allowed for some work items. Ensure the state change is allowed."
+        "title": "تعذّر تحديث عناصر العمل",
+        "message": "لا يُسمح بتغيير الحالة في بعض عناصر العمل. يجب أن يكون تغيير الحالة مسموحًا به."
       }
     },
     "upgrade_banner": {
-      "message": "Change state, priority, and more for several work items at once. Save three minutes on an average per operation.",
-      "cta": "Upgrade to One"
+      "message": "يمكنك تغيير الحالة والأولوية وغيرهما لعدة عناصر عمل دفعة واحدة، وتوفير ثلاث دقائق في المتوسط لكل عملية.",
+      "cta": "الترقية إلى One"
     }
   },
   "recurring_work_items": {
     "settings": {
-      "heading": "Recurring work items",
-      "description": "Set your repeatable work once, and we’ll take care of the repeats. You’ll see everything right here when it’s time.",
-      "new_recurring_work_item": "New recurring work item",
-      "update_recurring_work_item": "Update recurring work item",
+      "heading": "عناصر العمل المتكررة",
+      "description": "يمكنك إعداد عملك المتكرر مرة واحدة، ونتولى نحن التكرار. وسيظهر كل شيء هنا عندما يحين وقته.",
+      "new_recurring_work_item": "عنصر عمل متكرر جديد",
+      "update_recurring_work_item": "تحديث عنصر العمل المتكرر",
       "form": {
         "interval": {
-          "title": "Schedule",
+          "title": "الجدول الزمني",
           "start_date": {
             "validation": {
-              "required": "Start date is required"
+              "required": "تاريخ البدء مطلوب"
             }
           },
           "interval_type": {
             "validation": {
-              "required": "Interval type is required"
+              "required": "نوع الفاصل الزمني مطلوب"
             }
           }
         },
         "button": {
-          "create": "Create recurring work item",
-          "update": "Update recurring work item"
+          "create": "إنشاء عنصر عمل متكرر",
+          "update": "تحديث عنصر العمل المتكرر"
         }
       },
       "create_button": {
-        "label": "Create recurring work item",
-        "no_permission": "Contact your project admin to create recurring work items"
+        "label": "إنشاء عنصر عمل متكرر",
+        "no_permission": "يمكنك التواصل مع مسؤول المشروع لإنشاء عناصر عمل متكررة"
       }
     },
     "empty_state": {
       "upgrade": {
-        "title": "Your work, on autopilot",
-        "description": "Set it once. We’ll bring it back when it’s due. Upgrade to Business to make recurring work feel effortless."
+        "title": "عملك يسير تلقائيًا",
+        "description": "يمكنك إعداده مرة واحدة، وسنعيده إليك عند حلول موعده. الترقية إلى Business تجعل العمل المتكرر أيسر."
       },
       "no_templates": {
-        "button": "Create your first recurring work item"
+        "button": "إنشاء أول عنصر عمل متكرر"
       }
     },
     "toasts": {
       "create": {
         "success": {
-          "title": "Recurring work item created",
-          "message": "{name}, the recurring work item, is now available for your workspace."
+          "title": "تم إنشاء عنصر العمل المتكرر",
+          "message": "عنصر العمل المتكرر {name} متاح الآن في مساحة عملك."
         },
         "error": {
-          "title": "We couldn't create that recurring work item this time.",
-          "message": "Try saving your details again or copy them over to a new recurring work item, preferably in another tab."
+          "title": "تعذّر إنشاء عنصر العمل المتكرر هذه المرة.",
+          "message": "يمكنك محاولة حفظ بياناتك مرة أخرى، أو نسخها إلى عنصر عمل متكرر جديد، ويفضّل ذلك في تبويب آخر."
         }
       },
       "update": {
         "success": {
-          "title": "Recurring work item changed",
-          "message": "{name}, the recurring work item, was changed."
+          "title": "تم تغيير عنصر العمل المتكرر",
+          "message": "تم تغيير عنصر العمل المتكرر {name}."
         },
         "error": {
-          "title": "We couldn't save changes to this recurring work item.",
-          "message": "Try saving your details again or come back to this recurring work item later. If there's trouble still, reach out to us."
+          "title": "تعذّر حفظ التغييرات على عنصر العمل المتكرر هذا.",
+          "message": "يمكنك محاولة حفظ بياناتك مرة أخرى أو العودة إلى عنصر العمل المتكرر لاحقًا. وإن استمرت المشكلة، يمكنك التواصل معنا."
         }
       },
       "delete": {
         "success": {
-          "title": "Recurring work item deleted",
-          "message": "{name}, the recurring work item, has now been deleted from your workspace."
+          "title": "تم حذف عنصر العمل المتكرر",
+          "message": "تم حذف عنصر العمل المتكرر {name} من مساحة عملك."
         },
         "error": {
-          "title": "We couldn't delete that recurring work item this.",
-          "message": "Try deleting it again or come back to it later. If you can't delete it then, reach out to us."
+          "title": "تعذّر حذف عنصر العمل المتكرر هذه المرة.",
+          "message": "يمكنك محاولة حذفه مرة أخرى أو العودة إليه لاحقًا. وإن تعذّر حذفه حينها، يمكنك التواصل معنا."
         }
       }
     },
     "delete_confirmation": {
-      "title": "Delete recurring work item",
+      "title": "حذف عنصر العمل المتكرر",
       "description": {
-        "prefix": "Are you sure you want to delete recurring work item-",
-        "suffix": "? All of the data related to the recurring work item will be permanently removed. This action cannot be undone."
+        "prefix": "هل تريد حذف عنصر العمل المتكرر «",
+        "suffix": "»؟ ستُزال نهائيًا كل البيانات المتعلقة بعنصر العمل المتكرر. لا يمكن التراجع عن ذلك."
       }
     }
   },
   "epic": {
-    "new": "New Epic",
-    "label": "{count, plural, one {Epic} other {Epics}}",
-    "adding": "Adding epic",
+    "new": "إبيك جديد",
+    "label": "{count, plural, zero {إبيكات} one {إبيك} two {إبيكان} few {إبيكات} many {إبيكات} other {إبيكات}}",
+    "adding": "جارٍ إضافة الإبيك",
     "create": {
-      "success": "Epic created successfully"
+      "success": "تم إنشاء الإبيك"
     },
     "add": {
-      "label": "Add Epic",
-      "press_enter": "Press 'Enter' to add another epic"
+      "label": "إضافة إبيك",
+      "press_enter": "الضغط على Enter لإضافة إبيك آخر"
     },
     "title": {
-      "label": "Epic Title",
-      "required": "Epic title is required."
+      "label": "عنوان الإبيك",
+      "required": "عنوان الإبيك مطلوب."
     }
   }
 }

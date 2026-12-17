@@ -1,13 +1,13 @@
 {
   "module": {
-    "label": "{count, plural, one {Module} other {Modules}}",
-    "no_module": "No module",
-    "select": "Add modules",
+    "label": "{count, plural, zero {وحدات} one {وحدة} two {وحدتان} few {وحدات} many {وحدات} other {وحدات}}",
+    "no_module": "بلا وحدة",
+    "select": "إضافة وحدات",
     "details_drawer": {
       "progress": {
-        "done": "{completed} of {scope, plural, one {# work item} other {# work items}} done",
-        "points_done": "{completed} of {scope, plural, one {# point} other {# points}} done",
-        "empty": "Add work items to the module to track progress."
+        "done": "تم إنجاز {completed} من {scope, plural, zero {لا شيء} one {عنصر عمل واحد} two {عنصري عمل} few {# عناصر عمل} many {# عنصر عمل} other {# عنصر عمل}}",
+        "points_done": "تم إنجاز {completed} من {scope, plural, zero {لا شيء} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}}",
+        "empty": "لتتبع التقدم، يمكنك إضافة عناصر عمل إلى الوحدة."
       }
     }
   }
