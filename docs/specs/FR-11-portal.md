@@ -14,7 +14,7 @@ requires: [FR-09]
 
 ## Acceptance criteria
 
-- **FR-11.1** The system shall show each person only the request types they may submit, grouped by department and searchable.
+- **FR-11.1** The system shall show each person only the request types and issue types they hold the Requester role for, grouped by department and searchable.
 - **FR-11.2** WHEN a person submits a request, the system shall show its number, its approval steps and what happens next.
 - **FR-11.3** The system shall let people save a draft, attach files and cancel their own request until it is resolved.
 - **FR-11.4** The requester shall see the current status, who it is waiting for, and every public comment.
@@ -24,6 +24,7 @@ requires: [FR-09]
 
 ## Edge cases
 
-- A person who loses access to a request type still sees requests they already submitted.
+- A person who loses the Requester role for a request type still sees requests they already submitted.
+- A person who may only request sees "New request" and their own requests, and no department, folder, project or list.
 - Pressing submit twice creates one request.
 - File types and sizes are limited, and files are only served to people who can see the request.

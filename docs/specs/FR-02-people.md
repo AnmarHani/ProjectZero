@@ -14,7 +14,7 @@ requires: []
 
 ## Acceptance criteria
 
-- **FR-02.1** The system shall let org admins invite people by email, one at a time or from a CSV file, with groups, departments, manager and roles set in advance.
+- **FR-02.1** The system shall let org admins invite people by email, one at a time or from a CSV file, with teams, departments, manager and roles set in advance.
 - **FR-02.2** WHEN an invited person first signs in, the system shall apply everything set in the invitation.
 - **FR-02.3** IF a person registers with a password, THEN the system shall require the secret link from their invitation.
 - **FR-02.4** Invitations shall expire after 7 days and be cancellable.

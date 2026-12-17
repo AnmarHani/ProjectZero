@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.6
+version: 2.0
 ---
 
 # Software requirements
@@ -18,6 +18,8 @@ One internal tool with two halves that share the same people, permissions and re
 
 Dashboards report on both. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
 
+Since version 2.0 everything sits in **one tree**: the organization, its departments, folders in a department, and in them projects, lists, request types and issue types. Access follows one rule: somebody has a role on a place, and the role holds for everything inside it. The owner's paper is [plans/structure.md](plans/structure.md) and the picture is [mockups/structure.html](mockups/structure.html).
+
 ## 2. Who it is for
 
 | Who | Needs |
@@ -25,15 +27,16 @@ Dashboards report on both. Terms are defined in [GLOSSARY.md](../GLOSSARY.md).
 | Employee | Ask for something and see exactly where it is |
 | Approver | Decide quickly, with enough context, from one inbox |
 | Resolver | A clear queue, and no work that is not yet approved |
-| Department manager | Set up their own request types and see how the department performs |
-| Project manager | Plan, track and report to clients |
+| Manager of a department | Set up their own request types, folders and teams, and see how the department performs |
+| Manager of a project | Plan, track and report to clients |
+| Team lead | Decide who is in the team |
 | Org admin | Control brand, people, roles, email and sign-in, and see who changed what, without reading private content |
 
 Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 34 features in section 5.
+**In:** the 38 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
@@ -59,8 +62,8 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 |---|---|---|---|
 | [FR-01](specs/FR-01-branding.md) | Branding controlled by admins | Must | M1 |
 | [FR-02](specs/FR-02-people.md) | People, managers and invitations | Must | M1 |
-| [FR-03](specs/FR-03-groups-departments.md) | Groups and departments | Must | M1 |
-| [FR-04](specs/FR-04-access.md) | Roles and access | Must | M1 |
+| [FR-03](specs/FR-03-groups-departments.md) | Departments and teams | Must | M1, M2 |
+| [FR-04](specs/FR-04-access.md) | Roles and access: one rule for every place | Must | M1, M2 |
 | [FR-05](specs/FR-05-sign-in.md) | Sign-in, one account per person | Must | M1, M7 |
 | [FR-06](specs/FR-06-audit-log.md) | Audit log | Must | M1 |
 | [FR-07](specs/FR-07-arabic.md) | Arabic and right-to-left layout | Must | M1 onward |
@@ -91,6 +94,10 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-32](specs/FR-32-ai-task-assistant.md) | AI task assistant | Should | M2 |
 | [FR-33](specs/FR-33-meetings.md) | Meetings as a work item type, created from Calendly bookings | Should | M2 |
 | [FR-34](specs/FR-34-assistant.md) | The assistant: one panel that answers how-to questions, finds work and proposes actions to confirm | Should | M2, M3 |
+| [FR-35](specs/FR-35-floating-stickies.md) | Stickies that float over every page | Should | M2 |
+| [FR-36](specs/FR-36-places.md) | One tree of places: folders, lists and moving | Must | M2 |
+| [FR-37](specs/FR-37-status-sets.md) | Status groups with Blocked, status sets, and what adds up from the organization to a project | Must | M2 |
+| [FR-38](specs/FR-38-team-work.md) | Work given to a team: take it, join it | Must | M2 |
 
 ## 6. Milestones
 
@@ -98,12 +105,14 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 |---|---|---|
 | **M0** Setup | Plane running safely, these requirements | You approve this document |
 | **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
-| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32, FR-33, FR-34 (requests through the assistant follow in M3) | A department manager builds a "New device" form without a developer |
+| **M2** Fields, types and the structure | FR-08 to FR-10, FR-29, FR-32, FR-33, FR-34 (requests through the assistant follow in M3), FR-35 to FR-38, and what version 2.0 changed in FR-03, FR-04, FR-09 and FR-11 to FR-13 | A department manager builds a "New device" form without a developer, and gives a team a role on a folder that holds for every project put into it later |
 | **M3** Requests | FR-11 to FR-16, FR-18 | A request passes two steps, is sent back, resubmitted, approved, resolved and rated |
 | **M4** Dashboards and automation | FR-17, FR-19, FR-20 | A dashboard shows average resolution time and spend by department |
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | A project manager exports a branded client PDF |
 | **M6** Time and money | FR-25 to FR-27 | A manager sees who is overloaded and which projects are over budget |
 | **M7** More sign-in | OpenID Connect and SAML in FR-05 | Google, OpenID and SAML all open the same account |
+
+**The structure is built in slices (version 2.0)**, each usable when it is done: words and the tree in the sidebar; teams; the one access rule with "People and roles" and moving; approval steps with alternative and time target, and the department's Requests page; work given to a team; status sets and Blocked; lists; the Dashboards page (with FR-20 in M4); invite links.
 
 ## 7. Quality requirements
 
@@ -164,6 +173,29 @@ Made on 2026-12-17 for the assistant (FR-34). You asked us to propose and go on,
 | A-20 | How-to questions are answered from help texts that we write. On a slow AI server the help text is the whole answer. |
 | A-21 | A confirmed change is marked "made with AI help" in the audit log, not in the item's own activity. |
 
+Made on 2026-12-17 for the structure (version 2.0). You confirmed the structure and the answers to the gaps that were put to you; the points below came up while writing it out and are **not yet reviewed by you**. Each took the simplest safe answer.
+
+| ID | Assumption |
+|---|---|
+| A-S1 | Whoever creates a project or a list becomes its Manager. Whoever creates a folder does not: a Maintainer who became Manager of a folder could build request types there and read what is sent to them. |
+| A-S2 | Resolver, Maintainer and Manager are given on a department or below, never on the organization. So nothing that is given on the organization can open a request. |
+| A-S3 | A Maintainer archives and restores a project. Deleting it, its people and roles, automation rules, other people's time and money are the Manager's. Fields, CSV import, baselines and reports are the Maintainer's too. |
+| A-S4 | A Reader's comment is text, mentions and emoji. Attaching a file needs the Editor role. |
+| A-S5 | Taking a project out of a department needs Maintainer or Manager in that department; taking it out of the shared projects needs that role on the project; making a project shared needs an Admin. |
+| A-S6 | A folder that holds request types stays in its department. |
+| A-S7 | A Manager of a department may take requests of every type in it. Before, they had to be on the type's list, but could read and assign all of them. |
+| A-S8 | Groups that exist become teams of the organization without a lead. |
+| A-S9 | When the new rule arrives, a project that somebody already put into a department goes back among the shared projects if staying would open it to anybody new. Its managers are told and can move it in again, seeing who gains first. Every department then gets "members are Readers". |
+| A-S10 | Every existing project keeps its statuses as a set named after it. Nobody's work changes status. Putting projects onto a shared set is done by people afterwards, with the mapping shown first. |
+| A-S11 | Blocked is kept beside Plane's group "In progress". Our pages, filters and dashboards show it as its own group; Plane's own cycle and module charts count blocked work as in progress. |
+| A-S12 | The Team field offers teams that can do the work there: Editor or more in a project, Resolver or Manager for a request type. A team that only reads is not offered. |
+| A-S13 | "People can ask to join" is on for a new team of a department and off for a new team of the organization. |
+| A-S14 | An invite link gives an account only after the lead approved the person, and org admins are told. |
+| A-S15 | A step is handed over once. In a step where all must approve, one decision by the person it was handed to counts for everybody who has not decided. |
+| A-S16 | The goal widget is a number with a target that a person types in. There is no separate feature "Goals". |
+| A-S17 | A list becomes a project at any time. A project becomes a list only while it has no cycle and no module. |
+| A-S18 | The timeline and workload widgets arrive with the Gantt (M5) and the workload view (M6). |
+
 ## 10. Traceability
 
 Design decisions, tickets, tests and commits name the FR or NFR they serve.
@@ -172,6 +204,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 2.0 | 2026-12-17 | At the owner's request, confirmed the same day from a clickable picture and a paper: one tree of places (FR-36), one access rule with seven roles that are the same everywhere (FR-04 rewritten), teams instead of groups, with leads and invite links (FR-03 rewritten), approval steps with an alternative, a time target and handing over as a separate switch, never automatic (FR-12.14 to FR-12.17, FR-15.6), one Requests page per department (FR-13.9, FR-13.10), work given to a team (FR-38), six status groups with Blocked and status sets, and labels, types and fields that add up (FR-37), one Dashboards page with widgets (FR-20.13 to FR-20.17), "Your work" as the start page (FR-29.4, FR-29.6, FR-29.7), stickies that float (FR-35). FR-09.6, FR-09.7 and FR-11.1 follow the roles. Assumptions A-S1 to A-S18 are new and not yet reviewed. |
 | 1.6 | 2026-12-17 | At the owner's request: one assistant in the bottom corner that answers how-to questions, finds work and proposes actions which the person checks and confirms (FR-34, M2; requests in M3). Accepted as proposed, assumptions A-11 to A-21. Four criteria of FR-32 change with it. **FR-32.5** was "suggest the right request type from a plain sentence and fill in its form as a draft"; it now adds that the request is sent only as FR-34.25 says. **FR-32.7** now names the confirmation window of FR-34.12 as the one list. **FR-32.9** was "shall not approve, reject, send back or submit requests, delete anything, or change people, roles, access or settings"; sending is now allowed when the person checks it in the window, and reading the audit log is added to what is forbidden. **FR-32.11** was "shall open inside Plane's existing places: the command menu, the new work item window, the work item page, the page editor, the header of a work item list and the request catalogue"; it is now one panel, opened from its button, the command menu and the keyboard. One privacy rule is loosened on purpose: the assistant may send a request. Every other change tightens: emergency access gives the assistant nothing, and no request's text reaches the AI server. |
 | 1.5 | 2026-12-17 | At the owner's request: a work item type "Meeting", and meetings booked in Calendly become such work items by themselves (FR-33, M2). Accepted as proposed. The system reads Calendly's API for this, which is one more connection to the outside; it sends no data about people, projects or work (NFR-06). |
 | 1.4 | 2026-12-17 | Design review 2: FR-02.6 shows totals only, FR-17.4 keeps request text out of linked tasks, FR-32.10 records nothing about personal tasks, FR-32.11 names two more places. Each change tightens privacy or names what the design already does. |
