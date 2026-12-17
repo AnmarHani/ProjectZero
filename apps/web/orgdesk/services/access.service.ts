@@ -4,19 +4,19 @@ import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
 
 /**
- * A line of a list of people: "everyone", a person, a group or a department. In an approval step it can also be one of
+ * A line of a list of people: "everyone", a person, a team or a department. In an approval step it can also be one of
  * `APPROVER_ROLES`, with its key as the ID.
  */
 export type TEntry = {
-  kind: "everyone" | "person" | "group" | "department" | "role";
+  kind: "everyone" | "person" | "team" | "department" | "role";
   id?: string | null;
   label: string;
 };
 export const APPROVER_ROLES = ["requester_manager", "department_manager"] as const;
 export type TEntryKind = TEntry["kind"];
 
-/** A group or a department with the IDs of its active members. */
-export type TAudienceOption = TEntry & { kind: "group" | "department"; id: string; members: string[] };
+/** A team or a department with the IDs of its active members. */
+export type TAudienceOption = TEntry & { kind: "team" | "department"; id: string; members: string[] };
 
 /** As the server takes it: "everyone" has no ID, and nobody sends a label. */
 export const toBody = (entries: TEntry[]): Pick<TEntry, "kind" | "id">[] =>
@@ -100,7 +100,7 @@ class AccessService extends OdApiService {
   projectAccess = (slug: string, projectId: string) =>
     this.call<TProjectAccess>("get", `${ofProject(slug, projectId)}?audiences=true`);
 
-  /** A person, or one group, department or everyone. */
+  /** A person, or one team, department or everyone. */
   addToProject = (slug: string, projectId: string, entry: TEntry, role: string, reason?: string) =>
     this.call<void>("post", ofProject(slug, projectId), {
       ...(entry.kind === "person"

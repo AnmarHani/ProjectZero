@@ -10,7 +10,7 @@ from orgdesk.core.views import OdAPIView
 from orgdesk.org import audience, changes, grants, people
 from orgdesk.org.access import limits, places
 from orgdesk.org.audience import Kind
-from orgdesk.org.models import Department, Grant, Group, Role
+from orgdesk.org.models import Department, Grant, Role, Team
 from orgdesk.org.views.roles import RoleName
 from plane.utils.paginator import BasePaginator
 
@@ -36,7 +36,7 @@ class Entry(serializers.Serializer):
     def validate(self, entry):
         if entry["kind"] == Kind.EVERYONE:
             return entry
-        rows = {Kind.PERSON: people.active(), Kind.GROUP: Group.objects, Kind.DEPARTMENT: Department.objects}
+        rows = {Kind.PERSON: people.active(), Kind.TEAM: Team.objects, Kind.DEPARTMENT: Department.objects}
         if "id" not in entry or not rows[entry["kind"]].filter(id=entry["id"]).exists():
             raise serializers.ValidationError("Nobody has this ID", code="does_not_exist")
         return entry
@@ -44,7 +44,7 @@ class Entry(serializers.Serializer):
     def to_representation(self, entry):
         if entry.kind == Kind.EVERYONE:
             return {"kind": entry.kind, "label": t("access.everyone")}
-        found = entry.user or entry.group or entry.department
+        found = entry.user or entry.team or entry.department
         label = found.display_name if entry.user else found.label
         return {"kind": entry.kind, "id": found.id, "label": label}
 

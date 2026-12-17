@@ -6,7 +6,7 @@ from orgdesk.core import i18n
 from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
 from orgdesk.core.place import given
-from orgdesk.org.models import Department, Group
+from orgdesk.org.models import Department, Team
 from plane.db.models import Issue, Project, User
 
 
@@ -51,12 +51,12 @@ def of_issue(issue_id):
 
 
 def names(things, locale):
-    """{(kind, ID): what it is called} for places, groups and people. Ask `reach.known` first what may be shown."""
+    """{(kind, ID): what it is called} for places, teams and people. Ask `reach.known` first what may be shown."""
     wanted = {kind: [id for each, id in things if each == kind] for kind, _ in things}
     found = {}
     if ORGANIZATION in wanted:
         found[ORGANIZATION, True] = i18n.t("access.organization", locale)
-    for kind, model in {DEPARTMENT: Department, "group": Group}.items():
+    for kind, model in {DEPARTMENT: Department, "team": Team}.items():
         for row in model.objects.filter(id__in=wanted.get(kind, [])):
             found[kind, row.id] = i18n.label(row.name_en, row.name_ar, locale)
     for kind, model, name in ((PROJECT, Project, "name"), ("person", User, "display_name")):

@@ -6,7 +6,7 @@ from django.conf import settings
 from django.test import Client
 from django.utils import timezone
 
-from orgdesk.org import changes, departments, projector
+from orgdesk.org import changes, departments, projector, teams
 from orgdesk.req import types
 from orgdesk.tests.canary.fixture import ICON, employee
 from orgdesk.tests.give import ORG, give, lend, take
@@ -115,6 +115,17 @@ def department_member_not_resolver(canary):
     user = employee(canary, "department_member_not_resolver")
     with changes.change(user, "canary") as ch:
         departments.add_member(ch, canary.department, user)
+    return sign_in(user)
+
+
+@persona
+def team_lead(canary):
+    """Leads a team of that department, which has no role anywhere."""
+    user = employee(canary, "team_lead")
+    with changes.change(user, "canary") as ch:
+        team = teams.create(ch, name_en="Night shift", department=canary.department)
+        teams.add_member(ch, team, user)
+        teams.set_lead(ch, team, user, True)
     return sign_in(user)
 
 

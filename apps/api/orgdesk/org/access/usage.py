@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Where a group is used. What is used somewhere is not deleted."""
+"""Where a team is used. What is used somewhere is not deleted."""
 
 from collections import Counter
 
@@ -11,16 +11,16 @@ _sources = []
 
 
 def register_source(fn):
-    """`fn(group)` returns a line for each use of the group: its `kind`, its `place` and what else the screen shows.
+    """`fn(team)` returns a line for each use of the team: its `kind`, its `place` and what else the screen shows.
 
-    Whatever names an audience or a group needs one. Otherwise `groups.delete` takes the group out of it unasked.
+    Whatever names an audience or a team needs one. Otherwise `teams.delete` takes the team out of it unasked.
     """
     _sources.append(fn)
     return fn
 
 
-def uses_of(group):
-    return [use for fn in _sources for use in fn(group)]
+def uses_of(team):
+    return [use for fn in _sources for use in fn(team)]
 
 
 def shown_to(user_id, uses):
@@ -37,9 +37,9 @@ def shown_to(user_id, uses):
 
 
 @register_source
-def _grants(group):
+def _grants(team):
     locale = i18n.current_locale()
-    grants = read.live_grants().filter(audience__entries__group=group).select_related("role").order_by("created_at")
+    grants = read.live_grants().filter(audience__entries__team=team).select_related("role").order_by("created_at")
     return [
         {"kind": "grant", "place": grant.place, "role": i18n.label(grant.role.name_en, grant.role.name_ar, locale)}
         for grant in grants

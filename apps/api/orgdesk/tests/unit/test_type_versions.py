@@ -5,7 +5,7 @@ import copy
 import pytest
 from django.db import IntegrityError, transaction
 
-from orgdesk.org import audience, changes, departments, groups
+from orgdesk.org import audience, changes, departments, teams
 from orgdesk.req import types
 from orgdesk.req.models import RequestType, TypeVersion
 from orgdesk.tests.give import EVERYONE, give
@@ -121,8 +121,8 @@ def test_g5_and_the_database_keeps_it(laptop):
 def test_who_can_send_it(laptop, manager, it, omar, make_user):
     sara, lina = make_user("sara@example.com"), make_user("lina@example.com")
     with changes.change(manager) as ch:
-        group = groups.create(ch, name_en="Design")
-        groups.add_member(ch, group, sara)
+        team = teams.create(ch, name_en="Design")
+        teams.add_member(ch, team, sara)
         departments.add_member(ch, it, lina)
 
     def can(person):
@@ -130,9 +130,9 @@ def test_who_can_send_it(laptop, manager, it, omar, make_user):
 
     assert [can(sara), can(lina), can(omar)] == [True, True, True]
     for entries, expected in {
-        (("group", group.id),): [True, False, False],
+        (("team", team.id),): [True, False, False],
         (("department", it.id),): [False, True, False],
-        (("person", omar.id), ("group", group.id)): [True, False, True],
+        (("person", omar.id), ("team", team.id)): [True, False, True],
         (): [False, False, False],
     }.items():
         with changes.change(manager) as ch:

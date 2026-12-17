@@ -14,7 +14,7 @@ from orgdesk.core import hooks
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid, Refused
 from orgdesk.core.permissions import BUILTIN_ROLES
-from orgdesk.org import access, audience, changes, departments, grants, groups, roles
+from orgdesk.org import access, audience, changes, departments, grants, roles, teams
 from orgdesk.org.access import places
 from orgdesk.org.models import Grant, ItemAccess, Role
 from orgdesk.tests.give import EVERYONE, ORG, give, lend
@@ -62,14 +62,14 @@ def department(sara):
 class TestUnion:
     def test_of_everything_a_person_is_given(self, sara, omar, web, department):
         with changes.change(omar) as ch:
-            group = groups.create(ch, name_en="Design")
-            groups.add_member(ch, group, sara)
+            team = teams.create(ch, name_en="Design")
+            teams.add_member(ch, team, sara)
             departments.add_member(ch, department, sara)
         place = web.place
         assert access.permissions(sara.id, place) == set()
         ways = {
             "project.read": sara,
-            "project.money.read": [{"kind": "group", "id": group.id}],
+            "project.money.read": [{"kind": "team", "id": team.id}],
             "project.import": [{"kind": "department", "id": department.id}],
             "project.time.log": [EVERYONE],
         }
@@ -81,7 +81,7 @@ class TestUnion:
         assert access.permissions(omar.id, place) == {"project.time.log"}
 
         with changes.change(omar) as ch:
-            groups.remove_member(ch, group, sara)
+            teams.remove_member(ch, team, sara)
             departments.remove_member(ch, department, sara)
         assert access.permissions(sara.id, place) == {"project.read", "project.time.log"}
         with changes.automatic():

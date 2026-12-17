@@ -36,8 +36,10 @@ HOLDS = {
     "resolver": "person",
     "manages": "person",
     "stand_ins": "person",
-    "groups": "group",
-    "group": "group",
+    "teams": "team",
+    "team": "team",
+    "groups": "team",
+    "group": "team",
     "departments": "department",
     "department": "department",
     "folder": "folder",
@@ -67,8 +69,10 @@ HOLDS = {
     "status": "status",
     "left_out": "anything",
 }
+# What something was called in older entries. They stay as they were written, and the things have kept their IDs.
+RENAMED = {"group": "team"}
 # Those whose names `org` can look up.
-NAMED = {"person", "group", "department", "project", "role", "audience"}
+NAMED = {"person", "team", "department", "project", "role", "audience"}
 
 
 def entries(viewer, filters):
@@ -89,7 +93,8 @@ def entries(viewer, filters):
     if target_id or filters.keys() & {"actor", "ip"}:
         rows = rows.filter(hidden=False)
     if target_id:
-        rows = rows.filter(target_type=target_type, target_id=target_id)
+        before = [old for old, new in RENAMED.items() if new == target_type]
+        rows = rows.filter(target_type__in=[target_type, *before], target_id=target_id)
     elif target_type:
         rows = rows.filter(target_ref=target_type.upper())
     for kind, id in filters.get("place", {}).items():
@@ -157,7 +162,8 @@ def _sentence(row, place, values, name_of, locale):
     t = partial(i18n.t, locale=locale)
     target = ""
     if f"named.{row.target_type}" in i18n.catalogue(locale, "audit"):
-        name = row.target_type in NAMED and name_of(row.target_type, row.target_id) or row.target_ref
+        kind = RENAMED.get(row.target_type, row.target_type)
+        name = kind in NAMED and name_of(kind, row.target_id) or row.target_ref
         target = t(f"audit.named.{row.target_type}", name=name) if name else t(f"audit.thing.{row.target_type}")
     separator = t("audit.separator")
     params = {
@@ -201,7 +207,7 @@ def _text(key, value, name_of, locale):
     if holds == "status":
         return t(f"queues.status.{value}")
     if holds == "anything":
-        found = [name_of(kind, value) for kind in ("group", "department", "person")]
+        found = [name_of(kind, value) for kind in ("team", "department", "person")]
         return next(filter(None, found), t("audit.thing.anything"))
     if holds:
         return holds in NAMED and name_of(holds, value) or t(f"audit.thing.{holds}")

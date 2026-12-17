@@ -11,10 +11,10 @@ import type { TUnitKind } from "@/orgdesk/services/unit.service";
 import { OrgdeskSettingsHeader } from "@/orgdesk/settings/page-header";
 import { useAccess } from "@/orgdesk/store/use-access";
 
-export default function DepartmentsAndGroupsPage() {
+export default function DepartmentsAndTeamsPage() {
   const { t } = useTranslation();
   const { can } = useAccess();
-  // A department manager may not list groups.
+  // Until a team has a page of its own, only who manages all of them finds them here.
   const hasTabs = can("org.groups.manage");
   const [kind, setKind] = useState<TUnitKind>("departments");
 
@@ -26,7 +26,7 @@ export default function DepartmentsAndGroupsPage() {
           <Tabs variant="underline" value={kind} onValueChange={(next: TUnitKind) => setKind(next)}>
             <TabsList aria-label={t(WORKSPACE_SETTINGS.departments.i18n_label)}>
               <Tab value="departments" label={t("od-units:departments.title")} />
-              <Tab value="groups" label={t("od-units:groups.title")} />
+              <Tab value="teams" label={t("od-units:teams.title")} />
             </TabsList>
           </Tabs>
         )}

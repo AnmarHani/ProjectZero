@@ -3,7 +3,7 @@
 from orgdesk.org.models.audience import Audience, AudienceEntry
 from orgdesk.org.models.department import Department, DepartmentMember
 from orgdesk.org.models.grant import Grant, ItemAccess
-from orgdesk.org.models.group import Group, GroupMember
+from orgdesk.org.models.team import Team, TeamMember
 from orgdesk.org.models.invitation import Invitation
 from orgdesk.org.models.person import Person
 from orgdesk.org.models.place import Folder, ProjectPlace
@@ -18,8 +18,8 @@ __all__ = [
     "DepartmentMember",
     "Folder",
     "Grant",
-    "Group",
-    "GroupMember",
+    "Team",
+    "TeamMember",
     "Invitation",
     "ItemAccess",
     "Person",

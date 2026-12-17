@@ -10,14 +10,14 @@ from orgdesk.core.i18n import current_locale
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, people
 from orgdesk.org.audience import Kind
-from orgdesk.org.models import Department, Group
+from orgdesk.org.models import Department, Team
 
 # Who holds one of these anywhere puts people on lists.
 DECIDES = (p.ORG_ACCESS_MANAGE, p.DEPT_ACCESS_GRANT, p.DEPT_TYPES_MANAGE, p.PROJECT_ACCESS_GRANT)
 
 
 class AudienceOptionsView(OdAPIView):
-    """Every group and department with the IDs of its members, for the field that people, groups and departments are
+    """Every team and department with the IDs of its members, for the field that people, teams and departments are
     chosen in. Whoever gives them something has to know who they are. People come from Plane's own member list."""
 
     access_rule = "custom"
@@ -30,7 +30,7 @@ class AudienceOptionsView(OdAPIView):
             {
                 "results": [
                     {"kind": kind, "id": row.id, "label": row.label, "members": row.people}
-                    for kind, model in ((Kind.GROUP, Group), (Kind.DEPARTMENT, Department))
+                    for kind, model in ((Kind.TEAM, Team), (Kind.DEPARTMENT, Department))
                     for row in model.objects.labelled(current_locale()).annotate(
                         people=ArrayAgg("members__user", filter=active, default=[])
                     )

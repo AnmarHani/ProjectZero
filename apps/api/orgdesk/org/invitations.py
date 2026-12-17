@@ -3,7 +3,7 @@
 """Nobody registers without an invitation, and the first sign-in gives what the invitation says.
 
     with changes.change(request.user) as ch:
-        invitation, link = invitations.invite(ch, "sara@example.com", {"manager": omar, "groups": [finance]})
+        invitation, link = invitations.invite(ch, "sara@example.com", {"manager": omar, "teams": [finance]})
 
 The link holds a secret of which only a hash is stored, so nothing can show it a second time. The secret stands behind
 the `#`, which a browser sends to no server, so no server can log it either.
@@ -28,9 +28,9 @@ from orgdesk.core import audit, mail
 from orgdesk.core.errors import Conflict, Invalid, NotFound, OdError
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import ORG_PEOPLE_MANAGE, ORGANIZATION
-from orgdesk.org import access, audience, changes, departments, grants, groups, people
+from orgdesk.org import access, audience, changes, departments, grants, people, teams
 from orgdesk.org.access import limits, places
-from orgdesk.org.models import Department, Group, Invitation, Role
+from orgdesk.org.models import Department, Invitation, Role, Team
 from orgdesk.org.projector import WORKSPACE_ROLE
 from orgdesk.org.workspace import the_workspace
 from plane.db.models import Profile, User, Workspace, WorkspaceMemberInvite
@@ -39,7 +39,7 @@ from plane.utils.url import contains_url
 
 KIND = "invitation"
 REASON = "invitation"
-LISTS = ("groups", "departments", "grants")
+LISTS = ("teams", "departments", "grants")
 NAME_LENGTH = 150
 
 audit.register_action("person.invited", KIND, keys=("expires_at", "manager", *LISTS))
@@ -59,7 +59,7 @@ def open_invitations():
 def invite(ch, email, preset):
     """Invite an address, or renew its invitation. Returns the invitation and its link.
 
-    `preset` may have `manager`, `groups`, `departments`, `grants` as {role, place}, and `locale`. What it leaves out
+    `preset` may have `manager`, `teams`, `departments`, `grants` as {role, place}, and `locale`. What it leaves out
     stays as it was. The person who invites needs the right to give each of them.
     """
     email = email.strip().lower()
@@ -149,7 +149,7 @@ def _accept(ch, invitation, user):
         with suppress(OdError):
             people.set_manager(ch, user.od_person, preset["manager"])
             given["manager"] = preset["manager"]
-    for kind, service in (("groups", groups), ("departments", departments)):
+    for kind, service in (("teams", teams), ("departments", departments)):
         for joined in preset[kind]:
             with suppress(OdError):
                 service.add_member(ch, joined, user)
@@ -176,7 +176,7 @@ def _check(actor, preset):
             raise NotFound()
         if role.place_type not in place:
             raise Invalid("wrong_place", message_key="access.wrong_place")
-    for joined in (*preset.get("groups", ()), *preset.get("departments", ())):
+    for joined in (*preset.get("teams", ()), *preset.get("departments", ())):
         limits.check_membership(actor, joined)
 
 
@@ -184,7 +184,7 @@ def _ids(preset):
     """A preset as it is stored."""
     return {
         "manager": str(preset["manager"].id) if preset.get("manager") else None,
-        "groups": [str(group.id) for group in preset.get("groups", ())],
+        "teams": [str(team.id) for team in preset.get("teams", ())],
         "departments": [str(department.id) for department in preset.get("departments", ())],
         "grants": [
             {
@@ -198,12 +198,12 @@ def _ids(preset):
 
 
 def _load(stored):
-    """What is left of a stored preset. Groups, projects and people may be gone since."""
+    """What is left of a stored preset. Teams, projects and people may be gone since."""
     roles = {str(role.id): role for role in Role.objects.filter(id__in=[grant["role"] for grant in stored["grants"]])}
     given = [(roles.get(grant["role"]), places.given(grant["place"])) for grant in stored["grants"]]
     return {
         "manager": people.active().filter(id=stored["manager"]).first(),
-        "groups": list(Group.objects.filter(id__in=stored["groups"])),
+        "teams": list(Team.objects.filter(id__in=stored["teams"])),
         "departments": list(Department.objects.filter(id__in=stored["departments"])),
         "grants": [{"role": role, "place": place} for role, place in given if role and places.exists(place)],
         "locale": stored["locale"],

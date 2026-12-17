@@ -23,7 +23,7 @@ export type TMemberRow = {
   od: {
     manager: TPersonRef | null;
     departments?: (TUnitRef & { code: string })[];
-    groups?: TUnitRef[];
+    teams?: TUnitRef[];
     /** `place_label` is null for a place whose name the reader may not know. */
     roles?: { label: string; place_kind: TPlaceType; place_label: string | null }[];
     last_seen?: string | null;
@@ -41,7 +41,7 @@ export type TInvitation = {
 /** What a person gets at their first sign-in. What is left out of a renewed invitation stays as it was. */
 export type TPreset = {
   manager?: string | null;
-  groups?: string[];
+  teams?: string[];
   departments?: string[];
   grants?: { role: string; place: TPlace }[];
   locale?: "en" | "ar" | null;
@@ -55,7 +55,7 @@ export type TImportPreview = {
     row: number;
     email: string;
     manager: TPersonRef | null;
-    groups: TUnitRef[];
+    teams: TUnitRef[];
     departments: TUnitRef[];
     locale: string | null;
   }[];

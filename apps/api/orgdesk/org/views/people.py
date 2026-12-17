@@ -8,21 +8,21 @@ from orgdesk.core import hooks
 from orgdesk.core.i18n import LOCALES, current_locale, locale_of
 from orgdesk.core.permissions import ORG_PEOPLE_MANAGE
 from orgdesk.core.views import OdAPIView
-from orgdesk.org import changes, departments, groups, people
-from orgdesk.org.models import Department, Group, Person
+from orgdesk.org import changes, departments, people, teams
+from orgdesk.org.models import Department, Person, Team
 from orgdesk.org.views.departments import DepartmentName
-from orgdesk.org.views.groups import GroupName
+from orgdesk.org.views.teams import TeamName
 from plane.db.models import Profile
 
 # What a person belongs to -> its model, its service, and how it is shown.
-BELONGS_TO = {"departments": (Department, departments, DepartmentName), "groups": (Group, groups, GroupName)}
+BELONGS_TO = {"departments": (Department, departments, DepartmentName), "teams": (Team, teams, TeamName)}
 
 
 class PersonChange(serializers.Serializer):
     manager = serializers.PrimaryKeyRelatedField(queryset=people.active(), allow_null=True, required=False)
     locale = serializers.ChoiceField(LOCALES, required=False)
     departments = serializers.PrimaryKeyRelatedField(queryset=Department.objects.all(), many=True, required=False)
-    groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
+    teams = serializers.PrimaryKeyRelatedField(queryset=Team.objects.all(), many=True, required=False)
     reason = serializers.CharField(allow_blank=True, required=False)
 
 

@@ -23,10 +23,10 @@ export const moveStep = (steps: TChainStep[], key: string, by: TStep) =>
     by
   );
 
-/** Whether "everyone" and "any one" can differ. A group has several members, and a department several managers. */
+/** Whether "everyone" and "any one" can differ. A team has several members, and a department several managers. */
 export const reachesSeveral = ({ approvers }: TChainStep) =>
   approvers.length > 1 ||
-  approvers.some((one) => one.kind === "group" || (one.kind === "role" && one.role === "department_manager"));
+  approvers.some((one) => one.kind === "team" || (one.kind === "role" && one.role === "department_manager"));
 
 /** The picker knows a role by its key, as it knows a person by the ID. */
 export const toApprovers = (entries: TEntry[]): TStepApprover[] =>

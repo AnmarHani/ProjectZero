@@ -13,7 +13,7 @@ from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import DEPARTMENT, DEPT_TYPES_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, audience, changes, people, placement
-from orgdesk.org.models import AudienceEntry, Department, Group
+from orgdesk.org.models import AudienceEntry, Department, Team
 from orgdesk.org.views.grants import Entry, Reason
 from orgdesk.req import chain, types
 from orgdesk.req.models import RequestType
@@ -91,14 +91,14 @@ class Form(serializers.Serializer):
 
 
 class Approver(serializers.Serializer):
-    """A person or a group by ID, or a role that the request at hand gives to somebody."""
+    """A person or a team by ID, or a role that the request at hand gives to somebody."""
 
-    kind = serializers.ChoiceField(("person", "group", "role"))
+    kind = serializers.ChoiceField(("person", "team", "role"))
     id = serializers.UUIDField(required=False)
     role = serializers.ChoiceField(chain.ROLES, required=False)
 
     def validate(self, approver):
-        """Whether the person or group is there is asked when the draft is published, because they can leave any day."""
+        """Whether the person or team is there is asked when the draft is published, because they can leave any day."""
         if approver.keys() != {"kind", "role" if approver["kind"] == "role" else "id"}:
             raise serializers.ValidationError("Needs an ID or a role")
         return {name: str(value) for name, value in approver.items()}
@@ -184,7 +184,7 @@ def _entries():
         AudienceEntry.objects.exclude(user__is_active=False)
         .select_related("user")
         .prefetch_related(
-            Prefetch("group", Group.objects.labelled(locale)),
+            Prefetch("team", Team.objects.labelled(locale)),
             Prefetch("department", Department.objects.labelled(locale)),
         )
     )

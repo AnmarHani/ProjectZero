@@ -10,7 +10,7 @@ from typing import NamedTuple
 from uuid import UUID
 
 from orgdesk.core.permissions import ORG_ACCESS_MANAGE, ORGANIZATION
-from orgdesk.org import access, groups, people
+from orgdesk.org import access, people, teams
 from orgdesk.org.access import managers
 from orgdesk.org.models import Person
 
@@ -49,8 +49,8 @@ def _expand(step, request):
         named = _people_of(line, request)
         others = named - themselves
         yield from ((id, line) for id in others)
-        # In a group the others decide. Alone in it, or named in any other way, their own manager does it for them.
-        if line["kind"] != "group" or not others:
+        # In a team the others decide. Alone in it, or named in any other way, their own manager does it for them.
+        if line["kind"] != "team" or not others:
             for id in named & themselves:
                 yield _manager_of(id), {**line, "instead_of": str(id)}
 
@@ -59,8 +59,8 @@ def _people_of(line, request):
     match line:
         case {"kind": "person"}:
             return {UUID(line["id"])}
-        case {"kind": "group"}:
-            return groups.member_ids(line["id"])
+        case {"kind": "team"}:
+            return teams.member_ids(line["id"])
         case {"role": "requester_manager"}:
             return {_manager_of(request.requester_id)} - {None}
         case {"role": "department_manager"}:

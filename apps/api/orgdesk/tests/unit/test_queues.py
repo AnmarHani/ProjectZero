@@ -10,7 +10,7 @@ from django.test import Client
 from orgdesk.core import hooks
 from orgdesk.core.errors import Conflict, NotFound
 from orgdesk.core.models import OrgSettings
-from orgdesk.org import changes, departments, groups
+from orgdesk.org import changes, departments, teams
 from orgdesk.org.access import places
 from orgdesk.org.models import Department
 from orgdesk.req import queues
@@ -149,7 +149,7 @@ class TestACodeThatAProjectUses:
         older("HR")
         project = project_of("IT", workspace)
         with changes.change(sara) as ch:
-            groups.create(ch, name_en="Approvers")
+            teams.create(ch, name_en="Approvers")
         assert list(Department.objects.filter(queue_project=None).values_list("code", flat=True)) == ["IT"]
         with pytest.raises(CommandError, match="a project uses their code: IT"):
             call_command("od_queues")

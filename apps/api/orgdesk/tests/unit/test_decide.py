@@ -8,7 +8,7 @@ import pytest
 
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
-from orgdesk.org import changes, groups
+from orgdesk.org import changes, teams
 from orgdesk.req import events, service, types, visibility
 from orgdesk.req.models import Assignment, Decision, Request, Step
 from orgdesk.req.service import decide
@@ -333,14 +333,14 @@ class TestRefused:
 
 @pytest.mark.fr("FR-12.10")
 def test_nobody_decides_on_their_own_request_whatever_they_are(desk, staff):  # noqa: F811
-    """Sara is an org admin, manages the department, is in the approving group and is named herself."""
+    """Sara is an org admin, manages the department, is in the approving team and is named herself."""
     give(desk.sara, "org_admin", ORG)
     give(desk.sara, "department_manager", {"department": desk.it.id})
     with changes.change(desk.mona, "test") as ch:
-        team = groups.create(ch, name_en="Finance approvers")
+        team = teams.create(ch, name_en="Finance approvers")
         for user in (desk.sara, staff["Huda"]):
-            groups.add_member(ch, team, user)
-    lines = [{"kind": "group", "id": str(team.id)}, DEPARTMENT_MANAGER, REQUESTERS_MANAGER, person(desk.sara)]
+            teams.add_member(ch, team, user)
+    lines = [{"kind": "team", "id": str(team.id)}, DEPARTMENT_MANAGER, REQUESTERS_MANAGER, person(desk.sara)]
     request = ask_approval(desk, *(step(str(number), line, rule="any") for number, line in enumerate(lines)))
     assert not Assignment.objects.system("test").filter(approver=desk.sara).exists()
     for number, name in enumerate(("Huda", "Mona", "Lina", "Lina"), 1):

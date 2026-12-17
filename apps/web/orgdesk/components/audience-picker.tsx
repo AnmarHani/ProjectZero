@@ -39,7 +39,7 @@ type Props = {
 const keyOf = ({ kind, id }: TEntry) => `${kind}:${id ?? ""}`;
 const isSame = (one: TEntry, other: TEntry) => keyOf(one) === keyOf(other);
 
-/** One field for people, groups, departments and everyone, so nobody has to know the kind before searching. */
+/** One field for people, teams, departments and everyone, so nobody has to know the kind before searching. */
 export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(props: Props) {
   const { label, hint, error, value, onChange, kinds, disabled } = props;
   const { workspaceSlug } = useParams();
@@ -61,7 +61,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
     everyone: [{ kind: "everyone", label: t("od-access:everyone") }],
     role: APPROVER_ROLES.map((id) => ({ kind: "role", id, label: t(`od-access:by_role.${id}`) })),
     person: people,
-    group: options?.filter(({ kind }) => kind === "group") ?? [],
+    team: options?.filter(({ kind }) => kind === "team") ?? [],
     department: options?.filter(({ kind }) => kind === "department") ?? [],
   };
   const sections = kinds.map((kind) => ({ kind, items: offered[kind] }));

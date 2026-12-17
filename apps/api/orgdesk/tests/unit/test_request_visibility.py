@@ -8,7 +8,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 
-from orgdesk.org import access, changes, departments, groups
+from orgdesk.org import access, changes, departments, teams
 from orgdesk.req import service, types, visibility
 from orgdesk.req.models import Request
 from orgdesk.tests.desk import as_if, desk, person, send, write  # noqa: F401
@@ -81,13 +81,13 @@ class TestResolver:
 @pytest.mark.fr("FR-09.6")
 def test_listed_viewer(desk, sent, lina):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
-        group = groups.create(ch, name_en="Finance")
-        groups.add_member(ch, group, lina)
-    put_on(desk, viewers=[{"kind": "group", "id": group.id}])
+        team = teams.create(ch, name_en="Finance")
+        teams.add_member(ch, team, lina)
+    put_on(desk, viewers=[{"kind": "team", "id": team.id}])
     assert lines(lina, sent) == {"viewer"}
     assert lines(lina, as_if(sent, opened_at=None)) == {"viewer"}, "also while it waits for approval"
     with changes.change(desk.mona, "test") as ch:
-        groups.remove_member(ch, group, lina)
+        teams.remove_member(ch, team, lina)
     assert lines(lina, sent) == set()
 
 

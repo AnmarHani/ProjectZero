@@ -22,14 +22,14 @@ import { OrgdeskRoleSelect } from "./role-select";
 type Props = {
   title: string;
   placeType: TPlaceType;
-  /** The server call for one person, group or department. */
+  /** The server call for one person, team or department. */
   give: (entry: TEntry, role: string, reason?: string) => Promise<unknown>;
   /** Loads what is behind the window again. */
   onGiven: () => Promise<unknown>;
   onClose: () => void;
 };
 
-/** Gives people, groups and departments one role in one place. */
+/** Gives people, teams and departments one role in one place. */
 export function GiveRole({ title, placeType, give, onGiven, onClose }: Props) {
   const { t } = useTranslation();
   const { withReason, reasonDialog } = useReason();
@@ -74,7 +74,7 @@ export function GiveRole({ title, placeType, give, onGiven, onClose }: Props) {
               <OrgdeskAudiencePicker
                 label={t("od-access:grants.who")}
                 // A role in the organization is given to people by name.
-                kinds={placeType === "organization" ? ["person"] : ["person", "group", "department", "everyone"]}
+                kinds={placeType === "organization" ? ["person"] : ["person", "team", "department", "everyone"]}
                 value={entries}
                 onChange={setEntries}
                 error={error ?? undefined}

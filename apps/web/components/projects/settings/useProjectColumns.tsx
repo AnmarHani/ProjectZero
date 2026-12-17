@@ -41,7 +41,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     },
   } = useMember();
   // derived values
-  // ORGDESK-PATCH(W17): our permission decides, and the column shows our roles and the groups they come from
+  // ORGDESK-PATCH(W17): our permission decides, and the column shows our roles and the teams they come from
   const { decides, isByName } = useProjectAccess(workspaceSlug, projectId);
 
   const displayFilters = getFilters(projectId);

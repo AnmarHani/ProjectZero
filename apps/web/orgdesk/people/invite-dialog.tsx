@@ -69,7 +69,7 @@ export function InviteDialog({ slug, onInvited, onClose }: Props) {
     try {
       const made = await peopleService.invite(slug, emails, {
         manager: manager?.id ?? null,
-        groups: idsOf(joins, "group"),
+        teams: idsOf(joins, "team"),
         departments: idsOf(joins, "department"),
         grants,
         locale: language === "default" ? null : language,
@@ -111,7 +111,7 @@ export function InviteDialog({ slug, onInvited, onClose }: Props) {
               <OrgdeskManagerSelect value={manager} onChange={setManager} />
               <OrgdeskAudiencePicker
                 label={t("od-people:invite.joins")}
-                kinds={["department", "group"]}
+                kinds={["department", "team"]}
                 value={joins}
                 onChange={setJoins}
               />

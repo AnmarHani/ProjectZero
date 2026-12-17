@@ -31,11 +31,10 @@ class MembersView(BasePaginator, OdAPIView):
     service = None
 
     def get(self, request, **kwargs):
-        members = people.active().filter(id__in=self._place().members.values("user"))
         return self.paginate(
             request,
-            queryset=members.order_by(Lower("display_name"), "id"),
-            on_results=lambda users: [{"id": user.id, "display_name": user.display_name} for user in users],
+            queryset=self._members(self._place()).order_by(Lower("display_name"), "id"),
+            on_results=lambda users: [self._row(user) for user in users],
         )
 
     def post(self, request, **kwargs):
@@ -50,6 +49,12 @@ class MembersView(BasePaginator, OdAPIView):
         with changes.change(self.request.user, body.validated_data.get("reason")) as ch:
             write(ch, self._place(), body.validated_data["person"])
         return Response(status=204)
+
+    def _members(self, place):
+        return people.active().filter(id__in=place.members.values("user"))
+
+    def _row(self, user):
+        return {"id": user.id, "display_name": user.display_name}
 
     def _place(self):
         return get_object_or_404(self.model, id=self.kwargs[f"{self.model._meta.model_name}_id"])

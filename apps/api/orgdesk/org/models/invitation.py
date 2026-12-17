@@ -17,7 +17,7 @@ class Invitation(OrgModel):
     # Of the link in the email. It is a new one at each attempt to send it, so the inviter's must be another.
     mailed_hash = models.CharField(max_length=64, blank=True, default="")
     expires_at = models.DateTimeField()
-    # IDs only: manager, groups[], departments[], grants[] with role and place, and the locale.
+    # IDs only: manager, teams[], departments[], grants[] with role and place, and the locale.
     preset = models.JSONField(default=dict)
     invited_by = models.ForeignKey("db.User", null=True, on_delete=models.SET_NULL, related_name="+")
 

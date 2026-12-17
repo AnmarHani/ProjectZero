@@ -25,7 +25,7 @@ import { UnitMembers } from "./unit-members";
 const matches = ({ name, code = "" }: TUnit, query: string) =>
   [name.en, name.ar, code].some((text) => text.toLowerCase().includes(query.trim().toLowerCase()));
 
-/** The table of all departments or all groups. A row opens its members. */
+/** The table of all departments or all teams. A row opens its members. */
 export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
   const { t } = useTranslation();
   const { can } = useAccess();
@@ -50,7 +50,7 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
       const { code, message } = refusal as TOdError;
       setToast({ type: "error", title: t("od-units:not_deleted"), message: message || t("od-common:try_again") });
       // Its panel lists the places to take it out of first.
-      if (code === "group_in_use") setOpenId(deleting.id);
+      if (code === "team_in_use") setOpenId(deleting.id);
     }
     setIsDeleting(false);
     setDeleting(null);
@@ -109,7 +109,7 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
                       label={t("od-units:rename")}
                       onClick={() => setForm({ unit })}
                     />
-                    {kind === "groups" && (
+                    {kind === "teams" && (
                       <MenuItem
                         variant="danger"
                         icon={<Icon icon={DeleteOutline} />}

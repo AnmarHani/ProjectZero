@@ -11,7 +11,7 @@ from orgdesk.core import i18n
 from orgdesk.core.permissions import DEPARTMENT
 from orgdesk.org import people
 from orgdesk.org.access import reach, usage
-from orgdesk.org.models import Group, GroupMember
+from orgdesk.org.models import Team, TeamMember
 from orgdesk.org.views.members import MEMBER_COUNT
 from orgdesk.req.models import RequestType
 
@@ -25,7 +25,7 @@ def missing(steps):
     """What keeps the steps from being published, as a code and the key of the step."""
     there = {
         "person": {str(id) for id in people.active().filter(id__in=_ids(steps, "person")).values_list("id", flat=True)},
-        "group": {str(id) for id in Group.objects.filter(id__in=_ids(steps, "group")).values_list("id", flat=True)},
+        "team": {str(id) for id in Team.objects.filter(id__in=_ids(steps, "team")).values_list("id", flat=True)},
     }
     for step in steps:
         if not any(text.strip() for text in step["name"].values()):
@@ -37,15 +37,15 @@ def missing(steps):
 
 
 def as_written(steps, department):
-    """The steps as whoever sends a request is told before: people by name, groups by name and size, and the roles in
+    """The steps as whoever sends a request is told before: people by name, teams by name and size, and the roles in
     words. Who it will be is worked out when the request is sent."""
     locale = i18n.current_locale()
     place = i18n.label(department.name_en, department.name_ar, locale)
     called = {role: (i18n.t(f"approvals.role.{role}", locale, department=place), None) for role in ROLES}
     active = people.active().filter(id__in=_ids(steps, "person"))
     called |= {str(id): (name, None) for id, name in active.values_list("id", "display_name")}
-    groups = Group.objects.labelled(locale).annotate(size=MEMBER_COUNT).filter(id__in=_ids(steps, "group"))
-    called |= {str(group.id): (group.label, group.size) for group in groups}
+    teams = Team.objects.labelled(locale).annotate(size=MEMBER_COUNT).filter(id__in=_ids(steps, "team"))
+    called |= {str(team.id): (team.label, team.size) for team in teams}
     return [
         {
             "number": number,
@@ -66,7 +66,7 @@ def _ids(steps, kind):
 
 
 def _names(kind, ids, column="current_version__definition"):
-    """That the steps of a request type, as they are published, name one of these people or groups."""
+    """That the steps of a request type, as they are published, name one of these people or teams."""
     lines = [{"chain": {"steps": [{"approvers": [{"kind": kind, "id": str(id)}]}]}} for id in ids]
     return reduce(or_, (Q(**{f"{column}__contains": line}) for line in lines), Q(pk__in=[]))
 
@@ -76,22 +76,22 @@ def _approves(kind, ids):
     return {reach.Part("approves", id, (DEPARTMENT, department_id)) for id, department_id in types}
 
 
-# Apart, because who is named stays an approver after leaving the group that is named too.
+# Apart, because who is named stays an approver after leaving the team that is named too.
 reach.register_provider("approver_of", lambda user_id: _approves("person", [user_id]))
 reach.register_provider(
-    "approver_of_by_group",
-    lambda user_id: _approves("group", GroupMember.objects.filter(user=user_id).values_list("group", flat=True)),
+    "approver_of_by_team",
+    lambda user_id: _approves("team", TeamMember.objects.filter(user=user_id).values_list("team", flat=True)),
 )
 
 
 @usage.register_source
-def _uses(group):
+def _uses(team):
     """One line for each department, as for the lists of its request types. A draft counts too: it could not be
-    published without the group."""
-    types = RequestType.objects.filter(_names("group", [group.id]) | _names("group", [group.id], "draft"))
+    published without the team."""
+    types = RequestType.objects.filter(_names("team", [team.id]) | _names("team", [team.id], "draft"))
     for department_id in types.values_list("department_id", flat=True).distinct():
         yield {
             "kind": "request_type",
             "place": {DEPARTMENT: department_id},
-            "role": i18n.t("approvals.group_decides"),
+            "role": i18n.t("approvals.team_decides"),
         }

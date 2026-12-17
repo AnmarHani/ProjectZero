@@ -23,12 +23,12 @@ def names_for(viewer_id, things, locale):
             wanted[kind].add(UUID(str(id)))
     inside = defaultdict(list)
     for entry in AudienceEntry.objects.filter(audience__in=wanted.pop("audience", ())):
-        thing = entry.kind, entry.user_id or entry.group_id or entry.department_id
+        thing = entry.kind, entry.user_id or entry.team_id or entry.department_id
         inside[entry.audience_id].append(thing)
         wanted[entry.kind].add(thing[1])
 
     found = places.names([("person", id) for id in wanted["person"]], locale)
-    asked = [(kind, id) for kind in ("group", "department", "project") for id in wanted[kind]]
+    asked = [(kind, id) for kind in ("team", "department", "project") for id in wanted[kind]]
     if asked:
         found |= reach.known(reach.reach(viewer_id), asked, locale)
     for role in Role.objects.filter(id__in=wanted["role"]):

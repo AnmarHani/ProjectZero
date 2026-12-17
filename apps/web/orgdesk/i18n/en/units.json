@@ -6,12 +6,12 @@
     "rename": "Rename department",
     "empty": "No departments yet"
   },
-  "groups": {
-    "title": "Groups",
+  "teams": {
+    "title": "Teams",
     "about": "Any set of people, such as the ones who approve budgets.",
-    "add": "New group",
-    "rename": "Rename group",
-    "empty": "No groups yet"
+    "add": "New team",
+    "rename": "Rename team",
+    "empty": "No teams yet"
   },
   "code": "Code",
   "code_hint": "2 to 6 letters or digits. Every request number starts with it, as in IT-142. It cannot be changed later.",
@@ -24,12 +24,12 @@
   "nobody": "Nobody is in it yet.",
   "no_match": "Nothing matches the search",
   "delete": {
-    "title": "Delete group",
+    "title": "Delete team",
     "text": "“{name}” will be deleted. Its members keep their accounts. This cannot be undone."
   },
   "could_not_load": "The list could not be loaded",
   "not_saved": "The change was not saved",
-  "not_deleted": "The group was not deleted",
+  "not_deleted": "The team was not deleted",
   "usage": {
     "title": "Used in",
     "nowhere": "It is not used anywhere yet.",

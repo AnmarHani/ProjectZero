@@ -8,7 +8,7 @@ import { keyOfApprover, moveStep, newStep, reachesSeveral, toApprovers } from ".
 const manager: TStepApprover = { kind: "role", role: "requester_manager" };
 const departmentManager: TStepApprover = { kind: "role", role: "department_manager" };
 const huda: TStepApprover = { kind: "person", id: "huda" };
-const finance: TStepApprover = { kind: "group", id: "finance" };
+const finance: TStepApprover = { kind: "team", id: "finance" };
 const step = (...approvers: TStepApprover[]): TChainStep => ({ ...newStep(), approvers });
 
 test("the rule matters only where several people can decide", () => {

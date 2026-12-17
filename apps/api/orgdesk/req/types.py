@@ -253,7 +253,7 @@ def _lists_with(audiences):
 
 
 reach.register_provider("request_types", lambda user_id: _lists_with(audience.audiences_of(user_id)))
-# Who is on a list by name stays there after leaving the group that is on it too.
+# Who is on a list by name stays there after leaving the team that is on it too.
 reach.register_provider(
     "request_types_by_name",
     lambda user_id: _lists_with(AudienceEntry.objects.filter(user=user_id).values("audience")),
@@ -261,13 +261,13 @@ reach.register_provider(
 
 
 @usage.register_source
-def _uses(group):
+def _uses(team):
     """One line for each kind of list in a department. Which types it has is for those who manage them."""
     for name, column in LISTS.items():
-        types = RequestType.objects.filter(**{f"{column}__entries__group": group})
+        types = RequestType.objects.filter(**{f"{column}__entries__team": team})
         for department_id in types.values_list("department_id", flat=True).distinct():
             yield {
                 "kind": "request_type",
                 "place": {DEPARTMENT: department_id},
-                "role": i18n.t(f"request_types.group_is_for.{name}"),
+                "role": i18n.t(f"request_types.team_is_for.{name}"),
             }

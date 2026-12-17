@@ -34,32 +34,32 @@ ALLOW = {
     "folder_a": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
     "folder_b": {"member_of_another_project", "member_of_both_projects"},
     "folder_q": {"resolver", *_MANAGERS},
-    # Not even its members.
-    "group": {"org_admin_no_other_grant"},
+    # Who is in a team sees it.
+    "team_a": {"member", "org_admin_no_other_grant", "manager_of_department_a"},
+    "team_b": {"member_of_another_project", "org_admin_no_other_grant"},
     "invitation": {"org_admin_no_other_grant"},
     "invitation_secret": set(),
 }
 
-_ALL_GROUPS = {"department_a: department", "department_b: department", "group: group a", "group: group b"}
+_ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}
 # (person, method and address) -> the only closed fields that this address is meant to show them, with the
 # requirement that says so. Every other field there is still a leak.
 NAMED_THERE = {
     # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
     ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
     ("org_admin_no_other_grant", "GET api/od/overview/"): {"item_a: project name", "item_b: project name"},
-    # FR-04.5: who decides about access to a project knows the groups that have it or get it.
-    ("project_manager", "GET api/od/grants/"): {"group: group a"},
-    ("project_manager", "POST api/od/grants/"): {"group: group a", "group: group b"},
-    ("project_manager", "GET api/od/access/explain/"): {"group: group a"},
-    ("project_manager", "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/members/"): {"group: group a"},
-    # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
-    ("project_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
-    ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
-    ("manager_who_approves", "GET api/od/audience-options/"): _ALL_GROUPS,
-    ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
-    ("manager_of_department_a", "GET api/od/audience-options/"): _ALL_GROUPS - {"department_a: department"},
-    # FR-03.4: who manages the members of a department reads which groups they are in.
-    ("manager_of_department_a", "GET api/workspaces/<str:slug>/members/"): {"group: group a"},
+    # FR-04.5: who decides about access to a project knows the teams that have it or get it.
+    ("project_manager", "GET api/od/grants/"): {"team_a: team"},
+    ("project_manager", "POST api/od/grants/"): {"team_a: team", "team_b: team"},
+    ("project_manager", "GET api/od/access/explain/"): {"team_a: team"},
+    ("project_manager", "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/members/"): {"team_a: team"},
+    # FR-03.5: who decides about access or request types anywhere chooses among all teams and departments.
+    ("project_manager", "GET api/od/audience-options/"): _ALL_TEAMS,
+    ("department_manager", "GET api/od/audience-options/"): _ALL_TEAMS,
+    ("manager_who_approves", "GET api/od/audience-options/"): _ALL_TEAMS,
+    ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_TEAMS,
+    ("manager_of_department_a", "GET api/od/audience-options/"): _ALL_TEAMS
+    - {"department_a: department", "team_a: team"},
     # FR-03.1: whoever may open a project finds it in its department.
     ("viewer", "GET api/od/tree/"): {"department_a: department"},
     ("project_manager", "GET api/od/tree/"): {"department_a: department"},

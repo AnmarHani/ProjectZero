@@ -60,7 +60,7 @@ class NewRole(Reason):
 class ProjectMembersView(OdAPIView, ProjectMemberViewSet):
     """Plane's Members page of a project. The rows are what the projector wrote, and every change is one of grants.
 
-    Each row has `od`: {roles, via}. Where a role comes from and the `audiences` of the project name groups, so only
+    Each row has `od`: {roles, via}. Where a role comes from and the `audiences` of the project name teams, so only
     those who decide about access here are told. For others both lists are empty.
     """
 
@@ -73,7 +73,7 @@ class ProjectMembersView(OdAPIView, ProjectMemberViewSet):
             raise Refused()
 
     def list(self, request, slug, project_id):
-        """Plane reads a list. With `?audiences=true` it is `results`, beside the groups and departments."""
+        """Plane reads a list. With `?audiences=true` it is `results`, beside the teams and departments."""
         answer = super().list(request, slug=slug, project_id=project_id)
         self._add_od(answer.data)
         if "audiences" in request.query_params:
@@ -114,7 +114,7 @@ class ProjectMembersView(OdAPIView, ProjectMemberViewSet):
         with changes.change(request.user) as ch:
             user_id = self._row().member_id
             if not grants.revoke_by_name(ch, user_id, self._place) and access.tier(user_id, project_id):
-                raise Conflict("access_through_group", message_key="access.access_through_group")
+                raise Conflict("access_through_team", message_key="access.access_through_team")
         return Response(status=204)
 
     @property

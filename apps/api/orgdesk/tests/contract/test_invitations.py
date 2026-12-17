@@ -20,7 +20,7 @@ from orgdesk.core.mail_models import Email
 from orgdesk.core.models import OrgSettings
 from orgdesk.org import access, changes, invitations, people, projector, roles
 from orgdesk.org.gate.disabled import DISABLED
-from orgdesk.org.models import Department, Group, Invitation, Person, Provider
+from orgdesk.org.models import Department, Invitation, Person, Provider, Team
 from orgdesk.tests.give import ORG, give, take
 from orgdesk.tests.unit.test_mail import Relay, configure, run_jobs_now
 from plane.authentication.provider.oauth.google import GoogleOAuthProvider
@@ -99,7 +99,7 @@ def web(workspace):
 @pytest.fixture
 def unit(db):
     with changes.automatic():
-        return Group.objects.create(name_en="Approvers", name_ar="المعتمِدون")
+        return Team.objects.create(name_en="Approvers", name_ar="المعتمِدون")
 
 
 @pytest.fixture
@@ -112,7 +112,7 @@ def it(db):
 def preset(admin, unit, it, web):
     return {
         "manager": str(admin.user.id),
-        "groups": [str(unit.id)],
+        "teams": [str(unit.id)],
         "departments": [str(it.id)],
         "grants": [{"role": str(roles.builtin("viewer").id), "place": {"project": str(web.id)}}],
         "locale": "ar",
@@ -216,7 +216,7 @@ class TestInviting:
 
     def test_what_is_wrong_in_the_body_is_named(self, admin, preset):
         gone = str(uuid.uuid4())
-        for wrong in ({"manager": gone}, {"groups": [gone]}, {"departments": [gone]}, {"locale": "fr"}, {"grants": 1}):
+        for wrong in ({"manager": gone}, {"teams": [gone]}, {"departments": [gone]}, {"locale": "fr"}, {"grants": 1}):
             response = admin("POST", body={"emails": [{"email": SARA}], **wrong})
             assert (response.status_code, list(response.json()["details"]["fields"])) == (422, list(wrong))
         for emails in ([], [{"email": "sara"}], [{"role": 15}], "sara@example.com"):
@@ -228,12 +228,12 @@ class TestInviting:
 
     @pytest.mark.fr("FR-04.14")
     def test_nobody_presets_more_than_they_may_give(self, recruiter, preset, unit, it, web, person):
-        """The recruiter decides about no role, and the group and the department bring access they do not have."""
-        give([{"kind": "group", "id": unit.id}], "viewer", {"project": web.id})
+        """The recruiter decides about no role, and the team and the department bring access they do not have."""
+        give([{"kind": "team", "id": unit.id}], "viewer", {"project": web.id})
         give([{"kind": "department", "id": it.id}], "resolver", {"department": it.id})
         for kind, code in {
             "grants": "forbidden",
-            "groups": "confers_more_than_you_hold",
+            "teams": "confers_more_than_you_hold",
             "departments": "confers_more_than_you_hold",
         }.items():
             response = recruiter("POST", body={"emails": [{"email": SARA}], kind: preset[kind]})
@@ -246,7 +246,7 @@ class TestInviting:
         response = lina("POST", body={"emails": [{"email": SARA}], "grants": [grant]})
         assert (response.status_code, response.json()["code"]) == (403, "cannot_grant_more_than_you_hold")
         assert not WorkspaceMemberInvite.objects.exists()
-        assert lina.invite(grants=preset["grants"], groups=preset["groups"])
+        assert lina.invite(grants=preset["grants"], teams=preset["teams"])
 
 
 @pytest.mark.fr("FR-02.2")
@@ -270,7 +270,7 @@ class TestFirstSignIn:
         assert row.accepted and row.responded_at
         assert admin("GET").json() == []
 
-        for action in ("person.manager_changed", "group.member_added", "department.member_added", "grant.created"):
+        for action in ("person.manager_changed", "team.member_added", "department.member_added", "grant.created"):
             entry = AuditEntry.objects.get(action=action)
             assert (entry.actor_id, entry.reason) == (admin.user.id, "invitation")
         accepted = AuditEntry.objects.get(action="invitation.accepted")
@@ -321,16 +321,16 @@ class TestFirstSignIn:
         assert User.objects.get(email=SARA).display_name == "Sara H.", "only the first time"
 
     def test_what_the_inviter_may_no_longer_give_is_left_out(self, person, preset, unit, it, web):
-        """They still manage people. Nothing else of what they may do is left, and one group is gone."""
+        """They still manage people. Nothing else of what they may do is left, and one team is gone."""
         rami = person("rami", ["org.people.manage"], ORG)
         taken = give(rami.user, "project_manager", {"project": web.id})
         with changes.automatic():
-            gone = Group.objects.create(name_en="Gone")
-        link = rami.invite(**{**preset, "groups": [str(unit.id), str(gone.id)]})
-        give([{"kind": "group", "id": unit.id}], "org_admin", ORG)
+            gone = Team.objects.create(name_en="Gone")
+        link = rami.invite(**{**preset, "teams": [str(unit.id), str(gone.id)]})
+        give([{"kind": "team", "id": unit.id}], "org_admin", ORG)
         take(taken)
         with changes.automatic():
-            Group.objects.filter(id=gone.id).delete()
+            Team.objects.filter(id=gone.id).delete()
 
         assert register(link) == HOME
         sara = User.objects.get(email=SARA)
@@ -400,7 +400,7 @@ class TestWhoMayRegister:
         old = admin.invite(**preset)
         lapse()
         assert admin("GET").json()[0]["od"]["expired"] is True
-        new = admin.invite(groups=[])
+        new = admin.invite(teams=[])
         [row] = admin("GET").json()
         assert row["od"]["expired"] is False
         days = Invitation.objects.get().expires_at - timezone.now()
@@ -548,7 +548,7 @@ class TestSecret:
 
 @pytest.mark.fr("FR-02.1")
 class TestTable:
-    HEAD = "email,manager_email,groups,departments,locale\n"
+    HEAD = "email,manager_email,teams,departments,locale\n"
 
     def test_invites_everyone_in_it(self, admin, unit, it):
         """Saved by a spreadsheet: with a mark at the start, its own line ends, and empty rows at the end."""
@@ -569,10 +569,10 @@ class TestTable:
         assert preview.status_code == 200
         problem = {
             "row": 3,
-            "column": "groups",
+            "column": "teams",
             "value": "hr-team",
-            "code": "row_not_a_group",
-            "message": "Row 3: 'hr-team' is not a group.",
+            "code": "row_not_a_team",
+            "message": "Row 3: 'hr-team' is not a team.",
         }
         assert preview.json() == {
             "rows": [
@@ -580,7 +580,7 @@ class TestTable:
                     "row": 2,
                     "email": SARA,
                     "manager": None,
-                    "groups": [{"id": str(unit.id), "label": "Approvers"}],
+                    "teams": [{"id": str(unit.id), "label": "Approvers"}],
                     "departments": [],
                     "locale": None,
                 },
@@ -588,7 +588,7 @@ class TestTable:
                     "row": 3,
                     "email": "omar@example.com",
                     "manager": None,
-                    "groups": [],
+                    "teams": [],
                     "departments": [],
                     "locale": None,
                 },
@@ -605,10 +605,10 @@ class TestTable:
         assert not WorkspaceMemberInvite.objects.exists() and not AuditEntry.objects.exists()
 
     def test_names_everything_that_is_wrong(self, recruiter, person, unit, it, web):
-        give([{"kind": "group", "id": unit.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": unit.id}], "viewer", {"project": web.id})
         with changes.automatic():
             for _ in range(2):
-                Group.objects.create(name_en="Twins")
+                Team.objects.create(name_en="Twins")
         omar = person("omar").user.email
         rows = [
             "not an address,,,,",
@@ -637,7 +637,7 @@ class TestTable:
         response = admin.upload(self.HEAD + rows, "?preview=1")
         assert response["Content-Type"] == "application/json"
         assert [problem["value"] for problem in response.json()["problems"]] == cells
-        assert response.json()["problems"][0]["message"] == f"Row 2: '{cells[0]}' is not a group."
+        assert response.json()["problems"][0]["message"] == f"Row 2: '{cells[0]}' is not a team."
 
     @pytest.mark.parametrize(
         ("content", "code"),
@@ -647,7 +647,7 @@ class TestTable:
             ("email\n\x00", "csv_not_text"),
             ("email\nsara@example.com".encode("utf-16"), "csv_not_text"),
             ("name,email\nSara,sara@example.com", "csv_columns"),
-            ("groups\nApprovers", "csv_columns"),
+            ("teams\nApprovers", "csv_columns"),
             ("email,email\na,b", "csv_columns"),
             ("\n\nemail", "csv_columns"),
             ("email\n\n,,\n", "csv_empty"),

@@ -13,7 +13,7 @@ import { useProjectAccess } from "./use-project-access";
 
 type Props = { workspaceSlug: string; projectId: string; userId: string };
 
-/** The role column of a project's members. A role that comes from a group is named with the group. */
+/** The role column of a project's members. A role that comes from a team is named with the team. */
 export const OrgdeskMemberRole = observer(function OrgdeskMemberRole({ workspaceSlug, projectId, userId }: Props) {
   const { t, currentLocale } = useTranslation();
   const { data: currentUser } = useUser();

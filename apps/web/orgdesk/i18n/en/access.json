@@ -1,9 +1,9 @@
 {
   "everyone": "Everyone",
   "type_a_name": "Type a name",
-  "no_match": "No person, group or department has this name.",
+  "no_match": "No person, team or department has this name.",
   "nobody": "Nobody is in it yet.",
-  "could_not_load": "Groups and departments did not load.",
+  "could_not_load": "Teams and departments did not load.",
   "remove": "Remove {name}",
   "members_of": "Members of {name}",
   "gone": "No longer there",
@@ -14,7 +14,7 @@
   "kind": {
     "role": "Managers",
     "person": "People",
-    "group": "Groups",
+    "team": "Teams",
     "department": "Departments"
   },
   "reason": {
@@ -26,7 +26,7 @@
     "organization": "More rights in the whole organization",
     "department": "Department: {name}",
     "project": "Project: {name}",
-    "group": "Group: {name}",
+    "team": "Team: {name}",
     "manages": "You become the manager of {name}",
     "stand_ins": "You stand in for {name}",
     "resolves": "You resolve requests in {name}",
@@ -40,8 +40,8 @@
     "also_through": "also {role} through {names}",
     "add": "Add to the project",
     "role_not_changed": "The role was not changed",
-    "groups": "Groups and departments",
-    "groups_about": "Everyone in them has the role, for as long as they belong to them."
+    "teams": "Teams and departments",
+    "teams_about": "Everyone in them has the role, for as long as they belong to them."
   },
   "grants": {
     "add": "Give a role",
@@ -66,7 +66,7 @@
     "title": "Why does {name} have access?",
     "by_name": "Given by name",
     "through": {
-      "group": "Through the group “{name}”",
+      "team": "Through the team “{name}”",
       "department": "Through the department “{name}”",
       "everyone": "Because everyone has this role"
     },

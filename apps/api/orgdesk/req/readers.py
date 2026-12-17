@@ -2,7 +2,7 @@
 
 """Who will be able to read a request, as its requester is told before sending it (FR-11.7).
 
-Resolvers and managers are named to everyone who may send the type: they read what is written. Of a group or a
+Resolvers and managers are named to everyone who may send the type: they read what is written. Of a team or a
 department that may also read, only the name and the size are told.
 """
 
@@ -13,7 +13,7 @@ from django.db.models.functions import Lower
 from orgdesk.core import i18n
 from orgdesk.org import people
 from orgdesk.org.access import managers
-from orgdesk.org.models import AudienceEntry, Department, Group
+from orgdesk.org.models import AudienceEntry, Department, Team
 from orgdesk.org.views.members import MEMBER_COUNT
 from orgdesk.req import types
 from orgdesk.req.service.drafts import is_theirs
@@ -77,7 +77,7 @@ def _viewers(type):
         .prefetch_related(
             *(
                 Prefetch(name, model.objects.labelled(locale).annotate(size=MEMBER_COUNT))
-                for name, model in {"group": Group, "department": Department}.items()
+                for name, model in {"team": Team, "department": Department}.items()
             )
         )
     )
@@ -85,7 +85,7 @@ def _viewers(type):
 
 
 def _entry(entry):
-    if place := entry.group or entry.department:
+    if place := entry.team or entry.department:
         return item(place.label, place.size)
     return item(entry.user.display_name if entry.user else i18n.t("access.everyone"))
 

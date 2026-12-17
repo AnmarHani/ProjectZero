@@ -25,7 +25,7 @@ import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { unitService } from "@/orgdesk/services/unit.service";
 import type { TUnit, TUnitKind } from "@/orgdesk/services/unit.service";
 import { useAccess, useReloadAccess } from "@/orgdesk/store/use-access";
-import { GroupUsage } from "./group-usage";
+import { TeamUsage } from "./team-usage";
 
 type Props = {
   kind: TUnitKind;
@@ -35,7 +35,7 @@ type Props = {
   onChanged: () => void;
 };
 
-/** The people in one department or group, in Plane's side panel. */
+/** The people in one department or team, in Plane's side panel. */
 export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, onChanged }: Props) {
   const { t } = useTranslation();
   const { getUserDetails } = useMember();
@@ -126,7 +126,7 @@ export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, 
                 />
               </section>
             )}
-            {kind === "groups" && <GroupUsage groupId={unit.id} />}
+            {kind === "teams" && <TeamUsage teamId={unit.id} />}
           </div>
         </DrawerBody>
       </DrawerPanel>

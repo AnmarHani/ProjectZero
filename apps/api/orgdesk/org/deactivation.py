@@ -65,7 +65,7 @@ def deactivate(ch, user):
 
 
 def reactivate(ch, user):
-    """Open the account again, with whatever their grants, groups and departments give them today."""
+    """Open the account again, with whatever their grants, teams and departments give them today."""
     if user.is_active:
         return
     user.is_active = True

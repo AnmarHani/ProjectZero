@@ -10,7 +10,7 @@ from orgdesk.core.errors import Invalid, Refused
 from orgdesk.core.permissions import ORGANIZATION
 from orgdesk.org import audience as audiences
 from orgdesk.org.access import limits
-from orgdesk.org.models import Department, Grant, Group, Role
+from orgdesk.org.models import Department, Grant, Role, Team
 
 KEYS = ("role_id", "audience_id", "place", "permissions")
 audit.register_action("grant.created", "grant", keys=KEYS)
@@ -25,7 +25,7 @@ def with_names(grants):
         .prefetch_related(
             Prefetch("role", Role.objects.labelled(locale)),
             "audience__entries__user",
-            Prefetch("audience__entries__group", Group.objects.labelled(locale)),
+            Prefetch("audience__entries__team", Team.objects.labelled(locale)),
             Prefetch("audience__entries__department", Department.objects.labelled(locale)),
         )
         .order_by("created_at", "id")
@@ -62,7 +62,7 @@ def revoke(ch, grant):
 def revoke_by_name(ch, user_id, place, keep=None):
     """Take from a person every role in the place that names them, except the grant `keep`. Returns how many.
 
-    Whoever is named together with them keeps the role. What they have through a group or a department stays.
+    Whoever is named together with them keeps the role. What they have through a team or a department stays.
     """
     if not limits.may_decide(ch.actor.id, place):
         raise Refused()

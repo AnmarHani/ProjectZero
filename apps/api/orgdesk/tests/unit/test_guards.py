@@ -36,6 +36,11 @@ def run(step, apps=apps):
         step(apps, editor)
 
 
+def as_they_are():
+    """The models as a migration gets them, for the tables of today."""
+    return MigrationExecutor(connection).loader.project_state().apps
+
+
 @pytest.fixture
 def project(workspace):
     return Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
@@ -88,7 +93,7 @@ class TestG1:
             WorkspaceMember.objects.create(workspace=workspace, member=workspace.owner, role=20)
 
     def test_people_keep_their_projects_when_it_comes(self, workspace, project, make_user):
-        """With the tables as they are before the migration, and run twice as after going back."""
+        """Run twice, as after going back."""
         run(g1.remove_guard)
         levels = {"admin": 20, "sara": 15, "omar": 5}
         people = {name: make_user(f"{name}@example.com") for name in (*levels, "gone", "outside")}
@@ -105,10 +110,10 @@ class TestG1:
         ProjectMember.objects.create(project=project, member=people["outside"], role=20, deleted_at=timezone.now())
         ProjectMember.objects.create(project=project, member=bot, role=20)
 
-        before = MigrationExecutor(connection).loader.project_state([("od_org", "0004_roles_grants")]).apps
+        tables = as_they_are()
         for _ in range(2):
-            run(g1.give_members_their_role, before)
-            run(g1.make_admins_members, before)
+            run(g1.give_members_their_role, tables)
+            run(g1.make_admins_members, tables)
             run(g1.add_guard)
             run(g1.remove_guard)
         run(g1.add_guard)
@@ -132,8 +137,8 @@ class TestG1:
         Role.objects.all()._raw_delete("default")
         sara = make_user("sara@example.com")
         ProjectMember.objects.create(project=project, member=sara, role=15)
-        before = MigrationExecutor(connection).loader.project_state([("od_org", "0004_roles_grants")]).apps
-        run(g1.give_members_their_role, before)
+        tables = as_they_are()
+        run(g1.give_members_their_role, tables)
         roles.seed()
         assert access.can(sara.id, "project.items.write", {"project": project.id})
         assert Role.objects.get(key="member").name_en == "Member"

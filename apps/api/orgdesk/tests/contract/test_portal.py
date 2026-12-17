@@ -7,7 +7,7 @@ import pytest
 from django.test import RequestFactory
 
 from orgdesk.core.errors import not_found_response
-from orgdesk.org import changes, departments, groups
+from orgdesk.org import changes, departments, teams
 from orgdesk.req import types
 from orgdesk.tests.desk import (  # noqa: F401
     ICON,
@@ -100,12 +100,12 @@ def test_what_the_window_gets(desk):  # noqa: F811
 class TestList:
     def test_shows_what_the_person_may_send(self, desk, lina):  # noqa: F811
         with changes.change(desk.mona, "test") as ch:
-            group = groups.create(ch, name_en="Design")
-            groups.add_member(ch, group, lina)
+            team = teams.create(ch, name_en="Design")
+            teams.add_member(ch, team, lina)
             departments.add_member(ch, desk.it, lina)
         for entry in (
             person(lina),
-            {"kind": "group", "id": group.id},
+            {"kind": "team", "id": team.id},
             {"kind": "department", "id": desk.it.id},
             EVERYONE,
         ):
@@ -204,14 +204,14 @@ class TestReaders:
         return {group["kind"]: group["items"] for group in one(user, type)["readers"]["groups"]}
 
     def test_are_those_who_can_read_it(self, desk, lina, make_user):  # noqa: F811
-        """A listed resolver without the role is not one. A group is told by name and size only."""
+        """A listed resolver without the role is not one. A team is told by name and size only."""
         gone = make_user("gone@example.com", display_name="Gone")
         with changes.change(desk.mona, "test") as ch:
-            finance = groups.create(ch, name_en="Finance", name_ar="المالية")
+            finance = teams.create(ch, name_en="Finance", name_ar="المالية")
             for user in (desk.omar, gone):
-                groups.add_member(ch, finance, user)
+                teams.add_member(ch, finance, user)
             departments.add_member(ch, desk.it, lina)
-            viewers = [{"kind": "group", "id": finance.id}, {"kind": "department", "id": desk.it.id}, person(lina)]
+            viewers = [{"kind": "team", "id": finance.id}, {"kind": "department", "id": desk.it.id}, person(lina)]
             types.set_people(
                 ch,
                 desk.laptop,

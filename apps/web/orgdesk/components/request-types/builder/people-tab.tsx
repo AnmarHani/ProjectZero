@@ -16,9 +16,9 @@ import { StepSummary } from "./step-summary";
 import type { TBuilderTabProps } from "./tabs";
 
 const LISTS: [TPeopleList, TEntryKind[]][] = [
-  ["requesters", ["everyone", "person", "group", "department"]],
-  ["resolvers", ["person", "group"]],
-  ["viewers", ["person", "group", "department"]],
+  ["requesters", ["everyone", "person", "team", "department"]],
+  ["resolvers", ["person", "team"]],
+  ["viewers", ["person", "team", "department"]],
 ];
 
 /** Who can request, resolve and view. The lists are not part of the draft: a change applies at once. */

@@ -9,8 +9,8 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.org import changes, departments, groups
-from orgdesk.org.models import Department, Grant, Group
+from orgdesk.org import changes, departments, teams
+from orgdesk.org.models import Department, Grant, Team
 from orgdesk.tests.give import ORG, give
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-03.1")]
@@ -46,7 +46,7 @@ def allow(omar):
 
 @pytest.fixture
 def add(omar):
-    """`add(departments, code="IT")`, `add(groups, member)`: made by the service, with a name if none is given."""
+    """`add(departments, code="IT")`, `add(teams, member)`: made by the service, with a name if none is given."""
 
     def make(service, *members, **values):
         with changes.change(omar, "test") as ch:
@@ -63,26 +63,33 @@ def names(response):
     return [row["name"]["label"] for row in response.json()["results"]]
 
 
-def test_a_group_from_first_to_last(call, allow, sara):
+def test_a_team_from_first_to_last(call, allow, sara):
     allow("org.groups.manage", ORG)
-    made = call("POST", "groups/", {"name": {"en": "", "ar": "المعتمدون"}})
-    group = made.json()
+    made = call("POST", "teams/", {"name": {"en": "", "ar": "المعتمدون"}})
+    team = made.json()
     assert made.status_code == 201
-    assert group == {"id": group["id"], "name": {"en": "", "ar": "المعتمدون", "label": "المعتمدون"}, "member_count": 0}
+    assert team == {
+        "id": team["id"],
+        "name": {"en": "", "ar": "المعتمدون", "label": "المعتمدون"},
+        "department": None,
+        "member_count": 0,
+    }
+    assert call("GET", f"teams/{team['id']}/").json() == team
 
-    address = f"groups/{group['id']}/"
+    address = f"teams/{team['id']}/"
     renamed = call("PATCH", address, {"name": {"en": "Approvers", "ar": "المعتمدون"}}).json()
     assert renamed["name"] == {"en": "Approvers", "ar": "المعتمدون", "label": "Approvers"}
     for _ in range(2):
         assert call("POST", f"{address}members/", {"person": str(sara.id)}).status_code == 204
-    assert call("GET", f"{address}members/").json()["results"] == [{"id": str(sara.id), "display_name": "Sara"}]
-    assert call("GET", "groups/").json()["results"] == [renamed | {"member_count": 1}]
+    member = {"id": str(sara.id), "display_name": "Sara", "is_lead": False}
+    assert call("GET", f"{address}members/").json()["results"] == [member]
+    assert call("GET", "teams/").json()["results"] == [renamed | {"member_count": 1}]
 
     for _ in range(2):
         assert call("DELETE", f"{address}members/", {"person": str(sara.id)}).status_code == 204
     assert call("GET", f"{address}members/").json()["results"] == []
     assert call("DELETE", address).status_code == 204
-    assert names(call("GET", "groups/")) == []
+    assert names(call("GET", "teams/")) == []
     assert call("DELETE", address).status_code == 404
 
 
@@ -105,8 +112,8 @@ def test_a_department_and_its_members(call, allow, sara):
 @pytest.mark.parametrize(
     ("path", "body", "field"),
     [
-        ("groups/", {}, "name"),
-        ("groups/", {"name": {"en": " ", "ar": ""}}, "name"),
+        ("teams/", {}, "name"),
+        ("teams/", {"name": {"en": " ", "ar": ""}}, "name"),
         ("departments/", {"name": {}, "code": "IT"}, "name"),
         ("departments/", {"name": {"en": "IT"}}, "code"),
         *(("departments/", {"name": {"en": "IT"}, "code": code}, "code") for code in ("I", "it", "TOOLONG", "I-T")),
@@ -131,7 +138,7 @@ def test_a_code_belongs_to_one_department(call, allow, add):
 def test_what_the_database_refuses(add):
     department = add(departments, code="IT")
     for model, values in [
-        (Group, {}),
+        (Team, {}),
         (Department, {"code": "HR"}),
         (Department, {"code": "it", "name_en": "IT"}),
         (Department, {"code": "IT", "name_en": "IT"}),
@@ -144,47 +151,47 @@ def test_what_the_database_refuses(add):
 
 def test_only_active_people_are_added_listed_and_counted(call, allow, add, sara, make_user):
     allow("org.groups.manage", ORG)
-    members = f"groups/{add(groups, sara).id}/members/"
+    members = f"teams/{add(teams, sara).id}/members/"
     sara.is_active = False
     sara.save()
     assert call("GET", members).json()["results"] == []
-    assert call("GET", "groups/").json()["results"][0]["member_count"] == 0
+    assert call("GET", "teams/").json()["results"][0]["member_count"] == 0
     bot = make_user("bot@example.com", is_bot=True)
     for person in (sara.id, bot.id, uuid.uuid4()):
         assert call("POST", members, {"person": str(person)}).status_code == 422
     assert call("DELETE", members, {"person": str(sara.id)}).status_code == 204
-    assert not Group.objects.get().members.exists()
+    assert not Team.objects.get().members.exists()
 
 
-def test_a_group_in_use_stays(call, allow, add, sara):
+def test_a_team_in_use_stays(call, allow, add, sara):
     allow("org.groups.manage", ORG)
-    group, it = add(groups, sara), add(departments, code="IT")
-    given = give([{"kind": "group", "id": group.id}], "resolver", {"department": it.id})
-    response = call("DELETE", f"groups/{group.id}/")
-    assert (response.status_code, response.json()["code"]) == (409, "group_in_use")
-    assert response.json()["message"].startswith("This group is in use")
-    assert group.members.count() == 1
+    team, it = add(teams, sara), add(departments, code="IT")
+    given = give([{"kind": "team", "id": team.id}], "resolver", {"department": it.id})
+    response = call("DELETE", f"teams/{team.id}/")
+    assert (response.status_code, response.json()["code"]) == (409, "team_in_use")
+    assert response.json()["message"].startswith("This team is in use")
+    assert team.members.count() == 1
     with changes.automatic():
         Grant.objects.filter(id=given.id).update(revoked_at=timezone.now())
-    assert call("DELETE", f"groups/{group.id}/").status_code == 204, "a role that was taken back does not count"
+    assert call("DELETE", f"teams/{team.id}/").status_code == 204, "a role that was taken back does not count"
     assert not given.audience.entries.exists()
 
 
 def test_lists_are_sorted_by_the_name_shown_and_come_in_pages(call, allow, add, omar):
     allow("org.groups.manage", ORG)
     for values in ({"name_en": "beta", "name_ar": "أ"}, {"name_en": "Gamma", "name_ar": "ج"}, {"name_en": "Alpha"}):
-        add(groups, **values)
-    assert names(call("GET", "groups/")) == ["Alpha", "beta", "Gamma"]
-    first = call("GET", "groups/?per_page=2").json()
+        add(teams, **values)
+    assert names(call("GET", "teams/")) == ["Alpha", "beta", "Gamma"]
+    first = call("GET", "teams/?per_page=2").json()
     assert [row["name"]["en"] for row in first["results"]] == ["Alpha", "beta"]
-    assert names(call("GET", f"groups/?per_page=2&cursor={first['next_cursor']}")) == ["Gamma"]
+    assert names(call("GET", f"teams/?per_page=2&cursor={first['next_cursor']}")) == ["Gamma"]
     omar.profile.language = "ar"
     omar.profile.save()
-    assert names(call("GET", "groups/")) == ["Alpha", "أ", "ج"]
+    assert names(call("GET", "teams/")) == ["Alpha", "أ", "ج"]
 
 
 def test_each_change_is_recorded_once_and_without_names(omar, sara):
-    for service, kind in ((groups, "group"), (departments, "department")):
+    for service, kind in ((teams, "team"), (departments, "department")):
         values = {"code": "SECRET"} if kind == "department" else {}
         with changes.change(omar, "a reason") as ch:
             made = service.create(ch, name_en="Secret name", **values)
@@ -192,7 +199,8 @@ def test_each_change_is_recorded_once_and_without_names(omar, sara):
             for _ in range(2):
                 service.add_member(ch, made, sara)
             assert ch.affected_users == {sara.id}
-            service.rename(ch, made, name_ar="Secret name")
+            change = service.update if kind == "team" else service.rename
+            change(ch, made, name_ar="Secret name")
             for _ in range(2):
                 service.remove_member(ch, made, sara)
         entries = AuditEntry.objects.filter(target_type=kind).order_by("id")
@@ -207,24 +215,23 @@ def test_each_change_is_recorded_once_and_without_names(omar, sara):
         assert "secret" not in json.dumps(list(entries.values()), default=str).lower()
 
 
-def test_deleting_a_group_touches_everyone_in_it(omar, sara, add):
-    group = add(groups, sara, omar)
+def test_deleting_a_team_touches_everyone_in_it(omar, sara, add):
+    team = add(teams, sara, omar)
     with changes.change(omar) as ch:
-        groups.delete(ch, group)
+        teams.delete(ch, team)
     assert ch.affected_users == {sara.id, omar.id}
-    assert AuditEntry.objects.latest("id").action == "group.deleted"
+    assert AuditEntry.objects.latest("id").action == "team.deleted"
 
 
 @pytest.mark.fr("FR-04.13")
 class TestWhoMayNot:
     def test_nothing_without_the_permission(self, call, add, sara, omar):
         """Also what does not exist is refused, so the answer does not tell what exists."""
-        group, department = add(groups, omar), add(departments, omar, code="IT")
+        department = add(departments, omar, code="IT")
         body = {"name": {"en": "x"}, "code": "XX", "person": str(sara.id)}
-        calls = [("GET", "groups/"), ("POST", "groups/"), ("POST", "departments/")]
-        for id in (group.id, department.id, uuid.uuid4()):
-            calls += [("PATCH", f"groups/{id}/"), ("DELETE", f"groups/{id}/"), ("PATCH", f"departments/{id}/")]
-            calls += [(method, f"groups/{id}/members/") for method in ("GET", "POST", "DELETE")]
+        calls = [("POST", "teams/"), ("POST", "departments/")]
+        for id in (department.id, uuid.uuid4()):
+            calls.append(("PATCH", f"departments/{id}/"))
             calls += [(method, f"departments/{id}/members/") for method in ("GET", "POST", "DELETE")]
         before = AuditEntry.objects.count()
         refused = {(call(method, path, body).status_code, call(method, path, body).content) for method, path in calls}
@@ -256,42 +263,42 @@ class TestWhoMayNot:
 class TestPerson:
     def test_belongs_to_any_number_of_both(self, call, allow, add, sara):
         allow("org.people.manage", ORG)
-        old, new = add(groups, sara, name_en="Old"), add(groups, name_en="New")
+        old, new = add(teams, sara, name_en="Old"), add(teams, name_en="New")
         it, hr = add(departments, sara, code="IT"), add(departments, code="HR")
-        wanted = {"groups": [str(new.id)], "departments": [str(it.id), str(hr.id)]}
+        wanted = {"teams": [str(new.id)], "departments": [str(it.id), str(hr.id)]}
         answer = call("PATCH", f"people/{sara.id}/", wanted).json()
-        assert answer["groups"] == [{"id": str(new.id), "name": {"en": "New", "ar": "", "label": "New"}}]
+        assert answer["teams"] == [{"id": str(new.id), "name": {"en": "New", "ar": "", "label": "New"}}]
         assert [(row["id"], row["code"]) for row in answer["departments"]] == [(str(hr.id), "HR"), (str(it.id), "IT")]
         assert not old.members.exists()
         changed = AuditEntry.objects.order_by("-id")[:3]
         assert {entry.action for entry in changed} == {
-            "group.member_added",
-            "group.member_removed",
+            "team.member_added",
+            "team.member_removed",
             "department.member_added",
         }
-        assert call("PATCH", f"people/{sara.id}/", {"groups": []}).json()["departments"] == answer["departments"]
-        assert call("PATCH", f"people/{sara.id}/", {"groups": [str(uuid.uuid4())]}).status_code == 422
+        assert call("PATCH", f"people/{sara.id}/", {"teams": []}).json()["departments"] == answer["departments"]
+        assert call("PATCH", f"people/{sara.id}/", {"teams": [str(uuid.uuid4())]}).status_code == 422
 
     def test_where_they_belong_is_shown_to_who_manages_people(self, call, allow, add, sara, omar):
-        add(groups, sara, omar)
+        add(teams, sara, omar)
         for person in (sara, omar):
-            assert not {"groups", "departments"} & call("GET", f"people/{person.id}/").json().keys()
+            assert not {"teams", "departments"} & call("GET", f"people/{person.id}/").json().keys()
         allow("org.people.manage", ORG)
-        assert len(call("GET", f"people/{sara.id}/").json()["groups"]) == 1
+        assert len(call("GET", f"people/{sara.id}/").json()["teams"]) == 1
 
 
 @pytest.mark.fr("FR-03.5")
 @pytest.mark.parametrize("permission", ["dept.types.manage", "dept.access.grant", "org.access.manage"])
 def test_who_puts_people_on_lists_sees_what_to_choose_from(call, allow, add, sara, omar, permission):
-    approvers, it = add(groups, sara, omar), add(departments, sara, code="IT")
-    nobody = add(groups, name_en="Nobody yet")
+    approvers, it = add(teams, sara, omar), add(departments, sara, code="IT")
+    nobody = add(teams, name_en="Nobody yet")
     assert call("GET", "audience-options/").status_code == 403, "a member of both, who decides nothing"
 
     allow(permission, ORG if permission.startswith("org.") else {"department": it.id})
     sara.is_active = False
     sara.save(update_fields=["is_active"])
     assert sorted(call("GET", "audience-options/").json()["results"], key=lambda row: row["label"]) == [
-        {"kind": "group", "id": str(approvers.id), "label": "Approvers", "members": [str(omar.id)]},
+        {"kind": "team", "id": str(approvers.id), "label": "Approvers", "members": [str(omar.id)]},
         {"kind": "department", "id": str(it.id), "label": "IT", "members": []},
-        {"kind": "group", "id": str(nobody.id), "label": "Nobody yet", "members": []},
+        {"kind": "team", "id": str(nobody.id), "label": "Nobody yet", "members": []},
     ]

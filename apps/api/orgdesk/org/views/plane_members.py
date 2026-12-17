@@ -13,7 +13,7 @@ from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, changes, people
 from orgdesk.org.access import places, reach
 from orgdesk.org.access.explain import ways_in
-from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Person
+from orgdesk.org.models import Department, DepartmentMember, Person, Team, TeamMember
 from orgdesk.org.views.grants import Reason
 from plane.app.views.workspace.member import NON_GUEST_FIELDS, WorkSpaceMemberViewSet
 
@@ -31,7 +31,7 @@ class MemberChange(Reason):
 class MembersView(OdAPIView, WorkSpaceMemberViewSet):
     """Plane's list of the people who work here. Each row has `od`, where everybody reads the `manager`.
 
-    `departments`, `groups`, `roles` and `last_seen` are for those who manage people, and for the managers of a
+    `departments`, `teams`, `roles` and `last_seen` are for those who manage people, and for the managers of a
     department about its members. Only those who manage people see who left, and only when they ask for it.
     """
 
@@ -94,13 +94,13 @@ class MembersView(OdAPIView, WorkSpaceMemberViewSet):
                 row["od"]["deactivated_at"] = person.deactivated_at
 
     def _details(self, user_ids, sees_all):
-        """{user ID: {departments, groups, roles}}. The manager of a department is not told about places whose name
+        """{user ID: {departments, teams, roles}}. The manager of a department is not told about places whose name
         they may not know. Those who manage people read that there is a role, with None for such a place."""
         locale = current_locale()
-        departments, groups = defaultdict(list), defaultdict(list)
+        departments, teams = defaultdict(list), defaultdict(list)
         for model, members, belongs_to in (
             (Department, DepartmentMember, departments),
-            (Group, GroupMember, groups),
+            (Team, TeamMember, teams),
         ):
             labelled = model.objects.labelled(locale).in_bulk()
             of_them = members.objects.filter(user__in=user_ids)
@@ -130,7 +130,7 @@ class MembersView(OdAPIView, WorkSpaceMemberViewSet):
                     for department in by_label(departments[user_id])
                     if sees_all or (DEPARTMENT, department.id) in names
                 ],
-                "groups": [{"id": group.id, "label": group.label} for group in by_label(groups[user_id])],
+                "teams": [{"id": team.id, "label": team.label} for team in by_label(teams[user_id])],
                 "roles": roles(user_id),
             }
             for user_id in user_ids

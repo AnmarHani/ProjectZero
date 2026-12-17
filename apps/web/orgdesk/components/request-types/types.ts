@@ -29,7 +29,7 @@ export type TFormDraft = { sections: TSection[] };
 
 /** A role is somebody else for each request. */
 export type TStepApprover =
-  | { kind: "person" | "group"; id: string }
+  | { kind: "person" | "team"; id: string }
   | { kind: "role"; role: (typeof APPROVER_ROLES)[number] };
 
 /** The steps of a request type are done in order. */

@@ -25,7 +25,7 @@
   "deactivate": {
     "do": "Deactivate",
     "title": "Deactivate {name}",
-    "text": "They are signed out everywhere at once and cannot sign in again. Their groups and roles are kept, and so is the record of their work.",
+    "text": "They are signed out everywhere at once and cannot sign in again. Their teams and roles are kept, and so is the record of their work.",
     "counting": "Counting what depends on this person.",
     "unknown": "What depends on this person could not be counted.",
     "nothing": "No open request and no approval depends on this person.",
@@ -34,7 +34,7 @@
   "reactivate": {
     "do": "Reactivate",
     "title": "Reactivate {name}",
-    "text": "They can sign in again and have the access that their groups and roles give them today."
+    "text": "They can sign in again and have the access that their teams and roles give them today."
   },
   "link_until": "Link works until",
   "expired": "Expired",
@@ -52,7 +52,7 @@
     "not_an_address": "“{value}” is not an email address.",
     "check_addresses": "One of the addresses is not an email address.",
     "optional": "Everything below is optional and can be changed later.",
-    "joins": "Departments and groups",
+    "joins": "Departments and teams",
     "add_role": "Add a role",
     "remove_role": "Remove this role",
     "language": "Language",
@@ -73,7 +73,7 @@
   "import": {
     "open": "Import CSV",
     "title": "Invite people from a file",
-    "about": "The first row names the columns: email, manager_email, groups, departments, locale. Only email is required. Put a semicolon between several groups or departments.",
+    "about": "The first row names the columns: email, manager_email, teams, departments, locale. Only email is required. Put a semicolon between several teams or departments.",
     "choose": "Choose a file",
     "another": "Choose another file",
     "example": "Download an example",

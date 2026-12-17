@@ -2,12 +2,12 @@
 
 """Nobody gets to more through a change of their own without saying why (FR-04.12).
 
-Reach is everything that brings a person to content: permissions, groups and departments, the people they manage and
+Reach is everything that brings a person to content: permissions, teams and departments, the people they manage and
 the people they stand in for. It is compared at the start and at the end of every change. Without a reason the change
 is refused with `details.grows`, one line for each thing the person would gain:
 
     {"kind": "permissions", "place": {"project": id}, "label": "Website", "permissions": ["project.read"]}
-    {"kind": "group" | "department" | "manages", "id": id, "label": "Approvers"}
+    {"kind": "team" | "department" | "manages", "id": id, "label": "Approvers"}
     {"kind": "resolves" | "views" | "approves", "id": request type, "place": {"department": id}, "label": "IT"}
 
 The label of a place is None when the person may not know its name.
@@ -30,15 +30,15 @@ from orgdesk.core.permissions import (
 )
 from orgdesk.org import changes
 from orgdesk.org.access import limits, managers, places, read
-from orgdesk.org.models import DepartmentMember, GroupMember, Person
+from orgdesk.org.models import DepartmentMember, Person, TeamMember
 from plane.db.models import Project, User
 
 SELF_GRANTED = "access.self_granted"
 audit.register_action(SELF_GRANTED, "person", keys=("grows",), reason_required=True)
 notify.register_kind(SELF_GRANTED, about_item=False)
 
-# Kinds whose ID is that of a group, a department or a person.
-NAMED = {"group": "group", "department": DEPARTMENT, "manages": "person", "stand_ins": "person"}
+# Kinds whose ID is that of a team, a department or a person.
+NAMED = {"team": "team", "department": DEPARTMENT, "manages": "person", "stand_ins": "person"}
 
 
 class Part(NamedTuple):
@@ -54,13 +54,13 @@ def _permissions(user_id):
 
 
 def _belongs_to(user_id):
-    """A group counts when it confers nothing today, because it may tomorrow. What a grant gives to the person by name
-    counts besides the same permission through a group, because it stays when they leave the group."""
-    groups = GroupMember.objects.filter(user=user_id).values_list("group_id", flat=True)
+    """A team counts when it confers nothing today, because it may tomorrow. What a grant gives to the person by name
+    counts besides the same permission through a team, because it stays when they leave the team."""
+    teams = TeamMember.objects.filter(user=user_id).values_list("team_id", flat=True)
     departments = DepartmentMember.objects.filter(user=user_id).values_list("department_id", flat=True)
     by_name = read.by_place(read.live_grants().filter(audience__entries__user=user_id))
     return (
-        {Part("group", id) for id in groups}
+        {Part("team", id) for id in teams}
         | {Part("department", id) for id in departments}
         | _parts("permissions_by_name", by_name)
     )
@@ -95,7 +95,7 @@ def reach(user_id):
 
 
 def known(reached, some_places, locale=None):
-    """{(place type, ID): its name} for those places and groups that a person with this reach may know by name.
+    """{(place type, ID): its name} for those places and teams that a person with this reach may know by name.
 
     Who decides about access to a project is not told which project it is.
     """
@@ -108,7 +108,7 @@ def known(reached, some_places, locale=None):
                 or (DEPT_MEMBERS_MANAGE, place) in held
                 or Part("department", place[1]) in reached["belongs_to"]
             )
-        if place[0] == "group":  # as in the list of groups
+        if place[0] == "team":  # a department manager may read more names in the list of teams
             return (ORG_GROUPS_MANAGE, (ORGANIZATION, True)) in held or Part(*place) in reached["belongs_to"]
         return place[0] == ORGANIZATION or (PROJECT_READ, place) in held
 
@@ -173,7 +173,7 @@ def _labelled(ch, lines):
 def _tell(ch, grown):
     touched = {part.place for part in grown if part.place}
     for part in grown:
-        if part.kind in ("group", DEPARTMENT):
+        if part.kind in ("team", DEPARTMENT):
             touched |= limits.conferred_by(part.kind, part.id).keys()
         if part.kind == DEPARTMENT:
             touched.add((DEPARTMENT, part.id))

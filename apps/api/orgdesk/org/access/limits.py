@@ -38,8 +38,8 @@ def check_grant(actor, role, place):
         )
 
 
-def check_membership(actor, group_or_department):
-    kind, id = group_or_department._meta.model_name, group_or_department.id
+def check_membership(actor, team_or_department):
+    kind, id = team_or_department._meta.model_name, team_or_department.id
     if _missing(actor, {place: there.permissions for place, there in conferred_by(kind, id).items()}):
         # Which permissions and where is not for everybody to know who may change the members.
         raise Refused("confers_more_than_you_hold", {kind: str(id)}, message_key="access.confers_more_than_you_hold")
@@ -61,7 +61,7 @@ def check_role(actor, role, added):
 
 
 def conferred_by(kind, id):
-    """What the grants of a "group" or "department" give to each member, in the form of `access.held`."""
+    """What the grants of a "team" or "department" give to each member, in the form of `access.held`."""
     return read.by_place(read.live_grants().filter(**{f"audience__entries__{kind}": id}))
 
 

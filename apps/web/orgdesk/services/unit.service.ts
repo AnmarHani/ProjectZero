@@ -4,14 +4,14 @@ import type { TPlace, TPlaceType } from "./access.service";
 import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
 
-/** A department and a group are both a name with members. Only a department has a code. */
-export type TUnitKind = "departments" | "groups";
+/** A department and a team are both a name with members. Only a department has a code. */
+export type TUnitKind = "departments" | "teams";
 export type TUnit = { id: string; name: TName; code?: string; member_count: number };
 export type TUnitValues = { name: Omit<TName, "label">; code?: string };
 export type TUnitMember = { id: string; display_name: string };
 
-/** Where a group is used. Places whose names the reader may not know are only counted, by kind. */
-export type TGroupUsage = {
+/** Where a team is used. Places whose names the reader may not know are only counted, by kind. */
+export type TTeamUsage = {
   uses: { kind: string; place: TPlace; label: string; role?: string }[];
   hidden: Partial<Record<TPlaceType, number>>;
 };
@@ -32,7 +32,7 @@ class UnitService extends OdApiService {
   removeMember = (kind: TUnitKind, id: string, person: string, reason?: string) =>
     this.call<void>("delete", `/${kind}/${id}/members/`, { person, reason });
 
-  groupUsage = (id: string) => this.call<TGroupUsage>("get", `/groups/${id}/usage/`);
+  teamUsage = (id: string) => this.call<TTeamUsage>("get", `/teams/${id}/usage/`);
 }
 
 export const unitService = new UnitService();

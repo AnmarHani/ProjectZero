@@ -1,0 +1,5 @@
+{
+  "team_in_use": "This team is in use, so it cannot be deleted. Remove it from the places that use it first.",
+  "name_taken": "Another team already has the name {name}. Choose a different one.",
+  "code_taken": "Another department already has the code {code}. Choose a different one."
+}

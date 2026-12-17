@@ -15,7 +15,7 @@ audit.register_action("department.member_removed", "department", keys=("user_id"
 
 def create(ch, *, code, name_en="", name_ar=""):
     if Department.objects.filter(code=code).exists():
-        raise Conflict("code_taken", {"code": code}, message_key="groups.code_taken")
+        raise Conflict("code_taken", {"code": code}, message_key="teams.code_taken")
     department = Department.objects.create(code=code, name_en=name_en, name_ar=name_ar)
     _record(ch, "department.created", department)
     return department

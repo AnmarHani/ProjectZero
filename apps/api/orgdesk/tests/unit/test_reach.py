@@ -5,10 +5,10 @@ from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid
-from orgdesk.org import access, audience, changes, departments, grants, groups, people, roles
+from orgdesk.org import access, audience, changes, departments, grants, people, roles, teams
 from orgdesk.org.access import managers, reach
 from orgdesk.org.access.reach import Part
-from orgdesk.org.models import Audience, Department, Grant, Group, Role
+from orgdesk.org.models import Audience, Department, Grant, Role, Team
 from orgdesk.tests.give import EVERYONE, ORG, give
 from plane.db.models import Notification, Project
 
@@ -47,9 +47,9 @@ def it(workspace, sara):
 
 
 @pytest.fixture
-def group():
+def team():
     with changes.automatic():
-        return Group.objects.create(name_en="Design")
+        return Team.objects.create(name_en="Design")
 
 
 def only(person):
@@ -98,37 +98,37 @@ class TestEachSet:
         assert notice.project == web
         assert "Needed for the launch" in notice.data["od"]["text"]
 
-    def test_a_group_that_holds_a_role(self, omar, sara, web, it, group):
-        give([{"kind": "group", "id": group.id}], "member", web.place)
+    def test_a_team_that_holds_a_role(self, omar, sara, web, it, team):
+        give([{"kind": "team", "id": team.id}], "member", web.place)
 
         def write(ch):
-            groups.add_member(ch, group, omar)
+            teams.add_member(ch, team, omar)
 
-        joined = {"kind": "group", "id": group.id, "label": "Design"}
+        joined = {"kind": "team", "id": team.id, "label": "Design"}
         gained = {
             "kind": "permissions",
             "place": web.place,
             "permissions": ["project.items.write", "project.read", "project.time.log"],
             "label": None,
         }
-        assert refused(omar, write) == [joined, gained]
-        assert not group.members.exists()
+        assert refused(omar, write) == [gained, joined]
+        assert not team.members.exists()
         accepted(omar, write)
         assert told() == [("Sara", "حصول Omar على وصول إلى Website")]
 
-    def test_a_group_that_gives_nothing(self, omar, web, group):
+    def test_a_team_that_gives_nothing(self, omar, web, team):
         def write(ch):
-            groups.add_member(ch, group, omar)
+            teams.add_member(ch, team, omar)
 
-        assert refused(omar, write) == [{"kind": "group", "id": group.id, "label": "Design"}]
-        assert accepted(omar, write) == [{"kind": "group", "id": str(group.id)}]
+        assert refused(omar, write) == [{"kind": "team", "id": team.id, "label": "Design"}]
+        assert accepted(omar, write) == [{"kind": "team", "id": str(team.id)}]
         assert told() == []
 
-    def test_a_group_that_gives_what_they_have_already(self, omar, web, group):
+    def test_a_team_that_gives_what_they_have_already(self, omar, web, team):
         """The managers are told too: it stays when the older access is taken back."""
-        give([{"kind": "group", "id": group.id}], "viewer", web.place)
+        give([{"kind": "team", "id": team.id}], "viewer", web.place)
         give(omar, "member", web.place)
-        assert accepted(omar, lambda ch: groups.add_member(ch, group, omar)) == [{"kind": "group", "id": str(group.id)}]
+        assert accepted(omar, lambda ch: teams.add_member(ch, team, omar)) == [{"kind": "team", "id": str(team.id)}]
         assert told() == [("Sara", "حصول Omar على وصول إلى Website")]
 
     def test_a_department(self, omar, it):
@@ -186,26 +186,26 @@ class TestEachSet:
 
 
 class TestNoReason:
-    def test_is_needed_for_someone_else(self, omar, sara, web, it, group, make_user):
+    def test_is_needed_for_someone_else(self, omar, sara, web, it, team, make_user):
         lina = make_user("lina@example.com")
-        give([{"kind": "group", "id": group.id}], "member", web.place)
+        give([{"kind": "team", "id": team.id}], "member", web.place)
         with changes.change(omar) as ch:
             grants.grant(ch, roles.builtin("project_manager"), only(lina), web.place)
-            groups.add_member(ch, group, lina)
+            teams.add_member(ch, team, lina)
             departments.add_member(ch, it, lina)
             people.set_manager(ch, lina.od_person, sara)
         assert not AuditEntry.objects.filter(action="access.self_granted").exists()
         assert told() == []
 
-    def test_is_needed_to_get_less_or_the_same(self, omar, web, group):
+    def test_is_needed_to_get_less_or_the_same(self, omar, web, team):
         own = give(omar, "project_manager", web.place)
         with changes.automatic():
-            group.members.create(user=omar)
+            team.members.create(user=omar)
         with changes.change(omar) as ch:
             grants.revoke(ch, own)
             grants.grant(ch, roles.builtin("member"), only(omar), web.place)
-            groups.remove_member(ch, group, omar)
-            groups.add_member(ch, group, omar)
+            teams.remove_member(ch, team, omar)
+            teams.add_member(ch, team, omar)
         assert access.tier(omar.id, web.id) == 15
 
     def test_is_needed_by_whoever_creates_a_project(self, omar, workspace):
@@ -220,11 +220,11 @@ class TestNoReason:
         assert not AuditEntry.objects.filter(action="access.self_granted").exists()
 
 
-def test_by_name_is_more_than_through_a_group(omar, web, group):
-    """Otherwise the access would stay, unseen, when they leave the group."""
-    give([{"kind": "group", "id": group.id}], "viewer", web.place)
+def test_by_name_is_more_than_through_a_team(omar, web, team):
+    """Otherwise the access would stay, unseen, when they leave the team."""
+    give([{"kind": "team", "id": team.id}], "viewer", web.place)
     with changes.automatic():
-        group.members.create(user=omar)
+        team.members.create(user=omar)
     [line] = refused(omar, lambda ch: grants.grant(ch, roles.builtin("viewer"), only(omar), web.place))
     assert (line["permissions"], line["label"]) == (["project.read"], "Website")
 
@@ -237,39 +237,39 @@ def test_everyone_includes_the_person_who_says_it(omar, web):
 
 
 def test_every_use_of_an_audience_is_known():
-    """A new table that points to an audience or a group gives people something, and it uses the group. Register it with
+    """A new table that points to an audience or a team gives people something, and it uses the team. Register it with
     `reach.register_provider` and `usage.register_source`, then add it here."""
-    uses = {relation.related_model.__name__ for model in (Audience, Group) for relation in model._meta.related_objects}
-    assert uses == {"AudienceEntry", "Grant", "GroupMember", "RequestType"}
+    uses = {relation.related_model.__name__ for model in (Audience, Team) for relation in model._meta.related_objects}
+    assert uses == {"AudienceEntry", "Grant", "TeamMember", "RequestType"}
 
 
 @pytest.mark.fr("FR-03.3")
 class TestWhoRemains:
-    def test_managers_are_found_through_any_audience(self, omar, sara, it, web, group, make_user):
+    def test_managers_are_found_through_any_audience(self, omar, sara, it, web, team, make_user):
         assert managers.department_managers(it.id) == {sara.id}
         assert managers.project_managers(web.id) == {sara.id}
         lina, gone = make_user("lina@example.com"), make_user("gone@example.com", is_active=False)
         with changes.automatic():
             for person in (lina, gone):
-                group.members.create(user=person)
-        through_group = [{"kind": "group", "id": group.id}]
-        give(through_group, "department_manager", {"department": it.id})
-        give(through_group, ["project.manage"], web.place)
+                team.members.create(user=person)
+        through_team = [{"kind": "team", "id": team.id}]
+        give(through_team, "department_manager", {"department": it.id})
+        give(through_team, ["project.manage"], web.place)
         give(omar, "resolver", {"department": it.id})
         give(omar, "member", web.place)
         assert managers.department_managers(it.id) == {sara.id, lina.id}
         assert managers.project_managers(web.id) == {sara.id, lina.id}
 
-    def test_the_last_manager_stays_whatever_the_change(self, omar, make_user, group):
-        """Through a grant, a group, the department itself, or an account that is switched off."""
+    def test_the_last_manager_stays_whatever_the_change(self, omar, make_user, team):
+        """Through a grant, a team, the department itself, or an account that is switched off."""
         with changes.automatic():
             made = {code: Department.objects.create(code=code, name_en=code) for code in ("AA", "BB", "CC", "DD")}
             people_of = {code: make_user(f"{code}@example.com") for code in made}
-            group.members.create(user=people_of["BB"])
+            team.members.create(user=people_of["BB"])
             made["CC"].members.create(user=people_of["CC"])
         whom = {
             "AA": people_of["AA"],
-            "BB": [{"kind": "group", "id": group.id}],
+            "BB": [{"kind": "team", "id": team.id}],
             "CC": [{"kind": "department", "id": made["CC"].id}],
             "DD": people_of["DD"],
         }
@@ -281,7 +281,7 @@ class TestWhoRemains:
 
         ways = {
             "AA": lambda ch: grants.revoke(ch, Grant.objects.get(id=given["AA"].id)),
-            "BB": lambda ch: groups.remove_member(ch, group, people_of["BB"]),
+            "BB": lambda ch: teams.remove_member(ch, team, people_of["BB"]),
             "CC": lambda ch: departments.remove_member(ch, made["CC"], people_of["CC"]),
             "DD": switch_off,
         }
@@ -332,7 +332,7 @@ class TestWhoRemains:
 
     def test_an_organization_without_an_org_admin_can_be_changed(self, sara):
         with changes.change(sara) as ch:
-            groups.create(ch, name_en="x")
+            teams.create(ch, name_en="x")
 
 
 def test_a_grant_that_was_taken_back_gives_no_reach(omar, web):

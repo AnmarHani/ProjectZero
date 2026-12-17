@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from orgdesk.core import notify
 from orgdesk.core.permissions import BUILTIN_ROLES
-from orgdesk.org import access, audience, changes, departments, grants, groups, people, projector, roles
+from orgdesk.org import access, audience, changes, departments, grants, people, projector, roles, teams
 from orgdesk.org.models import Department, Grant
 from orgdesk.org.projector_tasks import reconcile
 from orgdesk.tests.give import EVERYONE, ORG, give, take
@@ -111,21 +111,21 @@ class TestOneRowForEachPersonAndProject:
             raise ZeroDivisionError
         assert memberships(sara) == []
 
-    def test_for_every_member_of_a_group_and_of_a_department(self, change, sara, omar, web, project):
+    def test_for_every_member_of_a_team_and_of_a_department(self, change, sara, omar, web, project):
         app = project("APP")
         with change() as ch:
-            group = groups.create(ch, name_en="Design")
+            team = teams.create(ch, name_en="Design")
             department = departments.create(ch, code="IT", name_en="IT")
-            grant(ch, [{"kind": "group", "id": group.id}], "member", web)
+            grant(ch, [{"kind": "team", "id": team.id}], "member", web)
             grant(ch, [{"kind": "department", "id": department.id}], "viewer", app)
         with change() as ch:
             for user in (sara, omar):
-                groups.add_member(ch, group, user)
+                teams.add_member(ch, team, user)
                 departments.add_member(ch, department, user)
         for user in (sara, omar):
             assert (memberships(user, web), memberships(user, app)) == ([(15, True)], [(5, True)])
         with change() as ch:
-            groups.remove_member(ch, group, sara)
+            teams.remove_member(ch, team, sara)
             departments.remove_member(ch, department, omar)
         assert (memberships(sara, web), memberships(sara, app)) == ([(15, False)], [(5, True)])
         assert (memberships(omar, web), memberships(omar, app)) == ([(15, True)], [(5, False)])

@@ -103,7 +103,7 @@ ticket, issue, workflow, SLA, delegate, deputy, permission denied, invalid, subm
 | Resolver             | المنفّذ         | Stand-in              | البديل                    |
 | Approval chain       | سلسلة الموافقات | Approval step         | خطوة الموافقة             |
 | Queue                | قائمة القسم     | Time target           | المدة المستهدفة           |
-| Department           | قسم             | Group                 | مجموعة                    |
+| Department           | قسم             | Team                  | فريق                      |
 | Manager              | المدير المباشر  | Department manager    | مدير القسم                |
 | Org admin            | مسؤول المؤسسة   | Emergency access      | الوصول الطارئ             |
 | Task                 | مهمة            | Personal task         | مهمة شخصية                |

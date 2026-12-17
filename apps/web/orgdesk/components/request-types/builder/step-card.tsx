@@ -62,7 +62,7 @@ export const StepCard = observer(function StepCard(props: Props) {
         <OrgdeskAudiencePicker
           label={t("od-request-types:approval.who")}
           error={problemIn(["step_without_approver", "approver_gone"])}
-          kinds={["role", "person", "group"]}
+          kinds={["role", "person", "team"]}
           value={entriesOf(step)}
           onChange={(entries) => onChange({ approvers: toApprovers(entries) })}
         />

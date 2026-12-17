@@ -10,7 +10,7 @@ from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 
 from orgdesk.core.errors import not_found_response
-from orgdesk.org import changes, groups
+from orgdesk.org import changes, teams
 from orgdesk.req import events, service, types, visibility
 from orgdesk.req.models import Assignment, Request, Step
 from orgdesk.tests.desk import (  # noqa: F401
@@ -147,11 +147,11 @@ def test_the_route_without_steps(desk):  # noqa: F811
 def test_what_is_said_before_sending(desk, staff, laptop, make_user):  # noqa: F811
     """The steps as they were written. Once it is sent, the people who were worked out."""
     with changes.change(desk.it.queue_project.created_by, "test") as ch:
-        team = groups.create(ch, name_en="Finance approvers")
+        team = teams.create(ch, name_en="Finance approvers")
         for user in (staff["Huda"], make_user("gone@example.com")):
-            groups.add_member(ch, team, user)
+            teams.add_member(ch, team, user)
     User.objects.filter(email="gone@example.com").update(is_active=False)
-    lines = [REQUESTERS_MANAGER, DEPARTMENT_MANAGER, person(staff["Huda"]), {"kind": "group", "id": str(team.id)}]
+    lines = [REQUESTERS_MANAGER, DEPARTMENT_MANAGER, person(staff["Huda"]), {"kind": "team", "id": str(team.id)}]
     type = publish(
         desk.mona,
         desk.it,
@@ -307,11 +307,11 @@ class TestNamingOneself:
         assert call("POST", f"request-types/{type.id}/publish/", {"reason": "I pay for it"}).status_code == 200
         return [(line["kind"], line["id"], line["label"]) for line in response.json()["details"]["grows"]]
 
-    def test_by_name_or_through_a_group(self, desk, staff):  # noqa: F811
+    def test_by_name_or_through_a_team(self, desk, staff):  # noqa: F811
         with changes.change(desk.mona, "test") as ch:
-            team = groups.create(ch, name_en="Finance approvers")
-            groups.add_member(ch, team, desk.mona)
-        line, of_team = ("approves", str(desk.laptop.id), "IT"), {"kind": "group", "id": str(team.id)}
+            team = teams.create(ch, name_en="Finance approvers")
+            teams.add_member(ch, team, desk.mona)
+        line, of_team = ("approves", str(desk.laptop.id), "IT"), {"kind": "team", "id": str(team.id)}
         type = desk.laptop
         assert self.grows(desk, type, with_steps(step("one", person(staff["Huda"]), DEPARTMENT_MANAGER))) == []
         assert self.grows(desk, type, with_steps(step("one", of_team))) == [line]
@@ -320,10 +320,10 @@ class TestNamingOneself:
 
 
 @pytest.mark.fr("FR-03.1")
-def test_a_group_that_approves_is_not_deleted(desk, staff):  # noqa: F811
+def test_a_team_that_approves_is_not_deleted(desk, staff):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
-        team = groups.create(ch, name_en="Finance approvers")
-        groups.add_member(ch, team, staff["Huda"])
+        team = teams.create(ch, name_en="Finance approvers")
+        teams.add_member(ch, team, staff["Huda"])
     grant = give(staff["Adam"], "org_admin", ORG)
     use = {
         "kind": "request_type",
@@ -338,13 +338,13 @@ def test_a_group_that_approves_is_not_deleted(desk, staff):  # noqa: F811
             if publish:
                 types.publish(ch, desk.laptop)
 
-    of_team, of_huda = step("one", {"kind": "group", "id": str(team.id)}), step("one", person(staff["Huda"]))
+    of_team, of_huda = step("one", {"kind": "team", "id": str(team.id)}), step("one", person(staff["Huda"]))
     call = caller(staff["Adam"])
     for steps, publishes in ((of_team, False), (of_team, True), (of_huda, False)):
         save(steps, publish=publishes)
-        response = call("DELETE", f"groups/{team.id}/")
-        assert refusal(response) == (409, "group_in_use")
+        response = call("DELETE", f"teams/{team.id}/")
+        assert refusal(response) == (409, "team_in_use")
         assert response.json()["details"] == {"uses": [use], "hidden": {}}
     save(of_huda)
-    assert call("DELETE", f"groups/{team.id}/").status_code == 204
+    assert call("DELETE", f"teams/{team.id}/").status_code == 204
     take(grant)

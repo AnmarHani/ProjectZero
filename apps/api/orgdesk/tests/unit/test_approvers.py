@@ -4,8 +4,8 @@
 
 import pytest
 
-from orgdesk.org import changes, groups, people
-from orgdesk.org.models import Person
+from orgdesk.org import changes, people, teams
+from orgdesk.org.models import Person, Team
 from orgdesk.req import approvers
 from orgdesk.tests.desk import (  # noqa: F401
     DEPARTMENT_MANAGER,
@@ -48,12 +48,12 @@ def leave(*users):
     User.objects.filter(id__in=[user.id for user in users]).update(is_active=False)
 
 
-def group(desk, *members):  # noqa: F811
+def a_team(desk, *members):  # noqa: F811
     with changes.change(desk.it.queue_project.created_by, "test") as ch:
-        made = groups.create(ch, name_en="Finance approvers")
+        made = teams.create(ch, name_en=f"Approvers {Team.objects.count() + 1}")
         for member in members:
-            groups.add_member(ch, made, member)
-    return {"kind": "group", "id": str(made.id)}
+            teams.add_member(ch, made, member)
+    return {"kind": "team", "id": str(made.id)}
 
 
 def asked(request, *lines, rule="all"):
@@ -68,18 +68,18 @@ def chosen(*names):
     return list(names), False, False
 
 
-def test_people_groups_and_roles(desk, staff, request_):  # noqa: F811
+def test_people_teams_and_roles(desk, staff, request_):  # noqa: F811
     assert asked(request_, person(desk.omar)) == chosen("Omar")
-    assert asked(request_, group(desk, staff["Huda"], desk.omar)) == chosen("Huda", "Omar")
+    assert asked(request_, a_team(desk, staff["Huda"], desk.omar)) == chosen("Huda", "Omar")
     assert asked(request_, REQUESTERS_MANAGER) == chosen("Lina")
     assert asked(request_, DEPARTMENT_MANAGER) == chosen("Mona")
-    everyone = [group(desk, staff["Huda"]), person(desk.omar), REQUESTERS_MANAGER, DEPARTMENT_MANAGER]
+    everyone = [a_team(desk, staff["Huda"]), person(desk.omar), REQUESTERS_MANAGER, DEPARTMENT_MANAGER]
     assert asked(request_, *everyone) == chosen("Huda", "Lina", "Mona", "Omar")
 
 
 def test_one_person_reached_twice_is_asked_once(desk, staff, request_):  # noqa: F811
     """And every line that leads to them is kept."""
-    team = group(desk, staff["Lina"])
+    team = a_team(desk, staff["Lina"])
     found = approvers.resolve(
         step("one", person(staff["Lina"]), team, REQUESTERS_MANAGER, REQUESTERS_MANAGER), request_
     )
@@ -100,13 +100,13 @@ class TestOwnRequest:
         give(desk.omar, "department_manager", {"department": desk.it.id})
         assert asked(mine, DEPARTMENT_MANAGER) == chosen("Huda", "Omar")
 
-    def test_in_a_group_the_others_decide(self, desk, staff, request_):  # noqa: F811
-        assert asked(request_, group(desk, desk.sara, desk.omar)) == chosen("Omar")
+    def test_in_a_team_the_others_decide(self, desk, staff, request_):  # noqa: F811
+        assert asked(request_, a_team(desk, desk.sara, desk.omar)) == chosen("Omar")
 
-    def test_alone_in_a_group_their_manager_decides(self, desk, staff, request_):  # noqa: F811
-        team = group(desk, desk.sara)
+    def test_alone_in_a_team_their_manager_decides(self, desk, staff, request_):  # noqa: F811
+        team = a_team(desk, desk.sara)
         assert asked(request_, team) == chosen("Lina")
-        gone = group(desk, desk.sara, staff["Huda"])
+        gone = a_team(desk, desk.sara, staff["Huda"])
         leave(staff["Huda"])
         assert asked(request_, gone) == chosen("Lina"), "whoever left is not one of the others"
 
@@ -115,14 +115,14 @@ class TestOwnRequest:
         for_sara = as_if(request_, submitted_by=staff["Lina"])
         assert asked(for_sara, REQUESTERS_MANAGER) == chosen("Huda")
         assert asked(for_sara, person(staff["Lina"]), person(desk.sara)) == chosen("Huda")
-        assert asked(for_sara, group(desk, desk.sara, staff["Lina"], desk.omar)) == chosen("Omar")
+        assert asked(for_sara, a_team(desk, desk.sara, staff["Lina"], desk.omar)) == chosen("Omar")
 
     def test_whatever_else_they_are(self, desk, staff, request_):  # noqa: F811
         """As the only manager of the department and the only org admin, with a manager who is the other one."""
         give(desk.sara, "department_manager", {"department": desk.it.id})
         give(desk.sara, "org_admin", ORG)
         leave(desk.mona, staff["Adam"], staff["Lina"])
-        assert asked(request_, person(desk.sara), DEPARTMENT_MANAGER, group(desk, desk.sara)) == ([], False, True)
+        assert asked(request_, person(desk.sara), DEPARTMENT_MANAGER, a_team(desk, desk.sara)) == ([], False, True)
 
 
 @pytest.mark.fr("FR-12.11")
@@ -131,7 +131,7 @@ class TestNobodyLeft:
         leave(desk.omar)
         assert asked(request_, person(desk.omar)) == (["Mona"], True, False)
         assert asked(request_, person(desk.omar), person(staff["Huda"])) == chosen("Huda"), "one is enough"
-        assert asked(request_, {"kind": "group", "id": str(desk.it.id)}) == (["Mona"], True, False), "it is gone"
+        assert asked(request_, {"kind": "team", "id": str(desk.it.id)}) == (["Mona"], True, False), "it is gone"
         manage(desk.sara, None)
         assert asked(request_, REQUESTERS_MANAGER) == (["Mona"], True, False)
         assert asked(request_, person(desk.sara)) == (["Mona"], True, False), "she has no manager"
@@ -153,8 +153,8 @@ class TestNobodyLeft:
 
 
 def test_settle_keeps_those_who_can_still_decide(desk, staff, request_):  # noqa: F811
-    """For a step that starts later. Who was worked out stays after leaving the group or the role."""
-    line = {"kind": "group", "id": "x"}
+    """For a step that starts later. Who was worked out stays after leaving the team or the role."""
+    line = {"kind": "team", "id": "x"}
     both = [(desk.omar.id, line), (staff["Huda"].id, line)]
     assert approvers.settle(both, request_).people.keys() == {desk.omar.id, staff["Huda"].id}
     leave(desk.omar)

@@ -13,7 +13,7 @@ from django.utils import timezone
 from orgdesk.core import audit, i18n
 from orgdesk.core.audit import read, views
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.org import audience, changes, departments, grants, groups, people, roles
+from orgdesk.org import audience, changes, departments, grants, people, roles, teams
 from orgdesk.tests.give import ORG, give, lend
 from plane.db.models import Issue, Project, State
 
@@ -171,10 +171,10 @@ def test_the_other_filters_apply_to_hidden_entries_too(ask, export, huda, web, d
 
 def test_the_size_of_a_page_does_not_give_hidden_entries_away(ask, huda, sara, web, deleted):
     for _ in range(3):
-        write("group.created", sara)
+        write("team.created", sara)
         write("work_item.deleted", sara, target_id=uuid.uuid4(), target_ref="WEB-2", project_id=web.id)
     page = ask(huda, actor=sara.id, per_page=2)
-    assert [entry["action"] for entry in page["results"]] == ["group.created"] * 2
+    assert [entry["action"] for entry in page["results"]] == ["team.created"] * 2
     assert (page["total_count"], page["next_page_results"]) == (3, True)
     rest = ask(huda, actor=sara.id, per_page=2, cursor=page["next_cursor"])
     assert (len(rest["results"]), rest["next_page_results"]) == (1, False)
@@ -237,9 +237,9 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
     """The org admin gives roles in a project without being told which one. Who only reads the log is told less."""
     lina = person("Lina")
     with changes.change(huda, "She left") as ch:
-        design = groups.create(ch, name_en="Design", name_ar="التصميم")
-        groups.add_member(ch, design, lina)
-        both = audience.make([{"kind": "person", "id": sara.id}, {"kind": "group", "id": design.id}])
+        design = teams.create(ch, name_en="Design", name_ar="التصميم")
+        teams.add_member(ch, design, lina)
+        both = audience.make([{"kind": "person", "id": sara.id}, {"kind": "team", "id": design.id}])
         grants.grant(ch, roles.builtin("viewer"), both, web.place)
         people.set_manager(ch, lina.od_person, sara)
 
@@ -250,11 +250,11 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
     assert [entry["sentence"] for entry in by_huda.values()] == [
         "Huda changed the manager of Lina.",
         "Huda gave the role Viewer in a project to Design, Sara.",
-        "Huda added Lina to the group Design.",
-        "Huda created the group Design.",
+        "Huda added Lina to the team Design.",
+        "Huda created the team Design.",
     ]
-    assert by_omar["grant.created"]["sentence"] == "Huda gave the role Viewer in Website to Sara, a group."
-    assert by_omar["group.member_added"]["sentence"] == "Huda added Lina to a group."
+    assert by_omar["grant.created"]["sentence"] == "Huda gave the role Viewer in Website to Sara, a team."
+    assert by_omar["team.member_added"]["sentence"] == "Huda added Lina to a team."
     granted = {value["key"]: value["value"] for value in by_huda["grant.created"]["after"]}
     assert granted == {
         "role_id": "Viewer",
@@ -269,24 +269,24 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
 
 def test_values_with_parts(ask, huda, sara, web):
     with changes.change(huda) as ch:
-        design = groups.create(ch, name_en="Design")
+        design = teams.create(ch, name_en="Design")
     viewer = roles.builtin("viewer").id
     place = {"project": str(web.id)}
     link = {"title_en": "Help", "title_ar": "", "url": "https://help.example.com"}
-    after = {"manager": sara.id, "groups": [design.id], "grants": [{"role": viewer, "place": place}]}
+    after = {"manager": sara.id, "teams": [design.id], "grants": [{"role": viewer, "place": place}]}
     write("person.invited", huda, after=after)
     write("invitation.accepted", huda, after={"user_id": sara.id, "left_out": [design.id, uuid.uuid4()]})
     write("branding.changed", huda, after={"help_links": [link], "favicon": True, "product_name": "Desk"})
     grown = [
         {"kind": "permissions", "place": place, "permissions": ["project.read"]},
-        {"kind": "group", "id": design.id},
+        {"kind": "team", "id": design.id},
         {"kind": "manages", "id": sara.id},
     ]
     write("access.self_granted", huda, target_id=huda.id, reason="Cover", after={"grows": grown})
     found = {entry["action"]: entry["after"] for entry in ask(huda)["results"]}
     values = {action: {value["key"]: value["value"] for value in after} for action, after in found.items() if after}
     assert values == {
-        "person.invited": {"manager": "Sara", "groups": ["Design"], "grants": ["Viewer, a project"]},
+        "person.invited": {"manager": "Sara", "teams": ["Design"], "grants": ["Viewer, a project"]},
         "invitation.accepted": {"user_id": "Sara", "left_out": ["Design", "something whose name is not shown"]},
         "branding.changed": {
             "help_links": ["https://help.example.com, Help"],
@@ -294,7 +294,7 @@ def test_values_with_parts(ask, huda, sara, web):
             "product_name": "Desk",
         },
         "access.self_granted": {
-            "grows": ["Permissions: a project, project.read", "Group: Design", "Manages: Sara"],
+            "grows": ["Permissions: a project, project.read", "Team: Design", "Manages: Sara"],
         },
     }
 
@@ -339,9 +339,9 @@ def test_every_action_is_offered_as_a_filter(ask, huda, person):
 def test_the_cost_does_not_grow_with_the_entries(ask, huda, person, web, django_assert_max_num_queries):
     def more(number):
         with changes.change(huda, "x") as ch:
-            group = groups.create(ch, name_en=f"Group {number}")
-            groups.add_member(ch, group, person(f"P{number}"))
-            grants.grant(ch, roles.builtin("viewer"), audience.make([{"kind": "group", "id": group.id}]), web.place)
+            team = teams.create(ch, name_en=f"Team {number}")
+            teams.add_member(ch, team, person(f"P{number}"))
+            grants.grant(ch, roles.builtin("viewer"), audience.make([{"kind": "team", "id": team.id}]), web.place)
 
     more(0)
     with django_assert_max_num_queries(60) as one:
@@ -357,19 +357,19 @@ def test_the_cost_does_not_grow_with_the_entries(ask, huda, person, web, django_
 
 def test_what_can_be_asked_for(ask, huda, sara):
     with changes.change(huda) as ch:
-        design = groups.create(ch, name_en="Design")
-        groups.create(ch, name_en="Sales")
+        design = teams.create(ch, name_en="Design")
+        teams.create(ch, name_en="Sales")
         it = departments.create(ch, code="IT", name_en="IT")
-    write("group.deleted", sara)
+    write("team.deleted", sara)
 
     def found(**filters):
         return [entry["action"] for entry in ask(huda, **filters)["results"]]
 
-    assert found() == ["group.deleted", "department.created", "group.created", "group.created"], "the newest first"
-    assert found(actor=sara.id) == ["group.deleted"]
-    assert found(target=f"group:{design.id}") == ["group.created"]
+    assert found() == ["team.deleted", "department.created", "team.created", "team.created"], "the newest first"
+    assert found(actor=sara.id) == ["team.deleted"]
+    assert found(target=f"team:{design.id}") == ["team.created"]
     assert found(place=f'{{"department": "{it.id}"}}') == ["department.created"]
-    assert found(place='{"organization": true}') == ["group.deleted", "group.created", "group.created"]
+    assert found(place='{"organization": true}') == ["team.deleted", "team.created", "team.created"]
     assert found(**{"from": (timezone.now() + timedelta(hours=1)).isoformat()}) == []
     assert found(action="", actor="", to=timezone.now().isoformat()) == found(), "an empty filter is none"
     for name, value in {"actor": "x", "action": "x.y", "place": "{}", "from": "x", "to": "x", "ip": "x"}.items():
@@ -391,9 +391,9 @@ def test_a_hidden_entry_has_empty_cells_in_the_file(export, huda, omar, deleted)
 
 @pytest.mark.fr("FR-06.6")
 def test_an_export_is_recorded_with_its_filters(ask, export, huda, sara):
-    write("group.created", sara)
+    write("team.created", sara)
     [row] = export(huda, actor=sara.id, **{"from": "2026-01-01T00:00:00Z"})
-    assert row["sentence"] == "Sara created a group.", "without the entry about this export"
+    assert row["sentence"] == "Sara created a team.", "without the entry about this export"
     entry = ask(huda)["results"][0]
     assert entry["sentence"] == "Huda exported the audit log."
     assert {value["label"]: value["value"] for value in entry["after"]} == {
@@ -415,7 +415,7 @@ def test_the_cells_are_texts_and_no_formulas(export, huda, person):
 def test_a_file_has_a_limit(ask, huda, sara, monkeypatch):
     monkeypatch.setattr(views, "MOST_ROWS", 1)
     for _ in range(2):
-        write("group.created", sara)
+        write("team.created", sara)
     client = Client()
     client.force_login(huda)
     answer = client.get(f"{URL}export/")

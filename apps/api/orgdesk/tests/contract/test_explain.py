@@ -11,7 +11,7 @@ from django.utils import timezone
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes
 from orgdesk.org.access.explain import explain
-from orgdesk.org.models import Department, Grant, Group
+from orgdesk.org.models import Department, Grant, Team
 from orgdesk.tests.give import EVERYONE, ORG, give, lend
 from plane.db.models import Issue, Project, State
 
@@ -71,10 +71,10 @@ def it(sara):
 
 
 @pytest.fixture
-def group(sara):
-    """A group with Sara in it."""
+def team(sara):
+    """A team with Sara in it."""
     with changes.automatic():
-        made = Group.objects.create(name_en="Design", name_ar="التصميم")
+        made = Team.objects.create(name_en="Design", name_ar="التصميم")
         made.members.create(user=sara)
     return made
 
@@ -89,9 +89,9 @@ def reasons(response):
 
 
 class TestPlace:
-    def test_one_reason_for_each_way_in(self, ask, omar, sara, web, it, group, make_user):
+    def test_one_reason_for_each_way_in(self, ask, omar, sara, web, it, team, make_user):
         give(omar, "project_manager", web)
-        both = [{"kind": "person", "id": sara.id}, {"kind": "group", "id": group.id}]
+        both = [{"kind": "person", "id": sara.id}, {"kind": "team", "id": team.id}]
         given = give(both, "member", web)
         with changes.automatic():
             Grant.objects.filter(id=given.id).update(created_by=omar)
@@ -103,8 +103,8 @@ class TestPlace:
 
         shown = reasons(ask("access/explain/", person=sara.id, place=web))
         assert sorted((reason["role"]["key"], reason["via"]["kind"], reason["via"]["label"]) for reason in shown) == [
-            ("member", "group", "Design"),
             ("member", "person", "Sara"),
+            ("member", "team", "Design"),
             ("viewer", "department", "IT"),
             ("viewer", "everyone", "Everyone"),
         ]
@@ -218,13 +218,13 @@ class TestItem:
 
 
 @pytest.mark.fr("FR-03")
-class TestGroupUsage:
+class TestTeamUsage:
     @pytest.mark.fr("FR-04.13")
-    def test_names_what_the_caller_may_see_and_counts_the_rest(self, ask, omar, group, web, it, project):
+    def test_names_what_the_caller_may_see_and_counts_the_rest(self, ask, omar, team, web, it, project):
         give(omar, "org_admin", ORG)
-        address = f"groups/{group.id}/usage/"
+        address = f"teams/{team.id}/usage/"
         assert ask(address).json() == {"uses": [], "hidden": {}}
-        everybody = [{"kind": "group", "id": group.id}]
+        everybody = [{"kind": "team", "id": team.id}]
         app = {"project": str(project("App").id)}
         for role, place in (("member", web), ("viewer", app), ("project_manager", app)):
             give(everybody, role, place)
@@ -240,17 +240,20 @@ class TestGroupUsage:
         website = {"kind": "grant", "place": web, "role": "Member", "label": "Website"}
         assert ask(address).json() == {"uses": [website, department], "hidden": {"project": 2}}
 
-    def test_is_for_those_who_manage_groups(self, ask, omar, group):
-        for id in (group.id, uuid.uuid4()):
-            assert refusal(ask(f"groups/{id}/usage/")) == (403, "forbidden")
+    def test_is_for_those_who_manage_teams(self, ask, omar, team):
+        for id in (team.id, uuid.uuid4()):
+            assert refusal(ask(f"teams/{id}/usage/")) == (404, "not_found")
+        with changes.automatic():
+            team.members.create(user=omar)
+        assert refusal(ask(f"teams/{team.id}/usage/")) == (403, "forbidden")
         give(omar, ["org.groups.manage"], ORG)
-        assert refusal(ask(f"groups/{uuid.uuid4()}/usage/")) == (404, "not_found")
+        assert refusal(ask(f"teams/{uuid.uuid4()}/usage/")) == (404, "not_found")
 
-    def test_is_shown_when_a_group_in_use_cannot_be_deleted(self, ask, omar, group, web):
+    def test_is_shown_when_a_team_in_use_cannot_be_deleted(self, ask, omar, team, web):
         give(omar, ["org.groups.manage"], ORG)
-        give([{"kind": "group", "id": group.id}], "member", web)
+        give([{"kind": "team", "id": team.id}], "member", web)
         client = Client()
         client.force_login(omar)
-        response = client.delete(f"/api/od/groups/{group.id}/")
-        assert refusal(response) == (409, "group_in_use")
+        response = client.delete(f"/api/od/teams/{team.id}/")
+        assert refusal(response) == (409, "team_in_use")
         assert response.json()["details"] == {"uses": [], "hidden": {"project": 1}}

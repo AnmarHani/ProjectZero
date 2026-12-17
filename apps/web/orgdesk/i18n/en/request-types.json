@@ -129,8 +129,8 @@
     "dropdown_without_options": "A choice needs at least one option.",
     "empty_form": "The form needs at least one question.",
     "step_without_name": "A step needs a name.",
-    "step_without_approver": "A step needs at least one person, group or manager who decides.",
-    "approver_gone": "Someone in this step is deactivated, or the group was deleted. Remove them here."
+    "step_without_approver": "A step needs at least one person, team or manager who decides.",
+    "approver_gone": "Someone in this step is deactivated, or the team was deleted. Remove them here."
   },
   "publish": {
     "button": "Publish",

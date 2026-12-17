@@ -9,7 +9,7 @@ from django.test import Client, RequestFactory
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import not_found_response
 from orgdesk.items.field_models import Field, FieldOption, ItemType
-from orgdesk.org import changes, departments, groups
+from orgdesk.org import changes, departments, teams
 from orgdesk.req import types
 from orgdesk.req.models import RequestType, TypeVersion
 from orgdesk.tests.give import EVERYONE, ORG, give
@@ -223,7 +223,7 @@ class TestType:
             {"draft": draft(chain={"steps": [{"name": "Manager"}]})},
             {"people": {"viewers": None}},
             {"people": {"viewers": [{"kind": "person"}]}},
-            {"people": {"viewers": [{"kind": "group", "id": str(uuid.uuid4())}]}},
+            {"people": {"viewers": [{"kind": "team", "id": str(uuid.uuid4())}]}},
         ],
     )
     def test_what_is_not_understood_changes_nothing(self, call, address, change):
@@ -340,8 +340,8 @@ MANAGER = {"kind": "role", "role": "requester_manager"}
 class TestSteps:
     def test_are_kept_as_they_were_written(self, call, address, omar, it, workspace):
         with changes.change(workspace.owner) as ch:
-            group = groups.create(ch, name_en="Finance")
-        mixed = [person(omar), {"kind": "group", "id": str(group.id)}, {"kind": "role", "role": "department_manager"}]
+            team = teams.create(ch, name_en="Finance")
+        mixed = [person(omar), {"kind": "team", "id": str(team.id)}, {"kind": "role", "role": "department_manager"}]
         written = with_steps(step("st1", MANAGER), step("st2", *mixed, rule="any"), step("st3", name=both("")))
         saved = call("PATCH", address, {"draft": written})
         assert saved.status_code == 200, saved.content
@@ -378,7 +378,7 @@ class TestSteps:
     def test_publishing_says_what_is_missing_in_which_step(self, call, address, omar, sara, make_user):
         gone = make_user("gone@example.com")
         steps = [step("st1", MANAGER, person(sara)), step("st2", name=both(" ")), step("st3", person(gone))]
-        steps.append(step("st4", {"kind": "group", "id": str(uuid.uuid4())}))
+        steps.append(step("st4", {"kind": "team", "id": str(uuid.uuid4())}))
         ready(call, address, omar, with_steps(*steps))
         type(gone).objects.filter(id=gone.id).update(is_active=False)
         assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [
@@ -454,16 +454,16 @@ class TestPublish:
 class TestPeople:
     def test_each_list_is_changed_alone(self, call, address, omar, it, sara):
         with changes.change(sara) as ch:
-            group = groups.create(ch, name_en="Approvers")
-        of_group, of_it = {"kind": "group", "id": str(group.id)}, {"kind": "department", "id": str(it.id)}
+            team = teams.create(ch, name_en="Approvers")
+        of_team, of_it = {"kind": "team", "id": str(team.id)}, {"kind": "department", "id": str(it.id)}
 
         def lists(**people):
             response = call("PATCH", address, {"people": people})
             assert response.status_code == 200, response.content
             return [response.json()["people"][name] for name in ("requesters", "resolvers", "viewers")]
 
-        requesters = [{**of_it, "label": "IT"}, {**of_group, "label": "Approvers"}]
-        assert lists(requesters=[of_group, of_it, of_group]) == [requesters, [], []]
+        requesters = [{**of_it, "label": "IT"}, {**of_team, "label": "Approvers"}]
+        assert lists(requesters=[of_team, of_it, of_team]) == [requesters, [], []]
         viewers = [{**person(omar), "label": "Omar"}]
         assert lists(viewers=[person(omar)]) == [requesters, [], viewers]
         assert lists(requesters=[]) == [[], [], viewers]
@@ -497,29 +497,29 @@ class TestPeople:
         assert call("PATCH", address, change).status_code == 200, "nothing more than before"
 
     @pytest.mark.fr("FR-04.12")
-    def test_also_by_name_besides_a_group(self, call, address, sara):
+    def test_also_by_name_besides_a_team(self, call, address, sara):
         with changes.change(sara, "test") as ch:
-            group = groups.create(ch, name_en="Team")
-            groups.add_member(ch, group, sara)
-        team = {"kind": "group", "id": str(group.id)}
+            team = teams.create(ch, name_en="Team")
+            teams.add_member(ch, team, sara)
+        team = {"kind": "team", "id": str(team.id)}
         assert refusal(call("PATCH", address, {"people": {"viewers": [team]}})) == (422, "reason_required")
         call("PATCH", address, {"people": {"viewers": [team]}, "reason": "x"})
         with_name = {"people": {"viewers": [team, person(sara)]}}
-        assert refusal(call("PATCH", address, with_name)) == (422, "reason_required"), "it stays after the group"
+        assert refusal(call("PATCH", address, with_name)) == (422, "reason_required"), "it stays after the team"
 
     def test_requesting_is_no_access(self, call, address, sara):
         assert call("PATCH", address, {"people": {"requesters": [EVERYONE, person(sara)]}}).status_code == 200
 
     @pytest.mark.fr("FR-03.1")
-    def test_a_group_on_a_list_is_not_deleted(self, call, address, sara, it, make_user):
+    def test_a_team_on_a_list_is_not_deleted(self, call, address, sara, it, make_user):
         with changes.change(sara) as ch:
-            group = groups.create(ch, name_en="Approvers")
-        of_group = [{"kind": "group", "id": str(group.id)}]
-        call("PATCH", address, {"people": {"requesters": of_group, "viewers": of_group}})
+            team = teams.create(ch, name_en="Approvers")
+        of_team = [{"kind": "team", "id": str(team.id)}]
+        call("PATCH", address, {"people": {"requesters": of_team, "viewers": of_team}})
         admin = make_user("admin@example.com")
         give(admin, "org_admin", ORG)
-        response = caller(admin)("DELETE", f"groups/{group.id}/")
-        assert refusal(response) == (409, "group_in_use")
+        response = caller(admin)("DELETE", f"teams/{team.id}/")
+        assert refusal(response) == (409, "team_in_use")
         use = {"kind": "request_type", "place": {"department": str(it.id)}, "label": "IT"}
         assert response.json()["details"] == {
             "uses": [{**use, "role": "Can send requests"}, {**use, "role": "Can view requests"}],
@@ -527,7 +527,7 @@ class TestPeople:
         }
         assert "laptop" not in response.content.decode().lower(), "which types there are is for their managers"
         call("PATCH", address, {"people": {"requesters": [], "viewers": []}})
-        assert caller(admin)("DELETE", f"groups/{group.id}/").status_code == 204
+        assert caller(admin)("DELETE", f"teams/{team.id}/").status_code == 204
 
 
 @pytest.mark.fr("FR-06.1")

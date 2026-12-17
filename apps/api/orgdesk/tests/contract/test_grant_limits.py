@@ -9,9 +9,9 @@ from django.test import Client
 
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict
-from orgdesk.org import access, changes, departments, grants, groups, roles
+from orgdesk.org import access, changes, departments, grants, roles, teams
 from orgdesk.org.access import managers
-from orgdesk.org.models import Department, Grant, Group, Role
+from orgdesk.org.models import Department, Grant, Role, Team
 from orgdesk.tests.give import EVERYONE, ORG, give
 from plane.db.models import Project
 
@@ -56,13 +56,13 @@ def it(workspace):
 
 
 @pytest.fixture
-def group():
+def team():
     with changes.automatic():
-        return Group.objects.create(name_en="Design")
+        return Team.objects.create(name_en="Design")
 
 
-def in_group(group):
-    return [{"kind": "group", "id": group.id}]
+def in_team(team):
+    return [{"kind": "team", "id": team.id}]
 
 
 def person(user):
@@ -114,11 +114,11 @@ class TestGrant:
         assert call("POST", "grants/", mine | {"reason": "Handover"}).status_code == 201
         assert AuditEntry.objects.get(action="access.self_granted").reason == "Handover"
 
-    def test_of_a_role_in_the_organization_is_for_named_people(self, call, omar, sara, group, it):
+    def test_of_a_role_in_the_organization_is_for_named_people(self, call, omar, sara, team, it):
         give(omar, "org_admin", ORG)
         body = {"role": str(roles.builtin("org_admin").id), "place": ORG}
         for entry in (
-            {"kind": "group", "id": str(group.id)},
+            {"kind": "team", "id": str(team.id)},
             {"kind": "department", "id": str(it.id)},
             EVERYONE,
         ):
@@ -147,51 +147,51 @@ class TestMembership:
         assert call("POST", address, {"person": str(sara.id)}).status_code == 204
         assert access.tier(sara.id, web["project"]) == 15
 
-    def test_of_a_group_that_gives_more(self, call, omar, sara, web, it, group):
+    def test_of_a_team_that_gives_more(self, call, omar, sara, web, it, team):
         give(omar, ["org.groups.manage"], ORG)
-        give(in_group(group), "viewer", web)
-        give(in_group(group), "resolver", {"department": it.id})
-        address = f"groups/{group.id}/members/"
+        give(in_team(team), "viewer", web)
+        give(in_team(team), "resolver", {"department": it.id})
+        address = f"teams/{team.id}/members/"
         for key, place in (("project.read", web), ("dept.requests.resolve", {"department": it.id})):
             for who in (sara, omar):
                 assert refusal(call("POST", address, {"person": str(who.id)})) == (403, "confers_more_than_you_hold")
             give(omar, [key], place)
         assert call("POST", address, {"person": str(sara.id)}).status_code == 204
 
-    def test_changed_with_the_person(self, call, omar, sara, web, it, group):
+    def test_changed_with_the_person(self, call, omar, sara, web, it, team):
         """`org.people.manage` alone is enough to change where a person belongs."""
         give(omar, ["org.people.manage"], ORG)
         give([{"kind": "department", "id": it.id}], "department_manager", {"department": it.id})
-        give(in_group(group), "viewer", web)
+        give(in_team(team), "viewer", web)
         address = f"people/{sara.id}/"
         for body, details in (
             ({"departments": [str(it.id)]}, {"department": str(it.id)}),
-            ({"groups": [str(group.id)]}, {"group": str(group.id)}),
+            ({"teams": [str(team.id)]}, {"team": str(team.id)}),
         ):
             response = call("PATCH", address, body)
             assert refusal(response) == (403, "confers_more_than_you_hold")
             assert response.json()["details"] == details
         assert access.held(sara.id) == {}
         with changes.automatic():
-            group.members.create(user=sara)
-        kept = call("PATCH", address, {"groups": [str(group.id)], "locale": "ar"})
+            team.members.create(user=sara)
+        kept = call("PATCH", address, {"teams": [str(team.id)], "locale": "ar"})
         assert kept.status_code == 200, "a membership that stays is not given"
 
     @pytest.mark.fr("FR-04.12")
-    def test_of_oneself_asks_for_a_reason(self, call, omar, web, it, group):
+    def test_of_oneself_asks_for_a_reason(self, call, omar, web, it, team):
         give(omar, "org_admin", ORG)
-        give(in_group(group), "viewer", web)
+        give(in_team(team), "viewer", web)
         own = f"people/{omar.id}/"
         for method, path, body, kinds in (
-            ("POST", f"groups/{group.id}/members/", {"person": str(omar.id)}, ["group", "permissions"]),
-            ("PATCH", own, {"groups": [str(group.id)]}, ["group", "permissions"]),
+            ("POST", f"teams/{team.id}/members/", {"person": str(omar.id)}, ["permissions", "team"]),
+            ("PATCH", own, {"teams": [str(team.id)]}, ["permissions", "team"]),
             ("PATCH", own, {"departments": [str(it.id)]}, ["department"]),
         ):
             response = call(method, path, body)
             assert refusal(response) == (422, "reason_required")
             assert [line["kind"] for line in response.json()["details"]["grows"]] == kinds
         assert access.tier(omar.id, web["project"]) == 0
-        assert call("PATCH", own, {"groups": [str(group.id)], "reason": "Covering for Sara"}).status_code == 200
+        assert call("PATCH", own, {"teams": [str(team.id)], "reason": "Covering for Sara"}).status_code == 200
         assert access.tier(omar.id, web["project"]) == 5
 
 
@@ -261,20 +261,20 @@ class TestLast:
         assert call("DELETE", f"grants/{own.id}/").status_code == 204
 
     @pytest.mark.django_db(transaction=True)
-    def test_two_managers_removed_at_once(self, omar, sara, it, group):
-        """One through a grant and one through a group, in two connections."""
+    def test_two_managers_removed_at_once(self, omar, sara, it, team):
+        """One through a grant and one through a team, in two connections."""
         give(omar, "org_admin", ORG)
         there = {"department": it.id}
         given = give(sara, "department_manager", there)
-        give(in_group(group), "department_manager", there)
+        give(in_team(team), "department_manager", there)
         with changes.automatic():
-            group.members.create(user=omar)
+            team.members.create(user=omar)
         outcome = []
 
         def other():
             try:
                 with changes.change(omar) as ch:
-                    groups.remove_member(ch, group, omar)
+                    teams.remove_member(ch, team, omar)
             except Conflict as error:
                 outcome.append(error.code)
             finally:

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""The one way to change people, groups, departments, audiences, roles and grants.
+"""The one way to change people, teams, departments, audiences, roles and grants.
 
     with changes.change(request.user, reason) as ch:
         people.set_manager(ch, person, manager)

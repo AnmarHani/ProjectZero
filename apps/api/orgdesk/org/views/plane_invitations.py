@@ -14,7 +14,7 @@ from orgdesk.core.permissions import ORG_PEOPLE_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import changes, invitations, people
 from orgdesk.org.access import limits
-from orgdesk.org.models import Department, Group, Invitation, Role
+from orgdesk.org.models import Department, Invitation, Role, Team
 from orgdesk.org.views.grants import Place
 from plane.app.serializers import WorkSpaceMemberInvitePublicSerializer
 from plane.app.views.workspace.invite import WorkspaceInvitationsViewset
@@ -22,7 +22,7 @@ from plane.db.models import User
 
 MAX_PEOPLE = 500
 MAX_KB = 128
-COLUMNS = ("email", "manager_email", "groups", "departments", "locale")
+COLUMNS = ("email", "manager_email", "teams", "departments", "locale")
 
 
 class Address(serializers.Serializer):
@@ -39,7 +39,7 @@ class PresetGrant(serializers.Serializer):
 class NewInvitations(serializers.Serializer):
     emails = Address(many=True, allow_empty=False, max_length=MAX_PEOPLE)
     manager = serializers.PrimaryKeyRelatedField(queryset=people.active(), allow_null=True, required=False)
-    groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
+    teams = serializers.PrimaryKeyRelatedField(queryset=Team.objects.all(), many=True, required=False)
     departments = serializers.PrimaryKeyRelatedField(queryset=Department.objects.all(), many=True, required=False)
     grants = PresetGrant(many=True, required=False)
     locale = serializers.ChoiceField(LOCALES, allow_null=True, required=False)
@@ -100,7 +100,7 @@ class InvitationsView(OdAPIView, WorkspaceInvitationsViewset):
 
 
 class _Table:
-    """A file of people to invite, one in each row. Several groups or departments in a cell have `;` between them.
+    """A file of people to invite, one in each row. Several teams or departments in a cell have `;` between them.
 
     Everything wrong in it is found at once. What a cell holds is only compared and repeated as text, never run.
     """
@@ -115,7 +115,7 @@ class _Table:
         emails = {row["email"].lower() for _, row in cells} | {row["manager_email"].lower() for _, row in cells}
         self.accounts = set(User.objects.filter(email__in=emails).values_list("email", flat=True))
         self.people = {person.email: person for person in people.active().filter(email__in=emails)}
-        self.named = {Group: defaultdict(set), Department: defaultdict(set)}
+        self.named = {Team: defaultdict(set), Department: defaultdict(set)}
         for model, named in self.named.items():
             for row in model.objects.labelled(current_locale()):
                 for name in {row.name_en, row.name_ar, getattr(row, "code", "")} - {""}:
@@ -133,7 +133,7 @@ class _Table:
                 self._problem(number, "locale", locale, "row_not_a_language")
             preset = {
                 "manager": self.people.get(manager),
-                "groups": self._all(number, "groups", row, Group, "row_not_a_group"),
+                "teams": self._all(number, "teams", row, Team, "row_not_a_team"),
                 "departments": self._all(number, "departments", row, Department, "row_not_a_department"),
                 "locale": locale if locale in LOCALES else None,
             }
@@ -215,7 +215,7 @@ def _shown(row):
         "row": row["row"],
         "email": row["email"],
         "manager": manager and {"id": manager.id, "display_name": manager.display_name},
-        "groups": [{"id": group.id, "label": group.label} for group in preset["groups"]],
+        "teams": [{"id": team.id, "label": team.label} for team in preset["teams"]],
         "departments": [{"id": it.id, "code": it.code, "label": it.label} for it in preset["departments"]],
         "locale": preset["locale"],
     }

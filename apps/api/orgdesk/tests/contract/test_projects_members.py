@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.org import access, changes, projector, roles
-from orgdesk.org.models import Department, DepartmentMember, Grant, Group, GroupMember, Role
+from orgdesk.org.models import Department, DepartmentMember, Grant, Role, Team, TeamMember
 from orgdesk.tests.give import EVERYONE, ORG, give, take
 from plane.celery import app
 from plane.db.models import (
@@ -90,11 +90,11 @@ def members(web):
 
 @pytest.fixture
 def design(omar):
-    """A group with Omar in it."""
+    """A team with Omar in it."""
     with changes.automatic():
-        group = Group.objects.create(name_en="Design", name_ar="التصميم")
-        GroupMember.objects.create(group=group, user=omar.user)
-    return group
+        team = Team.objects.create(name_en="Design", name_ar="التصميم")
+        TeamMember.objects.create(team=team, user=omar.user)
+    return team
 
 
 def send(client, method, url, body=None):
@@ -274,8 +274,8 @@ class TestMembers:
             {"members": [{"member_id": "SARA", "role": 10}]},
             {"members": [{"member_id": "SARA", "role": True}]},
             {"members": [{"member_id": "SARA"}, {"member_id": str(uuid.uuid4()), "role": 5}]},
-            {"audience": {"kind": "group", "id": str(uuid.uuid4())}, "role": 5},
-            {"audience": {"kind": "group"}},
+            {"audience": {"kind": "team", "id": str(uuid.uuid4())}, "role": 5},
+            {"audience": {"kind": "team"}},
         ],
     )
     def test_a_body_that_does_not_fit_changes_nothing(self, manager, sara, members, body):
@@ -355,16 +355,16 @@ class TestWhoMayChangeThem:
 
 
 @pytest.mark.fr("FR-03.5")
-class TestGroupsAndDepartments:
-    def test_a_group_from_first_to_last(self, manager, omar, web, members, design):
-        added = send(manager, "POST", members, {"audience": {"kind": "group", "id": str(design.id)}, "role": 15})
+class TestTeamsAndDepartments:
+    def test_a_team_from_first_to_last(self, manager, omar, web, members, design):
+        added = send(manager, "POST", members, {"audience": {"kind": "team", "id": str(design.id)}, "role": 15})
         assert added.status_code == 201
         member = roles.builtin("member")
-        group = {"kind": "group", "id": str(design.id), "label": "Design"}
+        team = {"kind": "team", "id": str(design.id), "label": "Design"}
         assert added.json() == {
-            "id": str(Grant.objects.get(audience__entries__group=design).id),
+            "id": str(Grant.objects.get(audience__entries__team=design).id),
             "role": {"id": str(member.id), "key": "member", "name": {"en": "Member", "ar": "عضو", "label": "Member"}},
-            "audience": [group],
+            "audience": [team],
             "place": {"project": str(web.id)},
             "by": {"id": str(manager.user.id), "display_name": "huda"},
             "since": added.json()["since"],
@@ -373,23 +373,23 @@ class TestGroupsAndDepartments:
         answer = manager.get(f"{members}?audiences=true").json()
         assert answer["audiences"] == [added.json()]
         assert answer["results"] == manager.get(members).json()
-        assert rows(manager, members)[str(omar.user.id)]["od"]["via"] == [group | {"role": str(member.id)}]
+        assert rows(manager, members)[str(omar.user.id)]["od"]["via"] == [team | {"role": str(member.id)}]
 
         assert send(manager, "DELETE", f"/api/od/grants/{added.json()['id']}/").status_code == 204
         assert row(web, omar.user) == (15, False)
         assert manager.get(f"{members}?audiences=true").json()["audiences"] == []
 
     def test_a_person_in_one_is_removed_there_and_not_here(self, manager, omar, web, members, design):
-        give([{"kind": "group", "id": design.id}], "member", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "member", {"project": web.id})
         url = row_url(members, web, omar.user)
-        assert refusal(send(manager, "DELETE", url)) == (409, "access_through_group")
+        assert refusal(send(manager, "DELETE", url)) == (409, "access_through_team")
         assert row(web, omar.user) == (15, True)
 
         # What they have by name besides is taken, and the rest stays.
         assert send(manager, "PATCH", url, {"role": 20}).json()["role"] == 20
         both = rows(manager, members)[str(omar.user.id)]["od"]
         assert [role["key"] for role in both["roles"]] == ["member", "project_manager"]
-        assert [way["kind"] for way in both["via"]] == ["group", "person"]
+        assert [way["kind"] for way in both["via"]] == ["team", "person"]
         assert send(manager, "DELETE", url).status_code == 204
         assert row(web, omar.user) == (15, True)
 
@@ -404,9 +404,9 @@ class TestGroupsAndDepartments:
         assert [way["kind"] for way in shown[str(sara.user.id)]["od"]["via"]] == ["department", "everyone"]
         assert [way["kind"] for way in shown[str(omar.user.id)]["od"]["via"]] == ["everyone"]
 
-    def test_groups_are_named_only_to_those_who_decide(self, sara, omar, manager, web, members, design):
+    def test_teams_are_named_only_to_those_who_decide(self, sara, omar, manager, web, members, design):
         give(sara.user, "member", {"project": web.id})
-        give([{"kind": "group", "id": design.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "viewer", {"project": web.id})
         answer = sara.get(f"{members}?audiences=true")
         assert "Design" not in answer.content.decode() and str(design.id) not in answer.content.decode()
         assert answer.json()["audiences"] == []
@@ -416,7 +416,7 @@ class TestGroupsAndDepartments:
     def test_the_list_takes_the_same_queries_for_any_number(
         self, manager, person, web, members, design, django_assert_max_num_queries
     ):
-        give([{"kind": "group", "id": design.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "viewer", {"project": web.id})
         with CaptureQueriesContext(connection) as few:
             manager.get(members)
         for name in "abcde":

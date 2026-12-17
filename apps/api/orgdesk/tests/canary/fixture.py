@@ -19,11 +19,11 @@ from orgdesk.org.models import (
     Department,
     DepartmentMember,
     Folder,
-    Group,
-    GroupMember,
     Invitation,
     ProjectPlace,
     Role,
+    Team,
+    TeamMember,
 )
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
@@ -484,7 +484,7 @@ def _content(canary, side, project, author):
 
 
 def _own(canary, side, project, author, content):
-    """What the author of the project keeps for themselves, their department and group, a grant and an invitation."""
+    """What the author of the project keeps for themselves, their department and team, a grant and an invitation."""
 
     def private(name):
         return canary.mark(f"own_{side}", name)
@@ -560,11 +560,11 @@ def _own(canary, side, project, author, content):
         DepartmentMember.objects.create(department=department, user=author)
         place_folder = Folder.objects.create(department=department, name_en=canary.mark(f"folder_{side}", "folder"))
         ProjectPlace.objects.create(project=project, department=department, folder=place_folder)
-        group = Group.objects.create(name_en=canary.mark("group", f"group {side}"))
-        GroupMember.objects.create(group=group, user=author)
+        team = Team.objects.create(name_en=canary.mark(f"team_{side}", "team"), department=department)
+        TeamMember.objects.create(team=team, user=author)
         # Everybody signed in may read the names of roles, so this one is not a marker.
         role = Role.objects.create(name_en="Reader", place_type="project", tier=5, permissions=["project.read"])
-    grant = give([{"kind": "group", "id": group.id}], role, {"project": project.id})
+    grant = give([{"kind": "team", "id": team.id}], role, {"project": project.id})
 
     return {
         "workspace_view": own_view,
@@ -573,7 +573,7 @@ def _own(canary, side, project, author, content):
         "place_folder": place_folder,
         "personal_task": personal_task,
         "department": department,
-        "group": group,
+        "team": team,
         "role": role,
         "grant": grant,
         "invitation": invite,

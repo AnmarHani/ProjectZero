@@ -8,17 +8,17 @@ import { useProjectAccess } from "./use-project-access";
 
 type Props = { workspaceSlug: string; projectId: string };
 
-/** The groups and departments with a role in the project, below Plane's table of people. */
+/** The teams and departments with a role in the project, below Plane's table of people. */
 export const OrgdeskAudienceRows = observer(function OrgdeskAudienceRows({ workspaceSlug, projectId }: Props) {
   const { t } = useTranslation();
   const { audiences, reload } = useProjectAccess(workspaceSlug, projectId);
   if (!audiences?.length) return null;
   return (
-    <section className="flex flex-col gap-3 pt-8" aria-label={t("od-access:project.groups")}>
+    <section className="flex flex-col gap-3 pt-8" aria-label={t("od-access:project.teams")}>
       <SettingsHeading
         variant="h6"
-        title={t("od-access:project.groups")}
-        description={t("od-access:project.groups_about")}
+        title={t("od-access:project.teams")}
+        description={t("od-access:project.teams_about")}
       />
       <GrantsTable grants={audiences} onChanged={reload} />
     </section>

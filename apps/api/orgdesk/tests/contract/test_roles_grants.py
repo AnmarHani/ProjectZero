@@ -8,7 +8,7 @@ from django.test import Client
 
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.permissions import CATALOGUE
-from orgdesk.org import access, changes, departments, groups, roles
+from orgdesk.org import access, changes, departments, roles, teams
 from orgdesk.org.models import Grant, Role
 from orgdesk.tests.give import EVERYONE, ORG, give
 from plane.db.models import Project
@@ -175,14 +175,14 @@ class TestGrants:
     def test_the_audience_is_shown_by_name(self, call, omar, sara, web, it, django_assert_max_num_queries):
         give(omar, "org_admin", ORG)
         with changes.change(sara) as ch:
-            group = groups.create(ch, name_ar="التصميم")
-        everybody = [*person(sara), {"kind": "group", "id": str(group.id)}, EVERYONE]
+            team = teams.create(ch, name_ar="التصميم")
+        everybody = [*person(sara), {"kind": "team", "id": str(team.id)}, EVERYONE]
         everybody.append({"kind": "department", "id": it["department"]})
         body = {"role": str(roles.builtin("viewer").id), "audience": everybody, "place": web, "reason": "Open to all"}
         shown = call("POST", "grants/", body).json()["audience"]
         assert {entry["label"]: entry["kind"] for entry in shown} == {
             "Sara": "person",
-            "التصميم": "group",
+            "التصميم": "team",
             "Everyone": "everyone",
             "IT": "department",
         }
@@ -209,7 +209,7 @@ class TestGrants:
             ({"role": str(uuid.uuid4())}, "invalid"),
             ({"audience": []}, "invalid"),
             ({"audience": [{"kind": "person"}]}, "invalid"),
-            ({"audience": [{"kind": "group", "id": str(sara.id)}]}, "invalid"),
+            ({"audience": [{"kind": "team", "id": str(sara.id)}]}, "invalid"),
             ({"audience": [{"kind": "team", "id": str(sara.id)}]}, "invalid"),
             ({"place": {"project": "x"}}, "invalid"),
             ({"place": None}, "invalid"),

@@ -15,12 +15,12 @@ import type { TEntry, TEntryKind } from "@/orgdesk/services/access.service";
 
 const ICONS: Partial<Record<TEntryKind, IconGlyph>> = {
   everyone: GlobeOutline,
-  group: MembersOutline,
+  team: MembersOutline,
   department: HierarchyOutline,
   role: UserOutline,
 };
 
-/** Every group and department with its members, for those who put people on lists. */
+/** Every team and department with its members, for those who put people on lists. */
 export const useAudienceOptions = () => useSWR("od-audience-options", accessService.audienceOptions);
 
 /** The picture of a person, or the sign for what kind of audience it is. */
@@ -44,7 +44,7 @@ export function AudienceEntry({ entry }: { entry: TEntry }) {
   );
 }
 
-/** How many people a group or a department has, and who they are. */
+/** How many people a team or a department has, and who they are. */
 export const MemberCount = observer(function MemberCount({ of: name, ids }: { of: string; ids: string[] | undefined }) {
   const { t } = useTranslation();
   const { getUserDetails } = useMember();

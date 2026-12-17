@@ -1,7 +1,7 @@
 {
   "role.requester_manager": "Your manager",
   "role.department_manager": "Managers of {department}",
-  "group_decides": "Approves requests",
+  "team_decides": "Approves requests",
   "waiting": "Waiting for approval (step {number} of {of}: {name})",
   "blocked": "Waiting for approval (step {number} of {of}: {name}). Nobody can decide at this step yet.",
   "already_decided": "This step has already been decided.",

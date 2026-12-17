@@ -52,7 +52,7 @@ PARAMETERS = {
     "folder_id": "place_folder",
     "task_id": "personal_task",
     "department_id": "department",
-    "group_id": "group",
+    "team_id": "team",
     "role_id": "role",
     "grant_id": "grant",
     "type_id": "request_type",
@@ -154,7 +154,7 @@ BODIES = {
     "POST /export/": [{"date": "{today}"}],
     "POST api/od/ai/assistant/ask": [{"text": "How do I send a request?", "where": {"project": "{other.project}"}}],
     "POST api/od/grants/": [
-        {"role": "{role}", "audience": [{"kind": "group", "id": "{other.group}"}], "place": {"project": "{project}"}}
+        {"role": "{role}", "audience": [{"kind": "team", "id": "{other.team}"}], "place": {"project": "{project}"}}
     ],
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "POST api/od/departments/<uuid:department_id>/folders/": [{"name": {"en": "x"}}],
@@ -165,6 +165,8 @@ BODIES = {
         {"kind": "type", "id": "{request_type}", "department": "{department}", "before": "{place_folder}"},
         {"kind": "folder", "id": "{place_folder}", "department": "{department}", "before": "{project}"},
     ],
+    "PATCH api/od/teams/<uuid:team_id>/": [{"department": "{other.department}"}],
+    "PATCH api/od/teams/<uuid:team_id>/members/": [{"person": "{person}", "is_lead": True}],
     "PATCH api/od/request-types/<uuid:type_id>/": [{"admins_can_read": True}],
     "POST api/od/items/<str:number>/emergency-access/": [{"reason": "x"}],
     "POST api/od/requests/": [{"type": "{request_type}", "title": "x"}],
@@ -191,8 +193,8 @@ BODIES = {
 
 _FILE_ID = "It tells that a file with this ID exists. The ID is random and shown only with the file"
 _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and nothing of its content"
-_USES_OF_A_GROUP = (
-    "Whoever manages groups sees in how many closed places one is used, because that keeps it from deletion"
+_USES_OF_A_TEAM = (
+    "Whoever manages teams sees in how many closed places one is used, because that keeps it from deletion"
 )
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
@@ -230,8 +232,10 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "PATCH api/workspaces/<str:slug>/members/<uuid:pk>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
     ("org_admin_no_other_grant", "GET api/od/overview/"): "FR-04.8: how many tasks and members every project has",
-    ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
-    ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
+    ("org_admin_no_other_grant", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
+    ("org_admin_no_other_grant", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
+    ("manager_of_department_a", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
+    ("manager_of_department_a", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
     ("project_manager", "POST api/od/grants/"): "They may give it, and each new grant has another ID",
     ("requester", "POST api/od/requests/"): _MAY_ASK,
     ("resolver", "POST api/od/requests/"): _MAY_ASK,

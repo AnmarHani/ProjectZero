@@ -9,9 +9,9 @@ from django.test import Client
 from django.test.utils import CaptureQueriesContext
 
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.org import changes, departments, groups, projector
+from orgdesk.org import changes, departments, projector, teams
 from orgdesk.org.gate.disabled import DISABLED
-from orgdesk.org.models import Department, Group
+from orgdesk.org.models import Department, Team
 from orgdesk.tests.give import ORG, give
 from plane.celery import app
 from plane.db.models import Project, WorkspaceMember
@@ -76,14 +76,14 @@ def hr(db):
 
 @pytest.fixture
 def sara(person, admin, it, hr, web):
-    """In two departments and a group, with roles of her own and through a department."""
+    """In two departments and a team, with roles of her own and through a department."""
     sara = person("sara", "viewer", {"project": web.id})
     with changes.automatic():
-        unit = Group.objects.create(name_en="Approvers")
+        unit = Team.objects.create(name_en="Approvers")
     with changes.change(admin.user, "test") as ch:
         departments.add_member(ch, it, sara.user)
         departments.add_member(ch, hr, sara.user)
-        groups.add_member(ch, unit, sara.user)
+        teams.add_member(ch, unit, sara.user)
     give([{"kind": "department", "id": it.id}], "resolver", {"department": it.id})
     return sara
 
@@ -105,7 +105,7 @@ class TestList:
                 {"id": str(hr.id), "code": "HR", "label": "Human resources"},
                 {"id": str(it.id), "code": "IT", "label": "IT support"},
             ],
-            "groups": [{"id": str(Group.objects.get().id), "label": "Approvers"}],
+            "teams": [{"id": str(Team.objects.get().id), "label": "Approvers"}],
             # An org admin does not learn here which project it is.
             "roles": [
                 {"label": "Viewer", "place_kind": "project", "place_label": None},
@@ -152,7 +152,7 @@ class TestList:
         assert rows["sara"]["od"] == {
             "manager": None,
             "departments": [{"id": str(it.id), "code": "IT", "label": "IT support"}],
-            "groups": [{"id": str(Group.objects.get().id), "label": "Approvers"}],
+            "teams": [{"id": str(Team.objects.get().id), "label": "Approvers"}],
             "roles": [{"label": "Resolver", "place_kind": "department", "place_label": "IT support"}],
             "last_seen": None,
         }

@@ -4,7 +4,7 @@
   "cannot_publish": "ما زال نوع الطلب هذا غير مكتمل. يلزم إكمال الناقص ثم نشره.",
   "type_not_published": "لم يُنشر نوع الطلب هذا قط، ولا حاجة إلى إيقافه. يمكن حذفه بدلًا من ذلك.",
   "type_was_published": "سبق نشر نوع الطلب هذا، ولذلك يمكن إيقافه فقط.",
-  "group_is_for.requesters": "تقديم الطلبات",
-  "group_is_for.resolvers": "تنفيذ الطلبات",
-  "group_is_for.viewers": "الاطلاع على الطلبات"
+  "team_is_for.requesters": "تقديم الطلبات",
+  "team_is_for.resolvers": "تنفيذ الطلبات",
+  "team_is_for.viewers": "الاطلاع على الطلبات"
 }

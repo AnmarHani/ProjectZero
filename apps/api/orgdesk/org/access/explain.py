@@ -61,14 +61,14 @@ def ways_in(place=None):
     them, the oldest grant first. It takes the same few queries for any number of people."""
     found = defaultdict(list)
     rows = grants.with_names(read.live_grants().filter(**Grant.columns(place) if place else {}))
-    for grant in rows.prefetch_related("audience__entries__group__members", "audience__entries__department__members"):
+    for grant in rows.prefetch_related("audience__entries__team__members", "audience__entries__department__members"):
         for entry in grant.audience.entries.all():
             if entry.kind == audience.Kind.EVERYONE:
                 user_ids = people.active().values_list("id", flat=True)
             elif entry.user_id:
                 user_ids = [entry.user_id]
             else:
-                user_ids = [member.user_id for member in (entry.group or entry.department).members.all()]
+                user_ids = [member.user_id for member in (entry.team or entry.department).members.all()]
             for user_id in user_ids:
                 found[user_id].append((grant, entry))
     return found

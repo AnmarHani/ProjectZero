@@ -21,7 +21,7 @@ import { peopleService } from "@/orgdesk/services/people.service";
 import type { TImportPreview, TNewInvitation } from "@/orgdesk/services/people.service";
 
 const EXAMPLE =
-  "email,manager_email,groups,departments,locale\nsara@example.org,omar@example.org,Budget approvers,IT;HR,en\n";
+  "email,manager_email,teams,departments,locale\nsara@example.org,omar@example.org,Budget approvers,IT;HR,en\n";
 
 type Props = {
   slug: string;
@@ -131,8 +131,8 @@ export function ImportDialog({ slug, onInvited, onClose }: Props) {
                       {
                         key: "joins",
                         content: t("od-people:invite.joins"),
-                        tdRender: ({ departments, groups }) => (
-                          <bdi>{[...departments, ...groups].map(({ label }) => label).join(", ")}</bdi>
+                        tdRender: ({ departments, teams }) => (
+                          <bdi>{[...departments, ...teams].map(({ label }) => label).join(", ")}</bdi>
                         ),
                       },
                     ]}

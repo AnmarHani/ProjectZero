@@ -64,7 +64,7 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
           });
         });
     } else
-      // ORGDESK-PATCH(W17): a group may still bring the person in; our server says in `message` why it refused
+      // ORGDESK-PATCH(W17): a team may still bring the person in; our server says in `message` why it refused
       await removeMemberFromProject(workspaceSlug.toString(), projectId.toString(), memberId)
         .then(reload)
         .catch((err) =>

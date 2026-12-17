@@ -5,7 +5,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 | Folder | Holds |
 |---|---|
 | `core/` | What every feature uses: addresses, errors, texts, the audit log, jobs, email, notices, privacy rules |
-| `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
+| `org/` | People, teams, departments, audiences and access, and the gate in front of Plane's own addresses |
 | `items/` | Personal tasks, item types, fields and their values, and what a Meeting has besides its work item |
 | `ai/` | The connection to the local AI server, and the assistant. Each kind of sentence it takes registers with `ai/assistant/ask.py`, and its how-to answers are the files in `ai/assistant/help/`. The model only writes words: `dates`, `names` and `states` turn them into values or say why not, and `summarize` counts for it |
 | `req/` | Request types with their forms and versions, requests, and the queue of each department, where they are kept, with their statuses |
@@ -17,9 +17,10 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 ## Rules
 
 - **Addresses** go into `<app>/routes/<feature>.py` with `od_path` and are found by themselves. Views extend `OdAPIView` and must name an `access_rule`.
-- **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
+- **People, teams, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
 - **The tree of places** (`org/tree.py`) is what one person finds: departments, folders, projects, lists and request types. Folders and places give no access. `tree.allowed` says who may do what with a place, and `org/placement.py` is the only writer. Whoever names a place in a call is asked about it in their own tree, so what is not there does not exist for them.
-- **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted. An open invitation is not a use: a group that is gone by the first sign-in is left out.
+- **What names an audience or a team** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a team in use could be deleted. An open invitation is not a use: a team that is gone by the first sign-in is left out.
+- **Who may do what with a team** is said only by `teams.which` and `teams.may_have` (`org/teams.py`). A lead chooses the members and nothing else. Teams were called groups before: the key `org.groups.manage` and older log entries still say so.
 - **Memberships in Plane** follow from grants. Only `org/projector.py` writes `workspace_members` and `project_members`, and once a minute it undoes what anything else wrote there.
 - **Which account a sign-in opens** is decided only in `org/identity.py`: by the permanent ID of the provider, and by a verified address on an approved domain the first time.
 - **The admin console** has one account and asks for its second factor (`org/totp.py`). For addresses under `api/instances/` the gate treats a session that began without it as no session.
