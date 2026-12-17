@@ -17,6 +17,8 @@ class Held(NamedTuple):
     permissions: frozenset = frozenset()
     # The highest level in Plane among the person's roles in a project.
     tier: int = 0
+    # Their IDs.
+    roles: frozenset = frozenset()
 
 
 @changes.once_per_request
@@ -37,7 +39,9 @@ def by_place(grants):
         place = places.key(grant.place)
         before = found.get(place, Held())
         keys = conferred(grant.role, place[0])
-        found[place] = Held(before.permissions | keys, max(before.tier, grant.role.tier or 0))
+        found[place] = Held(
+            before.permissions | keys, max(before.tier, grant.role.tier or 0), before.roles | {grant.role_id}
+        )
     return found
 
 
@@ -66,6 +70,11 @@ def can(user_id, permission, place):
 def tier(user_id, project_id):
     """The person's level in Plane for this project: 20, 15, 5, or 0 without a role there."""
     return _at(user_id, {PROJECT: project_id}).tier
+
+
+def roles_at(user_id, place):
+    """The IDs of the roles that the person holds in this very place."""
+    return set(_at(user_id, place).roles)
 
 
 def places_with(user_id, permission):

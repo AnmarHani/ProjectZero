@@ -17,6 +17,7 @@ from orgdesk.org.access.read import (
     places_with,
     readable,
     register_queue_rule,
+    roles_at,
     tier,
     visible_issue_ids,
 )
@@ -31,6 +32,7 @@ __all__ = [
     "places_with",
     "readable",
     "register_queue_rule",
+    "roles_at",
     "tier",
     "visible_issue_ids",
 ]

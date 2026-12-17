@@ -5,6 +5,7 @@ from django.db.models import Q
 from django.db.models.functions import Left, Lower
 
 from orgdesk.core.models import OdModel
+from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
 
 
 class Named(OdModel):
@@ -94,6 +95,14 @@ class Field(Named):
             )
         ]
 
+    @property
+    def place(self):
+        """Where it belongs and where the roles of `FieldRole` are held. For a question, the department that asks it."""
+        home = self.item_type or self
+        if home.project_id:
+            return {PROJECT: home.project_id}
+        return {DEPARTMENT: home.department_id} if home.department_id else {ORGANIZATION: True}
+
 
 class FieldOption(Named):
     field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="options")
@@ -104,6 +113,23 @@ class FieldOption(Named):
 
     class Meta:
         db_table = "od_items_field_option"
+
+
+class FieldRole(OdModel):
+    """Who may see and change the values of a field. Without any row, everyone who may read or edit the item.
+
+    Seeing is limited once a row has `can_view`, changing once a row has `can_edit`. Who may change may also see.
+    """
+
+    field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="roles")
+    # PROTECT: a field that loses its last row would be open to everyone.
+    role = models.ForeignKey("od_org.Role", on_delete=models.PROTECT, related_name="+")
+    can_view = models.BooleanField(default=False)
+    can_edit = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_items_field_role"
+        constraints = [models.UniqueConstraint(fields=["field", "role"], name="od_items_field_role_once")]
 
 
 def _link(to, on_delete=models.CASCADE, **kwargs):

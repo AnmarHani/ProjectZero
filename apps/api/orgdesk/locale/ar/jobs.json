@@ -9,6 +9,7 @@
   "kind.core.email": "رسالة بريد",
   "kind.core.email.resend": "رسالة بريد",
   "kind.items.remind": "تذكير شخصي",
+  "kind.items.purge_field": "إزالة حقل مخصص محذوف",
   "kind.org.person_left": "متابعة بعد تعطيل حساب",
   "kind.emergency_access.expire": "انتهاء وصول طارئ",
   "kind.req.close_resolved": "إغلاق الطلبات المحلولة",

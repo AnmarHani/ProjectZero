@@ -63,6 +63,13 @@ def viewer(canary):
 
 
 @persona
+def project_manager(canary):
+    """Manages project A, with its fields and the access to it."""
+    user, _ = _in_project_a(canary, "project_manager", "project_manager")
+    return sign_in(user)
+
+
+@persona
 def member_of_both_projects(canary):
     """Sees both ends of the relations between them, and reads the audit log."""
     user, _ = _in_project_a(canary, "member_of_both_projects", "member")

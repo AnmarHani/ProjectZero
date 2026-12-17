@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Which fields there are in a place, and who may know of them, change their values and define them (FR-08.3).
+
+Whoever reads values asks here first and passes the fields to `values.read`. A field that is missing from
+`visible_fields` is treated like one that never existed: no value, no name, no count and no error of its own.
+"""
+
+from django.db.models import Prefetch, Q
+
+from orgdesk.core.permissions import (
+    DEPARTMENT,
+    DEPT_REQUESTS_READ_ALL,
+    DEPT_REQUESTS_RESOLVE,
+    DEPT_TYPES_MANAGE,
+    ORG_SETTINGS_MANAGE,
+    ORGANIZATION,
+    PROJECT,
+    PROJECT_FIELDS_MANAGE,
+    PROJECT_ITEMS_WRITE,
+    PROJECT_READ,
+)
+from orgdesk.items.field_models import Field, FieldOption
+from orgdesk.org import access
+
+MANAGE = {ORGANIZATION: ORG_SETTINGS_MANAGE, DEPARTMENT: DEPT_TYPES_MANAGE, PROJECT: PROJECT_FIELDS_MANAGE}
+# Belonging to a department is not enough: the name of a field can tell what people ask for.
+WORKS_ON_REQUESTS = (DEPT_TYPES_MANAGE, DEPT_REQUESTS_READ_ALL, DEPT_REQUESTS_RESOLVE)
+
+
+def may_manage(user_id, place):
+    [place_type] = place
+    return access.can(user_id, MANAGE[place_type], place)
+
+
+def may_list(user_id, place):
+    """Whether the person may ask which fields there are in this place. Those of the organization are part of every
+    other place."""
+    if ORGANIZATION in place:
+        somewhere = (ORG_SETTINGS_MANAGE, PROJECT_READ, *WORKS_ON_REQUESTS)
+        return any(access.places_with(user_id, permission) for permission in somewhere)
+    needed = (PROJECT_READ,) if PROJECT in place else WORKS_ON_REQUESTS
+    return any(access.can(user_id, permission, place) for permission in needed)
+
+
+def fields_at(place):
+    """Those that apply there, without the hidden ones. Not yet what a person may see of them."""
+    return list(_applying(place).filter(hidden_at=None))
+
+
+def visible_fields(user_id, place):
+    """`{field ID: Field}`: those of `fields_at` that the person may know of.
+
+    Whether the person may open a project is asked by the caller, because emergency access opens one item without any
+    role in its project.
+    """
+    return _seen_by(user_id, fields_at(place))
+
+
+def visible_everywhere(user_id):
+    """The same over every project the person may read and every department whose requests they work on."""
+    permissions = (PROJECT_READ, *WORKS_ON_REQUESTS)
+    places = [place for permission in permissions for place in access.places_with(user_id, permission)]
+    return _seen_by(user_id, _applying(*places).filter(hidden_at=None)) if places else {}
+
+
+def editable_ids(user_id, place):
+    """The IDs of the fields whose values the person may change on the items of a project."""
+    if not access.can(user_id, PROJECT_ITEMS_WRITE, place):
+        return set()
+    return {id for id, field in visible_fields(user_id, place).items() if _is_open(user_id, field, "can_edit")}
+
+
+def manageable(user_id, place):
+    """What somebody who manages the fields of the place sees: also those that are limited to others, and the hidden
+    ones that they may restore."""
+    rows = _applying(place)
+    if not may_manage(user_id, {ORGANIZATION: True}):
+        rows = rows.exclude(scope_type=ORGANIZATION, hidden_at__isnull=False)
+    return list(rows)
+
+
+def with_details(rows):
+    """With everything that says what a field is, in three queries."""
+    options = FieldOption.objects.order_by("archived", "position", "created_at")
+    return rows.select_related("item_type").prefetch_related(Prefetch("options", options), "roles")
+
+
+def _applying(*places):
+    projects, departments = ([place[kind] for place in places if kind in place] for kind in (PROJECT, DEPARTMENT))
+    where = Q(scope_type=ORGANIZATION) | Q(project__in=projects) | Q(department__in=departments)
+    where |= Q(item_type__department__in=departments)
+    return with_details(Field.objects.filter(where)).order_by("created_at", "id")
+
+
+def _seen_by(user_id, rows):
+    return {str(field.id): field for field in rows if _may_see(user_id, field)}
+
+
+def _may_see(user_id, field):
+    if field.scope_type == Field.Scope.TYPE:
+        # The field has the name that the question has in the draft, which nobody else may read yet.
+        return may_manage(user_id, field.place)
+    if DEPARTMENT in field.place and not may_list(user_id, field.place):
+        return False
+    return _is_open(user_id, field, "can_view")
+
+
+def _is_open(user_id, field, limit):
+    """Whether nobody is kept from seeing (`can_view`) or changing (`can_edit`) its values, or the person has one of
+    the roles that may. A role counts only where the field belongs. Who may change may also see."""
+    rows = field.roles.all()
+    if not any(getattr(row, limit) for row in rows):
+        return True
+    may = {row.role_id for row in rows if getattr(row, limit) or row.can_edit}
+    return bool(may & access.roles_at(user_id, field.place))

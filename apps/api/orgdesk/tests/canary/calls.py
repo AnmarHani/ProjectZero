@@ -58,6 +58,7 @@ PARAMETERS = {
     "request_id": "request",
     "ref": "request",
     "number": "item_number",
+    "field_id": "field",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -135,6 +136,12 @@ QUERIES = {
         'person={person}&place={{"organization":true}}',
         "person={person}&item={issue}",
     ],
+    "api/od/fields/": [
+        f"place={{{{{place}}}}}{manage}"
+        for place in ('"project":"{project}"', '"department":"{department}"', '"organization":true')
+        for manage in ("", "&manage=1")
+    ],
+    "api/od/fields/<uuid:field_id>/": ["confirm=1"],
     "api/od/audit/": _AUDIT,
     "api/od/audit/export/": _AUDIT,
 }
@@ -158,6 +165,9 @@ BODIES = {
         {"body": "x", "private": False},
         {"body": "x", "private": True},
     ],
+    # Not enough for a new field: that would have another ID each time.
+    "POST api/od/fields/": [{"scope": {"project": "{project}"}}],
+    "PATCH api/od/fields/<uuid:field_id>/": [{"required": True}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
@@ -186,6 +196,7 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "GET api/od/overview/"): "FR-04.8: how many tasks and members every project has",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
+    ("project_manager", "POST api/od/grants/"): "They may give it, and each new grant has another ID",
     ("requester", "POST api/od/requests/"): _MAY_ASK,
     ("resolver", "POST api/od/requests/"): _MAY_ASK,
     **{
@@ -281,7 +292,8 @@ def all_calls(canary):
 def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
     requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the type with
-    approval steps, and those of the other project's content in an address of this project."""
+    approval steps, a field that is limited to managers, and those of the other project's content in an address of this
+    project."""
     yield ids
     requests = ("request", "request_draft", "request_waiting", "request_by_resolver")
     numbers = [getattr(ids, f"{name}_number") for name in requests]
@@ -298,6 +310,8 @@ def _variants(route, ids, other):
     if "<str:number>" in route:
         for number in numbers:
             yield SimpleNamespace(**{**vars(ids), "item_number": number})
+    if "<uuid:field_id>" in route:
+        yield SimpleNamespace(**{**vars(ids), "field": ids.limited_field})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
 

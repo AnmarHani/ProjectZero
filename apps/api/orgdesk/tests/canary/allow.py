@@ -3,7 +3,7 @@
 _MANAGERS = {"department_manager", "manager_who_approves"}
 # Item key -> the people who may see it. Everybody else must see nothing of it.
 ALLOW = {
-    "item_a": {"member", "viewer", "member_of_both_projects"},
+    "item_a": {"member", "viewer", "member_of_both_projects", "project_manager"},
     "own_a": {"member"},
     "item_b": {"member_of_another_project", "member_of_both_projects"},
     "own_b": {"member_of_another_project"},
@@ -23,6 +23,10 @@ ALLOW = {
     "private_note": {"resolver", *_MANAGERS},
     "note_on_request_by_resolver": _MANAGERS,
     "note_on_request_waiting": {"department_manager"},
+    # A custom field: its name, and its value on an item.
+    "field_open": {"member", "viewer", "member_of_both_projects", "project_manager"},
+    "field_limited": {"project_manager"},
+    "field_department": {"resolver", "resolver_of_another_type", *_MANAGERS},
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.
@@ -38,7 +42,13 @@ NAMED_THERE = {
     # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
     ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
     ("org_admin_no_other_grant", "GET api/od/overview/"): {"item_a: project name", "item_b: project name"},
+    # FR-04.5: who decides about access to a project knows the groups that have it or get it.
+    ("project_manager", "GET api/od/grants/"): {"group: group a"},
+    ("project_manager", "POST api/od/grants/"): {"group: group a", "group: group b"},
+    ("project_manager", "GET api/od/access/explain/"): {"group: group a"},
+    ("project_manager", "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/members/"): {"group: group a"},
     # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
+    ("project_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_who_approves", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,

@@ -10,8 +10,9 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core import audit
+from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.personal_models import PersonalTask
-from orgdesk.org import changes, departments, projector
+from orgdesk.org import changes, departments, projector, roles
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
 from orgdesk.req import queues, service, types
 from orgdesk.req.service import comments, lifecycle
@@ -80,7 +81,9 @@ def build_canary():
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
+    open_field, limited_field = _fields(canary)
     for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
+        ids.field, ids.limited_field = str(open_field.id), str(limited_field.id)
         ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
         ids.request_number, ids.request_draft_number = (queues.number(row.issue) for row in (sent, draft))
         ids.request_waiting, ids.request_waiting_number = str(waiting.pk), queues.number(waiting.issue)
@@ -109,6 +112,22 @@ def _relation(canary, side, other, kind, inverse):
                 epoch=1,
                 **inside,
             )
+
+
+def _fields(canary):
+    """Two fields of project A, one of them only for managers, and one of the department."""
+
+    def field(key, **place):
+        [scope_type] = place
+        texts = {
+            name: canary.mark(key, f"custom field, {name}") for name in ("name_en", "name_ar", "help_en", "help_ar")
+        }
+        return Field.objects.create(scope_type=scope_type, type="text", **place, **texts)
+
+    open_field, limited = (field(key, project=canary.project_a) for key in ("field_open", "field_limited"))
+    FieldRole.objects.create(field=limited, role=roles.builtin("project_manager"), can_view=True)
+    field("field_department", department=canary.department)
+    return open_field, limited
 
 
 def _queue(canary, owner):
