@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Left, Lower
+
+from orgdesk.core.models import OdModel
+
+
+class Named(OdModel):
+    """The two names of `orgdesk.org`'s `NamedModel` without its rule that only a change of access may write them."""
+
+    name_en = models.CharField(max_length=255, blank=True, default="")
+    name_ar = models.CharField(max_length=255, blank=True, default="")
+
+    class Meta:
+        abstract = True
+
+
+class ItemType(Named):
+    """What we add to Plane's `IssueType`, which has no pages or addresses in this edition."""
+
+    class Category(models.TextChoices):
+        TASK = "task"
+        ISSUE = "issue"
+        REQUEST = "request"
+
+    issue_type = models.OneToOneField("db.IssueType", on_delete=models.CASCADE, related_name="+")
+    category = models.CharField(max_length=7, choices=Category.choices)
+    is_milestone = models.BooleanField(default=False)
+    project = models.ForeignKey("db.Project", null=True, on_delete=models.CASCADE, related_name="+")
+    department = models.ForeignKey("od_org.Department", null=True, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        db_table = "od_items_type"
+        constraints = [
+            models.CheckConstraint(condition=~Q(name_en="", name_ar=""), name="od_items_type_has_a_name"),
+            models.CheckConstraint(
+                condition=Q(project__isnull=False, department=None) | Q(project=None, department__isnull=False),
+                name="od_items_type_one_place",
+            ),
+        ]
+
+
+class Field(Named):
+    """May have no name yet: the form of a request type is saved while it is being written."""
+
+    class Scope(models.TextChoices):
+        ORGANIZATION = "organization"
+        DEPARTMENT = "department"
+        PROJECT = "project"
+        TYPE = "type"
+
+    class Type(models.TextChoices):
+        TEXT = "text"
+        LONG_TEXT = "long_text"
+        NUMBER = "number"
+        MONEY = "money"
+        DATE = "date"
+        DATETIME = "datetime"
+        DROPDOWN = "dropdown"
+        LABELS = "labels"
+        PERSON = "person"
+        CHECKBOX = "checkbox"
+        RATING = "rating"
+        PROGRESS = "progress"
+        LINK = "link"
+        FILE = "file"
+        RELATION = "relation"
+        FORMULA = "formula"
+
+    scope_type = models.CharField(max_length=12, choices=Scope.choices)
+    department = models.ForeignKey("od_org.Department", null=True, on_delete=models.PROTECT, related_name="+")
+    project = models.ForeignKey("db.Project", null=True, on_delete=models.CASCADE, related_name="+")
+    item_type = models.ForeignKey(ItemType, null=True, on_delete=models.CASCADE, related_name="+")
+    type = models.CharField(max_length=9, choices=Type.choices)
+    help_en = models.TextField(blank=True, default="")
+    help_ar = models.TextField(blank=True, default="")
+    required = models.BooleanField(default=False)
+    default = models.JSONField(null=True)
+    config = models.JSONField(default=dict)
+    hidden_at = models.DateTimeField(null=True)
+    purge_at = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = "od_items_field"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(scope_type="organization", department=None, project=None, item_type=None)
+                | Q(scope_type="department", department__isnull=False, project=None, item_type=None)
+                | Q(scope_type="project", department=None, project__isnull=False, item_type=None)
+                | Q(scope_type="type", department=None, project=None, item_type__isnull=False),
+                name="od_items_field_matches_scope",
+            )
+        ]
+
+
+class FieldOption(Named):
+    field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="options")
+    color = models.CharField(max_length=32, blank=True, default="")
+    position = models.PositiveIntegerField(default=0)
+    # Never deleted while its field exists, so that older answers stay readable.
+    archived = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_items_field_option"
+
+
+def _link(to, on_delete=models.CASCADE, **kwargs):
+    """Without Django's own index: the indexes of the value table are listed in its `Meta`."""
+    return models.ForeignKey(to, on_delete=on_delete, related_name="+", db_index=False, **kwargs)
+
+
+def _by(*expressions, name):
+    """Also holds the item, so that a grouped total is answered from the index alone."""
+    return models.Index("field", *expressions, name=f"od_items_value_by_{name}", include=["issue"])
+
+
+class Value(OdModel):
+    """One value of a field on one item or client. Read and written only in `orgdesk.items.values`."""
+
+    field = _link(Field)
+    issue = _link("db.Issue", null=True)
+    # Becomes a link when the table of clients exists.
+    client_id = models.UUIDField(null=True)
+    position = models.PositiveIntegerField(default=0)
+    value_text = models.TextField(null=True)
+    value_number = models.DecimalField(max_digits=20, decimal_places=6, null=True)
+    value_date = models.DateField(null=True)
+    value_datetime = models.DateTimeField(null=True)
+    value_bool = models.BooleanField(null=True)
+    # RESTRICT and not PROTECT: a project that is deleted takes its fields, their options and their values with it.
+    value_option = _link(FieldOption, models.RESTRICT, null=True)
+    value_person = _link("db.User", null=True)
+    value_item = _link("db.Issue", null=True)
+    value_asset = _link("db.FileAsset", null=True)
+    computed = models.BooleanField(default=False)
+    error = models.CharField(max_length=32, blank=True, default="")
+
+    class Meta:
+        db_table = "od_items_value"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(issue__isnull=False, client_id=None) | Q(issue=None, client_id__isnull=False),
+                name="od_items_value_one_owner",
+            ),
+            models.UniqueConstraint(fields=["field", "issue", "position"], name="od_items_value_once_per_item"),
+            models.UniqueConstraint(fields=["field", "client_id", "position"], name="od_items_value_once_per_client"),
+        ]
+        indexes = [
+            _by("value_number", name="number"),
+            _by("value_date", name="date"),
+            _by("value_datetime", name="datetime"),
+            _by("value_option", name="option"),
+            _by("value_person", name="person"),
+            _by("value_bool", name="bool"),
+            _by("value_item", name="item"),
+            _by(Lower(Left("value_text", 64)), name="text"),
+            models.Index(fields=["issue", "field"], name="od_items_value_of_item"),
+        ]

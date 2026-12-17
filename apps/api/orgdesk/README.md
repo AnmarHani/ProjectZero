@@ -6,7 +6,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 |---|---|
 | `core/` | What every feature uses: addresses, errors, texts, the audit log, jobs, email, notices, privacy rules |
 | `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
-| `items/` | Personal tasks, later fields and types |
+| `items/` | Personal tasks, item types, fields and their values |
 | `ai/` | The connection to the local AI server |
 | `ins/`, `proj/`, `req/`, `auto/` | Empty until dashboards, projects, requests and automation are built |
 | `locale/en/`, `locale/ar/` | Texts, one `<feature>.json` per feature, with the same keys in both languages |
