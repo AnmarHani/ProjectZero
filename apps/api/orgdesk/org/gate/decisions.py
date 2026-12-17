@@ -373,7 +373,6 @@ _add(
         "draft-to-issue/<uuid:draft_id>/": "POST",
         "quick-links/": "GET POST",
         "quick-links/<uuid:pk>/": "PATCH DELETE",
-        "home-preferences/": "GET",
         "home-preferences/<str:key>/": "PATCH",
         "recent-visits/": "GET",
         "stickies/": "GET POST",

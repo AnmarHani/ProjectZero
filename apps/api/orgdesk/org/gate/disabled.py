@@ -154,7 +154,6 @@ DISABLED = {
         W + "user-favorites/": "PATCH DELETE",
         W + "user-favorites/<uuid:favorite_id>/": "GET POST",
         W + "quick-links/<uuid:pk>/": "GET",
-        W + "home-preferences/": "PATCH",
         W + "home-preferences/<str:key>/": "GET",
         W + "stickies/<uuid:pk>/": "GET",
         "api/users/me/accounts/": "DELETE",
