@@ -26,7 +26,8 @@ export type TLanguage =
   | "tr-TR"
   | "ka-ge"
   | "nl"
-  | "bg";
+  | "bg"
+  | "ar"; // ORGDESK-PATCH(W7)
 
 export interface ILanguageOption {
   label: string;

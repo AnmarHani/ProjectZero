@@ -969,7 +969,7 @@ One row, `od_core_branding`, with a `version` that goes up on every save.
 | Surface | How it reads the brand |
 |---|---|
 | Web | Fetches `/api/od/branding/` before first paint (it already waits for `/api/instances/`, `apps/web/lib/wrappers/instance-wrapper.tsx:25-29`). Sets the title, favicon and manifest link, and applies the colour with our own `applyBrand` in `apps/web/orgdesk/`, on the sign-in page too. Plane's `applyCustomTheme` (`packages/utils/src/theme/theme-application.ts:41, 94-144`) is not reused, because it picks white or black text by a luminance threshold and allows contrast as low as 1.9 to 1. The server computes the accent tokens for both themes from one seed colour by the rules of `design-ui.md` 2.2 and returns them with the brand; `applyBrand` writes them to the page. One calculation serves the app, the preview and the warning. The default seed is `#0B6B6B`. Plane's per-person "custom" theme is hidden, because it would override the organization's colour. Plane's two logo components render the uploaded logo, or the name as text |
-| Text that says "Plane" | An i18next post-processor replaces the word "Plane" with the product name in every translated string, so the 106 English occurrences in the catalogue need no edits. The same replacement runs in the toast function. The remaining places where the word is written in a component (53 lines in `apps/web`) are patched with the text nodes above |
+| Text that says "Plane" | Our formatter replaces the word "Plane" with the product name in every text of the catalogue before its values are filled in, so the 106 English occurrences need no edits. An i18next post-processor was designed first and dropped: it sees the finished text, so it would also change a project that someone named "Plane". The same replacement runs in the toast function. The remaining places where the word is written in a component (53 lines in `apps/web`) are patched with the text nodes above |
 | Admin console | Same endpoint for title and logo |
 | Emails | Our base template reads the row when rendering; the logo is attached inline, not loaded from another site |
 | PDFs | The report model carries the name, colour and logo |
@@ -1270,9 +1270,9 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W4 | `apps/web/store/root.store.ts` | Register our root store; sign-out resets to the organization's language (line 143) | FR-07.1 | M1 | 1 |
 | W5 | `C/workspace/sidebar/projects-list.tsx`, `projects-list-item.tsx`, `project-navigation.tsx`, `C/issues/issue-modal/form.tsx`, `C/issues/issue-modal/components/project-select.tsx` | Sidebar section "Departments" drawn by Plane's projects-list component; request types in the picker of the "New work item" window. No "Requests" sidebar item | FR-11, FR-13 | M3 | 5 |
 | W6 | `packages/blocks/src/icons/brand/plane-lockup.tsx`, `plane-logo.tsx` | Render the uploaded logo | FR-01.2 | M1 | 2 |
-| W7 | `packages/i18n/src/constants/language.ts`, `types/language.ts`, `core/instance.ts`, `core/set-language.ts` | Add `ar`; set `dir`; brand post-processor; load our catalogue | FR-07 | M1 | 4 |
+| W7 | `packages/i18n/src/constants/language.ts`, `types/language.ts`, `core/instance.ts`, `core/index.ts`, `index.ts` | Offer English and Arabic; set `lang` and `dir`; our formatter; load our catalogue | FR-07 | M1 | 5 |
 | W8 | `packages/tailwind-config/postcss.config.js` | Add the logical-property plugin | FR-07.2 | M1 | 1 |
-| W9 | `C/settings/profile/content/pages/preferences/language-and-timezone-list.tsx`, `C/power-k/ui/pages/preferences/languages-menu.tsx` | Offer English and Arabic; add "Leave and stand-in" (M3) | FR-07.1, FR-16.1 | M1 | 2 |
+| W9 | `C/settings/profile/content/pages/preferences/language-and-timezone-list.tsx` | Add "Leave and stand-in" (M3). The two languages come from W7 | FR-16.1 | M3 | 1 |
 | W10 | `C/account/auth-forms/auth-header.tsx`, `C/core/page-title.tsx` | Product name | FR-01.2 | M1 | 2 |
 | W11 | Right-to-left fixes found by the sweep | Each is added to the register when made | FR-07.2 | M1 on | + |
 | W12 | `T/rich-filters/*/extended.ts`, `packages/shared-state/src/store/work-item-filters/adapter.ts`, `C/issues/issue-modal/provider.tsx`, column and property components under `C/issues/` | Custom field conditions, values and columns; nested AND and OR in the filter bar. The first three are stubs Plane left for this | FR-08.5, FR-10 | M2 | 3+ |
@@ -1306,7 +1306,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
 | L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page, and applies the `read_only` value in the answer | FR-02.6, FR-03.6 | M1 | 1 |
 
-**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 50 entries. 93 files are named for M1 and 134 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
+**The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 50 entries. 92 files are named for M1 and 134 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
 
 That is the cost of building features into Plane's screens instead of beside them, and three things keep it mergeable:
 

@@ -287,6 +287,13 @@
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
   },
   {
+    "file": "packages/i18n/src/locales/ar/automation.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/common.json",
     "match": {
       "business": 2,
@@ -298,11 +305,29 @@
     "reason": "Texts of the help menu, upgrade and billing components, which are never shown, and a job title."
   },
   {
+    "file": "packages/i18n/src/locales/ar/common.json",
+    "match": {
+      "business": "any",
+      "contact sales": "any",
+      "talk to sales": "any",
+      "upgrade": "any",
+      "what's new": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/editor.json",
     "match": {
       "upgrade": 2
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/editor.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/locales/en/home.json",
@@ -311,6 +336,14 @@
       "star us": 1
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them. \"Star us on GitHub\" belongs to a component that is never shown."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/home.json",
+    "match": {
+      "business": "any",
+      "star us": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/locales/en/integration.json",
@@ -323,6 +356,16 @@
     "reason": "Product names and example addresses in integrations, which have no page in this edition."
   },
   {
+    "file": "packages/i18n/src/locales/ar/integration.json",
+    "match": {
+      "enterprise": "any",
+      "gh.plane.town": "any",
+      "glab.plane.town": "any",
+      "login.microsoftonline.com": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/navigation.json",
     "match": {
       "business": 1,
@@ -330,6 +373,15 @@
       "upgrade": 3
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/navigation.json",
+    "match": {
+      "business": "any",
+      "pro": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/locales/en/template.json",
@@ -340,12 +392,28 @@
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
   },
   {
+    "file": "packages/i18n/src/locales/ar/template.json",
+    "match": {
+      "plane.so": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/wiki.json",
     "match": {
       "pro": 1,
       "upgrade": 3
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/wiki.json",
+    "match": {
+      "pro": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/locales/en/work-item-type.json",
@@ -356,6 +424,14 @@
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
   },
   {
+    "file": "packages/i18n/src/locales/ar/work-item-type.json",
+    "match": {
+      "pro": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/work-item.json",
     "match": {
       "business": 1,
@@ -364,11 +440,26 @@
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
   },
   {
+    "file": "packages/i18n/src/locales/ar/work-item.json",
+    "match": {
+      "business": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/workflow.json",
     "match": {
       "upgrade": 1
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/workflow.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/locales/en/workspace-settings.json",
@@ -379,11 +470,26 @@
     "reason": "Examples in input fields, and the text of the billing page, which is not in the route list."
   },
   {
+    "file": "packages/i18n/src/locales/ar/workspace-settings.json",
+    "match": {
+      "example.com": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
     "file": "packages/i18n/src/locales/en/workspace.json",
     "match": {
       "upgrade": 1
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/workspace.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/types/keys.generated.ts",

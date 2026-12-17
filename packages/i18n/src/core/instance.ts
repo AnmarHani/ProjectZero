@@ -6,19 +6,32 @@
 
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../constants/language";
 import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
+// ORGDESK-PATCH(W7) begin
+import { addCatalogues, applyDirection, ORGDESK_NAMESPACE } from "../orgdesk/catalogue";
+import type { TCatalogues } from "../orgdesk/catalogue";
+import { formatOptions, OrgdeskFormat } from "../orgdesk/format";
+// ORGDESK-PATCH(W7) end
 
 import type { i18n as I18nInstance } from "i18next";
 
 export const i18nInstance: I18nInstance = i18n.createInstance();
 
 i18nInstance
-  .use(ICU)
+  .use(OrgdeskFormat) // ORGDESK-PATCH(W7)
   .use(initReactI18next)
   .use(resourcesToBackend((language: string, namespace: string) => import(`../locales/${language}/${namespace}.json`)));
+
+// ORGDESK-PATCH(W7) begin
+i18nInstance.on("languageChanged", (language) => applyDirection(i18nInstance, language));
+
+/** Our texts. Call it before the first page is drawn. */
+export const registerCatalogueLoader = (load: () => TCatalogues): void => addCatalogues(i18nInstance, load());
+
+export const getDirection = (language: string): "ltr" | "rtl" => i18nInstance.dir(language);
+// ORGDESK-PATCH(W7) end
 
 const initialLng =
   typeof window !== "undefined" ? localStorage.getItem(LANGUAGE_STORAGE_KEY) || FALLBACK_LANGUAGE : FALLBACK_LANGUAGE;
@@ -32,7 +45,11 @@ export const initPromise = i18nInstance
     defaultNS: DEFAULT_NAMESPACE,
     // fallbackNS ensures all namespaces are searched for any key, so components
     // don't need to pass NAMESPACES to useTranslation (which triggers re-render cascades).
-    fallbackNS: NAMESPACES.filter((ns) => ns !== DEFAULT_NAMESPACE),
+    // ORGDESK-PATCH(W7) begin
+    fallbackNS: [...NAMESPACES.filter((ns) => ns !== DEFAULT_NAMESPACE), ORGDESK_NAMESPACE],
+    i18nFormat: formatOptions,
+    showSupportNotice: false,
+    // ORGDESK-PATCH(W7) end
     partialBundledLanguages: true,
     keySeparator: ".",
     nsSeparator: false,

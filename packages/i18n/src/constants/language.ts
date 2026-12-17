@@ -8,7 +8,8 @@ import type { TLanguage, ILanguageOption } from "../types";
 
 export const FALLBACK_LANGUAGE: TLanguage = "en";
 
-export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
+// ORGDESK-PATCH(W7): Plane's own list, kept for merges
+const PLANE_LANGUAGES: ILanguageOption[] = [
   { label: "English", value: "en" },
   { label: "Français", value: "fr" },
   { label: "Español", value: "es" },
@@ -32,5 +33,12 @@ export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
   { label: "Nederlands", value: "nl" },
   { label: "Български", value: "bg" },
 ];
+
+// ORGDESK-PATCH(W7) begin
+export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
+  ...PLANE_LANGUAGES.filter(({ value }) => value === "en"),
+  { label: "العربية", value: "ar" },
+];
+// ORGDESK-PATCH(W7) end
 
 export const LANGUAGE_STORAGE_KEY = "userLanguage";

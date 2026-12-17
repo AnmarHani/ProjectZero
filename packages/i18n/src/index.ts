@@ -19,6 +19,10 @@ export type { TNamespace } from "./constants/namespaces";
 // Utilities
 export { setLanguage } from "./core/set-language";
 export { initPromise } from "./core";
+// ORGDESK-PATCH(W7) begin
+export { getDirection, registerCatalogueLoader } from "./core";
+export { registerTextRewrite } from "./orgdesk/format";
+// ORGDESK-PATCH(W7) end
 
 // Constants
 export { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, LANGUAGE_STORAGE_KEY } from "./constants/language";

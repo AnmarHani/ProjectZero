@@ -6,9 +6,10 @@
 
 import { enableStaticRendering } from "mobx-react";
 // plane imports
-import { FALLBACK_LANGUAGE, setLanguage } from "@plane/i18n";
+import { setLanguage } from "@plane/i18n"; // ORGDESK-PATCH(W4)
 import type { IWorkItemFilterStore } from "@plane/shared-state";
 import { WorkItemFilterStore } from "@plane/shared-state";
+import { OrgdeskRootStore } from "@/orgdesk/store/root.store"; // ORGDESK-PATCH(W4)
 // plane web store
 import type { IBaseAnalyticsStore as IAnalyticsStore } from "@/store/analytics.store";
 import { BaseAnalyticsStore as AnalyticsStore } from "@/store/analytics.store";
@@ -103,8 +104,10 @@ export class CoreRootStore {
   workItemFilters: IWorkItemFilterStore;
   powerK: IPowerKStore;
   timelineStore: ITimelineStore;
+  orgdesk: OrgdeskRootStore; // ORGDESK-PATCH(W4)
 
   constructor() {
+    this.orgdesk = new OrgdeskRootStore(); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();
@@ -140,7 +143,7 @@ export class CoreRootStore {
   resetOnSignOut() {
     // handling the system theme when user logged out from the app
     localStorage.setItem("theme", "system");
-    void setLanguage(FALLBACK_LANGUAGE);
+    void setLanguage(this.orgdesk.defaultLanguage); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();

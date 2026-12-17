@@ -17,4 +17,5 @@ Our pages are listed in `app/(orgdesk)/routes.ts`.
 - **Change a Plane file only with a marker and a row in `docs/PATCHES.md`.** Run `python3 scripts/orgdesk/check_patches.py` before you commit.
 - **Use Plane's components first**: `@plane/propel`, `@plane/ui` and its layouts.
 - **Use logical classes only**, such as `ms-2`, `pe-4`, `text-start` and `start-0`. Classes such as `ml-2` or `left-0` break right-to-left pages.
-- **Put every text a person sees in `i18n/`**, in English and Arabic.
+- **Put every text a person sees in `i18n/`**, in English and Arabic. `i18n/en/people.json` with `{ "title": … }` is shown by `t("od-people:title")`.
+- **Read our stores with `useOrgdesk()`**, for example `useOrgdesk().brand.productName`.

@@ -5,4 +5,5 @@
  */
 
 export { i18nInstance, initPromise } from "./instance";
+export { getDirection, registerCatalogueLoader } from "./instance"; // ORGDESK-PATCH(W7)
 export { setLanguage } from "./set-language";

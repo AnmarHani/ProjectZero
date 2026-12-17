@@ -9,6 +9,10 @@ import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { useTheme } from "next-themes";
+// ORGDESK-PATCH(W3) begin
+import { DirectionProvider } from "@makeplane/propel/components/direction-provider";
+import { getDirection, useTranslation } from "@plane/i18n";
+// ORGDESK-PATCH(W3) end
 // helpers
 import { applyCustomTheme, clearCustomTheme } from "@plane/utils";
 // hooks
@@ -22,6 +26,7 @@ type TStoreWrapper = {
 
 function StoreWrapper(props: TStoreWrapper) {
   const { children } = props;
+  const { currentLocale } = useTranslation(); // ORGDESK-PATCH(W3)
   // theme
   const { setTheme } = useTheme();
   // router
@@ -108,7 +113,8 @@ function StoreWrapper(props: TStoreWrapper) {
     setQuery(params);
   }, [params, setQuery]);
 
-  return <>{children}</>;
+  // ORGDESK-PATCH(W3): menus and windows open towards the right side
+  return <DirectionProvider direction={getDirection(currentLocale)}>{children}</DirectionProvider>;
 }
 
 export default observer(StoreWrapper);
