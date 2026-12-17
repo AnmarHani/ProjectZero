@@ -1,0 +1,10 @@
+{
+  "title": "The organization, counts only",
+  "numbers_only": "You see numbers, not content.",
+  "project": "Project",
+  "managers": "Managers",
+  "tasks": "Tasks",
+  "empty": "There are no projects yet.",
+  "could_not_load": "The counts could not be loaded",
+  "open_one": "Open one item with emergency access"
+}

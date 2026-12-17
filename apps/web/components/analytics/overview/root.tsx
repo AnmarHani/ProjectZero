@@ -5,6 +5,7 @@
  */
 
 import React from "react";
+import { OrgdeskOrgOverview } from "@/orgdesk/overview/org-overview"; // ORGDESK-PATCH(W23)
 import AnalyticsWrapper from "../analytics-wrapper";
 import TotalInsights from "../total-insights";
 import ActiveProjects from "./active-projects";
@@ -14,6 +15,7 @@ function Overview() {
   return (
     <AnalyticsWrapper i18nTitle="common.overview">
       <div className="flex flex-col gap-14">
+        <OrgdeskOrgOverview /> {/* ORGDESK-PATCH(W23) */}
         <TotalInsights analyticsType="overview" />
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-5">
           <ProjectInsights />
