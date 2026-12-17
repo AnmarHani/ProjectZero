@@ -6,7 +6,12 @@ Each function that changes a type takes the `ch` of an open `changes.change` blo
 Whether the caller may manage the types of the department is asked by the view.
 """
 
+from datetime import timedelta
+
+from django.utils import timezone
+
 from orgdesk.core import audit, i18n
+from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.permissions import DEPARTMENT, DEPT_REQUESTS_RESOLVE
 from orgdesk.items import fields
@@ -70,7 +75,10 @@ def save_draft(ch, type, draft):
         {**section, "questions": [next(synced) for _ in section["questions"]]} for section in draft["form"]["sections"]
     ]
     type.draft = {"form": {"sections": sections}, "chain": draft["chain"]}
-    _save_changed(ch, type, ["draft"])
+    if _is_recorded(ch.actor, type):
+        type.save()
+    else:
+        _save_changed(ch, type, ["draft"])
 
 
 def set_people(ch, type, requesters=None, resolvers=None, viewers=None):
@@ -209,6 +217,18 @@ def _save_changed(ch, type, parts, before=None, after=None):
     if parts:
         type.save()
         _record(ch, "request_type.changed", type, before=before or None, after={"parts": parts} | (after or {}))
+
+
+def _is_recorded(actor, type):
+    """The page saves every few seconds while somebody writes. One entry an hour tells who worked on the form."""
+    return AuditEntry.objects.filter(
+        action="request_type.changed",
+        target_type="request_type",
+        target_id=str(type.id),
+        actor_id=actor.id,
+        after={"parts": ["draft"]},
+        at__gt=timezone.now() - timedelta(hours=1),
+    ).exists()
 
 
 def _record(ch, action, type, **entry):

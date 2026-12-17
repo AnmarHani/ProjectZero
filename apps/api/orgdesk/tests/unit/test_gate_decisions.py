@@ -58,3 +58,18 @@ def test_reading_the_head_of_an_answer_follows_the_rule_for_reading_it():
     assert decision_for("api/users/me/", "HEAD") == decision_for("api/users/me/", "GET")
     assert decision_for("api/users/me/", "OPTIONS") is None
     assert decision_for("no/such/route/", "GET") is None
+
+
+def test_the_web_can_call_our_addresses():
+    """The web adds a `/` to every address it calls, except for those that it reads piece by piece or shows as pictures.
+    Docker asks for the health of the server."""
+    called_as_written = {
+        "api/od/ai/test",
+        "api/od/ai/write",
+        "api/od/branding/files/favicon",
+        "api/od/branding/files/logo_dark",
+        "api/od/branding/files/logo_light",
+        "api/od/health/live",
+        "api/od/health/ready",
+    }
+    assert {route for route in routing.DECLARED if not route.endswith("/")} == called_as_written

@@ -152,7 +152,7 @@ class TestType:
         lists = {"requesters": [EVERYONE], "resolvers": [person(omar)]}
         saved = call("PATCH", address, {"draft": ONE_OF_EACH, "people": lists, "admins_can_read": True})
         assert saved.status_code == 200, saved.content
-        published = call("POST", f"{address}publish", {})
+        published = call("POST", f"{address}publish/", {})
         assert published.status_code == 200, published.content
         answer = call("GET", address).json()
         assert answer == published.json()
@@ -165,10 +165,10 @@ class TestType:
             "resolvers_not_eligible": [],
         }
 
-        retired = call("POST", f"{address}retire").json()
+        retired = call("POST", f"{address}retire/").json()
         assert (retired["state"], retired["version"]) == ("retired", 1)
-        assert call("POST", f"{address}retire").json() == retired
-        again = call("POST", f"{address}publish", {}).json()
+        assert call("POST", f"{address}retire/").json() == retired
+        again = call("POST", f"{address}publish/", {}).json()
         assert (again["state"], again["version"]) == ("published", 2)
 
     def test_the_list_is_sorted_by_the_name_shown(self, call, it, sara):
@@ -233,7 +233,7 @@ class TestType:
 
     def test_one_that_was_never_published_is_deleted_with_all_it_has(self, call, address, omar):
         ready(call, address, omar)
-        assert refusal(call("POST", f"{address}retire")) == (409, "type_not_published")
+        assert refusal(call("POST", f"{address}retire/")) == (409, "type_not_published")
         assert call("DELETE", address).status_code == 204
         for model in (RequestType, ItemType, IssueType, Field, FieldOption):
             assert not model._base_manager.exists(), model
@@ -241,12 +241,12 @@ class TestType:
 
     def test_one_that_was_published_is_only_retired(self, call, address, omar):
         ready(call, address, omar)
-        call("POST", f"{address}publish")
+        call("POST", f"{address}publish/")
         for _ in range(2):
             response = call("DELETE", address)
             assert refusal(response) == (409, "type_was_published")
             assert response.json()["message"] == "This request type was published, so it can only be retired."
-            call("POST", f"{address}retire")
+            call("POST", f"{address}retire/")
         assert call("GET", address).status_code == 200
 
 
@@ -326,7 +326,7 @@ class TestDraft:
 @pytest.mark.fr("FR-09.4")
 class TestPublish:
     def test_says_everything_that_is_missing(self, call, address):
-        assert problems(call("POST", f"{address}publish"), "cannot_publish") == [
+        assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [
             {"code": "no_resolver"},
             {"code": "empty_form"},
         ]
@@ -336,7 +336,7 @@ class TestPublish:
             {"key": "s2", "title": both(""), "questions": [question("dropdown", "Colour", key="colour")]}
         )
         call("PATCH", address, {"draft": empty})
-        response = call("POST", f"{address}publish", {})
+        response = call("POST", f"{address}publish/", {})
         assert problems(response, "cannot_publish") == [
             {"code": "no_name"},
             {"code": "no_resolver"},
@@ -355,12 +355,12 @@ class TestPublish:
         people = {"resolvers": [person(lina)]}
         answer = call("PATCH", address, {"draft": ONE_OF_EACH, "people": people}).json()
         assert answer["people"]["resolvers_not_eligible"] == [{"id": str(lina.id), "display_name": "Lina"}]
-        assert problems(call("POST", f"{address}publish"), "cannot_publish") == [{"code": "no_resolver"}]
+        assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [{"code": "no_resolver"}]
 
         people["resolvers"].append(person(omar))
         answer = call("PATCH", address, {"people": people}).json()
         assert [entry["label"] for entry in answer["people"]["resolvers"]] == ["Lina", "Omar"]
-        assert call("POST", f"{address}publish").status_code == 200
+        assert call("POST", f"{address}publish/").status_code == 200
         assert types.resolvers(RequestType.objects.get()) == {omar.id}
 
     def test_says_when_the_draft_is_ahead(self, call, address, omar, it):
@@ -368,7 +368,7 @@ class TestPublish:
             return answer["state"], answer["version"], answer["unpublished_changes"]
 
         ready(call, address, omar)
-        published = call("POST", f"{address}publish").json()
+        published = call("POST", f"{address}publish/").json()
         assert state(published) == ("published", 1, False)
         lists = {"viewers": [person(omar)]}
         at_once = {"name": both("Laptop"), "icon": EMOJI, "admins_can_read": True, "people": lists}
@@ -379,7 +379,7 @@ class TestPublish:
         assert state(call("PATCH", address, {"draft": form}).json()) == ("published", 1, True)
         [row] = call("GET", f"departments/{it.id}/request-types/").json()["results"]
         assert state(row) == ("published", 1, True)
-        assert state(call("POST", f"{address}publish").json()) == ("published", 2, False)
+        assert state(call("POST", f"{address}publish/").json()) == ("published", 2, False)
 
 
 @pytest.mark.fr("FR-09.6")
@@ -483,15 +483,19 @@ def test_each_change_is_recorded_once_and_without_texts(call, address, omar, it,
     call("PATCH", address, {**same, "people": {"resolvers": [person(omar)]}})
     assert recorded() == [], "nothing is different"
     call("PATCH", address, {"name": both("Secret laptop"), "icon": EMOJI, "admins_can_read": True, "reason": "A wish"})
-    call("POST", f"{address}publish")
-    call("POST", f"{address}retire")
-    call("POST", f"{address}retire")
+    call("POST", f"{address}publish/")
+    call("POST", f"{address}retire/")
+    call("POST", f"{address}retire/")
     parts = ["name", "icon", "admins_can_read"]
     assert recorded() == [
         ("request_type.changed", {"admins_can_read": False}, {"parts": parts, "admins_can_read": True}),
         ("request_type.published", None, {"version": 1}),
         ("request_type.retired", None, None),
     ]
+    before = 6
+    type.draft["form"]["sections"][0]["title"]["en"] = "Secret laptop"
+    assert call("PATCH", address, {"draft": type.draft}).json()["draft"] == type.draft
+    assert recorded() == [], "the page saves while somebody writes, and this person was recorded a moment ago"
     entries = AuditEntry.objects.filter(target_type="request_type")
     assert {(entry.target_id, entry.department_id, entry.actor_id) for entry in entries} == {
         (str(type.id), it.id, sara.id)
@@ -518,8 +522,8 @@ def test_for_everyone_else_it_does_not_exist(call, address, it, omar, make_user,
                 ("PATCH", "", {"name": both("Mine")}),
                 ("PATCH", "", {"draft": "what"}),
                 ("DELETE", "", None),
-                ("POST", "publish", {"reason": "x"}),
-                ("POST", "retire", None),
+                ("POST", "publish/", {"reason": "x"}),
+                ("POST", "retire/", None),
             ):
                 response = ask(method, path + end, body)
                 assert (response.status_code, response.content) == not_found, (someone.email, method, path + end)

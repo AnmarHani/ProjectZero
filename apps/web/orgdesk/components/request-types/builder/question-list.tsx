@@ -20,7 +20,7 @@ type Props = {
   onSelect: (key: string) => void;
   onChange: (form: TFormDraft) => void;
   onRemove: (question: TQuestion) => void;
-  /** Keys of questions the server refused. */
+  /** Keys of questions and options the server refused. */
   refused: Set<string>;
   readOnly: boolean;
 };
@@ -94,6 +94,7 @@ export function QuestionList(props: Props) {
   const questionRow = (question: TQuestion) => {
     const text = inLanguage(question.label, language);
     const name = text || t("od-request-types:form.question_without_text");
+    const isRefused = [question, ...question.options].some(({ key }) => refused.has(key));
     return row(
       question.key,
       <>
@@ -112,7 +113,7 @@ export function QuestionList(props: Props) {
         </span>
       </>,
       menuOf(question.key, name, { label: t("common.actions.delete"), onClick: () => onRemove(question) }),
-      cn("mt-1.5 border bg-surface-1 ps-1.5", refused.has(question.key) ? "border-danger-strong" : "border-subtle")
+      cn("mt-1.5 border bg-surface-1 ps-1.5", isRefused ? "border-danger-strong" : "border-subtle")
     );
   };
 

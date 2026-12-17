@@ -102,7 +102,7 @@
   },
   "problem": {
     "no_name": "The request type needs a name.",
-    "no_resolver": "Add at least one resolver before publishing.",
+    "no_resolver": "Nobody can resolve these requests yet. Add someone who has the Resolver role in this department.",
     "empty_label": "Some questions or options have no text.",
     "dropdown_without_options": "A choice needs at least one option.",
     "empty_form": "The form needs at least one question."

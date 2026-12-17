@@ -6,6 +6,6 @@ from orgdesk.req.views.types import PublishView, RequestTypesView, RequestTypeVi
 od_urlpatterns = [
     od_path("departments/<uuid:department_id>/request-types/", RequestTypesView.as_view(), "request-types"),
     od_path("request-types/<uuid:type_id>/", RequestTypeView.as_view(), "request-type"),
-    od_path("request-types/<uuid:type_id>/publish", PublishView.as_view(), "request-type-publish"),
-    od_path("request-types/<uuid:type_id>/retire", RetireView.as_view(), "request-type-retire"),
+    od_path("request-types/<uuid:type_id>/publish/", PublishView.as_view(), "request-type-publish"),
+    od_path("request-types/<uuid:type_id>/retire/", RetireView.as_view(), "request-type-retire"),
 ]
