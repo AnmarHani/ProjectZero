@@ -40,6 +40,10 @@ def test_finds_a_new_text_in_the_code(script, tmp_path):
     view.parent.mkdir(parents=True)
     view.write_text('return Response({"error": f"No {thing} here"})\nraise ValidationError("Too long")\n')
 
+    for path in (*script.CONSTANTS, script.MESSAGES):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).touch()
+
     found = script.collect(tmp_path) - script.BUILT
     assert found == {"Could not (really) save.", "Epic {1} saved", "Work item {1} saved", "No {1} here", "Too long"}
     assert script.problems({"Too long"}, {}, {}) == ["not in literals/en.json: Too long"]

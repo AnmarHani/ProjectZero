@@ -65,7 +65,7 @@ def read_for(user_id, issue_ids):
     whatever the reason. So is a request, which has its own addresses, and an item that was opened by emergency access:
     `org/views/item_view.py` alone shows that one, and records that it did."""
     projects, _ = access.readable(user_id)
-    rows = Meeting.objects.filter(issue__in=issue_ids, issue__project__in=projects)
+    rows = Meeting.objects.filter(issue__in=issue_ids, issue__project__in=projects, issue__deleted_at=None)
     writable = {place[PROJECT] for place in access.places_with(user_id, PROJECT_ITEMS_WRITE) if PROJECT in place}
     rows = rows.annotate(project_id=F("issue__project"))
     return {row.issue_id: shape(row, row.project_id in writable) for row in rows}
