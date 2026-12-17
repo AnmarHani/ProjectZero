@@ -54,7 +54,7 @@ DESIGN SYSTEM — "Plane, extended"                      target: internal work a
 | Decision bar | Item page and peek view, for the approver | Three decisions that stay in reach while the request is read |
 | "Who can read this" | Item page, New work item window | The readers by name or role, before sending and after |
 | Dashboards | A tab in Analytics | Fixed chart colours that do not follow the brand, direct labels, and a plain note when totals cover only what the person can open |
-| AI proposals | New work item window, command menu | A list the person edits and confirms. Nothing is saved before that |
+| The assistant | A button in the bottom corner, its panel and the confirmation window (9.4) | A list of exact actions that the person checks, corrects and confirms. Nothing is done before that |
 
 Sign-in keeps the brand band from version 1.0, and PDF reports keep their cover. Both are in section 8.
 
@@ -402,7 +402,7 @@ Things that were pages in version 1.0 and are now part of a Plane page: the port
 | **ReportBuilder** with **PaperPreview** | Plane exports data files, not a designed PDF. | A window opened from a project | 23 |
 | **CsvImportWizard** | Plane's import is for other tools' exports and is a paid feature in parts. | Workspace settings, Imports and exports | 28 |
 | **BrandPreview** with **ContrastNotice** | Plane's theme editor is per person and does not check contrast. | Workspace settings, General | 01 |
-| **AiProposalList** | Plane's AI returns text only. | New work item window, item page | 32 |
+| **AssistantButton**, **AssistantPanel**, **PlanWindow** (replace AiProposalList, 9.4) | Plane has no AI panel and no list of changes to confirm. | Every page behind sign-in | 32, 34 |
 
 Extended, not new: the status chip and property row (Plane's state and property buttons with our status table from section 4), the time target chip (Plane's date chip with an icon and a sentence), the condition builder (Plane's rich filters with OR groups), field inputs (Plane's property selects, plus inputs for money, rating, progress, link and file), the comment box with a private note mode, the timeline with dependency lines, the AI popover and the page editor's AI menu.
 
@@ -526,7 +526,7 @@ Plane's notifications page shows request and approval notices in the same list a
 
 ### 8.8 Command menu (FR-32.4, 32.11) · mockup 8
 
-Extends Plane's menu. Create gains "New request" (N then R) and "New personal task" (N then T). Navigate gains "Go to approvals" (G then A) and "Go to a department". A group "Ask AI" appears when AI is on (9.3). "New workspace", "Open a workspace" and the help commands that open Plane's sites are removed. Search results include requests the person can open, by code and title.
+Extends Plane's menu. Create gains "New request" (N then R) and "New personal task" (N then T). Navigate gains "Go to approvals" (G then A) and "Go to a department". One command, "Ask the assistant" (O then A), appears when AI is on, and typed text can be sent to the assistant (9.4). "New workspace", "Open a workspace" and the help commands that open Plane's sites are removed. Search results include requests the person can open, by code and title.
 
 ### 8.9 Analytics: Workload (FR-26)
 
@@ -1079,7 +1079,9 @@ The popover, top to bottom: the selected text, clamped to two lines, with its wo
 
 ### 9.3 The assistant and its proposal list (FR-32)
 
-The assistant has no page. It opens from four places Plane already has (FR-32.11).
+**Changed on 2026-12-17 for SRS 1.6.** Section 9.4 replaces the entry table and the proposal list below: FR-34 makes the assistant one panel with one confirmation window, and FR-32.11 was reworded. They are left here so that the change can be followed, and they are not built. What still holds from this section is named at the end of 9.4.
+
+The assistant has no page. It opened from places Plane already has (FR-32.11 as it was).
 
 | Where | Entry | What it does | FR |
 |---|---|---|---|
@@ -1114,6 +1116,287 @@ The assistant has no page. It opens from four places Plane already has (FR-32.11
 **A question in the command menu.** The answer is one of Plane's filters, shown as filter chips that can be changed, then the count and the first rows. "Open in the IT queue" and "Save as a view" are the two buttons. One line says: "The filter gives the result, not the AI. It shows only requests you can open." If the question cannot be turned into a filter: "This could not be turned into a filter. Try naming a status, a person or a date."
 
 **What the assistant never offers** (FR-32.9): approving, rejecting, sending back, sending a request, deleting, or changing people, roles and settings. These are not in any list, not even disabled. A bulk proposal that would need one of them says: "The assistant cannot do this. You can do it yourself from the request."
+
+### 9.4 The assistant: button, panel and confirmation window (FR-34) · mockup `mockups/assistant.html`
+
+Added on 2026-12-17 for SRS 1.6. Steps, addresses and threats are in `design.md` section 11.13. This section replaces the entry table and the proposal list of 9.3: there is one assistant, one panel and one window in which a plan is confirmed. The three rules at the top of section 9 hold, and the second one becomes: nothing is done without Confirm.
+
+**Lives in:** `apps/web/orgdesk/assistant/`, mounted once through Plane's `GlobalModals` (`C/common/modal/global.tsx`), so it is on every page behind sign-in. One command in Plane's command menu.
+
+**What is new, and why Plane has nothing for it.** Plane has no AI panel in this edition, and its one floating button, the sticky button (`C/stickies/action-bar.tsx`), is mounted nowhere. So three parts join the list of 6.2, each made of propel's components.
+
+| Part | Made of | Why not something of Plane's |
+|---|---|---|
+| **AssistantButton** | propel `IconButton` in a `Tooltip`, with `CircularProgress` around it while a plan is made | Plane has no button that stays on every page |
+| **AssistantPanel** | propel `Drawer`, `variant="overlay"`, `side="end"`, `size="sm"` (358 px), not modal, without a backdrop; `DrawerHeader`, `DrawerBody`, `DrawerFooter`; `TextArea`; `Pill` for the examples; `Banner` for failures | A dialog would block the page, and a popover closes when the page is pressed. The person must be able to go on working |
+| **PlanWindow** | propel `Dialog` (modal); `Checkbox` with its half-checked sign for "Select all" and one per action; Plane's own dropdowns for project, state, priority, member, date, label, cycle and module (`C/dropdowns/`); `Banner`; `Button` | Plane has no list of changes to confirm. This replaces `AiProposalList` in 6.2 |
+
+**Where the button is.** Chosen, as the owner asked: the bottom corner at the end side, 16 px from both edges (right in English, left in Arabic). It is 40 px round, `bg-surface-1` with `border-subtle` and `shadow-overlay-100`, and carries propel's `AiStar1Outline` icon, the one our AI buttons already use (`orgdesk/ai/description-ai.tsx`), in the accent text colour. The alternative is one more icon in the top bar, beside the inbox and the help menu: nothing else lives there, so it collides with no toast, no bar and no comment box, and it is where Plane keeps its other tools for the whole app. It is not chosen because the owner asked for the corner, and because section 3 keeps the top bar free of permanent additions.
+
+**What else is in that corner, and how they live together.**
+
+| Already there | Checked in | Rule |
+|---|---|---|
+| Toasts | propel's toast container is `fixed inset-e-4 bottom-4 z-60 w-85` | While the button is on screen, toasts sit 56 px higher, above it. While the panel is open at 1000 px or more, toasts sit beside the panel, at its start side. One rule in `apps/web/orgdesk/styles/index.css` |
+| DecisionBar, "Is it fixed?" and other request bars | `orgdesk/components/requests/detail/actions.tsx`: in the page flow, at the bottom of the request panel and page | The bar tells its height through the hook `useBottomEdge`, and the button rises by that much. It never covers one of the three decisions |
+| "New work item" rows at the bottom of list, board, table and timeline | `sticky bottom-0` inside the layout; their text is at the start side | Nothing. The button is at the end side, over the empty part of the row |
+| Plane's peek view | Half the main area at the end side | The button floats over its bottom corner. A request's bar lifts it (row 2). A comment box in the page flow scrolls under it |
+| The comment box on a phone | `C/comments/comment-create.tsx:94`: pinned to the bottom below 640 px | On a phone the button is hidden while any text field has focus |
+| The page editor | Text can run to the corner in full width | Nothing is hidden for good, because the page scrolls. The button has no label that could be read as part of the text |
+| Plane's own windows and menus | Modal, above everything | The button and the panel lie under every modal window. Our confirmation window is such a window |
+
+**The button's states.** Never by colour alone (12.3).
+
+| State | Looks | Name for a screen reader |
+|---|---|---|
+| Idle | The icon | "Assistant" |
+| A plan is being made, panel closed | A progress ring around the icon; the tooltip counts | "Assistant. Waiting for the AI server. 48 seconds so far." Said once, not every second |
+| Ready, panel closed | A dot with a check mark at the top end corner of the button, and a toast | "Assistant. Your plan is ready." |
+| Failed, panel closed | A dot with an exclamation mark | "Assistant. The AI server did not answer." |
+| Panel open | The button is gone; the panel has its own close button | |
+| AI off | No button, no command, no keys (FR-34.5) | |
+
+**The panel.**
+
+```
++-- Assistant ------------------------------ [New conversation] [x] --+
+| Answers come from Northwind's AI server.                            |
+| Nothing is changed until you confirm.                               |
+|---------------------------------------------------------------------|
+|                          take all my stickies and organize it as    |
+|                          organized tasks for example, and put the   |
+|                          first two as on progress. and complete     |
+|                          the last two                               |
+|                                                                     |
+| Taken as an instruction.   Search the help instead · Find work …    |
+| Read: 5 of your 5 stickies.                                         |
+| 1  Create a work item  Call the print shop about the late boxes     |
+|    In progress                                                      |
+| 2  Create a work item  Collect banner sizes for the fair            |
+|    In progress                                                      |
+| 3  Create a work item  Book the van for Thursday                    |
+|    Todo                                                             |
+| (o) The plan is being written. Action 3 has arrived.                |
+|     96 seconds so far.                                     [Stop]   |
+|---------------------------------------------------------------------|
+| [ An instruction or a question                              ] [Send]|
+| This conversation is kept in this tab only.                         |
++---------------------------------------------------------------------+
+```
+
+- **Empty.** One line, "Say what you need. For example:", and three examples as `Pill`s that fill the field when pressed. The examples follow the page: on a work item "Summarize this work item" and "Split this into sub-work items"; on a list "Change these work items"; on the Stickies page and on Home "Turn my stickies into tasks"; everywhere "What is overdue for me?" and "How do I send a request?". If the last plan ran within 24 hours and its results were never shown, one line offers them: "Your last plan ran at 10:42: 4 done, 1 not done." with "Show".
+- **The person's sentence** is at the end side in a quiet box (`bg-layer-1`), `dir="auto"`. **What the assistant says** is at the start side without a box: plain text, never a picture, never a link from the answer itself (FR-34.37). No avatar, no name, no "I" (`voice.md`).
+- **The kind line** under each sentence says what it was taken for and offers the other two as text buttons (FR-34.6).
+- **A how-to answer** shows the help text at once under "From the help:", with "Open Personal tasks" as a link when the person can open that page. On a fast server a short answer is written above it; otherwise "Write a short answer" is offered. No fitting text: "No help text fits this question. {support contact} can help."
+- **A question about work** shows the filter as Plane's filter chips, the count and first ten rows from Plane's own list address, "Open the list" and "Save as a view", and the line "The filter gives the result, not the AI. It shows only work items you can open." (9.3).
+- **A plan** is read-only in the panel: a numbered list of what will be proposed, arriving one by one (FR-34.40). Under it "5 actions proposed. Nothing is done until you confirm." and the primary button "Review and confirm". Nothing can be confirmed in the panel itself.
+- **After a run** the panel lists the results, each with its link, and they stay in the conversation.
+- **The footer:** a field that grows to four lines, "Send" (Enter sends, Shift and Enter makes a new line), and while the AI server works "Stop" in its place. One sentence at a time. Under the field: "This conversation is kept in this tab only. It is gone when you reload or sign out."
+
+| Moment | What the panel shows |
+|---|---|
+| Waiting | "Waiting for the AI server. 12 seconds so far." After 10 seconds the line about a model that loads (9.2). If others are ahead: "2 people are ahead of you." Stop |
+| A slow server | Before sending, on a server the test called slow: "A plan takes about 3 minutes on this server." After 60 seconds of waiting: "You can close this panel and go on working. You are told when the plan is ready." |
+| Arriving | Actions appear one by one. "The plan is being written. Action 3 has arrived. 96 seconds so far." Stop |
+| Ready | "5 actions proposed. Nothing is done until you confirm." and "Review and confirm". With the panel closed: a toast, "Your plan is ready: 5 actions. Nothing is done until you confirm.", with "Open", and the mark on the button |
+| Stopped | The actions that had arrived stay, with "You stopped it after 96 seconds. 3 actions were ready." and "Review and confirm" |
+| Cut short | "The answer was cut short after 10 minutes. 3 actions are ready." |
+| Not everything read | "Read: 20 of your 34 stickies. Ask again for the others." |
+| Some dropped | "2 proposals were left out because they could not be checked." |
+| Unreadable | "The AI server's answer could not be read, so nothing was proposed." with "Try again" |
+| Nothing found | "Nothing that fits was found among the things you can open." |
+| Cannot do | One fixed sentence, such as "The assistant does not delete. You can delete a sticky yourself on the Stickies page." |
+| No answer | "The AI server did not answer within 2 minutes. Nothing was changed." with "Try again" |
+| Too long | "This is about 1,900 words, and the AI server takes 900. Shorten it and send again." Before anything is sent |
+| Limit reached | "You have asked 30 times this hour. Try again after 14:00." |
+
+**The confirmation window.** Two layouts were weighed. **Chosen:** a modal window over the page, about 720 px wide, with one row per action. **Rejected:** confirming inside the 358 px panel. A row needs a title, up to six chips and a reason; in the panel each would wrap to four lines, and the person would confirm a list they cannot take in at a glance. A decision that changes things deserves the whole attention, which is what a modal window is for.
+
+```
++-- Confirm 5 actions ------------------------------------------------------- [x] --+
+| This is exactly what will be done, in this order. Uncheck what you do not want.   |
+|                                                                                   |
+| Create in  [ Website relaunch  v ]                                                |
+| (i) The 14 members of Website relaunch will be able to read these work items.     |
+|-----------------------------------------------------------------------------------|
+| [-] Select all                                                    4 of 5 selected |
+|-----------------------------------------------------------------------------------|
+| [x] 1  Create a work item                                    From sticky 1 [Edit] |
+|        Call the print shop about the late boxes                                   |
+|        (>) In progress   [ No priority ]  [ No assignee ]  [ No due date ]        |
+| [x] 2  Create a work item                                    From sticky 2 [Edit] |
+|        Collect banner sizes for the fair                                          |
+|        (>) In progress   [ No priority ]  [ Lina Mansour ]  [ No due date ]       |
+| [ ] 3  Create a work item                                    From sticky 3 [Edit] |
+|        Book the van for Thursday                                                  |
+|        ( ) Todo          [ No priority ]  [ No assignee ]  [ 24 Dec 2026 ]        |
+| [x] 4  Create a work item                                    From sticky 4 [Edit] |
+|        Send the price list to Omar                                                |
+|        (v) Done                                                                   |
+| [x] 5  Create a work item                                    From sticky 5 [Edit] |
+|        Renew the domain                                                           |
+|        (v) Done                                                                   |
+|-----------------------------------------------------------------------------------|
+| Your stickies stay as they are.                    [ Cancel ]  [ Confirm 4 actions ]|
++-----------------------------------------------------------------------------------+
+```
+
+- **Header.** The title counts the actions. One sentence says that this is exactly what will be done.
+- **Create in.** Shown when the plan creates something. Plane's project dropdown, with "Personal tasks" as its first entry. It sets every new task at once. Under it, the consequence before the action (`voice.md`): for a project, how many members will read; for personal tasks, "Only you can see them."
+- **Select all.** One `Checkbox` above the list. All checked: a check. None: empty. Some: the half sign, with `aria-checked="mixed"`. Pressing it in the half state checks all; pressing again unchecks all. Beside it "4 of 5 selected", a live region.
+- **A row** is a checkbox, the number, the verb as a fixed phrase ("Create a work item", "Change WEB-12", "Add a comment to WEB-12", "Create a personal task", "Complete the personal task", "Move the personal task into Website relaunch", "Write a request: New device", "Send the request"), then the title, then Plane's own property chips. A change shows the old value struck through before the new one: "~~Todo~~ Done". "From sticky 1" names the source and shows its text in a tooltip.
+- **Edit** opens the row in place: the title becomes a field and every chip becomes Plane's own dropdown for that property, with the row's own project dropdown first (FR-34.13). Changing the project resets a status or person that does not exist there and marks them. "Done" closes the row. Nothing is asked of the server while editing; the server checks every value at Confirm.
+- **Marks.** A value the assistant could not match is empty, its chip has a warning border, and a sentence under the row says why: "Nobody called "sam" in this project.", "Two people are called "sam". Choose one.", "Personal tasks have no status "In progress". Choose a project to keep it.", "This name stands only in the text of a work item, so it was not used."
+- **A row that cannot run** has a disabled checkbox and its reason in text: "You can read Website relaunch but not add work items to it." It does not count toward "Select all".
+- **A row that needs a value** (a project, a title) cannot be checked until it has one. The footer says "2 actions need a value from you.", and Confirm moves focus to the first.
+- **A request** is two rows. "Write a request: New device" shows every answer under it, open, then the approval steps and "Who will be able to read this" from the New work item window (8.2). "Send the request" is its own row, unchecked at first, with its consequence: "Step 1 of 2: Mona Aziz is asked to approve. Sending cannot be taken back." With answers missing it is disabled: "2 required answers are missing. The request stays a draft."
+- **Rows that depend on another** are indented under it. Unchecking the upper row unchecks them, and a line says so.
+- **Footer.** A standing line for what stays ("Your stickies stay as they are."), "Cancel", and the primary button, which counts: "Confirm 4 actions". With nothing checked it is disabled and reads "Check at least one action."
+
+| State of the window | What it shows |
+|---|---|
+| Reviewing | As drawn. Focus starts on "Select all" |
+| Editing a row | That row open; the others unchanged |
+| Running | Rows are read-only. Each gets a spinner in place of its checkbox as its turn comes. The button reads "Doing 2 of 4." and is disabled, so a second press does nothing; the server would also run it once (FR-34.15). The window cannot be closed by Escape while it runs; closing the tab does not stop the run |
+| Done, all | Title "4 done". Each row: a check mark, "Done.", the code as a link (`ItemCode`), "Open". Unchecked rows are greyed with "Not checked." Footer: "Your stickies are still there." with "Open Stickies", and "Close" |
+| Done, with failures | Title "3 done, 1 not done". The failed row has a danger icon and its reason: "Not done. You can read Website relaunch but not add work items to it." It keeps its checkbox, so it can be corrected and confirmed again. Footer: "Close" and "Confirm 1 action" |
+| Changed meanwhile | The row has a warning icon: "Not changed. The status is now Cancelled; it was Todo when the plan was made." and a box "Change it anyway" for a second Confirm (FR-34.16) |
+| Waits for a failed row | "Not done. The work item above it was not created." |
+| Connection lost while running | "The connection was lost. The actions go on. Reading the results…", then the results from the server |
+| Plan too old | Nothing ran: "This plan is more than 30 minutes old. Ask again." and "Close" |
+| AI switched off meanwhile | "AI help was switched off. Nothing was done." |
+
+**The owner's example**, as the mockup shows it: five stickies; the sentence "take all my stickies and organize it as organized tasks for example, and put the first two as on progress. and complete the last two"; five rows, the first two In progress, the third in the project's default status, the last two Done; the third unchecked gives "Confirm 4 actions" and the half sign on "Select all" (FR-34.18).
+
+**Phone** (under 768 px).
+
+- The button is 44 px, 16 px from the edges plus the bottom safe-area inset. It is hidden while a text field has focus and while a window or sheet is open.
+- The panel is a full-screen sheet. Its field has 16 px text and sits above the keyboard.
+- The confirmation window is full screen and one column: the checkbox and the verb on the first line, the title under it, the chips wrapping under the title. "Select all" and the footer stay in place while the rows scroll. Buttons are 44 px high and "Confirm" has the full width.
+- The 8 px gap of section 11 holds between rows' checkboxes: each row is at least 44 px high.
+
+**Arabic.** Everything mirrors: the button is at the bottom left, the panel at the left edge, the person's sentence at the left and the answer at the right, checkboxes at the right. The send icon mirrors; the AI star, the check and the progress ring do not (2.7). Codes such as WEB-31 stay left to right through `ItemCode`. Titles are what a person or the model wrote, so they use `dir="auto"`. The old and the new value of a change keep their order in reading direction: old first. An answer in English inside an Arabic panel keeps its own direction.
+
+**Dark.** Only propel's tokens are used, so both themes and the brand colour apply (section 1, rule 5). The warning border of a mark is `--border-warning-strong`; the half sign and the check use the accent fill of 2.2. In the dark theme a failed row uses the danger text colour and an icon, never a filled danger background (2.1).
+
+**Keyboard.**
+
+- O then A opens the panel and puts focus in the field. The same keys close it. Escape closes the panel and returns focus to where it was; the conversation stays.
+- The command menu has "Ask the assistant" in its general group, and for typed text a last row "Ask the assistant: …" that opens the panel and sends it.
+- In the panel, Tab order is: the field, Send or Stop, then the conversation from the newest part, then the header buttons. "Review and confirm" gets focus when a plan becomes ready and the panel is open.
+- In the window: Tab moves through "Create in", "Select all", then each row (checkbox, Edit), then the footer. Space toggles a checkbox. Up and Down arrows move between row checkboxes. Enter on a row opens Edit; Escape closes Edit first, then the window. The window traps focus and returns it to "Review and confirm".
+- No key confirms a plan by itself: Confirm is pressed with focus on it (12.2, "There is no single-key shortcut for a decision").
+
+**Screen reader.**
+
+- The panel is a `complementary` landmark named "Assistant". The conversation is a `log` that is polite: a new answer is announced once it is complete, an arriving plan as "Action 3 of the plan has arrived", never every word and never every second.
+- The window is a `dialog` named by its title and described by its first sentence. The rows are a list; each checkbox is named by the whole action: "Action 1: create a work item, Call the print shop about the late boxes, status In progress, from sticky 1."
+- A mark is tied to its chip with `aria-describedby`. A disabled row says its reason in its name.
+- While running, a live region says "Doing 2 of 4", and at the end "3 done, 1 not done", then focus moves to the first row that was not done, or to Close.
+- The button's ring and dots have text equivalents (the table above). Motion stops under `prefers-reduced-motion`: the ring becomes a still mark with the same name.
+
+**Texts.** Written for both languages from the meaning (`voice.md`). The Arabic has not been read by a native reviewer (FR-07.6).
+
+| Where | English | Arabic |
+|---|---|---|
+| Button, panel title | Assistant | المساعد |
+| Under the title | Answers come from {organization}'s AI server. Nothing is changed until you confirm. | الإجابات من خادم الذكاء الاصطناعي لدى {organization}، ولا يتغير شيء قبل تأكيدك. |
+| Empty panel | Say what you need. For example: | يمكنك كتابة ما تحتاج إليه، مثلًا: |
+| Example | Turn my stickies into tasks | تحويل ملاحظاتي اللاصقة إلى مهام |
+| Example | What is overdue for me? | ما المتأخر من مهامي؟ |
+| Example | How do I send a request? | كيف أرسل طلبًا؟ |
+| Example, on a work item | Summarize this work item | تلخيص عنصر العمل هذا |
+| Example, on a list | Change these work items | تعديل عناصر العمل هذه |
+| Field | An instruction or a question | تعليمات أو سؤال |
+| Buttons | Send · Stop · New conversation · Close | إرسال · إيقاف · محادثة جديدة · إغلاق |
+| Under the field | This conversation is kept in this tab only. It is gone when you reload or sign out. | تبقى هذه المحادثة في هذا التبويب فقط، وتزول عند إعادة التحميل أو تسجيل الخروج. |
+| Kind | Taken as an instruction. | فُهمت على أنها تعليمات. |
+| Kind | Taken as a question about how to do something. | فُهمت على أنها سؤال عن طريقة القيام بشيء. |
+| Kind | Taken as a question about work. | فُهمت على أنها سؤال عن العمل. |
+| The other kinds | Search the help instead · Find work items instead · Make a plan instead | البحث في المساعدة بدلًا من ذلك · البحث في عناصر العمل بدلًا من ذلك · إعداد خطة بدلًا من ذلك |
+| What was read | Read: {used} of your {of} stickies. | قُرئ {used} من {of} من ملاحظاتك اللاصقة. |
+| Not all read | Ask again for the others. | يمكنك السؤال مجددًا عن الباقي. |
+| People ahead | 2 people are ahead of you. | أمامك شخصان. |
+| Arriving | The plan is being written. Action {n} has arrived. {seconds} seconds so far. | الخطة قيد الكتابة. وصل الإجراء {n}. مضت {seconds} ثانية. |
+| Slow server | A plan takes about {minutes} minutes on this server. | تستغرق الخطة نحو {minutes} دقائق على هذا الخادم. |
+| Go on working | You can close this panel and go on working. You are told when the plan is ready. | يمكنك إغلاق هذه اللوحة ومتابعة عملك، وسيصلك تنبيه عند جاهزية الخطة. |
+| Plan ready | {count} actions proposed. Nothing is done until you confirm. | {count} إجراءات مقترحة. لا يُنفَّذ شيء قبل تأكيدك. |
+| Toast | Your plan is ready: {count} actions. Nothing is done until you confirm. | خطتك جاهزة: {count} إجراءات. لا يُنفَّذ شيء قبل تأكيدك. |
+| Button | Review and confirm | مراجعة وتأكيد |
+| Stopped | You stopped it after {seconds} seconds. {count} actions were ready. | أُوقفت بعد {seconds} ثانية. كانت {count} إجراءات جاهزة. |
+| Cut short | The answer was cut short after 10 minutes. {count} actions are ready. | انقطعت الإجابة بعد 10 دقائق. {count} إجراءات جاهزة. |
+| Dropped | {count} proposals were left out because they could not be checked. | استُبعدت {count} مقترحات لتعذّر التحقق منها. |
+| Nothing found | Nothing that fits was found among the things you can open. | لم يُعثر على ما يطابق ذلك بين ما هو متاح لك. |
+| Not found | {ref} does not exist, or you do not have access to it. | العنصر {ref} غير موجود، أو ليس متاحًا لك. |
+| Does not delete | The assistant does not delete. You can delete a sticky yourself on the Stickies page. | المساعد لا يحذف. يمكنك حذف الملاحظة اللاصقة من صفحة الملاحظات اللاصقة. |
+| Does not decide | The assistant does not approve, reject or send back. Open the request and decide there. | المساعد لا يتخذ قرار الموافقة أو الرفض أو الإعادة للتعديل. يمكنك فتح الطلب واتخاذ القرار هناك. |
+| No other project | A work item cannot change its project in this app. Its status, cycle, module and parent can change. | لا يمكن نقل عنصر العمل إلى مشروع آخر في هذا التطبيق، ويمكن تغيير حالته ودورته ووحدته وعنصره الأصل. |
+| Help | From the help: | من المساعدة: |
+| Help link | Open {page} | فتح {page} |
+| Help, slow server | Write a short answer | كتابة إجابة قصيرة |
+| No help text | No help text fits this question. {support} can help. | لا يوجد نص مساعدة يناسب هذا السؤال. يمكنك التواصل مع {support}. |
+| Window title | Confirm {count} actions | تأكيد {count} إجراءات |
+| Window, first line | This is exactly what will be done, in this order. Uncheck what you do not want. | هذا ما سيُنفَّذ بالضبط وبهذا الترتيب. يمكنك إلغاء تحديد ما لا تريده. |
+| Place | Create in | الإنشاء في |
+| Readers | The {count} members of {project} will be able to read these work items. | سيتمكن أعضاء مشروع «{project}»، وعددهم {count}، من قراءة عناصر العمل هذه. |
+| Personal | Personal tasks. Only you can see them. | المهام الشخصية. لا يراها أحد سواك. |
+| Select all | Select all | تحديد الكل |
+| Count | {checked} of {count} selected | {checked} من {count} محددة |
+| Verb | Create a work item | إنشاء عنصر عمل |
+| Verb | Change {ref} | تعديل {ref} |
+| Verb | Add a comment to {ref} | إضافة تعليق إلى {ref} |
+| Verb | Create a personal task | إنشاء مهمة شخصية |
+| Verb | Complete the personal task | إكمال المهمة الشخصية |
+| Verb | Move the personal task into {project} | نقل المهمة الشخصية إلى «{project}» |
+| Verb | Write a request: {type} | كتابة طلب: {type} |
+| Verb | Send the request | إرسال الطلب |
+| Source | From sticky {n} | من الملاحظة اللاصقة {n} |
+| Row button | Edit · Done | تعديل · تم |
+| Mark | Two people are called "{word}". Choose one. | هناك شخصان باسم «{word}». يلزم اختيار أحدهما. |
+| Mark | Personal tasks have no status "{status}". Choose a project to keep it. | المهام الشخصية ليست لها حالة «{status}». اختيار مشروع يُبقي هذه الحالة. |
+| Mark | This name stands only in the text of a work item, so it was not used. | ورد هذا الاسم في نص عنصر عمل فقط، ولذلك لم يُستخدم. |
+| Cannot run | You can read {project} but not add work items to it. | يمكنك قراءة مشروع «{project}» دون إضافة عناصر عمل إليه. |
+| Send, consequence | Step 1 of {steps}: {name} is asked to approve. Sending cannot be taken back. | الخطوة 1 من {steps}: يُطلب القرار من {name}. لا يمكن التراجع عن الإرسال. |
+| Send, not possible | {count} required answers are missing. The request stays a draft. | تنقص {count} إجابات مطلوبة، ويبقى الطلب مسودة. |
+| Footer | Your stickies stay as they are. | تبقى ملاحظاتك اللاصقة كما هي. |
+| Footer | {count} actions need a value from you. | {count} إجراءات تحتاج إلى قيمة منك. |
+| Confirm | Confirm {count} actions | تأكيد {count} إجراءات |
+| Nothing checked | Check at least one action. | يلزم تحديد إجراء واحد على الأقل. |
+| Running | Doing {n} of {count}. | جارٍ تنفيذ {n} من {count}. |
+| Result title | {done} done, {failed} not done | نُفِّذ {done}، وتعذّر تنفيذ {failed} |
+| Result | Done. | تم التنفيذ. |
+| Result | Not checked. | غير محدد. |
+| Changed meanwhile | Not changed. The status is now {now}; it was {before} when the plan was made. | لم يتغير. الحالة الآن «{now}»، وكانت «{before}» عند إعداد الخطة. |
+| Changed meanwhile, box | Change it anyway | التغيير على أي حال |
+| Waits for a failed row | Not done. The work item above it was not created. | لم يُنفَّذ، لأن عنصر العمل الذي فوقه لم يُنشأ. |
+| After the run | Your stickies are still there. | ما زالت ملاحظاتك اللاصقة في مكانها. |
+| Connection lost | The connection was lost. The actions go on. Reading the results… | انقطع الاتصال، والإجراءات مستمرة. جارٍ قراءة النتائج… |
+| Plan too old | This plan is more than 30 minutes old. Ask again. | مضى على هذه الخطة أكثر من 30 دقيقة. يلزم طلبها من جديد. |
+| AI switched off | AI help was switched off. Nothing was done. | أُوقفت مساعدة الذكاء الاصطناعي. لم يُنفَّذ شيء. |
+| Last run | Your last plan ran at {time}: {done} done, {failed} not done. | نُفِّذت خطتك الأخيرة عند {time}: نُفِّذ {done} وتعذّر {failed}. |
+| Settings, after a test | A plan of five actions takes about {n} seconds on this server. | تستغرق خطة من خمسة إجراءات نحو {n} ثانية على هذا الخادم. |
+| Settings, slow | A plan of five actions takes about {n} minutes on this server. People can go on working and are told when it is ready. | تستغرق خطة من خمسة إجراءات نحو {n} دقائق على هذا الخادم. يستطيع الجميع متابعة العمل ويصلهم تنبيه عند جاهزيتها. |
+| Settings, reading | The model reads {tokens} tokens at once: about 20 short lines. | يقرأ النموذج {tokens} رمزًا في المرة الواحدة: نحو 20 سطرًا قصيرًا. |
+| Settings, people | It serves {count} people at the same time. The others wait in line. | يخدم {count} أشخاص في الوقت نفسه، وينتظر الآخرون دورهم. |
+
+Counted nouns in Arabic take their form from the plural rules of the string files, as everywhere (`voice.md`): «إجراء واحد», «إجراءان», «3 إجراءات», «11 إجراءً».
+
+**Rejected wording, for `voice.md`.** "Thinking…", "Working on it…" and "I will create 5 tasks": the first two hide what the server is doing, and the product has no "I". "Apply" and "Execute" on the button: they name the mechanism. Chosen: "Confirm 4 actions", then "4 done".
+
+**Review against the UX laws** (section 13.2 does the same for the five most used screens).
+
+| Law | Where it holds | Where it strains |
+|---|---|---|
+| Fitts | The button is 40 px in a corner, 44 px on a phone. Confirm is the last and largest control of the window | The corner is far from the title of a work item. The keys O then A are the short way |
+| Hick | The panel has one field. The window has one primary button | A plan of 50 rows is long. "Select all" and the count keep it one decision |
+| Jakob | A round button in the bottom corner that opens a conversation is what people know from other products. The window is Plane's dialog with Plane's chips | Toasts move 56 px. Nothing else of Plane moves |
+| Miller | Rows are grouped under what they depend on. The panel shows a plan as a short numbered list | |
+| Doherty | The sentence appears at once, the kind line and "Read: …" within a second, a help text at once. The server's minutes are counted in seconds on screen | A plan cannot be faster than the server |
+| Error prevention | Nothing happens before Confirm. "Send the request" starts unchecked. A changed value is not replaced. Each consequence stands before the action | |
+
+**Read with this section.** Section 1, the table "Where the design is ours": its row "AI proposals" is the assistant's panel and window. 6.2: `AiProposalList` is replaced by the three parts above. 8.8: the command menu's group "Ask AI" is the one command "Ask the assistant". 9.1: the test result gains the four "Settings" sentences of the table above. 9.3: its entry table and proposal list are replaced by this section; its filter answer, its moments and "What the assistant never offers" are kept, with one change: sending a request is offered, as its own unchecked row. Section 11: "AI. The popover becomes a bottom sheet" holds for writing help; the assistant follows "Phone" above. 13.1: FR-34 lives here.
+
+**Not verified.** The pictures in `mockups/assistant.html` are drawn by hand in Plane's look; they are not the running app, and no code exists yet. That propel's `Drawer` stays open while the page behind it is used, and how the toast container is named in a style rule, were read in propel's types and compiled classes, not tried in the app. The 56 px by which toasts rise is the button's 40 px plus 16 px.
 
 ## 10. What does not integrate cleanly, and what the system design must give
 
@@ -1234,7 +1517,7 @@ Feedback rules: a press shows its state within 100 ms; an action that takes more
 | FR-29 Personal tasks | Your work, Personal tasks (8.3); New work item window |
 | FR-30 Email relay | Admin console, Email (8.15) |
 | FR-31 Own AI server | Admin console, AI (9.1); Plane's AI popover and page editor menu (9.2) |
-| FR-32 AI assistant | New work item window, item page, command menu, page editor (9.3) |
+| FR-32, FR-34 The assistant | A button on every page, its panel and the confirmation window; the command menu (9.4) |
 | NFR-15 Extend, do not duplicate | Sections 5 and 6 |
 
 No feature is without a place. Parts with no interface of their own include FR-03.6, FR-08.4 and NFR-03, FR-19.5 and FR-19.7, FR-28.4 and FR-01.8.

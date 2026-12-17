@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 1.5
+version: 1.6
 ---
 
 # Software requirements
@@ -33,14 +33,14 @@ Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 33 features in section 5.
+**In:** the 34 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
 - Selling the tool to other organizations
 - Native mobile apps (the website works on phones)
 - Chat and whiteboards
-- AI that decides on requests or changes anything without the person confirming it (FR-32)
+- AI that decides on requests, deletes anything, or changes anything without the person confirming it (FR-32, FR-34)
 - A built-in knowledge base (request types link to existing articles instead)
 - An asset register for laptops, licences and similar
 
@@ -90,6 +90,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-31](specs/FR-31-ai-server.md) | Our own AI server for writing help | Should | M1 |
 | [FR-32](specs/FR-32-ai-task-assistant.md) | AI task assistant | Should | M2 |
 | [FR-33](specs/FR-33-meetings.md) | Meetings as a work item type, created from Calendly bookings | Should | M2 |
+| [FR-34](specs/FR-34-assistant.md) | The assistant: one panel that answers how-to questions, finds work and proposes actions to confirm | Should | M2, M3 |
 
 ## 6. Milestones
 
@@ -97,7 +98,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 |---|---|---|
 | **M0** Setup | Plane running safely, these requirements | You approve this document |
 | **M1** Foundation | FR-01 to FR-07, FR-30, FR-31 | An invited person signs in with Google, in Arabic or English, and sees only what their roles allow |
-| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32, FR-33 | A department manager builds a "New device" form without a developer |
+| **M2** Fields and types | FR-08 to FR-10, FR-29, FR-32, FR-33, FR-34 (requests through the assistant follow in M3) | A department manager builds a "New device" form without a developer |
 | **M3** Requests | FR-11 to FR-16, FR-18 | A request passes two steps, is sent back, resubmitted, approved, resolved and rated |
 | **M4** Dashboards and automation | FR-17, FR-19, FR-20 | A dashboard shows average resolution time and spend by department |
 | **M5** Projects and clients | FR-21 to FR-24, FR-28 | A project manager exports a branded client PDF |
@@ -147,6 +148,22 @@ Reviewed by you on 2026-12-17. A-03, A-04, A-06 and A-07 carry your answers; you
 | A-09 | Request types link to help articles kept elsewhere. |
 | A-10 | Records are kept until an admin deletes them. Deleting a request removes its content and decisions and leaves the audit entry with its number. |
 
+Made on 2026-12-17 for the assistant (FR-34). You asked us to propose and go on, so these are not yet reviewed by you. Each one is a line in the table "Decisions made for you" of FR-34, with its reason.
+
+| ID | Assumption |
+|---|---|
+| A-11 | There is one assistant. The AI entries that FR-32 put into the New work item window, the item page, list headers and the request catalogue are not built. |
+| A-12 | The assistant's button is in the bottom corner at the end side, as you asked. Toasts, which Plane shows in that corner, appear above it. |
+| A-13 | New tasks go into the project that is open. With no project open they become personal tasks, which only you can see. |
+| A-14 | Stickies that became tasks stay. The assistant never deletes. |
+| A-15 | A work item cannot change its project in this app, so "move" means a new status, cycle, module or parent, or a personal task into a project. |
+| A-16 | The assistant sends a request only when you check "Send the request", which starts unchecked. It never takes, resolves, cancels or comments on a request. |
+| A-17 | A conversation is gone when the page is reloaded. For 24 hours the server keeps which actions of a confirmed plan ran, without any text. |
+| A-18 | Emergency access gives the assistant nothing, and the text of a request never reaches the AI server. |
+| A-19 | One plan has at most 50 actions. On a server that reads 4,096 tokens the assistant reads at most 20 short lines per sentence. |
+| A-20 | How-to questions are answered from help texts that we write. On a slow AI server the help text is the whole answer. |
+| A-21 | A confirmed change is marked "made with AI help" in the audit log, not in the item's own activity. |
+
 ## 10. Traceability
 
 Design decisions, tickets, tests and commits name the FR or NFR they serve.
@@ -155,6 +172,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6 | 2026-12-17 | At the owner's request: one assistant in the bottom corner that answers how-to questions, finds work and proposes actions which the person checks and confirms (FR-34, M2; requests in M3). Accepted as proposed, assumptions A-11 to A-21. Four criteria of FR-32 change with it. **FR-32.5** was "suggest the right request type from a plain sentence and fill in its form as a draft"; it now adds that the request is sent only as FR-34.25 says. **FR-32.7** now names the confirmation window of FR-34.12 as the one list. **FR-32.9** was "shall not approve, reject, send back or submit requests, delete anything, or change people, roles, access or settings"; sending is now allowed when the person checks it in the window, and reading the audit log is added to what is forbidden. **FR-32.11** was "shall open inside Plane's existing places: the command menu, the new work item window, the work item page, the page editor, the header of a work item list and the request catalogue"; it is now one panel, opened from its button, the command menu and the keyboard. One privacy rule is loosened on purpose: the assistant may send a request. Every other change tightens: emergency access gives the assistant nothing, and no request's text reaches the AI server. |
 | 1.5 | 2026-12-17 | At the owner's request: a work item type "Meeting", and meetings booked in Calendly become such work items by themselves (FR-33, M2). Accepted as proposed. The system reads Calendly's API for this, which is one more connection to the outside; it sends no data about people, projects or work (NFR-06). |
 | 1.4 | 2026-12-17 | Design review 2: FR-02.6 shows totals only, FR-17.4 keeps request text out of linked tasks, FR-32.10 records nothing about personal tasks, FR-32.11 names two more places. Each change tightens privacy or names what the design already does. |
 | 1.3 | 2026-12-17 | Design review 1: conflicts between criteria resolved by rewording FR-02.6, FR-04.6, FR-04.13, FR-04.14, FR-06.3, FR-09.6, FR-13.3, FR-13.6, FR-14.1, FR-16.1, FR-17.4, FR-20.10, FR-29.3 and A-10. No privacy rule was loosened and no owner decision changed. |
