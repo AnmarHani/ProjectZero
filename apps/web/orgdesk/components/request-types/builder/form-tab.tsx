@@ -15,7 +15,7 @@ import { QUESTION_TYPES } from "./question-types";
 import type { TBuilderTabProps } from "./tabs";
 
 /** The types of question, the form, and the selected question side by side. */
-export function FormTab({ type, change, language, error, readOnly }: TBuilderTabProps) {
+export function FormTab({ type, change, language, problems, readOnly }: TBuilderTabProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [removing, setRemoving] = useState<TQuestion | null>(null);
@@ -25,8 +25,7 @@ export function FormTab({ type, change, language, error, readOnly }: TBuilderTab
   const question = questions.find(({ key }) => key === selected);
   const section = form.sections.find(({ key }) => key === selected);
   const isFull = questions.length >= MOST.questions;
-  const problems = error?.code === "invalid_draft" ? (error.details.problems as { key?: string }[] | undefined) : [];
-  const refused = new Set(problems?.flatMap(({ key }) => key ?? []));
+  const refused = new Set(problems.flatMap(({ key }) => key ?? []));
 
   const save = (next: TFormDraft) => change({ draft: { ...type.draft, form: next } });
   const add = ({ form: next, key }: { form: TFormDraft; key: string }) => {

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ComponentType } from "react";
-import type { TOdError } from "@/orgdesk/services/od-api.service";
-import type { TRequestType } from "../types";
+import type { TProblem, TRequestType } from "../types";
 import { FormTab } from "./form-tab";
+import { PeopleTab } from "./people-tab";
+import { SettingsTab } from "./settings-tab";
 import type { TBuilderLanguage } from "./texts-input";
 import type { TTypeChange } from "./use-type-draft";
 
@@ -12,12 +13,16 @@ export type TBuilderTabProps = {
   change: (values: TTypeChange) => void;
   /** Of the texts that are shown and written. The page itself stays in the person's language. */
   language: TBuilderLanguage;
-  /** Why the last save failed. */
-  error: TOdError | null;
+  /** For what is not part of the draft and applies at once. Throws the refusal. */
+  run: (call: () => Promise<TRequestType>) => Promise<void>;
+  /** Why the draft could not be saved or published. */
+  problems: TProblem[];
   readOnly: boolean;
 };
 
 /** The tabs of the builder, in order. Their names are in `od-request-types:tab`. */
 export const BUILDER_TABS: { key: string; Component: ComponentType<TBuilderTabProps> }[] = [
   { key: "form", Component: FormTab },
+  { key: "people", Component: PeopleTab },
+  { key: "settings", Component: SettingsTab },
 ];

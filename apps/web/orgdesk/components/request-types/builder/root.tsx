@@ -15,9 +15,10 @@ import { IconField } from "@/orgdesk/components/icon-field";
 import { NotFound } from "@/orgdesk/components/not-found";
 import { label as inLanguage } from "@/orgdesk/i18n/label";
 import { useAccess } from "@/orgdesk/store/use-access";
-import type { TRequestType } from "../types";
+import type { TProblem, TRequestType } from "../types";
 import { LanguageSwitch } from "./language-switch";
 import { PreviewDialog } from "./preview-dialog";
+import { PublishDialog } from "./publish-dialog";
 import { BUILDER_TABS } from "./tabs";
 import { textsInput } from "./texts-input";
 import type { TBuilderLanguage } from "./texts-input";
@@ -41,13 +42,14 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
   const { t, currentLocale } = useTranslation();
   const stateText = useStateText();
   const [width] = useSize();
-  const { type, loadError, reload, change, saveNow, saveState, error } = useTypeDraft(typeId);
+  const { type, loadError, reload, change, saveNow, run, saveState, error } = useTypeDraft(typeId);
   const { me } = useAccess();
   // The person's own language arrives a moment after the page.
   const [chosen, setLanguage] = useState<TBuilderLanguage>();
   const language = chosen ?? (currentLocale === "ar" ? "ar" : "en");
   const [tab, setTab] = useState(BUILDER_TABS[0].key);
-  const [hasPreview, setHasPreview] = useState(false);
+  const [dialog, setDialog] = useState<"preview" | "publish" | null>(null);
+  const [notPublished, setNotPublished] = useState<TProblem[]>([]);
 
   if (!type && loadError && ["not_found", "forbidden"].includes(loadError.code)) return <NotFound />;
   // An address that names another department than the one the type belongs to.
@@ -57,6 +59,8 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
   const readOnly = width < 768;
   const { Component } = BUILDER_TABS.find(({ key }) => key === tab) ?? BUILDER_TABS[0];
   const name = type && inLanguage(type.name, language);
+  const refused = error?.code === "invalid_draft" ? (error.details.problems as TProblem[]) : [];
+  const canPublish = type && (type.state !== "published" || type.unpublished_changes);
 
   const body = () => {
     if (!type && loadError)
@@ -108,8 +112,28 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
             </TabsList>
           </Tabs>
         )}
-        <Component type={type} change={change} language={language} error={error} readOnly={readOnly} />
-        {hasPreview && <PreviewDialog type={type} language={language} onClose={() => setHasPreview(false)} />}
+        <Component
+          type={type}
+          change={(values) => {
+            setNotPublished([]);
+            change(values);
+          }}
+          run={run}
+          language={language}
+          problems={[...refused, ...notPublished]}
+          readOnly={readOnly}
+        />
+        {dialog === "preview" && <PreviewDialog type={type} language={language} onClose={() => setDialog(null)} />}
+        {dialog === "publish" && (
+          <PublishDialog
+            type={type}
+            run={run}
+            problems={notPublished}
+            onProblems={setNotPublished}
+            openTab={setTab}
+            onClose={() => setDialog(null)}
+          />
+        )}
       </>
     );
   };
@@ -145,8 +169,18 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
               size="md"
               stretch="auto"
               label={t("od-request-types:preview.open")}
-              onClick={() => setHasPreview(true)}
+              onClick={() => setDialog("preview")}
             />
+            {!readOnly && (
+              <Button
+                variant="primary"
+                size="md"
+                stretch="auto"
+                label={t(`od-request-types:publish.${type.state === "retired" ? "again" : "button"}`)}
+                disabled={!canPublish}
+                onClick={() => setDialog("publish")}
+              />
+            )}
           </>
         )
       }

@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { TLogoProps } from "@plane/types";
+import type { TEntry } from "@/orgdesk/services/access.service";
 import type { TName } from "@/orgdesk/services/me.service";
 
 /** A text in both languages, as it is written in an editor. */
 export type TTexts = Omit<TName, "label">;
-
-/** One line of a list of people: "everyone", a person, a group or a department. */
-export type TEntry = { kind: "everyone" | "person" | "group" | "department"; id: string | null; label: string };
 
 export type TQuestionType = "text" | "long_text" | "number" | "date" | "dropdown" | "checkbox";
 
@@ -43,12 +41,14 @@ export type TTypeSummary = {
   updated_at: string;
 };
 
+export type TPeopleList = "requesters" | "resolvers" | "viewers";
+
+/** Something that keeps a draft from being saved or published, and the section, question or option it is about. */
+export type TProblem = { code: string; key?: string };
+
 export type TRequestType = TTypeSummary & {
   draft: TDraft;
-  people: {
-    requesters: TEntry[];
-    resolvers: TEntry[];
-    viewers: TEntry[];
+  people: Record<TPeopleList, TEntry[]> & {
     /** Listed, but without the role that lets them resolve in this department. */
     resolvers_not_eligible: { id: string; display_name: string }[];
   };

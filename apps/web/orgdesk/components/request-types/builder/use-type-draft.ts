@@ -37,7 +37,7 @@ export const useTypeDraft = (typeId: string) => {
   const waiting = useRef<TTypeChange>({});
   const sending = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const queue = useRef(Promise.resolve(true));
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const latest = useRef<TRequestType>(undefined);
 
   const show = useCallback((next: TRequestType) => {
@@ -52,35 +52,57 @@ export const useTypeDraft = (typeId: string) => {
     { revalidateOnFocus: false, revalidateOnReconnect: false, onSuccess: (loaded) => !latest.current && show(loaded) }
   );
 
-  /** Saves what is waiting, after any save that still runs. Says whether everything is saved now. */
-  const saveNow = useCallback((): Promise<boolean> => {
+  /** One call at a time, in the order in which they were asked for. */
+  const inTurn = useCallback(<T>(call: () => Promise<T>): Promise<T> => {
+    const done = queue.current.then(call);
+    queue.current = done.catch(() => undefined);
+    return done;
+  }, []);
+
+  const showSaved = useCallback(
+    (saved: TRequestType) => {
+      const merged = merge(saved, latest.current, waiting.current);
+      // Without its new IDs, the next save would make every question a second time.
+      if (waiting.current.draft) waiting.current.draft = merged.draft;
+      show(merged);
+    },
+    [show]
+  );
+
+  /** Saves what is waiting. Answers why it could not, or null when everything is saved. */
+  const saveNow = useCallback((): Promise<TOdError | null> => {
     clearTimeout(timer.current);
-    queue.current = queue.current.then(async () => {
+    return inTurn(async () => {
       const send = waiting.current;
-      if (Object.keys(send).length === 0) return true;
+      if (Object.keys(send).length === 0) return null;
       waiting.current = {};
       sending.current = true;
       setSaveState("saving");
       try {
-        const saved = await requestTypeService.update(typeId, send);
-        const merged = merge(saved, latest.current, waiting.current);
-        // Without its new IDs, the next save would make every question a second time.
-        if (waiting.current.draft) waiting.current.draft = merged.draft;
-        show(merged);
+        showSaved(await requestTypeService.update(typeId, send));
         setError(null);
         setSaveState(Object.keys(waiting.current).length > 0 ? "saving" : "saved");
-        return true;
+        return null;
       } catch (refusal) {
         waiting.current = { ...send, ...waiting.current };
         setError(refusal as TOdError);
         setSaveState("failed");
-        return false;
+        return refusal as TOdError;
       } finally {
         sending.current = false;
       }
     });
-    return queue.current;
-  }, [typeId, show]);
+  }, [typeId, inTurn, showSaved]);
+
+  /** Another call that answers the type, such as publishing. It waits until everything before it is saved. */
+  const run = useCallback(
+    async (call: () => Promise<TRequestType>) => {
+      const refusal = await saveNow();
+      if (refusal) throw refusal;
+      showSaved(await inTurn(call));
+    },
+    [saveNow, inTurn, showSaved]
+  );
 
   const change = useCallback(
     (values: TTypeChange) => {
@@ -111,5 +133,5 @@ export const useTypeDraft = (typeId: string) => {
     };
   }, [saveNow]);
 
-  return { type, loadError, reload, change, saveNow, saveState, error };
+  return { type, loadError, reload, change, saveNow, run, saveState, error };
 };

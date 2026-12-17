@@ -32,7 +32,9 @@
   },
   "could_not_load_one": "The request type could not be loaded",
   "tab": {
-    "form": "Form"
+    "form": "Form",
+    "people": "People",
+    "settings": "Settings"
   },
   "type": {
     "text": "Text",
@@ -82,5 +84,41 @@
   "preview": {
     "open": "Preview",
     "title": "What people will see"
+  },
+  "not_changed": "The change was not saved",
+  "people": {
+    "at_once": "Changes here apply at once, also to requests already sent.",
+    "requesters": "Who can request",
+    "requesters_hint": "They find this request type when they create something new.",
+    "resolvers": "Who resolves",
+    "resolvers_hint": "They do the work and need the Resolver role in this department.",
+    "not_eligible": "Cannot resolve yet, because the Resolver role in {department} is missing: {names}",
+    "viewers": "Who can also view",
+    "viewers_hint": "They can open these requests, and cannot change them."
+  },
+  "settings": {
+    "admins_can_read": "Org admins can read these requests",
+    "admins_can_read_text": "Org admins see only counts unless this is on. Turning it on affects requests sent from then on."
+  },
+  "problem": {
+    "no_name": "The request type needs a name.",
+    "no_resolver": "Add at least one resolver before publishing.",
+    "empty_label": "Some questions or options have no text.",
+    "dropdown_without_options": "A choice needs at least one option.",
+    "empty_form": "The form needs at least one question."
+  },
+  "publish": {
+    "button": "Publish",
+    "again": "Publish again",
+    "title": "Publish version {version}",
+    "text": "People can use this version as soon as you publish it.",
+    "kept": "Requests already sent keep version {version}.",
+    "first": "Before publishing",
+    "show": "Show",
+    "one_language": "Only in one language",
+    "no_en": "No English",
+    "no_ar": "No Arabic",
+    "done": "Published as version {version}",
+    "failed": "The request type was not published"
   }
 }
