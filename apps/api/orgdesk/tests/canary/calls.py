@@ -135,7 +135,6 @@ _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and 
 _USES_OF_A_GROUP = (
     "Whoever manages groups sees in how many closed places one is used, because that keeps it from deletion"
 )
-_SOFT_DELETED = "TK-033: the projector switches such a membership off"
 # (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
 # counts that a role is meant to see. Markers are never allowed there.
 COUNT_ROUTES = {
@@ -150,8 +149,6 @@ COUNT_ROUTES = {
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/download/<uuid:asset_id>/"): _FILE_ID,
-    ("soft_deleted_member", "GET api/workspaces/<str:slug>/advance-analytics/"): _SOFT_DELETED,
-    ("soft_deleted_member", "GET api/workspaces/<str:slug>/user-profile/<uuid:user_id>/"): _SOFT_DELETED,
 }
 
 _UNKNOWN_CYCLE = "Plane fails instead of saying that this project has no such cycle"

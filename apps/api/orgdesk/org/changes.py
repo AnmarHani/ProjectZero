@@ -53,6 +53,12 @@ def before_commit(fn):
     return fn
 
 
+def wait_for_others():
+    """From here to the end of the transaction, no change but this one runs."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s)", [LOCK])
+
+
 @contextmanager
 def change(actor, reason=None):
     """Changes wait for each other, so two of them cannot each be right alone and wrong together: two managers who
@@ -60,8 +66,7 @@ def change(actor, reason=None):
     if _open.get():
         raise RuntimeError("A change is already open: pass it on instead of opening another one")
     with transaction.atomic():
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [LOCK])
+        wait_for_others()
         ch = Change(actor, reason)
         token = _open.set(ch)
         try:

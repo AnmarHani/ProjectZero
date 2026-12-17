@@ -11,11 +11,22 @@ class OrgConfig(OdAppConfig):
     def ready(self):
         super().ready()
 
+        from celery.schedules import schedule
         from django.db.models.signals import post_migrate
 
         from orgdesk.core import hooks
-        from orgdesk.org import access, roles
+        from orgdesk.org import access, changes, projector, roles
+        from plane.celery import app
 
         hooks.register("can", access.can)
         hooks.register("can_open", access.can_open)
         post_migrate.connect(roles.seed, sender=self)
+        changes.before_commit(lambda ch: projector.project(ch.affected_users))
+
+        app.conf.beat_schedule |= {
+            "od-projector-reconcile": {
+                "task": "orgdesk.org.projector_tasks.reconcile",
+                "schedule": schedule(run_every=60),
+                "options": {"expire_seconds": 60},
+            },
+        }

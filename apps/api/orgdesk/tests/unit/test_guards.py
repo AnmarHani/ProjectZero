@@ -5,15 +5,21 @@ from importlib import import_module
 import pytest
 from django.apps import apps
 from django.db import IntegrityError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
+from django.utils import timezone
 
-from plane.db.models import APIToken, DeployBoard, Project, Webhook
+from orgdesk.org import access, projector, roles
+from orgdesk.org.models import Grant, Role
+from orgdesk.tests.give import give
+from plane.db.models import APIToken, DeployBoard, Project, ProjectMember, Webhook, WorkspaceMember
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-04.13")]
 
 migration = import_module("orgdesk.org.migrations.0001_guards_g2_g4")
+g1 = import_module("orgdesk.org.migrations.0005_projector_g1")
 
 
-def run(step):
+def run(step, apps=apps):
     with connection.schema_editor() as editor:
         step(apps, editor)
 
@@ -58,3 +64,66 @@ def test_the_guards_can_be_removed(project):
     run(migration.remove_guards)
     Project.objects.filter(pk=project.pk).update(network=2)
     DeployBoard.objects.create(entity_name="project", entity_identifier=project.id, project=project)
+
+
+@pytest.mark.fr("FR-04.7")
+class TestG1:
+    def test_nobody_can_be_an_admin_of_the_workspace(self, workspace, make_user):
+        row = WorkspaceMember.objects.create(workspace=workspace, member=make_user("sara@example.com"), role=15)
+        with pytest.raises(IntegrityError, match="od_g1_no_admin"), transaction.atomic():
+            WorkspaceMember.objects.filter(pk=row.pk).update(role=20)
+        with pytest.raises(IntegrityError, match="od_g1_no_admin"), transaction.atomic():
+            WorkspaceMember.objects.create(workspace=workspace, member=workspace.owner, role=20)
+
+    def test_people_keep_their_projects_when_it_comes(self, workspace, project, make_user):
+        """With the tables as they are before the migration, and run twice as after going back."""
+        run(g1.remove_guard)
+        levels = {"admin": 20, "sara": 15, "omar": 5}
+        people = {name: make_user(f"{name}@example.com") for name in (*levels, "gone", "outside")}
+        bot = make_user("bot@example.com", is_bot=True)
+        for name, user in people.items():
+            WorkspaceMember.objects.create(workspace=workspace, member=user, role=20 if name == "admin" else 15)
+        WorkspaceMember.objects.create(workspace=workspace, member=bot, role=20)
+        WorkspaceMember.objects.create(
+            workspace=workspace, member=workspace.owner, role=20, deleted_at=timezone.now(), is_active=False
+        )
+        for name, level in levels.items():
+            ProjectMember.objects.create(project=project, member=people[name], role=level)
+        ProjectMember.objects.create(project=project, member=people["gone"], role=20, is_active=False)
+        ProjectMember.objects.create(project=project, member=people["outside"], role=20, deleted_at=timezone.now())
+        ProjectMember.objects.create(project=project, member=bot, role=20)
+
+        before = MigrationExecutor(connection).loader.project_state([("od_org", "0004_roles_grants")]).apps
+        for _ in range(2):
+            run(g1.give_members_their_role, before)
+            run(g1.make_admins_members, before)
+            run(g1.add_guard)
+            run(g1.remove_guard)
+        run(g1.add_guard)
+        projector.reconcile()
+
+        assert Grant.objects.count() == 3
+        assert {name: access.tier(user.id, project.id) for name, user in people.items()} == {
+            **levels,
+            "gone": 0,
+            "outside": 0,
+        }
+        rows = ProjectMember.all_objects.filter(is_active=True, member__is_bot=False)
+        assert dict(rows.values_list("member__email", "role")) == {
+            f"{name}@example.com": level for name, level in levels.items()
+        }
+        assert set(WorkspaceMember.all_objects.values_list("role", flat=True)) == {15}
+        assert access.held(people["admin"].id).keys() == {("project", project.id)}
+
+    def test_the_roles_may_not_be_there_yet(self, workspace, project, make_user):
+        """A database that gets every migration at once has them only at the end."""
+        Role.objects.all()._raw_delete("default")
+        sara = make_user("sara@example.com")
+        ProjectMember.objects.create(project=project, member=sara, role=15)
+        before = MigrationExecutor(connection).loader.project_state([("od_org", "0004_roles_grants")]).apps
+        run(g1.give_members_their_role, before)
+        roles.seed()
+        assert access.can(sara.id, "project.items.write", {"project": project.id})
+        assert Role.objects.get(key="member").name_en == "Member"
+        give(sara, "project_manager", {"project": project.id})
+        assert Grant.objects.count() == 2

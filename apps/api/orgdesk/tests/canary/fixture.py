@@ -9,7 +9,7 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.items.personal_models import PersonalTask
-from orgdesk.org import changes
+from orgdesk.org import changes, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Role
 from orgdesk.tests.give import give
 from plane.db import models as plane
@@ -48,7 +48,7 @@ def employee(canary, name):
         email=f"{name}@example.com", username=uuid.uuid4().hex, first_name=name, display_name=name
     )
     plane.Profile.objects.create(user=user, language="en", is_onboarded=True)
-    plane.WorkspaceMember.objects.create(workspace=canary.workspace, member=user, role=15)
+    projector.project([user.id])
     plane.WorkspaceUserProperties.objects.create(workspace=canary.workspace, user=user)
     canary.people[name] = user
     return user
@@ -99,7 +99,8 @@ def _project(canary, side, author):
     inside = {"project": project}
     anywhere = {"workspace": workspace}
     plane.ProjectIdentifier.objects.create(name=project.identifier, project=project, workspace=workspace)
-    membership = plane.ProjectMember.objects.create(project=project, member=author, role=15)
+    give(author, "member", {"project": project.id})
+    membership = plane.ProjectMember.objects.get(project=project, member=author)
     estimate = plane.Estimate.objects.create(name=text("estimate"), **inside)
     point = plane.EstimatePoint.objects.create(estimate=estimate, value=text("estimate point")[:255], **inside)
     project.estimate = estimate

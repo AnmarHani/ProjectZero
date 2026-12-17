@@ -3,6 +3,7 @@
 """A marker cannot show that a total is wrong. So every answer is compared with the answer the same person would get
 if the project they cannot open did not exist. Any difference tells them something: a count, an ID, a status."""
 
+import json
 import re
 from collections import defaultdict
 
@@ -49,3 +50,29 @@ def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without_
     assert new == {}
     places = {*different, *(("*", name) for _, name in different)}
     assert set(COUNT_ROUTES) - places == set(), "No longer needed: remove these from COUNT_ROUTES in calls.py"
+
+
+def without_texts(value):
+    """Every number in an answer, and how many entries each list has."""
+    if isinstance(value, dict):
+        return {key: without_texts(inner) for key, inner in value.items()}
+    if isinstance(value, list):
+        return [without_texts(inner) for inner in value]
+    return "text" if isinstance(value, str) else value
+
+
+@pytest.mark.fr("FR-04.7")
+def test_an_org_admin_counts_no_more_than_anyone_else(calls, answers):
+    """Outside our own addresses, where they manage people and access, they are an employee like any other."""
+
+    def totals(person, call):
+        answer = answers[person, call]
+        is_json = "application/json" in answer.headers and answer.body
+        return answer.status, without_texts(json.loads(answer.body)) if is_json else answer.body
+
+    planes = [call for call in calls if not call.route.startswith("api/od/")]
+    different = {
+        call.url for call in planes if totals("org_admin_no_other_grant", call) != totals("unrelated_employee", call)
+    }
+    assert different == set()
+    assert any(totals("member", call) != totals("unrelated_employee", call) for call in planes)

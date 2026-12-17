@@ -4,8 +4,9 @@ from django.conf import settings
 from django.test import Client
 from django.utils import timezone
 
+from orgdesk.org import projector
 from orgdesk.tests.canary.fixture import employee
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import ORG, give, take
 from plane.db.models import ProjectMember
 from plane.license.models import Instance, InstanceAdmin
 
@@ -25,11 +26,9 @@ def sign_in(user):
     return client
 
 
-# TK-033: switch to grants
-def _in_project_a(canary, name, role, **kw):
+def _in_project_a(canary, name, role):
     user = employee(canary, name)
-    ProjectMember.objects.create(project=canary.project_a, member=user, role=role, **kw)
-    return user
+    return user, give(user, role, {"project": canary.project_a.id})
 
 
 @persona
@@ -56,24 +55,30 @@ def member_of_another_project(canary):
 
 @persona
 def viewer(canary):
-    return sign_in(_in_project_a(canary, "viewer", 5))
+    user, _ = _in_project_a(canary, "viewer", "viewer")
+    return sign_in(user)
 
 
 @persona
 def removed_from_project(canary):
-    return sign_in(_in_project_a(canary, "removed_from_project", 15, is_active=False))
+    user, grant = _in_project_a(canary, "removed_from_project", "project_manager")
+    take(grant)
+    return sign_in(user)
 
 
 @persona
 def soft_deleted_member(canary):
-    """Plane marks the membership as deleted and leaves it active. Our projector never does."""
-    return sign_in(_in_project_a(canary, "soft_deleted_member", 15, deleted_at=timezone.now()))
+    """Plane marks a membership as deleted and leaves it active. The projector switches it off within a minute."""
+    user = employee(canary, "soft_deleted_member")
+    ProjectMember.objects.create(project=canary.project_a, member=user, role=15, deleted_at=timezone.now())
+    projector.reconcile()
+    return sign_in(user)
 
 
 @persona
 def deactivated_person(canary):
-    """Signed in before the account was switched off, and still a member on paper."""
-    user = _in_project_a(canary, "deactivated_person", 15)
+    """Signed in before the account was switched off, and the projector has not run since."""
+    user, _ = _in_project_a(canary, "deactivated_person", "member")
     client = sign_in(user)
     user.is_active = False
     user.save()
