@@ -107,7 +107,10 @@ class TestList:
             ],
             "groups": [{"id": str(Group.objects.get().id), "label": "Approvers"}],
             # An org admin does not learn here which project it is.
-            "roles": [{"label": "Viewer", "place_label": None}, {"label": "Resolver", "place_label": "IT support"}],
+            "roles": [
+                {"label": "Viewer", "place_kind": "project", "place_label": None},
+                {"label": "Resolver", "place_kind": "department", "place_label": "IT support"},
+            ],
             "last_seen": None,
             "deactivated_at": None,
         }
@@ -122,7 +125,9 @@ class TestList:
         give(omar.user, "viewer", {"project": web.id})
         give([{"kind": "everyone"}], "viewer", {"project": web.id})
         # Everyone includes the admin, so now they know the project too.
-        assert admin.people()["omar"]["od"]["roles"] == [{"label": "Viewer", "place_label": "Website"}]
+        assert admin.people()["omar"]["od"]["roles"] == [
+            {"label": "Viewer", "place_kind": "project", "place_label": "Website"}
+        ]
 
     @pytest.mark.fr("FR-04.13")
     def test_everybody_reads_who_manages_whom_and_no_more(self, admin, sara, person):
@@ -148,7 +153,7 @@ class TestList:
             "manager": None,
             "departments": [{"id": str(it.id), "code": "IT", "label": "IT support"}],
             "groups": [{"id": str(Group.objects.get().id), "label": "Approvers"}],
-            "roles": [{"label": "Resolver", "place_label": "IT support"}],
+            "roles": [{"label": "Resolver", "place_kind": "department", "place_label": "IT support"}],
             "last_seen": None,
         }
 

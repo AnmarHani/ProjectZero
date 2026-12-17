@@ -115,7 +115,9 @@ class MembersView(OdAPIView, WorkSpaceMemberViewSet):
         def roles(user_id):
             held = dict.fromkeys((grant.role.label, places.key(grant.place)) for grant, _ in ways[user_id])
             return [
-                {"label": label, "place_label": names.get(place)} for label, place in held if sees_all or place in names
+                {"label": label, "place_kind": place[0], "place_label": names.get(place)}
+                for label, place in held
+                if sees_all or place in names
             ]
 
         def by_label(rows):
