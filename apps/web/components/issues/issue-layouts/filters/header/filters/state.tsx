@@ -10,6 +10,7 @@ import { StateGroupIcon } from "@plane/blocks/icons";
 import type { IState } from "@plane/types";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
+import { stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 type Props = {
   appliedFilters: string[] | null;
@@ -23,6 +24,7 @@ export const FilterState = observer(function FilterState(props: Props) {
   const options = (states ?? []).map((state) => ({
     value: state.id,
     label: state.name,
+    searchText: stateSearchText(state), // ORGDESK-PATCH(W20)
     icon: <StateGroupIcon stateGroup={state.group} color={state.color} size={EIconSize.MD} percentage={state?.order} />,
   }));
 

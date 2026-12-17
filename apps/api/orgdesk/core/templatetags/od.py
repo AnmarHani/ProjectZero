@@ -4,7 +4,7 @@ from django import template
 from django.utils.html import format_html
 
 from orgdesk.core import branding
-from orgdesk.core.i18n import LOCALES, catalogue, current_locale, locale_of
+from orgdesk.core.i18n import LOCALES, catalogue, current_locale, locale_of, state_name
 from plane.db.models import User
 
 register = template.Library()
@@ -73,6 +73,8 @@ def od_changes(context, changes):
         old, new = _values(change, "old_value"), _values(change, "new_value")
         if field == "priority":
             old, new = ([text(f"emails.priority_{value}", locale) for value in side] for side in (old, new))
+        if field == "state":
+            old, new = ([state_name(value, locale) for value in side] for side in (old, new))
         if field in MANY_VALUES:
             if new:
                 lines.append(text("emails.added", locale, field=label, new=comma.join(new)))

@@ -40,6 +40,7 @@ import { getFileIcon } from "@/components/icons";
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { dateAndTime } from "@/orgdesk/i18n/dates";
+import { stateName } from "@/orgdesk/i18n/state-name";
 import type { TReadOnlyItem } from "@/orgdesk/services/emergency.service";
 
 type Props = { item: TReadOnlyItem };
@@ -159,7 +160,7 @@ const Properties = observer(function Properties({ item }: Props) {
         {row(
           StateOutline,
           t("common.state"),
-          state && marked(<StateGroupIcon stateGroup={state.group} color={state.color} />, state.name)
+          state && marked(<StateGroupIcon stateGroup={state.group} color={state.color} />, stateName(state))
         )}
         {row(
           PriorityOutline,

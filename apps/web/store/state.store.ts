@@ -12,6 +12,7 @@ import { STATE_GROUPS } from "@plane/constants";
 import type { IIntakeState, IState } from "@plane/types";
 // helpers
 import { sortStates } from "@plane/utils";
+import { shownState } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // plane web
 import { ProjectStateService } from "@/services/project/project-state.service";
 import type { RootStore } from "@/store/root.store";
@@ -101,7 +102,7 @@ export class StateStore implements IStateStore {
   get workspaceStates() {
     const workspaceSlug = this.router.workspaceSlug || "";
     if (!workspaceSlug || !this.fetchedMap[workspaceSlug]) return;
-    return sortStates(Object.values(this.stateMap));
+    return sortStates(Object.values(this.stateMap).map(shownState)); // ORGDESK-PATCH(W20)
   }
 
   /**
@@ -111,7 +112,12 @@ export class StateStore implements IStateStore {
     const projectId = this.router.projectId;
     const workspaceSlug = this.router.workspaceSlug || "";
     if (!projectId || !(this.fetchedMap[projectId] || this.fetchedMap[workspaceSlug])) return;
-    return sortStates(Object.values(this.stateMap).filter((state) => state.project_id === projectId));
+    // ORGDESK-PATCH(W20)
+    return sortStates(
+      Object.values(this.stateMap)
+        .filter((state) => state.project_id === projectId)
+        .map(shownState)
+    );
   }
 
   /**
@@ -142,7 +148,7 @@ export class StateStore implements IStateStore {
    */
   getStateById = computedFn((stateId: string | null | undefined) => {
     if (!this.stateMap || !stateId) return;
-    return this.stateMap[stateId] ?? undefined;
+    return this.stateMap[stateId] && shownState(this.stateMap[stateId]); // ORGDESK-PATCH(W20)
   });
 
   /**
@@ -151,7 +157,7 @@ export class StateStore implements IStateStore {
    */
   getIntakeStateById = computedFn((intakeStateId: string | null | undefined) => {
     if (!this.intakeStateMap || !intakeStateId) return;
-    return this.intakeStateMap[intakeStateId] ?? undefined;
+    return this.intakeStateMap[intakeStateId] && shownState(this.intakeStateMap[intakeStateId]); // ORGDESK-PATCH(W20)
   });
 
   /**
@@ -162,7 +168,12 @@ export class StateStore implements IStateStore {
   getProjectStates = computedFn((projectId: string | null | undefined) => {
     const workspaceSlug = this.router.workspaceSlug || "";
     if (!projectId || !(this.fetchedMap[projectId] || this.fetchedMap[workspaceSlug])) return;
-    return sortStates(Object.values(this.stateMap).filter((state) => state.project_id === projectId));
+    // ORGDESK-PATCH(W20)
+    return sortStates(
+      Object.values(this.stateMap)
+        .filter((state) => state.project_id === projectId)
+        .map(shownState)
+    );
   });
 
   /**
@@ -172,7 +183,8 @@ export class StateStore implements IStateStore {
    */
   getProjectIntakeState = computedFn((projectId: string | null | undefined) => {
     if (!projectId || !this.fetchedIntakeMap[projectId]) return;
-    return Object.values(this.intakeStateMap).find((state) => state.project_id === projectId);
+    const state = Object.values(this.intakeStateMap).find((intakeState) => intakeState.project_id === projectId); // ORGDESK-PATCH(W20)
+    return state && shownState(state); // ORGDESK-PATCH(W20)
   });
 
   /**
@@ -239,7 +251,7 @@ export class StateStore implements IStateStore {
       set(this.intakeStateMap, [intakeStateResponse.id], intakeStateResponse);
       set(this.fetchedIntakeMap, projectId, true);
     });
-    return intakeStateResponse;
+    return shownState(intakeStateResponse); // ORGDESK-PATCH(W20)
   };
 
   /**

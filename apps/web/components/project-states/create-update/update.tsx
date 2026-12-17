@@ -11,6 +11,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
 // components
 import { StateForm } from "@/components/project-states";
+import { useProjectState } from "@/hooks/store/use-project-state"; // ORGDESK-PATCH(W20)
 
 type TStateUpdate = {
   state: IState;
@@ -21,6 +22,7 @@ type TStateUpdate = {
 export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
   const { state, updateStateCallback, handleClose } = props;
   const { t } = useTranslation(); // ORGDESK-PATCH(W20)
+  const { stateMap } = useProjectState(); // ORGDESK-PATCH(W20): the form changes the stored name, not the translated one
   // states
   const [loader, setLoader] = useState(false);
 
@@ -63,7 +65,7 @@ export const StateUpdate = observer(function StateUpdate(props: TStateUpdate) {
 
   return (
     <StateForm
-      data={state}
+      data={stateMap[state.id]} // ORGDESK-PATCH(W20)
       onSubmit={onSubmit}
       onCancel={onCancel}
       buttonDisabled={loader}

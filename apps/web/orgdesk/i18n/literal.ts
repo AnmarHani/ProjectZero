@@ -20,6 +20,8 @@ export function setLiteralLanguage(language: string): void {
   arabic = language === "ar";
 }
 
+export const isArabic = (): boolean => arabic;
+
 /** A value is a word of Plane's, such as "private", or a name that a person gave. Names stay as they are. */
 const word = (value: string): string => (/^[a-z]+$/.test(value) && TEXTS[value]) || value;
 

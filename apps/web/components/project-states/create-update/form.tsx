@@ -39,7 +39,8 @@ export function StateForm(props: TStateForm) {
   // plane hooks
   const { t } = useTranslation();
   // states
-  const [formData, setFromData] = useState<Partial<IState> | undefined>(undefined);
+  // ORGDESK-PATCH(W20): the name field keeps its first value, so an edited state had an empty one
+  const [formData, setFromData] = useState<Partial<IState> | undefined>(data);
   const [errors, setErrors] = useState<Partial<Record<keyof IState, string>> | undefined>(undefined);
 
   useEffect(() => {

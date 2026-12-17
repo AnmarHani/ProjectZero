@@ -35,6 +35,8 @@ import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from
 // helpers
 import { useLabel } from "@/hooks/store/use-label";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
+import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // types
 
 export function IssueLink({ activity }: { activity: IIssueActivity }) {
@@ -654,15 +656,18 @@ const activityDetails: {
   },
   state: {
     message: (activity, showIssue) => (
-      <>
-        set the state to <span className="font-medium break-all text-primary">{activity.new_value}</span>
-        {showIssue && (
-          <>
-            {" "}
-            for <IssueLink activity={activity} />
-          </>
-        )}
-      </>
+      // ORGDESK-PATCH(W20)
+      <Sentence
+        id={showIssue ? "od-screens:history.state_of_item" : "od-screens:history.state"}
+        parts={{
+          state: (
+            <span className="font-medium break-all text-primary">
+              {activity.new_value && stateName({ name: activity.new_value })}
+            </span>
+          ),
+          item: <IssueLink activity={activity} />,
+        }}
+      />
     ),
     icon: <GridOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },

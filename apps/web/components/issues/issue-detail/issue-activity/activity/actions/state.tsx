@@ -8,6 +8,8 @@ import { observer } from "mobx-react";
 // hooks
 import { StateOutline } from "@makeplane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
+import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 // icons
@@ -31,9 +33,19 @@ export const IssueStateActivity = observer(function IssueStateActivity(props: TI
       ends={ends}
     >
       <>
-        set the state to <span className="font-medium text-primary">{activity.new_value}</span>
-        {showIssue ? ` for ` : ``}
-        {showIssue && <IssueLink activityId={activityId} />}.
+        {/* ORGDESK-PATCH(W20) */}
+        <Sentence
+          id={showIssue ? "od-screens:history.state_of_item" : "od-screens:history.state"}
+          parts={{
+            state: (
+              <span className="font-medium text-primary">
+                {activity.new_value && stateName({ name: activity.new_value })}
+              </span>
+            ),
+            item: <IssueLink activityId={activityId} />,
+          }}
+        />
+        .
       </>
     </IssueActivityBlockComponent>
   );

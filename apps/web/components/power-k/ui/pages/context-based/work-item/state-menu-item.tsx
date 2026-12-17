@@ -9,6 +9,7 @@ import { StateGroupIcon } from "@plane/blocks/icons";
 import type { IState } from "@plane/types";
 // components
 import { PowerKModalCommandItem } from "@/components/power-k/ui/modal/command-item";
+import { stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 export type TPowerKProjectStatesMenuItemsProps = {
   handleSelect: (stateId: string) => void;
@@ -30,6 +31,7 @@ export const PowerKProjectStatesMenuItems = observer(function PowerKProjectState
           key={state.id}
           iconNode={<StateGroupIcon stateGroup={state.group} color={state.color} className="size-3.5 shrink-0" />}
           label={state.name}
+          value={stateSearchText(state)} // ORGDESK-PATCH(W20)
           isSelected={state.id === selectedStateId}
           onSelect={() => handleSelect(state.id)}
         />

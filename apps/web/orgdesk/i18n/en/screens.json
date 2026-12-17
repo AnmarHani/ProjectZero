@@ -173,5 +173,9 @@
     "generating": "Generating",
     "download": "Download config",
     "import": "Import config"
+  },
+  "history": {
+    "state": "set the state to {state}",
+    "state_of_item": "set the state to {state} for {item}"
   }
 }

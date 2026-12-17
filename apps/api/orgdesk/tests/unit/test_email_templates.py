@@ -149,3 +149,17 @@ def test_changes_are_told_in_words(activities, expected):
     start = text.index("Sara changed:") + 1
     assert text[start : start + len(expected)] == expected
     assert text[start + len(expected)] == "Open IT-142"
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        ("Todo", "Done", "الحالة: مكتمل (القيمة السابقة: للتنفيذ)"),
+        # A person typed these two.
+        ("DONE", "Waiting for legal", "الحالة: Waiting for legal (القيمة السابقة: DONE)"),
+    ],
+)
+def test_planes_own_states_are_in_the_readers_language(old, new, expected, make_user):
+    make_user(READER, language="ar")
+    html = render_to_string("emails/notifications/issue-updates.html", updates(activity("state", old, new)))
+    assert expected in generate_plain_text_from_html(html)

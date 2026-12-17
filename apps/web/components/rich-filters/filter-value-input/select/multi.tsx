@@ -17,6 +17,8 @@ import type {
 import { useTranslation } from "@plane/i18n";
 import { Select } from "@plane/blocks/select";
 import { cn, toFilterArray, getFilterValueLength } from "@plane/utils";
+import { useProjectState } from "@/hooks/store/use-project-state"; // ORGDESK-PATCH(W20)
+import { stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // local imports
 import { SelectedOptionsDisplay } from "./selected-options-display";
 import { loadOptions } from "./shared";
@@ -34,6 +36,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
   const { config, condition, isDisabled, onChange } = props;
   // plane hooks
   const { t } = useTranslation();
+  const { getStateById } = useProjectState(); // ORGDESK-PATCH(W20)
   // states
   const [options, setOptions] = useState<IFilterOption<string>[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -58,6 +61,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
       onChange={handleSelectChange}
       getOptionValue={(option) => option.value}
       getOptionLabel={(option) => option.label}
+      getOptionSearchText={(option) => stateSearchText(getStateById(option.value) ?? { name: option.label })} // ORGDESK-PATCH(W20)
       getOptionIcon={(option) =>
         option.icon ? <span className={cn("shrink-0", option.iconClassName)}>{option.icon}</span> : undefined
       }

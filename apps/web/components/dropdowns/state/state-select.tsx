@@ -16,6 +16,7 @@ import { useTranslation } from "@plane/i18n";
 import type { IState, TPaginatedResponse } from "@plane/types";
 // hooks
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 type StateSelectWebProps = {
   /** Project whose states are offered. */
@@ -96,7 +97,7 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
       const results = (stateIds ?? [])
         .map((stateId) => getStateById(stateId))
         .filter((state): state is IState => !!state)
-        .filter((state) => !query || state.name.toLowerCase().includes(query))
+        .filter((state) => !query || stateSearchText(state).toLowerCase().includes(query)) // ORGDESK-PATCH(W20)
         .map(toOption);
       return { results, next_page_results: false };
     },

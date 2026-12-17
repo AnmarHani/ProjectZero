@@ -31,6 +31,11 @@ def name(en, ar, locale):
     return {"en": en, "ar": ar, "label": label(en, ar, locale)}
 
 
+def state_name(name, locale):
+    """The states that Plane gives to each new project are stored in English. A name that a person typed stays."""
+    return catalogue(locale, "states").get(name, name)
+
+
 def locale_of(user):
     """The person's language if we offer it, otherwise the organization's. `user` may be anonymous or None."""
     profile = getattr(user, "profile", None) if getattr(user, "is_authenticated", False) else None

@@ -17,6 +17,7 @@ import {
 } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
+import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 import { ItemSentence } from "@/orgdesk/notices/item-sentence"; // ORGDESK-PATCH(W20)
 import {
   ADDITIONAL_NOTIFICATION_CONTENT_MAP,
@@ -203,6 +204,7 @@ export function NotificationContent({
     // Check if value is explicitly defined in map
     if (contentDetails && "value" in contentDetails) return contentDetails.value;
     if (notificationField === "priority" && newValue) return t(`od-shell:priority.${newValue.toLowerCase()}`); // ORGDESK-PATCH(W20)
+    if (notificationField === "state" && newValue) return stateName({ name: newValue }); // ORGDESK-PATCH(W20)
     // Fallback to default value handler for fields not in map or without value defined
     return renderAdditionalValue(notificationField, newValue, oldValue);
   };
