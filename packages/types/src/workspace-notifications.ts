@@ -27,7 +27,18 @@ export type TNotificationIssueLite = {
   state_group: string | undefined;
 };
 
+// ORGDESK-PATCH(W13) begin
+/** A notice that our server wrote. `open` says what it is about. */
+export type TOrgdeskNotice = {
+  kind: string;
+  title: string;
+  text: string;
+  open: { type: "work_item" | "request" | "settings" | "item_view"; page?: string; number?: string } | null;
+};
+// ORGDESK-PATCH(W13) end
+
 export type TNotificationData = {
+  od?: TOrgdeskNotice; // ORGDESK-PATCH(W13): when it is there, the other two are not
   issue: TNotificationIssueLite | undefined;
   issue_activity: {
     id: string | undefined;

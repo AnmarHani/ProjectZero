@@ -21,6 +21,8 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 import { useNotificationPreview } from "@/hooks/use-notification-preview";
 // local imports
+import { useNotification } from "@/hooks/store/notifications/use-notification"; // ORGDESK-PATCH(W13)
+import { NoticeDetail } from "@/orgdesk/notices/notice-detail"; // ORGDESK-PATCH(W13)
 import { InboxContentRoot } from "../inbox/content";
 
 type NotificationsRootProps = {
@@ -43,6 +45,11 @@ export const NotificationsRoot = observer(function NotificationsRoot({ workspace
   // derived values
   const { workspace_slug, project_id, issue_id, is_inbox_issue } =
     notificationLiteByNotificationId(currentSelectedNotificationId);
+
+  // ORGDESK-PATCH(W13) begin
+  const { asJson: selected } = useNotification(currentSelectedNotificationId);
+  const notice = selected?.data?.od;
+  // ORGDESK-PATCH(W13) end
 
   // fetching workspace work item properties
   useWorkspaceIssueProperties(workspaceSlug);
@@ -95,7 +102,16 @@ export const NotificationsRoot = observer(function NotificationsRoot({ workspace
             description={t("notification.empty_state.detail.description")}
           />
         </div>
+      ) : // ORGDESK-PATCH(W13) begin
+      notice && notice.open?.type !== "work_item" ? (
+        <NoticeDetail
+          workspaceSlug={workspaceSlug ?? ""}
+          notice={notice}
+          createdAt={selected.created_at}
+          onClose={embedRemoveCurrentNotification}
+        />
       ) : (
+        // ORGDESK-PATCH(W13) end
         <>
           {is_inbox_issue === true && workspace_slug && project_id && issue_id ? (
             <>

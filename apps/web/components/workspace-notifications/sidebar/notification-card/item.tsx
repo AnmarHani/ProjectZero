@@ -17,6 +17,7 @@ import { useNotification } from "@/hooks/store/notifications/use-notification";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // local imports
+import { NoticeCard } from "@/orgdesk/notices/notice-card"; // ORGDESK-PATCH(W13)
 import { NotificationContent } from "./content";
 import { NotificationOption } from "./options";
 
@@ -42,7 +43,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const isUnread = notification.read_at === null;
   const workspace = getWorkspaceBySlug(workspaceSlug);
 
-  const notificationField = notification?.data?.issue_activity.field || undefined;
+  const notificationField = notification?.data?.issue_activity?.field || undefined; // ORGDESK-PATCH(W13)
   const notificationTriggeredBy = notification.triggered_by_details || undefined;
 
   const handleNotificationIssuePeekOverview = async () => {
@@ -66,6 +67,11 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
       }
     }
   };
+
+  // ORGDESK-PATCH(W13) begin
+  if (notification?.data?.od)
+    return <NoticeCard workspaceSlug={workspaceSlug} notificationId={notificationId} notice={notification.data.od} />;
+  // ORGDESK-PATCH(W13) end
 
   if (!workspaceSlug || !notificationId || !notification?.id || !notificationField || !workspace?.id || !projectId)
     return <></>;
