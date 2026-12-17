@@ -8,6 +8,7 @@ is refused with `details.grows`, one line for each thing the person would gain:
 
     {"kind": "permissions", "place": {"project": id}, "label": "Website", "permissions": ["project.read"]}
     {"kind": "group" | "department" | "manages", "id": id, "label": "Approvers"}
+    {"kind": "resolves" | "views", "id": request type, "place": {"department": id}, "label": "IT"}
 
 The label of a place is None when the person may not know its name.
 """

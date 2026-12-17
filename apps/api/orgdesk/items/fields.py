@@ -82,6 +82,21 @@ def create_type(department, name_en, name_ar, icon):
 
 
 @transaction.atomic
+def update_type(item_type, name_en, name_ar, icon):
+    """Change the name and the icon in both tables."""
+    item_type.name_en, item_type.name_ar = name_en, name_ar
+    item_type.save(update_fields=["name_en", "name_ar", "updated_at"])
+    issue_type = item_type.issue_type
+    issue_type.name, issue_type.logo_props = name_en or name_ar, icon
+    issue_type.save()
+
+
+def delete_type(item_type):
+    """With its fields and their options. Only for a type that no work item ever had."""
+    item_type.issue_type.delete(soft=False)
+
+
+@transaction.atomic
 def sync_questions(item_type, questions):
     """Make the fields and options of a form match its questions. Returns the questions with every ID filled in.
 

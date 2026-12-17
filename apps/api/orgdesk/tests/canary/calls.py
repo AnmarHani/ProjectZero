@@ -54,6 +54,7 @@ PARAMETERS = {
     "group_id": "group",
     "role_id": "role",
     "grant_id": "grant",
+    "type_id": "request_type",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -132,6 +133,7 @@ BODIES = {
         {"role": "{role}", "audience": [{"kind": "group", "id": "{other.group}"}], "place": {"project": "{project}"}}
     ],
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
+    "PATCH api/od/request-types/<uuid:type_id>/": [{"admins_can_read": True}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 

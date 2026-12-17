@@ -23,6 +23,8 @@
     "group": "المجموعة: {name}",
     "manages": "الإدارة المباشرة: {name}",
     "stand_ins": "النيابة عن: {name}",
+    "resolves": "تنفيذ طلبات القسم: {name}",
+    "views": "الاطلاع على طلبات القسم: {name}",
     "unknown": "اسم غير متاح لك بعد"
   },
   "project": {

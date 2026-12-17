@@ -8,7 +8,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 | `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
 | `items/` | Personal tasks, item types, fields and their values |
 | `ai/` | The connection to the local AI server |
-| `req/` | The queue of each department, where its requests are kept, and their statuses |
+| `req/` | Request types with their forms and versions, the queue of each department, where its requests are kept, and their statuses |
 | `ins/`, `proj/`, `auto/` | Empty until dashboards, projects and automation are built |
 | `locale/en/`, `locale/ar/` | Texts, one `<feature>.json` per feature, with the same keys in both languages |
 | `tests/` | `contract/` calls addresses, `unit/` calls functions, `canary/` looks for leaks, `matrix/` for wrong access |

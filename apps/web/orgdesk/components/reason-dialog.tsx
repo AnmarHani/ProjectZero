@@ -19,7 +19,7 @@ import type { TOdError } from "@/orgdesk/services/od-api.service";
 
 /** What the person would gain. The label is null when they may not know the name. */
 type TGrowth = {
-  kind: "permissions" | "group" | "department" | "manages";
+  kind: "permissions" | "group" | "department" | "manages" | "resolves" | "views";
   place?: Record<string, unknown>;
   label: string | null;
 };

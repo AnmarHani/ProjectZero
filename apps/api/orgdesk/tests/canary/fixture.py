@@ -12,7 +12,8 @@ from django.utils import timezone
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
-from orgdesk.tests.give import give
+from orgdesk.req import types
+from orgdesk.tests.give import EVERYONE, give
 from plane.db import models as plane
 from plane.license.models import Instance
 
@@ -21,8 +22,8 @@ SLUG = "northwind"
 
 @dataclass
 class Canary:
-    """Two private projects and the queue of a department, with the same content. Every text in them is a marker that
-    appears nowhere else."""
+    """Two private projects and the queue of a department, with the same content, and a request type of the department.
+    Every text in them is a marker that appears nowhere else."""
 
     workspace: plane.Workspace
     people: dict = field(default_factory=dict)
@@ -74,6 +75,9 @@ def build_canary():
         issue=canary.item_b, related_issue=canary.item_a, relation_type="blocked_by", project=canary.project_b
     )
     canary.ids["q"] = _queue(canary, owner)
+    request_type = str(_request_type(canary).id)
+    for ids in canary.ids.values():  # There is only one, and everybody asks for it.
+        ids.request_type = request_type
     return canary
 
 
@@ -102,6 +106,40 @@ def _queue(canary, owner):
     }
     # The rest is in no project, so that of project A does.
     return SimpleNamespace(**{**vars(canary.ids["a"]), **ids, **names})
+
+
+def _request_type(canary):
+    """One that is published to everyone, with a question in its draft that is not published yet."""
+
+    def both(key, name):
+        return {"en": canary.mark(key, name), "ar": canary.mark(key, f"{name}, Arabic")}
+
+    def question(key, name):
+        return {
+            "key": name,
+            "field_id": None,
+            "type": "dropdown",
+            "label": both(key, name),
+            "help": both(key, f"{name}, help"),
+            "required": True,
+            "options": [{"key": f"{name}, option", "id": None, "label": both(key, f"{name}, option")}],
+        }
+
+    def section(key, name):
+        return {"key": name, "title": both(key, name), "questions": [question(key, f"question in {name}")]}
+
+    manager = canary.people["department_manager"]
+    icon = {"in_use": "emoji", "emoji": {"value": "128187"}}
+    with changes.change(manager, "canary") as ch:
+        type = types.create(ch, canary.department, both("type_published", "request type"), icon)
+        types.save_draft(
+            ch, type, {"form": {"sections": [section("type_published", "section")]}, "chain": {"steps": []}}
+        )
+        types.set_people(ch, type, requesters=[EVERYONE], resolvers=[{"kind": "person", "id": manager.id}])
+        types.publish(ch, type)
+        sections = [*type.draft["form"]["sections"], section("type_draft", "new section")]
+        types.save_draft(ch, type, {**type.draft, "form": {"sections": sections}})
+    return type
 
 
 def _project(canary, side, author):

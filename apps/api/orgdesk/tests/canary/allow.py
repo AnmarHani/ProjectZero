@@ -9,6 +9,9 @@ ALLOW = {
     # The queue of a department, as Plane would show it. Requests are read at our own addresses.
     "item_q": set(),
     "own_q": set(),
+    # A request type is read where it is managed. What is not published yet stays there.
+    "type_published": {"department_manager"},
+    "type_draft": {"department_manager"},
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.

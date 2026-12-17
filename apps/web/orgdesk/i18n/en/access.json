@@ -23,6 +23,8 @@
     "group": "Group: {name}",
     "manages": "You become the manager of {name}",
     "stand_ins": "You stand in for {name}",
+    "resolves": "You resolve requests in {name}",
+    "views": "You can read requests in {name}",
     "unknown": "one you cannot see yet"
   },
   "project": {
