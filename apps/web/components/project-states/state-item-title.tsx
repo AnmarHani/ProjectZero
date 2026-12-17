@@ -15,6 +15,7 @@ import type { IState, TStateOperationsCallbacks } from "@plane/types";
 import { cn } from "@plane/utils";
 // local imports
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { otherName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 import { StateQuickActions } from "./options";
 
 type TBaseStateItemTitleProps = {
@@ -65,7 +66,11 @@ export const StateItemTitle = observer(function StateItemTitle(props: TStateItem
         />
         {/* state title and description */}
         <div>
-          <h6 className="text-body-sm-medium">{state.name}</h6>
+          <h6 className="text-body-sm-medium">
+            {state.name}
+            {/* ORGDESK-PATCH(W20) */}
+            {otherName(state) && <span className="ms-2 text-body-sm-regular text-tertiary">{otherName(state)}</span>}
+          </h6>
           {hasDescription && <p className="text-caption-sm-regular text-secondary">{state.description}</p>}
         </div>
       </div>

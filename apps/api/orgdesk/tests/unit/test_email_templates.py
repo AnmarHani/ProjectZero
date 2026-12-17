@@ -9,7 +9,9 @@ from django.conf import settings
 from django.template.loader import get_template, render_to_string
 
 from orgdesk.core.models import OrgSettings
+from orgdesk.items import second_names
 from plane.bgtasks.email_notification_task import create_payload
+from plane.db.models import Label, Project, State
 from plane.utils.email import generate_plain_text_from_html
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-01.6"), pytest.mark.fr("NFR-06")]
@@ -152,14 +154,21 @@ def test_changes_are_told_in_words(activities, expected):
 
 
 @pytest.mark.parametrize(
-    ("old", "new", "expected"),
+    ("change", "expected"),
     [
-        ("Todo", "Done", "الحالة: مكتمل (القيمة السابقة: للتنفيذ)"),
-        # A person typed these two.
-        ("DONE", "Waiting for legal", "الحالة: Waiting for legal (القيمة السابقة: DONE)"),
+        (("state", "Todo", "Done"), "الحالة: مكتمل (القيمة السابقة: للتنفيذ)"),
+        # A person typed these two, in one language.
+        (("state", "DONE", "Waiting for legal"), "الحالة: Waiting for legal (القيمة السابقة: DONE)"),
+        (("state", "Todo", "Shipped"), "الحالة: تم الشحن (القيمة السابقة: للتنفيذ)"),
+        (("labels", "", "Urgent purchase"), "شراء عاجل"),
+        (("labels", "", "Renamed since"), "Renamed since"),
     ],
 )
-def test_planes_own_states_are_in_the_readers_language(old, new, expected, make_user):
+def test_states_and_labels_are_in_the_readers_language(change, expected, make_user, workspace):
+    project = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
+    second_names.put(State.objects.create(name="Shipped", project=project, color="#000"), "تم الشحن")
+    second_names.put(Label.objects.create(name="Urgent purchase", project=project), "شراء عاجل")
     make_user(READER, language="ar")
-    html = render_to_string("emails/notifications/issue-updates.html", updates(activity("state", old, new)))
+    context = updates(activity(*change)) | {"project_id": project.id}
+    html = render_to_string("emails/notifications/issue-updates.html", context)
     assert expected in generate_plain_text_from_html(html)

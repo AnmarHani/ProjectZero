@@ -23,11 +23,11 @@ type Props = {
 export const SpreadsheetLabelColumn = observer(function SpreadsheetLabelColumn(props: Props) {
   const { issue, onChange, disabled, onClose } = props;
   // hooks
-  const { labelMap } = useLabel();
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
 
   const defaultLabelOptions =
     issue?.label_ids?.flatMap((id) => {
-      const label = labelMap[id];
+      const label = getLabelById(id); // ORGDESK-PATCH(W20)
       return label ? [label] : [];
     }) || [];
 

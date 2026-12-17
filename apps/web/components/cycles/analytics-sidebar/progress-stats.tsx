@@ -23,6 +23,7 @@ import { StateGroupStatComponent } from "@/components/core/sidebar/progress-stat
 // helpers
 // hooks
 import useLocalStorage from "@/hooks/use-local-storage";
+import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
 
 type TCycleProgressStats = {
   cycleId: string;
@@ -48,6 +49,7 @@ export const CycleProgressStats = observer(function CycleProgressStats(props: TC
   } = props;
   // plane imports
   const { t } = useTranslation();
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
   // store imports
   const { storedValue: currentTab, setValue: setCycleTab } = useLocalStorage(
     `cycle-analytics-tab-${cycleId}`,
@@ -81,14 +83,14 @@ export const CycleProgressStats = observer(function CycleProgressStats(props: TC
     plotType === "burndown"
       ? (currentDistribution?.labels || []).map((label) => ({
           id: label?.label_id || undefined,
-          title: label?.label_name || undefined,
+          title: getLabelById(label?.label_id ?? "")?.name || label?.label_name || undefined, // ORGDESK-PATCH(W20)
           color: label?.color || undefined,
           completed: label.completed_issues,
           total: label.total_issues,
         }))
       : (currentEstimateDistribution?.labels || []).map((label) => ({
           id: label?.label_id || undefined,
-          title: label?.label_name || undefined,
+          title: getLabelById(label?.label_id ?? "")?.name || label?.label_name || undefined, // ORGDESK-PATCH(W20)
           color: label?.color || undefined,
           completed: label.completed_estimates,
           total: label.total_estimates,

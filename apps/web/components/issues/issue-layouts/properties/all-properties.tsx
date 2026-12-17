@@ -106,7 +106,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const { t, currentLocale } = useTranslation();
   // store hooks
   const { getProjectById } = useProject();
-  const { labelMap } = useLabel();
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
   const storeType = useIssueStoreType();
   const {
     issues: { changeModulesInIssue },
@@ -629,7 +629,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   if (isShown("labels")) {
     const labelIds = issue.label_ids ?? [];
     const labels = labelIds.flatMap((id) => {
-      const label = labelMap[id];
+      const label = getLabelById(id); // ORGDESK-PATCH(W20)
       return label ? [{ id: label.id, name: label.name, color: label.color }] : [];
     });
     const renderPicker = (triggerClassName?: string) => (

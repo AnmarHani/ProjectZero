@@ -9,6 +9,8 @@ import { LabelsOutline } from "@makeplane/propel/icons";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useLabel } from "@/hooks/store/use-label";
+import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
+import { labelName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // components
 import { IssueActivityBlockComponent, IssueLink, LabelActivityChip } from "./";
 
@@ -23,25 +25,27 @@ export const IssueLabelActivity = observer(function IssueLabelActivity(props: TI
   const { getLabelById } = useLabel();
 
   const activity = getActivityById(activityId);
-  const oldLabelColor = getLabelById(activity?.old_identifier ?? "")?.color;
-  const newLabelColor = getLabelById(activity?.new_identifier ?? "")?.color;
-
   if (!activity) return <></>;
+  // ORGDESK-PATCH(W20) begin
+  const isAdded = activity.old_value === "";
+  const label = getLabelById((isAdded ? activity.new_identifier : activity.old_identifier) ?? "");
+  const name = (isAdded ? activity.new_value : activity.old_value) ?? "";
+  const event = isAdded ? "label_added" : "label_removed";
+  // ORGDESK-PATCH(W20) end
   return (
     <IssueActivityBlockComponent
       icon={<LabelsOutline height={14} width={14} className="text-secondary" />}
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.old_value === "" ? `added a new label ` : `removed the label `}
-        <LabelActivityChip
-          name={activity.old_value === "" ? activity.new_value : activity.old_value}
-          color={activity.old_value === "" ? newLabelColor : oldLabelColor}
-        />
-        {showIssue && (activity.old_value === "" ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}
-      </>
+      {/* ORGDESK-PATCH(W20) */}
+      <Sentence
+        id={`od-screens:history.${event}${showIssue ? "_item" : ""}`}
+        parts={{
+          label: <LabelActivityChip name={labelName({ name, name_ar: label?.name_ar })} color={label?.color} />,
+          item: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

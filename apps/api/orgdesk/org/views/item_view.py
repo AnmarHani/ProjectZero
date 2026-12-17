@@ -6,9 +6,12 @@ It is made for emergency access. Who reads through it can ask Plane for nothing 
 beside the IDs here, and whatever belongs to the project and not to this item is left out.
 """
 
+from uuid import UUID
+
 from django.utils import timezone
 from rest_framework.response import Response
 
+from orgdesk.core import hooks
 from orgdesk.core.errors import NotFound
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, emergency
@@ -83,16 +86,22 @@ def _item(user, issue):
     assignees = [row.assignee for row in issue.issue_assignee.select_related("assignee")]
     type, sub_items = issue.type, Issue.issue_objects.filter(parent=issue)
     return item | {
+        "state": item["state"] and _with_arabic("state", [item["state"]])[0],
         "parent_id": next(iter(plane_filters.visible_ids([issue.parent_id], user)), None),
         "sub_issues_count": plane_filters.visible_issues(sub_items, user).count(),
         "link_count": len(item["issue_link"]),
         "label_ids": [label.id for label in labels],
-        "labels": LabelLiteSerializer(labels, many=True).data,
+        "labels": _with_arabic("label", LabelLiteSerializer(labels, many=True).data),
         "assignee_ids": [person.id for person in assignees],
         "assignees": UserLiteSerializer(assignees, many=True).data,
         "type_id": issue.type_id,
         "type": type and {"id": type.id, "name": type.name, "logo_props": type.logo_props},
     }
+
+
+def _with_arabic(kind, rows):
+    names = hooks.call("second_names", kind, [row["id"] for row in rows], default={})
+    return [{**row, "name_ar": names.get(UUID(str(row["id"])), "")} for row in rows]
 
 
 def _files(request, issue, until):

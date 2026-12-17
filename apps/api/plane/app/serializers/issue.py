@@ -13,6 +13,7 @@ from rest_framework import serializers
 
 # Module imports
 from orgdesk.core import hooks  # ORGDESK-PATCH(P8)
+from orgdesk.items.second_names import WithSecondName  # ORGDESK-PATCH(P10)
 from .base import BaseSerializer, DynamicBaseSerializer
 from .asset import validate_uploaded_file
 from .user import UserLiteSerializer
@@ -375,7 +376,7 @@ class ProjectUserPropertySerializer(BaseSerializer):
         read_only_fields = ["user", "workspace", "project"]
 
 
-class LabelSerializer(BaseSerializer):
+class LabelSerializer(WithSecondName, BaseSerializer):  # ORGDESK-PATCH(P10)
     class Meta:
         model = Label
         fields = [

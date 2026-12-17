@@ -10,6 +10,7 @@ import type { IIssueLabel } from "@plane/types";
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
 // hooks
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
+import { labelSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 type Props = {
   labels: IIssueLabel[] | undefined;
@@ -24,6 +25,7 @@ export const FilterLabels = observer(function FilterLabels(props: Props) {
   const options = (labels ?? []).map((item) => ({
     value: item.id,
     label: item.name,
+    searchText: labelSearchText(item), // ORGDESK-PATCH(W20)
     icon: <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />,
   }));
 

@@ -17,7 +17,7 @@ import {
 } from "@plane/utils";
 // components
 import { LiteTextEditor } from "@/components/editor/lite-text";
-import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
+import { KeptName } from "@/orgdesk/components/kept-name"; // ORGDESK-PATCH(W20)
 import { ItemSentence } from "@/orgdesk/notices/item-sentence"; // ORGDESK-PATCH(W20)
 import {
   ADDITIONAL_NOTIFICATION_CONTENT_MAP,
@@ -168,6 +168,7 @@ export function NotificationContent({
   const { t } = useTranslation(); // ORGDESK-PATCH(W20)
   const emphasisClassName = isUnread ? "font-semibold" : "font-medium";
   const notificationField = data?.issue_activity.field;
+  const activity = data?.issue_activity; // ORGDESK-PATCH(W20)
   const newValue = data?.issue_activity.new_value;
   const oldValue = data?.issue_activity.old_value;
   const verb = data?.issue_activity.verb;
@@ -201,10 +202,21 @@ export function NotificationContent({
 
   // Render value - use map value if defined, otherwise fall through to default handler
   const renderValue = (): ReactNode => {
+    // ORGDESK-PATCH(W20) begin
+    if (notificationField === "labels")
+      return (
+        <KeptName
+          kind="label"
+          id={newValue ? activity?.new_identifier : activity?.old_identifier}
+          name={newValue || oldValue || ""}
+        />
+      );
+    // ORGDESK-PATCH(W20) end
     // Check if value is explicitly defined in map
     if (contentDetails && "value" in contentDetails) return contentDetails.value;
     if (notificationField === "priority" && newValue) return t(`od-shell:priority.${newValue.toLowerCase()}`); // ORGDESK-PATCH(W20)
-    if (notificationField === "state" && newValue) return stateName({ name: newValue }); // ORGDESK-PATCH(W20)
+    if (notificationField === "state" && newValue)
+      return <KeptName kind="state" id={activity?.new_identifier} name={newValue} />; // ORGDESK-PATCH(W20)
     // Fallback to default value handler for fields not in map or without value defined
     return renderAdditionalValue(notificationField, newValue, oldValue);
   };

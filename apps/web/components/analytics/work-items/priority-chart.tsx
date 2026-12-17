@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react"; // ORGDESK-PATCH(W20)
 import type { ColumnDef, Row, RowData, Table } from "@tanstack/react-table";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -26,6 +26,7 @@ import { generateExtendedColors, parseChartData } from "@/components/chart/utils
 // hooks
 import { useAnalytics } from "@/hooks/store/use-analytics";
 import { useProjectState } from "@/hooks/store/use-project-state";
+import { useKeptNames } from "@/orgdesk/components/kept-name"; // ORGDESK-PATCH(W20)
 import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(W20)
 import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 import { AnalyticsService } from "@/services/analytics.service";
@@ -53,13 +54,6 @@ interface Props {
 }
 
 const analyticsService = new AnalyticsService();
-// ORGDESK-PATCH(W20): the chart and the table show the reader's words, the CSV file keeps the stored names
-const shownName = (property: ChartXAxisProperty | undefined, name: string) => {
-  if (property === ChartXAxisProperty.STATES) return stateName({ name });
-  if (property === ChartXAxisProperty.STATE_GROUPS) return translateLiteral(stateName({ name }));
-  return property === ChartXAxisProperty.PRIORITY ? translateLiteral(name) : name;
-};
-
 const PriorityChart = observer(function PriorityChart(props: Props) {
   const { x_axis, y_axis, group_by } = props;
   const { t } = useTranslation();
@@ -94,11 +88,24 @@ const PriorityChart = observer(function PriorityChart(props: Props) {
       priorityChartData && parseChartData(priorityChartData, props.x_axis, props.group_by, props.x_axis_date_grouping),
     [priorityChartData, props.x_axis, props.group_by, props.x_axis_date_grouping]
   );
-  // ORGDESK-PATCH(W20)
-  const shownData = useMemo(
-    () => parsedData?.data.map((datum) => Object.assign({}, datum, { name: shownName(x_axis, datum.name) })) ?? [],
-    [parsedData, x_axis]
+  // ORGDESK-PATCH(W20) begin: the chart and the table show the reader's words, the CSV file keeps the stored names
+  const keptName = useKeptNames(x_axis === ChartXAxisProperty.LABELS || group_by === ChartXAxisProperty.LABELS);
+  const shownName = useCallback(
+    (property: ChartXAxisProperty | undefined, id: string, name: string) => {
+      if (property === ChartXAxisProperty.STATES) return keptName({ kind: "state", id, name });
+      if (property === ChartXAxisProperty.LABELS) return keptName({ kind: "label", id, name });
+      if (property === ChartXAxisProperty.STATE_GROUPS) return translateLiteral(stateName({ name }));
+      return property === ChartXAxisProperty.PRIORITY ? translateLiteral(name) : name;
+    },
+    [keptName]
   );
+  const shownData = useMemo(
+    () =>
+      parsedData?.data.map((datum) => Object.assign({}, datum, { name: shownName(x_axis, datum.key, datum.name) })) ??
+      [],
+    [parsedData, shownName, x_axis]
+  );
+  // ORGDESK-PATCH(W20) end
   const chart_model = props.group_by ? EChartModels.STACKED : EChartModels.BASIC;
 
   const bars: TBarItem<string>[] = useMemo(() => {
@@ -141,7 +148,7 @@ const PriorityChart = observer(function PriorityChart(props: Props) {
 
       parsedBars = schemaKeys.map((key, index) => ({
         key: key,
-        label: shownName(group_by, parsedData.schema[key]), // ORGDESK-PATCH(W20)
+        label: shownName(group_by, key, parsedData.schema[key]), // ORGDESK-PATCH(W20)
         stackId: "bar-one",
         fill: extendedColors[index],
         textClassName: "",
@@ -153,7 +160,7 @@ const PriorityChart = observer(function PriorityChart(props: Props) {
       parsedBars = [];
     }
     return parsedBars;
-  }, [chart_model, group_by, parsedData, resolvedTheme, workspaceStates, x_axis, y_axis]);
+  }, [chart_model, group_by, parsedData, resolvedTheme, shownName, workspaceStates, x_axis, y_axis]); // ORGDESK-PATCH(W20)
 
   const yAxisLabel = useMemo(
     () => ANALYTICS_Y_AXIS_VALUES.find((item) => item.value === props.y_axis)?.label ?? props.y_axis,
@@ -198,7 +205,7 @@ const PriorityChart = observer(function PriorityChart(props: Props) {
       parsedData
         ? Object.keys(parsedData?.schema ?? {}).map((key) => ({
             accessorKey: key,
-            header: () => <div className="text-right">{shownName(group_by, parsedData.schema[key])}</div>,
+            header: () => <div className="text-right">{shownName(group_by, key, parsedData.schema[key])}</div>,
             cell: ({ row }) => <div className="text-right">{row.original[key]}</div>,
             meta: {
               export: {
@@ -209,7 +216,7 @@ const PriorityChart = observer(function PriorityChart(props: Props) {
             },
           }))
         : [],
-    [parsedData, group_by] // ORGDESK-PATCH(W20)
+    [parsedData, group_by, shownName] // ORGDESK-PATCH(W20)
   );
 
   return (

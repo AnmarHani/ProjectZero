@@ -41,6 +41,7 @@ import { useIntersectionObserver } from "@/hooks/use-intersection-observer";
 import useLocalStorage from "@/hooks/use-local-storage";
 // store
 import type { ActiveCycleIssueDetails } from "@/store/issue/cycle";
+import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
 
 export type ActiveCycleStatsProps = {
   workspaceSlug: string;
@@ -53,6 +54,7 @@ export type ActiveCycleStatsProps = {
 
 export const ActiveCycleStats = observer(function ActiveCycleStats(props: ActiveCycleStatsProps) {
   const { workspaceSlug, projectId, cycle, cycleId, handleFiltersUpdate, cycleIssueDetails } = props;
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
   // local storage
   const { storedValue: tab, setValue: setTab } = useLocalStorage("activeCycleTab", "Assignees");
   // refs
@@ -120,6 +122,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                       if (!issue) return null;
 
                       return (
+                        // oxlint-disable-next-line jsx_a11y/click-events-have-key-events, jsx_a11y/no-static-element-interactions
                         <div
                           key={issue.id}
                           className="group flex cursor-pointer items-center justify-between gap-2 rounded-md p-1 hover:bg-layer-1"
@@ -227,6 +230,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                   else
                     return (
                       <SingleProgressStats
+                        // oxlint-disable-next-line react/no-array-index-key
                         key={`unassigned-${index}`}
                         title={
                           <div className="flex items-center gap-2">
@@ -261,6 +265,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
               cycle?.distribution?.labels && cycle.distribution.labels.length > 0 ? (
                 cycle.distribution.labels?.map((label, index) => (
                   <SingleProgressStats
+                    // oxlint-disable-next-line react/no-array-index-key
                     key={label.label_id ?? `no-label-${index}`}
                     title={
                       <div className="flex items-center gap-2 truncate">
@@ -271,7 +276,7 @@ export const ActiveCycleStats = observer(function ActiveCycleStats(props: Active
                           }}
                         />
                         <span className="truncate text-caption-sm-regular text-ellipsis">
-                          {label.label_name ?? "No labels"}
+                          {getLabelById(label.label_id ?? "")?.name ?? label.label_name ?? "No labels"}
                         </span>
                       </div>
                     }

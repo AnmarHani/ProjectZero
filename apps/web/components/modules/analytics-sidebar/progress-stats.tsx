@@ -19,6 +19,7 @@ import type { TSelectedFilterProgressStats } from "@/components/core/sidebar/pro
 import { createFilterUpdateHandler, PROGRESS_STATS } from "@/components/core/sidebar/progress-stats/shared";
 // hooks
 import useLocalStorage from "@/hooks/use-local-storage";
+import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
 
 type TModuleProgressStats = {
   distribution: TModuleDistribution | TModuleEstimateDistribution | undefined;
@@ -37,6 +38,7 @@ export const ModuleProgressStats = observer(function ModuleProgressStats(props: 
   const { distribution, handleFiltersUpdate, isEditable = false, moduleId, plotType, selectedFilters } = props;
   // plane imports
   const { t } = useTranslation();
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
   // hooks
   const { storedValue: currentTab, setValue: setModuleTab } = useLocalStorage(
     `module-analytics-tab-${moduleId}`,
@@ -70,14 +72,14 @@ export const ModuleProgressStats = observer(function ModuleProgressStats(props: 
     plotType === "burndown"
       ? (currentDistribution?.labels || []).map((label) => ({
           id: label?.label_id || undefined,
-          title: label?.label_name || undefined,
+          title: getLabelById(label?.label_id ?? "")?.name || label?.label_name || undefined, // ORGDESK-PATCH(W20)
           color: label?.color || undefined,
           completed: label.completed_issues,
           total: label.total_issues,
         }))
       : (currentEstimateDistribution?.labels || []).map((label) => ({
           id: label?.label_id || undefined,
-          title: label?.label_name || undefined,
+          title: getLabelById(label?.label_id ?? "")?.name || label?.label_name || undefined, // ORGDESK-PATCH(W20)
           color: label?.color || undefined,
           completed: label.completed_estimates,
           total: label.total_estimates,

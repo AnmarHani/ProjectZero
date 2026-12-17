@@ -10,10 +10,11 @@ interface ILabelName {
   name: string;
   color: string;
   isGroup: boolean;
+  otherName?: string; // ORGDESK-PATCH(W20)
 }
 
 export function LabelName(props: ILabelName) {
-  const { name, color, isGroup } = props;
+  const { name, color, isGroup, otherName } = props; // ORGDESK-PATCH(W20)
 
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -23,6 +24,8 @@ export function LabelName(props: ILabelName) {
         <LabelsFilled className="size-4 shrink-0" color={color && color !== "" ? color : "#000"} />
       )}
       <h6 className="truncate text-body-sm-medium">{name}</h6>
+      {/* ORGDESK-PATCH(W20) */}
+      {otherName && <span className="shrink-[9999] truncate text-body-sm-regular text-tertiary">{otherName}</span>}
     </div>
   );
 }

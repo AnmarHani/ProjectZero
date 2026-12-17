@@ -21,6 +21,7 @@ import type { IIssueLabel } from "@plane/types";
 import { DragHandle } from "@plane/blocks/common";
 // helpers
 import { cn } from "@plane/utils";
+import { otherName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // components
 import { LabelName } from "./label-name";
 
@@ -73,7 +74,8 @@ export function LabelItemBlock(props: ILabelItemBlock) {
           })}
           ref={dragHandleRef}
         />
-        <LabelName color={label.color} name={label.name} isGroup={isLabelGroup ?? false} />
+        <LabelName color={label.color} name={label.name} isGroup={isLabelGroup ?? false} otherName={otherName(label)} />
+        {/* ORGDESK-PATCH(W20) */}
       </div>
 
       {!disabled && (

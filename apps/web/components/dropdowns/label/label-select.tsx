@@ -18,6 +18,7 @@ import { EUserPermissions } from "@plane/types";
 // hooks
 import { useLabel } from "@/hooks/store/use-label";
 import { useUserPermissions } from "@/hooks/store/user";
+import { labelSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 type LabelSelectWebProps = {
   /** Project whose labels are offered. */
@@ -92,7 +93,7 @@ export const LabelSelect = observer(function LabelSelect(props: LabelSelectWebPr
       const labels = getProjectLabels(projectId) ?? (await fetchProjectLabels(workspaceSlug.toString(), projectId));
       const query = search?.trim().toLocaleLowerCase();
       const results = (labels ?? [])
-        .filter((label) => !query || label.name.toLocaleLowerCase().includes(query))
+        .filter((label) => !query || labelSearchText(label).toLocaleLowerCase().includes(query)) // ORGDESK-PATCH(W20)
         .map(toOption);
       return { results, next_page_results: false };
     },

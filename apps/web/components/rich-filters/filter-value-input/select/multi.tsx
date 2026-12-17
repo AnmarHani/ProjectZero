@@ -17,8 +17,9 @@ import type {
 import { useTranslation } from "@plane/i18n";
 import { Select } from "@plane/blocks/select";
 import { cn, toFilterArray, getFilterValueLength } from "@plane/utils";
+import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
 import { useProjectState } from "@/hooks/store/use-project-state"; // ORGDESK-PATCH(W20)
-import { stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
+import { labelSearchText, stateSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // local imports
 import { SelectedOptionsDisplay } from "./selected-options-display";
 import { loadOptions } from "./shared";
@@ -37,6 +38,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
   // plane hooks
   const { t } = useTranslation();
   const { getStateById } = useProjectState(); // ORGDESK-PATCH(W20)
+  const { getLabelById } = useLabel(); // ORGDESK-PATCH(W20)
   // states
   const [options, setOptions] = useState<IFilterOption<string>[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -46,6 +48,12 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
   useEffect(() => {
     loadOptions({ config, setOptions, setLoading });
   }, [config]);
+
+  // ORGDESK-PATCH(W20)
+  const searchText = ({ value, label }: IFilterOption<string>) => {
+    const state = getStateById(value);
+    return state ? stateSearchText(state) : labelSearchText(getLabelById(value) ?? { name: label });
+  };
 
   const handleSelectChange = (values: string[]) => {
     onChange(values);
@@ -61,7 +69,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
       onChange={handleSelectChange}
       getOptionValue={(option) => option.value}
       getOptionLabel={(option) => option.label}
-      getOptionSearchText={(option) => stateSearchText(getStateById(option.value) ?? { name: option.label })} // ORGDESK-PATCH(W20)
+      getOptionSearchText={(option) => searchText(option)} // ORGDESK-PATCH(W20)
       getOptionIcon={(option) =>
         option.icon ? <span className={cn("shrink-0", option.iconClassName)}>{option.icon}</span> : undefined
       }

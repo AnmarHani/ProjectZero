@@ -55,10 +55,10 @@ export function StateForm(props: TStateForm) {
   const formSubmit = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     event.preventDefault();
 
-    const name = formData?.name || undefined;
+    const name = formData?.name?.trim() || formData?.name_ar?.trim(); // ORGDESK-PATCH(W20): one of the two is enough
     if (!formData || !name) {
       let currentErrors: Partial<Record<keyof IState, string>> = {};
-      if (!name) currentErrors = { ...currentErrors, name: t("name_is_required") }; // ORGDESK-PATCH(W20)
+      if (!name) currentErrors = { ...currentErrors, name: t("od-common:name.needed") }; // ORGDESK-PATCH(W20)
       setErrors(currentErrors);
       return;
     }
@@ -94,15 +94,16 @@ export function StateForm(props: TStateForm) {
             </Popover>
           </div>
           {/* title */}
-          <div className="min-w-0 flex-1">
+          {/* ORGDESK-PATCH(W20) */}
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-2.5 sm:grid-cols-2">
             <InputField
               size="lg"
               orientation="vertical"
               id="name"
               type="text"
               name="name"
-              aria-label={t("name")}
-              placeholder={t("name")} // ORGDESK-PATCH(W20)
+              aria-label={t("od-common:name.en")} // ORGDESK-PATCH(W20)
+              placeholder={t("od-common:name.en")} // ORGDESK-PATCH(W20)
               value={formData?.name}
               onChange={(e) => handleFormData("name", e.target.value)}
               maxLength={100}
@@ -110,6 +111,22 @@ export function StateForm(props: TStateForm) {
               autoFocus
               error={errors?.name || undefined}
             />
+            {/* ORGDESK-PATCH(W20) begin */}
+            <InputField
+              size="lg"
+              orientation="vertical"
+              id="name_ar"
+              type="text"
+              name="name_ar"
+              dir="rtl"
+              lang="ar"
+              aria-label={t("od-common:name.ar")}
+              placeholder={t("od-common:name.ar")}
+              value={formData?.name_ar ?? ""}
+              onChange={(e) => handleFormData("name_ar", e.target.value)}
+              maxLength={100}
+            />
+            {/* ORGDESK-PATCH(W20) end */}
           </div>
         </div>
 

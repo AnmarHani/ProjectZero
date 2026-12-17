@@ -19,6 +19,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/compo
 import { ColorSwatchPicker } from "@plane/blocks/common";
 import { setToast } from "@plane/blocks/toast";
 import type { IIssueLabel } from "@plane/types";
+import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
 
 // error codes
 const errorCodes = {
@@ -41,6 +42,7 @@ type TCreateUpdateLabelInlineProps = {
 
 const defaultValues: Partial<IIssueLabel> = {
   name: "",
+  name_ar: "", // ORGDESK-PATCH(W20)
   color: "var(--text-color-secondary)",
 };
 
@@ -64,6 +66,7 @@ export const CreateUpdateLabelInline = observer(
     });
 
     const { t } = useTranslation();
+    const { labelMap } = useLabel(); // ORGDESK-PATCH(W20)
 
     const handleClose = () => {
       setLabelForm(false);
@@ -75,7 +78,8 @@ export const CreateUpdateLabelInline = observer(
     const getErrorMessage = (error: any, operation: "create" | "update"): string => {
       const errorData = error ?? {};
 
-      const labelError = errorData.name?.includes(errorCodes.LABEL_NAME_ALREADY_EXISTS);
+      // ORGDESK-PATCH(W20)
+      const labelError = errorData.name?.includes(errorCodes.LABEL_NAME_ALREADY_EXISTS) || !!errorData.name_ar;
       if (labelError) {
         return t("label.create.already_exists");
       }
@@ -142,9 +146,11 @@ export const CreateUpdateLabelInline = observer(
     useEffect(() => {
       if (!labelToUpdate) return;
 
-      setValue("name", labelToUpdate.name);
+      // ORGDESK-PATCH(W20): the form changes the stored names, not the translated one
+      setValue("name", labelMap[labelToUpdate.id]?.name ?? labelToUpdate.name);
+      setValue("name_ar", labelMap[labelToUpdate.id]?.name_ar ?? "");
       setValue("color", labelToUpdate.color && labelToUpdate.color !== "" ? labelToUpdate.color : "#000");
-    }, [labelToUpdate, setValue]);
+    }, [labelMap, labelToUpdate, setValue]);
 
     useEffect(() => {
       if (labelToUpdate) {
@@ -159,7 +165,7 @@ export const CreateUpdateLabelInline = observer(
       <>
         <div
           ref={ref}
-          className={`flex w-full scroll-m-8 items-center gap-2 bg-transparent ${labelForm ? "" : "hidden"}`}
+          className={`flex w-full scroll-m-8 flex-wrap items-center gap-2 bg-transparent ${labelForm ? "" : "hidden"}`} // ORGDESK-PATCH(W20)
         >
           <div className="shrink-0">
             <Controller
@@ -186,17 +192,20 @@ export const CreateUpdateLabelInline = observer(
               )}
             />
           </div>
-          <div className="flex flex-1 flex-col justify-center">
+          {/* ORGDESK-PATCH(W20) */}
+          <div className="grid min-w-52 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
             <Controller
               control={control}
               name="name"
               rules={{
-                required: t("project_settings.labels.label_title_is_required"),
+                // ORGDESK-PATCH(W20): one of the two is enough
+                validate: (value, { name_ar }) => !!(value.trim() || name_ar?.trim()) || t("od-common:name.needed"),
                 maxLength: {
                   value: 255,
                   message: t("project_settings.labels.label_max_char"),
                 },
               }}
+              // oxlint-disable-next-line no-shadow
               render={({ field: { value, onChange, ref } }) => (
                 <InputField
                   size="lg"
@@ -204,16 +213,40 @@ export const CreateUpdateLabelInline = observer(
                   id="labelName"
                   name="name"
                   type="text"
+                  // oxlint-disable-next-line jsx_a11y/no-autofocus
                   autoFocus
                   value={value}
                   onChange={onChange}
                   ref={ref}
-                  aria-label={t("project_settings.labels.label_title")}
-                  placeholder={t("project_settings.labels.label_title")}
+                  aria-label={t("od-common:name.en")} // ORGDESK-PATCH(W20)
+                  placeholder={t("od-common:name.en")} // ORGDESK-PATCH(W20)
                   error={errors.name?.message}
                 />
               )}
             />
+            {/* ORGDESK-PATCH(W20) begin */}
+            <Controller
+              control={control}
+              name="name_ar"
+              rules={{ deps: ["name"] }}
+              render={({ field: { value, onChange } }) => (
+                <InputField
+                  size="lg"
+                  orientation="vertical"
+                  id="labelNameAr"
+                  name="name_ar"
+                  type="text"
+                  maxLength={255}
+                  dir="rtl"
+                  lang="ar"
+                  value={value ?? ""}
+                  onChange={onChange}
+                  aria-label={t("od-common:name.ar")}
+                  placeholder={t("od-common:name.ar")}
+                />
+              )}
+            />
+            {/* ORGDESK-PATCH(W20) end */}
           </div>
           <Button variant="ghost" size="lg" stretch="auto" onClick={() => handleClose()} label={t("cancel")} />
           <Button

@@ -10,7 +10,7 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core import audit
-from orgdesk.items import meetings, values
+from orgdesk.items import meetings, second_names, values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.items.personal_models import PersonalTask
@@ -363,6 +363,9 @@ def _content(canary, side, project, author):
     state = plane.State.objects.create(name=text("state"), default=True, group="started", **inside)
     triage = plane.State.objects.create(name=text("intake state"), group="triage", is_triage=True, **inside)
     label = plane.Label.objects.create(name=text("label"), workspace=workspace, **inside)
+
+    for thing, name in ((state, "state"), (triage, "intake state"), (label, "label")):
+        second_names.put(thing, text(f"{name}, Arabic name"))
 
     def item(name, **kw):
         return plane.Issue.objects.create(

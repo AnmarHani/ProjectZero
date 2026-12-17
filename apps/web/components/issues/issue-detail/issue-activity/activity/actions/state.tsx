@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { StateOutline } from "@makeplane/propel/icons";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
-import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
+import { KeptName } from "@/orgdesk/components/kept-name"; // ORGDESK-PATCH(W20)
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
 // icons
@@ -39,7 +39,7 @@ export const IssueStateActivity = observer(function IssueStateActivity(props: TI
           parts={{
             state: (
               <span className="font-medium text-primary">
-                {activity.new_value && stateName({ name: activity.new_value })}
+                {activity.new_value && <KeptName kind="state" id={activity.new_identifier} name={activity.new_value} />}
               </span>
             ),
             item: <IssueLink activityId={activityId} />,

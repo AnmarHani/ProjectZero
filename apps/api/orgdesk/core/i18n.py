@@ -31,9 +31,9 @@ def name(en, ar, locale):
     return {"en": en, "ar": ar, "label": label(en, ar, locale)}
 
 
-def state_name(name, locale):
-    """The states that Plane gives to each new project are stored in English. A name that a person typed stays."""
-    return catalogue(locale, "states").get(name, name)
+def state_name(name, name_ar, locale):
+    """The states that Plane gives to each new project have no Arabic name of their own, but ours is known."""
+    return label(name, name_ar or catalogue("ar", "states").get(name, ""), locale)
 
 
 def locale_of(user):

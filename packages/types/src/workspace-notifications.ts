@@ -52,6 +52,10 @@ export type TNotificationData = {
     verb: "created" | "updated" | "deleted";
     new_value: string | undefined;
     old_value: string | undefined;
+    // ORGDESK-PATCH(W20) begin: Plane's server sends them
+    old_identifier?: string | null;
+    new_identifier?: string | null;
+    // ORGDESK-PATCH(W20) end
   };
 };
 

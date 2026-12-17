@@ -26,8 +26,8 @@ export type TReadOnlyItem = {
   target_date: string | null;
   created_at: string;
   created_by: string | null;
-  state: { name: string; color: string; group: TStateGroups } | null;
-  labels: { id: string; name: string; color: string }[];
+  state: { name: string; name_ar: string; color: string; group: TStateGroups } | null;
+  labels: { id: string; name: string; name_ar: string; color: string }[];
   assignees: IUserLite[];
   comments: TComment[];
   issue_attachments: TFile[];

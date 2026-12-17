@@ -7,7 +7,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { setLiteralLanguage } from "./literal";
-import { shownState, stateName, stateSearchText } from "./state-name";
+import {
+  labelName,
+  labelSearchText,
+  otherName,
+  shownLabel,
+  shownState,
+  stateName,
+  stateSearchText,
+} from "./state-name";
 
 test("Plane's own names are in the reader's language", () => {
   setLiteralLanguage("ar");
@@ -55,4 +63,22 @@ test("a shown state follows its changes and the language, and what is stored sta
   stored.name = "Shipped";
   assert.equal(shown.name, "Shipped");
   assert.equal(shownState(stored), shown);
+});
+
+test("a label has only the names that people gave", () => {
+  setLiteralLanguage("ar");
+  assert.equal(labelName({ name: "Done" }), "Done");
+  assert.equal(labelName({ name: "Legal", name_ar: "قانوني" }), "قانوني");
+  assert.equal(labelName({ name: "Legal", name_ar: "" }), "Legal");
+  assert.equal(labelSearchText(shownLabel({ name: "Legal", name_ar: "قانوني" })), "Legal قانوني");
+  assert.equal(labelSearchText({ name: "Done" }), "Done");
+});
+
+test("the settings show the name for readers of the other language, if a manager gave one", () => {
+  const label = shownLabel({ name: "Legal", name_ar: "قانوني" });
+  setLiteralLanguage("en");
+  assert.deepEqual([label.name, otherName(label)], ["Legal", "قانوني"]);
+  setLiteralLanguage("ar");
+  assert.deepEqual([label.name, otherName(label)], ["قانوني", "Legal"]);
+  assert.equal(otherName(shownState({ name: "Todo" })), "");
 });

@@ -11,6 +11,7 @@ import { computedFn } from "mobx-utils";
 import type { IIssueLabel, IIssueLabelTree } from "@plane/types";
 // helpers
 import { buildTree } from "@plane/utils";
+import { shownLabel } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // services
 import { IssueLabelService } from "@/services/issue";
 // store
@@ -101,7 +102,9 @@ export class LabelStore implements ILabelStore {
     const workspaceSlug = this.rootStore.router.workspaceSlug || "";
     if (!projectId || !(this.fetchedMap[projectId] || this.fetchedMap[workspaceSlug])) return;
     return sortBy(
-      Object.values(this.labelMap).filter((label) => label?.project_id === projectId),
+      Object.values(this.labelMap)
+        .filter((label) => label?.project_id === projectId)
+        .map(shownLabel), // ORGDESK-PATCH(W20)
       "sort_order"
     );
   }
@@ -118,7 +121,9 @@ export class LabelStore implements ILabelStore {
     const workspaceDetails = this.rootStore.workspaceRoot.getWorkspaceBySlug(workspaceSlug);
     if (!workspaceDetails || !this.fetchedMap[workspaceSlug]) return;
     return sortBy(
-      Object.values(this.labelMap).filter((label) => label.workspace_id === workspaceDetails.id),
+      Object.values(this.labelMap)
+        .filter((label) => label.workspace_id === workspaceDetails.id)
+        .map(shownLabel), // ORGDESK-PATCH(W20)
       "sort_order"
     );
   });
@@ -131,7 +136,9 @@ export class LabelStore implements ILabelStore {
     const workspaceSlug = this.rootStore.router.workspaceSlug || "";
     if (!projectId || !(this.fetchedMap[projectId] || this.fetchedMap[workspaceSlug])) return;
     return sortBy(
-      Object.values(this.labelMap).filter((label) => label?.project_id === projectId),
+      Object.values(this.labelMap)
+        .filter((label) => label?.project_id === projectId)
+        .map(shownLabel), // ORGDESK-PATCH(W20)
       "sort_order"
     );
   });
@@ -152,7 +159,10 @@ export class LabelStore implements ILabelStore {
    * get label info from the map of labels in the store using label id
    * @param labelId
    */
-  getLabelById = computedFn((labelId: string): IIssueLabel | null => this.labelMap?.[labelId] || null);
+  getLabelById = computedFn((labelId: string): IIssueLabel | null => {
+    const label = this.labelMap?.[labelId];
+    return label ? shownLabel(label) : null; // ORGDESK-PATCH(W20)
+  });
 
   /**
    * Fetches all the labelMap belongs to a specific project
@@ -168,7 +178,7 @@ export class LabelStore implements ILabelStore {
         });
         set(this.fetchedMap, projectId, true);
       });
-      return response;
+      return response.map(shownLabel); // ORGDESK-PATCH(W20)
     });
 
   /**
@@ -218,6 +228,7 @@ export class LabelStore implements ILabelStore {
         set(this.labelMap, [labelId], { ...originalLabel, ...data });
       });
       const response = await this.issueLabelService.patchIssueLabel(workspaceSlug, projectId, labelId, data);
+      runInAction(() => set(this.labelMap, [labelId], response)); // ORGDESK-PATCH(W20): the server decides which name is which
       return response;
     } catch (error) {
       console.log("Failed to update label from project store");
@@ -300,6 +311,7 @@ export class LabelStore implements ILabelStore {
    */
   deleteLabel = async (workspaceSlug: string, projectId: string, labelId: string) => {
     if (!this.labelMap[labelId]) return;
+    // oxlint-disable-next-line promise/always-return
     await this.issueLabelService.deleteIssueLabel(workspaceSlug, projectId, labelId).then(() => {
       runInAction(() => {
         delete this.labelMap[labelId];

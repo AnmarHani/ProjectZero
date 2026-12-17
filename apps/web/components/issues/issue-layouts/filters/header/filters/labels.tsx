@@ -10,6 +10,7 @@ import { observer } from "mobx-react";
 import type { IIssueLabel } from "@plane/types";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
+import { labelSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 
 type Props = {
   appliedFilters: string[] | null;
@@ -25,6 +26,7 @@ export const FilterLabels = observer(function FilterLabels(props: Props) {
       sortBy(labels ?? [], [(label) => label.name.toLowerCase()]).map((label) => ({
         value: label.id,
         label: label.name,
+        searchText: labelSearchText(label), // ORGDESK-PATCH(W20)
         icon: <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: label.color }} />,
       })),
     [labels]

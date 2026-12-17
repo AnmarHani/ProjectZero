@@ -176,6 +176,10 @@
   },
   "history": {
     "state": "تغيير الحالة إلى «{state}»",
-    "state_of_item": "تغيير الحالة إلى «{state}» في {item}"
+    "state_of_item": "تغيير الحالة إلى «{state}» في {item}",
+    "label_added": "إضافة الوسم {label}",
+    "label_added_item": "إضافة الوسم {label} إلى {item}",
+    "label_removed": "إزالة الوسم {label}",
+    "label_removed_item": "إزالة الوسم {label} من {item}"
   }
 }

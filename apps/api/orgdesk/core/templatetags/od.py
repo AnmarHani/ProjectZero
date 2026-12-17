@@ -3,8 +3,8 @@
 from django import template
 from django.utils.html import format_html
 
-from orgdesk.core import branding
-from orgdesk.core.i18n import LOCALES, catalogue, current_locale, locale_of, state_name
+from orgdesk.core import branding, hooks, i18n
+from orgdesk.core.i18n import LOCALES, catalogue, current_locale, locale_of
 from plane.db.models import User
 
 register = template.Library()
@@ -51,6 +51,8 @@ def od_t(context, key, **params):
 # values are addresses or long texts, or Plane added the field later.
 ONE_VALUE = {"name", "state", "priority", "start_date", "target_date", "parent", "cycles", "modules"}
 MANY_VALUES = {"assignees", "labels", "blocking", "blocked_by", "duplicate", "relates_to"}
+# What may have an Arabic name of its own: its kind, and what chooses between the two names.
+SECOND_NAMES = {"state": ("state", i18n.state_name), "labels": ("label", i18n.label)}
 WITHOUT_VALUES = {"description", "link", "attachment", "None"}
 
 
@@ -73,8 +75,10 @@ def od_changes(context, changes):
         old, new = _values(change, "old_value"), _values(change, "new_value")
         if field == "priority":
             old, new = ([text(f"emails.priority_{value}", locale) for value in side] for side in (old, new))
-        if field == "state":
-            old, new = ([state_name(value, locale) for value in side] for side in (old, new))
+        if field in SECOND_NAMES:
+            kind, choose = SECOND_NAMES[field]
+            arabic = hooks.call("second_names_by_name", kind, context.get("project_id"), old + new, default={})
+            old, new = ([choose(value, arabic.get(value, ""), locale) for value in side] for side in (old, new))
         if field in MANY_VALUES:
             if new:
                 lines.append(text("emails.added", locale, field=label, new=comma.join(new)))

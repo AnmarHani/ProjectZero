@@ -300,6 +300,8 @@ export class StateStore implements IStateStore {
         set(this.stateMap, [stateId], { ...this.stateMap?.[stateId], ...data });
       });
       const response = await this.stateService.patchState(workspaceSlug, projectId, stateId, data);
+      // ORGDESK-PATCH(W20): the server decides which name is which. It does not answer with `order`.
+      runInAction(() => set(this.stateMap, [stateId], { ...this.stateMap[stateId], ...response }));
       return response;
     } catch (error) {
       runInAction(() => {

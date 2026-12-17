@@ -13,6 +13,7 @@ export interface IState {
   description: string;
   group: TStateGroups;
   name: string;
+  name_ar?: string; // ORGDESK-PATCH(W20)
   project_id: string;
   sequence: number;
   workspace_id: string;

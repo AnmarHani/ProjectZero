@@ -8,6 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 // plane imports
 import type { IIssueLabel } from "@plane/types";
+import { labelSearchText } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
 // local imports
 import { PowerKMenuBuilder } from "./builder";
 
@@ -27,7 +28,7 @@ export const PowerKLabelsMenu = observer(function PowerKLabelsMenu({ labels, onS
         </span>
       )}
       getKey={(label) => label.id}
-      getValue={(label) => label.name}
+      getValue={labelSearchText} // ORGDESK-PATCH(W20)
       getLabel={(label) => label.name}
       isSelected={(label) => !!value?.includes(label.id)}
       onSelect={onSelect}

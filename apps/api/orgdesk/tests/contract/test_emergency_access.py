@@ -15,6 +15,7 @@ from orgdesk.core import jobs, notify
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import not_found_response
 from orgdesk.core.job_models import Job
+from orgdesk.items import second_names
 from orgdesk.org.models import Grant, ItemAccess
 from orgdesk.req import queues
 from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
@@ -195,6 +196,7 @@ def contents(web, item, mona):
 
 
 def test_what_is_shown(huda, mona, item, contents):
+    second_names.put(Label.objects.get(name="Legal"), "الشؤون القانونية")
     ask = caller(huda)
     ask("POST", OPEN, {"reason": REASON})
     response = ask("GET", "items/web-1/")
@@ -209,7 +211,8 @@ def test_what_is_shown(huda, mona, item, contents):
         "sequence_id": 1,
     }
     assert (shown["state"]["name"], shown["state"]["id"]) == ("Todo", shown["state_id"])
-    assert [each["name"] for each in shown["labels"]] == ["Legal"]
+    assert shown["state"]["name_ar"] == ""
+    assert [(each["name"], each["name_ar"]) for each in shown["labels"]] == [("Legal", "الشؤون القانونية")]
     assert [each["display_name"] for each in shown["assignees"]] == ["Mona"]
     assert shown["assignee_ids"] == [str(mona.id)]
     assert (shown["type"]["name"], shown["type"]["id"]) == ("Paper", shown["type_id"])

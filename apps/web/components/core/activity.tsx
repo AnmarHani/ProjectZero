@@ -36,7 +36,7 @@ import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from
 import { useLabel } from "@/hooks/store/use-label";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { Sentence } from "@/orgdesk/i18n/sentence"; // ORGDESK-PATCH(W20)
-import { stateName } from "@/orgdesk/i18n/state-name"; // ORGDESK-PATCH(W20)
+import { KeptName } from "@/orgdesk/components/kept-name"; // ORGDESK-PATCH(W20)
 // types
 
 export function IssueLink({ activity }: { activity: IIssueActivity }) {
@@ -320,39 +320,27 @@ const activityDetails: {
     icon: <EpicOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   labels: {
+    // ORGDESK-PATCH(W20)
     message: (activity, showIssue, workspaceSlug) => {
-      if (activity.old_value === "")
-        return (
-          <span className="overflow-hidden">
-            added a new label{" "}
-            <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
-              <LabelPill labelId={activity.new_identifier ?? ""} workspaceSlug={workspaceSlug} />
-              <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.new_value}</span>
-            </span>
-            {showIssue && (
-              <span className="">
-                {" "}
-                to <IssueLink activity={activity} />
+      const event = activity.old_value === "" ? "label_added" : "label_removed";
+      const name = activity.old_value === "" ? activity.new_value : activity.old_value;
+      const labelId = activity.old_value === "" ? activity.new_identifier : activity.old_identifier;
+      return (
+        <Sentence
+          id={`od-screens:history.${event}${showIssue ? "_item" : ""}`}
+          parts={{
+            label: (
+              <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
+                <LabelPill labelId={labelId ?? ""} workspaceSlug={workspaceSlug} />
+                <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">
+                  <KeptName kind="label" id={labelId} name={name ?? ""} />
+                </span>
               </span>
-            )}
-          </span>
-        );
-      else
-        return (
-          <>
-            removed the label{" "}
-            <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
-              <LabelPill labelId={activity.old_identifier ?? ""} workspaceSlug={workspaceSlug} />
-              <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.old_value}</span>
-            </span>
-            {showIssue && (
-              <span>
-                {" "}
-                from <IssueLink activity={activity} />
-              </span>
-            )}
-          </>
-        );
+            ),
+            item: <IssueLink activity={activity} />,
+          }}
+        />
+      );
     },
     icon: <LabelsOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
@@ -662,7 +650,7 @@ const activityDetails: {
         parts={{
           state: (
             <span className="font-medium break-all text-primary">
-              {activity.new_value && stateName({ name: activity.new_value })}
+              {activity.new_value && <KeptName kind="state" id={activity.new_identifier} name={activity.new_value} />}
             </span>
           ),
           item: <IssueLink activity={activity} />,

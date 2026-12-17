@@ -62,6 +62,7 @@ export interface ISubIssueResponse {
 export interface IIssueLabel {
   id: string;
   name: string;
+  name_ar?: string; // ORGDESK-PATCH(W20)
   color: string;
   project_id: string;
   workspace_id: string;

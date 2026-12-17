@@ -176,6 +176,10 @@
   },
   "history": {
     "state": "set the state to {state}",
-    "state_of_item": "set the state to {state} for {item}"
+    "state_of_item": "set the state to {state} for {item}",
+    "label_added": "added a new label {label}",
+    "label_added_item": "added a new label {label} to {item}",
+    "label_removed": "removed the label {label}",
+    "label_removed_item": "removed the label {label} from {item}"
   }
 }

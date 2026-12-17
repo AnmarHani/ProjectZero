@@ -40,7 +40,7 @@ import { getFileIcon } from "@/components/icons";
 import { useMember } from "@/hooks/store/use-member";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { dateAndTime } from "@/orgdesk/i18n/dates";
-import { stateName } from "@/orgdesk/i18n/state-name";
+import { labelName, stateName } from "@/orgdesk/i18n/state-name";
 import type { TReadOnlyItem } from "@/orgdesk/services/emergency.service";
 
 type Props = { item: TReadOnlyItem };
@@ -181,10 +181,14 @@ const Properties = observer(function Properties({ item }: Props) {
           LabelsOutline,
           t("common.labels"),
           labels.length > 0 &&
-            labels.map(({ name, color }) =>
+            labels.map((label) =>
               marked(
-                <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />,
-                name
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: label.color }}
+                  aria-hidden="true"
+                />,
+                labelName(label)
               )
             )
         )}

@@ -6,10 +6,11 @@
 from .base import BaseSerializer
 from rest_framework import serializers
 
+from orgdesk.items.second_names import WithSecondName  # ORGDESK-PATCH(P10)
 from plane.db.models import State, StateGroup
 
 
-class StateSerializer(BaseSerializer):
+class StateSerializer(WithSecondName, BaseSerializer):  # ORGDESK-PATCH(P10)
     order = serializers.FloatField(required=False)
 
     class Meta:
