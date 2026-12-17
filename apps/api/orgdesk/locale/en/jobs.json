@@ -9,7 +9,7 @@
   "kind.core.email": "Email",
   "kind.core.email.resend": "Email",
   "kind.items.remind": "Reminder to self",
-  "kind.org.person_left": "Clean-up after a deactivation",
+  "kind.org.person_left": "Follow-up to a deactivation",
   "kind.email": "Email",
   "kind.export": "Export",
   "kind.clean_up": "Daily clean-up",

@@ -95,9 +95,9 @@ def can_open(user_id, issue_id):
 
 
 def readable(user_id):
-    """The IDs of the projects that the person may read through a role, and of single items through emergency access."""
-    projects = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
-    return projects, emergency_access(user_id).values_list("issue", flat=True)
+    """The projects that the person may read through a role, and the IDs of single items through emergency access."""
+    held = [place[PROJECT] for place in places_with(user_id, PROJECT_READ)]
+    return places.projects().filter(id__in=held), emergency_access(user_id).values_list("issue", flat=True)
 
 
 def visible_issue_ids(user_id, issue_ids):

@@ -17,7 +17,7 @@ from orgdesk.core import hooks, i18n
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
 
-ITEM, PROJECT_ITSELF = "work_item", "project"
+ITEM, REQUEST, PROJECT_ITSELF = "work_item", "request", "project"
 
 # A request or a task of a later feature is known by its number, whatever its type is called.
 ABOUT_AN_ITEM = (
@@ -94,7 +94,7 @@ def shown(viewer, rows, locale):
     for row in rows:
         _entry(row, lambda *thing: wanted.add(thing), set(), locale)
     names = hooks.call("names_for_log", viewer.id, wanted, locale, default={})
-    items = [row.target_id for row in rows if row.target_type == ITEM and not row.hidden]
+    items = [row.target_id for row in rows if row.target_type in (ITEM, REQUEST) and not row.hidden]
     openable = {str(id) for id in hooks.call("visible_issue_ids", viewer.id, items, default=())}
     return [_entry(row, lambda *thing: names.get(thing), openable, locale) for row in rows]
 
