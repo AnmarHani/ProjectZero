@@ -17,6 +17,8 @@ import { SidebarMenuItems } from "@/components/workspace/sidebar/sidebar-menu-it
 // hooks
 import { useFavorite } from "@/hooks/store/use-favorite";
 import { useUserPermissions } from "@/hooks/store/user";
+// ORGDESK-PATCH(W5): our section
+import { OrgdeskDepartmentsSection } from "@/orgdesk/components/departments/sidebar-section";
 
 export const AppSidebar = observer(function AppSidebar() {
   // store hooks
@@ -36,6 +38,8 @@ export const AppSidebar = observer(function AppSidebar() {
       <SidebarMenuItems />
       {/* Favorites Menu */}
       {canPerformWorkspaceMemberActions && !isFavoriteEmpty && <SidebarFavoritesMenu />}
+      {/* ORGDESK-PATCH(W5): the departments a person manages */}
+      <OrgdeskDepartmentsSection />
       {/* Projects List */}
       <SidebarProjectsList />
     </SidebarWrapper>

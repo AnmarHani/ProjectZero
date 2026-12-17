@@ -43,7 +43,7 @@ export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, 
       onChanged();
     } catch (refusal) {
       const { message } = refusal as TOdError;
-      setToast({ type: "error", title: t("od-units:not_saved"), message: message || t("od-units:try_again") });
+      setToast({ type: "error", title: t("od-units:not_saved"), message: message || t("od-common:try_again") });
     }
     await mutate();
   };

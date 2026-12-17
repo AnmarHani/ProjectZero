@@ -1,0 +1,32 @@
+{
+  "title": "Request types",
+  "new": "New request type",
+  "create": "Create request type",
+  "icon": "Icon",
+  "last_change": "Last change",
+  "more": "More actions for {name}",
+  "could_not_load": "The request types could not be loaded",
+  "state": {
+    "title": "State",
+    "draft": "Draft",
+    "published": "Published, version {version}",
+    "retired": "Retired",
+    "unpublished_changes": "Unpublished changes"
+  },
+  "empty": {
+    "title": "No request types yet",
+    "text": "A request type is a form people fill in to ask this department for something, such as a new laptop."
+  },
+  "retire": {
+    "action": "Retire",
+    "title": "Retire request type",
+    "text": "People can no longer send “{name}”. Requests already sent go on.",
+    "failed": "The request type was not retired"
+  },
+  "delete": {
+    "action": "Delete",
+    "title": "Delete request type",
+    "text": "“{name}” was never published, so no request uses it. This cannot be undone.",
+    "failed": "The request type was not deleted"
+  }
+}

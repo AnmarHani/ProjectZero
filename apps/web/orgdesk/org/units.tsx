@@ -48,7 +48,7 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
       await mutate();
     } catch (refusal) {
       const { message } = refusal as TOdError;
-      setToast({ type: "error", title: t("od-units:not_deleted"), message: message || t("od-units:try_again") });
+      setToast({ type: "error", title: t("od-units:not_deleted"), message: message || t("od-common:try_again") });
     }
     setIsDeleting(false);
     setDeleting(null);

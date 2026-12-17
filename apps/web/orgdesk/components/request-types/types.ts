@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { TLogoProps } from "@plane/types";
+import type { TName } from "@/orgdesk/services/me.service";
+
+/** A text in both languages, as it is written in an editor. */
+export type TTexts = Omit<TName, "label">;
+
+/** One line of a list of people: "everyone", a person, a group or a department. */
+export type TEntry = { kind: "everyone" | "person" | "group" | "department"; id: string | null; label: string };
+
+export type TQuestionType = "text" | "long_text" | "number" | "date" | "dropdown" | "checkbox";
+
+/** `key` is made in the browser. The server adds the IDs when the draft is saved. */
+export type TQuestion = {
+  key: string;
+  field_id: string | null;
+  type: TQuestionType;
+  label: TTexts;
+  help: TTexts;
+  required: boolean;
+  options: { id: string | null; label: TTexts }[];
+};
+
+export type TSection = { key: string; title: TTexts; questions: TQuestion[] };
+
+export type TDraft = { form: { sections: TSection[] }; chain: { steps: [] } };
+
+export type TTypeSummary = {
+  id: string;
+  department_id: string;
+  name: TName;
+  icon: TLogoProps;
+  state: "draft" | "published" | "retired";
+  /** The published one. Null until the type is published for the first time. */
+  version: number | null;
+  unpublished_changes: boolean;
+  updated_at: string;
+};
+
+export type TRequestType = TTypeSummary & {
+  draft: TDraft;
+  people: {
+    requesters: TEntry[];
+    resolvers: TEntry[];
+    viewers: TEntry[];
+    /** Listed, but without the role that lets them resolve in this department. */
+    resolvers_not_eligible: { id: string; display_name: string }[];
+  };
+  admins_can_read: boolean;
+};

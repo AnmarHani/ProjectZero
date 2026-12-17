@@ -13,9 +13,6 @@
     "rename": "Rename group",
     "empty": "No groups yet"
   },
-  "name_en": "Name in English",
-  "name_ar": "Name in Arabic",
-  "name_needed": "Enter a name in at least one language.",
   "code": "Code",
   "code_hint": "2 to 6 letters or digits. Every request number starts with it, as in IT-142. It cannot be changed later.",
   "code_fixed": "The code cannot be changed.",
@@ -32,6 +29,5 @@
   },
   "could_not_load": "The list could not be loaded",
   "not_saved": "The change was not saved",
-  "not_deleted": "The group was not deleted",
-  "try_again": "Check the connection and try again."
+  "not_deleted": "The group was not deleted"
 }
