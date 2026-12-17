@@ -1,0 +1,42 @@
+{
+  "could_not_load": "The AI settings could not be loaded",
+  "enabled": "AI help",
+  "enabled_about": "Shows the AI button wherever people write descriptions and pages. Off hides it at once and keeps the settings.",
+  "enabled_needs": "Save a server address and a model first.",
+  "server": "AI server",
+  "server_about": "Your organization's own server, such as llama.cpp, Ollama or vLLM. Changes apply at once.",
+  "address": "Server address",
+  "address_about": "Any server that uses the OpenAI format. The app's server must be able to reach it.",
+  "public": {
+    "title": "This address is on the public internet. Text people send will leave your network.",
+    "confirm": "Use it anyway"
+  },
+  "key": "Access key",
+  "key_none": "Only if the server asks for one.",
+  "key_saved": "A key is saved. Type a new one to replace it.",
+  "key_removed": "The saved key belongs to the old address and will be deleted.",
+  "model": "Model",
+  "model_choose": "Choose a model",
+  "model_gone": "The server no longer has this model. Choose another one.",
+  "find_models": "Find models",
+  "first_word_seconds": "Stop waiting after (seconds)",
+  "first_word_seconds_about": "For the first word. A slow server needs a long wait, and people can stop sooner.",
+  "per_person_hourly": "Requests for each person in an hour",
+  "per_person_hourly_about": "Keeps one person from using up the server.",
+  "context_tokens": "Context size (tokens)",
+  "context_tokens_about": "As set on the AI server. Longer texts are refused with an explanation.",
+  "parallel": "Answers at the same time",
+  "parallel_about": "As many as the AI server can write at once. Others wait in line.",
+  "range": "Enter a number from {least} to {most}.",
+  "test": {
+    "start": "Test the connection",
+    "about": "Sends one short question to the server above, saved or not.",
+    "waiting": "Waiting for the first word… {seconds} s",
+    "writing": "Writing… {seconds} s",
+    "works": "{model} works",
+    "failed": "The test failed",
+    "speed": "The first word came after {first} s, then {speed} words a second.",
+    "at": "Tested {time}"
+  },
+  "foot": "Changes on this page go to the audit log. The text people send to the AI is not stored or logged."
+}

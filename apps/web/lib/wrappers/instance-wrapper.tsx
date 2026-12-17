@@ -33,10 +33,12 @@ const InstanceWrapper = observer(function InstanceWrapper(props: TInstanceWrappe
   );
 
   // ORGDESK-PATCH(W3) begin: again when the person comes back to the tab, so a change shows without a restart
-  const { isLoading: isBrandLoading } = useSWR("ORGDESK_BRAND", () => loadBrand(API_BASE_URL), {
+  const brand = useSWR("ORGDESK_BRAND", () => loadBrand(API_BASE_URL), {
     revalidateOnFocus: true,
     focusThrottleInterval: 60_000,
   });
+  // Without an answer the app opens with the look it has. Trying again must not take the page away from the person.
+  const isBrandLoading = brand.isLoading && !brand.error;
   // ORGDESK-PATCH(W3) end
 
   // loading state

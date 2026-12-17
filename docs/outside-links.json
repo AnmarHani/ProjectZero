@@ -229,6 +229,13 @@
     "reason": "Opens the sign-in of GitHub or Slack from the integrations, which have no page in this edition."
   },
   {
+    "file": "apps/web/orgdesk/ai/settings.tsx",
+    "match": {
+      "10.0.0.5": 1
+    },
+    "reason": "An example in an input field: an address inside the organization's network."
+  },
+  {
     "file": "apps/web/public/*",
     "match": {
       "bugs.webkit.org": "any",
