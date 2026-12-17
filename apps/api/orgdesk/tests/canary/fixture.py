@@ -372,4 +372,5 @@ def _own(canary, side, project, author, content):
         "role": role,
         "grant": grant,
         "invitation": invite,
+        "workspace_membership": plane.WorkspaceMember.objects.get(member=author),
     }

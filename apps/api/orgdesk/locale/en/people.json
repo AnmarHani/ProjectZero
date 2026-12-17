@@ -1,5 +1,6 @@
 {
   "manager_loop": "The person you chose already reports to this person, directly or through others. Choose someone else as manager.",
+  "use_deactivate": "Nobody is taken off the list of people, so that the record of their work stays. Deactivate their account instead.",
   "has_account": "There is already an account with the address {email}, so it needs no invitation.",
   "invitation_until": "The link works once, until {until}.",
   "csv_has_problems": "Nobody was invited, because some rows need a correction. Correct them and upload the file again.",

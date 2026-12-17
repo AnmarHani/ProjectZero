@@ -25,7 +25,7 @@ Nobody has workspace role 20 any more: guard G1 refuses it, and `org/projector.p
 | `GET W draft-issues/{id}/` | `workspace/draft.py:223` | **Closed** | Plane looks for the author in the wrong table, so even they are refused. No page calls it |
 | `DELETE W draft-issues/{id}/` | `workspace/draft.py:236` | **No loss** | The author may |
 | `PATCH`, `DELETE W stickies/{id}/` | `workspace/sticky.py:54, 58` | **No loss** | The author may, an admin never could |
-| `PATCH`, `DELETE W members/{id}/` | `workspace/member.py:96, 141, 159` | **TK-042** | Refused to everybody until then |
+| `PATCH`, `DELETE W members/{id}/` | `workspace/member.py:96, 141, 159` | **Ours** | Asks for `org.people.manage`. `PATCH` changes the manager and never the role, `DELETE` refers to deactivation |
 | `POST W members/leave/` | `workspace/member.py:196` | **Closed** | People are removed by a manager |
 | `GET`, `POST W invitations/`, `PATCH`, `DELETE W invitations/{id}/` | `workspace/invite.py:43, 80, 162, 174` | **Ours** | Asks for `org.people.manage`. `PATCH` is closed, because an invitation has no role |
 | `GET W invitations/` | `workspace/invite.py:55` | **Ours** | Nobody is sent the link: it is shown once, in the answer to `POST` |

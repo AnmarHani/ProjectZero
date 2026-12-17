@@ -349,8 +349,6 @@ _add(
     "signed_in",
     W,
     {
-        "members/": "GET",
-        "members/<uuid:pk>/": "PATCH DELETE",
         "workspace-members/me/": "GET",
         "workspace-views/": "POST",
         "user-stats/<uuid:user_id>/": "GET",

@@ -56,11 +56,11 @@ def explain(user_id, *, place=None, item_id=None):
     ]
 
 
-def ways_in(place):
-    """{user ID: [(grant, entry of its audience), …]}: how each person comes to their roles in a place, the oldest
-    grant first. It takes the same few queries for any number of people."""
+def ways_in(place=None):
+    """{user ID: [(grant, entry of its audience), …]}: how each person comes to their roles, in one place or in all of
+    them, the oldest grant first. It takes the same few queries for any number of people."""
     found = defaultdict(list)
-    rows = grants.with_names(read.live_grants().filter(**Grant.columns(place)))
+    rows = grants.with_names(read.live_grants().filter(**Grant.columns(place) if place else {}))
     for grant in rows.prefetch_related("audience__entries__group__members", "audience__entries__department__members"):
         for entry in grant.audience.entries.all():
             if entry.kind == audience.Kind.EVERYONE:

@@ -67,6 +67,7 @@ SPECIAL = {
         "pk": "intake_description_version",
     },
     "api/workspaces/<str:slug>/views/<uuid:pk>/": {"pk": "workspace_view"},
+    "api/workspaces/<str:slug>/members/<uuid:pk>/": {"pk": "workspace_membership"},
 }
 
 _ITEM = "expand=issue_relation,issue_related,issue_link,issue_attachments,issue_reactions,parent,labels,state"
@@ -112,6 +113,7 @@ QUERIES = {
     "/projects/": ["per_page=10&cursor=10:0:0"],
     "/project-identifiers/": ["name={identifier}"],
     "projects/<uuid:project_id>/members/": ["audiences=true"],
+    "<str:slug>/members/": ["include_inactive=1"],
     "/export-issues/": ["per_page=10&cursor=10:0:0"],
     "api/od/grants/": [
         'place={{"project":"{project}"}}',
@@ -150,6 +152,8 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "POST api/od/grants/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "DELETE api/od/grants/<uuid:grant_id>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/access/explain/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "GET api/workspaces/<str:slug>/members/"): _WHO_HAS_ACCESS,
+    ("org_admin_no_other_grant", "PATCH api/workspaces/<str:slug>/members/<uuid:pk>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
@@ -161,10 +165,13 @@ COUNT_ROUTES = {
     ("*", "GET api/assets/v2/workspaces/<str:slug>/download/<uuid:asset_id>/"): _FILE_ID,
 }
 
-_MANAGES_PEOPLE = "Sees, makes and cancels invitations. Everybody else is refused"
+_MANAGES_PEOPLE = "Invites people, changes their managers and reads what they belong to. Nobody else may"
 # Method and address of Plane -> what our view lets an org admin do there and other people not.
 ORG_ADMIN_ROUTES = {
     "PATCH api/workspaces/<str:slug>/": "Changes the workspace and answers with it, which everybody may read",
+    "GET api/workspaces/<str:slug>/members/": _MANAGES_PEOPLE,
+    "PATCH api/workspaces/<str:slug>/members/<uuid:pk>/": _MANAGES_PEOPLE,
+    "DELETE api/workspaces/<str:slug>/members/<uuid:pk>/": _MANAGES_PEOPLE,
     "GET api/workspaces/<str:slug>/invitations/": _MANAGES_PEOPLE,
     "POST api/workspaces/<str:slug>/invitations/": _MANAGES_PEOPLE,
     "DELETE api/workspaces/<str:slug>/invitations/<uuid:pk>/": _MANAGES_PEOPLE,
