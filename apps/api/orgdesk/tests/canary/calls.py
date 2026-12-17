@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+import json
+import re
+from types import SimpleNamespace
+from typing import NamedTuple
+
+from django.utils import timezone
+
+from orgdesk.org.gate.decisions import decision_for
+from orgdesk.org.gate.patterns import all_patterns, methods_of
+from orgdesk.tests.canary.fixture import SLUG
+
+# Method and address -> why the sweep does not call it.
+SKIPPED = {}
+
+# What `<uuid:pk>` means, by the part of the address before it.
+PK = {
+    "projects": "project",
+    "issues": "issue",
+    "inbox-issues": "intake_issue",
+    "attachments": "file",
+    "cycles": "cycle",
+    "archived-cycles": "archived_cycle",
+    "modules": "module",
+    "archived-modules": "archived_module",
+    "members": "membership",
+    "states": "state",
+    "views": "view",
+    "versions": "page_version",
+    "description-versions": "description_version",
+    "draft-issues": "draft",
+    "<uuid:project_id>": "file",
+}
+PARAMETERS = {
+    "project_id": "project",
+    "issue_id": "issue",
+    "work_item_id": "issue",
+    "asset_id": "file",
+    "page_id": "page",
+    "user_id": "person",
+    "member_id": "person",
+    "cycle_id": "cycle",
+    "module_id": "module",
+    "estimate_id": "estimate",
+    "comment_id": "comment",
+    "favorite_id": "folder",
+    "project_identifier": "identifier",
+    "issue_identifier": "number",
+}
+# Addresses where the general rule above is wrong.
+SPECIAL = {
+    "issues/<uuid:pk>/archive/": {"pk": "archived_issue"},
+    "intake-work-items/<uuid:work_item_id>/description-versions/": {"work_item_id": "intake_issue"},
+    "intake-work-items/<uuid:work_item_id>/description-versions/<uuid:pk>/": {
+        "work_item_id": "intake_issue",
+        "pk": "intake_description_version",
+    },
+    "api/workspaces/<str:slug>/views/<uuid:pk>/": {"pk": "workspace_view"},
+}
+
+_ITEM = "expand=issue_relation,issue_related,issue_link,issue_attachments,issue_reactions,parent,labels,state"
+_GROUPED = "group_by=priority&sub_group_by=state_id"
+# End of an address -> query strings to call it with, besides none. Words in braces are IDs of the fixture.
+QUERIES = {
+    "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED],
+    "/issues-detail/": [_ITEM],
+    "/issues/list/": ["issues={issue}", "issues={issue}&" + _ITEM],
+    "projects/<uuid:project_id>/issues/<uuid:pk>/": [_ITEM],
+    "<str:project_identifier>-<str:issue_identifier>/": [_ITEM],
+    "/cycle-issues/": [_ITEM, _GROUPED],
+    "/modules/<uuid:module_id>/issues/": [_ITEM, _GROUPED],
+    "/archived-issues/": [_GROUPED],
+    "/v2/issues/": ["description=true"],
+    "/history/": ["activity_type=issue-comment", "activity_type=issue-property"],
+    "/cycles/<uuid:cycle_id>/analytics/": ["type=points"],
+    "<str:slug>/issues/": [_GROUPED],
+    "/user-issues/<uuid:user_id>/": ["assignees={person}", _GROUPED],
+    "/search/": ["search=CANARY&workspace_search=true", "search=CANARY&project_id={project}"],
+    "/entity-search/": [
+        "query=CANARY&count=50&query_type=user_mention,project,issue,cycle,module,page",
+        "query=CANARY&count=50&query_type=user_mention,issue,cycle,module,page&project_id={project}",
+    ],
+    "/search-issues/": [
+        "search=CANARY&workspace_search=true",
+        "search=CANARY&issue_relation=true&issue_id={issue}&workspace_search=true",
+        "search=CANARY&parent=true&issue_id={issue}&workspace_search=true",
+    ],
+    "/advance-analytics/": ["tab=work-items", "project_ids={project}"],
+    "/advance-analytics-stats/": ["type=work-items", "project_ids={project}", "cycle_id={cycle}", "module_id={module}"],
+    "/advance-analytics-charts/": [
+        "type=work-items",
+        "type=projects",
+        "type=custom-work-items&x_axis=STATES&group_by=PRIORITY",
+        "type=custom-work-items&x_axis=LABELS&project_ids={project}",
+    ],
+    "/project-stats/": ["project_ids={project}"],
+    "/recent-visits/": ["entity_name=issue", "entity_name=page", "entity_name=project"],
+    "/live-access/": ["action=view", "action=edit"],
+    "/users/notifications/": ["type=assigned", "type=created", "type=subscribed", "per_page=10&cursor=10:0:0"],
+    "/user-activity/<uuid:user_id>/": ["project={project}"],
+    "/projects/": ["per_page=10&cursor=10:0:0"],
+    "/project-identifiers/": ["name={identifier}"],
+    "/export-issues/": ["per_page=10&cursor=10:0:0"],
+}
+# Method and end of an address -> bodies. The IDs of the other project are what a curious person would send.
+BODIES = {
+    "POST /issue-relation/": [{"relation_type": "blocking", "issues": ["{other.issue}"]}],
+    "POST /sub-issues/": [{"sub_issue_ids": ["{other.issue}"]}],
+    "POST /export/": [{"date": "{today}"}],
+    "PATCH api/instances/": [{"instance_name": "x"}],
+}
+
+_FILE_ID = "It tells that a file with this ID exists. The ID is random and shown only with the file"
+_SOFT_DELETED = "TK-033: the projector switches such a membership off"
+# (person or "*", method and address) -> why the answer may depend on a project this person cannot open, for example
+# counts that a role is meant to see. Markers are never allowed there.
+COUNT_ROUTES = {
+    ("console_admin", "GET api/instances/workspaces/"): "The console shows how many projects there are",
+    ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
+    ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
+    ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
+    ("*", "GET api/assets/v2/workspaces/<str:slug>/download/<uuid:asset_id>/"): _FILE_ID,
+    ("soft_deleted_member", "GET api/workspaces/<str:slug>/advance-analytics/"): _SOFT_DELETED,
+    ("soft_deleted_member", "GET api/workspaces/<str:slug>/user-profile/<uuid:user_id>/"): _SOFT_DELETED,
+}
+
+_UNKNOWN_CYCLE = "Plane fails instead of saying that this project has no such cycle"
+# Method and address -> why the server fails there.
+BROKEN = {
+    "GET api/users/last-visited-workspace/": "Plane reads a column that is gone. TK-037 answers this address",
+    "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/archived-cycles/<uuid:pk>/": _UNKNOWN_CYCLE,
+    "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/analytics/": _UNKNOWN_CYCLE,
+}
+
+
+class Call(NamedTuple):
+    route: str
+    method: str
+    side: str
+    url: str
+    body: str
+
+    @property
+    def name(self):
+        return f"{self.method} {self.route}"
+
+
+def swept_routes():
+    """Every method and address of the server that may return content."""
+    for route, view in all_patterns().items():
+        for method in sorted(methods_of(view)):
+            decision = decision_for(route, method)
+            if decision and decision.returns_data:
+                yield route, method, decision
+
+
+def all_calls(canary):
+    for route, method, _ in swept_routes():
+        if f"{method} {route}" in SKIPPED:
+            continue
+        queries = ["", *(query for end, found in QUERIES.items() if route.endswith(end) for query in found)]
+        bodies = [body for key, found in BODIES.items() if _matches(key, method, route) for body in found] or [None]
+        for side in ("a", "b"):
+            other = canary.ids["b" if side == "a" else "a"]
+            for ids in _variants(route, canary.ids[side], other):
+                address = "/" + re.sub(r"<(?:\w+:)?(\w+)>", lambda match: _value(route, match, ids), route)
+                for query in queries:
+                    url = f"{address}?{query.format(**vars(ids))}" if query else address
+                    for body in bodies:
+                        text = json.dumps(_fill(body, ids, other)) if body else ""
+                        yield Call(route, method, side, url, text)
+
+
+def _variants(route, ids, other):
+    """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, and
+    those of the other project's content in an address of this project."""
+    yield ids
+    if "<uuid:page_id>" in route:
+        yield SimpleNamespace(**{**vars(ids), "page": ids.private_page})
+    if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
+        yield SimpleNamespace(**{**vars(other), "project": ids.project})
+
+
+def _matches(key, method, route):
+    wanted, end = key.split(" ", 1)
+    return wanted == method and route.endswith(end)
+
+
+def _value(route, match, ids):
+    parameter = match[1]
+    if parameter == "slug":
+        return SLUG
+    for end, names in SPECIAL.items():
+        if route.endswith(end) and parameter in names:
+            return getattr(ids, names[parameter])
+    name = (
+        PK.get(route[: match.start()].rstrip("/").rsplit("/", 1)[-1])
+        if parameter == "pk"
+        else PARAMETERS.get(parameter)
+    )
+    if name is None:
+        raise LookupError(f"Say in calls.py what <{parameter}> is in {route}, or list the address in SKIPPED")
+    return getattr(ids, name)
+
+
+def _fill(value, ids, other):
+    if isinstance(value, dict):
+        return {key: _fill(inner, ids, other) for key, inner in value.items()}
+    if isinstance(value, list):
+        return [_fill(inner, ids, other) for inner in value]
+    return value.format(other=other, today=timezone.now().date(), **vars(ids)) if isinstance(value, str) else value

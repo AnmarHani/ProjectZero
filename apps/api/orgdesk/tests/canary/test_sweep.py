@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from collections import defaultdict
+
+import pytest
+from django.test import RequestFactory
+
+from orgdesk.core.errors import not_found_response
+from orgdesk.org.gate.decisions import decision_for
+from orgdesk.tests.canary.allow import ALLOW, KNOWN
+from orgdesk.tests.canary.calls import BROKEN, SKIPPED, swept_routes
+from orgdesk.tests.canary.sweep import ask, leaks
+from plane.db.models import ProjectMember
+
+pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-03")]
+
+SIGNED_OUT = {"anonymous", "deactivated_person"}
+
+
+def test_every_address_that_returns_content_is_called(calls):
+    swept = {f"{method} {route}" for route, method, _ in swept_routes()}
+    assert swept - {call.name for call in calls} == set(SKIPPED)
+    print(f"{len(swept) - len(SKIPPED)} addresses swept with {len(calls)} calls")
+
+
+def test_nobody_sees_what_is_closed_to_them(canary, answers):
+    found = leaks(canary, answers)
+    new = {place: fields for place, fields in found.items() if place not in KNOWN}
+    assert new == {}, "Shown to someone who may not see it"
+    assert set(KNOWN) - set(found) == set(), "Closed by now: remove these from KNOWN in allow.py"
+
+
+def test_the_sweep_would_notice(canary, answers):
+    """Every marker is shown to somebody who may see it, so a field that no call reads is not taken for closed."""
+    missing = dict(canary.fields)
+    for (person, _), answer in answers.items():
+        if "CANARY-" in answer.body or "CANARY-" in answer.headers:
+            for marker in [m for m in missing if m in answer.body or m in answer.headers]:
+                if person in ALLOW[canary.markers[marker]]:
+                    del missing[marker]
+    assert sorted(missing.values()) == []
+
+
+def test_a_closed_project_looks_like_one_that_does_not_exist(answers):
+    body = not_found_response(RequestFactory().get("/")).content.decode()
+    different = defaultdict(set)
+    for (person, call), answer in answers.items():
+        if decision_for(call.route, call.method).kind != "project" or person in ALLOW[f"item_{call.side}"]:
+            continue
+        expected = answer.status == 401 if person in SIGNED_OUT else (answer.status, answer.body) == (404, body)
+        if not expected:
+            different[call.name].add((person, answer.status))
+    assert dict(different) == {}
+
+
+def test_no_call_breaks_the_server(answers):
+    assert {call.name for (_, call), answer in answers.items() if answer.status >= 500} == set(BROKEN)
+
+
+def test_the_sweep_fails_when_a_person_gets_in(canary, clients, calls):
+    """The self-test: one membership too many must be found, with the address and the field."""
+    row = ProjectMember.objects.create(project=canary.project_a, member=canary.people["unrelated_employee"], role=15)
+    try:
+        person = "unrelated_employee"
+        answers = {(person, call): ask(clients[person], call) for call in calls if call.side == "a"}
+        found = leaks(canary, answers)
+    finally:
+        ProjectMember.all_objects.filter(pk=row.pk).delete()
+    address = "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:pk>/"
+    assert {"item_a: item", "item_a: item, description"} <= found[person, address]
