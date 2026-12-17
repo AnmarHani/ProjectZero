@@ -8,6 +8,7 @@ import { useUser } from "@/hooks/store/user";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { requestCommentService } from "@/orgdesk/services/request-comment.service";
 import type { TNewRequestComment, TRequestComment } from "@/orgdesk/services/request-comment.service";
+import { UNSENT } from "@/orgdesk/unsent";
 import { useRefreshRequests } from "../detail/use-request";
 
 // The server cleans the HTML, so only the letters can be compared.
@@ -70,7 +71,7 @@ const EMPTY: TDraft = { html: "", isPrivate: null };
 /** What is in the box. It outlives the panel, a reload and a session that has run out, until it is sent. */
 export function useDraft(requestId: string) {
   const { data: currentUser } = useUser();
-  const place = `od-request-comment:${currentUser?.id}:${requestId}`;
+  const place = `${UNSENT}comment:${currentUser?.id}:${requestId}`;
   const [draft, setDraft] = useState<TDraft>(() => {
     const kept = attempt(() => JSON.parse(sessionStorage.getItem(place) ?? "{}") as Partial<TDraft>);
     return { ...EMPTY, ...(kept instanceof Error ? {} : kept) };

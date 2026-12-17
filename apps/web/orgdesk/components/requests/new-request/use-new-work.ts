@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 import { useUser } from "@/hooks/store/user";
+import { UNSENT } from "@/orgdesk/unsent";
 import { currentOpening, forgetOpening } from "./open";
 import type { TOpening } from "./open";
 
@@ -55,7 +56,7 @@ export function useNewWork({ methods, titleRef, isForAll, hasProjects, onClose }
   useEffect(() => forgetOpening, []);
 
   // What is kept outlives a reload and a session that has run out, until the person closes the window.
-  const prefix = `od-new-work:${currentUser?.id}:`;
+  const prefix = `${UNSENT}new-work:${currentUser?.id}:`;
   const close = () => {
     attempt(() =>
       Object.keys(sessionStorage)

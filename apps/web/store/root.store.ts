@@ -10,6 +10,7 @@ import { setLanguage } from "@plane/i18n"; // ORGDESK-PATCH(W4)
 import type { IWorkItemFilterStore } from "@plane/shared-state";
 import { WorkItemFilterStore } from "@plane/shared-state";
 import { OrgdeskRootStore } from "@/orgdesk/store/root.store"; // ORGDESK-PATCH(W4)
+import { forgetUnsent } from "@/orgdesk/unsent"; // ORGDESK-PATCH(W4)
 // plane web store
 import type { IBaseAnalyticsStore as IAnalyticsStore } from "@/store/analytics.store";
 import { BaseAnalyticsStore as AnalyticsStore } from "@/store/analytics.store";
@@ -144,6 +145,7 @@ export class CoreRootStore {
     // handling the system theme when user logged out from the app
     localStorage.setItem("theme", "system");
     void setLanguage(this.orgdesk.defaultLanguage); // ORGDESK-PATCH(W4)
+    forgetUnsent(); // ORGDESK-PATCH(W4)
     this.router = new RouterStore();
     this.commandPalette = new CommandPaletteStore();
     this.instance = new InstanceStore();
