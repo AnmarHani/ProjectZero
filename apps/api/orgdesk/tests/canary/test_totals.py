@@ -7,16 +7,17 @@ status."""
 import json
 import re
 from collections import defaultdict
+from functools import partial
 
 import pytest
-from django.db import transaction
+from django.test import RequestFactory
 
+from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes
 from orgdesk.org.models import Department
 from orgdesk.req.models import Request, Status
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
-from orgdesk.tests.canary.sweep import ask_all
 from plane.db.models import Project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-03")]
@@ -32,24 +33,50 @@ def steady(body):
     return re.sub(r'"id":"[0-9a-f-]{36}","created_at":"time"', '"id":"new"', body)
 
 
+def _remove_project(project):
+    """As if it did not exist, or as if the department whose queue it is had none."""
+    Request.objects.system("test").filter(department__queue_project=project).delete()
+    Status.objects.filter(department__queue_project=project).delete()
+    with changes.automatic():
+        Department.objects.filter(queue_project=project).update(queue_project=None)
+    Project.all_objects.filter(pk=project).delete()
+
+
+def _remove_request(request_id):
+    Request.objects.system("test").get(pk=request_id).issue.delete(soft=False)
+
+
 @pytest.fixture(scope="module")
-def without(canary, clients, calls):
-    """Answers as if project A did not exist, and as if the department had no queue."""
+def ask_without(clients, ask_all, answers):
+    """`ask_without(key, change)`: what those get who may not see `key`, after `change` has removed it. Left out are the
+    calls that they get the general "not found" from. It is what they get for a thing that does not exist."""
+    body = not_found_response(RequestFactory().get("/")).content.decode()
 
-    def asked(side):
-        outside = {person: client for person, client in clients.items() if person not in ALLOW[f"item_{side}"]}
-        project = canary.ids[side].project
-        with transaction.atomic():
-            Request.objects.system("test").filter(department__queue_project=project).delete()
-            Status.objects.filter(department__queue_project=project).delete()
-            with changes.automatic():
-                Department.objects.filter(queue_project=project).update(queue_project=None)
-            Project.all_objects.filter(pk=project).delete()
-            found = ask_all(outside, calls)
-            transaction.set_rollback(True)
-        return found
+    def ask(key, change, only=lambda call: True):
+        return ask_all(
+            [person for person in clients if person not in ALLOW[key]],
+            change,
+            lambda person, call: only(call) and answers[person, call][:2] != (404, body),
+        )
 
-    return [asked("a"), asked("q")]
+    return ask
+
+
+@pytest.fixture(scope="module")
+def without(canary, ask_without):
+    """Answers without project A, and without the queue."""
+    return [ask_without(f"item_{side}", partial(_remove_project, canary.ids[side].project)) for side in ("a", "q")]
+
+
+@pytest.fixture(scope="module")
+def without_draft(canary, ask_without):
+    """Our answers without the request that is still being written."""
+    return ask_without(
+        "request_draft",
+        partial(_remove_request, canary.ids["q"].request_draft),
+        # A new grant has another ID each time.
+        lambda call: call.route.startswith("api/od/") and call.name != "POST api/od/grants/",
+    )
 
 
 def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without):
@@ -69,18 +96,11 @@ def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without)
 
 
 @pytest.mark.fr("FR-11.2")
-def test_nobody_can_tell_that_a_request_is_being_written(canary, clients, calls, answers):
+def test_nobody_can_tell_that_a_request_is_being_written(answers, without_draft):
     """Not even those who will read it once it is sent."""
-    others = {person: client for person, client in clients.items() if person not in ALLOW["request_draft"]}
-    # A new grant has another ID each time.
-    ours = [call for call in calls if call.route.startswith("api/od/") and call.name != "POST api/od/grants/"]
-    with transaction.atomic():
-        Request.objects.system("test").get(pk=canary.ids["q"].request_draft).issue.delete(soft=False)
-        found = ask_all(others, ours)
-        transaction.set_rollback(True)
     different = {
         (person, call.name)
-        for (person, call), answer in found.items()
+        for (person, call), answer in without_draft.items()
         if (answer.status, steady(answer.body)) != (answers[person, call].status, steady(answers[person, call].body))
     }
     assert different == set()
