@@ -1,58 +1,58 @@
 {
   "stickies": {
-    "title": "Your stickies",
-    "placeholder": "click to type here",
-    "all": "All stickies",
-    "no-data": "Jot down an idea, capture an aha, or record a brainwave. Add a sticky to get started.",
-    "add": "Add sticky",
-    "search_placeholder": "Search by title",
-    "delete": "Delete sticky",
-    "delete_confirmation": "Are you sure you want to delete this sticky?",
+    "title": "ملاحظاتك اللاصقة",
+    "placeholder": "النقر للكتابة هنا",
+    "all": "كل الملاحظات اللاصقة",
+    "no-data": "يمكنك تدوين فكرة أو التقاط خاطرة أو تسجيل وميض إلهام. وتكفي إضافة ملاحظة لاصقة للبدء.",
+    "add": "إضافة ملاحظة لاصقة",
+    "search_placeholder": "بحث بالعنوان",
+    "delete": "حذف الملاحظة اللاصقة",
+    "delete_confirmation": "هل تريد حذف هذه الملاحظة اللاصقة؟",
     "empty_state": {
-      "simple": "Jot down an idea, capture an aha, or record a brainwave. Add a sticky to get started.",
+      "simple": "يمكنك تدوين فكرة أو التقاط خاطرة أو تسجيل وميض إلهام. وتكفي إضافة ملاحظة لاصقة للبدء.",
       "general": {
-        "title": "Stickies are quick notes and to-dos you take down on the fly.",
-        "description": "Capture your thoughts and ideas effortlessly by creating stickies that you can access anytime and from anywhere.",
+        "title": "الملاحظات اللاصقة ملاحظات ومهام سريعة تدوّنها أثناء العمل.",
+        "description": "يمكنك تدوين أفكارك بسهولة عبر ملاحظات لاصقة تصل إليها في أي وقت ومن أي مكان.",
         "primary_button": {
-          "text": "Add sticky"
+          "text": "إضافة ملاحظة لاصقة"
         }
       },
       "search": {
-        "title": "That doesn't match any of your stickies.",
-        "description": "Try a different term or let us know\nif you are sure your search is right. ",
+        "title": "لا توجد ملاحظة لاصقة مطابقة.",
+        "description": "يمكنك تجربة عبارة أخرى أو إبلاغنا\nإذا كان البحث صحيحًا.",
         "primary_button": {
-          "text": "Add sticky"
+          "text": "إضافة ملاحظة لاصقة"
         }
       }
     },
     "toasts": {
       "errors": {
-        "wrong_name": "The sticky name cannot be longer than 100 characters.",
-        "already_exists": "There already exists a sticky with no description"
+        "wrong_name": "يجب ألا يتجاوز اسم الملاحظة اللاصقة 100 حرف.",
+        "already_exists": "توجد بالفعل ملاحظة لاصقة بلا وصف"
       },
       "created": {
-        "title": "Sticky created",
-        "message": "The sticky has been successfully created"
+        "title": "تم إنشاء الملاحظة اللاصقة",
+        "message": "تم إنشاء الملاحظة اللاصقة"
       },
       "not_created": {
-        "title": "Sticky not created",
-        "message": "The sticky could not be created"
+        "title": "لم يتم إنشاء الملاحظة اللاصقة",
+        "message": "تعذّر إنشاء الملاحظة اللاصقة"
       },
       "updated": {
-        "title": "Sticky updated",
-        "message": "The sticky has been successfully updated"
+        "title": "تم تحديث الملاحظة اللاصقة",
+        "message": "تم تحديث الملاحظة اللاصقة"
       },
       "not_updated": {
-        "title": "Sticky not updated",
-        "message": "The sticky could not be updated"
+        "title": "لم يتم تحديث الملاحظة اللاصقة",
+        "message": "تعذّر تحديث الملاحظة اللاصقة"
       },
       "removed": {
-        "title": "Sticky removed",
-        "message": "The sticky has been successfully removed"
+        "title": "تمت إزالة الملاحظة اللاصقة",
+        "message": "تمت إزالة الملاحظة اللاصقة"
       },
       "not_removed": {
-        "title": "Sticky not removed",
-        "message": "The sticky could not be removed"
+        "title": "لم تتم إزالة الملاحظة اللاصقة",
+        "message": "تعذّرت إزالة الملاحظة اللاصقة"
       }
     }
   }

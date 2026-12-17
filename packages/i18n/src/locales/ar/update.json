@@ -1,68 +1,68 @@
 {
   "updates": {
     "progress": {
-      "title": "Progress",
-      "since_last_update": "Since last update",
-      "comments": "{count, plural, one{# Comment} other{# Comments}}"
+      "title": "التقدم",
+      "since_last_update": "منذ آخر تحديث",
+      "comments": "{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}"
     },
-    "add_update": "Add Update",
-    "add_update_placeholder": "Add your update here",
+    "add_update": "إضافة تحديث",
+    "add_update_placeholder": "إضافة تحديثك هنا",
     "empty": {
-      "title": "No updates yet",
-      "description": "You can see the updates here."
+      "title": "لا توجد تحديثات حتى الآن",
+      "description": "تظهر التحديثات هنا."
     },
     "reaction": {
       "create": {
         "success": {
-          "title": "Reaction created",
-          "message": "The reaction has been successfully created"
+          "title": "تم إنشاء التفاعل",
+          "message": "تم إنشاء التفاعل"
         },
         "error": {
-          "title": "Reaction not created",
-          "message": "The reaction could not be created"
+          "title": "لم يتم إنشاء التفاعل",
+          "message": "تعذّر إنشاء التفاعل"
         }
       },
       "remove": {
         "success": {
-          "title": "Reaction removed",
-          "message": "The reaction has been successfully removed"
+          "title": "تمت إزالة التفاعل",
+          "message": "تمت إزالة التفاعل"
         },
         "error": {
-          "title": "Reaction not removed",
-          "message": "The reaction could not be removed"
+          "title": "لم تتم إزالة التفاعل",
+          "message": "تعذّرت إزالة التفاعل"
         }
       }
     },
     "create": {
       "success": {
-        "title": "Update created",
-        "message": "The update has been successfully created"
+        "title": "تم إنشاء التحديث",
+        "message": "تم إنشاء التحديث"
       },
       "error": {
-        "title": "Update not created",
-        "message": "The update could not be created"
+        "title": "لم يتم إنشاء التحديث",
+        "message": "تعذّر إنشاء التحديث"
       }
     },
     "delete": {
-      "title": "Delete update",
-      "confirmation": "Are you sure you want to delete this update? This is an irreversible action.",
+      "title": "حذف التحديث",
+      "confirmation": "هل تريد حذف هذا التحديث؟ لا يمكن التراجع عن ذلك.",
       "success": {
-        "title": "Update deleted",
-        "message": "The update has been successfully deleted"
+        "title": "تم حذف التحديث",
+        "message": "تم حذف التحديث"
       },
       "error": {
-        "title": "Update not deleted",
-        "message": "The update could not be deleted"
+        "title": "لم يتم حذف التحديث",
+        "message": "تعذّر حذف التحديث"
       }
     },
     "update": {
       "success": {
-        "title": "Updated",
-        "message": "The update has been successfully updated"
+        "title": "تم التحديث",
+        "message": "تم تحديث التحديث"
       },
       "error": {
-        "title": "Update not updated",
-        "message": "The update could not be updated"
+        "title": "لم يتم تحديث التحديث",
+        "message": "تعذّر تحديث التحديث"
       }
     }
   }

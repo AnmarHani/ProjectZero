@@ -2,127 +2,127 @@
   "page_navigation_pane": {
     "tabs": {
       "outline": {
-        "label": "Outline",
+        "label": "المخطط",
         "empty_state": {
-          "title": "Missing headings",
-          "description": "Let's put some headings in this page to see them here."
+          "title": "لا توجد عناوين",
+          "description": "ستظهر العناوين هنا بعد إضافتها إلى هذه الصفحة."
         }
       },
       "info": {
-        "label": "Info",
+        "label": "معلومات",
         "document_info": {
-          "words": "Words",
-          "characters": "Characters",
-          "paragraphs": "Paragraphs",
-          "read_time": "Read time"
+          "words": "الكلمات",
+          "characters": "الأحرف",
+          "paragraphs": "الفقرات",
+          "read_time": "مدة القراءة"
         },
         "actors_info": {
-          "edited_by": "Edited by",
-          "created_by": "Created by"
+          "edited_by": "آخر تعديل بواسطة",
+          "created_by": "المُنشئ"
         },
         "version_history": {
-          "label": "Version history",
-          "current_version": "Current version",
-          "highlight_changes": "Highlight changes"
+          "label": "سجل الإصدارات",
+          "current_version": "الإصدار الحالي",
+          "highlight_changes": "تمييز التغييرات"
         }
       },
       "version_history": {
-        "view_only": "View only",
-        "loading_details": "Loading version details",
-        "load_error_description": "The version could not be loaded. Please try again.",
-        "list_error_description": "The version history could not be loaded.",
-        "try_again": "Try again",
-        "restoring": "Restoring",
-        "restore_success": "Page version restored.",
-        "restore_failed": "Failed to restore page version."
+        "view_only": "للعرض فقط",
+        "loading_details": "جارٍ تحميل تفاصيل الإصدار",
+        "load_error_description": "تعذّر تحميل الإصدار. يمكنك المحاولة مرة أخرى.",
+        "list_error_description": "تعذّر تحميل سجل الإصدارات.",
+        "try_again": "إعادة المحاولة",
+        "restoring": "جارٍ الاستعادة",
+        "restore_success": "تمت استعادة إصدار الصفحة.",
+        "restore_failed": "تعذّرت استعادة إصدار الصفحة."
       },
       "assets": {
-        "label": "Assets",
-        "download_button": "Download",
+        "label": "الملفات",
+        "download_button": "تنزيل",
         "empty_state": {
-          "title": "Missing images",
-          "description": "Add images to see them here."
+          "title": "لا توجد صور",
+          "description": "يمكنك إضافة صور لتظهر هنا."
         }
       },
       "comments": {
-        "label": "Comments",
+        "label": "التعليقات",
         "empty_state": {
-          "title": "No comments",
-          "description": "Add comments to see them here."
+          "title": "لا توجد تعليقات",
+          "description": "يمكنك إضافة تعليقات لتظهر هنا."
         }
       }
     },
     "toasts": {
       "errors": {
-        "wrong_name": "The sticky name cannot be longer than 100 characters.",
-        "already_exists": "There already exists a sticky with no description"
+        "wrong_name": "يجب ألا يتجاوز اسم الملاحظة اللاصقة 100 حرف.",
+        "already_exists": "توجد بالفعل ملاحظة لاصقة بلا وصف"
       },
       "created": {
-        "title": "Sticky created",
-        "message": "The sticky has been successfully created"
+        "title": "تم إنشاء الملاحظة اللاصقة",
+        "message": "تم إنشاء الملاحظة اللاصقة"
       },
       "not_created": {
-        "title": "Sticky not created",
-        "message": "The sticky could not be created"
+        "title": "لم يتم إنشاء الملاحظة اللاصقة",
+        "message": "تعذّر إنشاء الملاحظة اللاصقة"
       },
       "updated": {
-        "title": "Sticky updated",
-        "message": "The sticky has been successfully updated"
+        "title": "تم تحديث الملاحظة اللاصقة",
+        "message": "تم تحديث الملاحظة اللاصقة"
       },
       "not_updated": {
-        "title": "Sticky not updated",
-        "message": "The sticky could not be updated"
+        "title": "لم يتم تحديث الملاحظة اللاصقة",
+        "message": "تعذّر تحديث الملاحظة اللاصقة"
       },
       "removed": {
-        "title": "Sticky removed",
-        "message": "The sticky has been successfully removed"
+        "title": "تمت إزالة الملاحظة اللاصقة",
+        "message": "تمت إزالة الملاحظة اللاصقة"
       },
       "not_removed": {
-        "title": "Sticky not removed",
-        "message": "The sticky could not be removed"
+        "title": "لم تتم إزالة الملاحظة اللاصقة",
+        "message": "تعذّرت إزالة الملاحظة اللاصقة"
       }
     },
-    "open_button": "Open navigation pane",
-    "close_button": "Close navigation pane",
-    "outline_floating_button": "Open outline"
+    "open_button": "فتح لوحة التنقل",
+    "close_button": "إغلاق لوحة التنقل",
+    "outline_floating_button": "فتح المخطط"
   },
   "page_actions": {
     "move_page": {
       "submit_button": {
-        "default": "Move",
-        "loading": "Moving"
+        "default": "نقل",
+        "loading": "جارٍ النقل"
       },
-      "cannot_move_to_teamspace": "Private and shared pages cannot be moved to a teamspace.",
+      "cannot_move_to_teamspace": "لا يمكن نقل الصفحات الخاصة والمشتركة إلى مساحة فريق.",
       "placeholders": {
-        "workspace_to_all": "Search for projects and teamspaces",
-        "workspace_to_project": "Search for projects",
-        "project_to_all": "Search for projects and teamspaces",
-        "project_to_project": "Search for projects",
-        "project_to_all_with_wiki": "Search for wiki collections, projects, and teamspaces",
-        "project_to_project_with_wiki": "Search for wiki collections and projects"
+        "workspace_to_all": "بحث عن مشاريع ومساحات فرق",
+        "workspace_to_project": "بحث عن مشاريع",
+        "project_to_all": "بحث عن مشاريع ومساحات فرق",
+        "project_to_project": "بحث عن مشاريع",
+        "project_to_all_with_wiki": "بحث عن مجموعات ويكي ومشاريع ومساحات فرق",
+        "project_to_project_with_wiki": "بحث عن مجموعات ويكي ومشاريع"
       },
       "toasts": {
         "success": {
-          "title": "Success!",
-          "message": "Page moved successfully."
+          "title": "تم",
+          "message": "تم نقل الصفحة."
         },
         "error": {
-          "title": "Error!",
-          "message": "Page could not be moved. Please try again later."
+          "title": "خطأ",
+          "message": "تعذّر نقل الصفحة. يمكنك المحاولة لاحقًا."
         },
         "collection_error": {
-          "title": "Moved to wiki",
-          "message": "Page was moved to wiki, but could not be added to the selected collection. It remains in General."
+          "title": "تم النقل إلى الويكي",
+          "message": "تم نقل الصفحة إلى الويكي، لكن تعذّرت إضافتها إلى المجموعة المحددة. وهي باقية في «عامة»."
         }
       }
     },
     "remove_from_collection": {
-      "label": "Remove from collection",
-      "success_message": "Page removed from collection.",
-      "error_message": "Page could not be removed from the collection. Please try again."
+      "label": "إزالة من المجموعة",
+      "success_message": "تمت إزالة الصفحة من المجموعة.",
+      "error_message": "تعذّرت إزالة الصفحة من المجموعة. يمكنك المحاولة مرة أخرى."
     }
   },
   "page_content_limit_banner": {
-    "message": "Content limit reached and live sync is off. Create a new page or use nested pages to continue syncing."
+    "message": "تم بلوغ حد المحتوى وتوقفت المزامنة المباشرة. يمكنك إنشاء صفحة جديدة أو استخدام الصفحات المتداخلة لمواصلة المزامنة."
   }
 }

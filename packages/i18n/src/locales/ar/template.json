@@ -1,224 +1,224 @@
 {
   "templates": {
     "settings": {
-      "title": "Templates",
-      "description": "Save 80% time spent on creating projects, work items, and pages when you use templates.",
-      "new_project_template": "New project template",
-      "new_work_item_template": "New work item template",
-      "new_page_template": "New page template",
+      "title": "القوالب",
+      "description": "توفير 80% من الوقت المستغرق في إنشاء المشاريع وعناصر العمل والصفحات باستخدام القوالب.",
+      "new_project_template": "قالب مشروع جديد",
+      "new_work_item_template": "قالب عنصر عمل جديد",
+      "new_page_template": "قالب صفحة جديد",
       "options": {
         "project": {
-          "label": "Project templates"
+          "label": "قوالب المشاريع"
         },
         "work_item": {
-          "label": "Work item templates"
+          "label": "قوالب عناصر العمل"
         },
         "page": {
-          "label": "Page templates"
+          "label": "قوالب الصفحات"
         }
       },
       "create_template": {
-        "label": "Create template",
+        "label": "إنشاء قالب",
         "no_permission": {
-          "project": "Contact your project admin to create templates",
-          "workspace": "Contact your workspace admin to create templates"
+          "project": "يمكنك التواصل مع مسؤول المشروع لإنشاء القوالب",
+          "workspace": "يمكنك التواصل مع مسؤول مساحة العمل لإنشاء القوالب"
         }
       },
       "use_template": {
         "button": {
-          "default": "Use template",
-          "loading": "Applying"
+          "default": "استخدام القالب",
+          "loading": "جارٍ التطبيق"
         }
       },
       "template_source": {
         "workspace": {
-          "info": "Derived from workspace"
+          "info": "مشتق من مساحة العمل"
         },
         "project": {
-          "info": "Derived from project"
+          "info": "مشتق من المشروع"
         }
       },
       "form": {
         "project": {
           "template": {
             "name": {
-              "placeholder": "Name your project template.",
+              "placeholder": "اسم قالب المشروع",
               "validation": {
-                "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
               }
             },
             "description": {
-              "placeholder": "Describe when and how to use this template."
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
             }
           },
           "name": {
-            "placeholder": "Name your project.",
+            "placeholder": "اسم المشروع",
             "validation": {
-              "required": "Project title is required",
-              "maxLength": "Project title should be less than 255 characters"
+              "required": "عنوان المشروع مطلوب",
+              "maxLength": "يجب ألا يتجاوز عنوان المشروع 255 حرفًا"
             }
           },
           "description": {
-            "placeholder": "Describe the purpose and goals of this project."
+            "placeholder": "وصف الغرض من هذا المشروع وأهدافه."
           },
           "button": {
-            "create": "Create project template",
-            "update": "Update project template"
+            "create": "إنشاء قالب مشروع",
+            "update": "تحديث قالب المشروع"
           }
         },
         "work_item": {
           "template": {
             "name": {
-              "placeholder": "Name your work-item template.",
+              "placeholder": "اسم قالب عنصر العمل",
               "validation": {
-                "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
               }
             },
             "description": {
-              "placeholder": "Describe when and how to use this template."
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
             }
           },
           "name": {
-            "placeholder": "Give this work item a title.",
+            "placeholder": "عنوان عنصر العمل",
             "validation": {
-              "required": "Work item title is required",
-              "maxLength": "Work item title should be less than 255 characters"
+              "required": "عنوان عنصر العمل مطلوب",
+              "maxLength": "يجب ألا يتجاوز عنوان عنصر العمل 255 حرفًا"
             }
           },
           "description": {
-            "placeholder": "Describe this work item so its clear what you will accomplish when you complete this."
+            "placeholder": "وصف عنصر العمل بما يوضح ما سيُنجز عند إكماله."
           },
           "button": {
-            "create": "Create work-item template",
-            "update": "Update work-item template"
+            "create": "إنشاء قالب عنصر عمل",
+            "update": "تحديث قالب عنصر العمل"
           }
         },
         "page": {
           "template": {
             "name": {
-              "placeholder": "Name your page template.",
+              "placeholder": "اسم قالب الصفحة",
               "validation": {
-                "required": "Template name is required",
-                "maxLength": "Template name should be less than 255 characters"
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
               }
             },
             "description": {
-              "placeholder": "Describe when and how to use this template."
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
             }
           },
           "name": {
-            "placeholder": "Untitled page",
+            "placeholder": "صفحة بلا عنوان",
             "validation": {
-              "maxLength": "Page name should be less than 255 characters"
+              "maxLength": "يجب ألا يتجاوز اسم الصفحة 255 حرفًا"
             }
           },
           "button": {
-            "create": "Create page template",
-            "update": "Update page template"
+            "create": "إنشاء قالب صفحة",
+            "update": "تحديث قالب الصفحة"
           }
         },
         "publish": {
-          "action": "{isPublished, select, true {Publish settings} other {Publish to Marketplace}}",
-          "unpublish_action": "Unpublish from Marketplace",
-          "title": "Make your template discoverable and recognizable.",
+          "action": "{isPublished, select, true {إعدادات النشر} other {النشر في السوق}}",
+          "unpublish_action": "إلغاء النشر من السوق",
+          "title": "تسهيل اكتشاف قالبك والتعرّف عليه.",
           "name": {
-            "label": "Name of template",
-            "placeholder": "Name your template",
+            "label": "اسم القالب",
+            "placeholder": "اسم القالب",
             "validation": {
-              "required": "Template name is required",
-              "maxLength": "Template name should be less than 255 characters"
+              "required": "اسم القالب مطلوب",
+              "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
             }
           },
           "short_description": {
-            "label": "Short description",
-            "placeholder": "This template is great for Project Managers who manage several projects at the same time.",
+            "label": "وصف مختصر",
+            "placeholder": "هذا القالب مناسب لمديري المشاريع الذين يديرون عدة مشاريع في الوقت نفسه.",
             "validation": {
-              "required": "Short description is required"
+              "required": "الوصف المختصر مطلوب"
             }
           },
           "description": {
-            "label": "Description",
-            "placeholder": "Enhance productivity and streamline communication with our Speech-To-Text integration.\n• Real-time transcription: Convert spoken words into accurate text instantly.\n• Task and comment creation: Add tasks, descriptions, and comments through voice commands.",
+            "label": "الوصف",
+            "placeholder": "تعزيز الإنتاجية وتبسيط التواصل مع تكامل تحويل الكلام إلى نص.\n• نسخ فوري: تحويل الكلام المنطوق إلى نص دقيق في لحظته.\n• إنشاء المهام والتعليقات: إضافة المهام والأوصاف والتعليقات بالأوامر الصوتية.",
             "validation": {
-              "required": "Description is required"
+              "required": "الوصف مطلوب"
             }
           },
           "category": {
-            "label": "Category",
-            "placeholder": "Choose where you think this fits best. You can choose more than one.",
+            "label": "الفئة",
+            "placeholder": "اختيار الموضع الأنسب لهذا القالب في رأيك. يمكن اختيار أكثر من تصنيف.",
             "validation": {
-              "required": "At least one category is required"
+              "required": "يلزم اختيار تصنيف واحد على الأقل"
             }
           },
           "keywords": {
-            "label": "Keywords",
-            "placeholder": "Use terms that you think your users will search for when looking for this template.",
-            "helperText": "Enter comma-separated keywords that are likely to help people find this from search.",
+            "label": "الكلمات المفتاحية",
+            "placeholder": "عبارات يُتوقع أن يبحث عنها المستخدمون عند البحث عن هذا القالب.",
+            "helperText": "إدخال كلمات مفتاحية مفصولة بفواصل، بما يساعد الآخرين على العثور على هذا القالب عند البحث.",
             "validation": {
-              "required": "At least one keyword is required"
+              "required": "يلزم إدخال كلمة مفتاحية واحدة على الأقل"
             }
           },
           "website": {
-            "label": "Website URL",
+            "label": "عنوان URL للموقع",
             "placeholder": "https://plane.so",
             "validation": {
-              "invalid": "Invalid URL",
-              "maxLength": "URL should be less than 800 characters"
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
             }
           },
           "company_name": {
-            "label": "Company name",
+            "label": "اسم الشركة",
             "placeholder": "Plane",
             "validation": {
-              "required": "Company name is required",
-              "maxLength": "Company name should be less than 255 characters"
+              "required": "اسم الشركة مطلوب",
+              "maxLength": "يجب ألا يتجاوز اسم الشركة 255 حرفًا"
             }
           },
           "contact_email": {
-            "label": "Contact email",
+            "label": "البريد الإلكتروني للتواصل",
             "placeholder": "help@plane.so",
             "validation": {
-              "invalid": "Invalid email address",
-              "maxLength": "Contact email should be less than 255 characters"
+              "invalid": "عنوان البريد الإلكتروني غير صالح",
+              "maxLength": "يجب ألا يتجاوز البريد الإلكتروني للتواصل 255 حرفًا"
             }
           },
           "privacy_policy_url": {
-            "label": "Link to your privacy policy",
+            "label": "رابط سياسة الخصوصية",
             "placeholder": "https://plane.so/privacy-policy",
             "validation": {
-              "invalid": "Invalid URL",
-              "maxLength": "URL should be less than 800 characters"
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
             }
           },
           "terms_of_service_url": {
-            "label": "Link to your terms of use",
+            "label": "رابط شروط الاستخدام",
             "placeholder": "https://plane.so/terms-of-use",
             "validation": {
-              "invalid": "Invalid URL",
-              "maxLength": "URL should be less than 800 characters"
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
             }
           },
           "cover_image": {
-            "label": "Add a cover image that will be displayed in the marketplace",
-            "upload_title": "Upload cover image",
-            "upload_placeholder": "Click to upload or drag and drop to upload a cover image",
-            "drop_here": "Drop here",
-            "click_to_upload": "Click to upload",
-            "invalid_file_or_exceeds_size_limit": "Invalid file or exceeds size limit. Please try again.",
-            "upload_and_save": "Upload and save",
-            "uploading": "Uploading",
-            "remove": "Remove",
-            "removing": "Removing",
+            "label": "إضافة صورة غلاف تُعرض في السوق",
+            "upload_title": "رفع صورة الغلاف",
+            "upload_placeholder": "يمكنك النقر للرفع أو سحب صورة الغلاف وإفلاتها هنا",
+            "drop_here": "إفلات هنا",
+            "click_to_upload": "النقر للرفع",
+            "invalid_file_or_exceeds_size_limit": "الملف غير صالح أو يتجاوز الحد الأقصى للحجم. يمكنك المحاولة مرة أخرى.",
+            "upload_and_save": "رفع وحفظ",
+            "uploading": "جارٍ الرفع",
+            "remove": "إزالة",
+            "removing": "جارٍ الإزالة",
             "validation": {
-              "required": "Cover image is required"
+              "required": "صورة الغلاف مطلوبة"
             }
           },
           "attach_screenshots": {
-            "label": "Include pictures you think will make viewers of this template.",
+            "label": "إضافة صور يُتوقع أن تساعد من يطّلعون على هذا القالب.",
             "validation": {
-              "required": "At least one screenshot is required"
+              "required": "يلزم إضافة لقطة شاشة واحدة على الأقل"
             }
           }
         }
@@ -226,107 +226,107 @@
     },
     "empty_state": {
       "upgrade": {
-        "title": "Templates",
-        "description": "With project, work-item, and page templates in Plane, you don't have to create a project from scratch or set work item props manually.",
-        "sub_description": "Get 80% of your admin time back when you use Templates."
+        "title": "القوالب",
+        "description": "مع قوالب المشاريع وعناصر العمل والصفحات في Plane، لا حاجة إلى إنشاء مشروع من الصفر أو ضبط خصائص عناصر العمل يدويًا.",
+        "sub_description": "استرجاع 80% من وقتك الإداري باستخدام القوالب."
       },
       "no_templates": {
-        "button": "Create your first template"
+        "button": "إنشاء أول قالب"
       },
       "no_labels": {
-        "description": "No labels yet. Create labels to help organize and filter work items in you project."
+        "description": "لا توجد وسوم حتى الآن. يمكنك إنشاء وسوم للمساعدة في تنظيم عناصر العمل وتصفيتها في مشروعك."
       },
       "no_modules": {
-        "description": "No modules yet. Organize work into sub-projects with dedicated leads and assignees."
+        "description": "لا توجد وحدات حتى الآن. يمكنك تنظيم العمل في مشاريع فرعية لكل منها قادة ومكلَّفون."
       },
       "no_work_items": {
-        "description": "No work items yet. Add one to structure your work better."
+        "description": "لا توجد عناصر عمل حتى الآن. يمكنك إضافة عنصر لتنظيم عملك بشكل أفضل."
       },
       "no_sub_work_items": {
-        "description": "No sub-work items yet. Add one to structure your work better."
+        "description": "لا توجد عناصر عمل فرعية حتى الآن. يمكنك إضافة عنصر لتنظيم عملك بشكل أفضل."
       },
       "page": {
         "no_templates": {
-          "title": "There are no templates you have access to.",
-          "description": "Please create a template"
+          "title": "لا توجد قوالب متاحة لك.",
+          "description": "يمكنك إنشاء قالب"
         },
         "no_results": {
-          "title": "That didn't match a template.",
-          "description": "Try searching by other terms."
+          "title": "لا يوجد قالب مطابق.",
+          "description": "يمكنك البحث بعبارات أخرى."
         }
       }
     },
     "toasts": {
       "create": {
         "success": {
-          "title": "Template created",
-          "message": "{templateName}, the {templateType} template, is now available for your workspace."
+          "title": "تم إنشاء القالب",
+          "message": "أصبح القالب {templateName} ({templateType}) متاحًا في مساحة عملك."
         },
         "error": {
-          "title": "We couldn't create that template this time.",
-          "message": "Try saving your details again or copy them over to a new template, preferably in another tab."
+          "title": "تعذّر إنشاء هذا القالب هذه المرة.",
+          "message": "يمكنك إعادة محاولة الحفظ أو نسخ البيانات إلى قالب جديد، ويفضَّل في تبويب آخر."
         }
       },
       "update": {
         "success": {
-          "title": "Template changed",
-          "message": "{templateName}, the {templateType} template, was changed."
+          "title": "تم تغيير القالب",
+          "message": "تم تغيير القالب {templateName} ({templateType})."
         },
         "error": {
-          "title": "We couldn't save changes to this template.",
-          "message": "Try saving your details again or come back to this template later. If there's trouble still, reach out to us."
+          "title": "تعذّر حفظ التغييرات على هذا القالب.",
+          "message": "يمكنك إعادة محاولة الحفظ أو العودة إلى هذا القالب لاحقًا. وإن استمرت المشكلة، يمكنك التواصل معنا."
         }
       },
       "delete": {
         "success": {
-          "title": "Template deleted",
-          "message": "{templateName}, the {templateType} template, has now been deleted from your workspace."
+          "title": "تم حذف القالب",
+          "message": "تم حذف القالب {templateName} ({templateType}) من مساحة عملك."
         },
         "error": {
-          "title": "We couldn't delete that template this.",
-          "message": "Try deleting it again or come back to it later. If you can't delete it then, reach out to us."
+          "title": "تعذّر حذف هذا القالب.",
+          "message": "يمكنك إعادة محاولة الحذف أو العودة إليه لاحقًا. وإن تعذّر الحذف أيضًا، يمكنك التواصل معنا."
         }
       },
       "unpublish": {
         "success": {
-          "title": "Template unpublished",
-          "message": "{templateName}, the {templateType} template, has now been unpublished."
+          "title": "تم إلغاء نشر القالب",
+          "message": "تم إلغاء نشر القالب {templateName} ({templateType})."
         },
         "error": {
-          "title": "We couldn't unpublish that template this.",
-          "message": "Try unpublishing it again or come back to it later. If you can't unpublish it then, reach out to us."
+          "title": "تعذّر إلغاء نشر هذا القالب.",
+          "message": "يمكنك إعادة محاولة إلغاء النشر أو العودة إليه لاحقًا. وإن تعذّر ذلك أيضًا، يمكنك التواصل معنا."
         }
       }
     },
     "delete_confirmation": {
-      "title": "Delete template",
+      "title": "حذف القالب",
       "description": {
-        "prefix": "Are you sure you want to delete template-",
-        "suffix": "? All of the data related to the template will be permanently removed. This action cannot be undone."
+        "prefix": "هل تريد حذف القالب «",
+        "suffix": "»؟ ستُزال جميع البيانات المتعلقة بالقالب نهائيًا. لا يمكن التراجع عن ذلك."
       }
     },
     "unpublish_confirmation": {
-      "title": "Unpublish template",
+      "title": "إلغاء نشر القالب",
       "description": {
-        "prefix": "Are you sure you want to unpublish template-",
-        "suffix": "? This template will no longer be available to users on the marketplace."
+        "prefix": "هل تريد إلغاء نشر القالب «",
+        "suffix": "»؟ لن يكون هذا القالب متاحًا بعد ذلك للمستخدمين في السوق."
       }
     },
     "dropdown": {
       "add": {
-        "work_item": "Add new template",
-        "project": "Add new template"
+        "work_item": "إضافة قالب جديد",
+        "project": "إضافة قالب جديد"
       },
       "label": {
-        "project": "Pick a project template",
-        "page": "Choose from template"
+        "project": "اختيار قالب مشروع",
+        "page": "اختيار من القوالب"
       },
       "tooltip": {
-        "work_item": "Pick a work item template"
+        "work_item": "اختيار قالب عنصر عمل"
       },
       "no_results": {
-        "work_item": "No templates found.",
-        "project": "No templates found."
+        "work_item": "لم يتم العثور على قوالب.",
+        "project": "لم يتم العثور على قوالب."
       }
     }
   }

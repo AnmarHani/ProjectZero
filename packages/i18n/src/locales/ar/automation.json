@@ -1,270 +1,270 @@
 {
   "automations": {
     "settings": {
-      "title": "Custom automations",
-      "create_automation": "Create automation"
+      "title": "أتمتة مخصصة",
+      "create_automation": "إنشاء أتمتة"
     },
     "scope": {
-      "label": "Scope",
-      "run_on": "Run on"
+      "label": "النطاق",
+      "run_on": "التشغيل على"
     },
     "trigger": {
-      "label": "Trigger",
-      "add_trigger": "Add trigger",
-      "sidebar_header": "Trigger configuration",
-      "input_label": "What’s the trigger for this automation?",
-      "input_placeholder": "Select an option",
-      "section_plane_events": "Plane events",
-      "section_time_based": "Time based",
-      "fixed_schedule": "Fixed schedule",
+      "label": "المشغِّل",
+      "add_trigger": "إضافة مشغِّل",
+      "sidebar_header": "إعداد المشغِّل",
+      "input_label": "ما المشغِّل لهذه الأتمتة؟",
+      "input_placeholder": "اختيار خيار",
+      "section_plane_events": "أحداث Plane",
+      "section_time_based": "حسب الوقت",
+      "fixed_schedule": "جدول ثابت",
       "schedule": {
-        "frequency": "Frequency",
-        "select_day": "Select day",
-        "day_of_month": "Day of month",
-        "monthly_every": "Every",
-        "monthly_day_aria": "Day {day}",
-        "time": "Time",
-        "hour": "Hour",
-        "minute": "Minute",
-        "hour_suffix": "hr",
-        "minute_suffix": "min",
-        "am": "AM",
-        "pm": "PM",
-        "timezone": "Timezone",
-        "timezone_placeholder": "Select a timezone",
-        "frequency_daily": "Daily",
-        "frequency_weekly": "Weekly",
-        "frequency_monthly": "Monthly",
-        "on": "On",
-        "validation_weekly_day_required": "Select at least one day of the week.",
-        "validation_monthly_date_required": "Select a day of the month.",
-        "main_content_schedule_summary_daily": "Every day at {time} ({timezone}).",
-        "main_content_schedule_summary_weekly": "Every week on {days} at {time} ({timezone}).",
-        "main_content_schedule_summary_monthly": "Every month on day {day} at {time} ({timezone}).",
-        "schedule_mode": "Schedule mode",
-        "schedule_mode_fixed": "Fixed",
+        "frequency": "التكرار",
+        "select_day": "اختيار اليوم",
+        "day_of_month": "يوم من الشهر",
+        "monthly_every": "كل",
+        "monthly_day_aria": "اليوم {day}",
+        "time": "الوقت",
+        "hour": "الساعة",
+        "minute": "الدقيقة",
+        "hour_suffix": "س",
+        "minute_suffix": "د",
+        "am": "ص",
+        "pm": "م",
+        "timezone": "المنطقة الزمنية",
+        "timezone_placeholder": "اختيار منطقة زمنية",
+        "frequency_daily": "يوميًا",
+        "frequency_weekly": "أسبوعيًا",
+        "frequency_monthly": "شهريًا",
+        "on": "في",
+        "validation_weekly_day_required": "يلزم اختيار يوم واحد على الأقل من الأسبوع.",
+        "validation_monthly_date_required": "يلزم اختيار يوم من الشهر.",
+        "main_content_schedule_summary_daily": "كل يوم في الساعة {time} ({timezone}).",
+        "main_content_schedule_summary_weekly": "كل أسبوع في أيام {days} في الساعة {time} ({timezone}).",
+        "main_content_schedule_summary_monthly": "كل شهر في اليوم {day} في الساعة {time} ({timezone}).",
+        "schedule_mode": "نمط الجدولة",
+        "schedule_mode_fixed": "ثابت",
         "schedule_mode_cron": "Cron",
-        "cron_expression_label": "Enter Cron expression",
+        "cron_expression_label": "إدخال تعبير Cron",
         "cron_expression_placeholder": "0 9 * * 1-5",
-        "cron_invalid": "Invalid cron expression.",
-        "cron_preview": "This Cron expression runs \"{description}\".",
+        "cron_invalid": "تعبير Cron غير صالح.",
+        "cron_preview": "يشغّل تعبير Cron هذا الجدول «{description}».",
         "main_content_cron_summary": "{description} ({timezone})."
       },
       "button": {
-        "previous": "Back",
-        "next": "Add action"
+        "previous": "رجوع",
+        "next": "إضافة إجراء"
       },
       "warning": {
-        "disabled_trigger_switching": "You can't change the trigger type once created"
+        "disabled_trigger_switching": "لا يمكن تغيير نوع المشغِّل بعد إنشائه"
       }
     },
     "condition": {
-      "label": "Provided",
-      "add_condition": "Add condition",
-      "adding_condition": "Adding condition"
+      "label": "بشرط",
+      "add_condition": "إضافة شرط",
+      "adding_condition": "جارٍ إضافة الشرط"
     },
     "action": {
-      "label": "Action",
-      "add_action": "Add action",
-      "sidebar_header": "Actions",
-      "input_label": "What does the automation do?",
-      "input_placeholder": "Select an option",
+      "label": "الإجراء",
+      "add_action": "إضافة إجراء",
+      "sidebar_header": "الإجراءات",
+      "input_label": "ما الذي تفعله الأتمتة؟",
+      "input_placeholder": "اختيار خيار",
       "handler_name": {
-        "add_comment": "Add comment",
-        "change_property": "Change property",
-        "run_script": "Run Script"
+        "add_comment": "إضافة تعليق",
+        "change_property": "تغيير خاصية",
+        "run_script": "تشغيل سكربت"
       },
       "configuration": {
-        "label": "Configuration",
+        "label": "الإعداد",
         "change_property": {
           "placeholders": {
-            "property_name": "Select a property",
-            "change_type": "Select",
-            "property_value_select": "{count, plural, one{Select value} other{Select values}}",
-            "property_value_select_date": "Select date"
+            "property_name": "اختيار خاصية",
+            "change_type": "تحديد",
+            "property_value_select": "{count, plural, zero {اختيار القيم} one {اختيار قيمة} two {اختيار قيمتين} few {اختيار القيم} many {اختيار القيم} other {اختيار القيم}}",
+            "property_value_select_date": "تحديد تاريخ"
           },
           "validation": {
-            "property_name_required": "Property name is required",
-            "change_type_required": "Change type is required",
-            "property_value_required": "Property value is required"
+            "property_name_required": "اسم الخاصية مطلوب",
+            "change_type_required": "نوع التغيير مطلوب",
+            "property_value_required": "قيمة الخاصية مطلوبة"
           }
         }
       },
       "comment_block": {
-        "title": "Add comment"
+        "title": "إضافة تعليق"
       },
       "run_script_block": {
-        "title": "Run script"
+        "title": "تشغيل سكربت"
       },
       "change_property_block": {
-        "title": "Change property"
+        "title": "تغيير خاصية"
       },
       "validation": {
-        "delete_only_action": "Disable the automation before deleting its only action."
+        "delete_only_action": "يلزم تعطيل الأتمتة قبل حذف الإجراء الوحيد فيها."
       }
     },
     "conjunctions": {
-      "and": "And",
-      "or": "Or",
-      "if": "If",
-      "then": "Then"
+      "and": "و",
+      "or": "أو",
+      "if": "إذا",
+      "then": "عندئذٍ"
     },
     "enable": {
-      "alert": "Hit 'Enable' whenever your automation is complete. Once enabled, the automation will be ready to run.",
+      "alert": "يمكنك الضغط على «تفعيل» عند اكتمال الأتمتة. وبعد التفعيل تصبح جاهزة للتشغيل.",
       "validation": {
-        "required": "Automation must have a trigger and at least one action to be enabled."
+        "required": "يلزم أن يكون للأتمتة مشغِّل وإجراء واحد على الأقل حتى تُفعَّل."
       }
     },
     "delete": {
       "validation": {
-        "enabled": "Automation must be disabled before deleting it."
+        "enabled": "يلزم تعطيل الأتمتة قبل حذفها."
       }
     },
     "table": {
-      "title": "Automation title",
-      "scope": "Scope",
-      "projects": "Projects",
-      "last_run_on": "Last run on",
-      "created_on": "Created on",
-      "last_updated_on": "Last updated on",
-      "last_run_status": "Last run status",
-      "average_duration": "Average duration",
-      "owner": "Owner",
-      "executions": "Executions"
+      "title": "عنوان الأتمتة",
+      "scope": "النطاق",
+      "projects": "المشاريع",
+      "last_run_on": "آخر تشغيل في",
+      "created_on": "تاريخ الإنشاء",
+      "last_updated_on": "تاريخ آخر تحديث",
+      "last_run_status": "حالة آخر تشغيل",
+      "average_duration": "متوسط المدة",
+      "owner": "المالك",
+      "executions": "مرات التنفيذ"
     },
     "create_modal": {
       "heading": {
-        "create": "Create automation",
-        "update": "Update automation"
+        "create": "إنشاء أتمتة",
+        "update": "تحديث الأتمتة"
       },
       "title": {
-        "placeholder": "Name your automation.",
-        "required_error": "Title is required"
+        "placeholder": "اسم الأتمتة",
+        "required_error": "العنوان مطلوب"
       },
       "description": {
-        "placeholder": "Describe your automation."
+        "placeholder": "وصف الأتمتة"
       },
       "submit_button": {
-        "create": "Create automation",
-        "update": "Update automation"
+        "create": "إنشاء أتمتة",
+        "update": "تحديث الأتمتة"
       }
     },
     "delete_modal": {
-      "heading": "Delete automation"
+      "heading": "حذف الأتمتة"
     },
     "activity": {
       "filters": {
-        "show_fails": "Show fails",
-        "all": "All",
-        "only_activity": "Only activity",
-        "only_run_history": "Only run history"
+        "show_fails": "عرض حالات الفشل",
+        "all": "الكل",
+        "only_activity": "النشاط فقط",
+        "only_run_history": "سجل التشغيل فقط"
       },
       "run_history": {
-        "initiator": "Initiator"
+        "initiator": "المُشغِّل للتنفيذ"
       }
     },
     "toasts": {
       "create": {
         "success": {
-          "title": "Success!",
-          "message": "Automation created successfully."
+          "title": "تم",
+          "message": "تم إنشاء الأتمتة."
         },
         "error": {
-          "title": "Error!",
-          "message": "Automation creation failed."
+          "title": "خطأ",
+          "message": "تعذّر إنشاء الأتمتة."
         }
       },
       "update": {
         "success": {
-          "title": "Success!",
-          "message": "Automation updated successfully."
+          "title": "تم",
+          "message": "تم تحديث الأتمتة."
         },
         "error": {
-          "title": "Error!",
-          "message": "Automation update failed."
+          "title": "خطأ",
+          "message": "تعذّر تحديث الأتمتة."
         }
       },
       "enable": {
         "success": {
-          "title": "Success!",
-          "message": "Automation enabled successfully."
+          "title": "تم",
+          "message": "تم تفعيل الأتمتة."
         },
         "error": {
-          "title": "Error!",
-          "message": "Automation enable failed."
+          "title": "خطأ",
+          "message": "تعذّر تفعيل الأتمتة."
         }
       },
       "disable": {
         "success": {
-          "title": "Success!",
-          "message": "Automation disabled successfully."
+          "title": "تم",
+          "message": "تم تعطيل الأتمتة."
         },
         "error": {
-          "title": "Error!",
-          "message": "Automation disable failed."
+          "title": "خطأ",
+          "message": "تعذّر تعطيل الأتمتة."
         }
       },
       "delete": {
         "success": {
-          "title": "Automation deleted",
-          "message": "{name}, the automation, has now been deleted from your project."
+          "title": "تم حذف الأتمتة",
+          "message": "تم حذف الأتمتة {name} من مشروعك."
         },
         "error": {
-          "title": "We couldn't delete that automation this time.",
-          "message": "Try deleting it again or come back to it later. If you can't delete it then, reach out to us."
+          "title": "تعذّر حذف هذه الأتمتة هذه المرة.",
+          "message": "يمكنك إعادة محاولة الحذف أو العودة إليها لاحقًا. وإن تعذّر الحذف أيضًا، يمكنك التواصل معنا."
         }
       },
       "action": {
         "create": {
           "error": {
-            "title": "Error!",
-            "message": "Failed to create action. Please try again!"
+            "title": "خطأ",
+            "message": "تعذّر إنشاء الإجراء. يمكنك المحاولة مرة أخرى."
           }
         },
         "update": {
           "error": {
-            "title": "Error!",
-            "message": "Failed to update action. Please try again!"
+            "title": "خطأ",
+            "message": "تعذّر تحديث الإجراء. يمكنك المحاولة مرة أخرى."
           }
         }
       }
     },
     "empty_state": {
       "no_automations": {
-        "title": "There’re no automations to show yet.",
-        "description": "Automations help you eliminate repetitive tasks by setting triggers, conditions, and actions. Create one to save time and keep work moving effortlessly."
+        "title": "لا توجد أتمتة لعرضها حتى الآن.",
+        "description": "تساعدك الأتمتة على التخلص من المهام المتكررة عبر المشغِّلات والشروط والإجراءات. يمكنك إنشاء أتمتة لتوفير الوقت وإبقاء العمل متقدمًا بسلاسة."
       },
       "upgrade": {
-        "title": "Automations",
-        "description": "Automations are a way to automate tasks in your project.",
-        "sub_description": "Get 80% of your admin time back when you use Automations."
+        "title": "الأتمتة",
+        "description": "الأتمتة وسيلة لتنفيذ المهام تلقائيًا في مشروعك.",
+        "sub_description": "استرجاع 80% من وقتك الإداري باستخدام الأتمتة."
       }
     },
     "global_automations": {
       "project_select": {
-        "label": "Select projects to run this automation on",
+        "label": "اختيار المشاريع التي تُشغَّل عليها هذه الأتمتة",
         "all_projects": {
-          "label": "All projects",
-          "description": "Automation will run for all projects in the workspace."
+          "label": "جميع المشاريع",
+          "description": "ستُشغَّل الأتمتة على جميع المشاريع في مساحة العمل."
         },
         "select_projects": {
-          "label": "Select projects",
-          "description": "Automation will run for selected projects in the workspace.",
-          "placeholder": "Select projects"
+          "label": "اختيار مشاريع",
+          "description": "ستُشغَّل الأتمتة على المشاريع المحددة في مساحة العمل.",
+          "placeholder": "اختيار مشاريع"
         }
       },
       "settings": {
-        "sidebar_label": "Automations",
-        "title": "Automations",
-        "description": "Standardize processes across your workspace with global automations."
+        "sidebar_label": "الأتمتة",
+        "title": "الأتمتة",
+        "description": "توحيد العمليات في مساحة عملك باستخدام الأتمتة العامة."
       },
       "table": {
         "scope": {
-          "global": "Global",
+          "global": "عام",
           "project": {
-            "label": "Project",
-            "multiple": "Multiple",
-            "all": "All"
+            "label": "مشروع",
+            "multiple": "متعدد",
+            "all": "الكل"
           }
         }
       }
