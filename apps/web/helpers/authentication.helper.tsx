@@ -6,6 +6,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { signInRefusal } from "@/orgdesk/signin/refusal"; // ORGDESK-PATCH(W20)
 // plane imports
 import { SUPPORT_EMAIL } from "@plane/constants";
 import { InvitationNeeded } from "@/orgdesk/people/new-person-fields"; // ORGDESK-PATCH(W16)
@@ -390,6 +391,10 @@ const errorCodeMessages: {
 };
 
 export const authErrorHandler = (errorCode: EAuthenticationErrorCodes, email?: string): TAuthErrorInfo | undefined => {
+  // ORGDESK-PATCH(W20) begin
+  const refusal = signInRefusal(errorCode);
+  if (refusal) return { type: EErrorAlertType.BANNER_ALERT, code: errorCode, title: "", message: refusal };
+  // ORGDESK-PATCH(W20) end
   const bannerAlertErrorCodes = [
     EAuthenticationErrorCodes.INSTANCE_NOT_CONFIGURED,
     EAuthenticationErrorCodes.INVALID_EMAIL,

@@ -324,7 +324,20 @@ class Adapter:
         email = self.sanitize_email(email)
 
         # Check if the user is present
-        user = User.objects.filter(email=email).first()
+        # ORGDESK-PATCH(P1) begin
+        if apps.is_installed("orgdesk.org"):  # not in Plane's own tests
+            from orgdesk.org import identity
+
+            user = identity.resolve_user(
+                self.provider,
+                self.user_data.get("user", {}).get("provider_id"),
+                email,
+                self.user_data.get("email_verified") is True,
+                self.user_data.get("hd"),
+            )
+        else:
+            user = User.objects.filter(email=email).first()
+        # ORGDESK-PATCH(P1) end
 
         # Reject explicitly-deactivated accounts (GHSA-rmmf-rj2q-3rrg).
         # The deactivation endpoint always sets last_logout_time, so using it

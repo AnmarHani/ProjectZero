@@ -19,5 +19,7 @@
   "row_not_a_department": "Row {row}: '{value}' is not a department.",
   "row_ambiguous": "Row {row}: '{value}' is the name of more than one. Give one of them another name first.",
   "row_confers_more": "Row {row}: membership in '{value}' gives access that you do not have yourself, so you cannot add anyone.",
-  "row_not_a_language": "Row {row}: '{value}' is not a language of this system. Write en or ar."
+  "row_not_a_language": "Row {row}: '{value}' is not a language of this system. Write en or ar.",
+  "identity_reused_title": "Sign-in refused: {email}",
+  "identity_reused_text": "Someone signed in as {email} with a different Google account from the one that belongs to this person, so the account here was not opened. If the address was given to somebody new, they need another address to sign in here, because the account keeps this one."
 }

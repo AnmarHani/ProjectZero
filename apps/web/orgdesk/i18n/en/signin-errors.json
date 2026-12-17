@@ -1,0 +1,6 @@
+{
+  "identity_reused": "The account with this address belongs to a different Google account, so it was not opened. The org admins were told. Ask {contact} how you can sign in.",
+  "domain_not_allowed": "This Google account is not on {domain}. Use your work account.",
+  "account_not_allowed": "This Google account does not belong to the organization. Use your work account.",
+  "org_admin": "an org admin"
+}

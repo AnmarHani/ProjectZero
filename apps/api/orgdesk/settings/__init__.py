@@ -53,3 +53,5 @@ def extend(settings):
     settings["TRUSTED_PROXIES"] = networks(os.environ.get("TRUSTED_PROXIES", ""))
     settings["OD_BACKUP_TARGET"] = os.environ.get("OD_BACKUP_TARGET", "")
     settings["OD_INVITATION_DAYS"] = int(os.environ.get("OD_INVITATION_DAYS") or 7)
+    domains = os.environ.get("OD_GOOGLE_DOMAINS", "").lower().split(",")
+    settings["OD_GOOGLE_DOMAINS"] = [domain.strip() for domain in domains if domain.strip()]

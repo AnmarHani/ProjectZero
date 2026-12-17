@@ -116,6 +116,10 @@ class GoogleOAuthProvider(OauthAdapter):
             )
         user_data = {
             "email": user_info_response.get("email"),
+            # ORGDESK-PATCH(P3) begin
+            "email_verified": user_info_response.get("verified_email"),
+            "hd": user_info_response.get("hd"),
+            # ORGDESK-PATCH(P3) end
             "user": {
                 "avatar": user_info_response.get("picture"),
                 "first_name": user_info_response.get("given_name"),

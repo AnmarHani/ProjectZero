@@ -142,12 +142,14 @@ def sign_in(email=SARA):
 
 
 @pytest.fixture
-def google(monkeypatch):
+def google(monkeypatch, settings):
     """`google("sara@example.com")`: comes back from Google with this address. Returns where the browser is sent."""
     configure(IS_GOOGLE_ENABLED="1", GOOGLE_CLIENT_ID="id", GOOGLE_CLIENT_SECRET="x")
+    settings.OD_GOOGLE_DOMAINS = ["example.com", "example.org"]
 
     def come_back(email, verified=True):
-        told = {"email": email, "verified_email": verified, "id": uuid.uuid4().hex, "given_name": "Sara"}
+        told = {"email": email, "verified_email": verified, "id": email.lower(), "hd": "example.com"}
+        told["given_name"] = "Sara"
         monkeypatch.setattr(GoogleOAuthProvider, "get_user_token", lambda *args, **kwargs: {"access_token": "x"})
         monkeypatch.setattr(GoogleOAuthProvider, "get_user_response", lambda *args: told)
         client = browser()

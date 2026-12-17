@@ -19,6 +19,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 - **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
 - **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted. An open invitation is not a use: a group that is gone by the first sign-in is left out.
 - **Memberships in Plane** follow from grants. Only `org/projector.py` writes `workspace_members` and `project_members`, and once a minute it undoes what anything else wrote there.
+- **Which account a sign-in opens** is decided only in `org/identity.py`: by the permanent ID of the provider, and by a verified address on an approved domain the first time.
 - **A department's queue** (`req/queues.py`) is a project without members. Nothing of Plane's may show it, so whatever reads it asks who may open the request.
 - **Say no with `OdError`** or one of its kinds. What a person may not know about is `NotFound()`, as if it did not exist.
 - **Every change of access or settings** writes to the audit log: `audit.register_action`, then `audit.record` or `ch.audit`. IDs and setting names only, never a title or a text.
