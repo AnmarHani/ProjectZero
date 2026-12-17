@@ -4,14 +4,12 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from django.utils import timezone
 
 from orgdesk.items import meetings
 from orgdesk.items.meeting_models import Meeting
-from orgdesk.org import access, changes
-from orgdesk.org.models import ItemAccess
+from orgdesk.org import access
 from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import give, lend
 from plane.db.models import Issue, Project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -65,10 +63,7 @@ def read(user, *ids):
 def test_emergency_access_opens_nothing_here(web, make_user):
     """Only the page of the item shows it, and records each time."""
     meeting, admin = make_meeting(item(web), people=[PERSON]), make_user("admin@example.com")
-    give(admin, "org_admin", ORG)
-    with changes.automatic():
-        until = timezone.now() + timedelta(hours=1)
-        ItemAccess.objects.create(issue=meeting, user=admin, reason="x", expires_at=until)
+    lend(admin, meeting.id)
     assert access.can_open(admin.id, meeting.id)
     assert read(admin, meeting.id).json() == {"meetings": {}}
 

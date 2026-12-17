@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import uuid
-from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -11,10 +10,9 @@ from orgdesk.core import i18n
 from orgdesk.core.audit import read
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.items.field_models import Field, FieldOption, FieldRole, Value
-from orgdesk.org import access, changes, roles
-from orgdesk.org.models import ItemAccess
+from orgdesk.org import access, roles
 from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import ORG, give, lend
 from plane.db.models import FileAsset, Issue, Project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-08.4")]
@@ -178,10 +176,7 @@ class TestLimits:
         """Only the page of the item shows it, and records each time."""
         text, admin = field(), make_user("admin@example.com")
         save(web.huda, web.item, {text: "MARKER"})
-        with changes.automatic():
-            ItemAccess.objects.create(
-                issue=web.item, user=admin, reason="x", expires_at=timezone.now() + timedelta(hours=1)
-            )
+        lend(admin, web.item.id)
         assert access.can_open(admin.id, web.item.id)
         assert load(admin, web.item).json() == {"values": {}}
         assert refusal(caller(admin)("PUT", f"items/{web.item.id}/values/", {text: "b"})) == (404, "not_found")

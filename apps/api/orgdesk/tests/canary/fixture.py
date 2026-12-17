@@ -145,6 +145,8 @@ def _fields(canary):
     fill(canary.item_b, field("item_b", "relation", project=canary.project_b), str(canary.item_a.id))
     field("field_department", department=canary.department)
     return open_field, limited
+
+
 def _meeting(canary):
     """The item of project A is a Meeting that was cancelled."""
 
