@@ -171,6 +171,7 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "GET api/workspaces/<str:slug>/members/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "PATCH api/workspaces/<str:slug>/members/<uuid:pk>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
+    ("org_admin_no_other_grant", "GET api/od/overview/"): "FR-04.8: how many tasks and members every project has",
     ("org_admin_no_other_grant", "GET api/od/groups/<uuid:group_id>/usage/"): _USES_OF_A_GROUP,
     ("org_admin_no_other_grant", "DELETE api/od/groups/<uuid:group_id>/"): _USES_OF_A_GROUP,
     ("requester", "POST api/od/requests/"): "The only one who may send the request type",

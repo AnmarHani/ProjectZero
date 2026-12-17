@@ -29,6 +29,7 @@ _ALL_GROUPS = {"department_a: department", "department_b: department", "group: g
 NAMED_THERE = {
     # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
     ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
+    ("org_admin_no_other_grant", "GET api/od/overview/"): {"item_a: project name", "item_b: project name"},
     # FR-03.5: who decides about access or request types anywhere chooses among all groups and departments.
     ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
