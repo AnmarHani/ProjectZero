@@ -64,6 +64,16 @@ class DraftIssueCreateSerializer(BaseSerializer):
             "updated_at",
         ]
 
+    # ORGDESK-PATCH(P8) begin
+    def get_fields(self):
+        # A parent in another project is refused like one that does not exist.
+        fields = super().get_fields()
+        for name in ("parent", "parent_id"):
+            fields[name].queryset = Issue.objects.filter(project_id=self.context.get("project_id"))
+        return fields
+
+    # ORGDESK-PATCH(P8) end
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         assignee_ids = self.initial_data.get("assignee_ids")

@@ -18,6 +18,7 @@ from plane.db import models as plane
 from plane.license.models import Instance
 
 SLUG = "northwind"
+AUTHORS = {"a": "member", "b": "member_of_another_project"}
 
 
 @dataclass
@@ -64,21 +65,40 @@ def build_canary():
         instance_name="x", instance_id="x", current_version="1", last_checked_at=timezone.now(), is_setup_done=True
     )
     canary = Canary(plane.Workspace.objects.create(name="Northwind", slug=SLUG, owner=owner))
-    for side, name in {"a": "member", "b": "member_of_another_project"}.items():
+    for side, name in AUTHORS.items():
         author = employee(canary, name)
         with impersonate(author):  # Plane writes the signed-in person into each row
             canary.ids[side], item = _project(canary, side, author)
         setattr(canary, f"project_{side}", item.project)
         setattr(canary, f"item_{side}", item)
-    # One relation between the projects. Plane shows the item on its other side to people who may not open it.
-    plane.IssueRelation.objects.create(
-        issue=canary.item_b, related_issue=canary.item_a, relation_type="blocked_by", project=canary.project_b
-    )
+    _relation(canary, "b", "a", "blocked_by", "blocking")
+    _relation(canary, "a", "b", "relates_to", "relates_to")
     canary.ids["q"] = _queue(canary, owner)
     request_type = str(_request_type(canary).id)
     for ids in canary.ids.values():  # There is only one, and everybody asks for it.
         ids.request_type = request_type
     return canary
+
+
+def _relation(canary, side, other, kind, inverse):
+    """A relation that the author of one project made to the item of the other. Plane writes it into the history of both
+    items, each time under the project where it was made, with the number of the item at the other end."""
+    item, related = getattr(canary, f"item_{side}"), getattr(canary, f"item_{other}")
+    inside, author = {"project": item.project}, canary.people[AUTHORS[side]]
+    with impersonate(author):
+        plane.IssueRelation.objects.create(issue=item, related_issue=related, relation_type=kind, **inside)
+        for issue, named, key, field in ((item, related, other, kind), (related, item, side, inverse)):
+            plane.IssueActivity.objects.create(
+                issue=issue,
+                actor=author,
+                verb="updated",
+                field=field,
+                old_value="",
+                new_value=canary.mark(f"item_{key}", f"number, in the history of a related item ({field})"),
+                old_identifier=named.id,
+                epoch=1,
+                **inside,
+            )
 
 
 def _queue(canary, owner):

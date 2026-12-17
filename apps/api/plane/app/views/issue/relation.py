@@ -18,6 +18,8 @@ from rest_framework.response import Response
 from rest_framework import status
 
 # Module imports
+from orgdesk.core import hooks  # ORGDESK-PATCH(P8)
+from orgdesk.core.errors import not_found_response  # ORGDESK-PATCH(P8)
 from .. import BaseViewSet
 from plane.app.serializers import IssueRelationSerializer, RelatedIssueSerializer
 from plane.app.permissions import ProjectEntityPermission, issue_hidden_from_guest
@@ -190,6 +192,7 @@ class IssueRelationViewSet(BaseViewSet):
                 ),
             )
         ).distinct()
+        queryset = hooks.call("visible_issues", queryset, request.user, default=queryset)  # ORGDESK-PATCH(P8)
 
         # Fields
         fields = [
@@ -262,6 +265,12 @@ class IssueRelationViewSet(BaseViewSet):
         if not issue_in_project(issue_id, slug, project_id):
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
 
+        # ORGDESK-PATCH(P8) begin
+        # An item that the person cannot open is refused like one that does not exist.
+        if not hooks.call("all_visible", issues, request.user, default=True):
+            return not_found_response(request)
+        # ORGDESK-PATCH(P8) end
+
         # Scope to workspace to prevent cross-tenant IDOR
         # Relations can cross projects so only workspace scope is enforced
         issues = list(
@@ -324,6 +333,11 @@ class IssueRelationViewSet(BaseViewSet):
         # participant's project may remove them.
         if not issue_in_project(issue_id, slug, project_id):
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        # ORGDESK-PATCH(P8) begin
+        if not hooks.call("all_visible", [related_issue], request.user, default=True):
+            return not_found_response(request)
+        # ORGDESK-PATCH(P8) end
 
         issue_relations = IssueRelation.objects.filter(
             workspace__slug=slug,

@@ -60,6 +60,14 @@ def viewer(canary):
 
 
 @persona
+def member_of_both_projects(canary):
+    """Sees both ends of the relations between them."""
+    user, _ = _in_project_a(canary, "member_of_both_projects", "member")
+    give(user, "member", {"project": canary.project_b.id})
+    return sign_in(user)
+
+
+@persona
 def removed_from_project(canary):
     user, grant = _in_project_a(canary, "removed_from_project", "project_manager")
     take(grant)

@@ -12,6 +12,7 @@ from django.db import IntegrityError
 from rest_framework import serializers
 
 # Module imports
+from orgdesk.core import hooks  # ORGDESK-PATCH(P8)
 from .base import BaseSerializer, DynamicBaseSerializer
 from .asset import validate_uploaded_file
 from .user import UserLiteSerializer
@@ -122,6 +123,11 @@ class IssueCreateSerializer(BaseSerializer):
         # is_draft is set when a work item is created, not changed afterwards.
         if self.instance is not None:
             fields["is_draft"].read_only = True
+        # ORGDESK-PATCH(P8) begin
+        # A parent in another project is refused like one that does not exist.
+        for name in ("parent", "parent_id"):
+            fields[name].queryset = Issue.objects.filter(project_id=self.context.get("project_id"))
+        # ORGDESK-PATCH(P8) end
         return fields
 
     def to_representation(self, instance):
@@ -410,6 +416,17 @@ class IssueLabelSerializer(BaseSerializer):
         read_only_fields = ["workspace", "project"]
 
 
+# ORGDESK-PATCH(P8) begin
+def visible_relations(relations):
+    return hooks.call("visible_relations", relations, default=relations)
+
+
+class VisibleRelationsSerializer(serializers.ListSerializer):
+    def to_representation(self, data):
+        return super().to_representation(visible_relations(data))
+
+
+# ORGDESK-PATCH(P8) end
 class IssueRelationSerializer(BaseSerializer):
     id = serializers.UUIDField(source="related_issue.id", read_only=True)
     project_id = serializers.PrimaryKeyRelatedField(source="related_issue.project_id", read_only=True)
@@ -426,6 +443,7 @@ class IssueRelationSerializer(BaseSerializer):
 
     class Meta:
         model = IssueRelation
+        list_serializer_class = VisibleRelationsSerializer  # ORGDESK-PATCH(P8)
         fields = [
             "id",
             "project_id",
@@ -466,6 +484,7 @@ class RelatedIssueSerializer(BaseSerializer):
 
     class Meta:
         model = IssueRelation
+        list_serializer_class = VisibleRelationsSerializer  # ORGDESK-PATCH(P8)
         fields = [
             "id",
             "project_id",
@@ -887,7 +906,7 @@ class IssueListDetailSerializer(serializers.Serializer):
         if self.expand:
             if "issue_relation" in self.expand:
                 relations = []
-                for relation in instance.issue_relation.all():
+                for relation in visible_relations(instance.issue_relation.all()):  # ORGDESK-PATCH(P8)
                     related_issue = relation.related_issue
                     # If the related issue is deleted, skip it
                     if not related_issue:
@@ -912,7 +931,7 @@ class IssueListDetailSerializer(serializers.Serializer):
 
             if "issue_related" in self.expand:
                 related = []
-                for relation in instance.issue_related.all():
+                for relation in visible_relations(instance.issue_related.all()):  # ORGDESK-PATCH(P8)
                     issue = relation.issue
                     # If the related issue is deleted, skip it
                     if not issue:

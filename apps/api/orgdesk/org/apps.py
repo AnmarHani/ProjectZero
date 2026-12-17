@@ -16,10 +16,13 @@ class OrgConfig(OdAppConfig):
 
         from orgdesk.core import hooks
         from orgdesk.org import access, changes, projector, roles
+        from orgdesk.org.access import plane_filters
         from plane.celery import app
 
         hooks.register("can", access.can)
         hooks.register("can_open", access.can_open)
+        for name in ("visible_issues", "all_visible", "visible_relations", "visible_activity"):
+            hooks.register(name, getattr(plane_filters, name))
         post_migrate.connect(roles.seed, sender=self)
         changes.before_commit(lambda ch: projector.project(ch.affected_users))
 

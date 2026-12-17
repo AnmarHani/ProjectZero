@@ -15,6 +15,6 @@ Run it with `deployments/orgdesk/test-api.sh ours orgdesk/tests/canary` (about f
 
 **Add an address.** Nothing to do when its parameters are known. Otherwise the run stops and says which one to describe in `calls.py`: `PARAMETERS`, `PK` or `SPECIAL`. Add query strings to `QUERIES` and bodies to `BODIES`.
 
-**Add a relation between projects.** Create it in `build_canary()`, after both projects. A person on one side must not see the item on the other side.
+**Add a relation between projects.** Call `_relation()` in `build_canary()`, after both projects. It also writes the history of both items. A person on one side must not see the item on the other side.
 
 **When a leak stays for now.** Add a line to `KNOWN` in `allow.py` with the ticket that closes it. The test fails when the leak is gone, so the line cannot be forgotten. An answer that is meant to depend on closed projects, such as a count for admins, goes into `COUNT_ROUTES` in `calls.py` with the reason. If a requirement lets it show a field of them, such as the name, that field goes into `NAMED_THERE` in `allow.py` as well.

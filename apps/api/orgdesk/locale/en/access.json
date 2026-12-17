@@ -10,6 +10,7 @@
   "wrong_permission": "Some of the chosen permissions belong to another kind of place or need a higher level. Remove them or raise the level.",
   "wrong_place": "This role is for another kind of place. Choose a role made for this one.",
   "organization": "The whole organization",
+  "private_item": "a private item",
   "reason_required": "This gives you more access than you have now. Say why. The reason is kept in the audit log and sent to the managers concerned.",
   "cannot_grant_more_than_you_hold": "This role allows more than you may do here, so you cannot give it. Choose another role or ask an org admin.",
   "role_holds_more_than_you": "You do not hold all of these permissions where the role applies, so you cannot add them. Ask an org admin.",

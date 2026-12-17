@@ -10,6 +10,7 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
+from orgdesk.core import hooks  # ORGDESK-PATCH(P8)
 from .base import BaseAPIView
 from plane.app.permissions import ROLE
 from plane.db.models import Issue, IssueRelation
@@ -107,6 +108,11 @@ class IssueSearchEndpoint(BaseAPIView):
         sub_issue = request.query_params.get("sub_issue", "false")
         target_date = request.query_params.get("target_date", True)
         issue_id = request.query_params.get("issue_id", False)
+        # ORGDESK-PATCH(P8) begin
+        # An item that the person cannot open counts as none, like one that does not exist.
+        if issue_id and not hooks.call("all_visible", [issue_id], request.user, default=True):
+            issue_id = False
+        # ORGDESK-PATCH(P8) end
 
         # Guests only see issues they created unless guest_view_all_features
         issues = Issue.issue_objects.filter(

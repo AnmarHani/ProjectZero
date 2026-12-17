@@ -44,7 +44,7 @@ class IntakeIssueSerializer(BaseSerializer):
     def validate_duplicate_to(self, value):
         # A duplicate can only be a work item of the intake's own project
         if value and value.project_id != self.instance.project_id:
-            raise serializers.ValidationError("Work item must belong to the same project")
+            self.fields["duplicate_to"].fail("does_not_exist", pk_value=value.pk)  # ORGDESK-PATCH(P8)
         return value
 
     def validate(self, attrs):

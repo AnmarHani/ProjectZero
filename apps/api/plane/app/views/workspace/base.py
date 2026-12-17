@@ -32,6 +32,7 @@ from plane.app.permissions import (
 )
 
 # Module imports
+from orgdesk.core import hooks  # ORGDESK-PATCH(P8)
 from plane.app.serializers import WorkSpaceSerializer, WorkspaceThemeSerializer
 from plane.app.views.base import BaseAPIView, BaseViewSet
 from plane.app.views.workspace.user import _visible_issues_q
@@ -361,6 +362,11 @@ class ExportWorkspaceUserActivityEndpoint(BaseAPIView):
             created_at__date=request.data.get("date"),
             actor_id=user_id,
         ).select_related("actor", "workspace", "issue", "project")[:10000]
+        # ORGDESK-PATCH(P8) begin
+        user_activities = hooks.call(
+            "visible_activity", user_activities, request.user, default=user_activities
+        )
+        # ORGDESK-PATCH(P8) end
 
         header = [
             "Actor name",
