@@ -7,6 +7,7 @@ from django.db import transaction
 from django.test import RequestFactory
 
 from orgdesk.core.errors import not_found_response
+from orgdesk.core.job_models import Job
 from orgdesk.org import changes
 from orgdesk.org.gate.decisions import decision_for
 from orgdesk.org.gate.disabled import P
@@ -14,7 +15,7 @@ from orgdesk.org.models import Department
 from orgdesk.tests.canary.allow import ALLOW, KNOWN, NAMED_THERE
 from orgdesk.tests.canary.calls import BROKEN, SKIPPED, swept_routes
 from orgdesk.tests.canary.sweep import ask, leaks
-from plane.db.models import ProjectMember
+from plane.db.models import Notification, ProjectMember
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-03")]
 
@@ -89,6 +90,22 @@ def test_a_closed_request_looks_like_one_that_does_not_exist(canary, answers):
             assert (answer.status, answer.body) == (404, body) or is_asked and answer.status == 200, (person, call)
     names = {f"{method} {route}" for route, method, _ in swept_routes() if route.startswith("api/od/requests/<")}
     assert asked == {name: set(requests) for name in names}, "each address for each request"
+
+
+@pytest.mark.fr("FR-14.2")
+def test_a_notice_holds_nothing_that_was_written_in_a_request(canary):
+    """Nor does the email. Of the markers they have only the names of types and steps, each for who may read it."""
+    ours = Notification.objects.filter(data__od__kind__startswith="request.").select_related("receiver")
+    stored = [(row.receiver.email, str([row.title, row.data])) for row in ours]
+    stored += [(job.payload["to"], str(job.payload)) for job in Job.objects.filter(kind="core.email")]
+    person_with = {user.email: name for name, user in canary.people.items()}
+    shown = {(person_with[to], marker) for to, text in stored for marker in canary.markers if marker in text}
+    assert {canary.fields[marker] for _, marker in shown} == {
+        "type_published: request type",
+        "request_waiting: request type with steps",
+        "request_waiting: first step",
+    }
+    assert [pair for pair in shown if pair[0] not in ALLOW[canary.markers[pair[1]]]] == []
 
 
 def test_no_call_breaks_the_server(answers):

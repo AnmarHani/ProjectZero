@@ -69,6 +69,8 @@ def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, par
     link = {"address": f"/{workspace.slug}/notifications/", "label_key": "notices.open_inbox"}
     if about_item and open and open["type"] == "work_item":
         link = {"address": f"/{workspace.slug}/projects/{place_id}/issues/{item_id}/", "label_key": "notices.open_item"}
+    if open and open["type"] == "request":
+        link = {"address": f"/{workspace.slug}/browse/{open['number']}/", "label_key": "notices.open_request"}
     if open and open["type"] == "personal_task":
         link = {"address": f"/{workspace.slug}/{open['page']}", "label_key": "notices.open_task"}
     chosen = {}

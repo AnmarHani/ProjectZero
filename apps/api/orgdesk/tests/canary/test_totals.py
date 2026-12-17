@@ -19,7 +19,7 @@ from orgdesk.req.content.comments import PRIVATE
 from orgdesk.req.models import Request, Status
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
-from plane.db.models import IssueComment, Project
+from plane.db.models import IssueComment, Notification, Project
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-03")]
 
@@ -50,7 +50,9 @@ def _remove_request(request_id):
 
 
 def _remove_private_note(request_id):
+    """With what people were told of it."""
     assert IssueComment.objects.filter(issue=request_id, access=PRIVATE).delete() == 1
+    Notification.objects.filter(entity_identifier=request_id, title__contains="private note").delete()
 
 
 @pytest.fixture(scope="module")
@@ -88,7 +90,7 @@ def without_draft(canary, ask_without):
 
 @pytest.fixture(scope="module")
 def without_private_notes(canary, ask_without):
-    """Our answers about requests without the private note, for each request that has one."""
+    """Our answers about requests, and Plane's about notices, without the note of each request that has one."""
     ids = canary.ids["q"]
     notes = {
         "private_note": ids.request,
@@ -97,7 +99,7 @@ def without_private_notes(canary, ask_without):
     }
 
     def about_requests(call):
-        return call.route.startswith(("api/od/requests/", "api/od/me/"))
+        return call.route.startswith(("api/od/requests/", "api/od/me/")) or "/notifications/" in call.route
 
     return [ask_without(key, partial(_remove_private_note, id), about_requests) for key, id in notes.items()]
 

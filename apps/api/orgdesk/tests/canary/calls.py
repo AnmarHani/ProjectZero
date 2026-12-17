@@ -190,7 +190,9 @@ _HAS_ASKED = "They asked for something in this queue"
 _MAY_ASK = "They may send the request type"
 _RESOLVES = "They resolve what is asked for in this queue"
 _IS_ASKED = "They are asked to approve something in this queue"
+_IS_TOLD = "They were told of a request in this queue that they may open, and the bell counts it"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
+_BELL = "api/workspaces/<str:slug>/users/notifications/"
 _KNOWS_THE_NUMBER = "FR-04.11: they open the item with this number, or learn that there is none"
 _PRIVATE_ITEM = "Design 8.1: a Relation field says that there is an item they may not open, and nothing about it"
 _COMMANDS = (
@@ -234,6 +236,11 @@ COUNT_ROUTES = {
         )
     },
     ("requester", "GET api/od/me/requests/"): _HAS_ASKED,
+    **{
+        (person, f"GET {_BELL}{end}"): _IS_TOLD
+        for person in ("requester", "resolver", "department_manager", "approver")
+        for end in ("", "unread/")
+    },
     **{
         (person, "POST api/od/items/<str:number>/emergency-access/"): _KNOWS_THE_NUMBER
         for person in ("org_admin_no_other_grant", "emergency_access", "emergency_access_expired")

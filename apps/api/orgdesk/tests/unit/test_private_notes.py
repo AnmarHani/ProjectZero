@@ -174,7 +174,7 @@ def test_is_plane_s_row(desk, sent):  # noqa: F811
     for comment in (public, private):
         assert (comment.project, comment.workspace) == (desk.it.queue_project, desk.it.queue_project.workspace)
         assert comment.description.description_html == comment.comment_html
-    assert not Notification.objects.exists()
+    assert not Notification.objects.exclude(entity_name="od").exists()
 
 
 def test_others_hear_of_it(desk, sent, monkeypatch):  # noqa: F811

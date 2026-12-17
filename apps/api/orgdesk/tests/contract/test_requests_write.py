@@ -354,7 +354,7 @@ def test_what_is_recorded(desk):  # noqa: F811
         ("status", "draft", "open", desk.sara.id),
         ("status", "open", "cancelled", desk.sara.id),
     ]
-    assert not Notification.objects.exists()
+    assert not Notification.objects.exclude(entity_name="od").exists()
 
 
 def test_others_hear_of_it(desk, monkeypatch):  # noqa: F811

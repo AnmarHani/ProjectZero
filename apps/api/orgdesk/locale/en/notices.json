@@ -1,5 +1,6 @@
 {
   "open_item": "Open the work item",
+  "open_request": "Open the request",
   "open_inbox": "Open your inbox",
   "needs_action": "This notice asks you to act, so it cannot be switched off.",
   "open_task": "Open your personal tasks"

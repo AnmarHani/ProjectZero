@@ -340,7 +340,7 @@ def test_what_is_recorded(desk, sent, nour, heard):  # noqa: F811
         ("assignees", None, nours),
     ]
     assert ("priority", "none", "high") in history.values_list("field", "old_value", "new_value")
-    assert not Notification.objects.exists(), "nothing of Plane's tells anybody"
+    assert not Notification.objects.exclude(entity_name="od").exists(), "nothing of Plane's tells anybody"
     assert IssueAssignee.objects.get(issue=sent.pk).project == desk.it.queue_project
     assert not desk.it.queue_project.project_projectmember.exists()
 

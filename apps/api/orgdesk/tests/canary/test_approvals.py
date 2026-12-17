@@ -22,11 +22,13 @@ def _approve(user, assignment_id):
 
 @pytest.fixture(scope="module")
 def afterwards(canary, ask_all):
-    """What every kind of person gets from our addresses once `approver` has approved."""
+    """What every kind of person gets from our addresses, and from Plane's for notices, once `approver` has approved."""
     return ask_all(
         change=partial(_approve, canary.people["approver"], canary.ids["q"].assignment),
         # A new grant has another ID each time.
-        only=lambda person, call: call.route.startswith("api/od/") and call.name != "POST api/od/grants/",
+        only=lambda person, call: (
+            (call.route.startswith("api/od/") and call.name != "POST api/od/grants/") or "/notifications/" in call.route
+        ),
     )
 
 
