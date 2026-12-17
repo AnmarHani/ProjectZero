@@ -1,0 +1,12 @@
+{
+  "title": "Settings",
+  "pages": {
+    "departments": "Departments and groups",
+    "roles": "Roles and access",
+    "sign-in": "Sign-in",
+    "email": "Email",
+    "ai": "AI",
+    "audit-log": "Audit log",
+    "jobs": "Background jobs"
+  }
+}

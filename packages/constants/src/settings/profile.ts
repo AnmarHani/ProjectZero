@@ -51,7 +51,11 @@ export const PROFILE_SETTINGS: Record<
   },
 };
 
-export const PROFILE_SETTINGS_TABS: TProfileSettingsTabs[] = Object.keys(PROFILE_SETTINGS) as TProfileSettingsTabs[];
+// ORGDESK-PATCH(W15) begin: no access tokens, because their API does not check our permissions
+export const PROFILE_SETTINGS_TABS: TProfileSettingsTabs[] = (
+  Object.keys(PROFILE_SETTINGS) as TProfileSettingsTabs[]
+).filter((tab) => tab !== "api-tokens");
+// ORGDESK-PATCH(W15) end
 
 export const GROUPED_PROFILE_SETTINGS: Record<
   PROFILE_SETTINGS_CATEGORY,
@@ -63,5 +67,5 @@ export const GROUPED_PROFILE_SETTINGS: Record<
     PROFILE_SETTINGS["notifications"],
     PROFILE_SETTINGS["security"],
   ],
-  [PROFILE_SETTINGS_CATEGORY.DEVELOPER]: [PROFILE_SETTINGS["api-tokens"]],
+  [PROFILE_SETTINGS_CATEGORY.DEVELOPER]: [], // ORGDESK-PATCH(W15)
 };

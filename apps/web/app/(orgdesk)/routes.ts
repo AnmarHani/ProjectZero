@@ -12,6 +12,11 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/profile/:userId/personal-tasks", "./(orgdesk)/your-work/personal-tasks/page.tsx"),
         ]),
       ]),
+      layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
+        layout("./(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx", [
+          route(":workspaceSlug/settings/departments", "./(orgdesk)/settings/departments/page.tsx"),
+        ]),
+      ]),
     ]),
   ]),
 ];

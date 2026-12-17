@@ -5,7 +5,7 @@
  */
 
 // plane imports
-import type { TWorkspaceSettingsItem, TWorkspaceSettingsTabs } from "@plane/types";
+import type { TOrgdeskSettingsPage, TWorkspaceSettingsItem, TWorkspaceSettingsTabs } from "@plane/types"; // ORGDESK-PATCH(W15)
 import { EUserWorkspaceRoles } from "@plane/types";
 
 export enum WORKSPACE_SETTINGS_CATEGORY {
@@ -26,6 +26,17 @@ export const WORKSPACE_SETTINGS_CATEGORY_LABELS: Record<WORKSPACE_SETTINGS_CATEG
   [WORKSPACE_SETTINGS_CATEGORY.DEVELOPER]: "common.developer",
 };
 
+// ORGDESK-PATCH(W15) begin
+/** Plane's levels open none of these. Our server says who sees them, see `apps/web/orgdesk/settings/pages.ts`. */
+const orgdeskPage = (key: TOrgdeskSettingsPage): TWorkspaceSettingsItem => ({
+  key,
+  i18n_label: `od-settings:pages.${key}`,
+  href: `/settings/${key}`,
+  access: [],
+  highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/${key}/`,
+});
+// ORGDESK-PATCH(W15) end
+
 export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettingsItem> = {
   general: {
     key: "general",
@@ -45,7 +56,7 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     key: "billing-and-plans",
     i18n_label: "workspace_settings.settings.billing_and_plans.title",
     href: `/settings/billing`,
-    access: [EUserWorkspaceRoles.ADMIN],
+    access: [], // ORGDESK-PATCH(W15)
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/billing/`,
   },
   export: {
@@ -59,9 +70,18 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
     key: "webhooks",
     i18n_label: "workspace_settings.settings.webhooks.title",
     href: `/settings/webhooks`,
-    access: [EUserWorkspaceRoles.ADMIN],
+    access: [], // ORGDESK-PATCH(W15): its addresses are off, because a webhook sends out what its maker may not read
     highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/webhooks/`,
   },
+  // ORGDESK-PATCH(W15) begin
+  departments: orgdeskPage("departments"),
+  roles: orgdeskPage("roles"),
+  "sign-in": orgdeskPage("sign-in"),
+  email: orgdeskPage("email"),
+  ai: orgdeskPage("ai"),
+  "audit-log": orgdeskPage("audit-log"),
+  jobs: orgdeskPage("jobs"),
+  // ORGDESK-PATCH(W15) end
 };
 
 export const WORKSPACE_SETTINGS_ACCESS = Object.fromEntries(
@@ -72,8 +92,16 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
   [WORKSPACE_SETTINGS_CATEGORY.ADMINISTRATION]: [
     WORKSPACE_SETTINGS["general"],
     WORKSPACE_SETTINGS["members"],
-    // ORGDESK-PATCH(W15): no billing
+    // ORGDESK-PATCH(W15) begin, without billing
+    WORKSPACE_SETTINGS["departments"],
+    WORKSPACE_SETTINGS["roles"],
+    WORKSPACE_SETTINGS["sign-in"],
+    WORKSPACE_SETTINGS["email"],
+    WORKSPACE_SETTINGS["ai"],
     WORKSPACE_SETTINGS["export"],
+    WORKSPACE_SETTINGS["audit-log"],
+    WORKSPACE_SETTINGS["jobs"],
+    // ORGDESK-PATCH(W15) end
   ],
   [WORKSPACE_SETTINGS_CATEGORY.FEATURES]: [],
   [WORKSPACE_SETTINGS_CATEGORY.DEVELOPER]: [WORKSPACE_SETTINGS["webhooks"]],

@@ -12,12 +12,12 @@ import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view
 import { getWorkspaceActivePath, pathnameToAccessKey } from "@/components/settings/helper";
 import { SettingsMobileNav } from "@/components/settings/mobile/nav";
 // plane imports
-import { WORKSPACE_SETTINGS_ACCESS } from "@plane/constants";
-import type { EUserWorkspaceRoles } from "@plane/types";
+import { WORKSPACE_SETTINGS } from "@plane/constants"; // ORGDESK-PATCH(W15)
 // components
 import { WorkspaceSettingsSidebarRoot } from "@/components/settings/workspace/sidebar";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
+import { useSettingsPages } from "@/orgdesk/settings/pages"; // ORGDESK-PATCH(W15)
 
 import type { Route } from "./+types/layout";
 
@@ -25,17 +25,16 @@ const WorkspaceSettingLayout = observer(function WorkspaceSettingLayout({ params
   // router
   const { workspaceSlug } = params;
   // store hooks
-  const { workspaceUserInfo, getWorkspaceRoleByWorkspaceSlug } = useUserPermissions();
+  const { workspaceUserInfo } = useUserPermissions();
+  const { canOpen, isLoading } = useSettingsPages(workspaceSlug); // ORGDESK-PATCH(W15)
   // next hooks
   const pathname = usePathname();
   // derived values
   const { accessKey } = pathnameToAccessKey(pathname);
-  const userWorkspaceRole = getWorkspaceRoleByWorkspaceSlug(workspaceSlug);
-
-  let isAuthorized: boolean | string = false;
-  if (pathname && workspaceSlug && userWorkspaceRole) {
-    isAuthorized = WORKSPACE_SETTINGS_ACCESS[accessKey]?.includes(userWorkspaceRole as EUserWorkspaceRoles);
-  }
+  // ORGDESK-PATCH(W15) begin
+  const page = Object.values(WORKSPACE_SETTINGS).find(({ href }) => href === accessKey);
+  const isAuthorized = isLoading || (!!page && canOpen(page));
+  // ORGDESK-PATCH(W15) end
 
   return (
     <>

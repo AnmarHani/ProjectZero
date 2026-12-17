@@ -1,0 +1,37 @@
+{
+  "departments": {
+    "title": "Departments",
+    "about": "The parts of the organization and who belongs to them.",
+    "add": "New department",
+    "rename": "Rename department",
+    "empty": "No departments yet"
+  },
+  "groups": {
+    "title": "Groups",
+    "about": "Any set of people, such as the ones who approve budgets.",
+    "add": "New group",
+    "rename": "Rename group",
+    "empty": "No groups yet"
+  },
+  "name_en": "Name in English",
+  "name_ar": "Name in Arabic",
+  "name_needed": "Enter a name in at least one language.",
+  "code": "Code",
+  "code_hint": "2 to 6 letters or digits. Every request number starts with it, as in IT-142. It cannot be changed later.",
+  "code_fixed": "The code cannot be changed.",
+  "code_wrong": "Use 2 to 6 letters or digits.",
+  "rename": "Rename",
+  "more": "More actions for {name}",
+  "add_person": "Add person",
+  "remove_person": "Remove {name}",
+  "nobody": "Nobody is in it yet.",
+  "no_match": "Nothing matches the search",
+  "delete": {
+    "title": "Delete group",
+    "text": "“{name}” will be deleted. Its members keep their accounts. This cannot be undone."
+  },
+  "could_not_load": "The list could not be loaded",
+  "not_saved": "The change was not saved",
+  "not_deleted": "The group was not deleted",
+  "try_again": "Check the connection and try again."
+}
