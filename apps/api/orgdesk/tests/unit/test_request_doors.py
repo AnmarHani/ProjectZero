@@ -21,6 +21,7 @@ UNSCOPED = {}
 # request and what decides about access.
 READS_ITEMS = {
     "core/notify.py": "The project of an item, after `can_open`, and the items of a project whose notices are deleted",
+    "ins/overview.py": "How many items each project has, without the queues, and nothing of what is in them",
     "org/gate/audit_actions.py": "The numbers of the items that Plane has deleted in a project of the caller",
 }
 MAY_READ_ITEMS = ("items/values.py", "org/access/", "req/content/", "req/service/")
