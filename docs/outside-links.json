@@ -308,10 +308,7 @@
     "file": "packages/i18n/src/locales/ar/common.json",
     "match": {
       "business": "any",
-      "contact sales": "any",
-      "talk to sales": "any",
-      "upgrade": "any",
-      "what's new": "any"
+      "upgrade": "any"
     },
     "reason": "The Arabic of the same texts. The English entry holds the count."
   },
@@ -340,8 +337,7 @@
   {
     "file": "packages/i18n/src/locales/ar/home.json",
     "match": {
-      "business": "any",
-      "star us": "any"
+      "business": "any"
     },
     "reason": "The Arabic of the same texts. The English entry holds the count."
   },
@@ -410,8 +406,7 @@
   {
     "file": "packages/i18n/src/locales/ar/wiki.json",
     "match": {
-      "pro": "any",
-      "upgrade": "any"
+      "pro": "any"
     },
     "reason": "The Arabic of the same texts. The English entry holds the count."
   },
@@ -472,8 +467,7 @@
   {
     "file": "packages/i18n/src/locales/ar/workspace-settings.json",
     "match": {
-      "example.com": "any",
-      "upgrade": "any"
+      "example.com": "any"
     },
     "reason": "The Arabic of the same texts. The English entry holds the count."
   },
@@ -483,13 +477,6 @@
       "upgrade": 1
     },
     "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
-  },
-  {
-    "file": "packages/i18n/src/locales/ar/workspace.json",
-    "match": {
-      "upgrade": "any"
-    },
-    "reason": "The Arabic of the same texts. The English entry holds the count."
   },
   {
     "file": "packages/i18n/src/types/keys.generated.ts",
