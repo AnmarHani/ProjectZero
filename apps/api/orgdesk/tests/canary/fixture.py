@@ -216,6 +216,16 @@ def _project(canary, side, author):
         title=private("notice"),
         data={"issue": {"id": str(issue.id), "name": private("notice, item"), "identifier": project.identifier}},
     )
+    plane.Notification.objects.create(
+        workspace=workspace,
+        project=project,
+        receiver=author,
+        sender="in_app:od",
+        entity_name="od",
+        entity_identifier=issue.id,
+        title=private("our notice"),
+        data={"od": {"kind": "x", "title": private("our notice, title"), "text": private("our notice, text")}},
+    )
     plane.ExporterHistory.objects.create(
         workspace=workspace,
         project=[project.id],

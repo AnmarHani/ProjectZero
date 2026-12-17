@@ -253,7 +253,6 @@ _add(
     "signed_in",
     W,
     {
-        "users/notifications/": "GET",
         "users/notifications/<uuid:pk>/": "PATCH",
         "users/notifications/<uuid:pk>/read/": "POST DELETE",
         "users/notifications/<uuid:pk>/archive/": "POST DELETE",

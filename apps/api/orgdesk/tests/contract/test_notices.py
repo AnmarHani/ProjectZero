@@ -1,0 +1,300 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+import json
+import uuid
+from datetime import timedelta
+
+import pytest
+from django.test import Client
+from django.utils import timezone
+
+from orgdesk.core import hooks, jobs, notify
+from orgdesk.core.job_models import Job
+from orgdesk.core.notify_models import NotifyPref
+from orgdesk.tests.unit.test_mail import relay, run_jobs_now  # noqa: F401
+from plane.db.models import EmailNotificationLog, Issue, Notification, Project, State, WorkspaceMember
+
+pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-14.2")]
+
+INBOX = "/api/workspaces/northwind/users/notifications/"
+PAGE = "?per_page=300&cursor=300:0:0"
+PREFERENCES = "/api/od/me/notification-preferences/"
+
+
+@pytest.fixture(autouse=True)
+def kinds(monkeypatch):
+    monkeypatch.setattr(notify, "KINDS", {})
+    notify.register_kind("place.news", about_item=False)
+    notify.register_kind("place.act", about_item=False, needs_action=True)
+    notify.register_kind("item.news")
+    notify.register_kind("item.act", needs_action=True)
+
+
+@pytest.fixture(autouse=True)
+def may_open(monkeypatch):
+    """The IDs of those who may open every item. None if nobody answers the question."""
+    allowed = set()
+    monkeypatch.setattr(hooks, "_hooks", {"can_open": lambda user_id, item_id: user_id in allowed})
+    return allowed
+
+
+@pytest.fixture
+def person(make_user, workspace):
+    def make(name, **kw):
+        user = make_user(f"{name}@example.com", first_name=name, **kw)
+        WorkspaceMember.objects.create(workspace=workspace, member=user, role=15)
+        user.client = Client()
+        user.client.force_login(user)
+        return user
+
+    return make
+
+
+@pytest.fixture
+def sara(person):
+    return person("sara")
+
+
+@pytest.fixture
+def item(workspace):
+    return make_item(workspace)
+
+
+def make_item(workspace, identifier="WEB"):
+    project = Project.objects.create(name=identifier, identifier=identifier, workspace=workspace, network=0)
+    state = State.objects.create(name="Todo", project=project, group="unstarted", default=True, color="#000")
+    return Issue.objects.create(name="New laptop", project=project, workspace=workspace, state=state)
+
+
+def tell(kind, *people, name="Omar", project="Website", **about):
+    texts = {"title_key": "emails.added_title", "text_key": "emails.added_body"}
+    notify.send(kind, [one.id for one in people], **texts, params={"name": name, "project": project}, **about)
+
+
+def inbox(user, query=PAGE):
+    data = user.client.get(INBOX + query).json()
+    return data["results"] if isinstance(data, dict) else data
+
+
+def switch(user, kind, in_app=True, email=True):
+    body = {"results": [{"kind": kind, "in_app": in_app, "email": email}]}
+    return user.client.put(PREFERENCES, json.dumps(body), "application/json")
+
+
+def waiting():
+    return Job.objects.filter(kind="core.email", state="queued")
+
+
+def test_a_notice_reaches_planes_inbox_in_the_readers_language(sara, person):
+    lina = person("lina", language="ar")
+    department = uuid.uuid4()
+    opens = {"type": "settings", "tab": "members"}
+    tell("place.news", sara, lina, place={"department": department}, open=opens)
+
+    row = Notification.objects.get(receiver=sara)
+    assert (row.entity_name, row.entity_identifier, row.project_id) == ("od", department, None)
+    [shown] = inbox(sara)
+    title = "You are now in Website"
+    text = "Omar added you to the project Website. You can open it now."
+    assert shown["data"]["od"] == {"kind": "place.news", "title": title, "text": text, "open": opens}
+    assert (shown["id"], shown["title"], shown["is_mentioned_notification"]) == (str(row.id), title, False)
+    assert inbox(lina)[0]["data"]["od"]["title"] == "تمت إضافتك إلى Website"
+
+
+def test_planes_list_count_and_marks_work_for_both_sorts_of_notice(sara, item):
+    plane = {"workspace": item.workspace, "receiver": sara, "entity_name": "issue", "entity_identifier": item.id}
+    Notification.objects.create(title="Plane's", sender="in_app:issue_activities:subscribed", **plane)
+    Notification.objects.create(title="Mention", sender="in_app:issue_activities:mentioned", **plane)
+    tell("place.news", sara, project="One")
+    tell("place.news", sara, project="Two")
+    ours, oldest = "You are now in Two", "Plane's"
+
+    def titles(query):
+        return [row["title"] for row in inbox(sara, query)]
+
+    def agree():
+        unread = sara.client.get(INBOX + "unread/").json()["total_unread_notifications_count"]
+        return unread == len(titles(PAGE + "&read=false"))
+
+    for query in ("", PAGE):
+        assert titles(query) == [ours, "You are now in One", oldest]
+    assert agree()
+    assert titles(PAGE + "&mentioned=true") == ["Mention"]
+    assert titles(PAGE + "&type=assigned") == []
+    assert titles("?per_page=1&cursor=1:1:0") == ["You are now in One"]
+
+    address = f"{INBOX}{Notification.objects.get(title=ours).id}/"
+    assert sara.client.post(address + "read/").json()["data"]["od"]["title"] == ours
+    assert titles(PAGE + "&read=true") == [ours]
+    assert len(titles(PAGE + "&read=false")) == 2 and agree()
+    later = json.dumps({"snoozed_till": (timezone.now() + timedelta(days=1)).isoformat()})
+    sara.client.patch(address, later, "application/json")
+    assert titles(PAGE + "&snoozed=true") == [ours]
+    sara.client.post(address + "archive/")
+    assert titles(PAGE + "&archived=true") == [ours]
+    assert titles(PAGE) == ["You are now in One", oldest] and agree()
+    sara.client.post(INBOX + "mark-all-read/")
+    assert titles(PAGE + "&read=false") == [] and agree()
+
+
+def test_only_the_receiver_sees_it(sara, person, make_user):
+    tell("place.news", sara)
+    assert inbox(person("omar")) == inbox(person("lina"), "") == []
+    stranger = Client()
+    stranger.force_login(make_user("stranger@example.com"))
+    assert stranger.get(INBOX).status_code == 403
+    assert Client().get(INBOX).status_code == 401
+
+
+@pytest.mark.fr("FR-14.3")
+def test_a_kind_can_be_switched_off(sara, person):
+    omar = person("omar")
+    assert switch(sara, "place.news", in_app=False, email=False).status_code == 200
+    assert switch(omar, "place.news", email=False).status_code == 200
+    tell("place.news", sara, omar)
+    assert not waiting().exists()
+    assert [row.receiver_id for row in Notification.objects.all()] == [omar.id]
+
+    switch(sara, "place.news", in_app=False)
+    tell("place.news", sara)
+    assert inbox(sara) == [] and waiting().count() == 1
+
+
+@pytest.mark.fr("FR-14.3")
+def test_a_kind_that_needs_action_cannot_be_switched_off(sara):
+    both = [{"kind": kind, "in_app": False, "email": False} for kind in ("place.news", "place.act")]
+    response = sara.client.put(PREFERENCES, json.dumps({"results": both}), "application/json")
+    assert (response.status_code, response.json()["code"]) == (422, "notice_needs_action")
+    assert response.json()["details"] == {"kind": "place.act"}
+    assert not NotifyPref.objects.exists(), "all of it is saved or nothing"
+
+    NotifyPref.objects.create(user=sara, kind="place.act", in_app=False, email=False)
+    tell("place.act", sara)
+    assert len(inbox(sara)) == waiting().count() == 1
+
+
+@pytest.mark.fr("FR-14.3")
+def test_the_switches_are_the_persons_own(sara, person):
+    switch(sara, "item.news", email=False)
+    saved = sara.client.get(PREFERENCES).json()
+    assert saved["results"] == [
+        {"kind": "item.act", "needs_action": True, "in_app": True, "email": True},
+        {"kind": "item.news", "needs_action": False, "in_app": True, "email": False},
+        {"kind": "place.act", "needs_action": True, "in_app": True, "email": True},
+        {"kind": "place.news", "needs_action": False, "in_app": True, "email": True},
+    ]
+    assert sara.client.put(PREFERENCES, json.dumps(saved), "application/json").json() == saved
+    assert person("omar").client.get(PREFERENCES).json()["results"][1]["email"] is True
+    assert Client().get(PREFERENCES).status_code == 401
+    unknown = switch(sara, "no.such.kind")
+    assert (unknown.status_code, unknown.json()["code"]) == (422, "invalid")
+
+
+def test_updates_about_one_item_are_one_email_after_five_minutes(sara, item, may_open, relay):  # noqa: F811
+    may_open.add(sara.id)
+    tell("item.news", sara, item_id=item.id, open={"type": "work_item"}, name="Omar")
+    tell("item.news", sara, item_id=item.id, open={"type": "work_item"}, name="Lina")
+    assert len(inbox(sara)) == 2
+    wait = waiting().get().run_at - timezone.now()
+    assert timedelta(minutes=4) < wait <= timedelta(minutes=5)
+    jobs.run_due()
+    assert relay.sent == []
+
+    run_jobs_now()
+    [(_, recipients, message)] = relay.sent
+    text = message.get_body(("plain",)).get_content()
+    assert (recipients, message["Subject"]) == (["sara@example.com"], "You are now in Website")
+    assert text.count("You are now in Website") == 1
+    assert "Omar added you" in text and "Lina added you" in text
+    assert f"http://localhost:3000/northwind/projects/{item.project_id}/issues/{item.id}/" in text
+
+
+def test_different_notices_in_one_email_keep_their_titles(sara, relay):  # noqa: F811
+    tell("place.news", sara, project="<b>One</b>")
+    tell("place.news", sara, project="Two")
+    run_jobs_now()
+    [(_, _, message)] = relay.sent
+    lines = [line.strip() for line in message.get_body(("plain",)).get_content().splitlines() if line.strip()]
+    assert message["Subject"] == "You are now in Two"
+    start = lines.index("You are now in <b>One</b>")
+    assert lines[start + 1].startswith("Omar added you to the project <b>One</b>.")
+    assert lines[start + 2] == "You are now in Two"
+    assert "http://localhost:3000/northwind/notifications/" in lines
+
+
+def test_a_notice_that_needs_action_is_emailed_at_once(sara, item, may_open, relay):  # noqa: F811
+    may_open.add(sara.id)
+    tell("item.news", sara, item_id=item.id)
+    tell("item.act", sara, item_id=item.id)
+    jobs.run_due()
+    assert len(relay.sent) == 1
+
+
+@pytest.mark.fr("FR-04.13")
+def test_an_item_notice_goes_only_to_those_who_may_open_it(sara, person, item, may_open, monkeypatch):
+    omar = person("omar")
+    may_open.add(sara.id)
+    for kind in ("item.news", "item.act"):
+        tell(kind, sara, omar, item_id=item.id)
+    assert {row.receiver_id for row in Notification.objects.all()} == {sara.id}
+    assert {job.payload["to"] for job in waiting()} == {sara.email}
+
+    Notification.objects.all().delete()
+    waiting().delete()
+    monkeypatch.setattr(hooks, "_hooks", {})
+    tell("item.act", sara, omar, item_id=item.id)
+    assert not Notification.objects.exists() and not waiting().exists()
+
+
+def test_the_kind_says_whether_there_is_an_item_to_check(sara, item):
+    with pytest.raises(ValueError):
+        tell("place.news", sara, item_id=item.id)
+    with pytest.raises(ValueError):
+        tell("item.news", sara)
+    with pytest.raises(ValueError):
+        notify.register_kind("item.news")
+
+
+@pytest.mark.fr("FR-04.13")
+def test_the_email_is_dropped_when_access_ends_before_it_is_sent(sara, person, item, may_open, relay):  # noqa: F811
+    omar = person("omar")
+    may_open.update({sara.id, omar.id})
+    tell("item.news", sara, omar, item_id=item.id)
+    tell("place.news", sara)
+    may_open.remove(sara.id)
+    sara.is_active = False
+    sara.save()
+    run_jobs_now()
+    assert [recipients for _, recipients, _ in relay.sent] == [[omar.email]]
+    assert not waiting().exists()
+
+
+@pytest.mark.fr("FR-04.13")
+def test_forget_removes_what_a_person_was_told(sara, person, item, may_open):
+    omar = person("omar")
+    other = make_item(item.workspace, "OPS")
+    may_open.update({sara.id, omar.id})
+    project, department = {"project": item.project_id}, {"department": uuid.uuid4()}
+    for kind, about in {"item.news": {"item_id": item.id}, "place.news": {"place": project}}.items():
+        tell(kind, sara, omar, **about)
+    tell("item.news", sara, item_id=other.id)
+    tell("place.news", sara, place=department)
+    # Plane's own notice and email name the item too.
+    about = {"entity_name": "issue", "entity_identifier": item.id, "receiver": sara}
+    Notification.objects.create(title="x", sender="x", workspace=item.workspace, project=item.project, **about)
+    EmailNotificationLog.objects.create(triggered_by=omar, entity="issue", **about)
+
+    def left(user):
+        about = Notification.all_objects.filter(receiver=user).values_list("entity_identifier", flat=True)
+        emails = waiting().filter(payload__to=user.email)
+        return sorted(map(str, about)), sorted(job.payload["context"]["item"] or "" for job in emails)
+
+    notify.forget(sara.id, place=project)
+    assert left(sara) == (sorted([str(other.id), str(department["department"])]), ["", str(other.id)])
+    assert not EmailNotificationLog.all_objects.exists()
+    notify.forget(sara.id, place=department)
+    notify.forget(str(sara.id), item_id=str(other.id))
+    assert left(sara) == ([], [])
+    assert left(omar) == (sorted([str(item.id), str(item.project_id)]), ["", str(item.id)])
+    with pytest.raises(ValueError):
+        notify.forget(omar.id)
