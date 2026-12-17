@@ -47,7 +47,8 @@ def test_keeps_what_the_person_wrote(sara):
     }
     made = sara("post", body=task)
     assert made.status_code == 201
-    assert made.json() == {"id": made.json()["id"], **task, "done_at": None}
+    given = {key: made.json()[key] for key in ("id", "created_at")}
+    assert made.json() == {**task, **given, "done_at": None}
     assert sara("get").json() == {"results": [made.json()]}
 
     path = f"{made.json()['id']}/"

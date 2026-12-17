@@ -1,6 +1,17 @@
 /** SPDX-License-Identifier: AGPL-3.0-only */
 
+import { layout, route } from "@react-router/dev/routes";
 import type { RouteConfigEntry } from "@react-router/dev/routes";
 
-/** Pages that Plane does not have. */
-export const orgdeskRoutes: RouteConfigEntry[] = [];
+/** Pages that Plane does not have. Naming Plane's own layouts puts a page inside them, see `mergeRoutes`. */
+export const orgdeskRoutes: RouteConfigEntry[] = [
+  layout("./(all)/layout.tsx", [
+    layout("./(all)/[workspaceSlug]/layout.tsx", [
+      layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
+        layout("./(all)/[workspaceSlug]/(projects)/profile/[userId]/layout.tsx", [
+          route(":workspaceSlug/profile/:userId/personal-tasks", "./(orgdesk)/your-work/personal-tasks/page.tsx"),
+        ]),
+      ]),
+    ]),
+  ]),
+];

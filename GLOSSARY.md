@@ -57,7 +57,7 @@ Task, Issue or Request. It describes what a **Work item type** is for and does n
 A **Work item** that belongs to a **Project**.
 
 **Personal task**:
-A **Work item** that belongs to one **Person** and that nobody else can see.
+A private entry that belongs to one **Person** and that nobody else can see. It becomes a **Work item** when it is moved into a **Project**.
 _Avoid_: To-do, private task
 
 **Request**:

@@ -1,0 +1,36 @@
+{
+  "tab": "Personal tasks",
+  "only_you": "Only you can see your personal tasks. Managers and org admins cannot.",
+  "groups": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "next_7_days": "Next 7 days",
+    "later": "Later",
+    "no_date": "No date",
+    "done": "Done",
+    "all": "All personal tasks"
+  },
+  "show_done": "Show done tasks",
+  "add": "Add personal task",
+  "title": "Task title",
+  "press_enter": "Press Enter to add it and type the next one",
+  "mark_done": "Mark “{title}” as done",
+  "more": "More actions for “{title}”",
+  "checklist": "Checklist",
+  "checklist_progress": "{done} of {total} checklist items done",
+  "checklist_entry": "Checklist item",
+  "add_entry": "Add a checklist item",
+  "remove_entry": "Remove “{title}”",
+  "notes": "Notes",
+  "empty": {
+    "title": "Nothing here yet",
+    "text": "Add a task only you can see."
+  },
+  "delete": {
+    "title": "Delete personal task",
+    "text": "“{title}” will be deleted. It cannot be undone."
+  },
+  "could_not_load": "Your personal tasks could not be loaded",
+  "not_saved": "The change was not saved",
+  "try_again": "Check your connection and try again."
+}

@@ -7,10 +7,10 @@
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 // plane imports
-import { PROFILE_VIEWER_TAB, PROFILE_ADMINS_TAB } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Header, EHeaderVariant } from "@plane/blocks/layout";
 import { Tabs, TabsList, Tab } from "@makeplane/propel/components/tabs";
+import { useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs"; // ORGDESK-PATCH(W18)
 
 type Props = {
   isAuthorized: boolean;
@@ -22,7 +22,7 @@ export function ProfileNavbar(props: Props) {
   const { workspaceSlug, userId } = useParams();
   const pathname = usePathname();
 
-  const tabsList = isAuthorized ? [...PROFILE_VIEWER_TAB, ...PROFILE_ADMINS_TAB] : PROFILE_VIEWER_TAB;
+  const tabsList = useProfileTabs(userId?.toString(), isAuthorized); // ORGDESK-PATCH(W18)
   const activeTab = tabsList.find((tab) => pathname === `/${workspaceSlug}/profile/${userId}${tab.selected}`)?.key;
 
   return (

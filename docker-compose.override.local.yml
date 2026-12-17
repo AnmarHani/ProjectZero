@@ -1,8 +1,15 @@
 # Local use only. Loaded on top of docker-compose.yml through COMPOSE_FILE in .env, so
 # `docker compose up -d` is enough. Only the proxy is published, and only on this machine.
+x-api-env: &api-env
+  DJANGO_SETTINGS_MODULE: orgdesk.settings.production
+  WEB_URL: http://localhost:8080
+  TRUSTED_PROXIES: 127.0.0.1/32 172.16.0.0/12
+
 services:
   web:
     container_name: !reset null
+    environment:
+      WEB_ASSET_RATE_LIMIT: 200000
     restart: unless-stopped
     # Built on this machine, so a change shows without building the image again.
     # The build replaces this folder: run `docker compose restart web` after it.
@@ -10,6 +17,8 @@ services:
       - ./apps/web/build/client:/usr/share/caddy/html:ro
   admin:
     container_name: !reset null
+    environment:
+      ADMIN_ASSET_RATE_LIMIT: 200000
     restart: unless-stopped
     volumes:
       - ./apps/admin/build/client:/usr/share/caddy/html/god-mode:ro
@@ -20,6 +29,10 @@ services:
     container_name: !reset null
     restart: unless-stopped
     image: orgdesk-api
+    command: ./bin/docker-entrypoint-api-orgdesk.sh
+    environment:
+      <<: *api-env
+      GUNICORN_WORKERS: 1
     depends_on:
       - plane-mq
   worker:
@@ -28,17 +41,20 @@ services:
     command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -l info --concurrency=2"
     restart: unless-stopped
     image: orgdesk-api
+    environment: *api-env
     depends_on:
       - plane-mq
   beat-worker:
     container_name: !reset null
     restart: unless-stopped
     image: orgdesk-api
+    environment: *api-env
     depends_on:
       - plane-mq
   migrator:
     container_name: !reset null
     image: orgdesk-api
+    environment: *api-env
   live:
     container_name: !reset null
     restart: unless-stopped
@@ -66,5 +82,7 @@ services:
       SITE_ADDRESS: ":80"
       TRUSTED_PROXIES: 127.0.0.1/32
     restart: unless-stopped
+    volumes:
+      - ./apps/proxy/Caddyfile.orgdesk:/etc/caddy/Caddyfile:ro
     ports: !override
       - "127.0.0.1:8080:80"

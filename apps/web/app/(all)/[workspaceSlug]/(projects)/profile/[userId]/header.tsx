@@ -8,7 +8,7 @@
 import { observer } from "mobx-react";
 import { useParams, useRouter } from "next/navigation";
 import { ChevronDownOutline, RightSidePaneOutline, YourWorkOutline } from "@makeplane/propel/icons";
-import { PROFILE_VIEWER_TAB, PROFILE_ADMINS_TAB, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { IUserProfileProjectSegregation } from "@plane/types";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
@@ -23,6 +23,10 @@ import { ProfileIssuesFilter } from "@/components/profile/profile-issues-filter"
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
+// ORGDESK-PATCH(W18) begin
+import { PersonalTaskDisplayMenu } from "@/orgdesk/components/personal-tasks/display-menu";
+import { PERSONAL_TASKS, useProfileTabs } from "@/orgdesk/your-work/use-profile-tabs";
+// ORGDESK-PATCH(W18) end
 
 type TUserProfileHeader = {
   userProjectsData: IUserProfileProjectSegregation | undefined;
@@ -46,9 +50,9 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
     EUserPermissionsLevel.WORKSPACE
   );
 
-  if (!workspaceUserInfo) return null;
+  const tabsList = useProfileTabs(userId?.toString(), isAuthorized); // ORGDESK-PATCH(W18)
 
-  const tabsList = isAuthorized ? [...PROFILE_VIEWER_TAB, ...PROFILE_ADMINS_TAB] : PROFILE_VIEWER_TAB;
+  if (!workspaceUserInfo) return null;
 
   const userName = `${userProjectsData?.user_data?.first_name} ${userProjectsData?.user_data?.last_name}`;
 
@@ -72,7 +76,12 @@ export const UserProfileHeader = observer(function UserProfileHeader(props: TUse
         </Breadcrumbs>
       </Header.LeftItem>
       <Header.RightItem>
-        <div className="hidden md:flex md:items-center">{showProfileIssuesFilter && <ProfileIssuesFilter />}</div>
+        {/* ORGDESK-PATCH(W18) begin */}
+        <div className="hidden md:flex md:items-center">
+          {showProfileIssuesFilter && <ProfileIssuesFilter />}
+          {type === PERSONAL_TASKS.i18n_label && <PersonalTaskDisplayMenu />}
+        </div>
+        {/* ORGDESK-PATCH(W18) end */}
         <div className="flex gap-4 md:hidden">
           <Menu>
             <MenuTrigger

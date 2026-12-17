@@ -22,8 +22,8 @@ class PersonalTaskSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PersonalTask
-        fields = ("id", "title", "notes", "due_on", "priority", "checklist", "done", "done_at")
-        read_only_fields = ("done_at",)
+        fields = ("id", "title", "notes", "due_on", "priority", "checklist", "done", "created_at", "done_at")
+        read_only_fields = ("created_at", "done_at")
         extra_kwargs = {"notes": {"max_length": 20_000}}
 
     def validate(self, values):
