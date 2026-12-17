@@ -3,10 +3,12 @@
 import csv
 from datetime import UTC
 from itertools import batched
+from operator import itemgetter
 
 from django.db import transaction
 from django.http import StreamingHttpResponse
 from rest_framework import serializers
+from rest_framework.response import Response
 
 from orgdesk.core import audit, i18n
 from orgdesk.core.audit import read
@@ -78,6 +80,17 @@ class AuditView(BasePaginator, OdAPIView):
             default_per_page=50,
             max_per_page=100,
         )
+
+
+class AuditActionsView(OdAPIView):
+    """What the filter `action` takes, with its name in the language of the reader."""
+
+    access_rule = ORG_AUDIT_READ
+
+    def get(self, request):
+        locale = i18n.locale_of(request.user)
+        actions = [{"name": name, "label": i18n.t(f"audit.action.{name}", locale)} for name in audit.ACTIONS]
+        return Response({"results": sorted(actions, key=itemgetter("label"))})
 
 
 class AuditExportView(OdAPIView):

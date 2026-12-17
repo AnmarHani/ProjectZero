@@ -86,10 +86,10 @@ def deleted(sara, web):
 def ask():
     """The answer to one person, with the filters given."""
 
-    def run(viewer, status=200, **filters):
+    def run(viewer, path="", status=200, **filters):
         client = Client()
         client.force_login(viewer)
-        answer = client.get(URL, filters)
+        answer = client.get(f"{URL}{path}", filters)
         assert answer.status_code == status, answer.content
         return answer.json()
 
@@ -326,6 +326,17 @@ def test_every_action_and_every_key_has_its_texts(locale):
         texts[f"sentence.{name}"].format(**filled)
         assert {key for key in action.keys if f"key.{key}" not in texts} == set(), name
     assert {held for held in read.HOLDS.values() if f"thing.{held}" not in texts} == {"setting", "action"}
+
+
+def test_every_action_is_offered_as_a_filter(ask, huda, person):
+    def offered(reader):
+        return {each["name"]: each["label"] for each in ask(reader, "actions/")["results"]}
+
+    assert offered(huda).keys() == audit.ACTIONS.keys()
+    assert offered(huda)["grant.created"] == "Role given"
+    assert list(offered(huda).values()) == sorted(offered(huda).values())
+    assert offered(person("Nour", ("org_admin", ORG), language="ar"))["department.created"] == "إنشاء قسم"
+    assert ask(person("Omar"), "actions/", status=403)["code"] == "forbidden"
 
 
 def test_the_cost_does_not_grow_with_the_entries(ask, huda, person, web, django_assert_max_num_queries):

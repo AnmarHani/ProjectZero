@@ -28,6 +28,7 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/settings/sign-in", "./(orgdesk)/settings/sign-in/page.tsx"),
           route(":workspaceSlug/settings/email", "./(orgdesk)/settings/email/page.tsx"),
           route(":workspaceSlug/settings/ai", "./(orgdesk)/settings/ai/page.tsx"),
+          route(":workspaceSlug/settings/audit-log", "./(orgdesk)/settings/audit-log/page.tsx"),
           route(":workspaceSlug/settings/jobs", "./(orgdesk)/settings/jobs/page.tsx"),
         ]),
       ]),
