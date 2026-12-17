@@ -12,7 +12,7 @@ from django.db import connection
 from django.test import AsyncClient, Client
 from django.test.utils import CaptureQueriesContext
 
-from orgdesk.ai import budget, client, config, limits, prompts, sse, write
+from orgdesk.ai import budget, client, config, limits, prompts, sse
 from orgdesk.core import i18n
 from plane.license.models import Instance, InstanceConfiguration
 
@@ -24,7 +24,6 @@ IMPROVE = {"action": "improve", "text": TEXT}
 
 
 def put(**values):
-    config.ensure_keys()
     for key, value in values.items():
         InstanceConfiguration.objects.update_or_create(key=key, defaults={"value": value, "category": "AI"})
 
@@ -36,7 +35,7 @@ def sara(make_user):
 
 @pytest.fixture(autouse=True)
 def empty_line(monkeypatch):
-    monkeypatch.setattr(write, "ASK_AGAIN_SECONDS", 0.05)
+    monkeypatch.setattr(limits, "ASK_AGAIN_SECONDS", 0.05)
     limits._valkey().delete(limits.RUNNING, limits.LINE, limits.WAITING)
 
 
@@ -259,7 +258,6 @@ def test_stopping_stops_the_ai_server(ask, fake_ai):
 
 
 def test_the_text_that_arrived_is_kept_when_time_runs_out(ask, monkeypatch):
-    monkeypatch.setattr(client, "FIRST_WORD_SECONDS", 5)
     monkeypatch.setattr(client, "TOTAL_SECONDS", 1)
     events = ask("stall")
     assert text_of(events) == "One word"
@@ -267,7 +265,7 @@ def test_the_text_that_arrived_is_kept_when_time_runs_out(ask, monkeypatch):
 
 
 def test_the_connection_is_kept_alive_during_a_silence(ask, monkeypatch):
-    monkeypatch.setattr(client, "FIRST_WORD_SECONDS", 0.5)
+    monkeypatch.setattr(config, "get", lambda get=config.get: get() | {"first_word_seconds": 0.5})
     monkeypatch.setattr(sse, "KEEP_ALIVE_SECONDS", 0.1)
     *silence, last = ask("never-answers")
     assert len(silence) >= 3 and set(silence) == {": still here"}

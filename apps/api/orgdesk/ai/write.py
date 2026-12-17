@@ -2,7 +2,6 @@
 
 """Help with a text a person is writing. Neither the text nor the answer is stored or logged."""
 
-import asyncio
 from contextlib import aclosing
 
 from asgiref.sync import sync_to_async
@@ -12,8 +11,6 @@ from orgdesk.ai.clean import Cleaner
 from orgdesk.core import i18n
 from orgdesk.core.errors import Conflict
 
-ASK_AGAIN_SECONDS = 2
-
 
 def run(user, action, text, instruction="", target_language=None):
     """The events of the answer, for `sse.response`. What cannot be answered is refused here with an OdError."""
@@ -22,19 +19,14 @@ def run(user, action, text, instruction="", target_language=None):
         raise Conflict("ai_off", message_key="ai.ai_off")
     task, text = prompts.build(action, text, instruction, target_language)
     max_tokens = budget.answer_tokens(task, text, settings["context_tokens"])
+    limits.check_hourly(user.id)
     return _events(user, task, text, max_tokens, settings["parallel"])
 
 
 async def _events(user, task, text, max_tokens, parallel):
-    waiting = True
-    try:
-        while place := await _limits(limits.acquire, user.id, parallel):
+    async with aclosing(limits.wait_for_place(user.id, parallel)) as line:
+        async for place in line:
             yield sse.event("waiting", {"position": place})
-            await asyncio.sleep(ASK_AGAIN_SECONDS)
-        waiting = False
-    finally:
-        if waiting:
-            await asyncio.shield(_limits(limits.leave, user.id))
 
     cleaner, error = Cleaner(f"{task}\n{text}"), None
     messages = [{"role": "system", "content": task}, {"role": "user", "content": text}]
@@ -52,7 +44,3 @@ async def _events(user, task, text, max_tokens, parallel):
         yield sse.event("error", {"code": error, "message": message})
     else:
         yield sse.event("done", {})
-
-
-def _limits(function, *args):
-    return sync_to_async(function, thread_sensitive=False)(*args)

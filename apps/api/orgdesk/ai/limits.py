@@ -8,14 +8,20 @@ a process that dies blocks nobody for longer. These functions wait for the netwo
 
 import asyncio
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from functools import cache
+from math import ceil
 
 from asgiref.sync import sync_to_async
 
+from orgdesk.ai import config
+from orgdesk.core.errors import OdError
 from plane.settings.redis import redis_instance
 
 SECONDS = 30
 RENEW_EVERY = 10
+ASK_AGAIN_SECONDS = 2
+HOUR = 3600
 
 RUNNING, LINE, WAITING = "od:ai:running", "od:ai:line", "od:ai:waiting"
 
@@ -50,6 +56,19 @@ local time = redis.call('TIME')
 redis.call('ZADD', KEYS[1], 'XX', time[1] + time[2] / 1000000 + ARGV[2], ARGV[1])
 """
 
+# Counts a run and answers 0, or answers the time at which the person may start the next one.
+COUNT = """
+local time = redis.call('TIME')
+local now, hour = time[1] + time[2] / 1000000, tonumber(ARGV[2])
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - hour)
+local runs = redis.call('ZRANGE', KEYS[1], 0, -1, 'WITHSCORES')
+local over = #runs / 2 - tonumber(ARGV[1])
+if over >= 0 then return tostring(runs[over * 2 + 2] + hour) end
+redis.call('ZADD', KEYS[1], now, time[1] .. '.' .. time[2])
+redis.call('EXPIRE', KEYS[1], hour)
+return 0
+"""
+
 
 @cache
 def _valkey():
@@ -75,6 +94,29 @@ def release(user_id):
     _valkey().zrem(RUNNING, str(user_id))
 
 
+def check_hourly(user_id):
+    """Count a run of this person. Refuses when they had all that an hour allows."""
+    until = float(_valkey().eval(COUNT, 1, f"od:ai:hour:{user_id}", config.get()["per_person_hourly"], HOUR))
+    if until:
+        until = datetime.fromtimestamp(until, UTC)
+        minutes = ceil((until - datetime.now(UTC)).total_seconds() / 60)
+        details = {"until": until.isoformat(timespec="seconds"), "minutes": max(minutes, 1)}
+        raise OdError("ai_limit_reached", 429, details, message_key="ai.ai_limit_reached")
+
+
+async def wait_for_place(user_id, parallel):
+    """Yields the place in line, again and again, until the person may start. Then `held` keeps the place."""
+    waiting = True
+    try:
+        while place := await _in_thread(acquire, user_id, parallel):
+            yield place
+            await asyncio.sleep(ASK_AGAIN_SECONDS)
+        waiting = False
+    finally:
+        if waiting:
+            await asyncio.shield(_in_thread(leave, user_id))
+
+
 @asynccontextmanager
 async def held(user_id):
     """Keeps a place that `acquire` gave, and frees it at the end."""
@@ -82,11 +124,15 @@ async def held(user_id):
     async def keep():
         while True:
             await asyncio.sleep(RENEW_EVERY)
-            await sync_to_async(renew, thread_sensitive=False)(user_id)
+            await _in_thread(renew, user_id)
 
     task = asyncio.create_task(keep())
     try:
         yield
     finally:
         task.cancel()
-        await asyncio.shield(sync_to_async(release, thread_sensitive=False)(user_id))
+        await asyncio.shield(_in_thread(release, user_id))
+
+
+def _in_thread(function, *args):
+    return sync_to_async(function, thread_sensitive=False)(*args)

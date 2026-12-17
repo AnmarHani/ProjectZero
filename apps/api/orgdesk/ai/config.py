@@ -7,18 +7,14 @@ from urllib.parse import urlsplit
 from plane.license.models import InstanceConfiguration
 from plane.license.utils.encryption import decrypt_data
 
-# Plane creates LLM_MODEL and LLM_API_KEY. Its settings endpoint only changes keys that exist, so we create ours.
 DEFAULTS = {
     "LLM_ENABLED": "0",
     "LLM_BASE_URL": "",
     "LLM_CONTEXT_TOKENS": "4096",
     "LLM_PARALLEL": "1",
+    "LLM_FIRST_WORD_SECONDS": "120",
+    "LLM_PER_PERSON_HOURLY": "30",
 }
-
-
-def ensure_keys(**kwargs):
-    for key, value in DEFAULTS.items():
-        InstanceConfiguration.objects.get_or_create(key=key, defaults={"value": value, "category": "AI"})
 
 
 def api_root(address):
@@ -35,12 +31,15 @@ def get():
         value = stored.get(key) or ""
         return int(value) if value.isdecimal() and int(value) else int(DEFAULTS[key])
 
-    base_url, model = api_root(stored.get("LLM_BASE_URL") or ""), stored.get("LLM_MODEL") or ""
+    address, model = stored.get("LLM_BASE_URL") or "", stored.get("LLM_MODEL") or ""
     return {
-        "enabled": stored.get("LLM_ENABLED") == "1" and bool(base_url and model),
-        "base_url": base_url,
+        "enabled": stored.get("LLM_ENABLED") == "1" and bool(address and model),
+        "address": address,
+        "base_url": api_root(address),
         "model": model,
         "api_key": stored.get("LLM_API_KEY") or "",
         "context_tokens": number("LLM_CONTEXT_TOKENS"),
         "parallel": number("LLM_PARALLEL"),
+        "first_word_seconds": number("LLM_FIRST_WORD_SECONDS"),
+        "per_person_hourly": number("LLM_PER_PERSON_HOURLY"),
     }

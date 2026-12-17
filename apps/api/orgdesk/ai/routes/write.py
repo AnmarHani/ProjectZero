@@ -25,12 +25,14 @@ class WriteRequest(serializers.Serializer):
         return body
 
 
-class WriteView(OdAPIView):
-    access_rule = "signed_in"
-
+class StreamView(OdAPIView):
     def perform_content_negotiation(self, request, force=False):
         """The framework knows only JSON and would refuse a browser that asks for an event stream."""
         return super().perform_content_negotiation(request, force=True)
+
+
+class WriteView(StreamView):
+    access_rule = "signed_in"
 
     def post(self, request):
         body = WriteRequest(data=request.data)

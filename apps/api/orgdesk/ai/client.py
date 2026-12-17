@@ -15,7 +15,6 @@ from asgiref.sync import sync_to_async
 from orgdesk.ai import address, config
 
 CONNECT_SECONDS = 30
-FIRST_WORD_SECONDS = 120
 TOTAL_SECONDS = 600
 
 # In debug mode these write whole prompts and answers to the log.
@@ -111,9 +110,25 @@ class _Thinking:
         return text
 
 
-async def stream(messages, *, max_tokens):
-    """Yield the answer in pieces. Closing this generator closes the connection, and the AI server stops writing."""
-    settings = await sync_to_async(config.get)()
+async def models(base_url, api_key):
+    """The names of the models the server offers."""
+    async with connect(base_url, api_key) as api:
+        try:
+            page = await asyncio.wait_for(api.models.list(), CONNECT_SECONDS)
+            return [str(model.id) for model in page.data]
+        except TimeoutError:
+            raise AiError("ai_no_answer") from None
+        except (AttributeError, TypeError):
+            # Something answered, but with a web page or with another kind of list.
+            raise AiError("ai_no_answer", 200) from None
+
+
+async def stream(messages, *, max_tokens, settings=None):
+    """Yield the answer in pieces. Closing this generator closes the connection, and the AI server stops writing.
+
+    `settings` are those of `config.get`, or others to try out.
+    """
+    settings = settings or await sync_to_async(config.get)()
     if not settings["enabled"]:
         raise AiError("ai_off")
 
@@ -121,7 +136,9 @@ async def stream(messages, *, max_tokens):
     thinking, spoke = _Thinking(), False
 
     async def within(step):
-        left = start + (TOTAL_SECONDS if spoke else min(FIRST_WORD_SECONDS, TOTAL_SECONDS)) - time.monotonic()
+        left = (
+            start + (TOTAL_SECONDS if spoke else min(settings["first_word_seconds"], TOTAL_SECONDS)) - time.monotonic()
+        )
         try:
             return await asyncio.wait_for(step, left)
         except TimeoutError:

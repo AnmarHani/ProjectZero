@@ -895,7 +895,7 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `POST /api/od/settings/email/test` | `{to}` gives `{ok, explanation, relay_reply}` |
 | `GET /api/od/settings/email/failures/`, `POST …/{id}/retry` | FR-30.5 |
 | `GET`, `PUT /api/od/settings/sign-in/{provider}/`, `POST …/test` | Settings without secrets, `secret_set`, last test result. `409 untested` when switching on; `409 last_method` when switching off |
-| `GET`, `PUT /api/od/settings/ai/`, `POST …/models`, `POST …/test` | 11.11 |
+| `GET`, `PUT /api/od/settings/ai/`, `POST …/models/`, `POST /api/od/ai/test` | 11.11 |
 | `GET /api/od/jobs/failed/`, `POST …/{id}/retry`, `GET /api/od/backups/` | Failed jobs and Celery tasks; last backup and restore test (NFR-09, NFR-07) |
 | `GET`, `PUT /api/od/me/notification-preferences/` | FR-14.3. Shown on Plane's notification preferences page |
 | `GET`, `PUT /api/od/me/leave/` | FR-16.1. Shown in Plane's profile preferences |
@@ -1180,10 +1180,10 @@ We keep Plane's buttons, menu, flag and settings keys, and replace what stands b
 
 | Call | Behaviour |
 |---|---|
-| `GET /api/od/settings/ai/` | `{enabled, address, model, key_set, context_tokens, last_test}`. Never the key |
+| `GET /api/od/settings/ai/` | `{enabled, address, model, key_set, context_tokens, parallel, first_word_seconds, per_person_hourly, last_test}`. Never the key. `last_test` is given only while it is about the saved server and model |
 | `PUT /api/od/settings/ai/` | Saving a different address deletes the stored key, so a key is never sent to a new server. A public address is refused unless the call carries `confirm_public`, which the page sends after the person has seen the warning (FR-31.13). Refuses link-local addresses, such as cloud metadata, and anything that is not `http` or `https`. The change is audited without the key |
-| `POST /api/od/settings/ai/models` | The models the server reports, for the address and key typed, before saving, with `warning: public_address` when the host resolves to an address on the public internet. The stored key is used only when the typed address equals the stored one. The org admin may also type a name |
-| `POST /api/od/settings/ai/test` | Sends one short question limited to a few words. Answers in plain words: whether the server answered, whether the model exists, the time to the first word, words per second, and whether a three-line proposal came back in a readable form. The server's raw reply is never shown; each failure has a fixed explanation |
+| `POST /api/od/settings/ai/models/` | The models the server reports, for the address and key typed, before saving, with `warning: public_address` when the host resolves to an address on the public internet. The stored key is used only when the typed address equals the stored one. The org admin may also type a name |
+| `POST /api/od/ai/test` | Sends one short question limited to a few words, for the server as typed, saved or not. Answers with an event stream: `waiting` (place in line), `first_word`, `done` with the report. It lies under `ai/` because the proxy sends that address to the process that is never restarted. The report says in plain words: whether the server answered, whether the model exists, the time to the first word, words per second, and whether a three-line proposal came back in a readable form. The server's raw reply is never shown; each failure has a fixed explanation |
 
 No key is needed: the client sends a placeholder when none is set. Redirects are refused. The address a name resolves to is checked again on every connection, not only when saved, because a name can point elsewhere later. Plane's console endpoint can also change `LLM_BASE_URL`; patch P5 deletes the stored key there too. Time limits: 30 seconds to connect, two minutes to the first word (a model may still be loading), ten minutes in total.
 

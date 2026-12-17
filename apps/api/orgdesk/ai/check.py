@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Whether an AI server can do what we ask of it, in words for an org admin. What it says is never shown or kept."""
+
+import json
+import time
+from contextlib import aclosing
+from urllib.parse import urlsplit
+
+from asgiref.sync import async_to_sync, sync_to_async
+from django.utils import timezone
+
+from orgdesk.ai import address, client, config, limits, sse
+from orgdesk.core import i18n
+from orgdesk.core.errors import Conflict, Invalid
+from plane.license.models import InstanceConfiguration
+
+LAST_TEST = "LLM_LAST_TEST"
+QUESTION = (
+    "Write three tasks for moving to a new office. Give each task one line of JSON that looks like "
+    '{"title": "Order the boxes"}. Write nothing else.'
+)
+ANSWER_TOKENS = 150
+
+
+def check_address(typed):
+    """Refuses an address the server may not open. Answers whether it is on the public internet."""
+    info = address.check(typed)
+    if not info.ok:
+        raise Invalid(info.reason, {"field": "address"}, message_key=f"ai_settings.{info.reason}")
+    return info.public
+
+
+def key_for(typed, key):
+    """The stored key belongs to the stored address and goes nowhere else."""
+    stored = config.get()
+    return key or (stored["api_key"] if config.api_root(typed) == stored["base_url"] else "")
+
+
+def list_models(typed, key):
+    public = check_address(typed)
+    try:
+        names = async_to_sync(client.models)(config.api_root(typed), key_for(typed, key))
+    except client.AiError as error:
+        problem = _problem(error)
+        raise Invalid(problem, {"host": _host(typed)}, message_key=f"ai_settings.{problem}") from None
+    return {"models": sorted(names), "warning": "public_address" if public else None}
+
+
+def run(user, typed, key, model, first_word_seconds):
+    """The events of one test: `waiting` with the place in line, `first_word` with the seconds, `done` with a report."""
+    check_address(typed)
+    settings = config.get() | {
+        "enabled": True,
+        "base_url": config.api_root(typed),
+        "api_key": key_for(typed, key),
+        "model": model,
+        "first_word_seconds": first_word_seconds,
+    }
+    return _events(user, typed, settings)
+
+
+async def _events(user, typed, settings):
+    async with aclosing(limits.wait_for_place(user.id, settings["parallel"])) as line:
+        async for place in line:
+            yield sse.event("waiting", {"position": place})
+
+    report = {
+        "address": typed,
+        "model": settings["model"],
+        "reachable": False,
+        "model_found": None,
+        "first_word_seconds": None,
+        "words_per_second": None,
+        "proposal_readable": None,
+        "problem": None,
+    }
+    async with limits.held(user.id):
+        try:
+            report["model_found"] = await _offers(settings)
+            report["reachable"] = True
+            if report["model_found"] is False:
+                report["problem"] = "model_missing"
+            else:
+                start, answer, first = time.monotonic(), "", None
+                question = [{"role": "user", "content": QUESTION}]
+                pieces = client.stream(question, max_tokens=ANSWER_TOKENS, settings=settings)
+                async with aclosing(pieces):
+                    async for piece in pieces:
+                        if first is None:
+                            first = time.monotonic()
+                            report["first_word_seconds"] = round(first - start, 1)
+                            yield sse.event("first_word", {"seconds": report["first_word_seconds"]})
+                        answer += piece
+                seconds = max(time.monotonic() - first, 0.1)
+                report["words_per_second"] = round(len(answer.split()) / seconds, 1)
+                report["proposal_readable"] = _is_readable(answer)
+                if not report["proposal_readable"]:
+                    report["problem"] = "unreadable"
+        except client.AiError as error:
+            report["problem"] = _problem(error)
+            # A refusal and a silence are signs of life too.
+            report["reachable"] = report["reachable"] or error.code != "ai_unreachable"
+    report["at"] = timezone.now().isoformat(timespec="seconds")
+    yield sse.event("done", await sync_to_async(_store)(report, user))
+
+
+async def _offers(settings):
+    """Whether the server has the model. None when it has no list to look in."""
+    try:
+        return settings["model"] in await client.models(settings["base_url"], settings["api_key"])
+    except client.AiError as error:
+        if error.status in (None, 401, 403):
+            raise
+        return None
+
+
+def _is_readable(answer):
+    """Whether most of the three lines are what we asked for. One slip of a small model does no harm."""
+    titles = 0
+    for line in answer.splitlines():
+        try:
+            row = json.loads(line.strip().rstrip(","))
+        except ValueError:
+            continue
+        titles += isinstance(row, dict) and isinstance(row.get("title"), str) and bool(row["title"].strip())
+    return titles >= 2
+
+
+def _problem(error):
+    if error.status in (401, 403):
+        return "key_refused"
+    if error.status:
+        return "not_an_ai_server"
+    return {"ai_unreachable": "nobody_listens", "cut_short": "too_slow"}.get(error.code, "no_words")
+
+
+def _host(typed):
+    return urlsplit(typed).netloc
+
+
+def _store(report, user):
+    defaults = {"value": json.dumps(report), "category": "AI"}
+    InstanceConfiguration.objects.update_or_create(key=LAST_TEST, defaults=defaults)
+    return explained(report, i18n.locale_of(user))
+
+
+def last_test(locale):
+    """The report of the last test, as long as it is about the saved server and model."""
+    row, stored = InstanceConfiguration.objects.filter(key=LAST_TEST).first(), config.get()
+    report = json.loads(row.value) if row and row.value else None
+    if not report or (config.api_root(report["address"]), report["model"]) != (stored["base_url"], stored["model"]):
+        return None
+    return explained(report, locale)
+
+
+def explained(report, locale):
+    problem = report["problem"]
+    names = {"host": _host(report["address"]), "model": report["model"]}
+    return {**report, "explanation": i18n.t(f"ai_settings.{problem}", locale, **names) if problem else None}
+
+
+def refuse_public(typed, confirmed):
+    if check_address(typed) and not confirmed:
+        raise Conflict("public_address", {"host": _host(typed)}, message_key="ai_settings.public_address")

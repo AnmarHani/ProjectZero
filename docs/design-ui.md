@@ -896,14 +896,14 @@ The organization's server is small. A first answer can take a minute while the m
 
 ### 9.1 Settings
 
-Extends Plane's AI page in the admin console (`apps/admin/app/(all)/(dashboard)/ai/form.tsx`), which today holds an OpenAI model name and key. Section 10, point 3 says who can open it.
+The page "AI" in the workspace settings (`apps/web/orgdesk/ai/settings.tsx`). Section 10, point 3 says who can open it.
 
 | Field | Behaviour | FR |
 |---|---|---|
-| "AI help is on" switch | Off hides every AI button at once. The other fields stay filled. | 31.8 |
+| "AI help" switch | Applies at once, without "Save changes". Off hides every AI button. The other fields stay filled. | 31.8 |
 | Server address | Any address that speaks the OpenAI format. On blur the address is checked. If it is on the public internet, the field gets a warning border and "This address is on the public internet. Text people send will leave your network." Saving then asks once to confirm. | 31.1, 31.13 |
 | Access key, if the server asks for one | Optional. A saved key shows as "Saved. Type a new key to replace it." and is never shown again. Changing the address deletes the key, and the help text says so before it happens. | 31.2, 31.6, 31.12 |
-| Model | A list read from the server, with "Read the list again". If the server gives no list, the field takes a typed name. If the saved model is gone, the field has a danger border and "The server no longer has this model. Choose another one.", and AI buttons are hidden until it is fixed. | 31.3 |
+| Model | A list read from the server, with "Read the list again". If the server gives no list, the field takes a typed name. If the saved model is gone, the field has a danger border and "The server no longer has this model. Choose another one." A person who asks the AI meanwhile is told that it gives no answer. | 31.3 |
 | Stop waiting after | Seconds, default 120. Help: "A slow server needs a long wait. People can stop sooner." | 31.14, review |
 | Each person can ask | Times an hour, default 30. | review |
 | Send a test | Sends one short question. Result in a panel under the buttons: "It works. {model} answered in 14 seconds. The first words arrived after 9 seconds." or a plain failure: "The server did not answer. Nothing is listening at {address}. Check the address and that the AI server is running, then send the test again." Other failures: wrong key, model not found, answer cut off. While it runs: "Waiting for the server… 9 seconds", with Stop. | 31.4 |

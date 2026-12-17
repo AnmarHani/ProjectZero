@@ -19,7 +19,7 @@ METADATA = {ipaddress.ip_address("fd00:ec2::254"), ipaddress.ip_address("100.100
 class AddressInfo:
     ok: bool
     public: bool = False
-    # not_http, not_found, this_server or not_allowed
+    # not_http, with_password, not_found, this_server or not_allowed
     reason: str = ""
     addresses: tuple = ()
 
@@ -55,4 +55,7 @@ def check(url):
         return AddressInfo(False, reason="not_http")
     if parts.scheme not in ("http", "https") or not host:
         return AddressInfo(False, reason="not_http")
+    if "@" in parts.netloc:
+        # It would be shown on the settings page and written to the audit log.
+        return AddressInfo(False, reason="with_password")
     return check_host(host, port or (443 if parts.scheme == "https" else 80))

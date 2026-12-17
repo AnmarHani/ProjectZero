@@ -18,7 +18,6 @@ PROMPT = [{"role": "user", "content": "MARKER-PROMPT"}]
 
 
 def put(**values):
-    config.ensure_keys()
     for key, value in values.items():
         encrypted = key == "LLM_API_KEY"
         InstanceConfiguration.objects.update_or_create(
@@ -120,13 +119,12 @@ def test_a_redirect_is_refused(ask, fake_ai):
 
 
 def test_a_server_that_says_nothing(ask, monkeypatch):
-    monkeypatch.setattr(client, "FIRST_WORD_SECONDS", 0.3)
+    monkeypatch.setattr(config, "get", lambda get=config.get: get() | {"first_word_seconds": 0.3})
     with pytest.raises(AiError, match="ai_no_answer"):
         ask("never-answers")
 
 
 def test_text_that_arrived_is_kept_when_time_runs_out(ask, monkeypatch):
-    monkeypatch.setattr(client, "FIRST_WORD_SECONDS", 5)
     monkeypatch.setattr(client, "TOTAL_SECONDS", 1)
     with pytest.raises(AiError, match="cut_short"):
         ask("stall")
@@ -207,14 +205,16 @@ def test_a_name_that_leads_elsewhere_after_it_was_saved(ask, fake_ai, monkeypatc
 
 def test_the_settings():
     InstanceConfiguration.objects.filter(key__startswith="LLM_").delete()
-    config.ensure_keys()
     assert config.get() == {
         "enabled": False,
+        "address": "",
         "base_url": "",
         "model": "",
         "api_key": "",
         "context_tokens": 4096,
         "parallel": 1,
+        "first_word_seconds": 120,
+        "per_person_hourly": 30,
     }
     put(LLM_ENABLED="1", LLM_BASE_URL=" http://10.0.0.5:8080/ ", LLM_CONTEXT_TOKENS="8192", LLM_PARALLEL="0")
     assert not config.get()["enabled"], "on, but without a model"

@@ -37,7 +37,7 @@ PAIRS = pytest.mark.parametrize(
 @pytest.fixture(autouse=True)
 def stored():
     cache.delete(URL)
-    config.ensure_keys()
+    InstanceConfiguration.objects.create(key="LLM_BASE_URL", category="AI", value="")
     for item in instance_config_variables:
         InstanceConfiguration.objects.create(
             key=item["key"], category=item["category"], is_encrypted=item["is_encrypted"], value=""
