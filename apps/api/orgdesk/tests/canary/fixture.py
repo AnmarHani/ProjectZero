@@ -9,6 +9,8 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.items.personal_models import PersonalTask
+from orgdesk.org import changes
+from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember
 from plane.db import models as plane
 from plane.license.models import Instance
 
@@ -223,6 +225,12 @@ def _project(canary, side, author):
         url=private("export"),
     )
 
+    with changes.automatic():
+        department = Department.objects.create(name_en=private("department"), code=f"CAN{side.upper()}")
+        DepartmentMember.objects.create(department=department, user=author)
+        group = Group.objects.create(name_en=canary.mark("group", f"group {side}"))
+        GroupMember.objects.create(group=group, user=author)
+
     ids = {
         "project": project,
         "issue": issue,
@@ -248,6 +256,8 @@ def _project(canary, side, author):
         "personal_task": personal_task,
         "membership": membership,
         "person": author,
+        "department": department,
+        "group": group,
     }
     names = {"identifier": project.identifier, "number": str(issue.sequence_id)}
     return SimpleNamespace(**{name: str(row.id) for name, row in ids.items()}, **names), issue

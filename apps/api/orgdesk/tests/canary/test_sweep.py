@@ -32,7 +32,7 @@ def test_nobody_sees_what_is_closed_to_them(canary, answers):
 
 def test_the_sweep_would_notice(canary, answers):
     """Every marker is shown to somebody who may see it, so a field that no call reads is not taken for closed."""
-    missing = dict(canary.fields)
+    missing = {marker: field for marker, field in canary.fields.items() if ALLOW[canary.markers[marker]]}
     for (person, _), answer in answers.items():
         if "CANARY-" in answer.body or "CANARY-" in answer.headers:
             for marker in [m for m in missing if m in answer.body or m in answer.headers]:

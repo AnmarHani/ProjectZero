@@ -4,19 +4,25 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.response import Response
 
-from orgdesk.core.i18n import LOCALES, locale_of
+from orgdesk.core import hooks
+from orgdesk.core.i18n import LOCALES, current_locale, locale_of
 from orgdesk.core.permissions import ORG_PEOPLE_MANAGE
 from orgdesk.core.views import OdAPIView
-from orgdesk.org import changes, people
-from orgdesk.org.models import Person
-from plane.db.models import Profile, User
+from orgdesk.org import changes, departments, groups, people
+from orgdesk.org.models import Department, Group, Person
+from orgdesk.org.views.departments import DepartmentName
+from orgdesk.org.views.groups import GroupName
+from plane.db.models import Profile
+
+# What a person belongs to -> its model, its service, and how it is shown.
+BELONGS_TO = {"departments": (Department, departments, DepartmentName), "groups": (Group, groups, GroupName)}
 
 
 class PersonChange(serializers.Serializer):
-    manager = serializers.PrimaryKeyRelatedField(
-        queryset=User.objects.filter(is_active=True, is_bot=False), allow_null=True, required=False
-    )
+    manager = serializers.PrimaryKeyRelatedField(queryset=people.active(), allow_null=True, required=False)
     locale = serializers.ChoiceField(LOCALES, required=False)
+    departments = serializers.PrimaryKeyRelatedField(queryset=Department.objects.all(), many=True, required=False)
+    groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
     reason = serializers.CharField(allow_blank=True, required=False)
 
 
@@ -37,6 +43,13 @@ class PersonView(OdAPIView):
                 people.set_manager(ch, person, wanted["manager"])
             if "locale" in wanted:
                 Profile.objects.update_or_create(user=person.user, defaults={"language": wanted["locale"]})
+            for key, (model, service, _) in BELONGS_TO.items():
+                if key in wanted:
+                    before, after = set(model.objects.filter(members__user=person.user)), set(wanted[key])
+                    for added in after - before:
+                        service.add_member(ch, added, person.user)
+                    for removed in before - after:
+                        service.remove_member(ch, removed, person.user)
         return self._answer(user_id)
 
     def _person(self, user_id):
@@ -46,12 +59,16 @@ class PersonView(OdAPIView):
     def _answer(self, user_id):
         person = self._person(user_id)
         manager = person.manager
-        return Response(
-            {
-                "id": person.user_id,
-                "display_name": person.user.display_name,
-                "email": person.user.email,
-                "manager": manager and {"id": manager.id, "display_name": manager.display_name},
-                "locale": locale_of(person.user),
-            }
-        )
+        answer = {
+            "id": person.user_id,
+            "display_name": person.user.display_name,
+            "email": person.user.email,
+            "manager": manager and {"id": manager.id, "display_name": manager.display_name},
+            "locale": locale_of(person.user),
+        }
+        # Who belongs to what is not for everybody to read.
+        if hooks.call("can", self.request.user.id, ORG_PEOPLE_MANAGE, {"organization": True}, default=False):
+            for key, (model, _, serializer) in BELONGS_TO.items():
+                rows = model.objects.labelled(current_locale()).filter(members__user=user_id)
+                answer[key] = serializer(rows, many=True).data
+        return Response(answer)

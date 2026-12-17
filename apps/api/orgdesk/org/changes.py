@@ -69,6 +69,10 @@ def automatic():
         _open.reset(token)
 
 
+def is_open():
+    return bool(_open.get())
+
+
 def require():
-    if not _open.get():
+    if not is_open():
         raise RuntimeError("Write this inside `changes.change(...)`")

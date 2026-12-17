@@ -46,6 +46,8 @@ PARAMETERS = {
     "comment_id": "comment",
     "favorite_id": "folder",
     "task_id": "personal_task",
+    "department_id": "department",
+    "group_id": "group",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }

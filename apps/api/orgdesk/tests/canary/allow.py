@@ -6,6 +6,8 @@ ALLOW = {
     "own_a": {"member"},
     "item_b": {"member_of_another_project"},
     "own_b": {"member_of_another_project"},
+    # Not even its members. TK-031: add an org admin to the sweep and here
+    "group": set(),
 }
 
 _W = "api/workspaces/<str:slug>/"

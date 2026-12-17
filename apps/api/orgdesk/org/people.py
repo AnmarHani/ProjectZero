@@ -13,6 +13,11 @@ from plane.db.models import User
 audit.register_action("person.manager_changed", "person", keys=("manager_id",))
 
 
+def active():
+    """Everyone who works here. Accounts through which Plane or the system acts are not people."""
+    return User.objects.filter(is_active=True, is_bot=False)
+
+
 @receiver(post_save, sender=User, dispatch_uid="od_create_person")
 def create_person(instance, created, raw=False, **kwargs):
     if created and not raw:
