@@ -65,7 +65,8 @@ export const AuthHeader = observer(function AuthHeader(props: TAuthHeader) {
     }
 
     // ORGDESK-PATCH(W10): the product's own name in place of Plane's two slogans
-    return { header: t("od-common:sign_in", { product: product_name }), subHeader: "" };
+    const title = mode === EAuthModes.SIGN_UP ? "od-common:sign_up" : "od-common:sign_in";
+    return { header: t(title, { product: product_name }), subHeader: "" };
   };
 
   const { header, subHeader } = getHeaderSubHeader(authMode, invitation || undefined, invitationEmail);

@@ -22,6 +22,7 @@ import { getPasswordStrength } from "@plane/utils";
 import { EAuthModes, EAuthSteps } from "@/helpers/authentication.helper";
 // services
 import { AuthService } from "@/services/auth.service";
+import { NewPersonFields } from "@/orgdesk/people/new-person-fields"; // ORGDESK-PATCH(W16)
 
 type Props = {
   email: string;
@@ -210,6 +211,8 @@ export const AuthPasswordForm = observer(function AuthPasswordForm(props: Props)
             )
           }
         />
+
+        {mode === EAuthModes.SIGN_UP && <NewPersonFields /> /* ORGDESK-PATCH(W16) */}
 
         <div className="mt-4">
           <div className="space-y-2">

@@ -159,7 +159,7 @@ def failed(relay):  # noqa: F811
     relay.refuse["connect"] = ConnectionRefusedError()
     with pytest.raises(ConnectionRefusedError):
         plane_sends(subject="MARKER subject")
-    mail.send("omar@example.com", "invitation", "notifications/project_addition", PROJECT)
+    mail.send("omar@example.com", "sample", "notifications/project_addition", PROJECT)
     mail.send("lina@example.com", "due", "notifications/project_addition", PROJECT, private=True)
     jobs.run_due()
     relay.refuse.clear()
@@ -170,7 +170,7 @@ def failed(relay):  # noqa: F811
 def test_the_list_says_who_got_nothing_and_why(call, failed):
     answer = call("GET", "failures/")
     rows = {row["kind"]: row for row in answer["results"]}
-    assert answer["total"] == 3 and rows.keys() == {"plane", "invitation", "reminder"}
+    assert answer["total"] == 3 and rows.keys() == {"plane", "sample", "reminder"}
     assert (rows["plane"]["recipient"], rows["plane"]["attempts"]) == (READER, 1)
     assert rows["reminder"]["recipient"] == "", "nobody learns who has personal tasks"
     assert "lina" not in json.dumps(answer) and PROJECT["project_name"] not in json.dumps(answer)
@@ -181,7 +181,7 @@ def test_the_list_says_who_got_nothing_and_why(call, failed):
 
 @pytest.mark.fr("FR-30.5")
 def test_one_is_sent_again_at_once(call, failed, relay):  # noqa: F811
-    one = f"failures/{failed['invitation'].id}/retry/"
+    one = f"failures/{failed['sample'].id}/retry/"
     assert call("POST", one) == {"queued": 1}
     assert call("GET", "failures/")["total"] == 2
     jobs.run_due()

@@ -29,19 +29,7 @@ export const coreRoutes: RouteConfigEntry[] = [
     route("accounts/set-password", "./(all)/accounts/set-password/page.tsx"),
   ]),
 
-  // Create Workspace
-  layout("./(all)/create-workspace/layout.tsx", [route("create-workspace", "./(all)/create-workspace/page.tsx")]),
-
-  // Onboarding
-  layout("./(all)/onboarding/layout.tsx", [route("onboarding", "./(all)/onboarding/page.tsx")]),
-
-  // Invitations
-  layout("./(all)/invitations/layout.tsx", [route("invitations", "./(all)/invitations/page.tsx")]),
-
-  // Workspace Invitations
-  layout("./(all)/workspace-invitations/layout.tsx", [
-    route("workspace-invitations", "./(all)/workspace-invitations/page.tsx"),
-  ]),
+  // ORGDESK-PATCH(W19): no pages to make a workspace, for first steps or to join by a link
 
   // ========================================================================
   // ALL APP ROUTES

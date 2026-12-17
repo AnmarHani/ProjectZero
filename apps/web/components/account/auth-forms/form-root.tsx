@@ -11,12 +11,13 @@ import { EAuthModes, EAuthSteps } from "@plane/constants";
 import type { IEmailCheckData } from "@plane/types";
 // helpers
 import type { TAuthErrorInfo } from "@/helpers/authentication.helper";
-import { authErrorHandler, withNextPath } from "@/helpers/authentication.helper";
+import { authErrorHandler, EAuthenticationErrorCodes, withNextPath } from "@/helpers/authentication.helper";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 import { useAppRouter } from "@/hooks/use-app-router";
 // services
 import { AuthService } from "@/services/auth.service";
+import { invitationSecret } from "@/orgdesk/people/invitation-secret"; // ORGDESK-PATCH(W16)
 // local components
 import { AuthEmailForm } from "./email";
 import { AuthPasswordForm } from "./password";
@@ -64,6 +65,9 @@ export const AuthFormRoot = observer(function AuthFormRoot(props: TAuthFormRoot)
           } else if (response.status === "CREDENTIAL") {
             setAuthStep(EAuthSteps.PASSWORD);
           }
+        } else if (!invitationSecret()) {
+          // ORGDESK-PATCH(W16): says at once that there is no account, and not after a password was made up
+          setErrorInfo(authErrorHandler(EAuthenticationErrorCodes.SIGNUP_DISABLED));
         } else {
           if (currentAuthMode === EAuthModes.SIGN_IN) setAuthMode(EAuthModes.SIGN_UP);
           if (response.status === "MAGIC_CODE") {

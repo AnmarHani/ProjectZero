@@ -57,16 +57,14 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
     shouldRetryOnError: false,
   });
 
-  const isUserOnboard =
-    currentUserProfile?.is_onboarded ||
-    (currentUserProfile?.onboarding_step?.profile_complete &&
-      currentUserProfile?.onboarding_step?.workspace_create &&
-      currentUserProfile?.onboarding_step?.workspace_invite &&
-      currentUserProfile?.onboarding_step?.workspace_join) ||
-    false;
+  // ORGDESK-PATCH(W19) begin: no first steps and no workspace of one's own. An invitation gives everything, so whoever
+  // is signed in belongs on Home.
+  const isUserOnboard = !!currentUserProfile?.id;
 
   const getWorkspaceRedirectionUrl = (): string => {
-    let redirectionRoute = "/create-workspace";
+    const [first] = Object.values(workspaces || {});
+    let redirectionRoute = first ? `/${first.slug}` : "/settings/profile/general/";
+    // ORGDESK-PATCH(W19) end
 
     // validating the nextPath from the router query
     if (nextPath && isValidURL(nextPath.toString())) {
@@ -104,13 +102,8 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
         const currentRedirectRoute = getWorkspaceRedirectionUrl();
         router.push(currentRedirectRoute);
         return <></>;
-      } else {
-        // A new account still follows next_path: an invite link is a public
-        // page, and accepting the invite there is what gives the user a
-        // workspace before onboarding. Private pages send them on to /onboarding.
-        router.push(nextPath && isValidURL(nextPath) ? nextPath : "/onboarding");
-        return <></>;
       }
+      return <></>; // ORGDESK-PATCH(W19)
     }
   }
 
@@ -142,11 +135,7 @@ export const AuthenticationWrapper = observer(function AuthenticationWrapper(pro
 
   if (pageType === EPageTypes.AUTHENTICATED) {
     if (currentUser?.id) {
-      if (currentUserProfile && currentUserProfile?.id && isUserOnboard) return <>{children}</>;
-      else {
-        router.push(`/onboarding`);
-        return <></>;
-      }
+      return isUserOnboard ? <>{children}</> : <></>; // ORGDESK-PATCH(W19)
     } else {
       router.push(`/${pathname ? `?next_path=${pathname}` : ``}`);
       return <></>;

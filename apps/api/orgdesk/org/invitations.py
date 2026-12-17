@@ -35,10 +35,12 @@ from orgdesk.org.projector import WORKSPACE_ROLE
 from orgdesk.org.workspace import the_workspace
 from plane.db.models import Profile, User, Workspace, WorkspaceMemberInvite
 from plane.utils.host import base_host
+from plane.utils.url import contains_url
 
 KIND = "invitation"
 REASON = "invitation"
 LISTS = ("groups", "departments", "grants")
+NAME_LENGTH = 150
 
 audit.register_action("person.invited", KIND, keys=("expires_at", "manager", *LISTS))
 audit.register_action("invitation.cancelled", KIND)
@@ -113,6 +115,8 @@ def on_sign_in(user, is_signup, request):
         workspace = the_workspace()
     except Workspace.DoesNotExist:  # until `od_bootstrap` has run
         return
+    if is_signup:
+        _introduce(user, request)
     # With these Plane skips its first steps, which end in a workspace of one's own.
     profile = {"is_onboarded": True, "last_workspace_id": workspace.id}
     if invitation := open_invitations().filter(invite__email=user.email).first():
@@ -122,6 +126,18 @@ def on_sign_in(user, is_signup, request):
                 _accept(ch, invitation, user)
                 profile["language"] = invitation.preset.get("locale") or OrgSettings.get().default_locale
     Profile.objects.update_or_create(user=user, defaults=profile)
+
+
+def _introduce(user, request):
+    """Give a new person the name from the form, or else the one that the provider gave, and the organization's time
+    zone. Plane would call them by the first part of their address and show them every time in UTC."""
+    typed = " ".join(request.POST.get("name", "").split())[:NAME_LENGTH]
+    if typed and not contains_url(typed):
+        user.first_name, _, user.last_name = typed.partition(" ")
+    if name := f"{user.first_name} {user.last_name}".strip()[:NAME_LENGTH]:
+        user.display_name = name
+    user.user_timezone = OrgSettings.get().timezone
+    user.save(update_fields=["first_name", "last_name", "display_name", "user_timezone"])
 
 
 def _accept(ch, invitation, user):
@@ -199,7 +215,8 @@ def _hash(secret):
 
 
 def _link(email, secret):
-    return f"{base_host(None, is_app=True)}/sign-up?{urlencode({'email': email})}#invitation={secret}"
+    # With the slash, because the web adds one and loses what follows the `#`.
+    return f"{base_host(None, is_app=True)}/sign-up/?{urlencode({'email': email})}#invitation={secret}"
 
 
 def _email(context):

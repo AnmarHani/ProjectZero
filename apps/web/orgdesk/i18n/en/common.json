@@ -11,5 +11,6 @@
     "home": "Go to Home"
   },
   "support": "Need help?",
-  "sign_in": "Sign in to {product}"
+  "sign_in": "Sign in to {product}",
+  "sign_up": "Create your {product} account"
 }

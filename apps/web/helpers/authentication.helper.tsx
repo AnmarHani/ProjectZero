@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 // plane imports
 import { SUPPORT_EMAIL } from "@plane/constants";
+import { InvitationNeeded } from "@/orgdesk/people/new-person-fields"; // ORGDESK-PATCH(W16)
 
 export enum EPageTypes {
   PUBLIC = "PUBLIC",
@@ -139,7 +140,7 @@ const errorCodeMessages: {
   },
   [EAuthenticationErrorCodes.SIGNUP_DISABLED]: {
     title: `Sign up disabled`,
-    message: () => `Sign up disabled. Please contact your administrator.`,
+    message: () => <InvitationNeeded />, // ORGDESK-PATCH(W16)
   },
   [EAuthenticationErrorCodes.MAGIC_LINK_LOGIN_DISABLED]: {
     title: `Magic link login disabled`,

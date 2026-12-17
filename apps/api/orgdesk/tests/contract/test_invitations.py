@@ -17,6 +17,7 @@ from orgdesk.core import jobs
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.job_models import Job
 from orgdesk.core.mail_models import Email
+from orgdesk.core.models import OrgSettings
 from orgdesk.org import access, changes, invitations, people, projector, roles
 from orgdesk.org.gate.disabled import DISABLED
 from orgdesk.org.models import Department, Group, Invitation, Person
@@ -126,9 +127,9 @@ def secret_of(link):
     return urlsplit(link).fragment.removeprefix("invitation=")
 
 
-def register(link="", email=SARA):
+def register(link="", email=SARA, name=""):
     """What the sign-up form sends. Returns where the browser is sent."""
-    form = {"email": email, "password": PASSWORD}
+    form = {"email": email, "password": PASSWORD, "name": name}
     if link:
         form["invitation"] = secret_of(link)
     response = browser().post("/auth/sign-up/", form)
@@ -169,7 +170,7 @@ class TestInviting:
         [made] = response.json()
         assert made.keys() == {"id", "email", "expires_at", "link"}
         assert made["email"] == SARA
-        assert made["link"].startswith("http://localhost:3000/sign-up?email=sara%40example.com#invitation=")
+        assert made["link"].startswith("http://localhost:3000/sign-up/?email=sara%40example.com#invitation=")
         assert len(secret_of(made["link"])) >= 43
 
         [row] = admin("GET").json()
@@ -286,6 +287,36 @@ class TestFirstSignIn:
         assert unit.members.filter(user__email=SARA).exists()
         assert google(SARA) == HOME, "the second time needs no invitation"
         assert User.objects.filter(email=SARA).count() == 1
+
+    @pytest.mark.parametrize(
+        ("typed", "names"),
+        [
+            ("  Sara  Al   Harbi ", ("Sara", "Al Harbi", "Sara Al Harbi")),
+            ("Sara", ("Sara", "", "Sara")),
+            ("", ("", "", "sara")),
+            ("Win at https://example.org", ("", "", "sara")),
+            ("س" * 400, ("س" * 150, "", "س" * 150)),
+        ],
+    )
+    def test_the_name_comes_from_the_form(self, admin, typed, names):
+        assert register(admin.invite(), name=typed) == HOME
+        sara = User.objects.get(email=SARA)
+        assert (sara.first_name, sara.last_name, sara.display_name) == names
+
+    def test_their_times_are_the_organizations(self, admin):
+        settings = OrgSettings.get()
+        settings.timezone = "Asia/Riyadh"
+        settings.save()
+        register(admin.invite())
+        assert User.objects.get(email=SARA).user_timezone == "Asia/Riyadh"
+
+    def test_the_name_comes_from_google(self, admin, google):
+        admin.invite()
+        google(SARA)
+        assert User.objects.get(email=SARA).display_name == "Sara"
+        User.objects.update(display_name="Sara H.")
+        google(SARA)
+        assert User.objects.get(email=SARA).display_name == "Sara H.", "only the first time"
 
     def test_what_the_inviter_may_no_longer_give_is_left_out(self, person, preset, unit, it, web):
         """They still manage people. Nothing else of what they may do is left, and one group is gone."""
@@ -452,7 +483,7 @@ class TestSecret:
         def nowhere():
             kept = "".join(str(list(model._base_manager.values())) for model in apps.get_models())
             assert SARA in kept and "/auth/sign-up/" in caplog.text, "this would find it"
-            for text in (*map(secret_of, links), "invitation=", "/sign-up?"):
+            for text in (*map(secret_of, links), "invitation=", "/sign-up/?"):
                 assert text not in kept and text not in caplog.text
 
         register()

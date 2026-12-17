@@ -1,0 +1,73 @@
+{
+  "about": "Who works here, whom they report to and what they may do.",
+  "search": "Name or email",
+  "tab": {
+    "people": "People",
+    "invitations": "Invitations",
+    "deactivated": "Deactivated"
+  },
+  "empty": {
+    "people": "Nobody is here yet",
+    "invitations": "No open invitations",
+    "deactivated": "Nobody was deactivated"
+  },
+  "email": "Email",
+  "manager": "Manager",
+  "last_seen": "Last seen",
+  "left": "Deactivated on",
+  "never": "Never",
+  "more": "{count, plural, one {# more} other {# more}}",
+  "role_in": "{role} in {place}",
+  "another_project": "another project",
+  "change_manager": "Change manager",
+  "manager_of": "Manager of {name}",
+  "manager_about": "Requests that need the manager's approval go to this person.",
+  "link_until": "Link works until",
+  "expired": "Expired",
+  "send_again": "Send again",
+  "cancel": {
+    "do": "Cancel invitation",
+    "title": "Cancel the invitation",
+    "text": "The link sent to {email} stops working. You can invite the person again later.",
+    "keep": "Keep it"
+  },
+  "invite": {
+    "open": "Invite people",
+    "emails": "Email addresses",
+    "emails_about": "One or several, with a comma or a new line between them.",
+    "not_an_address": "“{value}” is not an email address.",
+    "check_addresses": "One of the addresses is not an email address.",
+    "optional": "Everything below is optional and can be changed later.",
+    "joins": "Departments and groups",
+    "add_role": "Add a role",
+    "remove_role": "Remove this role",
+    "language": "Language",
+    "language_default": "The organization's language",
+    "send": "{count, plural, one {Send invitation} other {Send # invitations}}"
+  },
+  "links": {
+    "title": "{count, plural, one {Invitation made} other {# invitations made}}",
+    "with_email": "The link is on its way by email. You can also copy it here and send it yourself.",
+    "without_email": "Email is not set up, so copy the link and send it yourself.",
+    "once": "It works once, until {date}, and is not shown again.",
+    "copy": "Copy link",
+    "copy_for": "Copy the link for {email}",
+    "copied": "Copied",
+    "copy_all": "Copy all",
+    "done": "Done"
+  },
+  "import": {
+    "open": "Import CSV",
+    "title": "Invite people from a file",
+    "about": "The first row names the columns: email, manager_email, groups, departments, locale. Only email is required. Put a semicolon between several groups or departments.",
+    "choose": "Choose a file",
+    "another": "Choose another file",
+    "example": "Download an example",
+    "problems": "{count, plural, one {One thing needs a correction} other {# things need a correction}}"
+  },
+  "join": {
+    "name": "Your name",
+    "name_example": "First and last name",
+    "needs_invitation": "There is no account with this address, and an account needs a working invitation link. Ask an org admin for a new one."
+  }
+}
