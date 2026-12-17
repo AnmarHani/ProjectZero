@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+import logging
 import re
 from datetime import timedelta
 from email import message_from_bytes
+from email.mime.image import MIMEImage
+from email.mime.multipart import MIMEMultipart
 from email.utils import formataddr, getaddresses, parseaddr
 from html import unescape
 
@@ -16,6 +19,8 @@ from orgdesk.core.mail.explain import explain, reply
 from orgdesk.core.mail_models import Email
 from plane.license.models import InstanceConfiguration
 from plane.license.utils.encryption import decrypt_data, encrypt_data
+
+logger = logging.getLogger("orgdesk.mail")
 
 TITLE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
 RESEND = "core.email.resend"
@@ -42,7 +47,9 @@ class EmailBackend(DjangoBackend):
             name = branding.current().product_name
             message.subject = _subject(message, name)
             message.from_email = formataddr((name, parseaddr(message.from_email)[1]))
-            raw = message.message().as_bytes(linesep="\r\n")
+            mime = message.message()
+            _add_logo(mime)
+            raw = mime.as_bytes(linesep="\r\n")
 
             email = getattr(message, "od_email", None)
             if email is None:  # sent by Plane
@@ -97,7 +104,26 @@ def _subject(message, name):
     for content, mimetype in getattr(message, "alternatives", []):
         if mimetype == "text/html" and (title := TITLE.search(content)):
             return " ".join(unescape(strip_tags(title[1])).split())
-    return re.sub(r"\bPlane\b", name, " ".join(message.subject.split()))
+    return re.sub(r"\bPlane\b", lambda _: name, " ".join(message.subject.split()))
+
+
+def _add_logo(mime):
+    """Put the logo into the email, beside the HTML that shows it. Loaded from our server, it would tell who reads the
+    email and when, and many mail programs would not load it."""
+    for parent in [part for part in mime.walk() if part.is_multipart()]:
+        parts = parent.get_payload()
+        for index, part in enumerate(parts):
+            if part.get_content_type() == "text/html" and branding.LOGO_CID.encode() in part.get_payload(decode=True):
+                try:
+                    logo = branding.mail_logo(branding.current())
+                    image = MIMEImage(branding.read_file(logo), logo.attributes["type"].removeprefix("image/"))
+                except Exception:
+                    # The email matters more. It shows the name instead.
+                    logger.exception("The logo cannot be read, so an email is sent without it")
+                    return
+                image["Content-ID"] = f"<{branding.LOGO_CID}>"
+                image["Content-Disposition"] = "inline"
+                parts[index] = MIMEMultipart("related", _subparts=[part, image])
 
 
 @jobs.handler(RESEND)

@@ -19,7 +19,7 @@ def text(key, locale, **params):
 
 @register.simple_tag(takes_context=True)
 def od_email(context):
-    """Sets `locale`, `dir`, `align`, `address` and `brand` for an email. `base.html` calls it first.
+    """Sets `locale`, `dir`, `align`, `address`, `brand` and `logo_cid` for an email. `base.html` calls it first.
 
     Plane's tasks pass no language, so it is the language of the account the email is sent to.
     """
@@ -28,13 +28,15 @@ def od_email(context):
     if locale not in LOCALES:
         locale = locale_of(User.objects.filter(email=address).first() if address else None)
     rtl = locale == "ar"
+    brand = branding.current()
     context.update(
         {
             "locale": locale,
             "dir": "rtl" if rtl else "ltr",
             "align": "right" if rtl else "left",
             "address": address,
-            "brand": branding.current(),
+            "brand": brand,
+            "logo_cid": branding.LOGO_CID if branding.mail_logo(brand) else None,
         }
     )
     return ""

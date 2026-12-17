@@ -1,0 +1,5 @@
+{
+  "logo_too_large": "This file is {size} MB. The limit is {limit} MB.",
+  "logo_wrong_type": "This file is not a PNG, JPEG, WebP or SVG image. Upload one of these.",
+  "logo_unsafe": "This SVG has more in it than a drawing, for example a script, a style sheet or an outside link, so it cannot be used. Export it again as a plain SVG, or upload a PNG."
+}
