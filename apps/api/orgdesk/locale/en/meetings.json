@@ -1,0 +1,4 @@
+{
+  "type": "Meeting",
+  "too_many_ids": "The details of {limit} meetings at most can be asked for at once."
+}

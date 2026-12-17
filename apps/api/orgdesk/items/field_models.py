@@ -31,15 +31,20 @@ class ItemType(Named):
     is_milestone = models.BooleanField(default=False)
     project = models.ForeignKey("db.Project", null=True, on_delete=models.CASCADE, related_name="+")
     department = models.ForeignKey("od_org.Department", null=True, on_delete=models.PROTECT, related_name="+")
+    # The name of a type that is built in. It belongs to no project or department, so every project has it.
+    key = models.CharField(max_length=32, blank=True, default="")
 
     class Meta:
         db_table = "od_items_type"
         constraints = [
             models.CheckConstraint(condition=~Q(name_en="", name_ar=""), name="od_items_type_has_a_name"),
             models.CheckConstraint(
-                condition=Q(project__isnull=False, department=None) | Q(project=None, department__isnull=False),
+                condition=Q(key="", project__isnull=False, department=None)
+                | Q(key="", project=None, department__isnull=False)
+                | Q(~Q(key=""), project=None, department=None),
                 name="od_items_type_one_place",
             ),
+            models.UniqueConstraint(fields=["key"], condition=~Q(key=""), name="od_items_type_key_once"),
         ]
 
 

@@ -170,6 +170,7 @@ BODIES = {
     "PATCH api/od/fields/<uuid:field_id>/": [{"required": True}],
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
+    "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 

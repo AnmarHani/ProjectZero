@@ -10,8 +10,9 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core import audit
-from orgdesk.items import values
+from orgdesk.items import meetings, values
 from orgdesk.items.field_models import Field, FieldRole
+from orgdesk.items.meeting_models import Meeting
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector, roles
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
@@ -78,6 +79,7 @@ def build_canary():
         setattr(canary, f"item_{side}", item)
     _relation(canary, "b", "a", "blocked_by", "blocking")
     _relation(canary, "a", "b", "relates_to", "relates_to")
+    _meeting(canary)
     canary.ids["q"] = _queue(canary, owner)
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
@@ -137,6 +139,34 @@ def _fields(canary):
     fill(canary.item_b, field("item_b", "relation", project=canary.project_b), str(canary.item_a.id))
     field("field_department", department=canary.department)
     return open_field, limited
+def _meeting(canary):
+    """The item of project A is a Meeting that was cancelled."""
+
+    def text(name):
+        return canary.mark("item_a", name)
+
+    item, now = canary.item_a, timezone.now()
+    plane.Issue.objects.filter(pk=item.pk).update(type=meetings.meeting_type().issue_type)
+    person = {
+        "kind": "invitee",
+        "name": text("meeting_person, name"),
+        "email": f"{text('meeting_person, address')}@example.org",
+        "user_id": None,
+        "answers": [{"question": "Topic", "answer": text("meeting_person, answer")}],
+    }
+    Meeting.objects.create(
+        issue=item,
+        starts_at=now,
+        ends_at=now + timedelta(hours=1),
+        place_kind="online",
+        place=text("meeting_place"),
+        join_url=f"https://example.com/{text('meeting_link')}",
+        hosts=[{"name": text("meeting_person, host"), "user_id": None}],
+        people=[person],
+        cancelled_at=now,
+        cancelled_by="invitee",
+        cancel_reason=text("meeting_reason"),
+    )
 
 
 def _queue(canary, owner):

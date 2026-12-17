@@ -6,7 +6,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 |---|---|
 | `core/` | What every feature uses: addresses, errors, texts, the audit log, jobs, email, notices, privacy rules |
 | `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
-| `items/` | Personal tasks, item types, fields and their values |
+| `items/` | Personal tasks, item types, fields and their values, and what a Meeting has besides its work item |
 | `ai/` | The connection to the local AI server |
 | `req/` | Request types with their forms and versions, requests, and the queue of each department, where they are kept, with their statuses |
 | `ins/` | The numbers of the whole organization for org admins |
@@ -23,6 +23,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 - **Which account a sign-in opens** is decided only in `org/identity.py`: by the permanent ID of the provider, and by a verified address on an approved domain the first time.
 - **The admin console** has one account and asks for its second factor (`org/totp.py`). For addresses under `api/instances/` the gate treats a session that began without it as no session.
 - **A department's queue** (`req/queues.py`) is a project without members. Nothing of Plane's may show it, so whatever reads it asks who may open the request.
+- **The participants of a Meeting** are often people from outside. Only `meetings.read_for` (`items/meetings.py`) shows them, and nothing about them goes into a log, a notice, a job or a table of Plane's.
 - **Requests** are read with `Request.objects.visible_to(user_id)`, which holds the one rule for who may open them (`req/visibility.py`), and changed only by the commands of `req/service/`.
 - **Approval steps** are part of the version of a type (`req/chain.py`). When a request is sent, `req/approvers.py` works out who decides at each of them, and `req/service/approval.py` asks one step after the other. Read steps and assignments with `.of(request)`, and what a person is asked with `Assignment.objects.asked(user_id)`, which leaves out steps that have not begun. Nobody may learn of those.
 - **Custom fields**: whoever reads values asks `items/field_access.py` which fields the person may know of and passes only those to `items/values.py`, the one file that touches the value table.

@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from django.db import models
+from django.db.models import F, Q
+
+from orgdesk.core.models import OdModel
+
+
+class Meeting(OdModel):
+    """What a work item of the type Meeting has besides Plane's columns.
+
+    It names people from outside, who may be shown only to those who can open the item: see `meetings.read_for`.
+    """
+
+    class PlaceKind(models.TextChoices):
+        PHYSICAL = "physical"
+        ONLINE = "online"
+        PHONE = "phone"
+        OTHER = "other"
+
+    class CancelledBy(models.TextChoices):
+        HOST = "host"
+        INVITEE = "invitee"
+
+    class Emptied(models.TextChoices):
+        ANSWERS = "answers"
+        PEOPLE = "people"
+
+    # Empty once the item is deleted.
+    issue = models.OneToOneField("db.Issue", null=True, on_delete=models.SET_NULL, related_name="od_meeting")
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    place_kind = models.CharField(max_length=8, choices=PlaceKind.choices, blank=True, default="")
+    place = models.CharField(max_length=300, blank=True, default="")
+    join_url = models.CharField(max_length=2000, blank=True, default="")
+    # [{"name": "Huda", "user_id": null}]
+    hosts = models.JSONField(default=list)
+    # [{"kind": "invitee" or "guest", "name": "Lina", "email": "lina@example.org", "user_id": null,
+    #   "answers": [{"question": "Topic", "answer": "Prices"}]}]
+    people = models.JSONField(default=list)
+    # How many are left out of `people`.
+    more_people = models.PositiveIntegerField(default=0)
+    cancelled_at = models.DateTimeField(null=True)
+    cancelled_by = models.CharField(max_length=7, choices=CancelledBy.choices, blank=True, default="")
+    cancel_reason = models.CharField(max_length=1000, blank=True, default="")
+    moved_at = models.DateTimeField(null=True)
+    moved_from = models.DateTimeField(null=True)
+    # What was removed because it was old.
+    emptied = models.CharField(max_length=7, choices=Emptied.choices, blank=True, default="")
+
+    class Meta:
+        db_table = "od_items_meeting"
+        constraints = [
+            models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="od_items_meeting_ends_later")
+        ]
+        indexes = [models.Index(fields=["starts_at"], name="od_items_meeting_by_start")]
