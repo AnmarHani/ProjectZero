@@ -5,8 +5,8 @@ import json
 import pytest
 from django.test import Client
 
-from orgdesk.core import hooks
 from orgdesk.core.audit_models import AuditEntry
+from orgdesk.tests.give import ORG, give
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-07.1")]
 
@@ -31,12 +31,8 @@ def put(client):
 
 
 @pytest.fixture
-def allowed(monkeypatch):
-    monkeypatch.setitem(
-        hooks._hooks,
-        "can",
-        lambda user_id, *asked: asked == ("org.settings.manage", {"organization": True}),
-    )
+def allowed(sara):
+    give(sara, ["org.settings.manage"], ORG)
 
 
 def test_changing_them(put, client, allowed, workspace):
