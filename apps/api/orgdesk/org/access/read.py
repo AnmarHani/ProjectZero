@@ -48,7 +48,7 @@ def conferred(role, place_type):
 
 def _at(user_id, place):
     try:
-        there = places.key(places.parse(place))
+        there = places.key(places.given(place))
     except Invalid:
         return Held()
     return held(user_id).get(there, Held())

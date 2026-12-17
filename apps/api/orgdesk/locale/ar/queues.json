@@ -1,0 +1,13 @@
+{
+  "status.draft": "مسودة",
+  "status.waiting_for_approval": "بانتظار الموافقة",
+  "status.changes_requested": "مطلوب تعديل",
+  "status.open": "مفتوح",
+  "status.in_progress": "قيد التنفيذ",
+  "status.waiting_for_requester": "بانتظار مقدّم الطلب",
+  "status.resolved": "تم الحل",
+  "status.closed": "مغلق",
+  "status.rejected": "مرفوض",
+  "status.cancelled": "ملغى",
+  "code_taken": "الرمز {code} مستخدم بالفعل. يلزم اختيار رمز مختلف."
+}

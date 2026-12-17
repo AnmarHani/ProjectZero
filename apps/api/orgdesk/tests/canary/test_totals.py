@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 """A marker cannot show that a total is wrong. So every answer is compared with the answer the same person would get
-if the project they cannot open did not exist. Any difference tells them something: a count, an ID, a status."""
+if the project or the queue they cannot open did not exist. Any difference tells them something: a count, an ID, a
+status."""
 
 import json
 import re
@@ -10,6 +11,9 @@ from collections import defaultdict
 import pytest
 from django.db import transaction
 
+from orgdesk.org import changes
+from orgdesk.org.models import Department
+from orgdesk.req.models import Status
 from orgdesk.tests.canary.allow import ALLOW, KNOWN
 from orgdesk.tests.canary.calls import COUNT_ROUTES, ORG_ADMIN_ROUTES
 from orgdesk.tests.canary.sweep import ask_all
@@ -28,17 +32,27 @@ def steady(body):
 
 
 @pytest.fixture(scope="module")
-def without_project_a(canary, clients, calls):
-    outside = {person: client for person, client in clients.items() if person not in ALLOW["item_a"]}
-    with transaction.atomic():
-        Project.all_objects.filter(pk=canary.project_a.pk).delete()
-        yield ask_all(outside, calls)
-        transaction.set_rollback(True)
+def without(canary, clients, calls):
+    """Answers as if project A did not exist, and as if the department had no queue."""
+
+    def asked(side):
+        outside = {person: client for person, client in clients.items() if person not in ALLOW[f"item_{side}"]}
+        project = canary.ids[side].project
+        with transaction.atomic():
+            Status.objects.filter(department__queue_project=project).delete()
+            with changes.automatic():
+                Department.objects.filter(queue_project=project).update(queue_project=None)
+            Project.all_objects.filter(pk=project).delete()
+            found = ask_all(outside, calls)
+            transaction.set_rollback(True)
+        return found
+
+    return [asked("a"), asked("q")]
 
 
-def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without_project_a):
+def test_no_answer_depends_on_a_project_the_person_cannot_open(answers, without):
     different = defaultdict(list)
-    for (person, call), answer in without_project_a.items():
+    for (person, call), answer in (pair for found in without for pair in found.items()):
         before = answers[person, call]
         if (before.status, steady(before.body)) != (answer.status, steady(answer.body)):
             different[person, call.name].append((call.url, before.body[:300], answer.body[:300]))

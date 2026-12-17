@@ -8,7 +8,8 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 | `org/` | People, groups, departments, audiences and access, and the gate in front of Plane's own addresses |
 | `items/` | Personal tasks, item types, fields and their values |
 | `ai/` | The connection to the local AI server |
-| `ins/`, `proj/`, `req/`, `auto/` | Empty until dashboards, projects, requests and automation are built |
+| `req/` | The queue of each department, where its requests are kept, and their statuses |
+| `ins/`, `proj/`, `auto/` | Empty until dashboards, projects and automation are built |
 | `locale/en/`, `locale/ar/` | Texts, one `<feature>.json` per feature, with the same keys in both languages |
 | `tests/` | `contract/` calls addresses, `unit/` calls functions, `canary/` looks for leaks, `matrix/` for wrong access |
 
@@ -18,6 +19,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 - **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
 - **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted.
 - **Memberships in Plane** follow from grants. Only `org/projector.py` writes `workspace_members` and `project_members`, and once a minute it undoes what anything else wrote there.
+- **A department's queue** (`req/queues.py`) is a project without members. Nothing of Plane's may show it, so whatever reads it asks who may open the request.
 - **Say no with `OdError`** or one of its kinds. What a person may not know about is `NotFound()`, as if it did not exist.
 - **Every change of access or settings** writes to the audit log: `audit.register_action`, then `audit.record` or `ch.audit`. IDs and setting names only, never a title or a text.
 - **Every text** a person reads comes from `i18n.t("feature.key")`.

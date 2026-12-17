@@ -4,7 +4,7 @@ from django.conf import settings
 from django.test import Client
 from django.utils import timezone
 
-from orgdesk.org import projector
+from orgdesk.org import changes, departments, projector
 from orgdesk.tests.canary.fixture import employee
 from orgdesk.tests.give import ORG, give, take
 from plane.db.models import ProjectMember
@@ -83,6 +83,20 @@ def deactivated_person(canary):
     user.is_active = False
     user.save()
     return client
+
+
+@persona
+def department_manager(canary):
+    """Runs the department with the queue and is the author of everything in it."""
+    return sign_in(canary.people["department_manager"])
+
+
+@persona
+def department_member_not_resolver(canary):
+    user = employee(canary, "department_member_not_resolver")
+    with changes.change(user, "canary") as ch:
+        departments.add_member(ch, canary.department, user)
+    return sign_in(user)
 
 
 @persona

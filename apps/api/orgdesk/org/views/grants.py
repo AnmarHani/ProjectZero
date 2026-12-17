@@ -17,7 +17,7 @@ from plane.utils.paginator import BasePaginator
 
 class Place(serializers.Field):
     def to_internal_value(self, value):
-        return places.parse(value)
+        return places.given(value)
 
     def to_representation(self, place):
         return place

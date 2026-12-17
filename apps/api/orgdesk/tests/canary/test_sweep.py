@@ -3,11 +3,14 @@
 from collections import defaultdict
 
 import pytest
+from django.db import transaction
 from django.test import RequestFactory
 
 from orgdesk.core.errors import not_found_response
+from orgdesk.org import changes
 from orgdesk.org.gate.decisions import decision_for
 from orgdesk.org.gate.disabled import P
+from orgdesk.org.models import Department
 from orgdesk.tests.canary.allow import ALLOW, KNOWN, NAMED_THERE
 from orgdesk.tests.canary.calls import BROKEN, SKIPPED, swept_routes
 from orgdesk.tests.canary.sweep import ask, leaks
@@ -62,14 +65,16 @@ def test_no_call_breaks_the_server(answers):
     assert {call.name for (_, call), answer in answers.items() if answer.status >= 500} == set(BROKEN)
 
 
-def test_the_sweep_fails_when_a_person_gets_in(canary, clients, calls):
-    """The self-test: one membership too many must be found, with the address and the field."""
-    row = ProjectMember.objects.create(project=canary.project_a, member=canary.people["unrelated_employee"], role=15)
-    try:
-        person = "unrelated_employee"
-        answers = {(person, call): ask(clients[person], call) for call in calls if call.side == "a"}
-        found = leaks(canary, answers)
-    finally:
-        ProjectMember.all_objects.filter(pk=row.pk).delete()
+@pytest.mark.parametrize("side", ["a", "q"])
+def test_the_sweep_fails_when_a_person_gets_in(canary, clients, calls, side):
+    """The self-test: one membership too many must be found, with the address and the field. For the queue, as if it
+    were an ordinary project."""
+    person, project = "unrelated_employee", canary.ids[side].project
+    with transaction.atomic():
+        with changes.automatic():
+            Department.objects.filter(queue_project=project).update(queue_project=None)
+        ProjectMember.objects.create(project_id=project, member=canary.people[person], role=15)
+        answers = {(person, call): ask(clients[person], call) for call in calls if call.side == side}
+        transaction.set_rollback(True)
     address = "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:pk>/"
-    assert {"item_a: item", "item_a: item, description"} <= found[person, address]
+    assert {f"item_{side}: item", f"item_{side}: item, description"} <= leaks(canary, answers)[person, address]

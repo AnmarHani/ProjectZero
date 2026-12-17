@@ -168,16 +168,16 @@ class TestNothing:
         assert not access.can_open(sara.id, web.item.id)
 
     @pytest.mark.fr("FR-04.6")
-    def test_in_the_queue_of_a_department(self, sara, web, department):
+    def test_in_the_queue_of_a_department(self, sara, workspace, department):
         """A project role gives no access to requests, and a department role none to projects."""
-        give(sara, "project_manager", web.place)
+        department.refresh_from_db()
+        queue = {"project": department.queue_project.id}
+        request = Issue.objects.create(name="New laptop", project=department.queue_project)
+        give(sara, "project_manager", queue)
         give(sara, "department_manager", {"department": department.id})
-        with changes.automatic():
-            department.queue_project = web
-            department.save()
-        assert access.permissions(sara.id, web.place) == set()
-        assert not access.can_open(sara.id, web.item.id)
-        assert not places.exists(web.place)
+        assert access.permissions(sara.id, queue) == set()
+        assert not access.can_open(sara.id, request.id)
+        assert not places.exists(queue)
 
 
 @pytest.mark.fr("FR-04.7")

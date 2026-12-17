@@ -3,13 +3,14 @@
 import uuid
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import partial
 from types import SimpleNamespace
 
 from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.items.personal_models import PersonalTask
-from orgdesk.org import changes, projector
+from orgdesk.org import changes, departments, projector
 from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Role
 from orgdesk.tests.give import give
 from plane.db import models as plane
@@ -20,7 +21,8 @@ SLUG = "northwind"
 
 @dataclass
 class Canary:
-    """Two private projects with the same content. Every text in them is a marker that appears nowhere else."""
+    """Two private projects and the queue of a department, with the same content. Every text in them is a marker that
+    appears nowhere else."""
 
     workspace: plane.Workspace
     people: dict = field(default_factory=dict)
@@ -28,12 +30,13 @@ class Canary:
     markers: dict = field(default_factory=dict)
     # marker -> the field that holds it, for the message of a failed test
     fields: dict = field(default_factory=dict)
-    # "a" and "b" -> name of an ID in `calls.py` -> ID
+    # "a", "b", and "q" for the queue -> name of an ID in `calls.py` -> ID
     ids: dict = field(default_factory=dict)
     project_a: plane.Project = None
     project_b: plane.Project = None
     item_a: plane.Issue = None
     item_b: plane.Issue = None
+    department: Department = None
 
     def mark(self, key, name):
         marker = f"CANARY-{uuid.uuid4().hex}"
@@ -70,23 +73,42 @@ def build_canary():
     plane.IssueRelation.objects.create(
         issue=canary.item_b, related_issue=canary.item_a, relation_type="blocked_by", project=canary.project_b
     )
+    canary.ids["q"] = _queue(canary, owner)
     return canary
 
 
+def _queue(canary, owner):
+    """The queue of a department, holding all that a project can hold. Plane shows it to nobody, not even to the manager
+    of the department, who is the author of everything in it and has a grant that names it."""
+    with changes.change(owner, "canary") as ch:
+        canary.department = departments.create(ch, code="CQ", name_en="Canary desk")
+    canary.department.refresh_from_db()
+    queue, manager = canary.department.queue_project, employee(canary, "department_manager")
+    give(manager, "department_manager", {"department": canary.department.id})
+    with impersonate(manager):
+        content = _content(canary, "q", queue, manager)
+    ids = {
+        "project": queue,
+        "person": manager,
+        "department": canary.department,
+        "grant": give(manager, "project_manager", {"project": queue.id}),
+        **content,
+    }
+    ids = {name: str(row.id) for name, row in ids.items()}
+    names = {
+        "identifier": queue.identifier,
+        "number": str(content["issue"].sequence_id),
+        "membership": str(uuid.uuid4()),
+    }
+    # The rest is in no project, so that of project A does.
+    return SimpleNamespace(**{**vars(canary.ids["a"]), **ids, **names})
+
+
 def _project(canary, side, author):
-    """A project, one item and everything that belongs to it. Returns the IDs and the item."""
-    shared, own = f"item_{side}", f"own_{side}"
-
-    def text(name):
-        return canary.mark(shared, name)
-
-    def private(name):
-        return canary.mark(own, name)
-
-    workspace, now = canary.workspace, timezone.now()
+    """A project with its content, and what its author has besides. Returns the IDs and one item."""
+    workspace = canary.workspace
     project = plane.Project.objects.create(
-        name=text("project name"),
-        description=text("project description"),
+        name=canary.mark(f"item_{side}", "project name"),
         identifier=f"CAN{side.upper()}",
         workspace=workspace,
         network=0,
@@ -96,14 +118,32 @@ def _project(canary, side, author):
         issue_views_view=True,
         intake_view=True,
     )
-    inside = {"project": project}
-    anywhere = {"workspace": workspace}
     plane.ProjectIdentifier.objects.create(name=project.identifier, project=project, workspace=workspace)
     give(author, "member", {"project": project.id})
-    membership = plane.ProjectMember.objects.get(project=project, member=author)
+    content = _content(canary, side, project, author)
+    ids = {
+        "project": project,
+        "membership": plane.ProjectMember.objects.get(project=project, member=author),
+        "person": author,
+        **content,
+        **_own(canary, side, project, author, content),
+    }
+    names = {"identifier": project.identifier, "number": str(content["issue"].sequence_id)}
+    return SimpleNamespace(**{name: str(row.id) for name, row in ids.items()}, **names), content["issue"]
+
+
+def _content(canary, side, project, author):
+    """One item and everything that belongs to it or to its project, by the name of its ID."""
+
+    def text(name):
+        return canary.mark(f"item_{side}", name)
+
+    workspace, now = canary.workspace, timezone.now()
+    inside = {"project": project}
+    anywhere = {"workspace": workspace}
     estimate = plane.Estimate.objects.create(name=text("estimate"), **inside)
     point = plane.EstimatePoint.objects.create(estimate=estimate, value=text("estimate point")[:255], **inside)
-    project.estimate = estimate
+    project.estimate, project.description = estimate, text("project description")
     project.save()
     state = plane.State.objects.create(name=text("state"), default=True, group="started", **inside)
     triage = plane.State.objects.create(name=text("intake state"), group="triage", is_triage=True, **inside)
@@ -175,18 +215,46 @@ def _project(canary, side, author):
         return page
 
     shared_page = page("page", text, plane.Page.PUBLIC_ACCESS)
-    private_page = page("private page", private, plane.Page.PRIVATE_ACCESS)
+    private_page = page("private page", partial(canary.mark, f"own_{side}"), plane.Page.PRIVATE_ACCESS)
     page_version = plane.PageVersion.objects.create(
         page=shared_page, owned_by=author, description_html=f"<p>{text('earlier page')}</p>", **anywhere
     )
     view = plane.IssueView.objects.create(
         name=text("saved view"), query={}, access=1, owned_by=author, workspace=workspace, **inside
     )
+    return {
+        "issue": issue,
+        "archived_issue": archived,
+        "intake_issue": waiting,
+        "comment": comment,
+        "file": file,
+        "cycle": cycle,
+        "archived_cycle": old_cycle,
+        "module": module,
+        "archived_module": old_module,
+        "page": shared_page,
+        "private_page": private_page,
+        "page_version": page_version,
+        "description_version": version(issue),
+        "intake_description_version": version(waiting),
+        "estimate": estimate,
+        "state": state,
+        "view": view,
+    }
+
+
+def _own(canary, side, project, author, content):
+    """What the author of the project keeps for themselves, their department and group, and a grant."""
+
+    def private(name):
+        return canary.mark(f"own_{side}", name)
+
+    workspace, issue = canary.workspace, content["issue"]
+    inside = {"project": project}
+    anywhere = {"workspace": workspace}
     own_view = plane.IssueView.objects.create(
         name=private("private view of all projects"), query={}, access=0, owned_by=author, **anywhere
     )
-
-    # What a person keeps for themselves.
     draft = plane.DraftIssue.objects.create(name=private("draft"), workspace=workspace, **inside)
     plane.Sticky.objects.create(name=private("note to self"), owner=author, **anywhere)
     plane.WorkspaceUserLink.objects.create(title=private("quick link"), url="https://x.test", owner=author, **anywhere)
@@ -203,7 +271,7 @@ def _project(canary, side, author):
     plane.UserFavorite.objects.create(
         entity_type="project", entity_identifier=project.id, user=author, parent=folder, project=project, **anywhere
     )
-    for name, visited in {"issue": issue, "page": shared_page, "project": project}.items():
+    for name, visited in {"issue": issue, "page": content["page"], "project": project}.items():
         plane.UserRecentVisit.objects.create(
             entity_name=name, entity_identifier=visited.id, user=author, project=project, **anywhere
         )
@@ -239,7 +307,7 @@ def _project(canary, side, author):
 
     with changes.automatic():
         name = canary.mark(f"department_{side}", "department")
-        department = Department.objects.create(name_en=name, code=f"CAN{side.upper()}")
+        department = Department.objects.create(name_en=name, code=f"DEP{side.upper()}")
         DepartmentMember.objects.create(department=department, user=author)
         group = Group.objects.create(name_en=canary.mark("group", f"group {side}"))
         GroupMember.objects.create(group=group, user=author)
@@ -247,35 +315,13 @@ def _project(canary, side, author):
         role = Role.objects.create(name_en="Reader", place_type="project", tier=5, permissions=["project.read"])
     grant = give([{"kind": "group", "id": group.id}], role, {"project": project.id})
 
-    ids = {
-        "project": project,
-        "issue": issue,
-        "archived_issue": archived,
-        "intake_issue": waiting,
-        "comment": comment,
-        "file": file,
-        "cycle": cycle,
-        "archived_cycle": old_cycle,
-        "module": module,
-        "archived_module": old_module,
-        "page": shared_page,
-        "private_page": private_page,
-        "page_version": page_version,
-        "description_version": version(issue),
-        "intake_description_version": version(waiting),
-        "estimate": estimate,
-        "state": state,
-        "view": view,
+    return {
         "workspace_view": own_view,
         "draft": draft,
         "folder": folder,
         "personal_task": personal_task,
-        "membership": membership,
-        "person": author,
         "department": department,
         "group": group,
         "role": role,
         "grant": grant,
     }
-    names = {"identifier": project.identifier, "number": str(issue.sequence_id)}
-    return SimpleNamespace(**{name: str(row.id) for name, row in ids.items()}, **names), issue

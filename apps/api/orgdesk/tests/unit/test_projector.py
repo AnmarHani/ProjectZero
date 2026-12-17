@@ -148,13 +148,12 @@ class TestOneRowForEachPersonAndProject:
         assert list(orders.values_list("project__name", "sort_order")) == [("APP", -9500), ("WEB", 500)]
 
     @pytest.mark.fr("FR-04.13")
-    def test_is_never_made_for_the_queue_of_a_department(self, sara, web):
-        ProjectMember.objects.create(project=web, member=sara, role=15)
-        with changes.automatic():
-            Department.objects.create(code="IT", name_en="IT", queue_project=web)
-        give([EVERYONE], "project_manager", {"project": web.id})
-        assert memberships(sara) == [(15, False)]
-        assert not ProjectMember.objects.filter(is_active=True).exists()
+    def test_is_never_made_for_the_queue_of_a_department(self, change, sara):
+        with change() as ch:
+            departments.create(ch, code="IT", name_en="IT")
+        give([EVERYONE], "project_manager", {"project": Department.objects.get().queue_project_id})
+        reconcile()
+        assert not ProjectMember.all_objects.exists()
 
 
 class TestWorkspace:

@@ -8,15 +8,25 @@ from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
-from orgdesk.org import access, projector, roles
+from orgdesk.org import access, changes, departments, projector, roles
 from orgdesk.org.models import Grant, Role
 from orgdesk.tests.give import give
-from plane.db.models import APIToken, DeployBoard, Project, ProjectMember, Webhook, WorkspaceMember
+from plane.db.models import (
+    APIToken,
+    DeployBoard,
+    Issue,
+    IssueRelation,
+    Project,
+    ProjectMember,
+    Webhook,
+    WorkspaceMember,
+)
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-04.13")]
 
 migration = import_module("orgdesk.org.migrations.0001_guards_g2_g4")
 g1 = import_module("orgdesk.org.migrations.0005_projector_g1")
+queue_guards = import_module("orgdesk.req.migrations.0001_queue_g3_g6")
 
 
 def run(step, apps=apps):
@@ -127,3 +137,66 @@ class TestG1:
         assert Role.objects.get(key="member").name_en == "Member"
         give(sara, "project_manager", {"project": project.id})
         assert Grant.objects.count() == 2
+
+
+@pytest.fixture
+def queue(workspace):
+    with changes.change(workspace.owner) as ch:
+        department = departments.create(ch, code="IT", name_en="IT")
+    department.refresh_from_db()
+    return department.queue_project
+
+
+@pytest.mark.fr("FR-04.6")
+class TestG3:
+    def test_nobody_is_a_member_of_a_queue(self, queue, project, make_user):
+        sara = make_user("sara@example.com")
+        with pytest.raises(IntegrityError, match="Guard G3"), transaction.atomic():
+            ProjectMember.objects.create(project=queue, member=sara, role=5, is_active=False)
+        row = ProjectMember.objects.create(project=project, member=sara, role=20)
+        with pytest.raises(IntegrityError, match="Guard G3"), transaction.atomic():
+            ProjectMember.objects.filter(id=row.id).update(project=queue)
+        ProjectMember.objects.filter(id=row.id).update(role=15)
+
+    def test_a_grant_that_names_a_queue_gives_nothing(self, queue, make_user):
+        sara = make_user("sara@example.com")
+        give(sara, "project_manager", {"project": queue.id})
+        projector.reconcile()
+        assert WorkspaceMember.objects.filter(member=sara).exists()
+        assert not ProjectMember.all_objects.exists()
+
+    def test_a_queue_stays(self, queue, project):
+        for column in ("deleted_at", "archived_at"):
+            with pytest.raises(IntegrityError, match="Guard G3"), transaction.atomic():
+                Project.objects.filter(id=queue.id).update(**{column: timezone.now()})
+            Project.objects.filter(id=project.id).update(**{column: timezone.now()})
+        with pytest.raises(IntegrityError, match="Guard G3"), transaction.atomic():
+            queue.delete()
+        with pytest.raises(IntegrityError, match="Guard G3"), transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("DELETE FROM projects WHERE id = %s", [queue.id])
+        Project.objects.filter(id=queue.id).update(description="Can change")
+        Project.all_objects.filter(id=project.id).delete()
+        assert Project.all_objects.get().description == "Can change"
+
+
+@pytest.mark.fr("FR-04.6")
+def test_g6_a_request_has_no_relations(queue, project):
+    request, *tasks = (Issue.objects.create(name="Item", project=place) for place in (queue, project, project))
+    for ends in ({"issue": request, "related_issue": tasks[0]}, {"issue": tasks[0], "related_issue": request}):
+        with pytest.raises(IntegrityError, match="Guard G6"), transaction.atomic():
+            IssueRelation.objects.create(project=project, relation_type="blocked_by", **ends)
+        with pytest.raises(IntegrityError, match="Guard G6"), transaction.atomic():
+            # As Plane's view does it.
+            row = IssueRelation(project=project, workspace=project.workspace, relation_type="blocked_by", **ends)
+            IssueRelation.objects.bulk_create([row], ignore_conflicts=True)
+    relation = IssueRelation.objects.create(issue=tasks[0], related_issue=tasks[1], project=project)
+    with pytest.raises(IntegrityError, match="Guard G6"), transaction.atomic():
+        IssueRelation.objects.filter(id=relation.id).update(related_issue=request)
+
+
+def test_g3_and_g6_can_be_removed(queue, project, make_user):
+    run(queue_guards.remove_guards)
+    ProjectMember.objects.create(project=queue, member=make_user("sara@example.com"), role=20)
+    items = [Issue.objects.create(name="Item", project=place) for place in (queue, project)]
+    IssueRelation.objects.create(issue=items[0], related_issue=items[1], project=project)
+    Project.objects.filter(id=queue.id).update(deleted_at=timezone.now())

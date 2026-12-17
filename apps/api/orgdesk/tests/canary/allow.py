@@ -6,6 +6,9 @@ ALLOW = {
     "own_a": {"member"},
     "item_b": {"member_of_another_project"},
     "own_b": {"member_of_another_project"},
+    # The queue of a department, as Plane would show it. Requests are read at our own addresses.
+    "item_q": set(),
+    "own_q": set(),
     "department_a": {"member", "org_admin_no_other_grant"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.

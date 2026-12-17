@@ -6,14 +6,26 @@ import json
 from uuid import UUID
 
 from orgdesk.core import i18n
-from orgdesk.core.errors import Invalid
+from orgdesk.core.errors import Invalid, NotFound
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
 from orgdesk.org.models import Department, Group
 from plane.db.models import Issue, Project, User
 
 
 def parse(value):
-    """The place in a body, or written as JSON in an address. It may not exist: see `exists`."""
+    """The place in a body, or written as JSON in an address. It may not exist: see `exists`.
+
+    The queue of a department is no place for a role, so it is refused as if it did not exist.
+    """
+    place = given(value)
+    if PROJECT in place and is_queue_project(place[PROJECT]):
+        raise NotFound()
+    return place
+
+
+def given(value):
+    """`parse` for a view that says whether the caller may decide there before it says whether the place `exists`.
+    There, "not found" for a queue would tell what the ID belongs to."""
     try:
         [(place_type, id)] = (json.loads(value) if isinstance(value, str) else value).items()
         if place_type == ORGANIZATION and id is True:
@@ -42,6 +54,10 @@ def projects():
     """Those where a role can be held. A department's queue holds requests, and no project role opens those."""
     queues = Department.objects.exclude(queue_project=None).values("queue_project")
     return Project.objects.exclude(id__in=queues)
+
+
+def is_queue_project(project_id):
+    return Department.objects.filter(queue_project=project_id).exists()
 
 
 def of_issue(issue_id):

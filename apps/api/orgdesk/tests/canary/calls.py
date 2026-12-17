@@ -14,6 +14,9 @@ from orgdesk.tests.canary.fixture import SLUG
 # Method and address -> why the sweep does not call it.
 SKIPPED = {}
 
+# Side -> the sides whose IDs a curious person would send to its addresses.
+OTHERS = {"a": "bq", "b": "aq", "q": "a"}
+
 # What `<uuid:pk>` means, by the part of the address before it.
 PK = {
     "projects": "project",
@@ -119,7 +122,7 @@ QUERIES = {
         "person={person}&item={issue}",
     ],
 }
-# Method and end of an address -> bodies. The IDs of the other project are what a curious person would send.
+# Method and end of an address -> bodies. `other` is one of `OTHERS`.
 BODIES = {
     "POST /issue-relation/": [{"relation_type": "blocking", "issues": ["{other.issue}"]}],
     "POST /sub-issues/": [{"sub_issue_ids": ["{other.issue}"]}],
@@ -190,20 +193,23 @@ def swept_routes():
 
 
 def all_calls(canary):
+    """Each call once. An address that names nothing of a side is the same for all of them."""
+    seen = set()
     for route, method, _ in swept_routes():
         if f"{method} {route}" in SKIPPED:
             continue
         queries = ["", *(query for end, found in QUERIES.items() if route.endswith(end) for query in found)]
         bodies = [body for key, found in BODIES.items() if _matches(key, method, route) for body in found] or [None]
-        for side in ("a", "b"):
-            other = canary.ids["b" if side == "a" else "a"]
+        for side, other in ((side, canary.ids[other]) for side, others in OTHERS.items() for other in others):
             for ids in _variants(route, canary.ids[side], other):
                 address = "/" + re.sub(r"<(?:\w+:)?(\w+)>", lambda match: _value(route, match, ids), route)
                 for query in queries:
                     url = f"{address}?{query.format(**vars(ids))}" if query else address
                     for body in bodies:
                         text = json.dumps(_fill(body, ids, other)) if body else ""
-                        yield Call(route, method, side, url, text)
+                        if (method, url, text) not in seen:
+                            seen.add((method, url, text))
+                            yield Call(route, method, side, url, text)
 
 
 def _variants(route, ids, other):
