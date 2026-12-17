@@ -27,6 +27,9 @@ class RequestType(OdModel):
 
     item_type = models.OneToOneField("od_items.ItemType", on_delete=models.PROTECT, related_name="+")
     department = models.ForeignKey("od_org.Department", on_delete=models.PROTECT, related_name="+")
+    # Its place in the tree, written by `orgdesk.org.placement`. The folder is one of its department.
+    folder = models.ForeignKey("od_org.Folder", null=True, on_delete=models.SET_NULL, related_name="+")
+    sort_order = models.PositiveIntegerField(default=0)
     state = models.CharField(max_length=9, choices=State.choices, default=State.DRAFT)
     draft = models.JSONField(default=empty_draft)
     current_version = models.ForeignKey("TypeVersion", null=True, on_delete=models.PROTECT, related_name="+")

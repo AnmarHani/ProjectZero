@@ -35,7 +35,8 @@ def afterwards(canary, ask_all):
 def test_only_the_next_approver_learns_of_the_request(canary, afterwards):
     found = leaks(canary, afterwards)
     fields = set().union(*(found.pop(place) for place in list(found) if place[0] == NEXT))
-    assert fields and all(field.startswith("request_waiting: ") for field in fields)
+    # The request, and the name of its type.
+    assert fields and all(field.startswith(("request_waiting: ", "type_with_steps: ")) for field in fields)
     assert {place for place in found if place not in NAMED_THERE} == set()
 
 

@@ -74,7 +74,6 @@ PENDING = {
     "org.requests.read_shared": "M3",
     "org.jobs.read": "TK-065",
     "org.clients.manage": "M5",
-    "dept.settings.manage": "M3",
     "dept.requests.read_all": "M3",
     "dept.requests.assign": "M3",
     "dept.requests.resolve": "M3",

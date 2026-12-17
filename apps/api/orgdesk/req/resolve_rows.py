@@ -25,7 +25,7 @@ def to_resolve(user_id):
     is_free = Q(~assignee.taken(), status__standard=Standard.OPEN)
     return (
         Request.objects.visible_to(user_id)
-        .filter(type__in=_types_of(user_id), status__standard__in=lifecycle.IN_WORK)
+        .filter(type__in=types_of(user_id), status__standard__in=lifecycle.IN_WORK)
         .annotate(is_mine=assignee.taken(assignee=user_id))
         .filter(Q(is_mine=True) | is_free)
         .order_by("-is_mine", "opened_at", "pk")
@@ -39,14 +39,14 @@ def mark(found, user_id):
         row["od"] |= {"group": "mine" if is_mine else "unassigned", "can_take": not is_mine}
 
 
-def _types_of(user_id):
+def types_of(user_id):
     """As `types.resolvers`, asked the other way round."""
     there = [place[DEPARTMENT] for place in access.places_with(user_id, DEPT_REQUESTS_RESOLVE)]
     return RequestType.objects.filter(resolver_audience__in=audience.audiences_of(user_id), department__in=there)
 
 
 def _tab(user_id):
-    if not _types_of(user_id).exists():
+    if not types_of(user_id).exists():
         return None
     count = to_resolve(user_id).count()
     return {"count": count, "sidebar": count}

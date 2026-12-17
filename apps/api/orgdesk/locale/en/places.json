@@ -1,0 +1,7 @@
+{
+  "folder_not_empty": "This folder is not empty. Move what is in it to another place first, then delete the folder.",
+  "folder_looks_empty": "This folder holds projects or request types that you cannot open, so it cannot be deleted. Their managers can move them out first.",
+  "name_taken": "This department already has a folder called {name}. Choose a different name.",
+  "folder_stays_in_department": "Folders stay in their department. Only their order can change.",
+  "type_stays_in_department": "Types stay in their department. They can move between its folders."
+}

@@ -15,7 +15,7 @@ from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.permissions import DEPARTMENT, DEPT_REQUESTS_RESOLVE
 from orgdesk.items import fields
-from orgdesk.org import access, audience
+from orgdesk.org import access, audience, placement
 from orgdesk.org.access import reach, usage
 from orgdesk.org.models import AudienceEntry
 from orgdesk.req import chain
@@ -37,11 +37,12 @@ audit.register_action("request_type.retired", "request_type")
 audit.register_action("request_type.deleted", "request_type")
 
 
-def create(ch, department, name, icon):
+def create(ch, department, name, icon, folder=None):
     """A draft without questions and without people."""
     _check_name(name)
     item_type = fields.create_type(department, name["en"], name["ar"], icon)
-    type = RequestType.objects.create(item_type=item_type, department=department)
+    type = RequestType(item_type=item_type, department=department)
+    placement.put(type, department.id, folder)
     _record(ch, "request_type.created", type)
     return type
 

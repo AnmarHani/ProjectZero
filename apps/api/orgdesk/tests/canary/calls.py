@@ -49,6 +49,7 @@ PARAMETERS = {
     "estimate_id": "estimate",
     "comment_id": "comment",
     "favorite_id": "folder",
+    "folder_id": "place_folder",
     "task_id": "personal_task",
     "department_id": "department",
     "group_id": "group",
@@ -156,6 +157,14 @@ BODIES = {
         {"role": "{role}", "audience": [{"kind": "group", "id": "{other.group}"}], "place": {"project": "{project}"}}
     ],
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
+    "POST api/od/departments/<uuid:department_id>/folders/": [{"name": {"en": "x"}}],
+    "PATCH api/od/folders/<uuid:folder_id>/": [{"name": {"en": "x"}}],
+    "PUT api/od/places/": [
+        {"kind": "project", "id": "{project}", "department": "{department}", "folder": "{place_folder}"},
+        {"kind": "project", "id": "{other.project}", "department": "{department}"},
+        {"kind": "type", "id": "{request_type}", "department": "{department}", "before": "{place_folder}"},
+        {"kind": "folder", "id": "{place_folder}", "department": "{department}", "before": "{project}"},
+    ],
     "PATCH api/od/request-types/<uuid:type_id>/": [{"admins_can_read": True}],
     "POST api/od/items/<str:number>/emergency-access/": [{"reason": "x"}],
     "POST api/od/requests/": [{"type": "{request_type}", "title": "x"}],
@@ -189,6 +198,8 @@ _OPENS_IT = "They may open the request that was sent, so it is refused in anothe
 _HAS_ASKED = "They asked for something in this queue"
 _MAY_ASK = "They may send the request type"
 _RESOLVES = "They resolve what is asked for in this queue"
+_MANAGES = "They read what is asked for in this queue"
+_HOLDS_A_PROJECT = "A folder with a project in it is not deleted, and who manages the folder is told why"
 _IS_ASKED = "They are asked to approve something in this queue"
 _IS_TOLD = "They were told of a request in this queue that they may open, and the bell counts it"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
@@ -250,6 +261,10 @@ COUNT_ROUTES = {
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
+    ("resolver", "GET api/od/tree/"): _RESOLVES,
+    ("department_manager", "GET api/od/tree/"): _MANAGES,
+    ("manager_who_approves", "GET api/od/tree/"): _MANAGES,
+    ("manager_of_department_a", "DELETE api/od/folders/<uuid:folder_id>/"): _HOLDS_A_PROJECT,
     ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
     ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,
     ("approver", "GET api/od/me/approvals/"): _IS_ASKED,

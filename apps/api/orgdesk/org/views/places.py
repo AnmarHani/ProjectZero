@@ -1,25 +1,62 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from rest_framework import serializers
 from rest_framework.response import Response
 
 from orgdesk.core.i18n import current_locale
 from orgdesk.core.permissions import DEPARTMENT, ORG_ACCESS_MANAGE, PROJECT
 from orgdesk.core.views import OdAPIView
+from orgdesk.org import changes, placement
 from orgdesk.org.access import places
 from orgdesk.org.models import Department
 
 
-class PlacesView(OdAPIView):
-    """The name of every department and project, and nothing else about them.
+class Place(serializers.Serializer):
+    """Without a department it is that of a shared project."""
 
-    For the "Roles and access" page: without the name of a project nobody could give it a new manager after its last
-    one has left.
+    department = serializers.UUIDField(allow_null=True, default=None)
+    folder = serializers.UUIDField(allow_null=True, default=None)
+
+    def validate(self, place):
+        if place["folder"] and not place["department"]:
+            raise serializers.ValidationError({"department": "The folder is in one"}, code="required")
+        return place
+
+
+class Move(Place):
+    kind = serializers.ChoiceField(("folder", "project", "list", "type"))
+    id = serializers.UUIDField()
+    # Not to be left out, because without one the project would leave its department.
+    department = serializers.UUIDField(allow_null=True)
+    # The ID of what it is put before. Without one it comes last.
+    before = serializers.UUIDField(allow_null=True, default=None)
+
+    def validate(self, move):
+        if move["kind"] == "folder" and move["folder"]:
+            raise serializers.ValidationError({"folder": "A folder holds no folders"}, code="invalid")
+        return super().validate(move)
+
+
+class PlacesView(OdAPIView):
+    """The name of every department and project, and nothing else about them. `PUT` moves something in the tree.
+
+    The names are for the "Roles and access" page: without that of a project nobody could give it a new manager after
+    its last one has left.
     """
 
     access_rule = ORG_ACCESS_MANAGE
+    write_rule = "custom"
 
     def get(self, request):
         departments = Department.objects.labelled(current_locale()).values_list("id", "label")
         projects = places.projects().order_by("name").values_list("id", "name")
         rows = [(DEPARTMENT, *row) for row in departments] + [(PROJECT, *row) for row in projects]
         return Response({"results": [{"kind": kind, "id": id, "label": label} for kind, id, label in rows]})
+
+    def put(self, request):
+        body = Move(data=request.data)
+        body.is_valid(raise_exception=True)
+        move = body.validated_data
+        with changes.change(request.user) as ch:
+            placement.move(ch, move["kind"], move["id"], move["department"], move["folder"], move["before"])
+        return Response(status=204)

@@ -13,6 +13,7 @@ ALLOW = {
     # A request type is read where it is managed and where it is sent. What is not published yet stays where it is
     # managed. A request shows the form that it was written in.
     "type_published": {"requester", "resolver", *_MANAGERS},
+    "type_with_steps": {"requester", "resolver", "approver", *_MANAGERS},
     "type_draft": _MANAGERS,
     "request_open": {"requester", "resolver", *_MANAGERS},
     "request_draft": {"requester"},
@@ -27,8 +28,12 @@ ALLOW = {
     "field_open": {"member", "viewer", "member_of_both_projects", "project_manager"},
     "field_limited": {"project_manager"},
     "field_department": {"resolver", "resolver_of_another_type", *_MANAGERS},
-    "department_a": {"member", "org_admin_no_other_grant"},
+    "department_a": {"member", "org_admin_no_other_grant", "manager_of_department_a"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
+    # A folder is found by who may open something in it or add something to it.
+    "folder_a": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
+    "folder_b": {"member_of_another_project", "member_of_both_projects"},
+    "folder_q": {"resolver", *_MANAGERS},
     # Not even its members.
     "group": {"org_admin_no_other_grant"},
     "invitation": {"org_admin_no_other_grant"},
@@ -52,6 +57,13 @@ NAMED_THERE = {
     ("department_manager", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_who_approves", "GET api/od/audience-options/"): _ALL_GROUPS,
     ("manager_of_another_department", "GET api/od/audience-options/"): _ALL_GROUPS,
+    ("manager_of_department_a", "GET api/od/audience-options/"): _ALL_GROUPS - {"department_a: department"},
+    # FR-03.4: who manages the members of a department reads which groups they are in.
+    ("manager_of_department_a", "GET api/workspaces/<str:slug>/members/"): {"group: group a"},
+    # FR-03.1: whoever may open a project finds it in its department.
+    ("viewer", "GET api/od/tree/"): {"department_a: department"},
+    ("project_manager", "GET api/od/tree/"): {"department_a: department"},
+    ("member_of_both_projects", "GET api/od/tree/"): {"department_a: department", "department_b: department"},
     # FR-04.11: one item and what belongs to it. Nothing else of its project, not even its name.
     ("emergency_access", "GET api/od/items/<str:number>/"): {
         "item_a: item",

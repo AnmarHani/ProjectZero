@@ -12,7 +12,7 @@ from orgdesk.core import i18n
 from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import DEPARTMENT, DEPT_TYPES_MANAGE
 from orgdesk.core.views import OdAPIView
-from orgdesk.org import access, audience, changes, people
+from orgdesk.org import access, audience, changes, people, placement
 from orgdesk.org.models import AudienceEntry, Department, Group
 from orgdesk.org.views.grants import Entry, Reason
 from orgdesk.req import chain, types
@@ -130,6 +130,7 @@ class People(serializers.Serializer):
 class NewType(serializers.Serializer):
     name = TypeName()
     icon = Icon()
+    folder = serializers.UUIDField(allow_null=True, default=None)
 
 
 class TypeChange(Reason):
@@ -200,9 +201,11 @@ class RequestTypesView(OdAPIView):
     def post(self, request, department_id):
         body = NewType(data=request.data)
         body.is_valid(raise_exception=True)
+        new = body.validated_data
         with changes.change(request.user) as ch:
             department = get_object_or_404(Department, id=department_id)
-            type = types.create(ch, department, **body.validated_data)
+            folder = placement.check_add(request.user.id, "add_type", department_id, new["folder"])
+            type = types.create(ch, department, **new | {"folder": folder})
         return _answer(type.id, status=201)
 
 

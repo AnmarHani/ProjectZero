@@ -6,6 +6,7 @@ from orgdesk.org.models.grant import Grant, ItemAccess
 from orgdesk.org.models.group import Group, GroupMember
 from orgdesk.org.models.invitation import Invitation
 from orgdesk.org.models.person import Person
+from orgdesk.org.models.place import Folder, ProjectPlace
 from orgdesk.org.models.provider import Provider
 from orgdesk.org.models.role import Role
 from orgdesk.org.models.totp import Totp
@@ -15,12 +16,14 @@ __all__ = [
     "AudienceEntry",
     "Department",
     "DepartmentMember",
+    "Folder",
     "Grant",
     "Group",
     "GroupMember",
     "Invitation",
     "ItemAccess",
     "Person",
+    "ProjectPlace",
     "Provider",
     "Role",
     "Totp",

@@ -14,8 +14,17 @@ from orgdesk.items import meetings, second_names, values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.items.personal_models import PersonalTask
-from orgdesk.org import changes, departments, projector, roles
-from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
+from orgdesk.org import changes, departments, placement, projector, roles
+from orgdesk.org.models import (
+    Department,
+    DepartmentMember,
+    Folder,
+    Group,
+    GroupMember,
+    Invitation,
+    ProjectPlace,
+    Role,
+)
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
@@ -205,7 +214,8 @@ def _queue(canary, owner):
 
 
 def _request_type(canary):
-    """One that `requester` and `resolver` may send, with a question in its draft that is not published yet."""
+    """One that `requester` and `resolver` may send, with a question in its draft that is not published yet. It is in a
+    folder of the department."""
 
     def both(key, name):
         return {"en": canary.mark(key, name), "ar": canary.mark(key, f"{name}, Arabic")}
@@ -239,7 +249,10 @@ def _request_type(canary):
         question("type_published", "long question", "long_text"),
     )
     with changes.change(manager, "canary") as ch:
-        type = types.create(ch, canary.department, both("type_published", "request type"), ICON)
+        names = {name: canary.mark("folder_q", f"folder, {name}") for name in ("name_en", "name_ar")}
+        folder = placement.create_folder(ch, canary.department.id, **names)
+        canary.ids["q"].place_folder = str(folder.id)
+        type = types.create(ch, canary.department, both("type_published", "request type"), ICON, folder)
         types.save_draft(ch, type, {"form": {"sections": [form]}, "chain": {"steps": []}})
         requesters = [{"kind": "person", "id": user.id} for user in (requester, resolver)]
         types.set_people(ch, type, requesters=requesters, resolvers=requesters[1:])
@@ -307,7 +320,8 @@ def _waiting(canary):
     give(canary.people["manager_who_approves"], "department_manager", {"department": canary.department.id})
     manager = canary.people["department_manager"]
     with changes.change(manager, "canary") as ch:
-        type = types.create(ch, canary.department, text("request type with steps"), ICON)
+        name = {"en": canary.mark("type_with_steps", "request type with steps"), "ar": ""}
+        type = types.create(ch, canary.department, name, ICON)
         types.save_draft(ch, type, {"form": {"sections": [section]}, "chain": {"steps": steps}})
         types.set_people(ch, type, requesters=[person(requester)], resolvers=[person(canary.people["resolver"])])
         types.publish(ch, type)
@@ -544,6 +558,8 @@ def _own(canary, side, project, author, content):
         name = canary.mark(f"department_{side}", "department")
         department = Department.objects.create(name_en=name, code=f"DEP{side.upper()}")
         DepartmentMember.objects.create(department=department, user=author)
+        place_folder = Folder.objects.create(department=department, name_en=canary.mark(f"folder_{side}", "folder"))
+        ProjectPlace.objects.create(project=project, department=department, folder=place_folder)
         group = Group.objects.create(name_en=canary.mark("group", f"group {side}"))
         GroupMember.objects.create(group=group, user=author)
         # Everybody signed in may read the names of roles, so this one is not a marker.
@@ -554,6 +570,7 @@ def _own(canary, side, project, author, content):
         "workspace_view": own_view,
         "draft": draft,
         "folder": folder,
+        "place_folder": place_folder,
         "personal_task": personal_task,
         "department": department,
         "group": group,

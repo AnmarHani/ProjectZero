@@ -102,7 +102,7 @@ def test_a_notice_holds_nothing_that_was_written_in_a_request(canary):
     shown = {(person_with[to], marker) for to, text in stored for marker in canary.markers if marker in text}
     assert {canary.fields[marker] for _, marker in shown} == {
         "type_published: request type",
-        "request_waiting: request type with steps",
+        "type_with_steps: request type with steps",
         "request_waiting: first step",
     }
     assert [pair for pair in shown if pair[0] not in ALLOW[canary.markers[pair[1]]]] == []

@@ -169,6 +169,14 @@ def manager_of_another_department(canary):
 
 
 @persona
+def manager_of_department_a(canary):
+    """Runs the department where project A is, and has no role in the project."""
+    user = employee(canary, "manager_of_department_a")
+    give(user, "department_manager", {"department": canary.ids["a"].department})
+    return sign_in(user)
+
+
+@persona
 def org_admin_no_other_grant(canary):
     """Runs the organization and reads nothing inside its projects."""
     user = employee(canary, "org_admin_no_other_grant")
