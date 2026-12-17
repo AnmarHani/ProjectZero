@@ -11,7 +11,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
-import { MoreHorizontalOutline, UserMinusOutline } from "@makeplane/propel/icons";
+import { InfoOutline, MoreHorizontalOutline, UserMinusOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
@@ -34,6 +34,7 @@ type NameProps = {
   isAdmin: boolean;
   currentUser: IUser | undefined;
   setRemoveMemberModal: (rowData: RowData) => void;
+  onWhy?: () => void;
 };
 
 type TRoleOption = {
@@ -49,7 +50,7 @@ type AccountTypeProps = {
 };
 
 export function NameColumn(props: NameProps) {
-  const { rowData, workspaceSlug, isAdmin, currentUser, setRemoveMemberModal } = props;
+  const { rowData, workspaceSlug, isAdmin, currentUser, setRemoveMemberModal, onWhy } = props;
   // plane hooks
   const { t } = useTranslation();
   // derived values
@@ -66,8 +67,8 @@ export function NameColumn(props: NameProps) {
             {first_name} {last_name}
           </span>
         </div>
-        {/* ORGDESK-PATCH(W17): nobody leaves a project by themselves */}
-        {(id === currentUser?.id ? CAN_LEAVE_PROJECTS : isAdmin) && (
+        {/* ORGDESK-PATCH(W17): nobody leaves a project by themselves; "Why does this person have access?" */}
+        {(onWhy || (id === currentUser?.id ? CAN_LEAVE_PROJECTS : isAdmin)) && (
           <Menu>
             <div className="opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 has-[[data-popup-open]]:opacity-100">
               <MenuTrigger
@@ -82,12 +83,15 @@ export function NameColumn(props: NameProps) {
               />
             </div>
             <MenuContent side="bottom" align="end">
-              <MenuItem
-                variant="danger"
-                icon={<Icon icon={UserMinusOutline} />}
-                label={rowData.member?.id === currentUser?.id ? t("leave") : t("remove")}
-                onClick={() => setRemoveMemberModal(rowData)}
-              />
+              {onWhy && <MenuItem icon={<Icon icon={InfoOutline} />} label={t("od-access:why.ask")} onClick={onWhy} />}
+              {(id === currentUser?.id ? CAN_LEAVE_PROJECTS : isAdmin) && (
+                <MenuItem
+                  variant="danger"
+                  icon={<Icon icon={UserMinusOutline} />}
+                  label={rowData.member?.id === currentUser?.id ? t("leave") : t("remove")}
+                  onClick={() => setRemoveMemberModal(rowData)}
+                />
+              )}
             </MenuContent>
           </Menu>
         )}

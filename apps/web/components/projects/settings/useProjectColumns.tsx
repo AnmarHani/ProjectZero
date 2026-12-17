@@ -31,6 +31,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
   const { projectId, workspaceSlug } = props;
   // states
   const [removeMemberModal, setRemoveMemberModal] = useState<RowData | null>(null);
+  const [whyId, setWhyId] = useState<string | null>(null);
 
   // store hooks
   const { data: currentUser } = useUser();
@@ -69,6 +70,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
           isAdmin={decides && isByName(rowData.member.id)}
           currentUser={currentUser}
           setRemoveMemberModal={setRemoveMemberModal}
+          onWhy={decides ? () => setWhyId(rowData.member.id) : undefined}
         />
       ),
     },
@@ -127,6 +129,8 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     columns,
     removeMemberModal,
     setRemoveMemberModal,
+    whyId,
+    setWhyId,
     displayFilters,
     handleDisplayFilterUpdate,
   };

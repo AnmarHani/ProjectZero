@@ -30,18 +30,42 @@
     "same_through": "also through {names}",
     "also_through": "also {role} through {names}",
     "add": "Add to the project",
-    "who": "Who",
-    "role": "Role",
-    "add_button": "Add",
     "role_not_changed": "The role was not changed",
     "groups": "Groups and departments",
-    "groups_about": "Everyone in them has the role, for as long as they belong to them.",
+    "groups_about": "Everyone in them has the role, for as long as they belong to them."
+  },
+  "grants": {
+    "add": "Give a role",
+    "added_by": "Added by",
+    "nobody": "Nobody has a role here yet",
+    "could_not_load": "The list could not be loaded",
+    "roles": "Roles",
     "remove": {
-      "title": "Remove from the project",
-      "text": "Everyone in “{name}” loses the role “{role}” here, unless they also have it in another way."
+      "title": "Take the role away",
+      "text": "“{name}” loses the role “{role}” here. Any other access stays.",
+      "button": "Take away"
     },
-    "not_removed": "Not removed",
     "since": "Since",
-    "choose_role": "Choose a role"
+    "not_removed": "The role was not taken away",
+    "role": "Role",
+    "choose_role": "Choose a role",
+    "add_button": "Add",
+    "who": "Who"
+  },
+  "why": {
+    "ask": "Why does this person have access?",
+    "title": "Why does {name} have access?",
+    "by_name": "Given by name",
+    "through": {
+      "group": "Through the group “{name}”",
+      "department": "Through the department “{name}”",
+      "everyone": "Because everyone has this role"
+    },
+    "added": "Added by {name} on {date}",
+    "added_on": "Added on {date}",
+    "emergency": "Emergency access until {time}",
+    "hidden": "A project whose name you cannot see",
+    "nothing": "{name} has no access here.",
+    "could_not_load": "The reasons could not be loaded"
   }
 }

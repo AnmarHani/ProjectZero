@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { useUser } from "@/hooks/store/user";
 import { meService } from "@/orgdesk/services/me.service";
 
@@ -22,4 +22,10 @@ export const useAccess = () => {
   };
 
   return { me, isLoading, can };
+};
+
+/** After a change that may have given the signed-in person something or taken it away. */
+export const useReloadAccess = () => {
+  const { mutate } = useSWRConfig();
+  return () => mutate((key) => Array.isArray(key) && key[0] === "od-me");
 };

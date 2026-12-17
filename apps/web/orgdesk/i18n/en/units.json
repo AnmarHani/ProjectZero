@@ -29,5 +29,14 @@
   },
   "could_not_load": "The list could not be loaded",
   "not_saved": "The change was not saved",
-  "not_deleted": "The group was not deleted"
+  "not_deleted": "The group was not deleted",
+  "usage": {
+    "title": "Used in",
+    "nowhere": "It is not used anywhere yet.",
+    "hidden": {
+      "organization": "{count, plural, one {# more place in the organization} other {# more places in the organization}}",
+      "department": "{count, plural, one {# department whose name you cannot see} other {# departments whose names you cannot see}}",
+      "project": "{count, plural, one {# project whose name you cannot see} other {# projects whose names you cannot see}}"
+    }
+  }
 }

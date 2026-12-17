@@ -17,7 +17,7 @@ type Props = {
 /** Plane's select with our roles. */
 export function OrgdeskRoleSelect({ placeType, value, onChange, variant, disabled }: Props) {
   const { t } = useTranslation();
-  const { data: roles } = useRoles(placeType);
+  const roles = useRoles(placeType);
   const chosen = roles?.find(({ id }) => id === value) ?? null;
   return (
     <Select<TRoleRow>
@@ -26,14 +26,14 @@ export function OrgdeskRoleSelect({ placeType, value, onChange, variant, disable
       onChange={(roleId) => roleId && onChange(roleId)}
       getOptionValue={({ id }) => id}
       getOptionLabel={({ name }) => name.label}
-      placeholder={t("od-access:project.choose_role")}
+      placeholder={t("od-access:grants.choose_role")}
       showSearch={false}
       pinSelected={false}
       disabled={disabled || !roles}
     >
       <Select.Trigger<TRoleRow> variant={variant} className="w-full">
         <span className="min-w-0 grow truncate text-start">
-          {chosen?.name.label ?? t("od-access:project.choose_role")}
+          {chosen?.name.label ?? t("od-access:grants.choose_role")}
         </span>
       </Select.Trigger>
     </Select>

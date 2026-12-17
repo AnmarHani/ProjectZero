@@ -38,7 +38,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
   } = useMember();
   // ORGDESK-PATCH(W17): roles from our catalogue; people, groups and departments are added in one window
   const { decides, rowOf } = useProjectAccess(workspaceSlug, projectId);
-  const { data: roles } = useRoles("project");
+  const roles = useRoles("project");
   const [appliedRoleFilters, setAppliedRoleFilters] = useState<string[]>([]);
 
   const { t } = useTranslation();

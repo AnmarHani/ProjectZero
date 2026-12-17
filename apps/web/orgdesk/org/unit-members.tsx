@@ -19,9 +19,13 @@ import { useTranslation } from "@plane/i18n";
 import { getFileURL } from "@plane/utils";
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { useMember } from "@/hooks/store/use-member";
+import { PlaceAccess } from "@/orgdesk/access/place-access";
+import { useReason } from "@/orgdesk/components/reason-dialog";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { unitService } from "@/orgdesk/services/unit.service";
 import type { TUnit, TUnitKind } from "@/orgdesk/services/unit.service";
+import { useAccess, useReloadAccess } from "@/orgdesk/store/use-access";
+import { GroupUsage } from "./group-usage";
 
 type Props = {
   kind: TUnitKind;
@@ -35,12 +39,18 @@ type Props = {
 export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, onChanged }: Props) {
   const { t } = useTranslation();
   const { getUserDetails } = useMember();
+  const { can } = useAccess();
+  const reloadOwn = useReloadAccess();
+  const { withReason, reasonDialog } = useReason();
   const { data, error, mutate } = useSWR(["od-unit-members", kind, unit.id], () => unitService.members(kind, unit.id));
+  const givesRoles =
+    kind === "departments" && (can("dept.access.grant", { department: unit.id }) || can("org.access.manage"));
 
-  const send = async (request: Promise<void>) => {
+  const send = async (request: (reason?: string) => Promise<void>) => {
     try {
-      await request;
+      await withReason(request);
       onChanged();
+      await reloadOwn();
     } catch (refusal) {
       const { message } = refusal as TOdError;
       setToast({ type: "error", title: t("od-units:not_saved"), message: message || t("od-common:try_again") });
@@ -79,7 +89,7 @@ export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, 
                 placeholder={t("od-units:add_person")}
                 excludeIds={data?.map(({ id }) => id)}
                 disabled={!data}
-                onChange={(person) => void send(unitService.addMember(kind, unit.id, person))}
+                onChange={(person) => void send((reason) => unitService.addMember(kind, unit.id, person, reason))}
               />
               {!data && !error && (
                 <Loader className="flex flex-col gap-2">
@@ -100,16 +110,27 @@ export const UnitMembers = observer(function UnitMembers({ kind, unit, onClose, 
                       variant="ghost"
                       size="sm"
                       aria-label={t("od-units:remove_person", { name: display_name })}
-                      onClick={() => void send(unitService.removeMember(kind, unit.id, id))}
+                      onClick={() => void send((reason) => unitService.removeMember(kind, unit.id, id, reason))}
                       icon={<Icon icon={CloseOutline} />}
                     />
                   </li>
                 ))}
               </ul>
             </section>
+            {givesRoles && (
+              <section className="border-t border-subtle pt-5" aria-label={t("od-access:grants.roles")}>
+                <PlaceAccess
+                  place={{ kind: "department", id: unit.id, label: unit.name.label }}
+                  heading={<h3 className="text-body-xs-medium text-secondary">{t("od-access:grants.roles")}</h3>}
+                  isNarrow
+                />
+              </section>
+            )}
+            {kind === "groups" && <GroupUsage groupId={unit.id} />}
           </div>
         </DrawerBody>
       </DrawerPanel>
+      {reasonDialog}
     </Drawer>
   );
 });

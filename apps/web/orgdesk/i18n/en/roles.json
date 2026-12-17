@@ -1,0 +1,111 @@
+{
+  "tabs": {
+    "access": "Who has access",
+    "roles": "Roles"
+  },
+  "place": "Place",
+  "organization": "The whole organization",
+  "kind": {
+    "organization": "Organization",
+    "department": "Department",
+    "project": "Project"
+  },
+  "about_access": "Choose a place to see who has a role in it. A role in the organization counts everywhere.",
+  "about_roles": "A role is a list of things a person can do in one place.",
+  "add": "New role",
+  "edit": "Edit role",
+  "where": "Where it is used",
+  "built_in": "Built in",
+  "level": "Level",
+  "level_hint": "Each level includes the one before it.",
+  "levels": {
+    "5": "Viewer",
+    "15": "Member",
+    "20": "Manager"
+  },
+  "can": "People with this role can",
+  "open": "Open the role {name}",
+  "search_empty": "No roles match the search",
+  "could_not_load": "The roles could not be loaded",
+  "save": "Save",
+  "permission": {
+    "org": {
+      "people": {
+        "manage": "Invite, edit and deactivate people, and choose their managers"
+      },
+      "groups": {
+        "manage": "Create groups and choose who is in them"
+      },
+      "departments": {
+        "manage": "Create departments and choose who is in them"
+      },
+      "roles": {
+        "manage": "Create and edit roles"
+      },
+      "access": {
+        "manage": "Give or take away any role, in every department and project"
+      },
+      "settings": {
+        "manage": "Change the name, logo, colour, language and other general settings"
+      },
+      "signin": {
+        "manage": "Choose how people sign in"
+      },
+      "email": {
+        "manage": "Set up email"
+      },
+      "ai": {
+        "manage": "Set up the AI server"
+      },
+      "audit": {
+        "read": "Read the audit log"
+      },
+      "overview": {
+        "read": "See how many requests and tasks there are, without opening them"
+      },
+      "requests": {
+        "read_shared": "Read requests that a department shares with organization admins"
+      },
+      "emergency": {
+        "use": "Open one item in an emergency, for 24 hours and with a reason"
+      },
+      "jobs": {
+        "read": "See background jobs and backups"
+      },
+      "project": {
+        "create": "Create projects"
+      }
+    },
+    "dept": {
+      "settings": {
+        "manage": "Change statuses, working hours, time targets and automation"
+      },
+      "members": {
+        "manage": "Choose who is in the department"
+      },
+      "types": {
+        "manage": "Create request types, with their forms and approval steps"
+      },
+      "access": {
+        "grant": "Give roles in the department"
+      },
+      "requests": {
+        "read_all": "Read every request of the department",
+        "assign": "Assign requests and change their priority",
+        "resolve": "Resolve requests, for the request types that list them",
+        "submit_for": "Send a request for somebody else",
+        "share": "Share a request with organization admins"
+      }
+    },
+    "project": {
+      "read": "Read the project and its work items",
+      "items": {
+        "write": "Create and edit work items, comments, files and views"
+      },
+      "manage": "Change the project’s settings, states and labels, and delete the project",
+      "access": {
+        "grant": "Add members and give roles in the project"
+      }
+    }
+  }
+}

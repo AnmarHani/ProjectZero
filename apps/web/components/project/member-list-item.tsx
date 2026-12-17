@@ -13,6 +13,7 @@ import { DataTable } from "@/components/common/data-table";
 import { useMember } from "@/hooks/store/use-member";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { AccessExplainer } from "@/orgdesk/access/access-explainer";
 import { useProjectAccess } from "@/orgdesk/access/use-project-access";
 // plane web imports
 import { useProjectColumns } from "@/components/projects/settings/useProjectColumns";
@@ -36,11 +37,12 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
   const { leaveProject } = useUserPermissions();
   const { data: currentUser } = useUser();
   const {
+    getUserDetails,
     project: { removeMemberFromProject },
   } = useMember();
   const { reload } = useProjectAccess(workspaceSlug, projectId);
   // helper hooks
-  const { columns, removeMemberModal, setRemoveMemberModal } = useProjectColumns({
+  const { columns, removeMemberModal, setRemoveMemberModal, whyId, setWhyId } = useProjectColumns({
     projectId,
     workspaceSlug,
   });
@@ -83,6 +85,13 @@ export const ProjectMemberListItem = observer(function ProjectMemberListItem(pro
           onClose={() => setRemoveMemberModal(null)}
           data={{ id: removeMemberModal.member.id, display_name: removeMemberModal.member.display_name || "" }}
           onSubmit={() => handleRemove(removeMemberModal.member.id)}
+        />
+      )}
+      {whyId && (
+        <AccessExplainer
+          person={{ id: whyId, name: getUserDetails(whyId)?.display_name ?? "" }}
+          place={{ project: projectId }}
+          onClose={() => setWhyId(null)}
         />
       )}
       <DataTable<RowData>

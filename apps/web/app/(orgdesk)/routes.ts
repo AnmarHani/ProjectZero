@@ -20,6 +20,7 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
       layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
         layout("./(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx", [
           route(":workspaceSlug/settings/departments", "./(orgdesk)/settings/departments/page.tsx"),
+          route(":workspaceSlug/settings/roles", "./(orgdesk)/settings/roles/page.tsx"),
         ]),
       ]),
     ]),

@@ -47,8 +47,10 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
       await unitService.remove(kind, deleting.id);
       await mutate();
     } catch (refusal) {
-      const { message } = refusal as TOdError;
+      const { code, message } = refusal as TOdError;
       setToast({ type: "error", title: t("od-units:not_deleted"), message: message || t("od-common:try_again") });
+      // Its panel lists the places to take it out of first.
+      if (code === "group_in_use") setOpenId(deleting.id);
     }
     setIsDeleting(false);
     setDeleting(null);

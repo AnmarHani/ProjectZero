@@ -4,6 +4,11 @@ import useSWR from "swr";
 import { accessService } from "@/orgdesk/services/access.service";
 import type { TPlaceType } from "@/orgdesk/services/access.service";
 
-/** The roles that can be given in one kind of place: the built-in ones and those that admins have made. */
-export const useRoles = (placeType: TPlaceType) =>
-  useSWR(["od-roles", placeType], () => accessService.roles(placeType));
+/** All roles, the built-in ones and those that admins have made, and what a role can hold. */
+export const useRoleCatalogue = () => useSWR("od-roles", accessService.catalogue);
+
+/** The roles that can be given in one kind of place. */
+export const useRoles = (placeType: TPlaceType) => {
+  const { data } = useRoleCatalogue();
+  return data?.roles.filter(({ place_type }) => place_type === placeType);
+};
