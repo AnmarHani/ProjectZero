@@ -2,6 +2,7 @@
 
 import importlib
 import os
+from ipaddress import ip_network
 
 APPS = ("core", "org", "items", "req", "ins", "auto", "proj", "ai")
 
@@ -27,9 +28,16 @@ def import_plane(settings_module):
             os.environ["DJANGO_SETTINGS_MODULE"] = ours
 
 
+def networks(text):
+    """The address ranges in `TRUSTED_PROXIES`, separated by spaces as Caddy wants them."""
+    return [ip_network(part, strict=False) for part in text.split()]
+
+
 def extend(settings):
     """Add OrgDesk to a module of Plane settings. Plane's own lists are copied, never changed in place."""
-    settings["INSTALLED_APPS"] = [*settings["INSTALLED_APPS"], *(f"orgdesk.{app}" for app in APPS)]
+    # Scout sends performance data to its maker.
+    planes = [app for app in settings["INSTALLED_APPS"] if app != "scout_apm.django"]
+    settings["INSTALLED_APPS"] = [*planes, *(f"orgdesk.{app}" for app in APPS)]
     settings["ROOT_URLCONF"] = "orgdesk.urls"
 
     templates = [dict(engine) for engine in settings["TEMPLATES"]]
@@ -42,3 +50,5 @@ def extend(settings):
     settings["MIDDLEWARE"] = middleware
 
     settings["EMAIL_BACKEND"] = "orgdesk.core.mail.backend.EmailBackend"
+    settings["TRUSTED_PROXIES"] = networks(os.environ.get("TRUSTED_PROXIES", ""))
+    settings["OD_BACKUP_TARGET"] = os.environ.get("OD_BACKUP_TARGET", "")

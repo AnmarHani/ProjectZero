@@ -18,6 +18,7 @@ This folder starts Plane with our additions. It builds on Plane's own `docker-co
 | `TRUSTED_PROXIES` | Yes | Address ranges of your load balancers, separated by spaces |
 | `GUNICORN_WORKERS` | No | API processes, 2 if not set |
 | `LISTEN_HTTP_PORT` | No | Port for the load balancer, 80 if not set |
+| `STACK_SUBNET` | No | Addresses the containers use among themselves, `172.30.93.0/24` if not set. Change it if your network already uses that range |
 
 The stack does not start while a required variable is missing.
 
@@ -39,5 +40,6 @@ Only the `proxy` service opens a port, and it speaks plain HTTP. The load balanc
 - end HTTPS and forward plain HTTP to that port
 - redirect HTTP to HTTPS
 - allow a response of at least ten minutes for addresses under `/api/od/ai/`, because a small AI server writes slowly
+- use `/api/od/health/ready` as its health check: it answers 200 when the server can work, and 503 when the database, the cache or the job queue cannot be reached
 
 Keep the port closed to everyone except the load balancer.

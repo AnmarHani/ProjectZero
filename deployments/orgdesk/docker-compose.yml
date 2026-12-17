@@ -9,7 +9,8 @@ x-api: &api
   environment: &api-env
     DJANGO_SETTINGS_MODULE: orgdesk.settings.production
     WEB_URL: ${WEB_URL:?Set WEB_URL to the address people open, for example https://desk.example.com}
-    TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges}
+    # The API is called by our own proxy, so the stack's network is trusted as well.
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges} ${STACK_SUBNET:-172.30.93.0/24}
   depends_on: !override
     - plane-db
     - plane-redis
@@ -90,3 +91,9 @@ volumes:
   redisdata:
   uploads:
   rabbitmq_data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${STACK_SUBNET:-172.30.93.0/24}
