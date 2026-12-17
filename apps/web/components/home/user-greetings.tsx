@@ -48,7 +48,8 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   return (
     <div className="my-6 flex flex-col items-center">
       <h2 className="text-center text-h4-semibold">
-        {t("good")} {t(greeting)}, {user?.first_name} {user?.last_name}
+        {/* ORGDESK-PATCH(W20) one sentence per language */}
+        {t(`od-home:greeting.${greeting}`, { name: `${user?.first_name} ${user?.last_name}`.trim() })}
       </h2>
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>

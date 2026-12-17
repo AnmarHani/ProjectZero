@@ -1,0 +1,7 @@
+{
+  "greeting": {
+    "morning": "صباح الخير، {name}",
+    "afternoon": "طاب يومك، {name}",
+    "evening": "مساء الخير، {name}"
+  }
+}
