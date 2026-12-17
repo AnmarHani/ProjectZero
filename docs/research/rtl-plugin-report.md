@@ -38,4 +38,18 @@ These need a look on the screen. TK-075 goes through them.
 
 ## The English app
 
-The build must leave English pages as they were. Screenshots of the same pages were taken before and after the change. They are not compared yet.
+The build must leave English pages as they were. Screenshots of 71 pages and menus, light, dark and phone size, were compared before and after the change.
+
+- 37 of the first 69 pairs are identical, pixel by pixel.
+- The other pairs differ for reasons outside the stylesheet: times such as "2 hours ago", the row under the mouse in the sidebar, and pages photographed while they were still loading. Retaken pictures of the layouts, the phone pages, the dark list and the security page match, apart from the row under the mouse.
+- For the calendar, the project's list, the cycles and the admin console the "before" pictures were blank or loading, so there is nothing to compare. Their "after" pictures look right.
+
+No difference caused by the rewrite was found.
+
+## The Arabic app
+
+Looked at on 17 December 2026: home, work item table, preferences, "Your work" with the Personal tasks tab and its side panel, and the phone size.
+
+- Sidebars, tables, tabs, menus, pills and the side panel mirror.
+- **Fixed:** the line under the active tab stood under the wrong tab. A script measures its place from the left edge in both directions, so `left` with `var(--active-tab-left)` is now left alone.
+- **Open, noted in TK-072:** the sidebar's title "Projects", "First day of the week" and the month names in dates are still English.

@@ -45,6 +45,7 @@ for (const [input, output] of Object.entries(PAIRS)) {
 const UNCHANGED = [
   "a { left: 50% }",
   "a { right: calc(1 / 2 * 100%) }",
+  "a { left: calc(var(--active-tab-left) + 0.5rem) }",
   "a { margin: 1px 2px 3px }",
   "a { text-align: center }",
   "a { transform: translateX(-50%) }",

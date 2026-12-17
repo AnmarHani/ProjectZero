@@ -32,6 +32,9 @@ const FOUR_SIDES = /^(inset|margin|padding|scroll-margin|scroll-padding|border)(
 /** Half the width is the middle on both sides. Plane centres with it, together with a translate that does not mirror. */
 const MIDDLE = /^(50%|calc\(1 ?\/ ?2 ?\* ?100%\))$/;
 
+/** A distance that a script measured from the left edge, in every direction: the line under the active tab. */
+const MEASURED = /var\(--active-tab-(left|right)\)/;
+
 /** Rules for one direction, and for the side on which a popup really opened. */
 const FIXED = /\[dir[\]=]|:dir\(|\[data-side=["']?(left|right)/;
 
@@ -46,7 +49,7 @@ function rewrite(decl, report) {
     if (SIDE[value]) decl.value = `inline-${SIDE[value]}`;
     return;
   }
-  if ((prop === "left" || prop === "right") && MIDDLE.test(value)) return;
+  if ((prop === "left" || prop === "right") && (MIDDLE.test(value) || MEASURED.test(value))) return;
 
   for (const [pattern, name] of PROPERTIES) {
     if (pattern.test(prop)) {
