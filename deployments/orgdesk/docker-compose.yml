@@ -13,6 +13,7 @@ x-api: &api
     TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges} ${STACK_SUBNET:-172.30.93.0/24}
     # Only to warn org admins while no off-server target is set.
     OD_BACKUP_TARGET: ${OD_BACKUP_TARGET:-}
+    OD_INVITATION_DAYS: ${OD_INVITATION_DAYS:-7}
   depends_on: !override
     - plane-db
     - plane-redis

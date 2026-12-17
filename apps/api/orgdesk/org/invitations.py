@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Nobody registers without an invitation, and the first sign-in gives what the invitation says.
+
+    with changes.change(request.user) as ch:
+        invitation, link = invitations.invite(ch, "sara@example.com", {"manager": omar, "groups": [finance]})
+
+The link holds a secret of which only a hash is stored, so nothing can show it a second time. The secret stands behind
+the `#`, which a browser sends to no server, so no server can log it either.
+
+An invitation is worth what its inviter may do. When they may no longer manage people, nobody can register with it
+until somebody else renews it.
+"""
+
+import hashlib
+import secrets
+from contextlib import suppress
+from datetime import timedelta
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.utils import timezone
+from django.utils.crypto import constant_time_compare
+from django.utils.dateparse import parse_datetime
+
+from orgdesk.core import audit, mail
+from orgdesk.core.errors import Conflict, Invalid, NotFound, OdError
+from orgdesk.core.models import OrgSettings
+from orgdesk.core.permissions import ORG_PEOPLE_MANAGE, ORGANIZATION
+from orgdesk.org import access, audience, changes, departments, grants, groups, people
+from orgdesk.org.access import limits, places
+from orgdesk.org.models import Department, Group, Invitation, Role
+from orgdesk.org.projector import WORKSPACE_ROLE
+from orgdesk.org.workspace import the_workspace
+from plane.db.models import Profile, User, Workspace, WorkspaceMemberInvite
+from plane.utils.host import base_host
+
+KIND = "invitation"
+REASON = "invitation"
+LISTS = ("groups", "departments", "grants")
+
+audit.register_action("person.invited", KIND, keys=("expires_at", "manager", *LISTS))
+audit.register_action("invitation.cancelled", KIND)
+audit.register_action("invitation.accepted", KIND, keys=("user_id", "left_out"))
+
+
+def open_invitations():
+    """Those that somebody can still register with."""
+    return Invitation.objects.filter(
+        invite__accepted=False,
+        expires_at__gt=timezone.now(),
+        invited_by__in=access.holders(ORG_PEOPLE_MANAGE, {ORGANIZATION: True}),
+    ).select_related("invite", "invited_by")
+
+
+def invite(ch, email, preset):
+    """Invite an address, or renew its invitation. Returns the invitation and its link.
+
+    `preset` may have `manager`, `groups`, `departments`, `grants` as {role, place}, and `locale`. What it leaves out
+    stays as it was. The person who invites needs the right to give each of them.
+    """
+    email = email.strip().lower()
+    if User.objects.filter(email=email).exists():
+        raise Conflict("has_account", {"email": email}, message_key="people.has_account")
+    workspace = the_workspace()
+    row = WorkspaceMemberInvite.objects.filter(workspace=workspace, email=email).first()
+    before = row and Invitation.objects.filter(invite=row).first()
+    preset = {**(_load(before.preset) if before else {}), **preset}
+    _check(ch.actor, preset)
+
+    row = row or WorkspaceMemberInvite(workspace=workspace, email=email)
+    row.role, row.accepted, row.responded_at, row.created_by = WORKSPACE_ROLE, False, None, ch.actor
+    row.token = secrets.token_hex(32)  # Plane wants one. It opens nothing and is never sent.
+    row.save(disable_auto_set_user=True)
+
+    secret = secrets.token_urlsafe(32)
+    values = {
+        "token_hash": _hash(secret),
+        "mailed_hash": "",
+        "expires_at": timezone.now() + timedelta(days=settings.OD_INVITATION_DAYS),
+        "preset": _ids(preset),
+        "invited_by": ch.actor,
+    }
+    invitation, _ = Invitation.objects.update_or_create(invite=row, defaults=values)
+    ch.audit("person.invited", target_id=row.id, after={**values["preset"], "expires_at": invitation.expires_at})
+    about = {"invitation": str(row.id), "expires_at": invitation.expires_at.isoformat()}
+    mail.send(email, KIND, "invitation", about, locale=preset.get("locale"))
+    return invitation, _link(email, secret)
+
+
+def cancel(ch, row):
+    """`row` is Plane's."""
+    ch.audit("invitation.cancelled", target_id=row.id)
+    row.delete(soft=False)
+
+
+def may_register(email, secret=None, sso=False):
+    """Whether somebody without an account may make one (patch P1). With `sso`, a provider vouches for the address.
+    Otherwise it takes the secret of the invitation."""
+    invitation = open_invitations().filter(invite__email=email).first()
+    if sso:
+        return invitation is not None
+    given = _hash(secret or "")
+    known = (invitation.token_hash, invitation.mailed_hash) if invitation else ("", "")
+    return any([constant_time_compare(given, each) for each in known])
+
+
+def on_sign_in(user, is_signup, request):
+    """Runs at every sign-in, after the account was made (patch P2). An open invitation is accepted here, also one that
+    an earlier sign-in could not finish with."""
+    try:
+        workspace = the_workspace()
+    except Workspace.DoesNotExist:  # until `od_bootstrap` has run
+        return
+    # With these Plane skips its first steps, which end in a workspace of one's own.
+    profile = {"is_onboarded": True, "last_workspace_id": workspace.id}
+    if invitation := open_invitations().filter(invite__email=user.email).first():
+        with changes.change(invitation.invited_by, REASON) as ch:
+            # It may have changed while this one waited for its turn.
+            if invitation := open_invitations().filter(invite=invitation.pk, invited_by=ch.actor).first():
+                _accept(ch, invitation, user)
+                profile["language"] = invitation.preset.get("locale") or OrgSettings.get().default_locale
+    Profile.objects.update_or_create(user=user, defaults=profile)
+
+
+def _accept(ch, invitation, user):
+    """Give the person what the inviter may still give. The rest is left out and named in the log, so that no change in
+    the organization since then keeps anybody from signing in."""
+    ch.affected_users.add(user.id)  # the projector lets them into the workspace at once
+    wanted, preset, given = invitation.preset, _load(invitation.preset), {kind: [] for kind in LISTS}
+    if preset["manager"]:
+        with suppress(OdError):
+            people.set_manager(ch, user.od_person, preset["manager"])
+            given["manager"] = preset["manager"]
+    for kind, service in (("groups", groups), ("departments", departments)):
+        for joined in preset[kind]:
+            with suppress(OdError):
+                service.add_member(ch, joined, user)
+                given[kind].append(joined)
+    for grant in preset["grants"]:
+        with suppress(OdError):
+            only_them = audience.make([{"kind": audience.Kind.PERSON, "id": user.id}])
+            grants.grant(ch, grant["role"], only_them, grant["place"])
+            given["grants"].append(grant)
+
+    given = _ids(given)
+    left_out = [each for kind in LISTS for each in wanted[kind] if each not in given[kind]]
+    if wanted["manager"] != given["manager"]:
+        left_out.append(wanted["manager"])
+    WorkspaceMemberInvite.objects.filter(id=invitation.pk).update(accepted=True, responded_at=timezone.now())
+    ch.audit("invitation.accepted", target_id=invitation.pk, after={"user_id": user.id, "left_out": left_out})
+
+
+def _check(actor, preset):
+    for grant in preset.get("grants", ()):
+        role, place = grant["role"], grant["place"]
+        limits.check_grant(actor, role, place)
+        if not places.exists(place):
+            raise NotFound()
+        if role.place_type not in place:
+            raise Invalid("wrong_place", message_key="access.wrong_place")
+    for joined in (*preset.get("groups", ()), *preset.get("departments", ())):
+        limits.check_membership(actor, joined)
+
+
+def _ids(preset):
+    """A preset as it is stored."""
+    return {
+        "manager": str(preset["manager"].id) if preset.get("manager") else None,
+        "groups": [str(group.id) for group in preset.get("groups", ())],
+        "departments": [str(department.id) for department in preset.get("departments", ())],
+        "grants": [
+            {
+                "role": str(grant["role"].id),
+                "place": {kind: id if id is True else str(id) for kind, id in grant["place"].items()},
+            }
+            for grant in preset.get("grants", ())
+        ],
+        "locale": preset.get("locale"),
+    }
+
+
+def _load(stored):
+    """What is left of a stored preset. Groups, projects and people may be gone since."""
+    roles = {str(role.id): role for role in Role.objects.filter(id__in=[grant["role"] for grant in stored["grants"]])}
+    given = [(roles.get(grant["role"]), places.given(grant["place"])) for grant in stored["grants"]]
+    return {
+        "manager": people.active().filter(id=stored["manager"]).first(),
+        "groups": list(Group.objects.filter(id__in=stored["groups"])),
+        "departments": list(Department.objects.filter(id__in=stored["departments"])),
+        "grants": [{"role": role, "place": place} for role, place in given if role and places.exists(place)],
+        "locale": stored["locale"],
+    }
+
+
+def _hash(secret):
+    return hashlib.sha256(secret.encode()).hexdigest()
+
+
+def _link(email, secret):
+    return f"{base_host(None, is_app=True)}/sign-up?{urlencode({'email': email})}#invitation={secret}"
+
+
+def _email(context):
+    """What the email shows, with a new secret. None if it was cancelled, renewed or accepted while the email waited."""
+    invitation = (
+        open_invitations()
+        .filter(invite=context["invitation"], expires_at=parse_datetime(context["expires_at"]))
+        .first()
+    )
+    if not invitation:
+        return None
+    secret = secrets.token_urlsafe(32)
+    with changes.automatic():
+        Invitation.objects.filter(invite=invitation.pk).update(mailed_hash=_hash(secret))
+    until = invitation.expires_at.astimezone(ZoneInfo(OrgSettings.get().timezone))
+    return {
+        "name": invitation.invited_by.display_name,
+        "place": the_workspace().name,
+        "until": until.date().isoformat(),
+        "url": _link(invitation.invite.email, secret),
+    }
+
+
+mail.register_builder(KIND, _email)

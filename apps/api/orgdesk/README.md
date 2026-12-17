@@ -17,7 +17,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 
 - **Addresses** go into `<app>/routes/<feature>.py` with `od_path` and are found by themselves. Views extend `OdAPIView` and must name an `access_rule`.
 - **People, groups, departments, audiences, roles and grants** are written only inside `with changes.change(actor) as ch:`.
-- **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted.
+- **What names an audience or a group** is registered with `access.reach.register_provider` and `access.usage.register_source`. Otherwise people could give themselves access unnoticed, and a group in use could be deleted. An open invitation is not a use: a group that is gone by the first sign-in is left out.
 - **Memberships in Plane** follow from grants. Only `org/projector.py` writes `workspace_members` and `project_members`, and once a minute it undoes what anything else wrote there.
 - **A department's queue** (`req/queues.py`) is a project without members. Nothing of Plane's may show it, so whatever reads it asks who may open the request.
 - **Say no with `OdError`** or one of its kinds. What a person may not know about is `NotFound()`, as if it did not exist.

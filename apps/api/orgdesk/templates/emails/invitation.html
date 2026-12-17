@@ -1,0 +1,5 @@
+{% extends "emails/base.html" %}{% load od %}
+{% block title %}{% od_t "emails.invitation_title" %}{% endblock %}
+{% block body %}<p style="margin:0 0 12px;">{% od_t "emails.invitation_body" name=name place=place %}</p>
+<p style="margin:0;">{% od_t "people.invitation_until" until=until %}</p>{% endblock %}
+{% block action %}{% od_t "emails.invitation_action" as label %}{% include "emails/_button.html" %}{% endblock %}

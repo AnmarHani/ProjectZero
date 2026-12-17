@@ -149,7 +149,6 @@ DISABLED = {
         # Plane refuses it to the author of the draft as well.
         W + "draft-issues/<uuid:pk>/": "GET",
         W + "users/notifications/<uuid:pk>/": "GET DELETE",
-        W + "invitations/<uuid:pk>/": "GET",
         W + "members/<uuid:pk>/": "GET",
         W + "user-favorites/": "PATCH DELETE",
         W + "user-favorites/<uuid:favorite_id>/": "GET POST",

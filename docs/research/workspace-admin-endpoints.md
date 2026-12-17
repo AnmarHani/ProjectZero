@@ -27,8 +27,8 @@ Nobody has workspace role 20 any more: guard G1 refuses it, and `org/projector.p
 | `PATCH`, `DELETE W stickies/{id}/` | `workspace/sticky.py:54, 58` | **No loss** | The author may, an admin never could |
 | `PATCH`, `DELETE W members/{id}/` | `workspace/member.py:96, 141, 159` | **TK-042** | Refused to everybody until then |
 | `POST W members/leave/` | `workspace/member.py:196` | **Closed** | People are removed by a manager |
-| `GET`, `POST W invitations/`, `PATCH`, `DELETE W invitations/{id}/` | `workspace/invite.py:43, 80, 162, 174` | **TK-041** | Plane's class also lets in role 15. Until then every member can invite, as in Plane |
-| `GET W invitations/` | `workspace/invite.py:55` | **TK-041** | Without an admin nobody is sent the link |
+| `GET`, `POST W invitations/`, `PATCH`, `DELETE W invitations/{id}/` | `workspace/invite.py:43, 80, 162, 174` | **Ours** | Asks for `org.people.manage`. `PATCH` is closed, because an invitation has no role |
+| `GET W invitations/` | `workspace/invite.py:55` | **Ours** | Nobody is sent the link: it is shown once, in the answer to `POST` |
 | `W webhooks/`, `W webhooks/{id}/` | `webhook/base.py:21, 41, 81, 107` | **Closed** | They send content of every project to other servers |
 | `POST W webhooks/{id}/regenerate/` | `webhook/base.py:115` | **Closed** | As above |
 | `GET W webhook-logs/{id}/` | `webhook/base.py:125` | **Closed** | As above |
@@ -75,7 +75,7 @@ G1 stops each of these with an error.
 | `POST api/instances/workspaces/` | `plane/license/api/views/workspace.py:93` | **Closed** | As above |
 | Task `workspace_seed` | `plane/bgtasks/workspace_seed_task.py:536` | **Closed** | Started only by the address above |
 | `POST W invitations/{id}/join/`, `POST api/users/me/workspaces/invitations/` | `workspace/invite.py:245, 326` | **Closed** | People come in through our sign-in step |
-| Sign-in with an accepted invitation | `plane/authentication/utils/workspace_project_join.py:47` | **TK-041** | An old invitation with role 20 stops that person's sign-in |
+| Sign-in with an accepted invitation | `plane/authentication/utils/workspace_project_join.py:47` | **Ours** | Never called (P2). Our sign-in step writes role 15, whatever an old invitation says |
 | `DELETE api/users/me/` | `user/base.py:317` | **Closed** | Looks for another admin before an account goes |
 | Command `create_dummy_data` | `plane/db/management/commands/create_dummy_data.py:39` | **Closed** | For Plane's developers. Not used here |
 | `api/v1/…`, `api/public/…` | `plane/api/`, `plane/space/` | **Closed** | Both prefixes are closed as a whole |

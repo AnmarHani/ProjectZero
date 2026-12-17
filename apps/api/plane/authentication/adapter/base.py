@@ -8,6 +8,7 @@ import os
 import uuid
 from io import BytesIO
 
+from django.apps import apps  # ORGDESK-PATCH(P1)
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -105,7 +106,18 @@ class Adapter:
         ])
 
         # Check if sign up is disabled and invite is present or not
-        if ENABLE_SIGNUP == "0" and not WorkspaceMemberInvite.objects.filter(email=email).exists():
+        # ORGDESK-PATCH(P1) begin
+        if apps.is_installed("orgdesk.org"):  # not in Plane's own tests
+            from orgdesk.org import invitations
+
+            # Only a sign-in provider gives token data. A password needs the secret from the link.
+            is_refused = not invitations.may_register(
+                email, secret=self.request.POST.get("invitation"), sso=self.token_data is not None
+            )
+        else:
+            is_refused = ENABLE_SIGNUP == "0" and not WorkspaceMemberInvite.objects.filter(email=email).exists()
+        if is_refused:
+            # ORGDESK-PATCH(P1) end
             self.logger.warning("Sign up is disabled and invite is not present")
             # Raise exception
             raise AuthenticationException(

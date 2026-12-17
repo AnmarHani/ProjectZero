@@ -78,8 +78,8 @@ class EmailBackend(DjangoBackend):
             self.connection.sendmail(sender, recipients, raw)
         except Exception as error:
             email.state, email.last_error_plain = Email.State.FAILED, explain(error)
-            # The reply often repeats the address.
-            email.last_error_raw = "" if email.private else reply(error)[:500]
+            # The reply often repeats the address, and sometimes a link it does not like.
+            email.last_error_raw = "" if email.private else jobs.without_links(reply(error))[:500]
             raise
         else:
             email.state, email.sent_at = Email.State.SENT, timezone.now()

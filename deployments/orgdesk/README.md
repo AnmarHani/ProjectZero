@@ -19,6 +19,7 @@ This folder starts Plane with our additions. It builds on Plane's own `docker-co
 | `GUNICORN_WORKERS` | No | API processes, 2 if not set |
 | `LISTEN_HTTP_PORT` | No | Port for the load balancer, 80 if not set |
 | `STACK_SUBNET` | No | Addresses the containers use among themselves, `172.30.93.0/24` if not set. Change it if your network already uses that range |
+| `OD_INVITATION_DAYS` | No | Days the link in an invitation works, 7 if not set |
 | `OD_BACKUP_TARGET` | Before launch | Where the daily backup is copied to: an `s3://` address or the folder of a mounted network share. While it is empty, backups stay on this server only |
 | `OD_BACKUP_S3_ENDPOINT`, `OD_BACKUP_S3_ACCESS_KEY`, `OD_BACKUP_S3_SECRET_KEY` | For an `s3://` address | The store's address, Amazon S3 if not set, and the key for it |
 | `OD_BACKUP_MOUNT` | No | Where the network share is mounted on this server, `/mnt/orgdesk-backup` if not set |

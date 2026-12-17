@@ -52,3 +52,4 @@ def extend(settings):
     settings["EMAIL_BACKEND"] = "orgdesk.core.mail.backend.EmailBackend"
     settings["TRUSTED_PROXIES"] = networks(os.environ.get("TRUSTED_PROXIES", ""))
     settings["OD_BACKUP_TARGET"] = os.environ.get("OD_BACKUP_TARGET", "")
+    settings["OD_INVITATION_DAYS"] = int(os.environ.get("OD_INVITATION_DAYS") or 7)

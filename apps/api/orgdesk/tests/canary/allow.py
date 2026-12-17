@@ -13,6 +13,8 @@ ALLOW = {
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
     # Not even its members.
     "group": {"org_admin_no_other_grant"},
+    "invitation": {"org_admin_no_other_grant"},
+    "invitation_secret": set(),
 }
 
 # (person, method and address) -> the only closed fields that this address is meant to show them, with the

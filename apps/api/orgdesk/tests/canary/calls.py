@@ -28,6 +28,7 @@ PK = {
     "modules": "module",
     "archived-modules": "archived_module",
     "members": "membership",
+    "invitations": "invitation",
     "states": "state",
     "views": "view",
     "versions": "page_version",
@@ -158,9 +159,13 @@ COUNT_ROUTES = {
     ("*", "GET api/assets/v2/workspaces/<str:slug>/download/<uuid:asset_id>/"): _FILE_ID,
 }
 
+_MANAGES_PEOPLE = "Sees, makes and cancels invitations. Everybody else is refused"
 # Method and address of Plane -> what our view lets an org admin do there and other people not.
 ORG_ADMIN_ROUTES = {
     "PATCH api/workspaces/<str:slug>/": "Changes the workspace and answers with it, which everybody may read",
+    "GET api/workspaces/<str:slug>/invitations/": _MANAGES_PEOPLE,
+    "POST api/workspaces/<str:slug>/invitations/": _MANAGES_PEOPLE,
+    "DELETE api/workspaces/<str:slug>/invitations/<uuid:pk>/": _MANAGES_PEOPLE,
 }
 
 _UNKNOWN_CYCLE = "Plane fails instead of saying that this project has no such cycle"

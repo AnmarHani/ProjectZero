@@ -13,6 +13,7 @@ Keep IDs in the payload, not content.
 """
 
 import json
+import re
 import time
 import uuid
 from datetime import timedelta
@@ -105,11 +106,16 @@ def retry(job_id):
 
 
 def describe(error, *private_values):
-    """The class and first line of an exception, without the values that the failed work was given."""
-    text = str(error)
+    """The class and first line of an exception, without links and the values that the failed work was given."""
+    text = without_links(str(error))
     for value in sorted(set(_texts(private_values)), key=len, reverse=True):
         text = text.replace(value, "…").replace(repr(value)[1:-1], "…")
     return f"{type(error).__name__}: {text.strip().partition(chr(10))[0]}"[:500]
+
+
+def without_links(text):
+    """A link can hold a secret, like that of an invitation."""
+    return re.sub(r"https?://\S+", "…", text)
 
 
 def _texts(value):

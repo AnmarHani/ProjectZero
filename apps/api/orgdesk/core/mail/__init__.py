@@ -61,6 +61,9 @@ def _merge(waiting, new):
 
 @jobs.handler("core.email", merge=_merge)
 def _send_now(payload):
+    # Asked first: a builder may make a new secret, which would close the link in the email that is already there.
+    if Email.objects.filter(id=payload["email"], state=Email.State.SENT).exists():
+        return
     context = payload["context"]
     if build := _builders.get(payload["kind"]):
         context = build(context)
@@ -76,8 +79,6 @@ def _send_now(payload):
             "private": private,
         },
     )
-    if email.state == Email.State.SENT:
-        return
     html = render_to_string(
         f"emails/{payload['template']}.html", {**context, "email": payload["to"], "locale": payload["locale"]}
     )

@@ -1,3 +1,20 @@
 {
-  "manager_loop": "The person you chose already reports to this person, directly or through others. Choose someone else as manager."
+  "manager_loop": "The person you chose already reports to this person, directly or through others. Choose someone else as manager.",
+  "has_account": "There is already an account with the address {email}, so it needs no invitation.",
+  "invitation_until": "The link works once, until {until}.",
+  "csv_has_problems": "Nobody was invited, because some rows need a correction. Correct them and upload the file again.",
+  "csv_too_large": "The file is {size} KB. The limit is {limit} KB.",
+  "csv_too_many_rows": "The file has {rows} people. The limit is {limit}. Split it into several files.",
+  "csv_not_text": "This file cannot be read. Save it as “CSV UTF-8” in your spreadsheet program and upload it again.",
+  "csv_columns": "The first row must hold the names of the columns: {columns}. The column email is required, the others are optional.",
+  "csv_empty": "The file has no people in it. Add one row for each person below the names of the columns.",
+  "row_not_an_address": "Row {row}: '{value}' is not an email address.",
+  "row_repeated": "Row {row}: {value} is already in row {first}.",
+  "row_has_account": "Row {row}: there is already an account with the address {value}.",
+  "row_manager_unknown": "Row {row}: the manager '{value}' has no active account here.",
+  "row_not_a_group": "Row {row}: '{value}' is not a group.",
+  "row_not_a_department": "Row {row}: '{value}' is not a department.",
+  "row_ambiguous": "Row {row}: '{value}' is the name of more than one. Give one of them another name first.",
+  "row_confers_more": "Row {row}: membership in '{value}' gives access that you do not have yourself, so you cannot add anyone.",
+  "row_not_a_language": "Row {row}: '{value}' is not a language of this system. Write en or ar."
 }

@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.org import changes, departments, projector
-from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Role
+from orgdesk.org.models import Department, DepartmentMember, Group, GroupMember, Invitation, Role
 from orgdesk.tests.give import give
 from plane.db import models as plane
 from plane.license.models import Instance
@@ -244,7 +244,7 @@ def _content(canary, side, project, author):
 
 
 def _own(canary, side, project, author, content):
-    """What the author of the project keeps for themselves, their department and group, and a grant."""
+    """What the author of the project keeps for themselves, their department and group, a grant and an invitation."""
 
     def private(name):
         return canary.mark(f"own_{side}", name)
@@ -305,7 +305,16 @@ def _own(canary, side, project, author, content):
         url=private("export"),
     )
 
+    invite = plane.WorkspaceMemberInvite.objects.create(
+        email=f"{canary.mark('invitation', f'invited address {side}')}@example.com",
+        token=canary.mark("invitation_secret", "Plane's token"),
+        **anywhere,
+    )
     with changes.automatic():
+        hashes = {name: canary.mark("invitation_secret", name) for name in ("token_hash", "mailed_hash")}
+        Invitation.objects.create(
+            invite=invite, expires_at=timezone.now() + timedelta(days=7), invited_by=author, **hashes
+        )
         name = canary.mark(f"department_{side}", "department")
         department = Department.objects.create(name_en=name, code=f"DEP{side.upper()}")
         DepartmentMember.objects.create(department=department, user=author)
@@ -324,4 +333,5 @@ def _own(canary, side, project, author, content):
         "group": group,
         "role": role,
         "grant": grant,
+        "invitation": invite,
     }
