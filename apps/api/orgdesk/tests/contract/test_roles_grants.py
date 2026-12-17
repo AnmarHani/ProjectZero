@@ -244,3 +244,15 @@ class TestGrants:
         assert closed.content == missing.content
         assert access.tier(sara.id, web["project"]) == 5
         assert call("GET", at(own)).status_code == 200
+
+
+def test_who_decides_about_access_everywhere_can_choose_any_place(call, it, web, omar):
+    """Also a project without a manager, which nobody else could give one. They learn its name and nothing else."""
+    give(omar, "project_manager", web)
+    assert call("GET", "places/").status_code == 403, "deciding about one project is not enough"
+
+    give(omar, ["org.access.manage"], ORG)
+    assert call("GET", "places/").json()["results"] == [
+        {"kind": "department", "id": it["department"], "label": "IT"},
+        {"kind": "project", "id": web["project"], "label": "WEB"},
+    ]
