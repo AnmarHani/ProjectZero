@@ -25,15 +25,17 @@ TIGHTEST = 4
 # and `3 أيام عمل`, are looked up first.
 DURATION_UNITS = {
     **dict.fromkeys(("day", "days", "d", "يوم", "أيام", "ايام", "يوما", "يومًا", "يومان", "يومين"), "days"),
-    **dict.fromkeys(("week", "weeks", "w", "أسبوع", "اسبوع", "أسابيع", "اسابيع", "أسبوعا", "أسبوعان", "أسبوعين"), "weeks"),
+    **dict.fromkeys(
+        ("week", "weeks", "w", "أسبوع", "اسبوع", "أسابيع", "اسابيع", "أسبوعا", "أسبوعان", "أسبوعين"), "weeks"
+    ),
     **dict.fromkeys(("month", "months", "mo", "شهر", "أشهر", "اشهر", "شهور", "شهرا", "شهران", "شهرين"), "months"),
     **dict.fromkeys(("year", "years", "y", "سنة", "سنه", "سنوات", "عام", "أعوام", "سنتان", "سنتين"), "years"),
     "wd": "working_days",
 }
 WORKING = {("working", "day"), ("working", "days"), ("يوم", "عمل"), ("أيام", "عمل"), ("ايام", "عمل"), ("يوما", "عمل")}
-_ITEM_DATE = re.compile(r"#(\d{1,3})\.(start|due)")
-_CYCLE_DATE = re.compile(r"([a-z][a-z0-9_]{0,63})\.(start|end)")
-_VARIABLE = re.compile(r"[a-z][a-z0-9_]{0,63}")
+_ITEM_DATE = r"#([0-9]{1,3})\.(start|due)"
+_CYCLE_DATE = r"([a-z][a-z0-9_]{0,63})\.(start|end)"
+_VARIABLE = r"[a-z][a-z0-9_]{0,63}"
 
 
 def parse(source, dialect=FIELD):
@@ -218,10 +220,10 @@ class _Reader:
     def template_ref(self, token):
         """`{{launch}}`, `{{#3.start}}`, `{{#3.due}}`, `{{cycle1.start}}` or `{{cycle1.end}}`."""
         name = token.value.lower()
-        if found := _ITEM_DATE.fullmatch(name):
+        if found := re.fullmatch(_ITEM_DATE, name):
             return self.node("item", token.start, token.end, n=int(found[1]), part=found[2])
-        if found := _CYCLE_DATE.fullmatch(name):
+        if found := re.fullmatch(_CYCLE_DATE, name):
             return self.node("cycle", token.start, token.end, key=found[1], part=found[2])
-        if _VARIABLE.fullmatch(name):
+        if re.fullmatch(_VARIABLE, name):
             return self.node("var", token.start, token.end, key=name)
         stop("unknown_template_ref", token.start, token.end, name=token.value)

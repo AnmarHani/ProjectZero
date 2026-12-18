@@ -292,11 +292,11 @@ def _run_dateadd(r, node):
     if unit in ("days", "weeks"):
         moved = local + timedelta(days=steps * (7 if unit == "weeks" else 1))
     else:
-        moved = _add_months(local, steps * (12 if unit == "years" else 1))
+        moved = add_months(local, steps * (12 if unit == "years" else 1))
     return moved
 
 
-def _add_months(day, count):
+def add_months(day, count):
     """The same day `count` months later, or the month's last day when it is shorter: 31 January + 1 month is 28 or
     29 February."""
     number = day.year * 12 + day.month - 1 + count
