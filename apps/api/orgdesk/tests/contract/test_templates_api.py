@@ -18,7 +18,18 @@ from orgdesk.core.permissions import PROJECT_READ
 from orgdesk.core.job_models import Job
 from orgdesk.proj.template_models import MadeFrom, TemplateRun
 from orgdesk.proj.tpl import runs
-from plane.db.models import Cycle, CycleIssue, Issue, IssueAssignee, IssueRelation, Label, Profile, Project, State
+from plane.db.models import (
+    Cycle,
+    CycleIssue,
+    Issue,
+    IssueAssignee,
+    IssueComment,
+    IssueRelation,
+    Label,
+    Profile,
+    Project,
+    State,
+)
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-24")]
 
@@ -932,3 +943,77 @@ def test_projects_are_not_made_from_a_template_yet(org):
     body = {"target": {"folder": str(org.support.id)}, "rows": [{"project": {"identifier": "MOVE"}}]}
     found = org.call["Huda"]("POST", f"templates/{template['id']}/runs/", body, **{"Idempotency-Key": "k"})
     assert refusal(found) == (409, "not_available_yet")
+
+
+def made_by_a_job(org, rows, meanwhile=None):
+    run = used(org, published(org), rows).json()
+    if meanwhile:
+        meanwhile()
+    assert runs.execute(run["id"]) is True
+    return run["id"]
+
+
+def test_taking_a_run_back_deletes_what_nobody_changed_since(org):
+    run_id = made_by_a_job(org, [maya(org), maya(org, employee="Sami")])
+    sami = Issue.issue_objects.get(project=org.intranet, name="Onboard Sami")
+    IssueComment.objects.create(
+        issue=sami, project=org.intranet, workspace=org.intranet.workspace, actor=org.Lina, comment_html="<p>Hi</p>"
+    )
+    assert status(org, "Lina", "POST", f"template-runs/{run_id}/undo/") == 404
+    found = org.call["Sara"]("POST", f"template-runs/{run_id}/undo/")
+    assert found.status_code == 200, found.json()
+    run = found.json()
+    assert (run["state"], run["can_undo"]) == ("undone", False)
+    first, second = run["instances"]
+    assert (first["state"], first["root"], first["kept"]) == ("undone", None, None)
+    assert second["state"] == "kept" and second["root"]["name"] == "Onboard Sami"
+    assert second["kept"] == {"by": {"id": str(org.Lina.id), "display_name": org.Lina.display_name}}
+    # Maya's work items are deleted as a person's delete does it; Sami's row is left whole.
+    assert set(Issue.issue_objects.filter(project=org.intranet).values_list("name", flat=True)) == {
+        "Onboard Sami",
+        "Order a laptop",
+        "Walk Sami through",
+    }
+    gone = Issue.all_objects.filter(project=org.intranet, name="Onboard Maya").get()
+    assert gone.deleted_at is not None and not MadeFrom.objects.filter(issue=gone).exists()
+    assert MadeFrom.objects.filter(issue=sami).exists()
+    entry = AuditEntry.objects.get(action="template.run_undone")
+    assert entry.after == {"undone": 1, "kept": 1}
+    # A run is taken back once.
+    assert refusal(org.call["Sara"]("POST", f"template-runs/{run_id}/undo/")) == (409, "undo_closed")
+
+
+def test_a_run_is_taken_back_within_a_day(org):
+    run_id = made_by_a_job(org, [maya(org), maya(org, employee="Sami")])
+    TemplateRun.objects.filter(id=run_id).update(undo_until=timezone.now())
+    assert org.call["Sara"]("GET", f"template-runs/{run_id}/").json()["can_undo"] is False
+    assert refusal(org.call["Sara"]("POST", f"template-runs/{run_id}/undo/")) == (409, "undo_closed")
+    assert Issue.issue_objects.filter(project=org.intranet).count() == 6
+
+
+def test_a_row_that_failed_is_made_again_with_its_answers_corrected(org):
+    dana = give(org.Dana, "member", {"project": org.intranet.id})
+    rows = [maya(org, buddy=str(org.Dana.id)), maya(org, employee="Sami")]
+    run_id = made_by_a_job(org, rows, meanwhile=lambda: take(dana))
+    run = org.call["Sara"]("GET", f"template-runs/{run_id}/").json()
+    assert run["state"] == "partly" and run["instances"][0]["values"]["buddy"] == str(org.Dana.id)
+    assert run["instances"][0]["start"] == "2027-01-04"
+
+    def retried(rows, person="Sara"):
+        return org.call[person]("POST", f"template-runs/{run_id}/retry/", {"rows": rows})
+
+    assert status(org, "Lina", "POST", f"template-runs/{run_id}/retry/", {"rows": [{"position": 0}]}) == 404
+    # Only a row that failed is made again.
+    assert refusal(retried([{"position": 1, "values": maya(org)["values"]}])) == (422, "invalid_template")
+    wrong = retried([{"position": 0, "values": maya(org, first_day="soon")["values"]}])
+    assert refusal(wrong) == (422, "rows_have_problems")
+    assert wrong.json()["details"]["rows"][0]["position"] == 0
+    found = retried([{"position": 0, "values": maya(org)["values"]}])
+    assert found.status_code == 200, found.json()
+    run = found.json()
+    assert (run["state"], run["done"], run["failed"], run["can_undo"]) == ("done", 2, 0, True)
+    first = run["instances"][0]
+    assert first["state"] == "done" and first["error"] is None and first["root"]["name"] == "Onboard Maya"
+    assert first["values"]["buddy"] == str(org.Lina.id)
+    assert Issue.issue_objects.filter(project=org.intranet).count() == 6
+    assert refusal(retried([{"position": 0, "values": maya(org)["values"]}])) == (409, "nothing_to_retry")

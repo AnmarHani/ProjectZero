@@ -9,8 +9,11 @@ after the other, each in its own transaction and as the person who started the r
 because a label or a member may have gone since the preview. An instance is made whole or not at all.
 """
 
+import json
+import math
 import time
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
+from functools import partial
 
 import crum
 from django.db import IntegrityError, transaction
@@ -18,13 +21,28 @@ from django.db.models import Count, F
 from django.utils import timezone
 
 from orgdesk.core import audit, i18n, jobs
-from orgdesk.core.errors import Conflict, Invalid
+from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
 from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE
 from orgdesk.items import plane_create
 from orgdesk.org import access
-from orgdesk.proj.template_models import Template, TemplateInstance, TemplateRun
-from orgdesk.proj.tpl import make, planner, sharing, use
-from plane.db.models import Cycle, Issue
+from orgdesk.items.field_models import Value
+from orgdesk.proj.template_models import MadeFrom, Template, TemplateInstance, TemplateRun
+from orgdesk.proj.tpl import make, payload, planner, sharing, use
+from plane.bgtasks.deletion_task import soft_delete_related_objects
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import (
+    Cycle,
+    CycleIssue,
+    FileAsset,
+    Issue,
+    IssueActivity,
+    IssueComment,
+    IssueLink,
+    IssueRelation,
+    Module,
+    ModuleIssue,
+)
+from plane.utils.host import base_host
 
 INLINE_ITEMS = 60
 AT_A_TIME = 2
@@ -37,6 +55,7 @@ Run, Instance = TemplateRun.State, TemplateInstance.State
 WORKING = (Run.QUEUED, Run.RUNNING)
 
 audit.register_action("template.run", "template", keys=("version", "project_id", "count"))
+audit.register_action("template.run_undone", "template", keys=("undone", "kept"))
 
 
 class Failed(Exception):
@@ -160,7 +179,6 @@ def _next(run):
         else:
             instance.state, instance.error, instance.made = Instance.DONE, None, made
             instance.root_kind, instance.root_id = root["kind"], root["id"]
-            instance.sealed_epoch = int(timezone.now().timestamp())
         instance.save()
         counter = "done" if instance.state == Instance.DONE else "failed"
         TemplateRun.objects.filter(id=run.id).update(**{counter: F(counter) + 1}, updated_at=timezone.now())
@@ -188,12 +206,14 @@ def _make(run, instance):
         }
         try:
             made, root, issues = make.write(plan, target, trace=trace)
+            # Rounded up, so that what was written here is never taken for a later change.
+            instance.sealed_epoch = math.ceil(timezone.now().timestamp())
         except make.NotWritten as refused:
             raise Failed(refused.code, refused.at, i18n.t("templates.run_error.not_written", locale)) from None
         except Invalid as refused:
             # A custom value that the field refused when it was written.
             raise Failed(refused.code, "", i18n.t("templates.run_error.not_written", locale)) from None
-        plane_create.after_create(issues, run.project.workspace.slug, notify=False)
+        plane_create.after_create(issues, run.project.workspace.slug, notify=False, epoch=instance.sealed_epoch)
     return made, {"kind": root["kind"], "id": root["id"]}
 
 
@@ -253,10 +273,19 @@ def _instance(instance, creator_id):
         "position": instance.position,
         "state": instance.state,
         "label": instance.label,
+        "start": instance.start_on.isoformat() if instance.start_on else None,
+        "values": instance.values,
         "root": _root(instance, creator_id),
         "error": instance.error and {key: instance.error.get(key) for key in ("code", "message", "at")},
-        "kept": None,
+        "kept": _kept(instance),
     }
+
+
+def _kept(instance):
+    if instance.state != Instance.KEPT:
+        return None
+    by = instance.kept_by
+    return {"by": {"id": str(by.id), "display_name": by.display_name} if by else None}
 
 
 def _root(instance, creator_id):
@@ -289,3 +318,178 @@ def _root(instance, creator_id):
         "name": cycle["name"],
         "project_id": str(cycle["project_id"]),
     }
+
+
+# Taking a run back (FR-24.40)
+
+
+def undo(user, run_id):
+    """Delete what each row of the run made, unless somebody changed it since. A changed row is left whole."""
+    found = mine(user).filter(id=run_id).select_related("project").first()
+    if found is None:
+        raise NotFound()
+    project = found.project
+    if project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: project.id}):
+        name = project.name if project else ""
+        raise Refused("cannot_undo_here", {"name": name}, message_key="templates.cannot_undo_here")
+    with transaction.atomic():
+        run = TemplateRun.objects.select_for_update().get(id=found.id)
+        if run.state not in (Run.DONE, Run.PARTLY) or run.undone_at or run.undo_until <= timezone.now():
+            raise Conflict("undo_closed", message_key="templates.undo_closed")
+        undone = kept = 0
+        gone = []
+        for instance in run.instances.select_for_update().filter(state=Instance.DONE):
+            changed, by = _changed(instance)
+            if changed:
+                instance.state, instance.kept_by_id = Instance.KEPT, by
+                kept += 1
+            else:
+                gone += _take_back(instance)
+                instance.state = Instance.UNDONE
+                undone += 1
+            instance.save(update_fields=["state", "kept_by", "updated_at"])
+        now = timezone.now()
+        run.state, run.undone_at = Run.UNDONE, now
+        run.save(update_fields=["state", "undone_at", "updated_at"])
+        audit.record(
+            "template.run_undone",
+            actor=user,
+            target_id=run.template_id,
+            project_id=project.id,
+            after={"undone": undone, "kept": kept},
+        )
+        transaction.on_commit(partial(_tell_plane_deleted, gone, str(user.id), str(project.id)), robust=True)
+    run.refresh_from_db()
+    return run
+
+
+def _changed(instance):
+    """Whether anybody changed what the row made since it was made, and who if we know."""
+    made = instance.made or {}
+    issues, cycles, modules = made.get("issues", []), made.get("cycles", []), made.get("modules", [])
+    sealed = datetime.fromtimestamp(instance.sealed_epoch or 0, UTC)
+    if Issue.objects.filter(id__in=issues).count() != len(issues):
+        return True, None
+    if Cycle.objects.filter(id__in=cycles).count() != len(cycles):
+        return True, None
+    if Module.objects.filter(id__in=modules).count() != len(modules):
+        return True, None
+    checks = (
+        IssueActivity.objects.filter(issue_id__in=issues, epoch__gt=instance.sealed_epoch or 0).order_by("created_at"),
+        IssueComment.objects.filter(issue_id__in=issues).order_by("created_at"),
+        IssueLink.objects.filter(issue_id__in=issues).order_by("created_at"),
+        FileAsset.objects.filter(issue_id__in=issues).order_by("created_at"),
+        Issue.objects.filter(parent_id__in=issues).exclude(id__in=issues).order_by("created_at"),
+        CycleIssue.objects.filter(cycle_id__in=cycles).exclude(issue_id__in=issues).order_by("created_at"),
+        ModuleIssue.objects.filter(module_id__in=modules).exclude(issue_id__in=issues).order_by("created_at"),
+    )
+    for query in checks:
+        row = query.first()
+        if row is not None:
+            by = getattr(row, "actor_id", None) or row.created_by_id
+            return True, by
+    if Value.objects.filter(issue_id__in=issues, computed=False, updated_at__gt=sealed).exists():
+        return True, None
+    return False, None
+
+
+def _take_back(instance):
+    """Soft-delete what the row made, as a person's delete does, and return the work items that went."""
+    made = instance.made or {}
+    issues = list(Issue.objects.filter(id__in=made.get("issues", [])).values_list("id", flat=True))
+    now = timezone.now()
+    for model, ids in (
+        (IssueRelation, made.get("relations", [])),
+        (Issue, issues),
+        (Cycle, made.get("cycles", [])),
+        (Module, made.get("modules", [])),
+    ):
+        model.objects.filter(id__in=ids).update(deleted_at=now)
+        name = model._meta.model_name
+        for id in ids:
+            transaction.on_commit(partial(soft_delete_related_objects.delay, "db", name, str(id)), robust=True)
+    MadeFrom.objects.filter(issue_id__in=issues).delete()
+    MadeFrom.objects.filter(cycle_id__in=made.get("cycles", [])).delete()
+    return [str(id) for id in issues]
+
+
+def _tell_plane_deleted(issues, actor, project_id):
+    origin, epoch = base_host(None, is_app=True), int(timezone.now().timestamp())
+    for issue_id in issues:
+        issue_activity.delay(
+            type="issue.activity.deleted",
+            requested_data=json.dumps({"issue_id": issue_id}),
+            actor_id=actor,
+            issue_id=issue_id,
+            project_id=project_id,
+            current_instance={},
+            epoch=epoch,
+            notification=False,
+            origin=origin,
+            subscriber=False,
+        )
+
+
+# Making the failed rows again (FR-24.39)
+
+
+def retry(user, run_id, given):
+    """Make the failed rows of a run again, with the answers corrected."""
+    run = mine(user).filter(id=run_id).select_related("project", "version").first()
+    if run is None:
+        raise NotFound()
+    if run.state not in (Run.PARTLY, Run.FAILED) or run.undone_at:
+        raise Conflict("nothing_to_retry", message_key="templates.nothing_to_retry")
+    failed = {one.position: one for one in run.instances.filter(state=Instance.FAILED)}
+    wanted = given["rows"]
+    positions = [row["position"] for row in wanted]
+    if len(set(positions)) != len(positions) or not set(positions) <= set(failed):
+        raise Invalid("invalid_template", {"fields": {"rows": "invalid"}}, message_key="templates.invalid_template")
+    if run.version is None:
+        raise Conflict("template_gone", message_key="templates.template_gone")
+    content = payload.upgrade(run.version.payload)
+    if run.project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: run.project_id}):
+        raise Refused(
+            "cannot_create_here",
+            {"name": run.project.name if run.project else ""},
+            message_key="templates.cannot_create_here",
+        )
+    target = planner.Target(user, run.project, create_labels=run.create_labels, locale=i18n.current_locale())
+    today = use.org_today()
+    typed = given["cells"] == "text"
+    people = use.people_of_workspace() if typed else None
+    plans = {
+        row["position"]: planner.plan(
+            content,
+            target,
+            planner.Row(start=row.get("start") or failed[row["position"]].start_on, answers=row["values"]),
+            today=today,
+            typed=typed,
+            people=people,
+        )
+        for row in wanted
+    }
+    wrong = [{"position": position, "problems": one.problems} for position, one in plans.items() if not one.ok]
+    if wrong:
+        raise Invalid("rows_have_problems", {"rows": wrong}, message_key="templates.rows_have_problems")
+    inline = len(plans) == 1 and len(next(iter(plans.values())).items) <= INLINE_ITEMS
+    with transaction.atomic():
+        run = TemplateRun.objects.select_for_update().get(id=run.id)
+        still = {one.position: one for one in run.instances.select_for_update().filter(position__in=positions)}
+        if run.state not in (Run.PARTLY, Run.FAILED) or any(one.state != Instance.FAILED for one in still.values()):
+            raise Conflict("nothing_to_retry", message_key="templates.nothing_to_retry")
+        for row in wanted:
+            instance, plan = still[row["position"]], plans[row["position"]]
+            instance.state, instance.error, instance.values = Instance.QUEUED, None, plan.answers
+            instance.start_on = row.get("start") or instance.start_on
+            instance.label = (plan.top or {}).get("title", "")[:255]
+            instance.save(update_fields=["state", "error", "values", "start_on", "label", "updated_at"])
+        run.state, run.payload, run.finished_at = Run.QUEUED, content, None
+        run.failed -= len(wanted)
+        run.save(update_fields=["state", "payload", "finished_at", "failed", "updated_at"])
+        if not inline:
+            jobs.enqueue(JOB, {"run_id": str(run.id)}, dedupe_key=f"{JOB}:{run.id}")
+    if inline:
+        execute(run.id)
+    run.refresh_from_db()
+    return run

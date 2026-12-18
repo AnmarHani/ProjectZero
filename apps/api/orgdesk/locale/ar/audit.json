@@ -329,6 +329,8 @@
   "sentence.template.deleted": "{actor}: حذف قالب كان مشتركًا.",
   "action.template.run": "استخدام قالب",
   "sentence.template.run": "{actor}: استخدام قالب.",
+  "action.template.run_undone": "التراجع عن استخدام قالب",
+  "sentence.template.run_undone": "{actor}: التراجع عما أنشأه قالب.",
   "key.organization": "المؤسسة كلها",
   "key.folders": "المجلدات"
 }

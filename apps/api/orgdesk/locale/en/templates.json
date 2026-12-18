@@ -88,5 +88,9 @@
   "run_in_progress": "Two of your template runs are still being made. Wait until one of them finishes, then try again.",
   "project_runs_later": "Projects cannot be made from a template yet. Work item and cycle templates can be used now.",
   "run_error.creator_cannot": "You can no longer add work items to this project, so this row was not made.",
-  "run_error.not_written": "This row could not be saved as planned, so nothing of it was made. Check the row, then create it again."
+  "run_error.not_written": "This row could not be saved as planned, so nothing of it was made. Check the row, then create it again.",
+  "undo_closed": "This run can no longer be taken back. A run can be taken back once, for 24 hours after it finished.",
+  "cannot_undo_here": "You can no longer change work items in {name}, so this run cannot be taken back.",
+  "nothing_to_retry": "This run has no rows that failed, so there is nothing to make again.",
+  "template_gone": "The template version this run used was deleted, so its rows cannot be made again."
 }

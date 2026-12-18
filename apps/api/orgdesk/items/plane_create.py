@@ -50,15 +50,16 @@ def create_item(project, data):
     return body.save()
 
 
-def after_create(made, slug, *, notify):
+def after_create(made, slug, *, notify, epoch=None):
     """Plane's history line, description version and webhook for each `(item, written)`, once the transaction is
-    committed. `notify=False` writes the history without Plane's own notices, as for many work items at once."""
-    transaction.on_commit(partial(_tell_plane, list(made), slug, notify), robust=True)
+    committed. `notify=False` writes the history without Plane's own notices, as for many work items at once. `epoch`
+    dates the history, so that what was written later can be told from it."""
+    epoch = epoch or int(timezone.now().timestamp())
+    transaction.on_commit(partial(_tell_plane, list(made), slug, notify, epoch), robust=True)
 
 
-def _tell_plane(made, slug, notify):
+def _tell_plane(made, slug, notify, epoch):
     origin = base_host(None, is_app=True)
-    epoch = int(timezone.now().timestamp())
     for item, written in made:
         item_id, actor = str(item.id), str(item.created_by_id)
         requested = json.dumps(written, cls=DjangoJSONEncoder)

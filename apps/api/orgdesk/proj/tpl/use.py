@@ -255,3 +255,34 @@ class RunView(OdAPIView):
         if run is None:
             raise NotFound()
         return Response(runs.shape(run, i18n.current_locale()))
+
+
+class UndoView(OdAPIView):
+    access_rule = "signed_in"
+
+    def post(self, request, run_id):
+        from orgdesk.proj.tpl import runs
+
+        return Response(runs.shape(runs.undo(request.user, run_id), i18n.current_locale()))
+
+
+class RetryRow(serializers.Serializer):
+    position = serializers.IntegerField(min_value=0)
+    start = serializers.DateField(required=False, allow_null=True)
+    values = serializers.DictField(required=False, default=dict)
+
+
+class RetryBody(serializers.Serializer):
+    rows = RetryRow(many=True, min_length=1)
+    cells = serializers.ChoiceField(("values", "text"), required=False, default="values")
+
+
+class RetryView(OdAPIView):
+    access_rule = "signed_in"
+
+    def post(self, request, run_id):
+        from orgdesk.proj.tpl import runs
+
+        run = runs.retry(request.user, run_id, valid(RetryBody, request.data))
+        ended = run.state not in runs.WORKING
+        return Response(runs.shape(run, i18n.current_locale()), status=200 if ended else 202)

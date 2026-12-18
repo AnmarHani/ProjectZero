@@ -329,6 +329,8 @@
   "sentence.template.deleted": "{actor} deleted a template that was shared.",
   "action.template.run": "Template used",
   "sentence.template.run": "{actor} used a template.",
+  "action.template.run_undone": "Template run taken back",
+  "sentence.template.run_undone": "{actor} took back what a template made.",
   "key.organization": "The whole organization",
   "key.folders": "Folders"
 }
