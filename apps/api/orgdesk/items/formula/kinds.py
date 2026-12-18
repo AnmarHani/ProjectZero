@@ -15,7 +15,9 @@ DATETIME = "datetime"
 CHECKBOX = "checkbox"
 TEXT = "text"
 OPTION = "option"
-KINDS = (NUMBER, MONEY, DATE, DATETIME, CHECKBOX, TEXT, OPTION)
+# A length of time such as `2 weeks`, only in the template dialect and only after `+` or `-` (design 11.14).
+DURATION = "duration"
+KINDS = (NUMBER, MONEY, DATE, DATETIME, CHECKBOX, TEXT, OPTION, DURATION)
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,7 @@ T_DATETIME = Type(DATETIME)
 T_CHECKBOX = Type(CHECKBOX)
 T_TEXT = Type(TEXT)
 T_OPTION = Type(OPTION)
+T_DURATION = Type(DURATION)
 
 
 def money(currency):
