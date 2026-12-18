@@ -7,6 +7,7 @@ from datetime import date, datetime
 from types import SimpleNamespace
 
 import pytest
+from django.test import Client
 from openpyxl import load_workbook
 
 from orgdesk.core import i18n
@@ -18,6 +19,7 @@ from orgdesk.org import changes, roles
 from orgdesk.org.models import Department
 from orgdesk.tests.desk import caller, refusal
 from orgdesk.tests.give import give
+from plane.celery import app
 from plane.db.models import (
     Cycle,
     CycleIssue,
@@ -115,6 +117,18 @@ class TestRows:
         assert ids(table(export(web.sara, project=str(web.project.id), params=given))) == [ref(laptop), ref(desk)]
         rich = {"filters": {"and": [{"created_by_id": str(web.vera.id)}]}}
         assert ids(table(export(web.sara, project=str(web.project.id), params=rich))) == [ref(web.by_vera)]
+
+    def test_the_same_as_plane_lists(self, web, monkeypatch):
+        monkeypatch.setattr(app, "send_task", lambda *args, **kwargs: None)
+        Issue.objects.create(name="Archived", project=web.project, archived_at=date.today())
+        query = {"order_by": "-priority", "priority": "high,low,none", "sub_issue": "false"}
+        for person in (web.sara, web.vera):
+            listed = Client()
+            listed.force_login(person)
+            plane = listed.get(f"/api/workspaces/northwind/projects/{web.project.id}/issues/", query)
+            assert plane.status_code == 200, plane.content
+            shown = [f"WEB-{item['sequence_id']}" for item in plane.json()["results"]]
+            assert ids(table(export(person, project=str(web.project.id), params=query))) == shown
 
     def test_a_cycle_and_a_module(self, web):
         laptop, desk, _ = web.items
