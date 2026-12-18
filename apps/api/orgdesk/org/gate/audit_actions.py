@@ -15,7 +15,7 @@ from plane.license.models import InstanceConfiguration
 audit.register_action("project.deleted", "project")
 audit.register_action("project.settings_changed", "project", keys=("settings",))
 audit.register_action("work_item.deleted", "work_item")
-audit.register_action("export.requested", "export", keys=("format", "projects", "person"))
+audit.register_action("export.requested", "export", keys=("format", "projects", "person", "rows"))
 audit.register_action("instance.configuration_changed", "instance", keys=("keys",))
 
 
