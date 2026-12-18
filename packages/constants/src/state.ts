@@ -37,6 +37,14 @@ export const STATE_GROUPS: {
     defaultStateName: "In Progress",
     color: "#f59e0b",
   },
+  // ORGDESK-PATCH(WS1) begin
+  blocked: {
+    key: "blocked",
+    label: "Blocked",
+    defaultStateName: "Blocked",
+    color: "#e5484d",
+  },
+  // ORGDESK-PATCH(WS1) end
   completed: {
     key: "completed",
     label: "Completed",
@@ -57,6 +65,7 @@ export const PENDING_STATE_GROUPS = [
   STATE_GROUPS.backlog.key,
   STATE_GROUPS.unstarted.key,
   STATE_GROUPS.started.key,
+  STATE_GROUPS.blocked.key, // ORGDESK-PATCH(WS1)
   STATE_GROUPS.cancelled.key,
 ];
 

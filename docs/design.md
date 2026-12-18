@@ -2305,7 +2305,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W31 | `C/issues/workspace-draft/` list and row | Request drafts in Plane's Drafts page | FR-11.5 | M3 | 2 |
 | W32 | `C/settings/profile/content/pages/general/form.tsx` | No own change of email address and no own deactivation. An address is how a person is recognised at sign-in; someone who moved it to a private mailbox could reset the password there after leaving | FR-02.6, FR-05.3 | M1 | 1 |
 | W33 | `C/power-k/config/creation/command.ts`, `root.ts` | "New personal task" (N then T). "New request" joins in M3 | FR-29.1, FR-11 | M2 | 1 |
-| WS1 | `packages/types/src/state.ts`, `packages/constants/src/state.ts`, `packages/blocks/src/icons/state/state-group-icon.tsx` | The sixth status group Blocked: its type, its place between Started and Completed, its icon | FR-37.1, FR-37.2 | M2 | 3 |
+| WS1 | `packages/types/src/state.ts`, `packages/constants/src/state.ts`, `packages/blocks/src/icons/state/state-group-icon.tsx` and eight more | The sixth status group Blocked: its type, its place between Started and Completed, its icon and colour, in the states page, the sub-work items count and the progress of cycles and modules | FR-37.1, FR-37.2 | M2 | 11 |
 | WS2 | `C/project-states/` + | The states page of a project shows its status set, read-only where the set is shared, with the way to the set | FR-37.5, FR-37.6 | M2 | 3+ |
 | WS3 | `C/issues/issue-detail/sidebar-sections.tsx` (shared with W12, WT5), `C/issues/issue-modal/` + | The row "Team" with "Take it" and "Join" | FR-38 | M2 | 2+ |
 | WS4 | `C/workspace/sidebar/` (shared with W5, W18) | The entry "Dashboards"; no "Analytics" entry | FR-20.13, FR-29.7 | M4 | 1 |

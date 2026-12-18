@@ -10,6 +10,7 @@ export type TSubIssuesStateDistribution = {
   backlog: string[];
   unstarted: string[];
   started: string[];
+  blocked?: string[]; // ORGDESK-PATCH(WS1)
   completed: string[];
   cancelled: string[];
 };

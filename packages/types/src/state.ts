@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-export type TStateGroups = "backlog" | "unstarted" | "started" | "completed" | "cancelled";
+// Blocked is ours: Plane stores it as a started state, and our states view names its group (ORGDESK-PATCH(WS1)).
+export type TStateGroups = "backlog" | "unstarted" | "started" | "blocked" | "completed" | "cancelled"; // ORGDESK-PATCH(WS1)
 
 export interface IState {
   readonly id: string;

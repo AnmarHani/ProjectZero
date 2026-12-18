@@ -7,6 +7,7 @@
 import * as React from "react";
 
 import { BacklogGroupIcon } from "./backlog-group-icon";
+import { BlockedGroupIcon } from "./orgdesk-blocked-group-icon"; // ORGDESK-PATCH(WS1)
 import { CancelledGroupIcon } from "./cancelled-group-icon";
 import { CompletedGroupIcon } from "./completed-group-icon";
 import type { StateGroup, StateIconSize } from "./helper";
@@ -27,6 +28,7 @@ export type IStateGroupIcon = StateGroupIconProps;
 
 const iconComponents = {
   backlog: BacklogGroupIcon,
+  blocked: BlockedGroupIcon, // ORGDESK-PATCH(WS1)
   cancelled: CancelledGroupIcon,
   completed: CompletedGroupIcon,
   started: StartedGroupIcon,

@@ -35,6 +35,7 @@ export const GroupList = observer(function GroupList(props: TGroupList) {
     "backlog",
     "unstarted",
     "started",
+    "blocked", // ORGDESK-PATCH(WS1)
     "completed",
     "cancelled",
   ]);

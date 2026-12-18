@@ -88,6 +88,7 @@ export const CycleAnalyticsProgress = observer(function CycleAnalyticsProgress(p
         estimateType === "points" ? cycleDetails?.unstarted_estimate_points || 0 : cycleDetails?.unstarted_issues || 0,
       started:
         estimateType === "points" ? cycleDetails?.started_estimate_points || 0 : cycleDetails?.started_issues || 0,
+      blocked: 0, // ORGDESK-PATCH(WS1): counted in started, as Plane counts it
       completed:
         estimateType === "points" ? cycleDetails?.completed_estimate_points || 0 : cycleDetails?.completed_issues || 0,
       cancelled:

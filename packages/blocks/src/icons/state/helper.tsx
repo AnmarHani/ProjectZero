@@ -6,7 +6,7 @@
 
 export type IntakeStateGroup = "triage";
 
-export type StateGroup = "backlog" | "unstarted" | "started" | "completed" | "cancelled";
+export type StateGroup = "backlog" | "unstarted" | "started" | "blocked" | "completed" | "cancelled"; // ORGDESK-PATCH(WS1)
 
 export type StateIconSize = "xs" | "sm" | "md" | "lg" | "xl";
 
@@ -16,6 +16,7 @@ export const STATE_GROUP_COLORS: {
   backlog: "#60646C",
   unstarted: "#60646C",
   started: "#F59E0B",
+  blocked: "#E5484D", // ORGDESK-PATCH(WS1)
   completed: "#46A758",
   cancelled: "#9AA4BC",
 };

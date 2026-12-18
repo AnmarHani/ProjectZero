@@ -11,7 +11,15 @@ import type { IState, IStateResponse } from "@plane/types";
 
 export const orderStateGroups = (unorderedStateGroups: IStateResponse | undefined): IStateResponse | undefined => {
   if (!unorderedStateGroups) return undefined;
-  return Object.assign({ backlog: [], unstarted: [], started: [], completed: [], cancelled: [] }, unorderedStateGroups);
+  // ORGDESK-PATCH(WS1) begin: Blocked in its place, and only where the project has such a state. Plane's states
+  // address takes no new state of that group: the status sets make them.
+  const ordered = Object.assign(
+    { backlog: [], unstarted: [], started: [], blocked: [], completed: [], cancelled: [] },
+    unorderedStateGroups
+  );
+  if (!ordered.blocked?.length) delete ordered.blocked;
+  return ordered;
+  // ORGDESK-PATCH(WS1) end
 };
 
 export const sortStates = (states: IState[]) => {

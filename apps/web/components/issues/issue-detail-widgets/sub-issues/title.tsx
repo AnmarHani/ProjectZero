@@ -21,7 +21,8 @@ type Props = {
   issueServiceType?: TIssueServiceType;
 };
 
-const ORDERED_STATE_GROUPS: TStateGroups[] = ["backlog", "unstarted", "started", "completed", "cancelled"];
+// ORGDESK-PATCH(WS1)
+const ORDERED_STATE_GROUPS: TStateGroups[] = ["backlog", "unstarted", "started", "blocked", "completed", "cancelled"];
 
 /**
  * Completed / total sub-work items as a compact ring + count chip next to the section title. Hovering it
