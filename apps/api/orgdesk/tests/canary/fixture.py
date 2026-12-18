@@ -115,7 +115,7 @@ def build_canary():
         ids.assignment, ids.later_assignment = assignments
         (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
         ids.template, ids.template_shared, ids.template_in_project = templates
-        ids.template_version = 1
+        ids.template_version = "1"
     return canary
 
 
