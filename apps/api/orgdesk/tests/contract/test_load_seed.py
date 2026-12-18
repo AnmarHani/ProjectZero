@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+import importlib.util
 import json
 import os
 import stat
 from io import StringIO
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from django.conf import settings
@@ -15,9 +18,21 @@ from orgdesk.items.field_models import Field, Value
 from orgdesk.org.models import Grant, Person
 from orgdesk.tests.give import give
 from orgdesk.tests.office import make_project
-from plane.db.models import Issue, IssueSequence, Project, ProjectMember, State, User, WorkspaceMember
+from plane.db.models import (
+    Issue,
+    IssueSequence,
+    Project,
+    ProjectMember,
+    State,
+    User,
+    WorkspaceMember,
+)
 
-pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("NFR-01", "NFR-02")]
+pytestmark = [
+    pytest.mark.contract,
+    pytest.mark.django_db,
+    pytest.mark.fr("NFR-01", "NFR-02"),
+]
 
 SMALL = ("--people", "6", "--projects", "2", "--items", "40")
 
@@ -95,7 +110,11 @@ def test_a_second_seed_is_refused(plan):
 def test_the_sessions_open_the_load_test_projects_and_nothing_else(plan, ours):
     path, written = plan
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
-    assert (written["slug"], written["cookie_name"], len(written["sessions"])) == ("northwind", "session-id", 3)
+    assert (written["slug"], written["cookie_name"], len(written["sessions"])) == (
+        "northwind",
+        "session-id",
+        3,
+    )
     assert len(written["fields"]) == 10
 
     session = written["sessions"][0]
@@ -111,7 +130,11 @@ def test_the_sessions_open_the_load_test_projects_and_nothing_else(plan, ours):
     item = client.get(f"{base}/issues/{project['items'][0]}/")
     assert item.status_code == 200
 
-    found = client.post("/api/od/items/values/read/", {"ids": project["items"]}, content_type="application/json")
+    found = client.post(
+        "/api/od/items/values/read/",
+        {"ids": project["items"]},
+        content_type="application/json",
+    )
     assert found.status_code == 200
     values = found.json()["values"]
     assert set(values) == set(project["items"])
@@ -153,6 +176,70 @@ def test_a_seed_that_stopped_half_way_can_be_taken_out(ours, monkeypatch):
     assert not User.objects.filter(email__endswith="@load.test").exists()
 
 
-@pytest.mark.parametrize(("number", "code"), [(0, "LDAA"), (1, "LDAB"), (25, "LDAZ"), (26, "LDBA"), (675, "LDZZ"), (676, "LDBAA")])
+@pytest.mark.parametrize(
+    ("number", "code"),
+    [
+        (0, "LDAA"),
+        (1, "LDAB"),
+        (25, "LDAZ"),
+        (26, "LDBA"),
+        (675, "LDZZ"),
+        (676, "LDBAA"),
+    ],
+)
 def test_project_codes_are_letters(number, code):
     assert load_seed._code(number) == code
+
+
+@pytest.fixture(scope="module")
+def script():
+    repo = Path(os.environ.get("ORGDESK_REPO") or Path(__file__).resolve().parents[5])
+    spec = importlib.util.spec_from_file_location("load_test", repo / "scripts/orgdesk/load_test.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_every_call_of_the_load_test_is_answered_for_a_seeded_person(plan, script):
+    _, written = plan
+    session = written["sessions"][0]
+    project = session["projects"][0]
+    client = as_seeded(session)
+    assert len(script.CALLS) == 20
+    for call in script.CALLS:
+        path = script.address(call, written, session, project, project["items"][0])
+        if call.body:
+            answer = client.post(path, {"ids": project["items"]}, content_type="application/json")
+        else:
+            answer = client.get(path)
+        assert answer.status_code == 200, (
+            call.name,
+            answer.status_code,
+            answer.content[:200],
+        )
+
+
+def test_the_report_counts_the_95th_percentile_and_failures(script):
+    assert script.percentile([], 0.95) is None
+    assert script.percentile([0.1] * 19 + [5.0], 0.95) == 0.1
+    assert script.percentile([0.1] * 18 + [5.0, 6.0], 0.95) == 5.0
+
+    results = script.Results(counted_from=10)
+    results("item", 9, 9.0, 200)  # during the warm-up
+    for _ in range(19):
+        results("item", 11, 0.2, 200)
+    results("item", 11, 1.5, 200)
+    summary = results.summary(duration=20)
+    row = next(each for each in summary["calls"] if each["call"] == "item")
+    assert (row["answered"], row["p95_ms"], row["max_ms"]) == (20, 200, 1500)
+    assert (summary["per_second"], summary["within_limit"]) == (1.0, True)
+
+    results("me", 11, 0.1, 502)
+    results("me", 11, 0.1, "TimeoutError")
+    summary = results.summary(duration=20)
+    assert summary["failed"] == 2
+    assert not summary["within_limit"]
+    options = SimpleNamespace(seconds=20, warm_up=5, pause=1.0)
+    told = script.report(summary, options, people=3)
+    assert "me failed with 1 x 502, 1 x TimeoutError" in told
+    assert "NFR-01, 95% of answers within 1 s: no." in told

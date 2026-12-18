@@ -281,7 +281,9 @@ def _members(people, projects, rng):
         for project in projects:
             entries = [{"kind": "person", "id": person.id} for person in chosen[project.id]]
             if entries:
-                Grant.objects.create(role=member, audience=audience.make(entries), **Grant.columns({"project": project.id}))
+                Grant.objects.create(
+                    role=member, audience=audience.make(entries), **Grant.columns({"project": project.id})
+                )
     projector.project([person.id for person in people])
     return {id: {person.id for person in everyone} for id, everyone in chosen.items()}
 
@@ -356,7 +358,9 @@ def _spread_created(project, count, now):
 
 
 def _values(fields, issues, member_ids, rng):
-    stages = {field.id: list(field.options.values_list("id", flat=True)) for field in fields if field.type == "dropdown"}
+    stages = {
+        field.id: list(field.options.values_list("id", flat=True)) for field in fields if field.type == "dropdown"
+    }
     member_ids = sorted(member_ids)
     today = timezone.localdate()
     rows = []
