@@ -1,0 +1,167 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Reads a formula into a tree of plain JSON, by precedence climbing (design 8.2).
+
+From the loosest to the tightest: comparisons, `&`, `+ -`, `* /`, a sign in front. Operators of one level in a row
+become one `chain` node, so `a + b - c` is one node with three parts and adding many fields does not nest. A
+comparison takes two sides only: `a < b < c` is refused, since it rarely means what it says.
+
+Every node is a dict with `k` (its kind) and `at` (where it was typed). Nothing in the tree is ever run as code
+(NFR-05): it names functions from a fixed table, and the interpreter walks it.
+"""
+
+from orgdesk.items.formula import tokens as tk
+from orgdesk.items.formula.functions import FUNCTIONS
+from orgdesk.items.formula.problems import MAX_DEPTH, MAX_NODES, stop
+
+COMPARISONS = ("=", "<>", "<", ">", "<=", ">=")
+LEVELS = {**dict.fromkeys(COMPARISONS, 1), "&": 2, "+": 3, "-": 3, "*": 4, "/": 4}
+TIGHTEST = 4
+
+
+def parse(source, dialect="field"):
+    """The tree of `source`, or `FormulaError` with the first problem."""
+    tokens = tk.read(source, dialect)
+    if tokens[0].kind == tk.END:
+        stop("empty", 0, len(source))
+    reader = _Reader(tokens, dialect)
+    tree = reader.binary(1)
+    rest = reader.peek
+    if rest.kind == tk.CLOSE:
+        stop("unopened_parenthesis", rest.start, rest.end)
+    if rest.kind != tk.END:
+        stop("unexpected_after", rest.start, rest.end)
+    return tree
+
+
+def depth(node):
+    """How deeply the tree nests. A stored tree is checked against the limit as well as a typed one."""
+    below = [depth(child) for child in children(node)]
+    return 1 + max(below, default=0)
+
+
+def size(node):
+    return 1 + sum(size(child) for child in children(node))
+
+
+def children(node):
+    if node["k"] == "neg":
+        return [node["arg"]]
+    return node.get("args", [])
+
+
+class _Reader:
+    def __init__(self, tokens, dialect):
+        self.tokens = tokens
+        self.dialect = dialect
+        self.position = 0
+        self.nesting = 0
+        self.nodes = 0
+
+    @property
+    def peek(self):
+        return self.tokens[self.position]
+
+    def take(self):
+        token = self.tokens[self.position]
+        self.position += 1
+        return token
+
+    def node(self, kind, start, end, **parts):
+        self.nodes += 1
+        if self.nodes > MAX_NODES:
+            stop("too_many_parts", start, end, limit=MAX_NODES)
+        return {"k": kind, "at": [start, end], **parts}
+
+    def enter(self, token):
+        self.nesting += 1
+        if self.nesting > MAX_DEPTH:
+            stop("too_deep", token.start, token.end, limit=MAX_DEPTH)
+
+    def leave(self):
+        self.nesting -= 1
+
+    def binary(self, level):
+        if level > TIGHTEST:
+            return self.unary()
+        first = self.binary(level + 1)
+        ops, op_at, args = [], [], [first]
+        while self.peek.kind == tk.SIGN and LEVELS.get(self.peek.value) == level:
+            sign = self.take()
+            if level == 1 and ops:
+                stop("chained_comparison", sign.start, sign.end)
+            args.append(self.binary(level + 1))
+            ops.append(sign.value)
+            op_at.append([sign.start, sign.end])
+        if not ops:
+            return first
+        start, end = args[0]["at"][0], args[-1]["at"][1]
+        if level == 1:
+            return self.node("cmp", start, end, op=ops[0], op_at=op_at[0], args=args)
+        return self.node("chain", start, end, ops=ops, op_at=op_at, args=args)
+
+    def unary(self):
+        token = self.peek
+        if token.kind == tk.SIGN and token.value in ("+", "-"):
+            self.take()
+            self.enter(token)
+            operand = self.unary()
+            self.leave()
+            if token.value == "+":
+                return operand
+            return self.node("neg", token.start, operand["at"][1], arg=operand)
+        return self.primary()
+
+    def primary(self):
+        token = self.take()
+        if token.kind == tk.NUMBER:
+            return self.node("num", token.start, token.end, v=token.value)
+        if token.kind == tk.TEXT:
+            return self.node("text", token.start, token.end, v=token.value)
+        if token.kind == tk.REF:
+            return self.node("ref", token.start, token.end, name=token.value)
+        if token.kind == tk.WORD:
+            return self.word(token)
+        if token.kind == tk.OPEN:
+            self.enter(token)
+            inner = self.binary(1)
+            close = self.take()
+            if close.kind != tk.CLOSE:
+                stop("unclosed_parenthesis", token.start, token.end)
+            self.leave()
+            return inner
+        if token.kind == tk.CLOSE:
+            # Inside parentheses or a call a value is missing before it; outside, nothing opened it.
+            stop("expected_value" if self.nesting else "unopened_parenthesis", token.start, token.end)
+        if token.kind == tk.END:
+            stop("ends_early", token.start, token.end)
+        stop("expected_value", token.start, token.end)
+
+    def word(self, token):
+        upper = token.value.upper()
+        if upper in ("TRUE", "FALSE") and self.peek.kind != tk.OPEN:
+            return self.node("bool", token.start, token.end, v=upper == "TRUE")
+        known = upper in FUNCTIONS and self.dialect in FUNCTIONS[upper].dialects
+        if self.peek.kind != tk.OPEN:
+            if known:
+                stop("call_needs_parentheses", token.start, token.end, name=upper)
+            stop("unknown_word", token.start, token.end, word=token.value)
+        if not known:
+            stop("unknown_function", token.start, token.end, name=token.value)
+        self.enter(token)
+        self.take()
+        args = []
+        if self.peek.kind == tk.CLOSE:
+            close = self.take()
+        else:
+            while True:
+                args.append(self.binary(1))
+                close = self.take()
+                if close.kind == tk.CLOSE:
+                    break
+                if close.kind != tk.COMMA:
+                    if close.kind == tk.END:
+                        stop("unclosed_call", token.start, token.end, name=upper)
+                    stop("expected_comma", close.start, close.end, name=upper)
+        self.leave()
+        return self.node("call", token.start, close.end, fn=upper, args=args)
