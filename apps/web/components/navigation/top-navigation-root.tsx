@@ -22,6 +22,7 @@ import useSWR from "swr";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 // local imports
 // ORGDESK-PATCH(W19): the star link is not shown
+import { OrgdeskRunningTimer } from "@/orgdesk/time/running-timer"; // ORGDESK-PATCH(WK3)
 
 export const TopNavigationRoot = observer(function TopNavigationRoot() {
   const { t } = useTranslation();
@@ -68,6 +69,8 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
       </div>
       {/* Additional Actions */}
       <div className="desktop-header-actions flex shrink-0 items-center justify-end gap-1 md:flex-1">
+        {/* ORGDESK-PATCH(WK3): the person's timer, only while it runs, and the question after 12 hours */}
+        <OrgdeskRunningTimer />
         <Tooltip label={t("sidebar.inbox")} side="bottom">
           <IconButton
             variant="ghost"

@@ -53,5 +53,18 @@
     "title": "Delete this time?",
     "text": "{time} on {date} will be deleted. This can't be undone.",
     "action": "Delete"
+  },
+  "bar": {
+    "on_item": "Your timer on {name}",
+    "on_hidden": "Your timer on a work item you can no longer open",
+    "stop": "Stop timer",
+    "stopped": "Timer stopped after {time}."
+  },
+  "question": {
+    "title": "How long did you work on {key}?",
+    "text": "Your timer on {name} ran for 12 hours, so it was stopped there. Enter the time you spent. Saving 12 hours keeps it as it is.",
+    "save": "Save time",
+    "later": "Later",
+    "saved": "Time saved."
   }
 }

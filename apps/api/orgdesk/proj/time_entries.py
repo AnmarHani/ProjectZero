@@ -271,7 +271,16 @@ def timer(user):
         # An item the person can no longer open keeps its time and loses its name.
         return shape(row, can_change=item is not None) | {"item": item and _brief(item)}
 
-    return {"running": running and with_item(running), "asks": [with_item(row) for row in asks]}
+    def may_fix(row):
+        item = open_items.get(row.issue_id)
+        if item is None or not _can_log(user.id, item):
+            return False
+        until = _locked_until(item.project_id)
+        return until is None or row.entry_date > until
+
+    # A timer that the person can no longer correct keeps its 12 hours and asks nothing, so the question does not
+    # come back each time the app opens.
+    return {"running": running and with_item(running), "asks": [with_item(row) for row in asks if may_fix(row)]}
 
 
 @transaction.atomic

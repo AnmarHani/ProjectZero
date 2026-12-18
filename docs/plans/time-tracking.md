@@ -9,7 +9,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 | TK-451 | The server: entries by timer and by hand, one running timer, the 12-hour stop, an item's time, the person's week, locking a period | FR-25.1, FR-25.3, FR-25.4 | FR-04 | done |
 | TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | done |
 | TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | done |
-| TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | planned |
+| TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | done |
 | TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | planned |
 | TK-456 | Locking a past period in a project's settings; managers change others' entries | FR-25.4 | TK-451, TK-453 | planned |
 
@@ -43,3 +43,11 @@ Left for later, because each needs more than this: time on requests (the queue's
 - Each entry shows who, how long, the day and the note, five at first and the rest under "Show all". An entry its person may change has Change and Delete; Delete asks first. A running timer cannot be changed until it stops. A timer stopped at 12 hours is marked, with a notice to check its time.
 - Where the switch is off the time stays, with a notice and no buttons. An archived item shows its time without buttons. A locked period is named in the section, and its entries have no Change or Delete.
 - Built as `orgdesk/time/panel-section.tsx`, `entry-form.tsx`, `duration.ts` (tested in `duration.test.ts`), `refresh.ts` and `orgdesk/services/time.service.ts`, patch WK2. A change anywhere asks again for every time on screen, so the panel, the top bar and the week agree.
+
+## TK-454: the timer in the top bar
+
+- While the person's timer runs, the top bar shows it before the inbox: a dot, the item's key and the time so far, with a Stop button. The key opens the item; its name is in the tooltip. Nothing shows while no timer runs. On a phone only the time shows.
+- The timer is asked for when the app opens, when the tab is looked at again, after any change to time on screen, and each minute while it runs, so a timer stopped in another tab or by the upkeep job goes away.
+- A timer stopped after 12 hours brings a window, one timer at a time: "How long did you work on PRJ-12?", with the day, the 12 hours and the note ready to correct. "Save time" saves it and ends the question; "Later" asks again the next time the app opens.
+- A timer that the person can no longer correct (its item cannot be opened any more, time tracking or their right to log went away, or its day is locked) keeps its 12 hours and asks nothing, so the question cannot come back for good. The server leaves it out of `asks`.
+- Built as `orgdesk/time/running-timer.tsx`, patch WK3, with `use-minute-clock.ts` shared with the panel.

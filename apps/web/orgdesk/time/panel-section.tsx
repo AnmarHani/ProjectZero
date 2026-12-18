@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
@@ -32,6 +32,7 @@ import type { TItemTime, TTimeEntry, TTimeInput } from "@/orgdesk/services/time.
 import { durationKey, elapsed, todayIn } from "./duration";
 import { TimeEntryForm } from "./entry-form";
 import { refreshTime } from "./refresh";
+import { useMinuteClock } from "./use-minute-clock";
 
 type Props = {
   issueId: string;
@@ -44,18 +45,6 @@ const FIRST_SHOWN = 5;
 
 /** A day as the server sends it, `2026-12-18`, said in the reader's language. */
 const dayOf = (day: string, locale: string) => dayText(`${day}T00:00:00Z`, locale, "UTC");
-
-/** Minutes that count up while a timer runs. */
-function useMinuteClock(running: boolean) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!running) return;
-    setNow(Date.now());
-    const clock = setInterval(() => setNow(Date.now()), 15_000);
-    return () => clearInterval(clock);
-  }, [running]);
-  return now;
-}
 
 const failed = (error: unknown, fallback: string) =>
   setToast({ type: "error", title: (error as TOdError).message || fallback });

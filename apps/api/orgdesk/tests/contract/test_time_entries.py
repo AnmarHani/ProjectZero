@@ -265,6 +265,20 @@ class TestTimer:
         shown = timer(people.sara)["running"]
         assert (shown["item"], shown["can_change"]) == (None, False)
 
+    def test_a_long_timer_one_cannot_correct_asks_nothing(self, web, people, workspace):
+        home, days_ago = item(web), today() - timedelta(days=3)
+        entry(people.sara, home, days_ago, minutes=0, started_at=timezone.now() - timedelta(days=3))
+        assert len(timer(people.sara)["asks"]) == 1
+        lock(people.mona, web.id, (today() - timedelta(days=1)).isoformat())
+        assert timer(people.sara)["asks"] == [], "its day is locked"
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        Project.objects.filter(id=other.id).update(is_time_tracking_enabled=True)
+        grant = give(people.sara, "member", {"project": other.id})
+        entry(people.sara, item(other), minutes=0, started_at=timezone.now() - timedelta(hours=13))
+        take(grant)
+        assert timer(people.sara)["asks"] == [], "its item cannot be opened"
+        assert TimeEntry.objects.filter(asks_time=True, minutes=720).count() == 2, "both keep their 12 hours"
+
 
 def change(user, entry_id, body):
     return caller(user)("PATCH", f"time/entries/{entry_id}/", body)

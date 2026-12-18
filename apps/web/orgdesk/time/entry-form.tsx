@@ -17,6 +17,8 @@ type TProblems = Partial<Record<TField, string>>;
 type Props = {
   initial: TTimeInput;
   saveLabel: string;
+  /** What the button that closes the form says; "Discard" unless given. */
+  closeLabel?: string;
   /** Throws the server's error, which the form shows. */
   onSave: (input: TTimeInput) => Promise<void>;
   onClose: () => void;
@@ -32,7 +34,7 @@ const dayQuestion = (id: string, label: string): TFormQuestion => ({
 });
 
 /** The day, the time and the note of an entry, for time added by hand and for a change (FR-25.1, FR-25.4). */
-export function TimeEntryForm({ initial, saveLabel, onSave, onClose }: Props) {
+export function TimeEntryForm({ initial, saveLabel, closeLabel, onSave, onClose }: Props) {
   const { t, currentLocale } = useTranslation();
   const formId = useId();
   const start = parts(initial.minutes);
@@ -142,7 +144,7 @@ export function TimeEntryForm({ initial, saveLabel, onSave, onClose }: Props) {
           variant="secondary"
           size="sm"
           stretch="auto"
-          label={t("common.discard")}
+          label={closeLabel ?? t("common.discard")}
           disabled={saving}
           onClick={onClose}
         />
