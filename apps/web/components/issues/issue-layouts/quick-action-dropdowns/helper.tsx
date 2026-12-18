@@ -21,6 +21,7 @@ import { setToast } from "@plane/blocks/toast";
 import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { copyUrlToClipboard, generateWorkItemLink } from "@plane/utils";
+import { useSaveAsTemplateItem } from "@/orgdesk/templates/save-as-item"; // ORGDESK-PATCH(WT3)
 import { createCopyMenuWithDuplication } from "./copy-menu-helper";
 
 /**
@@ -177,6 +178,13 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
 export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
   const { t } = useTranslation();
   const actionHandlers = useIssueActionHandlers(props);
+  // ORGDESK-PATCH(WT3) begin
+  const saveAsTemplateItem = useSaveAsTemplateItem(
+    props.issue?.id && props.issue.project_id
+      ? { kind: "work_item", id: props.issue.id, projectId: props.issue.project_id, title: props.issue.name ?? "" }
+      : undefined
+  );
+  // ORGDESK-PATCH(WT3) end
 
   const {
     issue,
@@ -288,6 +296,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
 
   return {
     ...actionHandlers,
+    createSaveAsTemplateMenuItem: () => saveAsTemplateItem, // ORGDESK-PATCH(WT3)
     createEditMenuItem,
     createCopyMenuItem,
     createOpenInNewTabMenuItem,
@@ -308,6 +317,7 @@ export const useProjectIssueMenuItems = (props: MenuItemFactoryProps): TContextM
     () => [
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
+      factory.createSaveAsTemplateMenuItem(), // ORGDESK-PATCH(WT3)
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -323,6 +333,7 @@ export const useWorkItemDetailMenuItems = (props: MenuItemFactoryProps): TContex
   return useMemo(
     () => [
       factory.createCopyMenuItem(props.workspaceSlug),
+      factory.createSaveAsTemplateMenuItem(), // ORGDESK-PATCH(WT3)
       factory.createOpenInNewTabMenuItem(),
       factory.createArchiveMenuItem(),
       factory.createRestoreMenuItem(),
@@ -340,6 +351,7 @@ export const useAllIssueMenuItems = (props: MenuItemFactoryProps): TContextMenuI
     () => [
       factory.createEditMenuItem(),
       factory.createCopyMenuItem(),
+      factory.createSaveAsTemplateMenuItem(), // ORGDESK-PATCH(WT3)
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createArchiveMenuItem(),
@@ -364,6 +376,7 @@ export const useCycleIssueMenuItems = (props: MenuItemFactoryProps): TContextMen
     () => [
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
+      factory.createSaveAsTemplateMenuItem(), // ORGDESK-PATCH(WT3)
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromCycleMenuItem(),
@@ -390,6 +403,7 @@ export const useModuleIssueMenuItems = (props: MenuItemFactoryProps): TContextMe
     () => [
       factory.createEditMenuItem(customEditAction),
       factory.createCopyMenuItem(),
+      factory.createSaveAsTemplateMenuItem(), // ORGDESK-PATCH(WT3)
       factory.createOpenInNewTabMenuItem(),
       factory.createCopyLinkMenuItem(),
       factory.createRemoveFromModuleMenuItem(),

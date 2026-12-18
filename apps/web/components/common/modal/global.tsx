@@ -28,6 +28,11 @@ const OrgdeskMeetingsEndedRoot = lazy(() =>
   import("@/orgdesk/meetings/ended-window").then((module) => ({ default: module.OrgdeskMeetingsEndedRoot }))
 );
 // ORGDESK-PATCH(WM2) end
+// ORGDESK-PATCH(WT3) begin
+const OrgdeskSaveAsTemplateRoot = lazy(() =>
+  import("@/orgdesk/templates/save-dialog").then((module) => ({ default: module.OrgdeskSaveAsTemplateRoot }))
+);
+// ORGDESK-PATCH(WT3) end
 
 type TGlobalModalsProps = {
   workspaceSlug: string;
@@ -46,6 +51,7 @@ export const GlobalModals = observer(function GlobalModals(_props: TGlobalModals
       <OrgdeskAssistantRoot /> {/* ORGDESK-PATCH(W34) */}
       <OrgdeskStickiesRoot /> {/* ORGDESK-PATCH(W35) */}
       <OrgdeskMeetingsEndedRoot /> {/* ORGDESK-PATCH(WM2) */}
+      <OrgdeskSaveAsTemplateRoot /> {/* ORGDESK-PATCH(WT3) */}
     </Suspense>
   );
 });

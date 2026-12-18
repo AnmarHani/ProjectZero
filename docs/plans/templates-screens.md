@@ -4,15 +4,21 @@
 
 The server of FR-24 is on main: templates, versions, sharing, runs, undo, schedules, saving a work item, cycle or project as a template, and making a new project or list from one. These tickets add what a person sees, as `docs/design.md` 11.14 ("Web") and the patches WT1 to WT6 describe. They are built straight on `main`, one commit each.
 
-| Ticket | What | FR | Patches | State |
-|---|---|---|---|---|
-| TK-446 | The page "Templates" in the sidebar's section "More": tabs, search, kind, Duplicate, Hide, Delete | FR-24.5 | WT1 | done |
-| TK-447 | "Save as template" in the menus of a work item, a cycle and a project: what it keeps and leaves out, people as roles, a name | FR-24.6, FR-24.41 to FR-24.45 | WT3 | in progress |
-| TK-448 | A template's page and editor; "From template" in the New windows | FR-24.6, FR-24.7 to FR-24.27 | WT2, WT4 | planned |
-| TK-449 | "Made from" on what a template made, and the section "Repeating work" | FR-24.46 to FR-24.64 | WT5, WT6 | planned |
+| Ticket | What                                                                                                                         | FR                            | Patches  | State   |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------- | ------- |
+| TK-446 | The page "Templates" in the sidebar's section "More": tabs, search, kind, Duplicate, Hide, Delete                            | FR-24.5                       | WT1      | done    |
+| TK-447 | "Save as template" in the menus of a work item, a cycle and a project: what it keeps and leaves out, people as roles, a name | FR-24.6, FR-24.41 to FR-24.45 | WT3      | done    |
+| TK-448 | A template's page and editor; "From template" in the New windows                                                             | FR-24.6, FR-24.7 to FR-24.27  | WT2, WT4 | planned |
+| TK-449 | "Made from" on what a template made, and the section "Repeating work"                                                        | FR-24.46 to FR-24.64          | WT5, WT6 | planned |
 
 ## TK-446: the page
 
 - `/:workspaceSlug/templates`, listed in `app/(orgdesk)/routes.ts`, built as `orgdesk/templates/templates-list.tsx`.
 - The entry shows for everyone who holds `project.items.write` or `org.project.create` anywhere (`orgdesk/templates/may-use.ts`). The section "More" is our own file, so the only change to Plane is the entry's icon (WT1, `helper.tsx`).
 - Deleting a template that a schedule uses asks again and then deletes with `?pause_schedules=1`, as the server's `409 used_by_schedule` asks.
+
+## TK-447: Save as template
+
+- One dialog for the whole app, `orgdesk/templates/save-dialog.tsx`, mounted with the other global windows (WT3, `global.tsx`) and opened through `orgdesk.saveAsTemplate`. The menus only add an entry (`useSaveAsTemplateItem`), shown by our permissions: `project.items.write` in the project for a work item or a cycle, `project.manage` for a project or list.
+- The dialog asks the server twice before anything is saved, with and without people as variables, so it can say how many people there are and show what each choice leaves out. The name starts as the title, in the field of its language.
+- After saving, a toast offers "Open Templates". It opens the template's own page once TK-448 adds it.

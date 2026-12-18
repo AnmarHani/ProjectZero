@@ -10,6 +10,7 @@ import { useTranslation } from "@plane/i18n";
 import { copyUrlToClipboard } from "@plane/utils";
 import { SidebarProjectsListItem } from "@/components/workspace/sidebar/projects-list-item";
 import { MoveItems } from "@/orgdesk/places/move-items";
+import { SaveProjectAsTemplate } from "@/orgdesk/templates/save-as-item";
 import { holdsPage, isMovable } from "@/orgdesk/places/tree";
 import { PLACES, useDrop } from "@/orgdesk/places/use-drop";
 import { useTree } from "@/orgdesk/places/use-tree";
@@ -124,7 +125,12 @@ function ProjectRow({ node }: Props) {
         disableDrop
         dragInstanceId={PLACES}
         isLastChild={false}
-        menuItems={<MoveItems id={node.id} />}
+        menuItems={
+          <>
+            <SaveProjectAsTemplate projectId={node.id} />
+            <MoveItems id={node.id} />
+          </>
+        }
       />
       <DropIndicator classNames="absolute bottom-0" isVisible={side === "after"} />
     </div>

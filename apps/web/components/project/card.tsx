@@ -47,6 +47,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
 import { CoverImage } from "@/components/common/cover-image";
+import { useSaveAsTemplateItem } from "@/orgdesk/templates/save-as-item"; // ORGDESK-PATCH(WT3)
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
@@ -160,6 +161,14 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     );
   const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");
 
+  // ORGDESK-PATCH(WT3) begin
+  const saveAsTemplateItem = useSaveAsTemplateItem({
+    kind: "project",
+    id: project.id,
+    projectId: project.id,
+    title: project.name,
+  });
+  // ORGDESK-PATCH(WT3) end
   const MENU_ITEMS: TContextMenuItem[] = [
     {
       key: "settings",
@@ -189,6 +198,9 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
       icon: LinkOutline,
       shouldRender: !isArchived,
     },
+    // ORGDESK-PATCH(WT3) begin
+    { ...saveAsTemplateItem, shouldRender: !isArchived && saveAsTemplateItem.shouldRender },
+    // ORGDESK-PATCH(WT3) end
     {
       key: "restore",
       action: () => setRestoreProject(true),

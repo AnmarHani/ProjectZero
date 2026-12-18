@@ -11,6 +11,7 @@ import type { ICycle, IModule, IProjectView, IWorkspaceView } from "@plane/types
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 // hooks
 import { useQuickActionsFactory } from "@/components/common/quick-actions-factory";
+import { useSaveAsTemplateItem } from "@/orgdesk/templates/save-as-item"; // ORGDESK-PATCH(WT3)
 
 // Types
 interface UseCycleMenuItemsProps {
@@ -69,6 +70,14 @@ type MenuResult = {
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
   const { cycleDetails, isEditingAllowed, ...handlers } = props;
+  // ORGDESK-PATCH(WT3) begin
+  const saveAsTemplateItem = useSaveAsTemplateItem({
+    kind: "cycle",
+    id: props.cycleId,
+    projectId: props.projectId,
+    title: cycleDetails?.name ?? "",
+  });
+  // ORGDESK-PATCH(WT3) end
 
   const isArchived = !!cycleDetails?.archived_at;
   const isCompleted = cycleDetails?.status?.toLowerCase() === "completed";
@@ -78,6 +87,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createEditMenuItem(handlers.handleEdit, isEditingAllowed && !isCompleted && !isArchived),
     factory.createOpenInNewTabMenuItem(handlers.handleOpenInNewTab),
     factory.createCopyLinkMenuItem(handlers.handleCopyLink),
+    saveAsTemplateItem, // ORGDESK-PATCH(WT3)
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isCompleted,

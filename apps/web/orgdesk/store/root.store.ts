@@ -11,6 +11,7 @@ import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
 import { MeetingRowsStore } from "@/orgdesk/meetings/rows.store";
 import { FloatingStickies } from "@/orgdesk/stickies/floating.store";
+import { SaveAsTemplateStore } from "@/orgdesk/templates/save-as.store";
 import type { CoreRootStore } from "@/store/root.store";
 
 /** Our stores, reachable as `orgdesk` on Plane's root store. */
@@ -20,6 +21,7 @@ export class OrgdeskRootStore {
   assistant: AssistantStore;
   fieldValues = new FieldValuesStore();
   meetingRows = new MeetingRowsStore();
+  saveAsTemplate = new SaveAsTemplateStore();
   stickies: FloatingStickies;
 
   constructor(root: CoreRootStore) {
@@ -36,6 +38,7 @@ export class OrgdeskRootStore {
   resetOnSignOut() {
     this.fieldValues = new FieldValuesStore();
     this.meetingRows = new MeetingRowsStore();
+    this.saveAsTemplate.close();
     this.stickies.reset();
   }
 }

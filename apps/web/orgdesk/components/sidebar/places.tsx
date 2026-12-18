@@ -12,6 +12,7 @@ import { SidebarProjectsList } from "@/components/workspace/sidebar/projects-lis
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { MoveItems } from "@/orgdesk/places/move-items";
+import { SaveProjectAsTemplate } from "@/orgdesk/templates/save-as-item";
 import { projectsOf } from "@/orgdesk/places/tree";
 import { useTree } from "@/orgdesk/places/use-tree";
 import { AddMenu } from "./add-menu";
@@ -51,7 +52,12 @@ export const OrgdeskPlaces = observer(function OrgdeskPlaces() {
         }
         add={!!tree?.can.length && <AddMenu name={name} can={tree.can} />}
         projectIds={projectIds}
-        menuItems={(id) => <MoveItems id={id} />}
+        menuItems={(id) => (
+          <>
+            <SaveProjectAsTemplate projectId={id} />
+            <MoveItems id={id} />
+          </>
+        )}
         isEmpty={isEmpty && tree.can.includes("add_project")}
       >
         {tree?.departments.map((department) => (

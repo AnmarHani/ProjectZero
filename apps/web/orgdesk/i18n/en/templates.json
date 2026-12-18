@@ -3,8 +3,8 @@
   "about": "Ready-made work items, cycles and projects that you and your colleagues can start from.",
   "origin": {
     "all": "All",
-    "mine": "Mine",
-    "shared": "Shared with me",
+    "mine": "Yours",
+    "shared": "Shared with you",
     "examples": "Examples",
     "repeating": "Repeating"
   },
@@ -62,5 +62,25 @@
     "text": "{name} will be deleted for everyone it is shared with. What was already made from it stays.",
     "schedules": "{count, plural, one {{name} makes work on a schedule. Deleting it pauses that schedule first. What was already made from it stays.} other {{name} makes work on # schedules. Deleting it pauses them first. What was already made from it stays.}}",
     "pause_and_delete": "Pause and delete"
+  },
+  "save": {
+    "menu": "Save as template",
+    "title": "Save \"{name}\" as a template",
+    "reading": "Reading what would be saved…",
+    "could_not_read": "What would be saved could not be read",
+    "copied_heading": "Copied",
+    "not_copied_heading": "Not copied",
+    "copied": {
+      "work_item": "{count, plural, one {# work item} other {# work items}}, with their titles, descriptions, states, priorities, labels and estimates.",
+      "cycle": "The cycle's name and description, and {count, plural, one {# work item} other {# work items}} in it, with their titles, descriptions, states, priorities, labels and estimates.",
+      "project": "{items, plural, one {# work item} other {# work items}}, {cycles, plural, one {# cycle} other {# cycles}} and {modules, plural, one {# module} other {# modules}}, with the project's states, labels, views, estimate and features."
+    },
+    "dates": "Dates, as distances from the start.",
+    "people": "{count, plural, one {Turn the person into a variable} other {Turn the # people into variables}}",
+    "people_text": "Whoever uses the template chooses who takes each part. Without this, nobody is assigned.",
+    "private": "The template is private until you share it.",
+    "submit": "Save template",
+    "saved": "{name} is saved as a template.",
+    "open": "Open Templates"
   }
 }
