@@ -2,6 +2,9 @@
 
 """Permission by role by place, written out from design 6.5 and not read from the code it checks (NFR-12)."""
 
+import re
+from pathlib import Path
+
 import pytest
 
 from orgdesk.core.permissions import CATALOGUE
@@ -10,6 +13,8 @@ from orgdesk.tests.give import ORG, give
 from plane.db.models import Project
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-04.2"), pytest.mark.fr("NFR-12")]
+
+CODE = Path(__file__).resolve().parents[2]
 
 # Role -> the kind of place where it is held.
 ROLES = {
@@ -63,24 +68,11 @@ MATRIX = {
     "project.money.manage": {"project_manager"},
 }
 
-# Permissions that can be held and that no address asks for yet -> the ticket or milestone that uses them first.
-# TK-077 empties this list.
+# Permissions that can be held and that no address asks for yet -> the milestone that uses them first (design 13).
 PENDING = {
-    "org.settings.manage": "TK-035",
-    "org.email.manage": "TK-059",
-    "org.ai.manage": "TK-062",
-    "org.audit.read": "TK-064",
-    "org.overview.read": "TK-066",
-    "org.requests.read_shared": "M3",
-    "org.jobs.read": "TK-065",
     "org.clients.manage": "M5",
-    "dept.requests.read_all": "M3",
-    "dept.requests.assign": "M3",
-    "dept.requests.resolve": "M3",
     "dept.requests.submit_for": "M3",
     "dept.requests.share": "M3",
-    "project.items.write": "TK-033",
-    "project.fields.manage": "M2",
     "project.automation.manage": "M4",
     "project.import": "M5",
     "project.baseline.manage": "M5",
@@ -113,6 +105,33 @@ def test_every_permission_has_a_row():
     assert MATRIX.keys() == CATALOGUE.keys(), "Say in MATRIX which roles hold it"
     assert PENDING.keys() <= CATALOGUE.keys()
     print(f"{len(MATRIX)} permissions, {len(PENDING)} that nothing asks for yet: {', '.join(PENDING)}")
+
+
+def asked_for(root=CODE):
+    """The permissions that our code names outside the catalogue and the tests, by their constant or their key."""
+    names = {key: re.compile(rf"\b{key.upper().replace('.', '_')}\b|[\"']{re.escape(key)}[\"']") for key in CATALOGUE}
+    sources = [
+        path.read_text()
+        for path in root.rglob("*.py")
+        if not {"tests", "migrations"} & set(path.relative_to(root).parts) and path != root / "core/permissions.py"
+    ]
+    return {key for key, name in names.items() if any(name.search(source) for source in sources)}
+
+
+def test_pending_says_what_nothing_asks_for_yet():
+    """A permission that an address checks leaves PENDING, so the matrix always says which ones are in use."""
+    used = asked_for()
+    assert used & PENDING.keys() == set(), "These are asked for now: remove them from PENDING"
+    assert CATALOGUE.keys() - used - PENDING.keys() == set(), "Nothing asks for these: list them in PENDING"
+
+
+def test_a_permission_counts_by_its_constant_or_its_key(tmp_path):
+    (tmp_path / "core").mkdir()
+    (tmp_path / "core/permissions.py").write_text("ORG_CLIENTS_MANAGE = 'org.clients.manage'")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests/test_x.py").write_text("PROJECT_IMPORT")
+    (tmp_path / "a.py").write_text("can(user, PROJECT_TIME_LOG, place)\nneeds('project.money.read')\nPROJECT_TIME_LOGS")
+    assert asked_for(tmp_path) == {"project.time.log", "project.money.read"}
 
 
 @pytest.mark.django_db
