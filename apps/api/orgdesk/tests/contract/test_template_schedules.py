@@ -341,6 +341,65 @@ def test_a_work_item_repeats_in_one_step_from_itself(org):
     assert not Template.objects.filter(id=template["id"]).exists()
 
 
+def test_repeat_on_a_work_item_makes_its_template_with_the_schedule(org):
+    item = Issue.objects.create(project=org.intranet, name="Check the backups", workspace=org.intranet.workspace)
+    asked = {"work_item": str(item.id), "project": str(org.intranet.id), "repeat": {"unit": "month", "every": 1}}
+    found = org.call["Sara"]("POST", "template-schedules/", asked)
+    assert found.status_code == 201, found.json()
+    schedule = found.json()
+    assert schedule["work_item"] == str(item.id) and schedule["repeat"]["day"] == today().day
+    template = Template.objects.get(id=schedule["template"]["id"])
+    assert (template.for_schedule, template.name_en, template.owner_id) == (True, "Check the backups", org.Sara.id)
+    assert schedules.tick(at(today())) == 1
+    again = Issue.issue_objects.exclude(id=item.id).get(project=org.intranet, name="Check the backups")
+    # The work item it was chosen on and each one it made name it.
+    for one in (item, again):
+        [shown] = org.call["Sara"]("GET", f"template-schedules/?work_item={one.id}").json()["results"]
+        assert shown["id"] == schedule["id"] and shown["can"]["delete"] is True
+    # Whoever may open the work item sees when it comes again, and acts on nothing.
+    [seen] = org.call["Lina"]("GET", f"template-schedules/?work_item={item.id}").json()["results"]
+    assert seen["values"] == {} and not any(seen["can"].values())
+    assert org.call["Zaid"]("GET", f"template-schedules/?work_item={item.id}").json()["results"] == []
+    assert org.call["Sara"]("GET", "template-schedules/?work_item=nothing").json()["results"] == []
+    # What it repeats is chosen once.
+    address = f"template-schedules/{schedule['id']}/"
+    changed = org.call["Sara"]("PATCH", address, {"work_item": str(again.id)})
+    assert refusal(changed) == (422, "invalid_schedule")
+    assert changed.json()["details"]["fields"]["work_item"] == "cannot_change"
+
+
+def test_days_after_a_work_item_is_finished_count_from_that_work_item(org):
+    item = Issue.objects.create(project=org.intranet, name="Check the backups", workspace=org.intranet.workspace)
+    asked = {"work_item": str(item.id), "project": str(org.intranet.id), "repeat": None, "after_done_days": 2}
+    found = org.call["Sara"]("POST", "template-schedules/", asked)
+    assert found.status_code == 201, found.json()
+    schedule = found.json()
+    assert (schedule["next_start_on"], schedule["last_root_id"]) == (None, str(item.id))
+    assert schedules.tick(at(today(), 9)) == 0
+    done = State.objects.create(project=org.intranet, name="Done", group="completed", color="#000")
+    Issue.objects.filter(id=item.id).update(state=done, completed_at=at(today(), 8))
+    schedules.tick(at(today(), 9))
+    assert Schedule.objects.get(id=schedule["id"]).next_start_on == today() + timedelta(days=2)
+
+
+def test_repeat_on_a_work_item_leaves_nothing_when_it_is_refused(org):
+    item = Issue.objects.create(project=org.intranet, name="Check the backups", workspace=org.intranet.workspace)
+    other = made(org, "Sara", new("work_item"))
+    asked = {"work_item": str(item.id), "project": str(org.intranet.id), "repeat": {"unit": "day", "every": 1}}
+    for change, field, code in (
+        ({"template": other["id"]}, "template", "not_with_work_item"),
+        ({"project": str(org.checks.id)}, "work_item", "not_in_project"),
+        ({"start_on": "2020-01-01"}, "start_on", "in_the_past"),
+    ):
+        found = org.call["Sara"]("POST", "template-schedules/", asked | change)
+        assert refusal(found) == (422, "invalid_schedule")
+        assert found.json()["details"]["fields"][field] == code
+    assert not Template.objects.filter(for_schedule=True).exists()
+    # A work item one may not open is not there; one in a project where one may not add work items is refused.
+    assert status(org, "Zaid", "POST", "template-schedules/", asked) == 404
+    assert not Schedule.objects.exists()
+
+
 def test_the_job_is_queued_once_and_beat_asks_every_15_minutes(org):
     from plane.celery import app
 

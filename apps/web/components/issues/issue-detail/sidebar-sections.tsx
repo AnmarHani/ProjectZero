@@ -32,6 +32,7 @@ import { OrgdeskPanelFields } from "@/orgdesk/components/item-fields/panel-field
 import { OrgdeskMeetingSection } from "@/orgdesk/meetings/panel-section"; // ORGDESK-PATCH(WM1)
 import { OrgdeskTimeSection } from "@/orgdesk/time/panel-section"; // ORGDESK-PATCH(WK2)
 import { OrgdeskMadeFrom } from "@/orgdesk/templates/made-from"; // ORGDESK-PATCH(WT5)
+import { OrgdeskRepeatsRow } from "@/orgdesk/templates/repeat/repeats-row"; // ORGDESK-PATCH(WT5)
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -146,6 +147,9 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
               />
             </SidebarPropertyListItem>
           )}
+
+          {/* ORGDESK-PATCH(WT5) */}
+          {!issue.archived_at && <OrgdeskRepeatsRow projectId={projectId} issueId={issueId} disabled={disabled} />}
         </IssueDetailSidebarGroup>
 
         {/* ORGDESK-PATCH(W12) */}

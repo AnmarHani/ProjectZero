@@ -251,10 +251,13 @@ class Schedule(OdModel):
     pause_reason = models.CharField(max_length=32, blank=True, default="")
     ends_on = models.DateField(null=True)
     failures = models.PositiveSmallIntegerField(default=0)
+    # The work item "Repeat" was chosen on, whose Properties panel shows the schedule (FR-24.62).
+    work_item_id = models.UUIDField(null=True)
 
     class Meta:
         db_table = "od_proj_schedule"
         indexes = [
             models.Index(fields=["state", "next_run_at"], name="od_proj_schedule_due"),
             models.Index(fields=["project"], name="od_proj_schedule_project"),
+            models.Index(fields=["work_item_id"], name="od_proj_schedule_work_item"),
         ]

@@ -600,46 +600,66 @@ class SaveAsView(OdAPIView):
         content, left_out, project, title = from_source(
             user.id, kind, asked["source"]["id"], people_as_variables=asked["people_as_variables"]
         )
-        if problems := payloads.validate(content, kind):
-            raise Invalid(
-                "template_has_problems",
-                {"problems": [problem.as_json(locale) for problem in problems]},
-                message_key="templates.template_has_problems",
-            )
+        _check(content, kind, locale)
         saved_without = as_list(left_out, locale)
         never = i18n.t("templates.saved_without.never", locale)
         if request.query_params.get("preview") in ("1", "true"):
             return Response({"counts": payloads.counts(content), "left_out": saved_without, "never_saved": never})
         if "name" in asked:
-            name_en, name_ar = views._named(asked["name"])
+            names = views._named(asked["name"])
         else:
-            name_en, name_ar = (title, "") if locale == "en" else ("", title)
-        with transaction.atomic():
-            template = Template.objects.create(
-                kind=kind,
-                name_en=name_en[:255],
-                name_ar=name_ar[:255],
-                owner=user,
-                source_kind=kind,
-                source_project_id=project.id,
-                for_schedule=asked["for_schedule"],
-            )
-            template.current_version = TemplateVersion.objects.create(
-                template=template,
-                number=1,
-                format=payloads.FORMAT,
-                payload=content,
-                counts=payloads.counts(content),
-                published_by=user,
-            )
-            template.save(update_fields=["current_version", "updated_at"])
-            audit.record(
-                "template.saved_from",
-                actor=user,
-                target_id=template.id,
-                project_id=project.id,
-                after={"source_kind": kind, "items": len(content["items"])},
-            )
+            names = (title, "") if locale == "en" else ("", title)
+        template = _create(user, kind, content, project, names, for_schedule=asked["for_schedule"])
         answer = views._answer(request, template.id, status=201)
         answer.data["left_out"], answer.data["never_saved"] = saved_without, never
         return answer
+
+
+def for_schedule(user, work_item_id, locale):
+    """For "Repeat" on a work item: a template of it and its sub-items as the person sees them, made for one schedule
+    and listed under "Repeating" only (FR-24.62). Returns the template and the work item's project."""
+    content, _left_out, project, title = from_source(user.id, Template.Kind.WORK_ITEM, work_item_id)
+    _check(content, Template.Kind.WORK_ITEM, locale)
+    names = (title, "") if locale == "en" else ("", title)
+    return _create(user, Template.Kind.WORK_ITEM, content, project, names, for_schedule=True), project
+
+
+def _check(content, kind, locale):
+    if problems := payloads.validate(content, kind):
+        raise Invalid(
+            "template_has_problems",
+            {"problems": [problem.as_json(locale) for problem in problems]},
+            message_key="templates.template_has_problems",
+        )
+
+
+def _create(user, kind, content, project, names, *, for_schedule):
+    """A private template of what was read, published as version 1."""
+    name_en, name_ar = names
+    with transaction.atomic():
+        template = Template.objects.create(
+            kind=kind,
+            name_en=name_en[:255],
+            name_ar=name_ar[:255],
+            owner=user,
+            source_kind=kind,
+            source_project_id=project.id,
+            for_schedule=for_schedule,
+        )
+        template.current_version = TemplateVersion.objects.create(
+            template=template,
+            number=1,
+            format=payloads.FORMAT,
+            payload=content,
+            counts=payloads.counts(content),
+            published_by=user,
+        )
+        template.save(update_fields=["current_version", "updated_at"])
+        audit.record(
+            "template.saved_from",
+            actor=user,
+            target_id=template.id,
+            project_id=project.id,
+            after={"source_kind": kind, "items": len(content["items"])},
+        )
+    return template

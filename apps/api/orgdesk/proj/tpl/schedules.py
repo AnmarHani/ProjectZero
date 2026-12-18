@@ -38,7 +38,7 @@ from orgdesk.items.formula import Env, check, evaluate
 from orgdesk.items.formula.check import TemplateNames
 from orgdesk.items.formula.problems import TEMPLATE
 from orgdesk.org import access
-from orgdesk.proj.template_models import Schedule, Template, TemplateRun
+from orgdesk.proj.template_models import Schedule, Template, TemplateInstance, TemplateRun
 from orgdesk.proj.tpl import answers, runs, sharing, use
 from plane.db.models import Issue
 from plane.db.models.user import User
@@ -73,7 +73,9 @@ class Repeat(serializers.Serializer):
 
 
 class ScheduleBody(serializers.Serializer):
-    template = serializers.UUIDField()
+    # Or `work_item`, for "Repeat" on a work item: its template is made with the schedule.
+    template = serializers.UUIDField(required=False)
+    work_item = serializers.UUIDField(required=False, allow_null=True)
     project = serializers.UUIDField()
     repeat = Repeat(required=False, allow_null=True)
     after_done_days = serializers.IntegerField(min_value=0, max_value=MOST_DAYS, required=False, allow_null=True)
@@ -131,6 +133,20 @@ def _settle(owner, asked, today):
     if start is not None and ends is not None and ends < start:
         raise _invalid({"ends_on": "before_start"})
     return template, project
+
+
+def _repeating(owner, asked):
+    """For "Repeat" on a work item: a template of it, made for this schedule alone in the same transaction (FR-24.62).
+    The work item must be in the schedule's project."""
+    # `capture` reaches this module through `views`.
+    from orgdesk.proj.tpl import capture
+
+    if asked.get("template") is not None:
+        raise _invalid({"template": "not_with_work_item"})
+    template, project = capture.for_schedule(owner, asked["work_item"], i18n.current_locale())
+    if project.id != asked["project"]:
+        raise _invalid({"work_item": "not_in_project"})
+    return {"template": template.id}
 
 
 def _values(content, given):
@@ -487,7 +503,9 @@ def in_use(template_id):
 # The answer
 
 
-def _shape(schedule, user_id, locale, *, sees_template, last_run):
+def _shape(schedule, user_id, locale, *, sees_template, last_run, acts=True):
+    """`acts`: the caller is its owner or manages its project. Anyone else, who sees it on a work item, learns when it
+    makes what, and not the values it fills in."""
     template, mine = schedule.template, schedule.owner_id == user_id
     label = _label(schedule, locale) if sees_template else None
     reason = schedule.pause_reason
@@ -501,7 +519,8 @@ def _shape(schedule, user_id, locale, *, sees_template, last_run):
         "repeat": schedule.repeat,
         "after_done_days": schedule.after_done_days,
         "ahead_days": schedule.ahead_days,
-        "values": schedule.values,
+        "values": schedule.values if acts else {},
+        "work_item": schedule.work_item_id,
         "next_start_on": schedule.next_start_on,
         "next_run_at": schedule.next_run_at,
         "last_start_on": schedule.last_start_on,
@@ -514,15 +533,15 @@ def _shape(schedule, user_id, locale, *, sees_template, last_run):
         "failures": schedule.failures,
         "can": {
             "change": mine,
-            "pause": schedule.state == ON,
-            "resume": schedule.state != ON,
-            "delete": True,
-            "run_now": schedule.state == ON and schedule.next_start_on is not None,
+            "pause": acts and schedule.state == ON,
+            "resume": acts and schedule.state != ON,
+            "delete": acts,
+            "run_now": acts and schedule.state == ON and schedule.next_start_on is not None,
         },
     }
 
 
-def _shapes(schedules, user_id, locale):
+def _shapes(schedules, user_id, locale, acting=None):
     ids = [schedule.id for schedule in schedules]
     template_ids = {schedule.template_id for schedule in schedules if schedule.template_id}
     seen = set(sharing.visible_to(user_id).filter(id__in=template_ids).values_list("id", flat=True))
@@ -541,6 +560,7 @@ def _shapes(schedules, user_id, locale):
             # The owner saw the template that was deleted; nobody else learns its name.
             sees_template=schedule.template_id in seen if schedule.template_id else schedule.owner_id == user_id,
             last_run=last_runs.get(schedule.id),
+            acts=acting is None or schedule.id in acting,
         )
         for schedule in schedules
     ]
@@ -554,6 +574,27 @@ def _readable_project(user_id, value):
     except ValueError:
         return None
     return access.readable(user_id)[0].filter(id=project_id).values_list("id", flat=True).first()
+
+
+def _of_work_item(user_id, value):
+    """The schedules that repeat a work item: the one "Repeat" was chosen on, and the one that made it. Whoever can open
+    the work item sees them, so that its panel says that it repeats."""
+    try:
+        item = uuid.UUID(str(value))
+    except ValueError:
+        return []
+    if not access.visible_issue_ids(user_id, [item]):
+        return []
+    made_it = TemplateInstance.objects.filter(root_id=item, run__schedule_id__isnull=False).values("run__schedule_id")
+    rows = (
+        Schedule.objects.select_related("owner", "template", "project")
+        .filter(Q(work_item_id=item) | Q(id__in=made_it))
+        .annotate(order=Case(When(state=ON, then=Value(0)), When(state=PAUSED, then=Value(1)), default=Value(2)))
+        .order_by("order", "-created_at")
+    )
+    found = list(rows[:PAGE])
+    acting = {one.id for one in found if one.owner_id == user_id or _manages(user_id, one.project_id)}
+    return _shapes(found, user_id, i18n.current_locale(), acting)
 
 
 def _manages(user_id, project_id):
@@ -585,6 +626,8 @@ class SchedulesView(OdAPIView):
 
     def get(self, request):
         user_id, query = request.user.id, request.query_params
+        if query.get("work_item"):
+            return Response({"results": _of_work_item(user_id, query["work_item"]), "next_cursor": None})
         rows = Schedule.objects.select_related("owner", "template", "project")
         if query.get("project"):
             project_id = _readable_project(user_id, query["project"])
@@ -614,28 +657,39 @@ class SchedulesView(OdAPIView):
         if Schedule.objects.filter(owner=owner).exclude(state=ENDED).count() >= MOST_PER_OWNER:
             raise Conflict("too_many_schedules", {"most": MOST_PER_OWNER}, message_key="templates.schedule.too_many")
         today = use.org_today()
-        template, project = _settle(owner, asked, today)
         start = asked.get("start_on") or today
         if start < today:
             raise _invalid({"start_on": "in_the_past"})
-        schedule = Schedule(
-            template=template,
-            template_name_en=template.name_en,
-            template_name_ar=template.name_ar,
-            owner=owner,
-            project=project,
-            repeat=repeat.starting(asked["repeat"], start) if asked.get("repeat") else None,
-            after_done_days=asked.get("after_done_days"),
-            ahead_days=asked["ahead_days"],
-            values=_values(template.current_version.payload, asked["values"]),
-            next_start_on=start,
-            state=asked["state"],
-            ends_on=asked.get("ends_on"),
-        )
-        _plan_first(owner, schedule, today)
-        _timed(schedule)
-        schedule.save()
+        with transaction.atomic():
+            if asked.get("work_item") is not None:
+                asked |= _repeating(owner, asked)
+            template, project = _settle(owner, asked, today)
+            schedule = _new(owner, asked, template, project, start)
+            if schedule.work_item_id and schedule.after_done_days is not None and not asked.get("start_on"):
+                # The work item it was chosen on is the last one: the next one waits until it is finished.
+                schedule.next_start_on, schedule.last_root_id = None, schedule.work_item_id
+            _plan_first(owner, schedule, today)
+            _timed(schedule)
+            schedule.save()
         return _answer(schedule, request, status=201)
+
+
+def _new(owner, asked, template, project, start):
+    return Schedule(
+        template=template,
+        template_name_en=template.name_en,
+        template_name_ar=template.name_ar,
+        owner=owner,
+        project=project,
+        repeat=repeat.starting(asked["repeat"], start) if asked.get("repeat") else None,
+        after_done_days=asked.get("after_done_days"),
+        ahead_days=asked["ahead_days"],
+        values=_values(template.current_version.payload, asked["values"]),
+        next_start_on=start,
+        state=asked["state"],
+        ends_on=asked.get("ends_on"),
+        work_item_id=asked.get("work_item"),
+    )
 
 
 class ScheduleView(OdAPIView):
@@ -651,6 +705,9 @@ class ScheduleView(OdAPIView):
         with transaction.atomic():
             schedule = _reachable(user.id, schedule_id, lock=True)
             mine = schedule.owner_id == user.id
+            if "work_item" in asked:
+                # What a schedule repeats is chosen once.
+                raise _invalid({"work_item": "cannot_change"})
             shaping = set(asked) - {"state", "ends_on"}
             if shaping and not mine:
                 raise Refused("cannot_change_schedule", message_key="templates.schedule.cannot_change")

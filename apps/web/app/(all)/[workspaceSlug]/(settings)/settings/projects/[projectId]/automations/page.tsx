@@ -18,6 +18,7 @@ import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { OrgdeskRepeatingWork } from "@/orgdesk/templates/repeat/repeating-work"; // ORGDESK-PATCH(WT6)
 // local imports
 import type { Route } from "./+types/page";
 import { AutomationsProjectSettingsHeader } from "./header";
@@ -70,6 +71,8 @@ function AutomationSettingsPage({ params }: Route.ComponentProps) {
           <AutoCloseAutomation handleChange={handleChange} />
         </div>
       </section>
+      {/* ORGDESK-PATCH(WT6) */}
+      <OrgdeskRepeatingWork projectId={projectId} />
     </SettingsContentWrapper>
   );
 }

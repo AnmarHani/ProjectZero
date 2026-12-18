@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { TName } from "./me.service";
+import type { TRepeat } from "./personal-task.service";
 import { OdApiService } from "./od-api.service";
 
 export type TTemplateKind = "work_item" | "cycle" | "project";
@@ -170,6 +171,51 @@ export type TMadeFrom = {
   at: string;
 };
 
+/** A template made again and again in one project (design 11.14, "Recurring work"). */
+export type TScheduleState = "on" | "paused" | "ended";
+export type TScheduleValue = { value: unknown } | { rule: string };
+export type TSchedule = {
+  id: string;
+  created_at: string;
+  /** The label is empty for whoever may not see the template. */
+  template: { id: string | null; label: string | null; kind: TTemplateKind | null };
+  project: { id: string; name: string };
+  owner: { id: string; display_name: string };
+  mine: boolean;
+  /** With `day` for months and years, the day of the month it keeps. */
+  repeat: (TRepeat & { day?: number }) | null;
+  after_done_days: number | null;
+  ahead_days: number;
+  /** Empty for whoever only sees it on a work item. */
+  values: Record<string, TScheduleValue>;
+  /** The work item "Repeat" was chosen on. */
+  work_item: string | null;
+  next_start_on: string | null;
+  next_run_at: string | null;
+  last_start_on: string | null;
+  last_root_id: string | null;
+  last_run: { state: TRunState; at: string } | null;
+  state: TScheduleState;
+  pause_reason: string | null;
+  pause_message: string | null;
+  ends_on: string | null;
+  failures: number;
+  can: { change: boolean; pause: boolean; resume: boolean; delete: boolean; run_now: boolean };
+};
+/** `work_item` in place of `template` makes its template with the schedule. */
+export type TScheduleAsk = {
+  template?: string;
+  work_item?: string;
+  project: string;
+  repeat?: TRepeat | null;
+  after_done_days?: number | null;
+  ahead_days?: number;
+  values?: Record<string, TScheduleValue>;
+  start_on?: string | null;
+  ends_on?: string | null;
+  state?: "on" | "paused";
+};
+
 class TemplateService extends OdApiService {
   /** With `project`, those shared with it or its department come first, and those that cannot be used there are left out. */
   list = (params: {
@@ -220,6 +266,21 @@ class TemplateService extends OdApiService {
       draftRev === undefined ? {} : { draft_rev: draftRev }
     );
   checkRule = (body: TRuleAsk) => this.call<TRuleCheck>("post", "/templates/rules/check/", body);
+  /** Those of one project, of one work item (the one it repeats and those it made), or else the caller's. */
+  schedules = (params: { project?: string; work_item?: string; cursor?: string | null }) => {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
+    return this.call<{ results: TSchedule[]; next_cursor: string | null }>(
+      "get",
+      `/template-schedules/?${query.toString()}`
+    );
+  };
+  /** `422 invalid_schedule` names the field; `422 schedule_has_problems` lists what its first one could not make. */
+  addSchedule = (body: TScheduleAsk) => this.call<TSchedule>("post", "/template-schedules/", body);
+  changeSchedule = (id: string, body: Partial<TScheduleAsk>) =>
+    this.call<TSchedule>("patch", `/template-schedules/${id}/`, body);
+  removeSchedule = (id: string) => this.call<void>("delete", `/template-schedules/${id}/`);
+  runNow = (id: string) => this.call<TSchedule>("post", `/template-schedules/${id}/run-now/`);
   /** At most 200 IDs in all; what was not made from a template, or cannot be opened, is not in the answer. */
   madeFrom = (body: { work_items?: string[]; cycles?: string[]; projects?: string[] }) =>
     this.call<{ made: Record<string, TMadeFrom> }>("post", "/made-from/read/", body);
