@@ -1017,7 +1017,7 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `POST /api/od/dashboards/{id}/cards/{card}/data` | `{filters}` | `{computed_at, groups: [{key, label, values[], empty_count}], scope_notice, error}` |
 | `GET /api/od/dashboards/{id}/pdf/` | `?size=A4 or LETTER&orientation=landscape or portrait&filters=` | The dashboard as a PDF file with the caller's own numbers (11.17). `422 invalid` names a wrong size or orientation; `502 pdf_unavailable` |
 | `POST /api/od/exports/work-items/` | `{project, cycle, module, view, params, columns, format}` | The rows the list shows as an `.xlsx` or `.csv` file (11.17). `422 too_many_rows` above 20,000 |
-| `GET`, `PUT /api/od/departments/{id}/home/` | `{about, links, pins}` | The department's home page (11.18, proposed) |
+| `GET`, `PUT /api/od/departments/{id}/home/` | `{about, links, pins}` | The department's home page (11.18) |
 | `POST /api/od/projects/{id}/reports` | `{kind, sections, from, to, locale, page, orientation, client, fields, preview}` | `202 {id}`; `GET` returns state and a signed download link |
 
 **Settings**
@@ -2310,9 +2310,9 @@ answers the file as an attachment. The rows are found exactly as the list finds 
 
 **Plane's Exports page** keeps exporting whole projects in the background, as section 10 says for `export-issues/`. It is not used for these exports.
 
-### 11.18 A home page for each department (FR-39, proposed)
+### 11.18 A home page for each department (FR-39)
 
-Added on 2026-12-18 for SRS 2.2 as a **proposal for the owner to confirm**. Nothing here is built until FR-39 is confirmed.
+Added on 2026-12-18 for SRS 2.2. The owner confirmed FR-39 the same day. The server (TK-436) is built as written here.
 
 | Table (app `org`) | Key columns | Notes |
 |---|---|---|
@@ -2320,14 +2320,14 @@ Added on 2026-12-18 for SRS 2.2 as a **proposal for the owner to confirm**. Noth
 | `od_org_department_link` | `department_id`, `title_en`, `title_ar` (at most 80, one of them required), `url` (`https` only, at most 500), `sort_order` | At most 12 per department, checked in the one writing function |
 | `od_org_department_pin` | `department_id`, `page_id` (Plane's `pages`, `CASCADE`), `sort_order` | At most 12 per department; unique per department and page |
 
-- `GET /api/od/departments/{id}/home/` is for everyone for whom `org.tree.of()` lists the department (the sidebar's rule, FR-39.2); anyone else gets the department's 404. It answers `{department: {id, code, label}, about: {en, ar, label}, links: [{id, title: {en, ar, label}, url}], pins: [{id, page: {id, name, project: {id, identifier, label}}}], ask: [{id, label, icon}], places: [{kind, id, label, parent}], can: ["edit"] or []}`.
-- **Pins are filtered per reader.** A pin is returned only when its page is not archived, belongs to a project or list inside the department, and the reader may open it: the page is public in its project and the reader has `project.read` there, or the reader owns it. A pin that fails is left out and nothing counts it.
-- `ask` is `req.portal.open_to(user)` narrowed to the department's types; `places` is the department's branch of `tree.of(user)`, so the page shows no place the sidebar would not.
-- `PUT /api/od/departments/{id}/home/ {about: {en, ar}, links: [{title_en, title_ar, url}], pins: [page ids]}` replaces all three in one transaction and needs `dept.settings.manage` there. A pin must be a page that the caller may open, in the department: `422 invalid_pin` with the page in `details`. Links use the same serializer as the Home shortcuts (`core/views_branding.py`). The audit entry `department.home_changed` records the counts, not the texts.
+- `GET /api/od/departments/{id}/home/` is for everyone for whom `org.tree.of()` lists the department (the sidebar's rule, FR-39.2); anyone else gets the department's 404. It answers `{department: {id, code, label}, about: {en, ar, label}, links: [{id, title: {en, ar, label}, url}], pins: [{id, page: {id, name, is_private, updated_at, project: {id, identifier, label}}}], ask: [{id, name: {en, ar, label}, icon}], places: [...], can: ["edit"] or []}`. `places` is the `children` of the department in `tree.of(user)`, nested as the sidebar draws them.
+- **Pins are filtered per reader.** A pin is returned only when its page is neither archived nor deleted, belongs to a project or list inside the department, and the reader may open it: the reader has `project.read` in that project, and the page is public there or the reader owns it. A guest (Plane's level 5) of a project that hides its features from guests sees only their own pages. A pin that fails is left out and nothing counts it.
+- `ask` is `req.portal.open_to(user)` narrowed to the department's types, through the hook `department_asks` so that `org` does not import `req`; `places` is the department's branch of `tree.of(user)`, so the page shows no place the sidebar would not.
+- `PUT /api/od/departments/{id}/home/ {about: {en, ar}, links: [{title_en, title_ar, url}], pins: [page ids]}` replaces all three in one transaction and needs `dept.settings.manage` there. A pin must be a page that the caller may open, in the department: `422 invalid_pin` with the page in `details`, worded in the `department_home` catalogue. A pin that is still valid but that the caller cannot open stays, after theirs: they do not see it, so they cannot have meant to remove it. Pins whose page is archived, deleted or moved out are dropped on that save. Links use the same serializer as the Home shortcuts (`core/views_branding.py`). The audit entry `department.home_changed` records the counts, not the texts.
 - Web: the route `/:slug/departments/:code` (`apps/web/orgdesk/departments/home/`), drawn with Plane's page header and its link and page list blocks. In the sidebar (`apps/web/orgdesk/components/sidebar/department-row.tsx`, which is ours, so no patch), the department's name opens it and the arrow keeps opening the branch. Editing is in place for who may: "About" as a text box per language, links with the link list editor that branding already has, pins with a page picker that searches the department's projects.
-- The canary fixture gets a private page with a marker, pinned by its owner, which no other persona may see in the answer.
+- The canary fixture pins each side's shared page and its private page, and marks the text and a quick link with `home_a` and `home_b`, which are open to whoever finds the department in the tree.
 
-**Tickets.** TK-436 the server, TK-437 the page and the sidebar. Both wait for the owner's yes on FR-39.
+**Tickets.** TK-436 the server (built), TK-437 the page and the sidebar.
 
 ## 12. Plane files to patch
 
@@ -2522,7 +2522,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | FR-36 | `org/models/place.py`, `org.places`, `access.places`; the tree address; patches W5, W18, WS5, WS6 | 6.1, 6.7, 11.15 |
 | FR-37 | `items.status_sets`, `items.labels`; Plane's state and label addresses answered by ours in projects that use a set; patches WS1, WS2 | 11.15 |
 | FR-38 | `od_items_team_work`, the commands of `req.service`, `me/team-work/`; patch WS3 | 11.15 |
-| FR-39 (proposed) | `od_org_department_home`, `…_link`, `…_pin`; `departments/{id}/home/`; the page and our sidebar row | 11.18 |
+| FR-39 | `od_org_department_home`, `…_link`, `…_pin`; `departments/{id}/home/`; the page and our sidebar row | 11.18 |
 | FR-32, FR-34 | `ai.assistant`, `org.gate.inner`; Plane's normal endpoints save, called by the server as the person; patches W22, W34 | 11.13 |
 
 ### 14.2 Quality requirements
@@ -2721,6 +2721,6 @@ The owner asked on 2026-12-18 for dashboards as PDF, lists and work item tables 
 |---|---|---|---|
 | Dashboard PDF | Named in FR-20.12 for M4, the renderer planned for FR-23 in M5 | The renderer is built now in the live server and draws dashboards; FR-23 reuses it | 11.4, 11.17 |
 | Exporting a view | Plane's background export, extended by patch P9, delivered through the Exports page | Our own address that answers the file at once with the list's own filters, order and columns, as Excel or CSV. P9 is dropped: Plane's porters already make formula cells safe, and nothing else needs a hook in them | 10, 11.17, 12 |
-| A department's landing place | None; its name only opens its branch of the tree | Proposed: a home page with "About", quick links, pinned Pages, what a person may ask for and its places | 11.18 |
+| A department's landing place | None; its name only opens its branch of the tree | A home page with "About", quick links, pinned Pages, what a person may ask for and its places | 11.18 |
 
 **Not verified in version 2.2.** That `@react-pdf/renderer` lays out a whole Arabic page correctly: TK-431 renders one and checks its text with a PDF reader, but no person has looked at it yet. That the file has the rows of the screen in every layout: TK-435 sends what the store's `getFilterParams` gives, and nobody has yet compared a file with the screen by hand. The calendar and timeline send their dates apart from it, so those layouts export every matching row. How long openpyxl needs for 20,000 rows on the owner's server: measured on the build machine only.

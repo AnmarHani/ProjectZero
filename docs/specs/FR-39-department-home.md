@@ -3,14 +3,14 @@ name: fr-39-department-home
 description: "A home page for each department"
 project: ClickUp
 type: spec
-status: proposed
+status: confirmed
 priority: should
 requires: [FR-03, FR-11, FR-36]
 ---
 
 # FR-39: A home page for each department
 
-**Status: proposed, for the owner to confirm.** The owner asked for "quick links or maybe docs, maybe a home for each department". This is one proposal for that wish. The reasons and the options that were not chosen are in the table at the end.
+**Status: confirmed by the owner on 2026-12-18.** The owner asked for "quick links or maybe docs, maybe a home for each department", and said to build this proposal for it. The reasons and the options that were not chosen are in the table at the end.
 
 **Story:** As a member of a department, or someone who asks it for things, I want one page for the department, so that its useful links, its key documents, what I can ask it for and its work are in one place.
 
@@ -27,7 +27,7 @@ requires: [FR-03, FR-11, FR-36]
 
 ## Edge cases
 
-- A pinned page that is archived, deleted, made private or moved out of the department disappears from the page for everyone; its pin is removed when a manager next saves the pins.
+- A pinned page that is archived, deleted, made private or moved out of the department disappears from the page for everyone; its pin is removed when a manager next saves the pins. A pin that is still valid but that the saving manager cannot open is kept.
 - A page that is private to its owner can be pinned only by its owner, and only the owner sees that pin.
 - A request type that is paused or retired is not listed.
 - "About" is plain text with line breaks, at most 1,000 characters in each language. Links in it are not made clickable; quick links are for that.

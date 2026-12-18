@@ -184,6 +184,10 @@ BODIES = {
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "POST api/od/departments/<uuid:department_id>/folders/": [{"name": {"en": "x"}}],
     "PATCH api/od/folders/<uuid:folder_id>/": [{"name": {"en": "x"}}],
+    "PUT api/od/departments/<uuid:department_id>/home/": [
+        {"about": {"en": "x"}, "links": [], "pins": ["{page}", "{private_page}"]},
+        {"about": {"en": "x"}, "links": [], "pins": ["{other.page}"]},
+    ],
     "PUT api/od/places/": [
         {"kind": "project", "id": "{project}", "department": "{department}", "folder": "{place_folder}"},
         {"kind": "project", "id": "{other.project}", "department": "{department}"},

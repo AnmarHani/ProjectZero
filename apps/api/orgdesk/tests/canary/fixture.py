@@ -19,7 +19,10 @@ from orgdesk.items.sticky_pin_models import StickyPin
 from orgdesk.org import audience, changes, departments, placement, projector, roles
 from orgdesk.org.models import (
     Department,
+    DepartmentHome,
+    DepartmentLink,
     DepartmentMember,
+    DepartmentPin,
     Folder,
     Invitation,
     ProjectPlace,
@@ -680,6 +683,11 @@ def _own(canary, side, project, author, content):
         DepartmentMember.objects.create(department=department, user=author)
         place_folder = Folder.objects.create(department=department, name_en=canary.mark(f"folder_{side}", "folder"))
         ProjectPlace.objects.create(project=project, department=department, folder=place_folder)
+        home = partial(canary.mark, f"home_{side}")
+        DepartmentHome.objects.create(department=department, about_en=home("department home"))
+        DepartmentLink.objects.create(department=department, title_en=home("quick link"), url="https://x.test")
+        for order, pinned in enumerate((content["page"], content["private_page"])):
+            DepartmentPin.objects.create(department=department, page=pinned, sort_order=order)
         team = Team.objects.create(name_en=canary.mark(f"team_{side}", "team"), department=department)
         TeamMember.objects.create(team=team, user=author)
         # Everybody signed in may read the names of roles, so this one is not a marker.

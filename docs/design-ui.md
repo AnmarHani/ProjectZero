@@ -1395,7 +1395,7 @@ A sticky's menu has "Pin". A pinned sticky leaves the Stickies page and floats o
 - **Too many rows:** "{count} work items match. Narrow the filters to 20,000 or fewer and export again."
 - **On a phone** the button shows where Plane shows its own Filters button. The project, cycle and module headers hide those on a phone, so there the export is for a larger screen for now.
 
-### 8.35 A department's home page (FR-39, proposed)
+### 8.35 A department's home page (FR-39)
 
 The department's name in the sidebar opens the page; the arrow beside it still opens and closes its branch. The page uses Plane's page header with the department's name and icon, and one column of sections, at most 960 px wide.
 

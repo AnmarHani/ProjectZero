@@ -30,6 +30,17 @@ ALLOW = {
     "field_department": {"resolver", "resolver_of_another_type", *_MANAGERS},
     "department_a": {"member", "org_admin_no_other_grant", "manager_of_department_a"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
+    # A department's home page is read by whoever finds the department in the tree (FR-39.1). Its pins are pages,
+    # which keep their own markers and are shown only to who may open them.
+    "home_a": {
+        "member",
+        "viewer",
+        "member_of_both_projects",
+        "project_manager",
+        "org_admin_no_other_grant",
+        "manager_of_department_a",
+    },
+    "home_b": {"member_of_another_project", "member_of_both_projects", "org_admin_no_other_grant"},
     # A folder is found by who may open something in it or add something to it.
     "folder_a": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
     "folder_b": {"member_of_another_project", "member_of_both_projects"},
@@ -79,6 +90,13 @@ NAMED_THERE = {
     ("viewer", "GET api/od/tree/"): {"department_a: department"},
     ("project_manager", "GET api/od/tree/"): {"department_a: department"},
     ("member_of_both_projects", "GET api/od/tree/"): {"department_a: department", "department_b: department"},
+    # FR-39.1: the home page of a department is found where the department is, and says which department it is.
+    ("viewer", "GET api/od/departments/<uuid:department_id>/home/"): {"department_a: department"},
+    ("project_manager", "GET api/od/departments/<uuid:department_id>/home/"): {"department_a: department"},
+    ("member_of_both_projects", "GET api/od/departments/<uuid:department_id>/home/"): {
+        "department_a: department",
+        "department_b: department",
+    },
     # FR-04.11: one item and what belongs to it. Nothing else of its project, not even its name.
     ("emergency_access", "GET api/od/items/<str:number>/"): {
         "item_a: item",
