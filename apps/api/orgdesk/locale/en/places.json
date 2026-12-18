@@ -3,5 +3,6 @@
   "folder_looks_empty": "This folder holds projects or request types that you cannot open, so it cannot be deleted. Their managers can move them out first.",
   "name_taken": "This department already has a folder called {name}. Choose a different name.",
   "folder_stays_in_department": "Folders stay in their department. Only their order can change.",
-  "type_stays_in_department": "Types stay in their department. They can move between its folders."
+  "type_stays_in_department": "Types stay in their department. They can move between its folders.",
+  "has_cycles_or_modules": "This project still has cycles or modules, archived ones included (cycles: {cycles}, modules: {modules}). A list has none, so delete them first, then turn the project into a list."
 }
