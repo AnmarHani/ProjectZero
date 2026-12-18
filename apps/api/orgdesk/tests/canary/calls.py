@@ -53,6 +53,7 @@ PARAMETERS = {
     "task_id": "personal_task",
     "department_id": "department",
     "team_id": "team",
+    "join_id": "team_join",
     "role_id": "role",
     "grant_id": "grant",
     "type_id": "request_type",

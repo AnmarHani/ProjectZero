@@ -30,8 +30,9 @@ TIME = r'"\d{4}-\d\d-\d\dT[^"]*"'
 def steady(body):
     """The answer without times, the signatures of links to files, which hold the time too, and the ID of what the call
     itself has made: a settings row that Plane makes when it is first read, a comment, a draft, a folder. Since when the
-    jobs have waited is told only once they have waited for some minutes."""
+    jobs have waited is told only once they have waited for some minutes. A team's invite link is new each time."""
     body = re.sub(r'X-Amz-[^"]*', "", re.sub(TIME, '"time"', body))
+    body = re.sub(r'/join/[\w-]+"', '/join/new"', body)
     body = body.replace('"waiting_since":"time"', '"waiting_since":null')
     made = r'"id":"[0-9a-f-]{36}"(?=,"(created_at":"time"|comment_html"|number"|name":{"en":"x"))'
     return re.sub(made, '"id":"new"', body)

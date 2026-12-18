@@ -240,7 +240,8 @@ def test_every_use_of_an_audience_is_known():
     """A new table that points to an audience or a team gives people something, and it uses the team. Register it with
     `reach.register_provider` and `usage.register_source`, then add it here."""
     uses = {relation.related_model.__name__ for model in (Audience, Team) for relation in model._meta.related_objects}
-    assert uses == {"AudienceEntry", "Grant", "TeamMember", "RequestType"}
+    # Invite links and requests to join give nobody anything, and go with their team.
+    assert uses == {"AudienceEntry", "Grant", "TeamMember", "RequestType", "TeamLink", "TeamJoin"}
 
 
 @pytest.mark.fr("FR-03.3")
