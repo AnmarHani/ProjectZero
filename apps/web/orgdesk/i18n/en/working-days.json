@@ -1,0 +1,21 @@
+{
+  "title": "Working days",
+  "about": "Templates and time targets count working days with this.",
+  "days": "Days the organization works",
+  "week_starts": "The week starts on",
+  "not_confirmed": "These are the days your organization started with. Check them and save, so that templates count the right days.",
+  "saved": "The working days are saved.",
+  "holidays": {
+    "title": "Holidays",
+    "about": "Days off for everybody. They are not counted as working days.",
+    "add": "Add a holiday",
+    "none": "No holidays yet.",
+    "day": "Day",
+    "choose_day": "Choose a day",
+    "name_en": "Name in English",
+    "name_ar": "Name in Arabic",
+    "remove": "Remove holiday: {name}",
+    "day_needed": "Choose the day of the holiday.",
+    "name_needed": "Write a name in English, in Arabic or in both."
+  }
+}
