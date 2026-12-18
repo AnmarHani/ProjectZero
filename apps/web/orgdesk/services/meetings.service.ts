@@ -12,11 +12,22 @@ export type TMeeting = TReadOnlyMeeting & {
   set_in_calendly: boolean;
 };
 
+/** What a person can set on a Meeting (FR-33.3). A participant keeps their answers while their address stays the same. */
+export type TMeetingInput = {
+  starts_at: string;
+  ends_at: string;
+  place: string;
+  join_url: string;
+  people: { name: string; email: string }[];
+};
+
 class MeetingsService extends OdApiService {
   /** `in_use` says whether a project the reader can read has a Meeting, so that nothing is asked where there is none. */
   meta = () => this.call<{ type_id: string; in_use: boolean }>("get", "/meetings/meta/");
   /** The Meetings among these items. An item that is not one, or that is closed to the reader, is absent. */
   read = (ids: string[]) => this.call<{ meetings: Record<string, TMeeting> }>("post", "/meetings/read/", { ids });
+  /** Changes a Meeting that does not follow Calendly. The server also moves the item's start and due dates. */
+  write = (itemId: string, meeting: TMeetingInput) => this.call<TMeeting>("put", `/items/${itemId}/meeting/`, meeting);
 }
 
 export const meetingsService = new MeetingsService();

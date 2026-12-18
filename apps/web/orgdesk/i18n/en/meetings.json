@@ -44,5 +44,27 @@
     "answers_removed": "Answers are removed 30 days after the meeting.",
     "people_removed": "Names and answers were removed 30 days after the meeting was cancelled.",
     "not_loaded": "Could not load the meeting."
+  },
+  "edit": {
+    "name": "Name",
+    "email": "Email (optional)",
+    "add_person": "Add a participant",
+    "save": "Save",
+    "dates_follow": "Start date and due date follow the meeting.",
+    "outside_people": "Participants from outside get no account and no message from {product}.",
+    "not_saved": "The meeting was not saved. Check your connection and try again.",
+    "error": {
+      "required": "This needs a value.",
+      "not_a_datetime": "Choose a date and a time.",
+      "ends_before_start": "The end is before the start. Choose a later end.",
+      "lasts_too_long": "A meeting can last 7 days at most.",
+      "invalid": "This has characters that cannot be saved. Type it again.",
+      "too_long": "This is too long. A place has room for 300 characters, a name for 200 and a link for 2,000.",
+      "not_a_link": "Enter an address that begins with https:// or http://.",
+      "too_many": "A meeting holds 50 participants at most.",
+      "not_an_email": "Enter a whole email address, such as name@example.com.",
+      "duplicate": "This address is already on the list.",
+      "set_in_calendly": "This meeting was booked in Calendly. Change its time, place and participants there."
+    }
   }
 }

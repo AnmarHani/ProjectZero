@@ -152,7 +152,15 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
         )}
 
         {/* ORGDESK-PATCH(WM1) */}
-        {!issue.archived_at && <OrgdeskMeetingSection key={issueId} issueId={issueId} />}
+        {!issue.archived_at && (
+          <OrgdeskMeetingSection
+            key={issueId}
+            workspaceSlug={workspaceSlug}
+            projectId={projectId}
+            issueId={issueId}
+            disabled={disabled}
+          />
+        )}
 
         {hasProjectStructureProperties && (
           <>

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
@@ -21,13 +22,21 @@ import {
 import { useTranslation } from "@plane/i18n";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { IssueDetailSidebarGroup } from "@/components/issues/issue-detail/sidebar-group";
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useUser } from "@/hooks/store/user";
 import type { TMeetingPerson } from "@/orgdesk/services/emergency.service";
 import { meetingsService } from "@/orgdesk/services/meetings.service";
 import type { TMeeting } from "@/orgdesk/services/meetings.service";
+import { OrgdeskMeetingEdit } from "./panel-edit";
 import { dayText, momentText } from "./times";
 
-type Props = { issueId: string };
+type Props = {
+  workspaceSlug: string;
+  projectId: string;
+  issueId: string;
+  /** Plane's own lock on the item. The server's `can_edit` decides as well. */
+  disabled: boolean;
+};
 
 /** Only an address on the web opens, so that a link saved by hand cannot run anything in the page. */
 const isWebAddress = (address: string) => /^https?:\/\//i.test(address);
@@ -39,9 +48,13 @@ const isolate = (text: string) => `\u2068${text}\u2069`;
  * The section "Meeting" of the Properties panel, which the item page and the peek view share (FR-33.2). It shows
  * nothing for an item that is not a Meeting, and nothing of the Meeting goes into Plane's own parts of the item.
  */
-export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection({ issueId }: Props) {
+export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection(props: Props) {
+  const { workspaceSlug, projectId, issueId, disabled } = props;
   const { t } = useTranslation();
   const { data: user } = useUser();
+  const { fetchIssue } = useIssueDetail();
+  const [isEditing, setIsEditing] = useState(false);
+  const [isTakenOver, setIsTakenOver] = useState(false);
   // One question for the whole session: whether the reader can see any Meeting at all.
   const meta = useSWR(user ? `od-meetings-meta:${user.id}` : null, () => meetingsService.meta(), {
     revalidateOnFocus: false,
@@ -55,6 +68,19 @@ export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection({ i
 
   const failed = meta.error || read.error;
   if (!failed && !read.data) return null;
+
+  const saved = async (meeting: TMeeting) => {
+    setIsEditing(false);
+    await read.mutate(meeting, { revalidate: false });
+    // FR-33.5: the server moved the item's start and due dates with the meeting.
+    await fetchIssue(workspaceSlug, projectId, issueId).catch(() => undefined);
+  };
+  const takenOver = async () => {
+    setIsEditing(false);
+    setIsTakenOver(true);
+    await read.mutate();
+  };
+  const meeting = read.data;
 
   return (
     <>
@@ -75,14 +101,44 @@ export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection({ i
             />
           </div>
         ) : (
-          read.data && <MeetingRows meeting={read.data} />
+          meeting && (
+            <>
+              {isTakenOver && (
+                <Notice icon={InfoOutline} tone="text-warning-primary">
+                  {t("od-meetings:edit.error.set_in_calendly")}
+                </Notice>
+              )}
+              {isEditing ? (
+                <OrgdeskMeetingEdit
+                  meeting={meeting}
+                  onSaved={(next) => void saved(next)}
+                  onTakenOver={() => void takenOver()}
+                  onClose={() => setIsEditing(false)}
+                />
+              ) : (
+                <MeetingRows
+                  meeting={meeting}
+                  onEdit={
+                    !disabled && meeting.can_edit && !meeting.set_in_calendly
+                      ? () => {
+                          setIsTakenOver(false);
+                          setIsEditing(true);
+                        }
+                      : undefined
+                  }
+                />
+              )}
+            </>
+          )
         )}
       </IssueDetailSidebarGroup>
     </>
   );
 });
 
-const MeetingRows = observer(function MeetingRows({ meeting }: { meeting: TMeeting }) {
+type TRowsProps = { meeting: TMeeting; onEdit?: () => void };
+
+const MeetingRows = observer(function MeetingRows({ meeting, onEdit }: TRowsProps) {
   const { t, currentLocale } = useTranslation();
   const { data: user } = useUser();
   const zone = user?.user_timezone || "UTC";
@@ -131,6 +187,11 @@ const MeetingRows = observer(function MeetingRows({ meeting }: { meeting: TMeeti
         <Notice icon={InfoOutline} tone="text-tertiary">
           {t("od-meetings:panel.follows_calendly")}
         </Notice>
+      )}
+      {onEdit && (
+        <div className="pt-1">
+          <Button variant="secondary" size="sm" stretch="auto" label={t("common.edit")} onClick={onEdit} />
+        </div>
       )}
     </div>
   );
