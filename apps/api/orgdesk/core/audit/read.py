@@ -43,6 +43,7 @@ HOLDS = {
     "departments": "department",
     "department": "department",
     "folder": "folder",
+    "folders": "folder",
     "project": "project",
     "projects": "project",
     "role": "role",

@@ -1,0 +1,9 @@
+{
+  "invalid_template": "The template was not saved, because some of its settings need a correction. Each one says what to change.",
+  "template_too_big": "The template was not saved, because it is larger than 1 MB. Move some of its work items into a second template.",
+  "stale_draft": "Someone else saved this template first. Reload it to see their changes before you save yours.",
+  "cannot_change_template": "You can use this template, but not change it. Duplicate it to make a copy of your own.",
+  "invalid_audience": "The sharing was not saved, because one of the people, teams or places needs a correction.",
+  "copy_of": "Copy of {name}",
+  "team_can_use": "Can use templates"
+}

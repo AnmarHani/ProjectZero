@@ -322,5 +322,11 @@
   "key.intake_view": "الاستقبال",
   "key.is_time_tracking_enabled": "تتبع الوقت",
   "key.guest_view_all_features": "ما يراه المشاهدون",
-  "key.organization_size": "حجم المؤسسة"
+  "key.organization_size": "حجم المؤسسة",
+  "action.template.shared": "تغيير مشاركة قالب",
+  "sentence.template.shared": "{actor}: تغيير من يُشارَك معه قالب.",
+  "action.template.deleted": "حذف قالب مشترك",
+  "sentence.template.deleted": "{actor}: حذف قالب كان مشتركًا.",
+  "key.organization": "المؤسسة كلها",
+  "key.folders": "المجلدات"
 }

@@ -322,5 +322,11 @@
   "key.intake_view": "Intake",
   "key.is_time_tracking_enabled": "Time tracking",
   "key.guest_view_all_features": "What viewers see",
-  "key.organization_size": "Size of the organization"
+  "key.organization_size": "Size of the organization",
+  "action.template.shared": "Template sharing changed",
+  "sentence.template.shared": "{actor} changed who a template is shared with.",
+  "action.template.deleted": "Shared template deleted",
+  "sentence.template.deleted": "{actor} deleted a template that was shared.",
+  "key.organization": "The whole organization",
+  "key.folders": "Folders"
 }
