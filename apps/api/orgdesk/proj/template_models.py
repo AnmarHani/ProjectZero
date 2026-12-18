@@ -5,6 +5,7 @@ content is one JSON document per version; runs, schedules and the trace of what 
 
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
 from orgdesk.core.models import OdModel
 from orgdesk.items.field_models import Named
@@ -99,7 +100,7 @@ class TemplateVersion(OdModel):
     # {items, variables, cycles, modules}
     counts = models.JSONField(default=dict)
     published_by = models.ForeignKey("db.User", null=True, on_delete=models.SET_NULL, related_name="+")
-    published_at = models.DateTimeField()
+    published_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         db_table = "od_proj_template_version"

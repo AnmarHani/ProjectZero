@@ -158,6 +158,7 @@ class Rows:
         ]
         return {
             "id": template.id,
+            "created_at": template.created_at,
             "kind": template.kind,
             "name": i18n.name(template.name_en, template.name_ar, self.locale),
             "description": i18n.name(template.description_en, template.description_ar, self.locale),

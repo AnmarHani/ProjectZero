@@ -42,6 +42,14 @@ ALLOW = {
     # A dashboard is seen by its owner and by whoever it is shared with, and gives nobody access to anything.
     "dashboard_private": {"member"},
     "dashboard_shared": {"member", "member_of_another_project"},
+    # A template is seen by its owner, by whoever it is shared with and by the readers of a project it is shared with.
+    # Its draft is for its owner and for whoever manages a place it is shared with.
+    "template_private": {"member"},
+    "template_private_draft": {"member"},
+    "template_shared": {"member", "member_of_another_project"},
+    "template_shared_draft": {"member"},
+    "template_in_project": {"member", "viewer", "member_of_both_projects", "project_manager"},
+    "template_in_project_draft": {"member", "project_manager"},
 }
 
 _ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}

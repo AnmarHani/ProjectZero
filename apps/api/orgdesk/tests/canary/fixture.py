@@ -27,6 +27,7 @@ from orgdesk.org.models import (
     Team,
     TeamMember,
 )
+from orgdesk.proj.template_models import Template, TemplatePlace, TemplateVersion
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
@@ -94,6 +95,7 @@ def build_canary():
     _meeting(canary)
     canary.ids["q"] = _queue(canary, owner)
     dashboards = _dashboards(canary)
+    templates = _templates(canary)
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
@@ -112,6 +114,7 @@ def build_canary():
         ids.item_number = f"{ids.identifier}-{ids.number}"
         ids.assignment, ids.later_assignment = assignments
         (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
+        ids.template, ids.template_shared, ids.template_in_project = templates
     return canary
 
 
@@ -159,6 +162,47 @@ def _dashboards(canary):
             kind="text", spec={"text": canary.mark(key, "text widget")}, layout={"x": 3, "y": 0, "w": 3, "h": 2}
         )
         made.append((str(dashboard.id), str(card.id)))
+    return made
+
+
+def _templates(canary):
+    """Three of the author of project A: a private one, one shared with team A and with a team that the author of
+    project B is in, and one shared with project A. Its readers must not learn who else has one, and only who may change
+    one reads its draft. Returns their IDs."""
+    author = canary.people["member"]
+    with changes.automatic():
+        readers = Team.objects.create(name_en="Readers of a template")
+        TeamMember.objects.create(team=readers, user=canary.people["member_of_another_project"])
+        teams = audience.make([{"kind": "team", "id": team} for team in (readers.id, canary.ids["a"].team)])
+
+    def payload(key, what):
+        mark = partial(canary.mark, key)
+        item = {"n": 1, "name": mark(f"{what} work item"), "description": mark(f"{what} description")}
+        variable = {"key": "who", "type": "text", "label": {"en": mark(f"{what} variable"), "ar": ""}}
+        empty = {"links": [], "cycles": [], "modules": [], "project": None}
+        return {"format": 1, "kind": "work_item", "variables": [variable], "items": [item], **empty}
+
+    made = []
+    for key, readers_of_it, project in (
+        ("template_private", None, None),
+        ("template_shared", teams, None),
+        ("template_in_project", None, canary.project_a),
+    ):
+        template = Template.objects.create(
+            kind="work_item",
+            owner=author,
+            name_en=canary.mark(key, "name"),
+            description_en=canary.mark(key, "description"),
+            audience=readers_of_it,
+            draft=payload(f"{key}_draft", "draft"),
+        )
+        template.current_version = TemplateVersion.objects.create(
+            template=template, number=1, format=1, payload=payload(key, "published"), published_by=author
+        )
+        template.save()
+        if project:
+            TemplatePlace.objects.create(template=template, place_type="project", project=project)
+        made.append(str(template.id))
     return made
 
 

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import django.db.models.deletion
+import django.utils.timezone
 import uuid
 from django.conf import settings
 from django.db import migrations, models
@@ -112,7 +113,10 @@ class Migration(migrations.Migration):
                 ("format", models.PositiveSmallIntegerField()),
                 ("payload", models.JSONField()),
                 ("counts", models.JSONField(default=dict)),
-                ("published_at", models.DateTimeField()),
+                (
+                    "published_at",
+                    models.DateTimeField(default=django.utils.timezone.now),
+                ),
                 (
                     "published_by",
                     models.ForeignKey(
