@@ -19,7 +19,7 @@ def forwards(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("od_core", "0006_branding"),
+        ("od_core", "0007_working_calendar"),
     ]
     operations = [
         migrations.RunPython(forwards, migrations.RunPython.noop),

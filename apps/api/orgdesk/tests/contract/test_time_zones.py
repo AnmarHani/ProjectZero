@@ -20,7 +20,7 @@ from plane.db.models import Issue, User
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-29.4")]
 
-migration = importlib.import_module("orgdesk.core.migrations.0007_time_zone_of_people")
+migration = importlib.import_module("orgdesk.core.migrations.0008_time_zone_of_people")
 
 # 22:00 in UTC, when it is already 01:00 on the next day in Riyadh.
 LATE_EVENING = datetime(2026, 12, 17, 22, 0, tzinfo=UTC)
