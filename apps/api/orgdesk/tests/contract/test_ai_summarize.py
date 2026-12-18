@@ -299,8 +299,12 @@ def test_a_project_for_a_period(busy, ask, fake_ai):
     )
 
 
-def test_the_days_of_a_period_are_those_of_the_organization(busy, ask, fake_ai):
-    OrgSettings.objects.update_or_create(defaults={"timezone": "Asia/Amman"})  # Three hours ahead.
+@pytest.mark.fr("FR-29.4")
+def test_the_days_of_a_period_are_those_of_the_reader(busy, ask, fake_ai):
+    """Who never chose a time zone has the organization's, so these are the organization's days for most (TK-405)."""
+    OrgSettings.objects.update_or_create(defaults={"timezone": "Asia/Amman"})
+    busy.sara.user_timezone = "Asia/Amman"  # Three hours ahead.
+    busy.sara.save(update_fields=["user_timezone"])
     ask(busy.sara, "project", busy.project.id, period=(date(2026, 12, 13), date(2026, 12, 13)))
     assert facts(fake_ai)[0]["Added in the period"] == "1", "one minute before midnight in London"
     ask(busy.sara, "project", busy.project.id, period=(date(2026, 12, 14), date(2026, 12, 14)))
