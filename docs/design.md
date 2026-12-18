@@ -1294,6 +1294,8 @@ The only outbound calls that remain are the email relay, the sign-in provider, t
 | **AI** | A fake AI server in the test stack answers slowly, wrongly, with HTML, with injected instructions and with broken lines. Tests check streaming, stop, the size budget, cleaning, and that nothing is saved without a confirmed call (FR-31, FR-32) | |
 | **Restore** | `restore-test.sh` | NFR-07 |
 
+*Load, as built (TK-078):* `od_load_seed` fills a copy of the server with 250 people, 20 projects, 100,000 work items and ten organization fields with a value on every item, signs 50 of the people in, and `--remove` takes it all out again. `scripts/orgdesk/load_test.py` lets 50 people each ask one of the 20 calls that the screens of a list and of a work item ask most, about once a second, and reports the median, the 95th percentile and the slowest answer of each. It needs nothing but Python. How to run it is in `docs/runbook-load-test.md`. The first measurement, on 18 December 2026, ran on one cloud computer with 4 cores that held the API (4 processes), the database and the test together: the seed took 3.5 minutes; with 20 people the 95th percentile was 617 ms, with 50 people 2,294 ms, so NFR-01 is missed on a machine of that size. The four list calls are the slowest. One page of 50 out of 5,000 items takes 0.2 to 0.45 s on a quiet server, about 0.16 s of it in the database and the rest in Plane's code that builds the page. The measurement that counts is the one on a copy of the owner's server. Not measured yet: the 12 cards of NFR-02 and sorting or grouping a list by a custom field, which are added when the server has them.
+
 ### 11.11 AI help (FR-31, FR-32)
 
 **What Plane has today.**
