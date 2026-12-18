@@ -162,5 +162,6 @@ class RuleCheckView(OdAPIView):
             variables={key: value for key, value in values.items() if value is not None},
             dates=dates,
         )
-        result = evaluate(checked.tree, checked.type, env)
+        # A rule that may give any type has the type of its tree, since the check asked it for a date.
+        result = evaluate(checked.tree, checked.type or kinds.Type.parse(checked.tree["t"]), env)
         return _shown(result.value) if result.ok else None

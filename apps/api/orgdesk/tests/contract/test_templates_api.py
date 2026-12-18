@@ -570,4 +570,4 @@ def test_a_wrong_rule_says_where_and_why(org):
     )
     assert found["ok"] is True and found["result"] == "10"
     bad = org.call["Sara"]("POST", "templates/rules/check/", {"variables": [{"key": "Bad Key", "type": "date"}]})
-    assert bad.status_code == 400
+    assert bad.status_code == 422
