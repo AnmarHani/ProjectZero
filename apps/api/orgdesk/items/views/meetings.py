@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from orgdesk.core.errors import Invalid
 from orgdesk.core.views import OdAPIView
-from orgdesk.items import meetings
+from orgdesk.items import meeting_ended, meetings
 
 MOST_ITEMS = 200
 
@@ -45,3 +45,28 @@ class ItemMeetingView(OdAPIView):
 
     def put(self, request, issue_id):
         return Response(meetings.write(request.user, issue_id, request.data))
+
+
+class EndedMeetingsView(OdAPIView):
+    """The caller's ended Meetings that are still open, for the window that asks whether they are done (FR-33.30)."""
+
+    access_rule = "custom"
+
+    def get(self, request):
+        return Response(meeting_ended.asked(request.user))
+
+
+class Answer(serializers.Serializer):
+    answer = serializers.ChoiceField(choices=meeting_ended.ANSWERS)
+
+
+class EndedMeetingView(OdAPIView):
+    """Keeps "Later" or "Keep open" for one of them. "Done" and "Didn't happen" are Plane's own change of the status."""
+
+    access_rule = "custom"
+
+    def post(self, request, issue_id):
+        body = Answer(data=request.data)
+        body.is_valid(raise_exception=True)
+        meeting_ended.answer(request.user, issue_id, body.validated_data["answer"])
+        return Response(status=204)

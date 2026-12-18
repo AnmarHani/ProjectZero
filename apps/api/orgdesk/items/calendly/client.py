@@ -142,8 +142,9 @@ class Calendly:
         return list(found.values())
 
     def invitees(self, event):
-        """The active invitees of a meeting on the first page: `[{name, email, answers: [{question, answer}]}]`.
-        Their links, numbers and tracking are not read (FR-33.25)."""
+        """The active invitees of a meeting on the first page: `[{name, email, answers, no_show}]`, where `answers` is
+        `[{question, answer}]` and `no_show` says whether the host marked them as a no-show. Their links, numbers and
+        tracking are not read (FR-33.25)."""
         path = uri(event, "scheduled_events").removeprefix(HOST)
         rows, _ = _page(self._get(f"{path}/invitees", {"count": PAGE}))
         found = []
@@ -161,6 +162,7 @@ class Calendly:
                     "name": _text(row.get("name")),
                     "email": _email(row.get("email")),
                     "answers": [each for each in answers if each["question"] and each["answer"]],
+                    "no_show": isinstance(row.get("no_show"), dict),
                 }
             )
         return found

@@ -30,6 +30,10 @@ class Meeting(OdModel):
         PENDING = "pending"
         FAILED = "failed"
 
+    class NoShow(models.TextChoices):
+        SOME = "some"
+        ALL = "all"
+
     # Empty once the item is deleted.
     issue = models.OneToOneField("db.Issue", null=True, on_delete=models.SET_NULL, related_name="od_meeting")
     starts_at = models.DateTimeField()
@@ -60,6 +64,9 @@ class Meeting(OdModel):
     # What Calendly said when its invitees were last read: they are read again only when one of these changed.
     source_updated_at = models.DateTimeField(null=True)
     source_people = models.PositiveIntegerField(default=0)
+    # Whether the host marked the invitees as no-shows in Calendly, read after the Meeting ended (FR-33.33). Never who.
+    no_show = models.CharField(max_length=4, choices=NoShow.choices, blank=True, default="")
+    no_show_read_at = models.DateTimeField(null=True)
 
     class Meta:
         db_table = "od_items_meeting"
@@ -67,3 +74,21 @@ class Meeting(OdModel):
             models.CheckConstraint(condition=Q(ends_at__gt=F("starts_at")), name="od_items_meeting_ends_later")
         ]
         indexes = [models.Index(fields=["starts_at"], name="od_items_meeting_by_start")]
+
+
+class MeetingQuestion(OdModel):
+    """What one assignee answered when asked whether an ended Meeting is done (FR-33.30): "Later" or "Keep open".
+
+    "Done" and "Didn't happen" are Plane's own change of the item's status, so they leave no row here.
+    """
+
+    meeting = models.ForeignKey(Meeting, on_delete=models.CASCADE, related_name="questions")
+    user = models.ForeignKey("db.User", on_delete=models.CASCADE, related_name="+")
+    # Asked again from then on.
+    ask_after = models.DateTimeField(null=True)
+    # Not asked again.
+    stopped = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_items_meeting_question"
+        constraints = [models.UniqueConstraint(fields=["meeting", "user"], name="od_items_meeting_question_once")]

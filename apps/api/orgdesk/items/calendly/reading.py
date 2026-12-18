@@ -16,6 +16,10 @@ it was moved and from which time (FR-33.16). Otherwise it is cancelled, with who
 gets the project's cancelled status unless it is already completed or cancelled (FR-33.17). While missing Meetings
 wait, no new one is created, so that a moved booking does not become a second Meeting.
 
+After a Meeting that follows Calendly has ended, its invitees are read once more, and again a day later, for the
+host's no-show marks (FR-33.33): `no_show` keeps whether all or some were marked, never who. Calendly cannot tell
+whether a meeting took place, so this only adds a hint to the question its assignees get (`meeting_ended.py`).
+
 A second reading that starts while one runs ends at once. Correctness does not rest on that: `source_event` is unique,
 so a booking makes one Meeting also when two readings meet (FR-33.20). Every step can be repeated without harm.
 """
@@ -28,6 +32,7 @@ import crum
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
+from django.db.models import F, Q
 from django.utils import timezone
 
 from orgdesk.core import i18n, secrets
@@ -48,6 +53,10 @@ WINDOW = timedelta(days=connection.WINDOW_DAYS)
 # The rest come with the next reading.
 MOST_NEW = 100
 MOST_MISSING = 50
+MOST_ENDED = 50
+# The no-show marks of a Meeting are read after it ended and again a day after the end, while it is open.
+ENDED_FOR = timedelta(days=3)
+MARKED_LATER = timedelta(days=1)
 # The next reading goes on where this one stopped.
 LONGEST_SECONDS = 10 * 60
 LOCK = "od:calendly:reading"
@@ -56,7 +65,8 @@ LOCK_SECONDS = 15 * 60
 # What `_follow` did with one meeting of a linked event type, and `_find` with one that was missing.
 CREATED, CHANGED, SAME, WAITING, LEFT = "created", "changed", "same", "waiting", "left"
 MOVED, CANCELLED = "moved", "cancelled"
-COUNTS = (CREATED, CHANGED, MOVED, CANCELLED, SAME, WAITING, LEFT)
+ENDED = "ended"
+COUNTS = (CREATED, CHANGED, MOVED, CANCELLED, SAME, WAITING, LEFT, ENDED)
 # Plane's groups in which an item stays as it is when Calendly cancels it.
 CLOSED = ("completed", "cancelled")
 
@@ -101,6 +111,11 @@ def _read(token, organization, now):
                     continue
                 full = counts[CREATED] >= MOST_NEW or not looked_at
                 counts[_follow(calendly, event, link, now, full=full)] += 1
+            for row_id in _ended(linked, now)[:MOST_ENDED]:
+                if time.monotonic() > stop:
+                    break
+                _read_no_show(calendly, row_id, now)
+                counts[ENDED] += 1
     except client.CalendlyError as error:
         connection.record_reading(now, problem=error.code)
         return {"problem": error.code}
@@ -201,6 +216,32 @@ def _missing(linked, listed, now):
     ).exclude(source_event=None)
     found = rows.order_by("starts_at", "id").values_list("id", "source_event")
     return [row_id for row_id, event in found if event not in listed]
+
+
+def _ended(linked, now):
+    """The open Meetings of linked event types that ended within 3 days and whose no-show marks are due: never read, or
+    read only before a day had passed since the end. The longest ended first."""
+    rows = Meeting.objects.filter(
+        source_type__in=linked,
+        cancelled_at=None,
+        ends_at__lte=now,
+        ends_at__gt=now - ENDED_FOR,
+        issue__isnull=False,
+        issue__deleted_at=None,
+        issue__archived_at=None,
+    ).exclude(source_event=None)
+    rows = rows.exclude(issue__state__group__in=CLOSED)
+    due = Q(no_show_read_at=None) | Q(no_show_read_at__lt=F("ends_at") + MARKED_LATER, ends_at__lte=now - MARKED_LATER)
+    return list(rows.filter(due).order_by("ends_at", "id").values_list("id", flat=True))
+
+
+def _read_no_show(calendly, row_id, now):
+    """Whether all, some or none of the invitees are marked. Only that word is kept."""
+    row = Meeting.objects.get(id=row_id)
+    invitees = calendly.invitees(row.source_event)
+    marked = sum(1 for invitee in invitees if invitee["no_show"])
+    found = Meeting.NoShow.ALL if invitees and marked == len(invitees) else Meeting.NoShow.SOME if marked else ""
+    Meeting.objects.filter(id=row_id).update(no_show=found, no_show_read_at=now, updated_at=now)
 
 
 def _find(calendly, row_id, listed, now):

@@ -217,6 +217,7 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    "POST api/od/meetings/ended/<uuid:issue_id>/": [{"answer": "later"}],
     # Without a name, so that only the preview saves nothing and answers.
     "PUT api/od/templates/<uuid:template_id>/hidden/": [{"hidden": False}],
     "PATCH api/od/template-schedules/<uuid:schedule_id>/": [{"state": "paused"}, {"ahead_days": 1}],
