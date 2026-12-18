@@ -14,7 +14,7 @@ Added on 2026-12-18. The owner asked that a Meeting's work item show its join li
 - `orgdesk/meetings/panel-section.tsx`, mounted by patch WM1 in `components/issues/issue-detail/sidebar-sections.tsx` after the custom fields, so the item page and the peek view both show it. Not for an archived item.
 - It asks `GET meetings/meta/` once and, when `in_use`, `POST meetings/read/` with the item's ID. An item that is not a Meeting, or that the server leaves out, shows nothing.
 - Plane's `IssueDetailSidebarGroup` titled "Meeting" with `SidebarPropertyListItem` rows: Starts, Ends, the time zone line, Place (or "Phone call"), Join link with "Join" (or the two lines for a link Calendly has not made yet or could not make), Hosts in Calendly, Participants with email, "In your organization" and "Answers", "and N more", and the lines for removed answers and names. Moved and cancelled are one line each at the top, with an icon and Plane's warning and danger colours. A Meeting that follows Calendly ends with "Booked in Calendly. Time, place and participants are changed there."
-- Loading: two skeleton rows. Error: "Could not load the meeting." with "Retry"; Plane's part of the item still works.
+- Loading: nothing. Plane's answer for an item does not say its type, so the section cannot know that the item is a Meeting before the read comes back, and a skeleton would flash on every task. Error: "Could not load the meeting." with "Retry"; Plane's part of the item still works.
 - Texts in `i18n/{en,ar}/meetings.json` under `panel`.
 
 ## TK-441: changing a Meeting by hand

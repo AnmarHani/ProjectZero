@@ -22,6 +22,7 @@ import { StoreContext } from "@/lib/store-context";
 import { meetingEndedService } from "@/orgdesk/services/meeting-ended.service";
 import type { TEndedMeeting } from "@/orgdesk/services/meeting-ended.service";
 import { IssueService } from "@/services/issue";
+import { rangeText } from "./times";
 
 /** What the reader said about a row: two that close the item, and one that stops the question for them. */
 type TAnswered = "done" | "not_held" | "kept";
@@ -46,20 +47,6 @@ const markAsked = (userId: string) => {
     // A browser that keeps nothing asks again on the next page load, which does no harm.
   }
 };
-
-/** "Tue, 15 Dec 2026, 10:00 to 10:30" in the reader's own time zone. */
-const timeText = (meeting: TEndedMeeting, locale: string, timeZone: string): string =>
-  new Intl.DateTimeFormat(locale, {
-    numberingSystem: "latn",
-    calendar: "gregory",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  }).formatRange(new Date(meeting.starts_at), new Date(meeting.ends_at));
 
 /**
  * "Did these meetings take place?" (FR-33.30 to FR-33.34). It asks the server once a session, after sign-in, and opens
@@ -184,7 +171,7 @@ export const OrgdeskMeetingsEndedRoot = observer(function OrgdeskMeetingsEndedRo
                       </a>
                       <span className="flex flex-wrap gap-x-2 text-body-xs-regular text-tertiary">
                         <span>{`${meeting.project_identifier}-${meeting.sequence_id}`}</span>
-                        <span>{timeText(meeting, currentLocale, zone)}</span>
+                        <span>{rangeText(meeting.starts_at, meeting.ends_at, currentLocale, zone)}</span>
                       </span>
                       {meeting.no_show && (
                         <span className="text-body-xs-regular text-warning-primary">

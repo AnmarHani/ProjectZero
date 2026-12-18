@@ -15,5 +15,34 @@
     },
     "not_saved": "That wasn't saved. Check the connection and try again.",
     "more": "{count, plural, one {# more meeting} other {# more meetings}} will be asked about next time."
+  },
+  "panel": {
+    "title": "Meeting",
+    "starts": "Starts",
+    "ends": "Ends",
+    "place": "Place",
+    "join_link": "Join link",
+    "hosts": "Hosts in Calendly",
+    "participants": "Participants",
+    "time_zone": "Times are shown in your time zone, {zone}.",
+    "join": "Join",
+    "link_pending": "The link is not ready yet. Calendly is still creating it.",
+    "link_failed": "Calendly could not create the link. The details are in Calendly.",
+    "phone": "Phone call. The number is in Calendly.",
+    "follows_calendly": "Booked in Calendly. Time, place and participants are changed there.",
+    "moved": "Moved in Calendly on {date}. It was {old}.",
+    "cancelled": {
+      "host": "Cancelled in Calendly on {date} by the host.",
+      "invitee": "Cancelled in Calendly on {date} by the person who booked.",
+      "unknown": "Cancelled in Calendly on {date}.",
+      "reason": "Reason: {reason}"
+    },
+    "answers": "Answers",
+    "inside": "In your organization",
+    "more": "and {count, plural, one {# more} other {# more}}",
+    "nobody": "Nobody else is listed.",
+    "answers_removed": "Answers are removed 30 days after the meeting.",
+    "people_removed": "Names and answers were removed 30 days after the meeting was cancelled.",
+    "not_loaded": "Could not load the meeting."
   }
 }
