@@ -1401,11 +1401,12 @@ A sticky's menu has "Pin". A pinned sticky leaves the Stickies page and floats o
 
 The department's name in the sidebar opens the page; the arrow beside it still opens and closes its branch. The page uses Plane's page header with the department's name and icon, and one column of sections, at most 960 px wide.
 
-- **About:** the text in the person's language, under the header. "Edit" for its managers turns it into one text box per language.
-- **Quick links:** tiles like the Shortcuts on Home (Plane's link block), opening in a new tab. Managers get "Add link" and a drag handle; the editor is the one branding already uses.
-- **Pinned docs:** rows like Plane's page list: the page's name, its project, the last change. "Pin a doc" opens a picker that searches the Pages of the department's projects and lists.
+- **Editing.** "Edit page" in the header, for its managers only, turns About, the quick links and the pinned docs into one form with "Save changes" and "Cancel". They are saved together.
+- **About:** the text in the person's language, under the header. While editing, one text box per language.
+- **Quick links:** rows like the Shortcuts on Home (Plane's link block), opening in a new tab. While editing, the link editor that branding already uses, with "Add link" and buttons that move a link up or down.
+- **Pinned docs:** rows like Plane's page list: the page's name, a lock when only the reader can open it, its project and the last change. While editing, "Pin a doc" opens a search over the Pages of the department's projects and lists, and each pin can be moved up or down or unpinned.
 - **What you can ask for:** the request types the person may submit, as the tiles of the "New request" widget; each opens the New request window on that type.
-- **Places:** the department's folders, projects and lists that the person may open, as in the sidebar.
+- **Projects and lists:** the department's folders, projects and lists that the person may open, in the sidebar's order, each a link.
 - **States.** Nothing added yet, for a manager: "Give people one place to start: add a short description, the links they need and the docs to read first." with the three buttons; for anyone else only the sections with content, or "Nothing here yet." Loading: Plane's skeleton.
 
 ## 9. AI screens (FR-31, FR-32) · mockup 9

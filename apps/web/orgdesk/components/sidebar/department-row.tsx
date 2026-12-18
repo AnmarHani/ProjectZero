@@ -18,7 +18,7 @@ import { useOpenPlace } from "./use-open-place";
 
 const inside = () => "inside" as const;
 
-/** A department in the sidebar. It opens to what this person may open in it. */
+/** A department in the sidebar. Its name opens its home page, and its arrow what this person may open in it. */
 export function DepartmentRow({ department }: { department: TTreeDepartment }) {
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
@@ -26,7 +26,8 @@ export function DepartmentRow({ department }: { department: TTreeDepartment }) {
   const closeOnPhone = useCloseOnPhone();
   const { id, code, label, can, children } = department;
   const pathname = usePathname();
-  const ownPages = `/${workspaceSlug}/departments/${code}/`;
+  const home = `/${workspaceSlug}/departments/${code}`;
+  const ownPages = `${home}/`;
   const { isOpen, setIsOpen } = useOpenPlace(id, pathname.startsWith(ownPages) || holdsPage(children, pathname));
 
   const buildsTypes = can.includes("add_type");
@@ -38,6 +39,8 @@ export function DepartmentRow({ department }: { department: TTreeDepartment }) {
         id={id}
         icon={<Icon icon={HierarchyOutline} />}
         label={label}
+        href={home}
+        isHere={pathname === home}
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
         sideAt={inside}

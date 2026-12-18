@@ -5,7 +5,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { InputField } from "@makeplane/propel/components/input-field";
-import { AddOutline, DeleteOutline } from "@makeplane/propel/icons";
+import { AddOutline, ArrowDownOutline, ArrowUpOutline, DeleteOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { SettingsHeading } from "@/components/settings/heading";
 import type { TLink } from "@/orgdesk/services/branding.service";
@@ -20,6 +20,7 @@ const hasAddress = ({ url }: TLink) => URL.canParse(url) && url.startsWith("http
 /** A row nobody has typed in is not a link. It is left out when the form is saved. */
 export const isBlank = ({ title_en, title_ar, url }: TLink) => !(title_en + title_ar + url).trim();
 export const isComplete = (link: TLink) => hasTitle(link) && hasAddress(link);
+const nameOf = ({ title_en, title_ar }: TLink, index: number) => title_en || title_ar || index + 1;
 
 type Props = {
   title: string;
@@ -30,15 +31,33 @@ type Props = {
   showsProblems: boolean;
   /** Whether the Translate button filled in this title and nobody has changed it since. */
   proposed?: (index: number, side: TSide) => boolean;
+  /** How many links there may be. */
+  most?: number;
+  /** Each link can be moved up and down. */
+  isOrdered?: boolean;
 };
 
 /** Links with a title in English, in Arabic or in both, in the order people see them. */
-export function LinkListEditor({ title, description, links, onChange, showsProblems, proposed }: Props) {
+export function LinkListEditor({
+  title,
+  description,
+  links,
+  onChange,
+  showsProblems,
+  proposed,
+  most = MOST,
+  isOrdered,
+}: Props) {
   const { t } = useTranslation();
   const mark = (index: number, side: TSide) => (proposed?.(index, side) ? t("od-ai:fill.proposed") : undefined);
   const id = useId();
   const change = (index: number, values: Partial<TLink>) =>
     onChange(links.map((link, at) => (at === index ? { ...link, ...values } : link)));
+  const move = (index: number, by: -1 | 1) => {
+    const moved = [...links];
+    [moved[index], moved[index + by]] = [moved[index + by], moved[index]];
+    onChange(moved);
+  };
 
   return (
     <section className="flex flex-col gap-4" aria-labelledby={id}>
@@ -54,7 +73,7 @@ export function LinkListEditor({ title, description, links, onChange, showsProbl
             icon={<AddOutline />}
             label={t("od-branding:links.add")}
             onClick={() => onChange([...links, EMPTY])}
-            disabled={links.length >= MOST}
+            disabled={links.length >= most}
           />
         }
       />
@@ -102,12 +121,32 @@ export function LinkListEditor({ title, description, links, onChange, showsProbl
                     error={isChecked && !hasAddress(link) ? t("od-branding:links.address_needed") : undefined}
                   />
                 </div>
-                <div className="pt-6">
+                <div className="flex pt-6">
+                  {isOrdered && (
+                    <>
+                      <IconButton
+                        variant="ghost"
+                        size="md"
+                        icon={<Icon icon={ArrowUpOutline} />}
+                        aria-label={t("od-branding:links.move_up", { title: nameOf(link, index) })}
+                        disabled={index === 0}
+                        onClick={() => move(index, -1)}
+                      />
+                      <IconButton
+                        variant="ghost"
+                        size="md"
+                        icon={<Icon icon={ArrowDownOutline} />}
+                        aria-label={t("od-branding:links.move_down", { title: nameOf(link, index) })}
+                        disabled={index === links.length - 1}
+                        onClick={() => move(index, 1)}
+                      />
+                    </>
+                  )}
                   <IconButton
                     variant="ghost"
                     size="md"
                     icon={<Icon icon={DeleteOutline} />}
-                    aria-label={t("od-branding:links.remove", { title: link.title_en || link.title_ar || index + 1 })}
+                    aria-label={t("od-branding:links.remove", { title: nameOf(link, index) })}
                     onClick={() => onChange(links.filter((_, at) => at !== index))}
                   />
                 </div>

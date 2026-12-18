@@ -21,6 +21,46 @@ type Props = {
   children: (department: TDepartment) => ReactNode;
 };
 
+/** The header of a department's pages: its name, then the path below it. */
+export function DepartmentHeader({
+  label,
+  path = [],
+  actions,
+}: {
+  label: string;
+  path?: Props["path"];
+  actions?: ReactNode;
+}) {
+  return (
+    <AppHeader
+      header={
+        <Header>
+          <Header.LeftItem>
+            <Breadcrumbs>
+              <Breadcrumbs.Item
+                component={
+                  <BreadcrumbLink
+                    label={label}
+                    icon={<HierarchyOutline className="size-4 text-tertiary" />}
+                    isLast={path.length === 0}
+                  />
+                }
+              />
+              {path.map(({ label: part, href }, index) => (
+                <Breadcrumbs.Item
+                  key={part}
+                  component={<BreadcrumbLink label={part} href={href} isLast={index === path.length - 1} />}
+                />
+              ))}
+            </Breadcrumbs>
+          </Header.LeftItem>
+          {actions && <Header.RightItem>{actions}</Header.RightItem>}
+        </Header>
+      }
+    />
+  );
+}
+
 /** A page below a department. A wrong code and somebody else's department look the same. */
 export function DepartmentPage({ code, path, actions, children }: Props) {
   const { me } = useAccess();
@@ -29,31 +69,7 @@ export function DepartmentPage({ code, path, actions, children }: Props) {
   if (!department) return <NotFound />;
   return (
     <>
-      <AppHeader
-        header={
-          <Header>
-            <Header.LeftItem>
-              <Breadcrumbs>
-                <Breadcrumbs.Item
-                  component={
-                    <BreadcrumbLink
-                      label={department.name.label}
-                      icon={<HierarchyOutline className="size-4 text-tertiary" />}
-                    />
-                  }
-                />
-                {path.map(({ label, href }, index) => (
-                  <Breadcrumbs.Item
-                    key={label}
-                    component={<BreadcrumbLink label={label} href={href} isLast={index === path.length - 1} />}
-                  />
-                ))}
-              </Breadcrumbs>
-            </Header.LeftItem>
-            {actions && <Header.RightItem>{actions(department)}</Header.RightItem>}
-          </Header>
-        }
-      />
+      <DepartmentHeader label={department.name.label} path={path} actions={actions?.(department)} />
       <ContentWrapper>{children(department)}</ContentWrapper>
     </>
   );

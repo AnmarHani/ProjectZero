@@ -25,7 +25,7 @@ type Props = {
   id: string;
   icon: ReactNode;
   label: string;
-  /** The page of the row. A row without one opens to what is in it. */
+  /** The page of the row. A row without one opens to what is in it; with one, only its arrow does. */
   href?: string;
   isHere?: boolean;
   isOpen?: boolean;
@@ -123,8 +123,13 @@ export function PlaceRow({ id, icon, label, href, isHere, isOpen, onToggle, isDr
         )}
         <div className={cn("shrink-0 items-center gap-1 text-placeholder", ON_ROW)}>{children}</div>
         {onToggle && (
-          // The row itself does the same for the keyboard and for screen readers.
-          <ListItemDisclosureTrigger tabIndex={-1} aria-hidden="true" onClick={onToggle}>
+          <ListItemDisclosureTrigger
+            // A row without a page of its own does the same for the keyboard and for screen readers.
+            {...(href
+              ? { "aria-expanded": isOpen, "aria-label": t("od-shell:navigation.contents_of", { name: label }) }
+              : { tabIndex: -1, "aria-hidden": true })}
+            onClick={onToggle}
+          >
             <ChevronRightOutline
               className={cn(
                 "size-3.5 text-placeholder transition-transform rtl:-scale-x-100",

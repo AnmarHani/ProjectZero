@@ -17,6 +17,7 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/profile/:userId/approvals", "./(orgdesk)/your-work/approvals/page.tsx"),
           route(":workspaceSlug/profile/:userId/drafts", "./(orgdesk)/your-work/drafts/page.tsx"),
         ]),
+        route(":workspaceSlug/departments/:code", "./(orgdesk)/departments/home/page.tsx"),
         route(":workspaceSlug/departments/:code/request-types", "./(orgdesk)/departments/request-types/page.tsx"),
         route(
           ":workspaceSlug/departments/:code/request-types/:typeId",
