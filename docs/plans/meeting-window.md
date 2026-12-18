@@ -14,3 +14,4 @@
 - Save checks the block like the custom fields: what is wrong shows under its input and Plane's Save does nothing. After Plane has made the item, `PUT items/{id}/meeting/` makes it a Meeting. If that fails, the toast "The work item was created. Its meeting time was not saved." with "Open", as the custom fields do.
 - A draft has no Meeting: Plane's drafts are another table. "Create more" keeps "Meeting" chosen and empties the block.
 - Patch WM3: `components/issues/issue-modal/provider.tsx` (the block's state and its check and save beside the custom fields') and `form.tsx` (title, switch, block).
+- Built as `orgdesk/meetings/window-meeting.tsx`, with the inputs in `orgdesk/meetings/inputs.tsx` for both forms. Propel has no segmented control, so the switch is its contained tabs, as the language switch of the request type builder. One line is not in the design's table and was added: "What to create", the switch's name for screen readers.

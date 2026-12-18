@@ -129,5 +129,13 @@
     "linking": "Linking",
     "unlink": "Remove link",
     "unlinking": "Removing the link"
+  },
+  "window": {
+    "kind": "What to create",
+    "work_item": "Work item",
+    "meeting": "Meeting",
+    "title": "New meeting",
+    "not_saved": "The work item was created. Its meeting time was not saved.",
+    "open": "Open"
   }
 }

@@ -13,6 +13,9 @@ import { IssueModalContext } from "@/components/issues/issue-modal/context";
 // hooks
 import { useUser } from "@/hooks/store/user/user-user";
 import { useModalValues } from "@/orgdesk/components/item-fields/use-modal-values"; // ORGDESK-PATCH(W12)
+// ORGDESK-PATCH(WM3) begin
+import { OrgdeskWindowMeetingProvider, useWindowMeeting, withMeeting } from "@/orgdesk/meetings/window-meeting";
+// ORGDESK-PATCH(WM3) end
 
 export type TIssueModalProviderProps = {
   templateId?: string;
@@ -28,6 +31,7 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
   // store hooks
   const { projectsWithCreatePermissions } = useUser();
   const customFields = useModalValues(dataForPreload); // ORGDESK-PATCH(W12)
+  const meeting = useWindowMeeting(dataForPreload); // ORGDESK-PATCH(WM3)
   // derived values
   const projectIdsWithCreatePermissions = Object.keys(projectsWithCreatePermissions ?? {});
 
@@ -54,10 +58,10 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         handleTemplateChange: () => Promise.resolve(),
         handleConvert: () => Promise.resolve(),
         handleCreateSubWorkItem: () => Promise.resolve(),
-        ...customFields, // ORGDESK-PATCH(W12)
+        ...withMeeting(customFields, meeting), // ORGDESK-PATCH(W12, WM3)
       }}
     >
-      {children}
+      <OrgdeskWindowMeetingProvider value={meeting}>{children}</OrgdeskWindowMeetingProvider> {/* ORGDESK-PATCH(WM3) */}
     </IssueModalContext.Provider>
   );
 });

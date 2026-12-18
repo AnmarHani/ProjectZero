@@ -44,6 +44,21 @@ export const draftOf = (meeting: TMeeting): TDraft => ({
   people: meeting.people.map(({ name, email }) => ({ key: newKey(), name, email })),
 });
 
+/** An empty draft, for a Meeting that does not exist yet. */
+export const emptyDraft = (): TDraft => ({ starts_at: null, ends_at: null, place: "", join_url: "", people: [] });
+
+/** What is sent to the server, trimmed. Null while a time is missing. */
+export function inputOf(draft: TDraft): TMeetingInput | null {
+  if (!draft.starts_at || !draft.ends_at) return null;
+  return {
+    starts_at: draft.starts_at,
+    ends_at: draft.ends_at,
+    place: draft.place.trim(),
+    join_url: draft.join_url.trim(),
+    people: draft.people.map(({ name, email }) => ({ name: name.trim(), email: email.trim() })),
+  };
+}
+
 /** What the server would refuse, found before it is asked. It has the last word. */
 export function problemsOf(draft: TDraft): TProblems {
   const found: TProblems = { person: {} };

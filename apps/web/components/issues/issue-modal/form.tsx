@@ -53,6 +53,9 @@ import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
 import { OrgdeskModalFields } from "@/orgdesk/components/item-fields/modal-fields"; // ORGDESK-PATCH(W12)
+// ORGDESK-PATCH(WM3) begin
+import { OrgdeskMeetingSwitch, OrgdeskWindowMeeting, OrgdeskWindowTitle } from "@/orgdesk/meetings/window-meeting";
+// ORGDESK-PATCH(WM3) end
 // ORGDESK-PATCH(W5) begin
 import { OrgdeskNewWork } from "@/orgdesk/components/requests/new-request/new-work";
 import { isForSomethingNew, useNewWork } from "@/orgdesk/components/requests/new-request/use-new-work";
@@ -383,7 +386,10 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
           <DialogMain render={work.isProject ? undefined : <div className="shrink-0 pb-0" />}>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{work.isProject ? modalTitle : work.heading}</DialogTitle>
+                <DialogTitle>
+                  {/* ORGDESK-PATCH(WM3): "New meeting" */}
+                  {work.isProject ? <OrgdeskWindowTitle projectId={projectId} title={modalTitle} /> : work.heading}
+                </DialogTitle>
               </DialogHeading>
               <div className="flex items-center justify-between">
                 {/* ORGDESK-PATCH(W5) begin */}
@@ -394,6 +400,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     handleFormChange={handleFormChange}
                     work={work}
                   />
+                  {work.isProject && <OrgdeskMeetingSwitch projectId={projectId} /> /* ORGDESK-PATCH(WM3) */}
                   {/* ORGDESK-PATCH(W5) end */}
                 </div>
               </div>
@@ -447,6 +454,7 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
               />
               {/* ORGDESK-PATCH(W12): they scroll with the description, so that the buttons stay in view */}
               <OrgdeskModalFields projectId={projectId} item={data} isDraft={isDraft} />
+              <OrgdeskWindowMeeting projectId={projectId} disabled={isSubmitting} /> {/* ORGDESK-PATCH(WM3) */}
             </DialogBody>
             <div hidden={!work.isProject /* ORGDESK-PATCH(W5) */} className="shrink-0">
               <IssueDefaultProperties
