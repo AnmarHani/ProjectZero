@@ -25,7 +25,12 @@ def read_for(user_id, issue_ids):
     visible = {}
     for project_id in {project_id for _, project_id in items}:
         visible |= field_access.visible_fields(user_id, {PROJECT: project_id})
-    found = values.read([id for id, _ in items], visible)
+    return shown(user_id, values.read([id for id, _ in items], visible), visible)
+
+
+def shown(user_id, found, visible):
+    """What `values.read` found, as the person sees it: a related item that they may not open is private, and a file
+    that was deleted from the item is missing. `visible` holds the fields that `found` was read for."""
 
     def ids_of(field_type):
         return {
@@ -34,7 +39,7 @@ def read_for(user_id, issue_ids):
 
     related, files = _related(user_id, ids_of("relation")), _files(ids_of("file"))
 
-    def shown(field_id, value):
+    def one(field_id, value):
         match visible[field_id].type:
             case "relation":
                 return related.get(value, {"private": True})
@@ -43,7 +48,7 @@ def read_for(user_id, issue_ids):
         return value
 
     return {
-        issue_id: {id: value for id, stored in each.items() if (value := shown(id, stored)) is not None}
+        issue_id: {id: value for id, stored in each.items() if (value := one(id, stored)) is not None}
         for issue_id, each in found.items()
     }
 

@@ -15,7 +15,10 @@ from orgdesk.core import jobs, notify
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import not_found_response
 from orgdesk.core.job_models import Job
-from orgdesk.items import second_names
+from orgdesk.items import second_names, values
+from orgdesk.items.field_models import Field, FieldOption, FieldRole
+from orgdesk.items.meeting_models import Meeting
+from orgdesk.org import roles
 from orgdesk.org.models import Grant, ItemAccess
 from orgdesk.req import queues
 from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
@@ -224,7 +227,14 @@ def test_what_is_shown(huda, mona, item, contents):
     assert file["attributes"]["name"] == "contract.pdf" and "X-Amz-Signature=" in file["asset_url"]
     until = ItemAccess.objects.get().expires_at.isoformat().replace("+00:00", "Z")
     access = {"reason": REASON, "expires_at": until}
-    assert shown["od"] == {"number": "WEB-1", "read_only": True, "access": access}
+    assert shown["od"] == {
+        "number": "WEB-1",
+        "read_only": True,
+        "access": access,
+        "fields": [],
+        "values": {},
+        "meeting": None,
+    }
     assert "Project WEB" not in response.content.decode(), "the project itself stays closed"
 
 
@@ -403,3 +413,112 @@ def test_the_log_shows_it_in_full_to_who_may_open_the_item_only(huda, mona, make
     assert [(each["redacted"], "reason" in each, "actor" in each) for each in log(another)] == [
         (True, False, False)
     ] * 2
+
+
+@pytest.fixture
+def fill(web, item):
+    """`fill("text", "Signed in May")` gives the item a value of a new field of its project and returns the field."""
+
+    def make(type, value, name=None, view=None, project=web, options=()):
+        field = Field.objects.create(
+            scope_type="project", project=project, type=type, name_en=name or type, name_ar=f"{name or type} ar"
+        )
+        made = [FieldOption.objects.create(field=field, name_en=each, color="#123456") for each in options]
+        if view:
+            FieldRole.objects.create(field=field, role=roles.builtin(view), can_view=True)
+        if value is not None:
+            raw = str(made[0].id) if made else value
+            question = {"field_id": str(field.id), "type": type, "required": False}
+            values.set(
+                item.id,
+                {str(field.id): raw},
+                [{**question, "options": [{"id": o.id} for o in made]}],
+                check_required=False,
+            )
+        return field
+
+    return make
+
+
+@pytest.mark.fr("FR-08.3")
+def test_its_custom_fields_are_shown_with_their_names(huda, mona, web, item, project, contents, fill):
+    other = Issue.objects.create(name="Payroll run", project=project("SEC"))
+    signed = fill("text", "Signed in May", name="Signed")
+    stage = fill("dropdown", "x", name="Stage", options=("Review",))
+    owner = fill("person", str(mona.id), name="Owner")
+    paper = fill("file", str(FileAsset.objects.get(is_uploaded=True).id), name="Paper")
+    blocked = fill("relation", str(other.id), name="Waits for")
+    fill("text", "4,500", name="Salary band", view="project_manager")
+    fill("text", None, name="Never filled")
+    ask = caller(huda)
+    ask("POST", OPEN, {"reason": REASON})
+    response = ask("GET", WEB_1)
+    shown, text = response.json()["od"], response.content.decode()
+
+    assert [(each["id"], each["name"]["en"], each["can_edit"]) for each in shown["fields"]] == [
+        (str(field.id), field.name_en, False) for field in (signed, stage, owner, paper, blocked)
+    ]
+    [option] = next(each for each in shown["fields"] if each["name"]["en"] == "Stage")["options"]
+    assert (option["label"]["en"], option["color"]) == ("Review", "#123456")
+    assert shown["values"] == {
+        str(signed.id): "Signed in May",
+        str(stage.id): option["id"],
+        str(owner.id): str(mona.id),
+        str(paper.id): {"id": str(FileAsset.objects.get(is_uploaded=True).id), "name": "contract.pdf", "size": 1200},
+        str(blocked.id): {"private": True},
+    }
+    for hidden in ("Salary band", "4,500", "Never filled", "Payroll run", str(other.id), "SEC-1"):
+        assert hidden not in text
+    assert caller(huda)("POST", "items/values/read/", {"ids": [str(item.id)]}).json()["values"] == {}, (
+        "the values are lent with the page alone"
+    )
+
+    seen = caller(mona)("GET", WEB_1).json()["od"]
+    assert "Salary band" in {each["name"]["en"] for each in seen["fields"]}, "she manages the project"
+    assert not any(each["can_edit"] for each in seen["fields"]), "the page changes nothing"
+
+
+def test_its_meeting_is_shown(huda, mona, item):
+    now = timezone.now().replace(microsecond=0)
+    person = {
+        "kind": "invitee",
+        "name": "Lina",
+        "email": "lina@acme.example",
+        "user_id": None,
+        "answers": [{"question": "Topic", "answer": "The contract"}],
+    }
+    Meeting.objects.create(
+        issue=item,
+        starts_at=now,
+        ends_at=now + timedelta(minutes=30),
+        place_kind="online",
+        place="Zoom",
+        join_url="https://example.com/join",
+        hosts=[{"name": "Mona", "user_id": str(mona.id)}],
+        people=[person],
+        more_people=2,
+    )
+    ask = caller(huda)
+    assert ask("GET", WEB_1).status_code == 404
+    ask("POST", OPEN, {"reason": REASON})
+    meeting = ask("GET", WEB_1).json()["od"]["meeting"]
+
+    assert meeting == {
+        "item_id": str(item.id),
+        "starts_at": now.isoformat().replace("+00:00", "Z"),
+        "ends_at": (now + timedelta(minutes=30)).isoformat().replace("+00:00", "Z"),
+        "place_kind": "online",
+        "place": "Zoom",
+        "join_url": "https://example.com/join",
+        "hosts": [{"name": "Mona", "user_id": str(mona.id)}],
+        "people": [person],
+        "more_people": 2,
+        "moved": None,
+        "cancelled": None,
+        "emptied": "",
+        "can_edit": False,
+    }
+    assert caller(mona)("GET", WEB_1).json()["od"]["meeting"]["can_edit"] is False, "the page changes nothing"
+
+    with freeze_time(ItemAccess.objects.get().expires_at):
+        assert answer(ask("GET", WEB_1)) == not_found(), "it goes with the access"

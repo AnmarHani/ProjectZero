@@ -59,6 +59,8 @@ class ItemView(OdAPIView):
         if not issue or not (lent or access.can_open(request.user.id, issue.id)):
             raise NotFound()
         files = _files(request, issue, lent and lent.expires_at)
+        # What `orgdesk.items` keeps of the item. It is read only here for an item that is lent out.
+        fields = hooks.call("item_page_fields", request.user.id, issue, default={"fields": [], "values": {}})
         item = _item(request.user, issue) | {
             "issue_attachments": files,
             "attachment_count": len(files),
@@ -75,6 +77,8 @@ class ItemView(OdAPIView):
                 "read_only": True,
                 # None for who may open the item in Plane as well.
                 "access": lent and {"reason": lent.reason, "expires_at": lent.expires_at},
+                **fields,
+                "meeting": hooks.call("item_page_meeting", issue),
             },
         }
         return Response(item)

@@ -323,6 +323,7 @@ COUNT_ROUTES = {
     ("manager_who_approves", "GET api/od/tree/"): _MANAGES,
     ("manager_of_department_a", "DELETE api/od/folders/<uuid:folder_id>/"): _HOLDS_A_PROJECT,
     ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
+    ("member_of_another_project", "GET api/od/items/<str:number>/"): _PRIVATE_ITEM,
     ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,
     ("approver", "GET api/od/me/approvals/"): _IS_ASKED,
     ("approver", "GET api/od/me/work-tabs/"): _IS_ASKED,

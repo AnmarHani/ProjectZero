@@ -42,6 +42,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { dateAndTime } from "@/orgdesk/i18n/dates";
 import { labelName, stateName } from "@/orgdesk/i18n/state-name";
 import type { TReadOnlyItem } from "@/orgdesk/services/emergency.service";
+import { ItemFields, ItemMeeting } from "./item-parts";
 
 type Props = { item: TReadOnlyItem };
 
@@ -195,6 +196,8 @@ const Properties = observer(function Properties({ item }: Props) {
         {creator && row(UserOutline, t("common.created_by"), <bdi>{creator}</bdi>)}
         {row(CreatedAtOutline, t("common.created_on"), dateAndTime(item.created_at))}
       </div>
+      <ItemFields item={item} />
+      <ItemMeeting item={item} />
     </aside>
   );
 });

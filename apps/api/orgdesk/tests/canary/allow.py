@@ -93,6 +93,20 @@ NAMED_THERE = {
         "item_a: file name",
         "item_a: file address",
         "item_a: history",
+        # Its custom field values, each with the field's name. Not the field that is limited to some roles.
+        "field_open: custom field, name_en",
+        "field_open: custom field, name_ar",
+        "field_open: custom field, help_en",
+        "field_open: custom field, help_ar",
+        "field_open: custom field, value",
+        # Its Meeting.
+        "item_a: meeting_place",
+        "item_a: meeting_link",
+        "item_a: meeting_reason",
+        "item_a: meeting_person, host",
+        "item_a: meeting_person, name",
+        "item_a: meeting_person, address",
+        "item_a: meeting_person, answer",
     },
 }
 
