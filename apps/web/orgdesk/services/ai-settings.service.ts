@@ -15,6 +15,14 @@ export type TAiReport = {
   first_word_seconds: number | null;
   words_per_second: number | null;
   proposal_readable: boolean | null;
+  /** How fast a plan is written; "unknown" when the server did not answer. */
+  band: "fast" | "usable" | "slow" | "unknown";
+  plan_seconds: number | null;
+  /** From the server's own description, when it gives one. */
+  context_tokens: number | null;
+  slots: number | null;
+  /** About how many short lines the model reads at once. */
+  lines: number | null;
   explanation: string | null;
   at: string;
 };

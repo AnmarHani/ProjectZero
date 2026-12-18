@@ -8,6 +8,7 @@ import { useTranslation } from "@plane/i18n";
 import { aiSettingsService } from "@/orgdesk/services/ai-settings.service";
 import type { TAiReport, TAiServer } from "@/orgdesk/services/ai-settings.service";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
+import { whatItMeans } from "./test-meaning";
 
 type TRunning = { seconds: number; position: number; hasAnswered: boolean };
 
@@ -83,6 +84,7 @@ export function ConnectionTest({ server, lastReport, onReport }: Props) {
 
 function Report({ report }: { report: TAiReport }) {
   const { t } = useTranslation();
+  const meaning = whatItMeans(report, t);
   const { model, first_word_seconds, words_per_second, explanation, at } = report;
   const speed =
     first_word_seconds !== null &&
@@ -99,6 +101,9 @@ function Report({ report }: { report: TAiReport }) {
       description={
         <span className="flex flex-col gap-1">
           {speed && <span>{speed}</span>}
+          {meaning.map((sentence) => (
+            <span key={sentence}>{sentence}</span>
+          ))}
           {explanation && <span>{explanation}</span>}
           <span>{t("od-ai-settings:test.at", { time: format(new Date(at), "PP p") })}</span>
         </span>

@@ -217,10 +217,10 @@ def test_how_fast_it_is_and_whether_it_keeps_a_form(try_out, fake_ai):
 
     fake_ai.props = {"default_generation_settings": {"n_ctx": 4096, "params": {}}, "total_slots": 4, "x": "SECRET"}
     report = try_out()[-1][1]
-    assert (report["context_tokens"], report["slots"]) == (4096, 4)
+    assert (report["context_tokens"], report["slots"], report["lines"]) == (4096, 4, 20)
     fake_ai.props = {"default_generation_settings": "SECRET", "total_slots": "SECRET"}
     report = try_out()[-1][1]
-    assert (report["context_tokens"], report["slots"]) == (None, None)
+    assert (report["context_tokens"], report["slots"], report["lines"]) == (None, None, None)
 
 
 @pytest.mark.fr("FR-34.46")

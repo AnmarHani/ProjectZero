@@ -36,6 +36,11 @@
     "works": "{model} works",
     "failed": "The test failed",
     "speed": "The first word came after {first} s, then {speed} words a second.",
+    "plan_seconds": "A plan of five actions takes about {seconds, plural, one {# second} other {# seconds}} on this server.",
+    "plan_minutes": "A plan of five actions takes about {minutes, plural, one {# minute} other {# minutes}} on this server.",
+    "plan_slow": "A plan of five actions takes about {minutes, plural, one {# minute} other {# minutes}} on this server. People can go on working and are told when it is ready.",
+    "reading": "The model reads {tokens, number} tokens at once: about {lines, plural, one {# short line} other {# short lines}}.",
+    "people": "It serves {count, plural, one {# person} other {# people}} at the same time. The others wait in line.",
     "at": "Tested {time}"
   },
   "foot": "Changes on this page go to the audit log. The text people send to the AI is not stored or logged."

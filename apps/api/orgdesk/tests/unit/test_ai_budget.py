@@ -3,6 +3,7 @@
 import pytest
 
 from orgdesk.ai import prompts
+from orgdesk.ai.assistant import sources
 from orgdesk.ai.budget import INSTRUCTION_TOKENS, answer_tokens, cut, estimate
 from orgdesk.core.errors import Invalid
 
@@ -91,3 +92,9 @@ def test_without_a_text_the_instruction_is_the_request():
     task, sent = prompts.build("custom", "", "اكتب قائمة")
     assert sent == "اكتب قائمة"
     assert sent not in task and "المطلوب" in task
+
+
+@pytest.mark.fr("FR-34.46")
+@pytest.mark.parametrize("context, lines", [(None, None), (0, None), (2048, 10), (4096, 20), (131072, 20)])
+def test_the_short_lines_that_the_model_reads_at_once(context, lines):
+    assert sources.fit(context) == lines
