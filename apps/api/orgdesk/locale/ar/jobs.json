@@ -13,6 +13,7 @@
   "kind.items.changed": "تغييرات عناصر العمل، للمعادلات والأتمتة",
   "kind.org.person_left": "متابعة بعد تعطيل حساب",
   "kind.emergency_access.expire": "انتهاء وصول طارئ",
+  "kind.meetings.tick": "صيانة الاجتماعات",
   "kind.req.close_resolved": "إغلاق الطلبات المحلولة",
   "kind.email": "رسالة بريد",
   "kind.export": "تصدير",

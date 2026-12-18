@@ -13,6 +13,7 @@
   "kind.items.changed": "Changes to work items, for formulas and automation",
   "kind.org.person_left": "Follow-up to a deactivation",
   "kind.emergency_access.expire": "End of an emergency access",
+  "kind.meetings.tick": "Upkeep of meetings",
   "kind.req.close_resolved": "Closing of resolved requests",
   "kind.email": "Email",
   "kind.export": "Export",
