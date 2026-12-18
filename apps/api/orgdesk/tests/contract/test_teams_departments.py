@@ -84,7 +84,7 @@ def test_a_team_from_first_to_last(call, allow, sara):
         assert call("POST", f"{address}members/", {"person": str(sara.id)}).status_code == 204
     member = {"id": str(sara.id), "display_name": "Sara", "is_lead": False}
     assert call("GET", f"{address}members/").json()["results"] == [member]
-    assert call("GET", "teams/").json()["results"] == [renamed | {"member_count": 1}]
+    assert call("GET", "teams/").json()["results"] == [renamed | {"member_count": 1, "leads": []}]
 
     for _ in range(2):
         assert call("DELETE", f"{address}members/", {"person": str(sara.id)}).status_code == 204

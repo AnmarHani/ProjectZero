@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 from django.db.models import Exists, OuterRef, Prefetch
+from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.permissions import SAFE_METHODS
@@ -28,6 +29,16 @@ class TeamRow(TeamName):
     member_count = serializers.IntegerField(read_only=True)
     # Whether a signed-in person may ask to join it (FR-03.16).
     can_ask = serializers.BooleanField(read_only=True)
+
+
+class Person(serializers.Serializer):
+    id = serializers.UUIDField(source="user_id")
+    display_name = serializers.CharField(source="user.display_name")
+
+
+class TeamWithLeads(TeamRow):
+    # Who leads it, for the list of teams (FR-03.10). Who may ask to join learns only its name and size.
+    leads = Person(many=True, source="lead_rows")
 
 
 class OwnTeam(TeamRow):
@@ -83,8 +94,10 @@ class TeamsView(BasePaginator, OdAPIView):
     access_rule = "custom"
 
     def get(self, request):
-        rows = _rows(teams.which(request.user.id, teams.SEE))
-        return self.paginate(request, queryset=rows, on_results=lambda rows: TeamRow(rows, many=True).data)
+        leads = TeamMember.objects.filter(is_lead=True, user__in=people.active()).select_related("user")
+        leads = Prefetch("members", leads.order_by(Lower("user__display_name"), "user"), to_attr="lead_rows")
+        rows = _rows(teams.which(request.user.id, teams.SEE)).prefetch_related(leads)
+        return self.paginate(request, queryset=rows, on_results=lambda rows: TeamWithLeads(rows, many=True).data)
 
     def post(self, request):
         body = NewTeam(data=request.data)

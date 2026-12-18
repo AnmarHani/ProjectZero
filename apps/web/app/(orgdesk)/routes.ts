@@ -5,6 +5,8 @@ import type { RouteConfigEntry } from "@react-router/dev/routes";
 
 /** Pages that Plane does not have. Naming Plane's own layouts puts a page inside them, see `mergeRoutes`. */
 export const orgdeskRoutes: RouteConfigEntry[] = [
+  // Behind a team's invite link, before or after sign-in.
+  layout("./(home)/layout.tsx", [route("join/:token", "./(orgdesk)/join/page.tsx")]),
   layout("./(all)/layout.tsx", [
     layout("./(all)/[workspaceSlug]/layout.tsx", [
       layout("./(all)/[workspaceSlug]/(projects)/layout.tsx", [
@@ -21,6 +23,8 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
           "./(orgdesk)/departments/request-types/type/page.tsx"
         ),
         route(":workspaceSlug/item-view/:number", "./(orgdesk)/item-view/page.tsx"),
+        route(":workspaceSlug/teams", "./(orgdesk)/teams/page.tsx"),
+        route(":workspaceSlug/teams/:teamId", "./(orgdesk)/teams/team/page.tsx"),
         // For trying the grid of a dashboard by hand. No page links to it.
         route(":workspaceSlug/dashboard-grid", "./(orgdesk)/dashboard-grid/page.tsx"),
       ]),

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
@@ -24,12 +25,16 @@ import { useAccess } from "@/orgdesk/store/use-access";
 import { UnitForm } from "./unit-form";
 import { UnitMembers } from "./unit-members";
 
+const NAME_CLASS =
+  "max-w-md truncate rounded-xs text-body-xs-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong";
+
 const matches = ({ name, code = "" }: TUnit, query: string) =>
   [name.en, name.ar, code].some((text) => text.toLowerCase().includes(query.trim().toLowerCase()));
 
 /** The table of all departments or all teams. A row opens its members. */
 export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
+  const { workspaceSlug } = useParams();
   const { can } = useAccess();
   const reloadTree = useReloadTree();
   const { data: units, error, mutate } = useSWR(["od-units", kind], () => unitService.list(kind));
@@ -64,16 +69,35 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
     {
       key: "name",
       content: t("name"),
-      tdRender: (unit) => (
-        <button
-          type="button"
-          onClick={() => setOpenId(unit.id)}
-          className="max-w-md cursor-pointer truncate rounded-xs text-start text-body-xs-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent-strong"
-        >
-          <bdi>{unit.name.label}</bdi>
-        </button>
-      ),
+      tdRender: (unit) =>
+        // A team has a page of its own (FR-03), a department its panel here.
+        kind === "teams" ? (
+          <Link href={`/${workspaceSlug?.toString()}/teams/${unit.id}`} className={`block ${NAME_CLASS}`}>
+            <bdi>{unit.name.label}</bdi>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setOpenId(unit.id)}
+            className={`cursor-pointer text-start ${NAME_CLASS}`}
+          >
+            <bdi>{unit.name.label}</bdi>
+          </button>
+        ),
     },
+    ...(kind === "teams"
+      ? [
+          {
+            key: "department",
+            content: t("od-units:department"),
+            tdRender: (unit: TUnit) => (
+              <span className="text-body-xs-regular text-secondary">
+                {unit.department ? <bdi>{unit.department.name.label}</bdi> : t("od-teams:organization")}
+              </span>
+            ),
+          },
+        ]
+      : []),
     ...(kind === "departments"
       ? [
           {
@@ -88,6 +112,25 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
       content: t("members"),
       tdRender: (unit) => <span className="text-body-xs-regular text-secondary">{unit.member_count}</span>,
     },
+    ...(kind === "teams"
+      ? [
+          {
+            key: "leads",
+            content: t("od-units:leads"),
+            tdRender: (unit: TUnit) => (
+              <span className="block max-w-xs truncate text-body-xs-regular text-secondary">
+                {unit.leads?.length ? (
+                  <bdi>
+                    {new Intl.ListFormat(currentLocale).format(unit.leads.map(({ display_name }) => display_name))}
+                  </bdi>
+                ) : (
+                  <span className="text-tertiary">{t("od-units:no_lead")}</span>
+                )}
+              </span>
+            ),
+          },
+        ]
+      : []),
     ...(canManage
       ? [
           {
