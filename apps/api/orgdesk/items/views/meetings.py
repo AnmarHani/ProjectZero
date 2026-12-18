@@ -36,3 +36,12 @@ class ReadMeetingsView(OdAPIView):
             raise Invalid("too_many_ids", {"limit": MOST_ITEMS}, message_key="meetings.too_many_ids")
         found = meetings.read_for(request.user.id, set(ids))
         return Response({"meetings": {str(id): meeting for id, meeting in found.items()}})
+
+
+class ItemMeetingView(OdAPIView):
+    """Makes a work item a Meeting, or changes its time, place, join link and participants (FR-33.3)."""
+
+    access_rule = "custom"
+
+    def put(self, request, issue_id):
+        return Response(meetings.write(request.user, issue_id, request.data))

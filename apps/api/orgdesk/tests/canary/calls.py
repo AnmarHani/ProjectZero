@@ -188,6 +188,9 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    "PUT api/od/items/<uuid:issue_id>/meeting/": [
+        {"starts_at": "2027-01-10T09:00:00Z", "ends_at": "2027-01-10T10:00:00Z", "people": [{"name": "x"}]}
+    ],
     "POST api/od/approvals/<uuid:assignment_id>/decide/": [
         {"decision": "approve"},
         {"decision": "send_back", "comment": "x"},
