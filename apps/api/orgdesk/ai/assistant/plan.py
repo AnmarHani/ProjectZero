@@ -61,7 +61,7 @@ def _create(user, step, lines, place, own):
     if (priority := step.get("priority", "").lower()) in prompts.PRIORITIES:
         found.put("priority", priority)
     if word := step.get("due"):
-        day = dates.read(word, dates.today())
+        day = dates.read(word, dates.today(user))
         found.put("target_date" if place else "due_on", day and day.isoformat(), None if day else "not_a_date", word)
     _put_status(found, step.get("status"), place)
     _put_people_and_labels(found, user, step, place, own)

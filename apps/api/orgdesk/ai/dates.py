@@ -6,12 +6,9 @@ is not read: nobody notices a wrong date."""
 import re
 from calendar import monthrange
 from datetime import date, timedelta
-from zoneinfo import ZoneInfo
-
-from django.utils import timezone
 
 from orgdesk.ai.spelling import same_spelling
-from orgdesk.core.models import OrgSettings
+from orgdesk.core import zones
 
 
 def _numbered(*lists, start):
@@ -63,14 +60,14 @@ DAY_FIRST = re.compile(rf"{_DAY}(?: of)? {_MONTH}{_YEAR}")
 MONTH_FIRST = re.compile(rf"{_MONTH} {_DAY}{_YEAR}")
 
 
-def zone():
-    """The organization's time zone."""
-    return ZoneInfo(OrgSettings.get().timezone)
+def zone(user=None):
+    """The person's time zone, or the organization's for nobody."""
+    return zones.of(user)
 
 
-def today():
-    """The day there."""
-    return timezone.localdate(timezone=zone())
+def today(user=None):
+    """The day it is for the person, or in the organization for nobody (TK-405)."""
+    return zones.today(user)
 
 
 def read(words, today):

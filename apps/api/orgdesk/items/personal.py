@@ -8,13 +8,12 @@ Nothing here is written to the log: an entry would tell others that a task exist
 import json
 from datetime import datetime
 from functools import partial
-from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
-from orgdesk.core import jobs, notify
+from orgdesk.core import jobs, notify, zones
 from orgdesk.core.job_models import Job
 from orgdesk.items import repeat
 from orgdesk.items.personal_models import PersonalTask
@@ -31,7 +30,7 @@ notify.register_kind(REMINDER, about_item=False, needs_action=True, private=True
 
 
 def today(user):
-    return timezone.localdate(timezone=ZoneInfo(user.user_timezone))
+    return zones.today(user)
 
 
 @transaction.atomic
@@ -73,7 +72,7 @@ def _add_next(task):
     new = PersonalTask(owner=task.owner, due_on=due, repeat=task.repeat, **_copied(task))
     if task.remind_at:
         # At the same time of the day, also when the clocks change in between.
-        there = task.remind_at.astimezone(ZoneInfo(task.owner.user_timezone))
+        there = task.remind_at.astimezone(zones.of(task.owner))
         new.remind_at = datetime.combine(there.date() + (due - task.due_on), there.time(), there.tzinfo)
     new.save()
     _plan_reminder(new)

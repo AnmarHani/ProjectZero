@@ -32,7 +32,7 @@ async def do(request, body, emit):
         # They are personal tasks already, and no project is named.
         raise Invalid("cannot_do_this", message_key="ai.cannot_do_this")
 
-    today = await sync_to_async(dates.today)()
+    today = await sync_to_async(dates.today)(user)
     context_tokens = (await sync_to_async(config.get)())["context_tokens"]
     answer = ask.model(
         user,
