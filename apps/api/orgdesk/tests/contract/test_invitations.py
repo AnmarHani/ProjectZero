@@ -305,11 +305,15 @@ class TestFirstSignIn:
         sara = User.objects.get(email=SARA)
         assert (sara.first_name, sara.last_name, sara.display_name) == names
 
-    def test_their_times_are_the_organizations(self, admin):
+    @pytest.mark.fr("FR-29.4")
+    @pytest.mark.parametrize("method", ["form", "google"])
+    def test_their_times_are_the_organizations(self, admin, google, method):
+        """Whichever way they come in first (TK-405)."""
         settings = OrgSettings.get()
         settings.timezone = "Asia/Riyadh"
         settings.save()
-        register(admin.invite())
+        link = admin.invite()
+        register(link) if method == "form" else google(SARA)
         assert User.objects.get(email=SARA).user_timezone == "Asia/Riyadh"
 
     def test_the_name_comes_from_google(self, admin, google):

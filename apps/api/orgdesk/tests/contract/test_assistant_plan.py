@@ -41,7 +41,7 @@ TODAY = date(2026, 12, 17)
 
 @pytest.fixture(autouse=True)
 def today(monkeypatch):
-    monkeypatch.setattr(dates, "today", lambda: TODAY)
+    monkeypatch.setattr(dates, "today", lambda user=None: TODAY)
 
 
 def names(events):

@@ -177,8 +177,7 @@ def place(user, what, id, period=None):
         return None
 
     # The person's own day, as in the lists they look at.
-    zone, closed = dates.zone(user), (StateGroup.COMPLETED, StateGroup.CANCELLED)
-    today = timezone.localdate(timezone=zone)
+    zone, today, closed = dates.zone(user), dates.today(user), (StateGroup.COMPLETED, StateGroup.CANCELLED)
     period = period or _own_period(what, found, zone)
     counted = {group: Q(state__group=group) for group in states.GROUPS}
     counted["late"] = Q(target_date__lt=today) & ~Q(state__group__in=closed)

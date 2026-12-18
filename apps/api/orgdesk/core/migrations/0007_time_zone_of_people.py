@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""People who were left on UTC get the organization's time zone (TK-405). Plane gave every new account UTC, so for most
-of them it was never a choice. Whoever chose UTC on purpose cannot be told apart and can set it back on their profile."""
+"""People who were left on UTC get the organization's time zone (TK-405). Plane gave every new account UTC, so for
+most of them it was never a choice. Whoever chose UTC on purpose cannot be told apart, and can set it back on their
+profile."""
 
 from django.db import migrations
 

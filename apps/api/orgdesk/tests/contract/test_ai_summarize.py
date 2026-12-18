@@ -37,7 +37,7 @@ GROUPS = {
 def quiet(monkeypatch):
     monkeypatch.setattr(limits, "ASK_AGAIN_SECONDS", 0.05)
     limits._valkey().delete(limits.RUNNING, limits.LINE, limits.WAITING)
-    monkeypatch.setattr(dates, "today", lambda: TODAY)
+    monkeypatch.setattr(dates, "today", lambda user=None: TODAY)
 
 
 @pytest.fixture
