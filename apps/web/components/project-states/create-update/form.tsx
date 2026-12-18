@@ -13,6 +13,8 @@ import { ColorSwatchPicker } from "@plane/blocks/common";
 import { useTranslation } from "@plane/i18n";
 import { StateGroupIcon } from "@plane/blocks/icons";
 import type { IState, TStateGroups } from "@plane/types";
+import { FillBar } from "@/orgdesk/ai/fill-bar"; // ORGDESK-PATCH(WF1)
+import { useFill } from "@/orgdesk/ai/use-fill"; // ORGDESK-PATCH(WF1)
 
 type TStateForm = {
   data: Partial<IState>;
@@ -51,6 +53,14 @@ export function StateForm(props: TStateForm) {
     setFromData((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: "" }));
   };
+
+  // ORGDESK-PATCH(WF1) begin: the Translate button fills in the empty one of the two names
+  const fill = useFill(
+    [{ key: "name", about: "status", en: formData?.name ?? "", ar: formData?.name_ar ?? "", max: 100 }],
+    (_key, side, text) => handleFormData(side === "en" ? "name" : "name_ar", text)
+  );
+  const proposed = (side: "en" | "ar") => (fill.isProposed("name", side) ? t("od-ai:fill.proposed") : undefined);
+  // ORGDESK-PATCH(WF1) end
 
   const formSubmit = async (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     event.preventDefault();
@@ -110,6 +120,7 @@ export function StateForm(props: TStateForm) {
               // oxlint-disable-next-line jsx_a11y/no-autofocus
               autoFocus
               error={errors?.name || undefined}
+              hint={proposed("en")} // ORGDESK-PATCH(WF1)
             />
             {/* ORGDESK-PATCH(W20) begin */}
             <InputField
@@ -125,11 +136,12 @@ export function StateForm(props: TStateForm) {
               value={formData?.name_ar ?? ""}
               onChange={(e) => handleFormData("name_ar", e.target.value)}
               maxLength={100}
+              hint={proposed("ar")} // ORGDESK-PATCH(WF1)
             />
             {/* ORGDESK-PATCH(W20) end */}
           </div>
         </div>
-
+        <FillBar fill={fill} /> {/* ORGDESK-PATCH(WF1) */}
         {/* description */}
         <TextAreaField
           size="lg"

@@ -32,9 +32,17 @@ test("a text too long for the server, or past the last line it takes, is counted
 
 test("a field that the person typed in while the answer came keeps what they typed", () => {
   const [line] = linesOf(FORM);
-  assert.equal(targetOf(FORM, line), FORM[0]);
+  assert.equal(targetOf(FORM, "name", line), FORM[0]);
   const typed = [{ ...FORM[0], ar: "الموارد" }, ...FORM.slice(1)];
-  assert.equal(targetOf(typed, line), null);
+  assert.equal(targetOf(typed, "name", line), null);
+});
+
+test("a line finds its row by key after rows moved, and nothing when the row is gone or its source changed", () => {
+  const [, line] = linesOf(FORM);
+  const moved = [FORM[2], FORM[0]];
+  assert.equal(targetOf(moved, "help", line), FORM[2]);
+  assert.equal(targetOf([FORM[0]], "help", line), null);
+  assert.equal(targetOf([{ ...FORM[2], ar: "لشخص آخر" }], "help", line), null);
 });
 
 test("a filled text keeps its mark until it is changed", () => {

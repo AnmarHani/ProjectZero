@@ -9,6 +9,7 @@ import { AddOutline, DeleteOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import { SettingsHeading } from "@/components/settings/heading";
 import type { TLink } from "@/orgdesk/services/branding.service";
+import type { TSide } from "@/orgdesk/ai/fill";
 
 const MOST = 8;
 const EMPTY: TLink = { title_en: "", title_ar: "", url: "" };
@@ -27,11 +28,14 @@ type Props = {
   onChange: (links: TLink[]) => void;
   /** After an attempt to save, so nobody is corrected while typing. */
   showsProblems: boolean;
+  /** Whether the Translate button filled in this title and nobody has changed it since. */
+  proposed?: (index: number, side: TSide) => boolean;
 };
 
 /** Links with a title in English, in Arabic or in both, in the order people see them. */
-export function LinkListEditor({ title, description, links, onChange, showsProblems }: Props) {
+export function LinkListEditor({ title, description, links, onChange, showsProblems, proposed }: Props) {
   const { t } = useTranslation();
+  const mark = (index: number, side: TSide) => (proposed?.(index, side) ? t("od-ai:fill.proposed") : undefined);
   const id = useId();
   const change = (index: number, values: Partial<TLink>) =>
     onChange(links.map((link, at) => (at === index ? { ...link, ...values } : link)));
@@ -72,6 +76,7 @@ export function LinkListEditor({ title, description, links, onChange, showsProbl
                     value={link.title_en}
                     onChange={(event) => change(index, { title_en: event.target.value })}
                     error={isChecked && !hasTitle(link) ? t("od-branding:links.title_needed") : undefined}
+                    hint={mark(index, "en")}
                   />
                   <InputField
                     size="md"
@@ -82,6 +87,7 @@ export function LinkListEditor({ title, description, links, onChange, showsProbl
                     label={t("od-branding:links.title_ar")}
                     value={link.title_ar}
                     onChange={(event) => change(index, { title_ar: event.target.value })}
+                    hint={mark(index, "ar")}
                   />
                   <InputField
                     size="md"

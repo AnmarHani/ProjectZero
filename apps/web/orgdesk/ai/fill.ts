@@ -64,10 +64,14 @@ export function splitLines(lines: TFillLine[]): [TFillLine[], TFillLine[]] {
   return [kept, lines.filter((line) => !kept.includes(line))];
 }
 
-/** The pair a line of the answer goes to, while it still has nothing on that side: the person may have typed there. */
-export function targetOf(pairs: TFillPair[], asked: TFillLine): TFillPair | null {
-  const pair = pairs[asked.n - 1];
-  return pair && !pair[asked.to].trim() ? pair : null;
+/**
+ * The pair a line of the answer goes to, found by its key because rows may have moved or gone meanwhile. Only while
+ * that side is still empty, since the person may have typed there, and the other side still says what was sent.
+ */
+export function targetOf(pairs: TFillPair[], key: string, asked: TFillLine): TFillPair | null {
+  const pair = pairs.find((one) => one.key === key);
+  if (!pair || pair[asked.to].trim()) return null;
+  return pair[otherSide(asked.to)].trim() === asked.text ? pair : null;
 }
 
 export const markOf = (key: string, side: TSide) => `${key}\u0000${side}`;

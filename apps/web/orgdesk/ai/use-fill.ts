@@ -45,6 +45,7 @@ export function useFill(pairs: TFillPair[], put: (key: string, side: TSide, text
     const { signal } = (connection.current = new AbortController());
     const change = (values: Partial<TFillState>) => !signal.aborted && setState((now) => ({ ...now, ...values }));
     const byNumber = new Map(lines.map((line) => [line.n, line]));
+    const keyOf = new Map(lines.map((line) => [line.n, latest.current[line.n - 1].key]));
     let filled = 0;
 
     setProposed({});
@@ -55,8 +56,8 @@ export function useFill(pairs: TFillPair[], put: (key: string, side: TSide, text
         if (name === "waiting") change({ position: data.position });
         else if (name === "line") {
           const asked = byNumber.get(data.n);
-          const pair = asked && targetOf(latest.current, asked);
-          // A field that the person typed in meanwhile keeps what they typed.
+          const pair = asked && targetOf(latest.current, keyOf.get(asked.n)!, asked);
+          // A field that the person typed in meanwhile keeps what they typed, and a removed row gets nothing.
           if (!asked || !pair) continue;
           write.current(pair.key, asked.to, data.text);
           setProposed((now) => ({ ...now, [markOf(pair.key, asked.to)]: data.text }));

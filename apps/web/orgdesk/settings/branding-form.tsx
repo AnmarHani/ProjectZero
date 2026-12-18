@@ -22,6 +22,9 @@ import type { TGround } from "@/orgdesk/brand/ground";
 import { ContrastNotice } from "@/orgdesk/brand/contrast-notice";
 import { ImageField } from "@/orgdesk/brand/image-field";
 import { DEFAULT_COLOUR, readableInk } from "@/orgdesk/brand/ink";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import type { TSide } from "@/orgdesk/ai/fill";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { LinkListEditor, isBlank, isComplete } from "@/orgdesk/brand/link-list-editor";
 import { brandingService } from "@/orgdesk/services/branding.service";
 import type { TBrandImage, TBrandSettings, TBrandTexts } from "@/orgdesk/services/branding.service";
@@ -41,6 +44,8 @@ const TEXTS = [
   "home_shortcuts",
 ] as const;
 const isColour = (text: string) => /^#[0-9a-f]{6}$/i.test(text);
+const LISTS = ["help_links", "home_shortcuts"] as const;
+type TList = (typeof LISTS)[number];
 
 type TProblems = Partial<Record<keyof TBrandTexts | TBrandImage | "name", string>>;
 
@@ -110,6 +115,27 @@ function BrandingForm({ saved, workspace, onSaved }: Props) {
   );
   const colours = (isAsking && answered) || saved;
 
+  // The titles of the help links and the home shortcuts. Each row goes by its list and its place in it.
+  const fill = useFill(
+    LISTS.flatMap((list) =>
+      texts[list].map((link, at) => ({
+        key: `${list}:${at}`,
+        about: "shortcut" as const,
+        en: link.title_en,
+        ar: link.title_ar,
+        max: 80,
+      }))
+    ),
+    (key, side, text) => {
+      const [list, at] = key.split(":") as [TList, string];
+      setTexts((now) => ({
+        ...now,
+        [list]: now[list].map((link, index) => (index === Number(at) ? { ...link, [`title_${side}`]: text } : link)),
+      }));
+    }
+  );
+  const proposedIn = (list: TList) => (index: number, side: TSide) => fill.isProposed(`${list}:${index}`, side);
+
   const change = (values: Partial<TBrandTexts>) => {
     setTexts({ ...texts, ...values });
     setProblems({});
@@ -130,6 +156,8 @@ function BrandingForm({ saved, workspace, onSaved }: Props) {
   };
 
   const discard = () => {
+    fill.stop();
+    fill.forget();
     setName(workspace.name);
     setTexts(pick(saved, TEXTS));
     setImages({});
@@ -309,12 +337,14 @@ function BrandingForm({ saved, workspace, onSaved }: Props) {
         </div>
       </div>
 
+      <FillBar fill={fill} />
       <LinkListEditor
         title={t("od-branding:help_links")}
         description={t("od-branding:help_links_about")}
         links={texts.help_links}
         onChange={(help_links) => change({ help_links })}
         showsProblems={wasTried}
+        proposed={proposedIn("help_links")}
       />
       <LinkListEditor
         title={t("od-branding:home_shortcuts")}
@@ -322,6 +352,7 @@ function BrandingForm({ saved, workspace, onSaved }: Props) {
         links={texts.home_shortcuts}
         onChange={(home_shortcuts) => change({ home_shortcuts })}
         showsProblems={wasTried}
+        proposed={proposedIn("home_shortcuts")}
       />
     </form>
   );
