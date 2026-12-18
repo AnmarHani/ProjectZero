@@ -14,6 +14,26 @@ MAX_LENGTH = 2000
 MAX_NODES = 500
 MAX_DEPTH = 32
 
+FIELD = "field"
+# A date rule of a template (design 11.14): `{{launch}} - 2 weeks`.
+TEMPLATE = "template"
+DIALECTS = (FIELD, TEMPLATE)
+
+
+@dataclass(frozen=True)
+class Limits:
+    length: int
+    nodes: int
+    depth: int
+    # The problem codes, whose texts differ: a formula field is split in two, a template rule is kept short.
+    prefix: str = ""
+
+    def code(self, code):
+        return self.prefix + code
+
+
+LIMITS = {FIELD: Limits(MAX_LENGTH, MAX_NODES, MAX_DEPTH), TEMPLATE: Limits(300, 60, 12, "rule_")}
+
 
 @dataclass(frozen=True)
 class Problem:

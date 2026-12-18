@@ -15,6 +15,7 @@ from typing import Callable
 
 from orgdesk.items.formula import kinds
 from orgdesk.items.formula.calendar import MAX_WORKING_DAYS
+from orgdesk.items.formula.problems import DIALECTS, FIELD
 from orgdesk.items.formula.values import (
     BAD_ARGUMENT,
     MISSING,
@@ -26,8 +27,6 @@ from orgdesk.items.formula.values import (
     is_blank,
 )
 
-FIELD = "field"
-DIALECTS = (FIELD,)
 MANY = None
 # The most places `ROUND` keeps or rounds away, and the most days, weeks, months or years `DATEADD` moves.
 MAX_DIGITS = 10
@@ -293,11 +292,11 @@ def _run_dateadd(r, node):
     if unit in ("days", "weeks"):
         moved = local + timedelta(days=steps * (7 if unit == "weeks" else 1))
     else:
-        moved = _add_months(local, steps * (12 if unit == "years" else 1))
+        moved = add_months(local, steps * (12 if unit == "years" else 1))
     return moved
 
 
-def _add_months(day, count):
+def add_months(day, count):
     """The same day `count` months later, or the month's last day when it is shorter: 31 January + 1 month is 28 or
     29 February."""
     number = day.year * 12 + day.month - 1 + count
@@ -388,7 +387,8 @@ FUNCTIONS = {
     "WORKDAYS": Function(2, 2, _days_apart, _workdays),
     "DATEADD": Function(3, 3, _dateadd, _run_dateadd),
     "CONCAT": Function(1, MANY, _concat, _run_concat),
-    "SUMCHILDREN": Function(1, 1, _sum_children, _run_sum_children, reads_children=True),
+    # A template rule has no sub-items and no built-in inputs (design 11.14).
+    "SUMCHILDREN": Function(1, 1, _sum_children, _run_sum_children, dialects=(FIELD,), reads_children=True),
     "WORKDAY": Function(2, 2, _workday, _run_workday),
     "ONWORKDAY": Function(2, 2, _on_workday, _run_on_workday),
     "MONTHSTART": Function(1, 1, _of_day, _month_start),

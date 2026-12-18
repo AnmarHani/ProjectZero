@@ -10,16 +10,35 @@ Every node is a dict with `k` (its kind) and `at` (where it was typed). Nothing 
 (NFR-05): it names functions from a fixed table, and the interpreter walks it.
 """
 
+import re
+from decimal import Decimal
+
 from orgdesk.items.formula import tokens as tk
 from orgdesk.items.formula.functions import FUNCTIONS
-from orgdesk.items.formula.problems import MAX_DEPTH, MAX_NODES, stop
+from orgdesk.items.formula.problems import FIELD, LIMITS, TEMPLATE, stop
 
 COMPARISONS = ("=", "<>", "<", ">", "<=", ">=")
 LEVELS = {**dict.fromkeys(COMPARISONS, 1), "&": 2, "+": 3, "-": 3, "*": 4, "/": 4}
 TIGHTEST = 4
 
+# Lengths of time in a template rule, by the word after the number (design 11.14). Two words, as in `3 working days`
+# and `3 أيام عمل`, are looked up first.
+DURATION_UNITS = {
+    **dict.fromkeys(("day", "days", "d", "يوم", "أيام", "ايام", "يوما", "يومًا", "يومان", "يومين"), "days"),
+    **dict.fromkeys(
+        ("week", "weeks", "w", "أسبوع", "اسبوع", "أسابيع", "اسابيع", "أسبوعا", "أسبوعان", "أسبوعين"), "weeks"
+    ),
+    **dict.fromkeys(("month", "months", "mo", "شهر", "أشهر", "اشهر", "شهور", "شهرا", "شهران", "شهرين"), "months"),
+    **dict.fromkeys(("year", "years", "y", "سنة", "سنه", "سنوات", "عام", "أعوام", "سنتان", "سنتين"), "years"),
+    "wd": "working_days",
+}
+WORKING = {("working", "day"), ("working", "days"), ("يوم", "عمل"), ("أيام", "عمل"), ("ايام", "عمل"), ("يوما", "عمل")}
+_ITEM_DATE = r"#([0-9]{1,3})\.(start|due)"
+_CYCLE_DATE = r"([a-z][a-z0-9_]{0,63})\.(start|end)"
+_VARIABLE = r"[a-z][a-z0-9_]{0,63}"
 
-def parse(source, dialect="field"):
+
+def parse(source, dialect=FIELD):
     """The tree of `source`, or `FormulaError` with the first problem."""
     tokens = tk.read(source, dialect)
     if tokens[0].kind == tk.END:
@@ -54,6 +73,7 @@ class _Reader:
     def __init__(self, tokens, dialect):
         self.tokens = tokens
         self.dialect = dialect
+        self.limits = LIMITS[dialect]
         self.position = 0
         self.nesting = 0
         self.nodes = 0
@@ -69,14 +89,14 @@ class _Reader:
 
     def node(self, kind, start, end, **parts):
         self.nodes += 1
-        if self.nodes > MAX_NODES:
-            stop("too_many_parts", start, end, limit=MAX_NODES)
+        if self.nodes > self.limits.nodes:
+            stop(self.limits.code("too_many_parts"), start, end, limit=self.limits.nodes)
         return {"k": kind, "at": [start, end], **parts}
 
     def enter(self, token):
         self.nesting += 1
-        if self.nesting > MAX_DEPTH:
-            stop("too_deep", token.start, token.end, limit=MAX_DEPTH)
+        if self.nesting > self.limits.depth:
+            stop(self.limits.code("too_deep"), token.start, token.end, limit=self.limits.depth)
 
     def leave(self):
         self.nesting -= 1
@@ -115,7 +135,13 @@ class _Reader:
     def primary(self):
         token = self.take()
         if token.kind == tk.NUMBER:
+            if self.dialect == TEMPLATE and self.peek.kind == tk.WORD:
+                return self.duration(token)
             return self.node("num", token.start, token.end, v=token.value)
+        if token.kind == tk.DATE:
+            return self.node("date", token.start, token.end, v=token.value)
+        if token.kind == tk.TEMPLATE_REF:
+            return self.template_ref(token)
         if token.kind == tk.TEXT:
             return self.node("text", token.start, token.end, v=token.value)
         if token.kind == tk.REF:
@@ -141,6 +167,12 @@ class _Reader:
         upper = token.value.upper()
         if upper in ("TRUE", "FALSE") and self.peek.kind != tk.OPEN:
             return self.node("bool", token.start, token.end, v=upper == "TRUE")
+        if self.dialect == TEMPLATE:
+            if upper in ("TODAY", "START") and self.peek.kind != tk.OPEN:
+                # Written without brackets in a template: `TODAY - 10`, `START + 5 working days`.
+                return self.node(upper.lower(), token.start, token.end)
+            if not token.value.isascii():
+                stop("rule_name_without_braces", token.start, token.end, name=token.value)
         known = upper in FUNCTIONS and self.dialect in FUNCTIONS[upper].dialects
         if self.peek.kind != tk.OPEN:
             if known:
@@ -165,3 +197,33 @@ class _Reader:
                     stop("expected_comma", close.start, close.end, name=upper)
         self.leave()
         return self.node("call", token.start, close.end, fn=upper, args=args)
+
+    # The template dialect
+
+    def duration(self, number):
+        """`10 days`, `3 working days`, `2w`: a whole number and a unit."""
+        first = self.take()
+        unit, end = None, first.end
+        second = self.peek
+        if second.kind == tk.WORD and (first.value.lower(), second.value.lower()) in WORKING:
+            self.take()
+            unit, end = "working_days", second.end
+        else:
+            unit = DURATION_UNITS.get(first.value.lower())
+        if unit is None:
+            stop("unknown_length", first.start, first.end, word=first.value)
+        if "." in number.value:
+            stop("whole_length", number.start, end)
+        count = Decimal(number.value)
+        return self.node("dur", number.start, end, n=str(int(count)), unit=unit)
+
+    def template_ref(self, token):
+        """`{{launch}}`, `{{#3.start}}`, `{{#3.due}}`, `{{cycle1.start}}` or `{{cycle1.end}}`."""
+        name = token.value.lower()
+        if found := re.fullmatch(_ITEM_DATE, name):
+            return self.node("item", token.start, token.end, n=int(found[1]), part=found[2])
+        if found := re.fullmatch(_CYCLE_DATE, name):
+            return self.node("cycle", token.start, token.end, key=found[1], part=found[2])
+        if re.fullmatch(_VARIABLE, name):
+            return self.node("var", token.start, token.end, key=name)
+        stop("unknown_template_ref", token.start, token.end, name=token.value)
