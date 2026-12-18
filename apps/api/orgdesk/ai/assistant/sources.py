@@ -15,6 +15,8 @@ from orgdesk.ai.spelling import SAME_LETTER, same_spelling, stands_in
 
 MAX_LINES = 20
 LINE_LENGTH = 160
+# A short line with its number and kind, as the settings page counts them.
+SHORT_LINE_TOKENS = 50
 
 # {what the panel calls a source: the kind of its lines}
 KINDS = {"stickies": "sticky", "personal": "personal", "notes": "note"}
@@ -63,6 +65,13 @@ def sentence(body):
 
 def names_stickies(sentence):
     return bool(STICKIES.search(same_spelling(sentence)))
+
+
+def fit(context_tokens):
+    """About how many short lines the model reads at once, or None when its context size is unknown (TK-229)."""
+    if not context_tokens:
+        return None
+    return min(MAX_LINES, int(context_tokens * budget.LINES_SHARE // SHORT_LINE_TOKENS))
 
 
 def lines(user, body):

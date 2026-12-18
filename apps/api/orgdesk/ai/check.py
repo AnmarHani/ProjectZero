@@ -11,6 +11,7 @@ from asgiref.sync import async_to_sync, sync_to_async
 from django.utils import timezone
 
 from orgdesk.ai import address, client, config, limits, sse
+from orgdesk.ai.assistant import sources
 from orgdesk.core import i18n
 from orgdesk.core.errors import Conflict, Invalid
 from plane.license.models import InstanceConfiguration
@@ -196,9 +197,11 @@ def last_test(locale):
 
 
 def explained(report, locale):
+    """The report with its problem in words, and how many short lines the model reads at once."""
     problem = report["problem"]
     names = {"host": _host(report["address"]), "model": report["model"]}
-    return {**report, "explanation": i18n.t(f"ai_settings.{problem}", locale, **names) if problem else None}
+    explanation = i18n.t(f"ai_settings.{problem}", locale, **names) if problem else None
+    return {**report, "explanation": explanation, "lines": sources.fit(report.get("context_tokens"))}
 
 
 def refuse_public(typed, confirmed):
