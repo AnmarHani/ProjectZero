@@ -21,7 +21,12 @@ BAD_ARGUMENT = "bad_argument"
 # An input no longer gives what the formula was checked for, for example a field whose options changed type.
 STALE = "stale"
 NO_WORKING_DAYS = "no_working_days"
-CODES = (EMPTY, DIVIDE_BY_ZERO, OUT_OF_RANGE, BAD_ARGUMENT, STALE, NO_WORKING_DAYS)
+# A date of a template rule before 2000 or after 2100 (design 11.14).
+OUTSIDE_YEARS = "outside_years"
+# A number of days added to a date that is not whole.
+NOT_WHOLE = "not_whole"
+CODES = (EMPTY, DIVIDE_BY_ZERO, OUT_OF_RANGE, BAD_ARGUMENT, STALE, NO_WORKING_DAYS, OUTSIDE_YEARS, NOT_WHOLE)
+FIRST_YEAR, LAST_YEAR = 2000, 2100
 
 
 @dataclass(frozen=True)
@@ -49,6 +54,14 @@ class Choice:
     def matches(self, text):
         wanted = fold(text)
         return any(fold(word) == wanted for word in (self.id, self.label, *self.words) if word)
+
+
+@dataclass(frozen=True)
+class Duration:
+    """A length of time: `count` of `unit`, which is days, weeks, months, years or working_days."""
+
+    count: int
+    unit: str
 
 
 def fold(text):
