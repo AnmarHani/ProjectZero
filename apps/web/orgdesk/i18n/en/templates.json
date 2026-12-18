@@ -82,5 +82,52 @@
     "submit": "Save template",
     "saved": "{name} is saved as a template.",
     "open": "Open Templates"
+  },
+  "use": {
+    "action": "Use",
+    "title": "New from template: {name}",
+    "fill_in": "Fill in",
+    "plan": "What will be created",
+    "start": "Start date",
+    "start_help": "The template's dates are counted from this day.",
+    "project": "Project",
+    "choose_project": "Choose a project",
+    "place": "Where",
+    "place_shared": "Shared, in no department",
+    "choose_place": "Choose where it goes",
+    "reading": "Reading the template…",
+    "could_not_read": "The template could not be read.",
+    "not_published": "This template has no published version yet, so it cannot be used.",
+    "no_place": "You cannot add a project or list anywhere.",
+    "planning": "Working out what will be created…",
+    "could_not_plan": "What will be created could not be worked out.",
+    "pick_project": "Choose a project to see what will be created.",
+    "pick_place": "Choose where it goes to see what will be created.",
+    "dates": "{start} to {due}",
+    "starts": "Starts {date}",
+    "due": "Due {date}",
+    "nobody": "Nobody assigned",
+    "new_label": "{name} (new)",
+    "counts": "{items, plural, one {# work item} other {# work items}} · {cycles, plural, one {# cycle} other {# cycles}} · {modules, plural, one {# module} other {# modules}}",
+    "nothing": "This template creates nothing with these values.",
+    "left_out": "Left out",
+    "adds_members": "{count, plural, one {# person will get the Editor role on the project: {names}.} other {# people will get the Editor role on the project: {names}.}}",
+    "to_correct": "{count, plural, one {# thing to correct} other {# things to correct}}",
+    "create": {
+      "work_item": "{count, plural, one {Create # work item} other {Create # work items}}",
+      "cycle": "Create the cycle",
+      "project": "Create the project",
+      "list": "Create the list"
+    },
+    "creating": "Creating…",
+    "background": "Creating. {done} of {total} done. You can close this window; you are told when it has finished.",
+    "created": {
+      "work_item": "{count, plural, =0 {Created {ref}.} one {Created {ref} and # sub-item.} other {Created {ref} and # sub-items.}}",
+      "cycle": "Created the cycle {name}.",
+      "project": "Created {name}."
+    },
+    "partly": "Created {done} of {total}. What failed is listed in your notifications.",
+    "failed": "Nothing was created.",
+    "open": "Open"
   }
 }

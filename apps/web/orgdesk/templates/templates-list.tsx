@@ -21,6 +21,7 @@ import type { DataTableColumn } from "@/components/common/data-table";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { templateService } from "@/orgdesk/services/template.service";
 import type { TTemplate, TTemplateKind, TTemplateOrigin } from "@/orgdesk/services/template.service";
+import { UseTemplateDialog } from "./use-dialog";
 
 const ORIGINS: TTemplateOrigin[] = ["", "mine", "shared", "examples", "repeating"];
 const KINDS: TTemplateKind[] = ["work_item", "cycle", "project"];
@@ -33,6 +34,7 @@ export function TemplatesList() {
   const [words, setWords] = useState("");
   const [pages, setPages] = useState<(string | null)[]>([null]);
   const [deleting, setDeleting] = useState<TTemplate | null>(null);
+  const [using, setUsing] = useState<TTemplate | null>(null);
   // Set once the server says that schedules use the template; the second question pauses them.
   const [schedules, setSchedules] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -164,7 +166,17 @@ export function TemplatesList() {
       content: "",
       padding: "trigger",
       tdRender: (template) => (
-        <div className="flex justify-end px-2 py-1">
+        <div className="flex items-center justify-end gap-1 px-2 py-1">
+          {template.can.use && template.version && (
+            <Button
+              variant="secondary"
+              size="sm"
+              stretch="auto"
+              label={t("od-templates:use.action")}
+              aria-label={`${t("od-templates:use.action")} ${template.name.label}`}
+              onClick={() => setUsing(template)}
+            />
+          )}
           <Menu>
             <MenuTrigger
               render={
@@ -280,6 +292,7 @@ export function TemplatesList() {
         </div>
       </div>
       {body()}
+      {using && <UseTemplateDialog template={using} onClose={() => setUsing(null)} onUsed={() => void mutate()} />}
       <ConfirmDialog
         isOpen={!!deleting}
         isSubmitting={busy}

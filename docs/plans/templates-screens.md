@@ -8,7 +8,7 @@ The server of FR-24 is on main: templates, versions, sharing, runs, undo, schedu
 | ------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------- | ------- |
 | TK-446 | The page "Templates" in the sidebar's section "More": tabs, search, kind, Duplicate, Hide, Delete                            | FR-24.5                       | WT1      | done    |
 | TK-447 | "Save as template" in the menus of a work item, a cycle and a project: what it keeps and leaves out, people as roles, a name | FR-24.6, FR-24.41 to FR-24.45 | WT3      | done    |
-| TK-448 | A template's page and editor; "From template" in the New windows                                                             | FR-24.6, FR-24.7 to FR-24.27  | WT2, WT4 | planned |
+| TK-448 | A template's page and editor; "From template" in the New windows                                                             | FR-24.6, FR-24.7 to FR-24.27  | WT2, WT4 | started |
 | TK-449 | "Made from" on what a template made, and the section "Repeating work"                                                        | FR-24.46 to FR-24.64          | WT5, WT6 | planned |
 
 ## TK-446: the page
@@ -22,3 +22,9 @@ The server of FR-24 is on main: templates, versions, sharing, runs, undo, schedu
 - One dialog for the whole app, `orgdesk/templates/save-dialog.tsx`, mounted with the other global windows (WT3, `global.tsx`) and opened through `orgdesk.saveAsTemplate`. The menus only add an entry (`useSaveAsTemplateItem`), shown by our permissions: `project.items.write` in the project for a work item or a cycle, `project.manage` for a project or list.
 - The dialog asks the server twice before anything is saved, with and without people as variables, so it can say how many people there are and show what each choice leaves out. The name starts as the title, in the field of its language.
 - After saving, a toast offers "Open Templates". It opens the template's own page once TK-448 adds it.
+
+## TK-448: using a template
+
+- First step, on main: "Use" on a row of the Templates page opens `orgdesk/templates/use-dialog.tsx`, "New from template". It asks for a project (a work item or cycle template) or a place, name and code (a project template), the start date when a date of the template is counted from it, and each variable with the custom fields' inputs. The plan beside it is the server's `preview`, asked 300 ms after a change. "Create" sends the same values with an `Idempotency-Key`, and a run that the server finishes in a job is read again until it ends.
+- A date variable whose default is a rule is worked out by `templates/rules/check/` for the start date, until the person picks a date.
+- Next: the chip "From template" in Plane's New work item, New cycle and New project windows (WT2, WT4), then the template's own page and its editor.

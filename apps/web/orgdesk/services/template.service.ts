@@ -43,6 +43,94 @@ export type TSaveFrom = {
   people_as_variables?: boolean;
 };
 
+/** A value the person fills in when the template is used (design 11.14, "Variables"). */
+export type TVariableType = "text" | "long_text" | "number" | "money" | "date" | "person" | "choice" | "yes_no";
+type TTwoNames = { en?: string; ar?: string };
+export type TVariable = {
+  key: string;
+  type: TVariableType;
+  name: TTwoNames;
+  help?: TTwoNames;
+  required?: boolean;
+  /** A date's is a rule, a person's `{role: "creator"}`. */
+  default?: unknown;
+  options?: { key: string; name: TTwoNames }[];
+  options_from?: "priority" | { field: string };
+  currency?: string;
+};
+export type TPayload = {
+  format: number;
+  kind: TTemplateKind;
+  variables: TVariable[];
+  items?: unknown[];
+  cycles?: unknown[];
+  modules?: unknown[];
+  links?: unknown[];
+  project?: { kind?: "project" | "list" } & Record<string, unknown>;
+};
+/** With what its published version holds; a draft only for whoever may change it. */
+export type TTemplateDetail = TTemplate & { payload: TPayload | null; draft?: TPayload | null; draft_rev?: number };
+
+/** Where it is used: a project for a work item or a cycle, a place for a new project or list. */
+export type TTarget = { project: string } | { department?: string; folder?: string; kind?: "project" | "list" };
+export type TRow = {
+  start?: string | null;
+  values: Record<string, unknown>;
+  project?: { name?: string; identifier?: string; lead?: string | null };
+};
+export type TUse = { version?: number | "draft"; target: TTarget; rows: TRow[]; create_labels?: boolean };
+
+/** `at` is `var:<key>`, `start`, `item:<n>.<part>`, `cycle:<n>.<part>` or `project.<part>`. */
+export type TPlanProblem = { at: string; code: string; message: string };
+export type TPlanLeftOut = { at: string; what: string; why: string };
+type TPerson = { id: string; display_name: string };
+export type TPlannedItem = {
+  n: number;
+  parent: number | null;
+  title: string;
+  start: string | null;
+  due: string | null;
+  priority: string;
+  state: { id: string | null; name: string; group: string } | null;
+  assignees: TPerson[];
+  labels: { id: string | null; name: string; create: boolean }[];
+};
+export type TPlannedCycle = { n: number; name: string; start: string | null; end: string | null };
+export type TPlan = {
+  ok: boolean;
+  problems: TPlanProblem[];
+  left_out: TPlanLeftOut[];
+  adds_members: TPerson[];
+  top: { kind: TTemplateKind; title: string; start: string | null; due: string | null } | null;
+  items: TPlannedItem[];
+  cycles: TPlannedCycle[];
+  modules: { n: number; name: string }[];
+  project: { name: string; identifier: string } | null;
+  counts: { items: number; cycles: number; modules: number; links: number };
+};
+export type TPreview = {
+  rows: Omit<TPlan, "adds_members" | "items" | "cycles" | "modules" | "project">[];
+  plan: TPlan;
+};
+
+export type TRunState = "queued" | "running" | "done" | "partly" | "failed" | "undone";
+export type TRun = {
+  id: string;
+  template: { id: string | null; label: string };
+  kind: TTemplateKind;
+  state: TRunState;
+  total: number;
+  done: number;
+  failed: number;
+  instances?: {
+    position: number;
+    state: string;
+    root: { kind: TTemplateKind; id: string; ref: string; name: string; project_id: string } | null;
+    error: { code: string; message: string; at: string | null } | null;
+  }[];
+};
+export const isWorking = (run: TRun) => run.state === "queued" || run.state === "running";
+
 class TemplateService extends OdApiService {
   list = (params: { origin?: TTemplateOrigin; kind?: TTemplateKind | ""; q?: string; cursor?: string | null }) => {
     const query = new URLSearchParams();
@@ -56,6 +144,25 @@ class TemplateService extends OdApiService {
   setHidden = (id: string, hidden: boolean) => this.call<TTemplate>("put", `/templates/${id}/hidden/`, { hidden });
   previewSave = (body: TSaveFrom) => this.call<TSavePreview>("post", "/templates/from/?preview=1", body);
   save = (body: TSaveFrom) => this.call<TSaved>("post", "/templates/from/", body);
+  read = (id: string) => this.call<TTemplateDetail>("get", `/templates/${id}/`);
+  /** The plan of every row, and the whole plan of the first: nothing is made. */
+  preview = (id: string, body: TUse) =>
+    this.call<TPreview>("post", `/templates/${id}/preview/`, { ...body, cells: "values", detail: 0 });
+  /** The same key makes the same run once, however often it is sent. */
+  run = (id: string, body: TUse, key: string) =>
+    this.call<TRun>(
+      "post",
+      `/templates/${id}/runs/`,
+      { ...body, cells: "values" },
+      { headers: { "Idempotency-Key": key } }
+    );
+  runOf = (id: string) => this.call<TRun>("get", `/template-runs/${id}/`);
+  /** What a date rule gives for a start date, as `YYYY-MM-DD`, or null. */
+  dateOf = (rule: string, start: string | null) =>
+    this.call<{ result: string | null }>("post", "/templates/rules/check/", {
+      rule,
+      sample: start ? { start } : {},
+    }).then(({ result }) => result);
 }
 
 export const templateService = new TemplateService();
