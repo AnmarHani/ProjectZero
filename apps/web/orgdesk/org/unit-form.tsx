@@ -19,6 +19,7 @@ import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import type { TUnit, TUnitKind, TUnitValues } from "@/orgdesk/services/unit.service";
+import { editUnitCode, syncUnitCode } from "./unit-code";
 
 type Props = {
   kind: TUnitKind;
@@ -34,15 +35,20 @@ type TErrors = { name?: string; code?: string; other?: string };
 export function UnitForm({ kind, unit, onClose, onSave }: Props) {
   const { t } = useTranslation();
   const [names, setNames] = useState({ en: unit?.name.en ?? "", ar: unit?.name.ar ?? "" });
-  const [code, setCode] = useState(unit?.code ?? "");
+  const [codeState, setCodeState] = useState({ code: unit?.code ?? "", autoSync: !unit });
   const [errors, setErrors] = useState<TErrors>({});
   const [isSaving, setIsSaving] = useState(false);
 
   const hasCode = kind === "departments";
+  const code = codeState.code;
   const about = hasCode ? "department" : "team";
-  const fill = useFill([{ key: "name", about, ...names }], (_key, side, text) =>
-    setNames((now) => ({ ...now, [side]: text }))
-  );
+  const fill = useFill([{ key: "name", about, ...names }], (_key, side, text) => {
+    setNames((now) => ({ ...now, [side]: text }));
+    if (side === "en" && hasCode && !unit) {
+      setCodeState((now) => syncUnitCode(now, text));
+      setErrors((now) => ({ ...now, code: undefined }));
+    }
+  });
   const title = t(`od-units:${kind}.${unit ? "rename" : "add"}`);
 
   const submit = async (event: React.FormEvent) => {
@@ -84,7 +90,14 @@ export function UnitForm({ kind, unit, onClose, onSave }: Props) {
                   proposed={fill.proposedOf("name")}
                   onChange={(value) => {
                     setNames(value);
-                    setErrors({ ...errors, name: undefined });
+                    if (hasCode && !unit && value.en !== names.en) {
+                      setCodeState((now) => syncUnitCode(now, value.en));
+                    }
+                    setErrors((now) => ({
+                      ...now,
+                      name: undefined,
+                      ...(hasCode && !unit && codeState.autoSync && value.en !== names.en ? { code: undefined } : {}),
+                    }));
                   }}
                   error={errors.name}
                 />
@@ -99,7 +112,10 @@ export function UnitForm({ kind, unit, onClose, onSave }: Props) {
                     label={t("od-units:code")}
                     hint={t(unit ? "od-units:code_fixed" : "od-units:code_hint")}
                     value={code}
-                    onChange={(event) => setCode(event.target.value.toUpperCase())}
+                    onChange={(event) => {
+                      setCodeState(editUnitCode(event.target.value));
+                      setErrors((now) => ({ ...now, code: undefined }));
+                    }}
                     error={errors.code}
                   />
                 )}

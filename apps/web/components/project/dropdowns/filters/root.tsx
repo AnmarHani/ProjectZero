@@ -13,8 +13,7 @@ import type { TProjectDisplayFilters, TProjectFilters } from "@plane/types";
 // components
 import { DateFilterSubmenu, isCustomDateFilterValue } from "@/components/common/filters/date-filter-submenu";
 import { MemberFilterSubmenu } from "@/components/common/filters/member-filter-submenu";
-// local imports
-import { FilterAccess } from "./access";
+// ORGDESK-PATCH(W37): access filter removed because all projects are private
 
 type Props = {
   displayFilters: TProjectDisplayFilters;
@@ -38,11 +37,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       <MenuSeparator />
 
-      {/* access */}
-      <FilterAccess
-        appliedFilters={filters.access ?? null}
-        handleUpdate={(val) => handleFiltersUpdate("access", val)}
-      />
+      {/* ORGDESK-PATCH(W37): all projects are private, so the access filter is removed */}
 
       {/* lead */}
       <MemberFilterSubmenu

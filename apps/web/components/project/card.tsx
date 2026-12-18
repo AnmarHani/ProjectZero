@@ -12,7 +12,7 @@ import {
   DeleteOutline,
   LeadOutline,
   LinkOutline,
-  LockOutline,
+  // ORGDESK-PATCH(W37): LockOutline removed because all projects are private
   MoreHorizontalOutline,
   NewTabOutline,
   RestoreOutline,
@@ -328,7 +328,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               <h3 className="truncate text-body-sm-medium text-primary">{project.name}</h3>
               <div className="flex items-center gap-1.5">
                 <p className="text-caption-md-regular text-secondary">{project.identifier}</p>
-                {project.network === 0 && <LockOutline className="size-3 shrink-0 text-icon-secondary" />}
+                {/* ORGDESK-PATCH(W37): all projects are private, so the lock icon is removed */}
               </div>
             </div>
             {/* lead */}

@@ -14,7 +14,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { TProjectAppliedDisplayFilterKeys, TProjectFilters } from "@plane/types";
 import { EHeaderVariant, Header } from "@plane/blocks/layout";
 // local imports
-import { AppliedAccessFilters } from "./access";
+// ORGDESK-PATCH(W37): AppliedAccessFilters removed because all projects are private
 import { AppliedDateFilters } from "./date";
 import { AppliedMembersFilters } from "./members";
 import { AppliedProjectDisplayFilters } from "./project-display-filters";
@@ -48,7 +48,12 @@ export function ProjectAppliedFiltersList(props: Props) {
   } = props;
 
   if (!appliedFilters && !appliedDisplayFilters) return null;
-  if (Object.keys(appliedFilters).length === 0 && appliedDisplayFilters.length === 0) return null;
+  // ORGDESK-PATCH(W37) begin: ignore access filter because all projects are private
+  const visibleFilters = Object.entries(appliedFilters ?? {}).filter(
+    (entry): entry is [string, string[]] => entry[0] !== "access" && Array.isArray(entry[1]) && entry[1].length > 0
+  );
+  if (visibleFilters.length === 0 && appliedDisplayFilters.length === 0) return null;
+  // ORGDESK-PATCH(W37) end
 
   const isEditingAllowed = alwaysAllowEditing;
 
@@ -56,11 +61,9 @@ export function ProjectAppliedFiltersList(props: Props) {
     <Header variant={EHeaderVariant.TERNARY}>
       <Header.LeftItem>
         {/* Applied filters */}
-        {Object.entries(appliedFilters ?? {}).map(([key, value]) => {
+        {/* ORGDESK-PATCH(W37) */}
+        {visibleFilters.map(([key, value]) => {
           const filterKey = key as keyof TProjectFilters;
-
-          if (!value) return;
-          if (Array.isArray(value) && value.length === 0) return;
 
           const filterLabel = t(`od-screens:filters.${filterKey}`); // ORGDESK-PATCH(W20)
 
@@ -68,13 +71,6 @@ export function ProjectAppliedFiltersList(props: Props) {
             <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>
               <span className="text-caption-sm-regular text-tertiary capitalize">{filterLabel}</span>
               <div className="flex flex-wrap items-center gap-1">
-                {filterKey === "access" && (
-                  <AppliedAccessFilters
-                    editable={isEditingAllowed}
-                    handleRemove={(val) => handleRemoveFilter("access", val)}
-                    values={value}
-                  />
-                )}
                 {DATE_FILTERS.has(filterKey) && (
                   <AppliedDateFilters
                     editable={isEditingAllowed}

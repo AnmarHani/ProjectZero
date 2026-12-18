@@ -54,13 +54,7 @@ export function ProjectDetailsFormLoader() {
               <Loader.Item height="36px" width="100%" />
             </Loader>
           </div>
-          <div className="flex w-1/2 flex-col gap-1">
-            {/* ORGDESK-PATCH(W20) */}
-            <h4 className="text-body-xs-regular">{t("workspace_projects.network.label")}</h4>
-            <Loader className="w-full">
-              <Loader.Item height="46px" width="100%" />
-            </Loader>
-          </div>
+          {/* ORGDESK-PATCH(W37): network skeleton removed */}
         </div>
         <div className="flex items-center justify-between py-2">
           <Loader className="mt-2 w-full">
