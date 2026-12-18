@@ -24,6 +24,7 @@ import { DescriptionOverflow } from "@/components/issues/issue-detail/descriptio
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useMember } from "@/hooks/store/use-member";
 // plane web constants
+import { OrgdeskMadeFrom } from "@/orgdesk/templates/made-from"; // ORGDESK-PATCH(WT5)
 
 type Props = {
   projectId: string;
@@ -127,6 +128,8 @@ export const CycleSidebarDetails = observer(function CycleSidebarDetails(props: 
             </SidebarPropertyListItem>
           )}
         </div>
+        {/* ORGDESK-PATCH(WT5) */}
+        <OrgdeskMadeFrom kind="cycle" id={cycleDetails.id} className="mt-3" />
       </section>
     </div>
   );

@@ -30,6 +30,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { OrgdeskPanelFields } from "@/orgdesk/components/item-fields/panel-fields"; // ORGDESK-PATCH(W12)
 import { OrgdeskMeetingSection } from "@/orgdesk/meetings/panel-section"; // ORGDESK-PATCH(WM1)
+import { OrgdeskMadeFrom } from "@/orgdesk/templates/made-from"; // ORGDESK-PATCH(WT5)
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
 import { IssueLabel } from "./label";
@@ -205,6 +206,8 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
               <span className="text-caption-md-regular text-placeholder">{row.text}</span>
             </div>
           ))}
+          {/* ORGDESK-PATCH(WT5) */}
+          <OrgdeskMadeFrom kind="work_item" id={issueId} className="py-1" />
         </div>
       )}
     </div>

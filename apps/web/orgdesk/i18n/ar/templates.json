@@ -276,5 +276,11 @@
       "restored": "صار الإصدار {number} المسودة. انشره ليُستخدم مرة أخرى.",
       "not_restored": "تعذّرت استعادة الإصدار."
     }
+  },
+  "made_from": {
+    "named": "أُنشئ من القالب {name}، الإصدار {n}، من {person} في {date}.",
+    "named_draft": "أُنشئ من مسودة القالب {name}، من {person} في {date}.",
+    "unnamed": "أُنشئ من قالب، من {person} في {date}.",
+    "someone": "شخص غادر"
   }
 }

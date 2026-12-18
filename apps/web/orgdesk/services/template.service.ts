@@ -162,6 +162,14 @@ export type TRuleAsk = {
   wants?: "date" | "any";
 };
 
+/** What one work item, cycle or project was made from. The template is empty for whoever may not see it. */
+export type TMadeFrom = {
+  template: { id: string; label: string } | null;
+  version: number | null;
+  by: { id: string; display_name: string } | null;
+  at: string;
+};
+
 class TemplateService extends OdApiService {
   /** With `project`, those shared with it or its department come first, and those that cannot be used there are left out. */
   list = (params: {
@@ -212,6 +220,9 @@ class TemplateService extends OdApiService {
       draftRev === undefined ? {} : { draft_rev: draftRev }
     );
   checkRule = (body: TRuleAsk) => this.call<TRuleCheck>("post", "/templates/rules/check/", body);
+  /** At most 200 IDs in all; what was not made from a template, or cannot be opened, is not in the answer. */
+  madeFrom = (body: { work_items?: string[]; cycles?: string[]; projects?: string[] }) =>
+    this.call<{ made: Record<string, TMadeFrom> }>("post", "/made-from/read/", body);
   /** What a date rule gives for a start date, as `YYYY-MM-DD`, or null. */
   dateOf = (rule: string, start: string | null) =>
     this.call<{ result: string | null }>("post", "/templates/rules/check/", {

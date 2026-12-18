@@ -32,6 +32,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // services
 import { ProjectService } from "@/services/project";
+import { OrgdeskMadeFrom } from "@/orgdesk/templates/made-from"; // ORGDESK-PATCH(WT5)
 // local imports
 import { ProjectNetworkIcon } from "./project-network-icon";
 
@@ -465,6 +466,8 @@ export function ProjectDetailsForm(props: IProjectDetailsForm) {
             </span>
           </>
         </div>
+        {/* ORGDESK-PATCH(WT5) */}
+        <OrgdeskMadeFrom kind="project" id={projectId} />
       </div>
     </form>
   );

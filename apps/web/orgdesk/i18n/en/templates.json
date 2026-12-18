@@ -276,5 +276,11 @@
       "restored": "Version {number} is now the draft. Publish it to use it again.",
       "not_restored": "Could not take the version back."
     }
+  },
+  "made_from": {
+    "named": "Made from the template {name}, version {n}, by {person} on {date}.",
+    "named_draft": "Made from the draft of the template {name} by {person} on {date}.",
+    "unnamed": "Made from a template by {person} on {date}.",
+    "someone": "someone who has left"
   }
 }
