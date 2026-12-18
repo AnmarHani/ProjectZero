@@ -29,6 +29,7 @@ READS_ITEMS = {
     "items/load_seed.py": "Made-up items of the load test, only in its own projects, which are never a queue",
     "items/meetings.py": "One item of a project read through a role, never a request, to make it a meeting",
     "items/meeting_upkeep.py": "The two dates of items that have a meeting, by their IDs; it shows nothing",
+    "items/calendly/reading.py": "The two dates of the Meetings it made from Calendly, by their IDs; it shows nothing",
     "org/gate/audit_actions.py": "The numbers of the items that Plane has deleted in a project of the caller",
     "org/emergency.py": "The item with a number, only in projects where roles are held, so never a request",
     "org/views/item_view.py": "The item that `org/emergency.py` found and what belongs to it, after `can_open`",
