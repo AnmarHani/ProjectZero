@@ -107,7 +107,10 @@ class TestReading:
     def test_in_arabic(self, it, desk, make_user):  # noqa: F811
         layla = make_user("layla@example.com", language="ar")
         give(layla, "member", {"project": it.intranet.id})
-        assert save(it.mona, it.id, {"en": "We run the computers.", "ar": ""}, [{**LINK, "title_ar": ""}]).status_code == 200
+        assert (
+            save(it.mona, it.id, {"en": "We run the computers.", "ar": ""}, [{**LINK, "title_ar": ""}]).status_code
+            == 200
+        )
         body = home(caller(layla), it.id).json()
         assert body["department"]["label"] == "تقنية المعلومات"
         assert body["about"]["label"] == "We run the computers."

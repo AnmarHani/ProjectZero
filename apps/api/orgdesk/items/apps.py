@@ -13,7 +13,12 @@ class ItemsConfig(OdAppConfig):
 
         from celery.schedules import schedule
 
+        from orgdesk.core import hooks
+        from orgdesk.items.query.backend import OdFilterBackend
         from plane.celery import app
+
+        # Called once for each list, so each request has a backend of its own.
+        hooks.register("filter_backend", OdFilterBackend)
 
         # The upkeep of meetings (design 11.12): one job every 15 minutes. A tick that could not start in time is
         # dropped, because the next one does the same work.

@@ -5,5 +5,6 @@
   "invalid": "Some answers need a correction before this can be saved.",
   "read_only_role": "You can view this project, but not change it. Ask a project manager for access.",
   "reason_required": "Say why. The reason is kept in the audit log.",
-  "ai_header_not_allowed": "This change cannot be marked as made with AI help."
+  "ai_header_not_allowed": "This change cannot be marked as made with AI help.",
+  "invalid_filter": "A condition of this filter cannot be used, because its field, comparison and value do not fit together. Change the condition or remove it."
 }

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Each function takes the `ch` of an open `changes.change` block."""
+"""Except for `colleague_ids`, each function takes the `ch` of an open `changes.change` block."""
 
 from orgdesk.core import audit
 from orgdesk.core.errors import Conflict
+from orgdesk.org import people
 from orgdesk.org.access import limits
 from orgdesk.org.models import Department, DepartmentMember
 
@@ -39,6 +40,14 @@ def remove_member(ch, department, user):
     if DepartmentMember.objects.filter(department=department, user=user).delete()[0]:
         ch.affected_users.add(user.id)
         _record(ch, "department.member_removed", department, before={"user_id": user.id})
+
+
+def colleague_ids(user_id):
+    """The IDs of the active people in every department the person is in, the person included. A person in no
+    department has none."""
+    theirs = DepartmentMember.objects.filter(user=user_id).values("department")
+    together = DepartmentMember.objects.filter(department__in=theirs).values("user")
+    return set(people.active().filter(id__in=together).values_list("id", flat=True))
 
 
 def _record(ch, action, department, **entry):

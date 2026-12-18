@@ -90,6 +90,8 @@ _GROUPED = "group_by=priority&sub_group_by=state_id"
 _BY_FIELD = "order_by=-customproperty_{limited_field}&" + _GROUPED
 # Grouped by that field, and one group of it as the web loads more, which must not change it either (TK-210).
 _IN_FIELD = "group_by=customproperty_{limited_field}&field_group=customproperty_{limited_field}:None"
+# A condition on the open field of project A, and on its field for managers only.
+_FILTERS = [f'filters={{{{"customproperty_{{{name}}}__icontains":"CANARY"}}}}' for name in ("field", "limited_field")]
 _AUDIT = [
     "actor={person}",
     "target={identifier}-{number}",
@@ -99,7 +101,7 @@ _AUDIT = [
 ]
 # End of an address -> query strings to call it with, besides none. Words in braces are IDs of the fixture.
 QUERIES = {
-    "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED, _BY_FIELD, _IN_FIELD],
+    "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED, _BY_FIELD, _IN_FIELD, *_FILTERS],
     "/issues-detail/": [_ITEM],
     "/issues/list/": ["issues={issue}", "issues={issue}&" + _ITEM],
     "projects/<uuid:project_id>/issues/<uuid:pk>/": [_ITEM],
@@ -110,7 +112,7 @@ QUERIES = {
     "/v2/issues/": ["description=true"],
     "/history/": ["activity_type=issue-comment", "activity_type=issue-property"],
     "/cycles/<uuid:cycle_id>/analytics/": ["type=points"],
-    "<str:slug>/issues/": [_GROUPED, _BY_FIELD, _IN_FIELD],
+    "<str:slug>/issues/": [_GROUPED, _BY_FIELD, _IN_FIELD, *_FILTERS],
     "/user-issues/<uuid:user_id>/": ["assignees={person}", _GROUPED, _BY_FIELD, _IN_FIELD],
     "/search/": ["search=CANARY&workspace_search=true", "search=CANARY&project_id={project}"],
     "/entity-search/": [
