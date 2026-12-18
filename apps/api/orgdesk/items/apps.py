@@ -7,3 +7,20 @@ class ItemsConfig(OdAppConfig):
     default = True
     name = "orgdesk.items"
     label = "od_items"
+
+    def ready(self):
+        super().ready()
+
+        from celery.schedules import schedule
+
+        from plane.celery import app
+
+        # The upkeep of meetings (design 11.12): one job every 15 minutes. A tick that could not start in time is
+        # dropped, because the next one does the same work.
+        app.conf.beat_schedule |= {
+            "od-meetings-tick": {
+                "task": "orgdesk.items.meeting_tasks.tick",
+                "schedule": schedule(run_every=15 * 60),
+                "options": {"expire_seconds": 15 * 60},
+            },
+        }

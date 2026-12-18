@@ -10,6 +10,7 @@
   "kind.core.email.resend": "Email",
   "kind.items.remind": "Reminder to self",
   "kind.items.purge_field": "Removal of a deleted custom field",
+  "kind.meetings.tick": "Upkeep of meetings",
   "kind.org.person_left": "Follow-up to a deactivation",
   "kind.emergency_access.expire": "End of an emergency access",
   "kind.req.close_resolved": "Closing of resolved requests",
