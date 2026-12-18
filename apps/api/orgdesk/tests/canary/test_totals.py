@@ -172,3 +172,23 @@ def test_an_org_admin_counts_no_more_than_anyone_else(calls, answers):
     }
     assert different == set(ORG_ADMIN_ROUTES)
     assert any(totals("member", call) != totals("unrelated_employee", call) for call in planes)
+
+
+@pytest.mark.fr("FR-20.10")
+def test_the_canary_dashboard_card_counts_only_what_each_person_may_open(calls, answers, without):
+    """Every persona computes the canary dashboard card, and no hidden project changes its numbers."""
+    card_route = "POST api/od/dashboards/<uuid:dashboard_id>/cards/<uuid:card_id>/data/"
+    card_calls = [call for call in calls if call.name == card_route]
+    assert card_calls
+    different = [
+        (person, call.url)
+        for found in without
+        for (person, call), answer in found.items()
+        if call.name == card_route
+        and (answers[person, call].status, steady(answers[person, call].body)) != (answer.status, steady(answer.body))
+    ]
+    assert different == []
+    # Both the owner and the person in another project computed the shared card with 200 and no error.
+    for person in ("member", "member_of_another_project"):
+        ok = [json.loads(answers[person, call].body) for call in card_calls if answers[person, call].status == 200]
+        assert ok and all(body["error"] is None and body["total"]["count"] >= 0 for body in ok)

@@ -279,6 +279,39 @@ BODIES = {
         {"decision": "approve"},
         {"decision": "send_back", "comment": "x"},
     ],
+    "POST api/od/dashboards/<uuid:dashboard_id>/cards/<uuid:card_id>/data/": [
+        {"filters": {}},
+        {"filters": {"customproperty_{limited_field}__icontains": "CANARY"}},
+    ],
+    "POST api/od/dashboards/preview/": [
+        {
+            "kind": "bar",
+            "spec": {"source": "work_items", "measures": [{"fn": "count"}], "group_by": {"key": "project_id"}},
+            "filters": {},
+        },
+        {
+            "kind": "bar",
+            "spec": {"source": "work_items", "measures": [{"fn": "count"}], "group_by": {"key": "labels__id"}},
+            "filters": {},
+        },
+        {
+            "kind": "number",
+            "spec": {
+                "source": "work_items",
+                "measures": [{"fn": "count"}],
+                "filters": {"project_id": "{other.project}"},
+            },
+            "filters": {},
+        },
+        {
+            "kind": "number",
+            "spec": {
+                "source": "work_items",
+                "measures": [{"fn": "sum", "key": "customproperty_{limited_field}"}],
+            },
+            "filters": {},
+        },
+    ],
     "PATCH api/instances/": [{"instance_name": "x"}],
 }
 
