@@ -1252,3 +1252,40 @@ def test_saving_a_cycle_keeps_its_work_items_and_dates_as_distances(org):
     assert payload["links"] == [{"from": 1, "to": 2, "type": "FS"}]
     assert found.json()["name"]["label"] == "Sprint"
     assert refusal(saved(org, "Dana", {"kind": "cycle", "id": str(sprint.id)})) == (404, "not_found")
+
+
+def test_the_managers_of_a_project_hear_once_a_template_saved_from_it_reaches_people_outside(org):
+    it = portal(org)
+    template = saved(org, "Sara", {"kind": "work_item", "id": str(it.top.id)}).json()
+
+    def told():
+        return list(
+            Notification.objects.filter(data__od__kind="template.shared_outside").values_list(
+                "receiver__display_name", "title", "data__od__text"
+            )
+        )
+
+    # Lina reads Intranet: nobody is told.
+    assert shared(org, "Sara", template, [team(org)]).status_code == 200
+    assert told() == []
+    # Dana does not: the manager of Intranet hears who shared it, with whom and how many work items it holds.
+    dana = {"kind": "person", "id": str(org.Dana.id)}
+    assert shared(org, "Sara", template, [team(org), dana]).status_code == 200
+    assert told() == [
+        (
+            "Omar",
+            "Sara shared a template saved from Intranet",
+            "It is shared with Dana, Networks, which includes people who cannot open Intranet. Work items in it: 3.",
+        )
+    ]
+    assert Template.objects.get(id=template["id"]).told_managers_at is not None
+    # The same sharing again changes nothing and tells nobody; the next change that reaches outside tells again.
+    assert shared(org, "Sara", template, [team(org), dana]).status_code == 200
+    assert len(told()) == 1
+    zaid = {"kind": "person", "id": str(org.Zaid.id)}
+    assert shared(org, "Sara", template, [dana, zaid]).status_code == 200
+    assert len(told()) == 2
+    # A template saved from nothing tells nobody.
+    plain = made(org, "Sara")
+    assert shared(org, "Sara", plain, [dana]).status_code == 200
+    assert len(told()) == 2

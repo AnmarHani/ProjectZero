@@ -113,5 +113,7 @@
   "saved_without.restricted_values": "Values of fields that only some roles may see: {count}.",
   "saved_without.people_files_relations": "Values of person, file and relation fields: {count}.",
   "saved_without.deeper_items": "Sub-items more than {levels} levels deep: {count}.",
-  "saved_without.never": "Comments, files, links, history, followers, reactions and logged time are never saved."
+  "saved_without.never": "Comments, files, links, history, followers, reactions and logged time are never saved.",
+  "notice.shared_outside_title": "{who} shared a template saved from {project}",
+  "notice.shared_outside_text": "It is shared with {whom}, which includes people who cannot open {project}. Work items in it: {count}."
 }

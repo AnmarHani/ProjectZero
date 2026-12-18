@@ -6,8 +6,9 @@ A template gives nobody access to anything. Whoever uses one creates only what t
 """
 
 from django.db.models import Q
+from django.utils import timezone
 
-from orgdesk.core import audit, i18n
+from orgdesk.core import audit, i18n, notify
 from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import (
     DEPARTMENT,
@@ -17,11 +18,13 @@ from orgdesk.core.permissions import (
     PROJECT,
     PROJECT_ITEMS_WRITE,
     PROJECT_MANAGE,
+    PROJECT_READ,
 )
 from orgdesk.org import access, audience
 from orgdesk.org.access import places, usage
 from orgdesk.org.models import Department, Folder, ProjectPlace
 from orgdesk.proj.template_models import Template, TemplatePlace
+from plane.db.models import User
 
 Kind = TemplatePlace.PlaceType
 FOLDER = Kind.FOLDER
@@ -29,6 +32,9 @@ FOLDER = Kind.FOLDER
 SHARED_KEYS = ("audience_id", "organization", "departments", "folders", "projects")
 audit.register_action("template.shared", "template", keys=SHARED_KEYS)
 audit.register_action("template.deleted", "template")
+# FR-24.51: the managers of the project a template was saved from, when it reaches people who cannot open it.
+SHARED_OUTSIDE = "template.shared_outside"
+notify.register_kind(SHARED_OUTSIDE, about_item=False)
 
 
 def readable_places(user_id):
@@ -145,6 +151,82 @@ def share(user, template, entries, wanted):
     after = snapshot(template)
     if after != before:
         audit.record("template.shared", actor=user, target_id=template.id, before=before, after=after)
+        _tell_source_managers(user, template)
+
+
+def _tell_source_managers(user, template):
+    """One notice for each change of sharing that lets somebody who cannot open the project the template was saved
+    from read it (FR-24.51): who shared it, with whom, and how many work items it holds. The template's name stays
+    with those who see the template."""
+    source = places.projects().filter(id=template.source_project_id).first() if template.source_project_id else None
+    if source is None or not _reaches_outside(template, source.id):
+        return
+    managers = _holders(PROJECT_MANAGE, source.id) - {user.id}
+    template.told_managers_at = timezone.now()
+    template.save(update_fields=["told_managers_at", "updated_at"])
+    if not managers:
+        return
+    version = template.current_version
+    count = (version.counts.get("items") if version else None) or 0
+    by_locale = {}
+    for person in User.objects.filter(id__in=managers, is_active=True).select_related("profile"):
+        by_locale.setdefault(i18n.locale_of(person), []).append(person.id)
+    for locale, people in by_locale.items():
+        notify.send(
+            SHARED_OUTSIDE,
+            people,
+            place={"project": str(source.id)},
+            title_key="templates.notice.shared_outside_title",
+            text_key="templates.notice.shared_outside_text",
+            params={"who": user.display_name, "project": source.name, "whom": _whom(template, locale), "count": count},
+        )
+
+
+def _holders(permission, project_id):
+    """Who holds the permission in the project, given there, in its department or in the organization."""
+    placed = ProjectPlace.objects.filter(project=project_id).values_list("department", flat=True).first()
+    where = [{PROJECT: project_id}, {ORGANIZATION: True}, *([{DEPARTMENT: placed}] if placed else [])]
+    found = set().union(*(access.holders(permission, place) for place in where))
+    return {person for person in found if access.can(person, permission, {PROJECT: project_id})}
+
+
+def _reaches_outside(template, project_id):
+    """Whether its audience, or a project or list inside a place it is shared with, holds somebody who cannot read the
+    project."""
+    reached = audience.members(template.audience_id) if template.audience_id else set()
+    inside = set()
+    for kind, id in map(key_of, template.places.all()):
+        if kind == Kind.ORGANIZATION:
+            inside |= set(places.projects().values_list("id", flat=True))
+        elif kind == Kind.PROJECT:
+            inside.add(id)
+        else:
+            column = "department" if kind == Kind.DEPARTMENT else "folder"
+            inside |= set(ProjectPlace.objects.filter(**{column: id}).values_list("project", flat=True))
+    for project in inside - {project_id}:
+        reached |= _holders(PROJECT_READ, project)
+    readers = _holders(PROJECT_READ, project_id)
+    return any(not access.can(person, PROJECT_READ, {PROJECT: project_id}) for person in reached - readers)
+
+
+def _whom(template, locale):
+    """The audience and the places, by what each is called."""
+    names = []
+    if template.audience_id:
+        entries = template.audience.entries.select_related("user", "team", "department")
+        for entry in entries:
+            if entry.kind == "everyone":
+                names.append(i18n.t("access.everyone", locale))
+            elif entry.user:
+                names.append(entry.user.display_name)
+            else:
+                found = entry.team or entry.department
+                names.append(i18n.label(found.name_en, found.name_ar, locale))
+    names.sort()
+    rows = list(template.places.all())
+    labels = place_labels(rows, locale)
+    names += sorted(labels[key_of(row)] for row in rows if key_of(row) in labels)
+    return ("، " if locale == "ar" else ", ").join(names)
 
 
 def is_shared(template):
