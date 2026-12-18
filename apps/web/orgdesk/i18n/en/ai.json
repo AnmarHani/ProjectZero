@@ -25,5 +25,17 @@
   "slow": "The first answer after a pause can take a minute while the model loads.",
   "ahead": "{count, plural, =0 {You are next in line.} one {# person is ahead of you.} other {# people are ahead of you.}}",
   "answer": "Answer of the AI",
-  "unreachable": "The server cannot be reached. Your text has not been changed."
+  "unreachable": "The server cannot be reached. Your text has not been changed.",
+  "fill": {
+    "button": "{count, plural, =0 {Translate} one {Translate # text} other {Translate # texts}}",
+    "progress": "Translating. {filled} of {total} filled in.",
+    "done": "{count, plural, one {# text filled in.} other {# texts filled in.}} Check them before you save.",
+    "none": "Nothing was filled in.",
+    "failed": "{count, plural, one {# text could not be translated.} other {# texts could not be translated.}}",
+    "stopped": "{count, plural, =0 {Stopped. Nothing was filled in.} one {Stopped. # text was filled in.} other {Stopped. # texts were filled in.}}",
+    "kept": "{count, plural, =0 {Nothing was filled in.} one {# text that was filled in stays.} other {# texts that were filled in stay.}}",
+    "unreachable": "The AI server cannot be reached.",
+    "undo": "Undo",
+    "proposed": "Proposed by AI. Check it before you save."
+  }
 }

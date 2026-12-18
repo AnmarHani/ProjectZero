@@ -29,5 +29,30 @@
       "added": "put it into the module {name}",
       "removed": "took it out of the module {name}"
     }
+  },
+  "meeting": {
+    "title": "Meeting",
+    "starts": "Starts",
+    "ends": "Ends",
+    "place": "Place",
+    "join_link": "Join link",
+    "hosts": "Hosts in Calendly",
+    "participants": "Participants",
+    "time_zone": "Times are shown in your time zone, {zone}.",
+    "join": "Join",
+    "phone": "Phone call. The number is in Calendly.",
+    "moved": "Moved in Calendly on {date}. It was {old}.",
+    "cancelled": {
+      "host": "Cancelled in Calendly on {date} by the host.",
+      "invitee": "Cancelled in Calendly on {date} by the person who booked.",
+      "unknown": "Cancelled in Calendly on {date}.",
+      "reason": "Reason: {reason}"
+    },
+    "answers": "Answers",
+    "inside": "In your organization",
+    "more": "and {count, plural, one {# more} other {# more}}",
+    "nobody": "Nobody else is listed.",
+    "answers_removed": "Answers are removed 30 days after the meeting.",
+    "people_removed": "Names and answers were removed 30 days after the meeting was cancelled."
   }
 }

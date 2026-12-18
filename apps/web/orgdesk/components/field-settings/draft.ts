@@ -8,6 +8,7 @@ import type { TField, TFieldChange, TFieldConfig, TFieldType, TFieldValue } from
 import type { TPlace } from "@/orgdesk/services/access.service";
 import type { fieldService } from "@/orgdesk/services/field.service";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
+import type { TFillPair, TSide } from "@/orgdesk/ai/fill";
 
 /** `id` is null until the option is saved. The default of a draft names its options by `key`, which never changes. */
 export type TDraftOption = { key: string; id: string | null; label: TTexts; color: string };
@@ -141,4 +142,25 @@ export const saveField = async (
     const next = { ...draft, config: { ...draft.config, options: savedOptions } };
     return { field: saved, refused: { by: refusal as TOdError, draft: next } };
   }
+};
+
+/** The key of an option's name among the texts that the Translate button fills in. */
+export const optionKey = (key: string) => `option:${key}`;
+
+/** The texts of a draft that the Translate button can fill in: its name, its help and the names of its options. */
+export const fillPairsOf = (draft: TDraft): TFillPair[] => [
+  { key: "name", about: "field", ...draft.name },
+  { key: "help", about: "help", ...draft.help, max: 2000 },
+  ...(WITH_OPTIONS.has(draft.type)
+    ? draft.config.options.map(({ key, label }) => ({ key: optionKey(key), about: "option" as const, ...label }))
+    : []),
+];
+
+/** The draft with one filled-in text written in. */
+export const withFilled = (draft: TDraft, key: string, side: TSide, text: string): TDraft => {
+  if (key === "name" || key === "help") return { ...draft, [key]: { ...draft[key], [side]: text } };
+  const options = draft.config.options.map((option) =>
+    optionKey(option.key) === key ? { ...option, label: { ...option.label, [side]: text } } : option
+  );
+  return { ...draft, config: { ...draft.config, options } };
 };

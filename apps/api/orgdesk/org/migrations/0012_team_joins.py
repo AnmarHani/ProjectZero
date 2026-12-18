@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ("od_org", "0010_teams"),
+        ("od_org", "0011_department_home"),
     ]
 
     operations = [

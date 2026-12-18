@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import partial
 from types import SimpleNamespace
 
@@ -19,7 +19,10 @@ from orgdesk.items.sticky_pin_models import StickyPin
 from orgdesk.org import audience, changes, departments, placement, projector, roles
 from orgdesk.org.models import (
     Department,
+    DepartmentHome,
+    DepartmentLink,
     DepartmentMember,
+    DepartmentPin,
     Folder,
     Invitation,
     ProjectPlace,
@@ -27,6 +30,14 @@ from orgdesk.org.models import (
     Team,
     TeamJoin,
     TeamMember,
+)
+from orgdesk.proj.template_models import (
+    MadeFrom,
+    Template,
+    TemplateInstance,
+    TemplatePlace,
+    TemplateRun,
+    TemplateVersion,
 )
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
@@ -95,6 +106,8 @@ def build_canary():
     _meeting(canary)
     canary.ids["q"] = _queue(canary, owner)
     dashboards = _dashboards(canary)
+    templates = _templates(canary)
+    template_run = _template_run(canary, templates[0])
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
@@ -113,6 +126,9 @@ def build_canary():
         ids.item_number = f"{ids.identifier}-{ids.number}"
         ids.assignment, ids.later_assignment = assignments
         (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
+        ids.template, ids.template_shared, ids.template_in_project = templates
+        ids.template_version = "1"
+        ids.template_run = template_run
     return canary
 
 
@@ -161,6 +177,82 @@ def _dashboards(canary):
         )
         made.append((str(dashboard.id), str(card.id)))
     return made
+
+
+def _templates(canary):
+    """Three of the author of project A: a private one, one shared with team A and with a team that the author of
+    project B is in, and one shared with project A. Its readers must not learn who else has one, and only who may change
+    one reads its draft. Returns their IDs."""
+    author = canary.people["member"]
+    with changes.automatic():
+        readers = Team.objects.create(name_en="Readers of a template")
+        TeamMember.objects.create(team=readers, user=canary.people["member_of_another_project"])
+        teams = audience.make([{"kind": "team", "id": team} for team in (readers.id, canary.ids["a"].team)])
+
+    def payload(key, what):
+        mark = partial(canary.mark, key)
+        item = {"n": 1, "title": mark(f"{what} work item"), "description_html": mark(f"{what} description")}
+        variable = {"key": "who", "type": "text", "name": {"en": mark(f"{what} variable"), "ar": ""}}
+        empty = {"links": [], "cycles": [], "modules": [], "project": None}
+        return {"format": 1, "kind": "work_item", "variables": [variable], "items": [item], **empty}
+
+    made = []
+    for key, readers_of_it, project in (
+        ("template_private", None, None),
+        ("template_shared", teams, None),
+        ("template_in_project", None, canary.project_a),
+    ):
+        template = Template.objects.create(
+            kind="work_item",
+            owner=author,
+            name_en=canary.mark(key, "name"),
+            description_en=canary.mark(key, "description"),
+            audience=readers_of_it,
+            draft=payload(f"{key}_draft", "draft"),
+        )
+        template.current_version = TemplateVersion.objects.create(
+            template=template, number=1, format=1, payload=payload(key, "published"), published_by=author
+        )
+        template.save()
+        if project:
+            TemplatePlace.objects.create(template=template, place_type="project", project=project)
+        made.append(str(template.id))
+    return made
+
+
+def _template_run(canary, template_id):
+    """A run of the author of project A, with what was typed for its row and the row's label. It is theirs alone."""
+    author = canary.people["member"]
+    with changes.automatic():
+        run = TemplateRun.objects.create(
+            template_id=template_id,
+            template_name_en=canary.mark("template_run", "template name"),
+            kind="work_item",
+            created_by=author,
+            project=canary.project_a,
+            state=TemplateRun.State.FAILED,
+            total=1,
+            failed=1,
+        )
+        TemplateInstance.objects.create(
+            run=run,
+            position=0,
+            start_on=date(2027, 1, 4),
+            values={"who": canary.mark("template_run", "value")},
+            label=canary.mark("template_run", "row label"),
+            state=TemplateInstance.State.FAILED,
+            error={"code": "creator_cannot", "at": "", "message": canary.mark("template_run", "error")},
+        )
+        # The item of project A was made from the private template: its readers learn that, and only its author which.
+        MadeFrom.objects.create(
+            issue=canary.item_a,
+            template_id=template_id,
+            template_name_en=canary.mark("made_from", "template name"),
+            version_number=1,
+            made_by=author,
+            top=True,
+        )
+    return str(run.id)
 
 
 def _fields(canary):
@@ -592,6 +684,11 @@ def _own(canary, side, project, author, content):
         DepartmentMember.objects.create(department=department, user=author)
         place_folder = Folder.objects.create(department=department, name_en=canary.mark(f"folder_{side}", "folder"))
         ProjectPlace.objects.create(project=project, department=department, folder=place_folder)
+        home = partial(canary.mark, f"home_{side}")
+        DepartmentHome.objects.create(department=department, about_en=home("department home"))
+        DepartmentLink.objects.create(department=department, title_en=home("quick link"), url="https://x.test")
+        for order, pinned in enumerate((content["page"], content["private_page"])):
+            DepartmentPin.objects.create(department=department, page=pinned, sort_order=order)
         team = Team.objects.create(name_en=canary.mark(f"team_{side}", "team"), department=department)
         TeamMember.objects.create(team=team, user=author)
         # A request to join, from an address without an account. Its deciders may read it.

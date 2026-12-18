@@ -119,6 +119,12 @@ export const useTypeDraft = (typeId: string) => {
     [saveNow, show]
   );
 
+  /** A change made from the type as it is at this moment, for changes that come faster than the page draws. */
+  const changeFrom = useCallback(
+    (make: (now: TRequestType) => TTypeChange) => latest.current && change(make(latest.current)),
+    [change]
+  );
+
   useEffect(() => {
     const saveWhenHidden = () => document.hidden && void saveNow();
     const warn = (event: BeforeUnloadEvent) => {
@@ -136,5 +142,5 @@ export const useTypeDraft = (typeId: string) => {
     };
   }, [saveNow]);
 
-  return { type, loadError, reload, change, saveNow, run, saveState, error };
+  return { type, loadError, reload, change, changeFrom, saveNow, run, saveState, error };
 };

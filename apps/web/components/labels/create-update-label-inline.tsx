@@ -20,6 +20,8 @@ import { ColorSwatchPicker } from "@plane/blocks/common";
 import { setToast } from "@plane/blocks/toast";
 import type { IIssueLabel } from "@plane/types";
 import { useLabel } from "@/hooks/store/use-label"; // ORGDESK-PATCH(W20)
+import { FillBar } from "@/orgdesk/ai/fill-bar"; // ORGDESK-PATCH(WF1)
+import { useFill } from "@/orgdesk/ai/use-fill"; // ORGDESK-PATCH(WF1)
 
 // error codes
 const errorCodes = {
@@ -67,8 +69,16 @@ export const CreateUpdateLabelInline = observer(
 
     const { t } = useTranslation();
     const { labelMap } = useLabel(); // ORGDESK-PATCH(W20)
+    // ORGDESK-PATCH(WF1) begin: the Translate button fills in the empty one of the two names
+    const fill = useFill(
+      [{ key: "name", about: "label", en: watch("name") ?? "", ar: watch("name_ar") ?? "" }],
+      (_key, side, text) => setValue(side === "en" ? "name" : "name_ar", text, { shouldDirty: true })
+    );
+    const proposed = (side: "en" | "ar") => (fill.isProposed("name", side) ? t("od-ai:fill.proposed") : undefined);
+    // ORGDESK-PATCH(WF1) end
 
     const handleClose = () => {
+      fill.forget(); // ORGDESK-PATCH(WF1)
       setLabelForm(false);
       reset(defaultValues);
       if (onClose) onClose();
@@ -221,6 +231,7 @@ export const CreateUpdateLabelInline = observer(
                   aria-label={t("od-common:name.en")} // ORGDESK-PATCH(W20)
                   placeholder={t("od-common:name.en")} // ORGDESK-PATCH(W20)
                   error={errors.name?.message}
+                  hint={proposed("en")} // ORGDESK-PATCH(WF1)
                 />
               )}
             />
@@ -243,6 +254,7 @@ export const CreateUpdateLabelInline = observer(
                   onChange={onChange}
                   aria-label={t("od-common:name.ar")}
                   placeholder={t("od-common:name.ar")}
+                  hint={proposed("ar")} // ORGDESK-PATCH(WF1)
                 />
               )}
             />
@@ -260,6 +272,10 @@ export const CreateUpdateLabelInline = observer(
             loading={isSubmitting}
             label={isUpdating ? (isSubmitting ? t("updating") : t("update")) : isSubmitting ? t("adding") : t("add")}
           />
+          {/* ORGDESK-PATCH(WF1) */}
+          <div className="basis-full">
+            <FillBar fill={fill} />
+          </div>
         </div>
       </>
     );

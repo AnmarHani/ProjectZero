@@ -21,6 +21,7 @@ A call that asks for a form gets what `FORMED` has for the model. Without an ent
 
 import asyncio
 import json
+import re
 
 
 def _steps(*steps):
@@ -73,6 +74,12 @@ ANSWERS = {
 FORMED = {"proposals": ['{"days"', ": 7}"]}
 
 
+def _filled(call):
+    """`fill` answers each numbered line of the form with "=" and its text, the last line first."""
+    asked = re.findall(r"^(\d+)\. \([^)]*\) (.*)$", call["messages"][-1]["content"], re.M)
+    return _cut("".join(f"{n}. ={text}\n" for n, text in reversed(asked)))
+
+
 class FakeAi:
     def __init__(self):
         self.url = ""
@@ -122,6 +129,8 @@ class FakeAi:
         else:
             formed = FORMED.get(model) if "response_format" in call else None
             texts = _cut(self.says) if self.says else formed or ANSWERS.get(model, [])
+            if model == "fill" and not self.says:
+                texts = _filled(call)
             await self._until_gone(model, receive, self._answer(model, texts, send))
 
     async def _json(self, send, status, data):

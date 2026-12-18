@@ -15,6 +15,8 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
 import { useTranslation } from "@plane/i18n";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
 import { useReason } from "@/orgdesk/components/reason-dialog";
 import { accessService } from "@/orgdesk/services/access.service";
@@ -42,6 +44,9 @@ export function RoleEditor({ role, permissions, onSaved, onClose }: Props) {
   const [chosen, setChosen] = useState<string[]>(role?.permissions ?? []);
   const [errors, setErrors] = useState<{ name?: string; other?: string }>({});
   const [isSaving, setIsSaving] = useState(false);
+  const fill = useFill([{ key: "name", about: "role", ...names }], (_key, side, text) =>
+    setNames((now) => ({ ...now, [side]: text }))
+  );
 
   const isForProjects = placeType === "project";
   const offered = permissions.filter(({ key, place_type }) => place_type === placeType && !NOT_BUILT_YET.has(key));
@@ -89,8 +94,10 @@ export function RoleEditor({ role, permissions, onSaved, onClose }: Props) {
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-5 pb-2">
+                <FillBar fill={fill} />
                 <NameFields
                   value={names}
+                  proposed={fill.proposedOf("name")}
                   onChange={(value) => {
                     setNames(value);
                     setErrors({ ...errors, name: undefined });

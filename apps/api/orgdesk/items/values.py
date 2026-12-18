@@ -185,6 +185,13 @@ def write_results(issue_id, results):
     return changed
 
 
+def changed_since(issue_ids, moment):
+    """One of these items whose value somebody wrote after `moment`, or None. Computed values do not count, because
+    nobody writes them."""
+    found = Value.objects.filter(issue_id__in=issue_ids, computed=False, updated_at__gt=moment)
+    return found.values_list("issue_id", flat=True).first()
+
+
 def count_items(field_id):
     """How many items hold a value of this field."""
     return Value.objects.filter(field=field_id, issue__deleted_at=None).values("issue").distinct().count()

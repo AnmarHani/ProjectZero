@@ -64,6 +64,9 @@ PARAMETERS = {
     "assignment_id": "assignment",
     "dashboard_id": "dashboard",
     "card_id": "card",
+    "template_id": "template",
+    "version": "template_version",
+    "run_id": "template_run",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -150,6 +153,9 @@ QUERIES = {
     ],
     "api/od/fields/<uuid:field_id>/": ["confirm=1"],
     "api/od/audit/": _AUDIT,
+    "api/od/templates/": ["project={project}", "origin=shared", "q=CANARY"],
+    "api/od/templates/<uuid:template_id>/": ["version=1"],
+    "api/od/templates/from/": ["preview=1"],
     "api/od/audit/export/": _AUDIT,
 }
 _EXPORT_COLUMNS = [
@@ -180,6 +186,10 @@ BODIES = {
     "PATCH api/od/roles/<uuid:role_id>/": [{"tier": 5}],
     "POST api/od/departments/<uuid:department_id>/folders/": [{"name": {"en": "x"}}],
     "PATCH api/od/folders/<uuid:folder_id>/": [{"name": {"en": "x"}}],
+    "PUT api/od/departments/<uuid:department_id>/home/": [
+        {"about": {"en": "x"}, "links": [], "pins": ["{page}", "{private_page}"]},
+        {"about": {"en": "x"}, "links": [], "pins": ["{other.page}"]},
+    ],
     "PUT api/od/places/": [
         {"kind": "project", "id": "{project}", "department": "{department}", "folder": "{place_folder}"},
         {"kind": "project", "id": "{other.project}", "department": "{department}"},
@@ -205,6 +215,18 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    # Without a name, so that only the preview saves nothing and answers.
+    "POST api/od/templates/from/": [
+        {"source": {"kind": "work_item", "id": "{issue}"}, "people_as_variables": True, "name": {"en": ""}},
+        {"source": {"kind": "cycle", "id": "{cycle}"}, "name": {"en": ""}},
+    ],
+    "POST api/od/made-from/read/": [
+        {
+            "work_items": ["{issue}", "{other.issue}"],
+            "cycles": ["{cycle}", "{other.cycle}"],
+            "projects": ["{project}", "{other.project}"],
+        }
+    ],
     # CSV, so that the texts can be read: an Excel file is zipped.
     "POST api/od/exports/work-items/": [
         {
@@ -312,6 +334,8 @@ COUNT_ROUTES = {
     },
     ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
     ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
+    ("emergency_access", "POST api/od/made-from/read/"): "FR-04.11: who made that item from a template, not which",
+    ("emergency_access", "POST api/od/templates/from/"): "FR-04.11: they may read that item, not save it as a template",
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
@@ -320,6 +344,7 @@ COUNT_ROUTES = {
     ("manager_who_approves", "GET api/od/tree/"): _MANAGES,
     ("manager_of_department_a", "DELETE api/od/folders/<uuid:folder_id>/"): _HOLDS_A_PROJECT,
     ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
+    ("member_of_another_project", "GET api/od/items/<str:number>/"): _PRIVATE_ITEM,
     ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,
     ("approver", "GET api/od/me/approvals/"): _IS_ASKED,
     ("approver", "GET api/od/me/work-tabs/"): _IS_ASKED,
@@ -397,7 +422,7 @@ def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
     requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the
     assignment of a later step, the type with approval steps, a field that is limited to managers, the shared dashboard
-    with its card, and those of the other project's content in an address of this project."""
+    with its card, the shared templates, and those of the other project's content in an address of this project."""
     yield ids
     requests = ("request", "request_draft", "request_waiting", "request_by_resolver")
     numbers = [getattr(ids, f"{name}_number") for name in requests]
@@ -420,6 +445,9 @@ def _variants(route, ids, other):
         yield SimpleNamespace(**{**vars(ids), "field": ids.limited_field})
     if "<uuid:dashboard_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "dashboard": ids.dashboard_shared, "card": ids.card_shared})
+    if "<uuid:template_id>" in route:
+        for name in ("template_shared", "template_in_project"):
+            yield SimpleNamespace(**{**vars(ids), "template": getattr(ids, name)})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
 

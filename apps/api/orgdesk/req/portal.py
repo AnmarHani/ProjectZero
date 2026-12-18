@@ -7,7 +7,7 @@ from operator import or_
 
 from django.db.models import Q
 
-from orgdesk.core import i18n
+from orgdesk.core import hooks, i18n
 from orgdesk.req import chain, readers, types
 
 NAMES = [f"{owner}__name_{locale}" for owner in ("item_type", "department") for locale in i18n.LOCALES]
@@ -16,6 +16,15 @@ NAMES = [f"{owner}__name_{locale}" for owner in ("item_type", "department") for 
 def open_to(user_id):
     """The request types that the person may send."""
     return types.submittable_by(user_id).select_related("item_type__issue_type", "department", "current_version")
+
+
+def of_department(user_id, department_id):
+    """The types of one department that the person may send, for the department's home page (FR-39.6)."""
+    locale = i18n.current_locale()
+    return sorted((_named(type, locale) for type in open_to(user_id).filter(department=department_id)), key=_order)
+
+
+hooks.register("department_asks", of_department)
 
 
 def types_for(user_id, q=""):

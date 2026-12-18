@@ -30,6 +30,17 @@ ALLOW = {
     "field_department": {"resolver", "resolver_of_another_type", *_MANAGERS},
     "department_a": {"member", "org_admin_no_other_grant", "manager_of_department_a"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
+    # A department's home page is read by whoever finds the department in the tree (FR-39.1). Its pins are pages,
+    # which keep their own markers and are shown only to who may open them.
+    "home_a": {
+        "member",
+        "viewer",
+        "member_of_both_projects",
+        "project_manager",
+        "org_admin_no_other_grant",
+        "manager_of_department_a",
+    },
+    "home_b": {"member_of_another_project", "member_of_both_projects", "org_admin_no_other_grant"},
     # A folder is found by who may open something in it or add something to it.
     "folder_a": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
     "folder_b": {"member_of_another_project", "member_of_both_projects"},
@@ -42,6 +53,18 @@ ALLOW = {
     # A dashboard is seen by its owner and by whoever it is shared with, and gives nobody access to anything.
     "dashboard_private": {"member"},
     "dashboard_shared": {"member", "member_of_another_project"},
+    # A template is seen by its owner, by whoever it is shared with and by the readers of a project it is shared with.
+    # Its draft is for its owner and for whoever manages a place it is shared with.
+    "template_private": {"member"},
+    "template_private_draft": {"member"},
+    "template_shared": {"member", "member_of_another_project"},
+    "template_shared_draft": {"member"},
+    "template_in_project": {"member", "viewer", "member_of_both_projects", "project_manager"},
+    "template_in_project_draft": {"member", "project_manager"},
+    # A run and its rows are its creator's alone (FR-24.52).
+    "template_run": {"member"},
+    # The name of the template an item was made from: who may see the template and open the item.
+    "made_from": {"member"},
 }
 
 _ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}
@@ -67,6 +90,13 @@ NAMED_THERE = {
     ("viewer", "GET api/od/tree/"): {"department_a: department"},
     ("project_manager", "GET api/od/tree/"): {"department_a: department"},
     ("member_of_both_projects", "GET api/od/tree/"): {"department_a: department", "department_b: department"},
+    # FR-39.1: the home page of a department is found where the department is, and says which department it is.
+    ("viewer", "GET api/od/departments/<uuid:department_id>/home/"): {"department_a: department"},
+    ("project_manager", "GET api/od/departments/<uuid:department_id>/home/"): {"department_a: department"},
+    ("member_of_both_projects", "GET api/od/departments/<uuid:department_id>/home/"): {
+        "department_a: department",
+        "department_b: department",
+    },
     # FR-04.11: one item and what belongs to it. Nothing else of its project, not even its name.
     ("emergency_access", "GET api/od/items/<str:number>/"): {
         "item_a: item",
@@ -81,6 +111,20 @@ NAMED_THERE = {
         "item_a: file name",
         "item_a: file address",
         "item_a: history",
+        # Its custom field values, each with the field's name. Not the field that is limited to some roles.
+        "field_open: custom field, name_en",
+        "field_open: custom field, name_ar",
+        "field_open: custom field, help_en",
+        "field_open: custom field, help_ar",
+        "field_open: custom field, value",
+        # Its Meeting.
+        "item_a: meeting_place",
+        "item_a: meeting_link",
+        "item_a: meeting_reason",
+        "item_a: meeting_person, host",
+        "item_a: meeting_person, name",
+        "item_a: meeting_person, address",
+        "item_a: meeting_person, answer",
     },
 }
 

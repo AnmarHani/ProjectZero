@@ -19,12 +19,14 @@ import { ColorSwatchPicker, DropIndicator } from "@plane/blocks/common";
 import { LABEL_COLOR_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+import { ProposedIcon } from "@/orgdesk/ai/fill-bar";
 import { swap } from "@/orgdesk/components/request-types/builder/form-edit";
 import { LanguageSwitch } from "@/orgdesk/components/request-types/builder/language-switch";
 import { MoveMenu } from "@/orgdesk/components/request-types/builder/move-menu";
 import { textsInput } from "@/orgdesk/components/request-types/builder/texts-input";
 import type { TBuilderLanguage } from "@/orgdesk/components/request-types/builder/texts-input";
 import { label as inLanguage } from "@/orgdesk/i18n/label";
+import { optionKey } from "./draft";
 import type { TDraftOption } from "./draft";
 import type { TPanelProps } from "./type-panels";
 
@@ -32,7 +34,7 @@ import type { TPanelProps } from "./type-panels";
 const MOST = 200;
 
 /** The options of a dropdown or of labels: their names, colours and order. */
-export function OptionsEditor({ config: { options }, onConfigChange, errors }: TPanelProps) {
+export function OptionsEditor({ config: { options }, onConfigChange, errors, proposed }: TPanelProps) {
   const { t, currentLocale } = useTranslation();
   const [language, setLanguage] = useState<TBuilderLanguage>(currentLocale === "ar" ? "ar" : "en");
   const listId = useId();
@@ -124,6 +126,7 @@ export function OptionsEditor({ config: { options }, onConfigChange, errors }: T
                   autoFocus={option.id === null && !input.value && index === options.length - 1}
                 />
               </InputGroup>
+              <ProposedIcon shown={!!proposed?.(optionKey(option.key), language)} />
               <MoveMenu
                 label={t("od-request-types:more", { name })}
                 onUp={move(index, -1)}

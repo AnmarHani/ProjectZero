@@ -10,6 +10,9 @@ import { Loader } from "@plane/blocks/skeleton";
 import { useTranslation } from "@plane/i18n";
 import { PageHead } from "@/components/core/page-title";
 import useSize from "@/hooks/use-window-size";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { FillMarks } from "@/orgdesk/ai/fill-marks";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { DepartmentPage } from "@/orgdesk/components/departments/page";
 import { IconField } from "@/orgdesk/components/icon-field";
 import { NotFound } from "@/orgdesk/components/not-found";
@@ -19,6 +22,7 @@ import type { TProblem, TRequestType } from "../types";
 import { LanguageSwitch } from "./language-switch";
 import { PreviewDialog } from "./preview-dialog";
 import { PublishDialog } from "./publish-dialog";
+import { typeFillPairs, withTypeFilled } from "./fill-texts";
 import { BUILDER_TABS } from "./tabs";
 import { textsInput } from "./texts-input";
 import type { TBuilderLanguage } from "./texts-input";
@@ -42,7 +46,7 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
   const { t, currentLocale } = useTranslation();
   const stateText = useStateText();
   const [width] = useSize();
-  const { type, loadError, reload, change, saveNow, run, saveState, error } = useTypeDraft(typeId);
+  const { type, loadError, reload, change, changeFrom, saveNow, run, saveState, error } = useTypeDraft(typeId);
   const { me } = useAccess();
   // The person's own language arrives a moment after the page.
   const [chosen, setLanguage] = useState<TBuilderLanguage>();
@@ -50,6 +54,10 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
   const [tab, setTab] = useState(BUILDER_TABS[0].key);
   const [dialog, setDialog] = useState<"preview" | "publish" | null>(null);
   const [notPublished, setNotPublished] = useState<TProblem[]>([]);
+  // Every text on every tab, in both languages. What it fills in is saved with the draft, like what is typed.
+  const fill = useFill(type ? typeFillPairs(type) : [], (key, side, text) =>
+    changeFrom((now) => withTypeFilled(now, key, side, text))
+  );
 
   if (!type && loadError && ["not_found", "forbidden"].includes(loadError.code)) return <NotFound />;
   // An address that names another department than the one the type belongs to.
@@ -93,6 +101,7 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
               size="lg"
               orientation="vertical"
               label={t("name")}
+              hint={fill.isProposed("name", language) ? t("od-ai:fill.proposed") : undefined}
               disabled={readOnly}
             />
           </div>
@@ -103,6 +112,7 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
             <LanguageSwitch value={language} onChange={setLanguage} />
           </div>
         </div>
+        {!readOnly && <FillBar fill={fill} />}
         {BUILDER_TABS.length > 1 && (
           <Tabs variant="underline" value={tab} onValueChange={setTab}>
             <TabsList aria-label={name}>
@@ -112,18 +122,20 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
             </TabsList>
           </Tabs>
         )}
-        <Component
-          type={type}
-          change={(values) => {
-            setNotPublished([]);
-            change(values);
-          }}
-          run={run}
-          language={language}
-          problems={[...refused, ...notPublished]}
-          openTab={setTab}
-          readOnly={readOnly}
-        />
+        <FillMarks.Provider value={fill.isProposed}>
+          <Component
+            type={type}
+            change={(values) => {
+              setNotPublished([]);
+              change(values);
+            }}
+            run={run}
+            language={language}
+            problems={[...refused, ...notPublished]}
+            openTab={setTab}
+            readOnly={readOnly}
+          />
+        </FillMarks.Provider>
         {dialog === "preview" && <PreviewDialog type={type} language={language} onClose={() => setDialog(null)} />}
         {dialog === "publish" && (
           <PublishDialog

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { IIssueActivity, IUserLite, TIssuePriorities, TStateGroups } from "@plane/types";
+import type { TField, TItemValues } from "@/orgdesk/fields/types";
 import { OdApiService } from "./od-api.service";
 
 type TComment = {
@@ -15,6 +16,34 @@ type TFile = {
   attributes: { name: string; size: number };
   /** Works without signing in, for a while. A later answer has a new one. */
   asset_url: string;
+};
+
+export type TMeetingPerson = {
+  kind: "invitee" | "guest";
+  name: string;
+  email: string;
+  /** The account that has this address. It says only that the person is in the organization. */
+  user_id: string | null;
+  answers: { question: string; answer: string }[];
+};
+
+/** The Meeting part of a work item. Times are ISO 8601 in UTC. */
+export type TReadOnlyMeeting = {
+  item_id: string;
+  starts_at: string;
+  ends_at: string;
+  place_kind: "" | "physical" | "online" | "phone" | "other";
+  place: string;
+  join_url: string;
+  hosts: { name: string; user_id: string | null }[];
+  people: TMeetingPerson[];
+  /** How many are left out of `people`. */
+  more_people: number;
+  moved: { at: string; from: string } | null;
+  cancelled: { at: string; by: "host" | "invitee" | ""; reason: string } | null;
+  /** What was removed because the meeting is old. */
+  emptied: "" | "answers" | "people";
+  can_edit: boolean;
 };
 
 export type TReadOnlyItem = {
@@ -36,6 +65,10 @@ export type TReadOnlyItem = {
     number: string;
     /** Null for who may open the item in Plane as well. */
     access: { reason: string; expires_at: string } | null;
+    /** Only the fields that hold a value on this item, and only those the reader may see. */
+    fields: TField[];
+    values: TItemValues;
+    meeting: TReadOnlyMeeting | null;
   };
 };
 

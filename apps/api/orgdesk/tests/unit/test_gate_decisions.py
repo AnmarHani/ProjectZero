@@ -65,6 +65,7 @@ def test_the_web_can_call_our_addresses():
     Docker asks for the health of the server."""
     called_as_written = {
         "api/od/ai/assistant/ask",
+        "api/od/ai/fill",
         "api/od/ai/test",
         "api/od/ai/write",
         "api/od/branding/files/favicon",

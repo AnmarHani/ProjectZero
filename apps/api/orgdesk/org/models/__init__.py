@@ -2,6 +2,7 @@
 
 from orgdesk.org.models.audience import Audience, AudienceEntry
 from orgdesk.org.models.department import Department, DepartmentMember
+from orgdesk.org.models.department_home import DepartmentHome, DepartmentLink, DepartmentPin
 from orgdesk.org.models.grant import Grant, ItemAccess
 from orgdesk.org.models.team import Team, TeamJoin, TeamLink, TeamMember
 from orgdesk.org.models.invitation import Invitation
@@ -16,6 +17,9 @@ __all__ = [
     "AudienceEntry",
     "Department",
     "DepartmentMember",
+    "DepartmentHome",
+    "DepartmentLink",
+    "DepartmentPin",
     "Folder",
     "Grant",
     "Team",

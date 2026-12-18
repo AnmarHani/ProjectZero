@@ -4,6 +4,7 @@ import { observer } from "mobx-react";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
 import { useTranslation } from "@plane/i18n";
+import { useFillMark } from "@/orgdesk/ai/fill-marks";
 import { OrgdeskAudiencePicker } from "@/orgdesk/components/audience-picker";
 import { label as inLanguage } from "@/orgdesk/i18n/label";
 import type { TChainStep } from "../types";
@@ -32,6 +33,7 @@ export const StepCard = observer(function StepCard(props: Props) {
   const { step, number, language, onChange, onUp, onDown, onRemove, problems, isNew } = props;
   const { t } = useTranslation();
   const { entriesOf } = useApprovers();
+  const isProposed = useFillMark(step.key, language);
 
   const problemIn = (codes: string[]) => {
     const code = codes.find((one) => problems.includes(one));
@@ -54,7 +56,9 @@ export const StepCard = observer(function StepCard(props: Props) {
           size="lg"
           orientation="vertical"
           label={t("od-request-types:approval.name")}
-          hint={number === 1 ? t("od-request-types:approval.name_hint") : undefined}
+          hint={
+            isProposed ? t("od-ai:fill.proposed") : number === 1 ? t("od-request-types:approval.name_hint") : undefined
+          }
           error={problemIn(["step_without_name", "too_long"])}
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- the person has just asked for it
           autoFocus={isNew}
