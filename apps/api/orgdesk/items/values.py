@@ -6,11 +6,12 @@ from datetime import UTC
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import OuterRef, Q
+from django.db.models import F, FilteredRelation, IntegerField, Min, OuterRef, Q, Subquery
+from django.db.models.functions import Cast, Coalesce, Lower
 
 from orgdesk.core.errors import Invalid
 from orgdesk.items import fields, money
-from orgdesk.items.field_models import Value
+from orgdesk.items.field_models import FieldOption, Value
 from orgdesk.org import people
 from plane.db.models import FileAsset, Issue
 
@@ -227,3 +228,51 @@ def count_items(field_id):
 def for_outer(field_id, outer="pk"):
     """The values of this field on the item of an outer query, for a subquery: filters, sorting and cards."""
     return Value.objects.filter(field=field_id, issue=OuterRef(outer))
+
+
+def sort_key(field_id, field_type):
+    """One value per item of an outer query to sort a list by (FR-08.5). An option sorts by its place in the list of
+    the field and not by its name, a field with several options by the first of them, a person by name, text without
+    regard to case and an empty box as one that is not ticked. `field_type` is the stored type."""
+    rows = for_outer(field_id).order_by()
+    if field_type in fields.MULTI:
+        return Subquery(rows.values("issue").annotate(first=Min("value_option__position")).values("first")[:1])
+    column = {
+        "dropdown": F("value_option__position"),
+        "person": Lower("value_person__display_name"),
+        "text": Lower("value_text"),
+        "long_text": Lower("value_text"),
+        "link": Lower("value_text"),
+    }.get(field_type, F(COLUMNS[field_type]))
+    found = Subquery(rows.annotate(key=column).values("key")[:1])
+    return Coalesce(found, False) if field_type == "checkbox" else found
+
+
+def group_key(queryset, field_id, field_type, name):
+    """The items of `queryset` with `name` holding the value of the field, one row for each value: an item with two
+    labels is in two groups, as with Plane's labels, and an item without a value is once in the group None. A box that
+    is not ticked is False either way, and a rating is a whole number."""
+    joined = f"od_value_{name.rpartition('_')[2].replace('-', '')}"
+    column = F(f"{joined}__{COLUMNS[field_type]}")
+    if field_type == "checkbox":
+        column = Coalesce(column, False)
+    elif field_type == "rating":
+        column = Cast(column, IntegerField())
+    queryset = queryset.alias(**{joined: FilteredRelation("od_value", condition=Q(od_value__field=field_id))})
+    return queryset.annotate(**{name: column})
+
+
+def group_values(field_id, field_type, issues=None):
+    """The groups that a list grouped by the field has, as `group_key` names them: every option in its order, both
+    states of a box, and otherwise the values that `issues` hold. The group None comes last."""
+    if field_type in ("dropdown", "labels"):
+        options = FieldOption.objects.filter(field=field_id).order_by("position", "created_at")
+        return [*options.values_list("id", flat=True), "None"]
+    if field_type == "checkbox":
+        return [True, False]
+    rows = Value.objects.filter(field=field_id)
+    if issues is not None:
+        rows = rows.filter(issue__in=issues.values("id"))
+    column = Cast(COLUMNS[field_type], IntegerField()) if field_type == "rating" else F(COLUMNS[field_type])
+    held = rows.annotate(key=column).order_by("key").values_list("key", flat=True).distinct()
+    return [*held, "None"]

@@ -17,6 +17,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.utils.order_queryset import ISSUE_GROUP_BY_ALLOWLIST
+from orgdesk.core import hooks  # ORGDESK-PATCH(P7)
 
 
 class Cursor:
@@ -632,6 +633,16 @@ class SubGroupedOffsetPaginator(OffsetPaginator):
         return processed_results
 
 
+# ORGDESK-PATCH(P7) begin
+def _is_field_group(name, paginator_kwargs):
+    """Whether `name` is the column of a field that `issue_queryset_grouper` added because the reader may see it."""
+    queryset = paginator_kwargs.get("queryset")
+    return queryset is not None and hooks.call("is_item_field_group", name, queryset, default=False)
+
+
+# ORGDESK-PATCH(P7) end
+
+
 class BasePaginator:
     """BasePaginator class can be inherited by any View to return a paginated view"""
 
@@ -699,7 +710,10 @@ class BasePaginator:
                 # paginators below — prevents unauthenticated ORM field-name
                 # injection via user-supplied group_by/sub_group_by query params
                 # (GHSA-wwgj-929g-42cm).
-                if group_by_field_name not in ISSUE_GROUP_BY_ALLOWLIST:
+                # ORGDESK-PATCH(P7): or a column that the grouping hook added for a field the reader may see.
+                if group_by_field_name not in ISSUE_GROUP_BY_ALLOWLIST and not _is_field_group(
+                    group_by_field_name, paginator_kwargs
+                ):
                     raise ParseError(detail=f"Invalid group_by field: {group_by_field_name}")
 
                 paginator_kwargs["group_by_field_name"] = group_by_field_name
@@ -707,7 +721,10 @@ class BasePaginator:
                 paginator_kwargs["count_filter"] = count_filter
 
                 if sub_group_by_field_name:
-                    if sub_group_by_field_name not in ISSUE_GROUP_BY_ALLOWLIST:
+                    # ORGDESK-PATCH(P7): as for the group above.
+                    if sub_group_by_field_name not in ISSUE_GROUP_BY_ALLOWLIST and not _is_field_group(
+                        sub_group_by_field_name, paginator_kwargs
+                    ):
                         raise ParseError(detail=f"Invalid sub_group_by field: {sub_group_by_field_name}")
 
                     paginator_kwargs["sub_group_by_field_name"] = sub_group_by_field_name

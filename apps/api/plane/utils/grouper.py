@@ -24,6 +24,8 @@ from plane.db.models import (
 )
 from typing import Optional, Dict, Tuple, Any, Union, List
 
+from orgdesk.core import hooks  # ORGDESK-PATCH(P7)
+
 
 def issue_queryset_grouper(
     queryset: QuerySet[Issue],
@@ -87,6 +89,10 @@ def issue_queryset_grouper(
             continue
         default_annotations[key] = expression
 
+    # ORGDESK-PATCH(P7) begin
+    # A column for a field that the list is grouped by, when the reader may see it (FR-08.5).
+    queryset = hooks.call("group_items_by_field", queryset, group_by, sub_group_by, default=queryset)
+    # ORGDESK-PATCH(P7) end
     return queryset.annotate(**default_annotations)
 
 
@@ -138,6 +144,12 @@ def issue_on_results(
         original_list.append(sub_group_by)
 
     required_fields.extend(original_list)
+    # ORGDESK-PATCH(P7) begin
+    # The column of a field that the list is grouped by, which the paginator takes the group from.
+    required_fields = hooks.call(
+        "item_group_columns", required_fields, issues, group_by, sub_group_by, default=required_fields
+    )
+    # ORGDESK-PATCH(P7) end
     return list(issues.values(*required_fields))
 
 
@@ -149,6 +161,11 @@ def issue_group_values(
     queryset: Optional[QuerySet] = None,
     user: Optional[Any] = None,
 ) -> List[Union[str, Any]]:
+    # ORGDESK-PATCH(P7) begin
+    # The groups of a field that the reader may see (FR-08.5).
+    if (by_field := hooks.call("item_field_group_values", field, queryset)) is not None:
+        return by_field
+    # ORGDESK-PATCH(P7) end
     if not project_id and user is None:
         raise ValueError("issue_group_values needs a project_id or a user")
 

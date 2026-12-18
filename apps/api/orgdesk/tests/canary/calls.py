@@ -85,6 +85,8 @@ SPECIAL = {
 
 _ITEM = "expand=issue_relation,issue_related,issue_link,issue_attachments,issue_reactions,parent,labels,state"
 _GROUPED = "group_by=priority&sub_group_by=state_id"
+# Sorted by the field that only managers may see, which must not change what anybody else gets (TK-208).
+_BY_FIELD = "order_by=-customproperty_{limited_field}&" + _GROUPED
 _AUDIT = [
     "actor={person}",
     "target={identifier}-{number}",
@@ -94,19 +96,19 @@ _AUDIT = [
 ]
 # End of an address -> query strings to call it with, besides none. Words in braces are IDs of the fixture.
 QUERIES = {
-    "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED],
+    "projects/<uuid:project_id>/issues/": [_ITEM, _GROUPED, _BY_FIELD],
     "/issues-detail/": [_ITEM],
     "/issues/list/": ["issues={issue}", "issues={issue}&" + _ITEM],
     "projects/<uuid:project_id>/issues/<uuid:pk>/": [_ITEM],
     "<str:project_identifier>-<str:issue_identifier>/": [_ITEM],
-    "/cycle-issues/": [_ITEM, _GROUPED],
-    "/modules/<uuid:module_id>/issues/": [_ITEM, _GROUPED],
-    "/archived-issues/": [_GROUPED],
+    "/cycle-issues/": [_ITEM, _GROUPED, _BY_FIELD],
+    "/modules/<uuid:module_id>/issues/": [_ITEM, _GROUPED, _BY_FIELD],
+    "/archived-issues/": [_GROUPED, _BY_FIELD],
     "/v2/issues/": ["description=true"],
     "/history/": ["activity_type=issue-comment", "activity_type=issue-property"],
     "/cycles/<uuid:cycle_id>/analytics/": ["type=points"],
-    "<str:slug>/issues/": [_GROUPED],
-    "/user-issues/<uuid:user_id>/": ["assignees={person}", _GROUPED],
+    "<str:slug>/issues/": [_GROUPED, _BY_FIELD],
+    "/user-issues/<uuid:user_id>/": ["assignees={person}", _GROUPED, _BY_FIELD],
     "/search/": ["search=CANARY&workspace_search=true", "search=CANARY&project_id={project}"],
     "/entity-search/": [
         "query=CANARY&count=50&query_type=user_mention,project,issue,cycle,module,page",

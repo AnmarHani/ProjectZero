@@ -4,6 +4,8 @@
 
 from django.db.models import Case, CharField, Min, Value, When
 
+from orgdesk.core import hooks  # ORGDESK-PATCH(P7)
+
 # Custom ordering for priority and state
 PRIORITY_ORDER = ["urgent", "high", "medium", "low", "none"]
 STATE_ORDER = ["backlog", "unstarted", "started", "completed", "cancelled"]
@@ -157,6 +159,11 @@ def sanitize_order_by(value, allowed_fields, default="-created_at"):
 
 
 def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
+    # ORGDESK-PATCH(P7) begin
+    # Sorting by a field the reader may see (FR-08.5). Any other key goes on to the allowlist below.
+    if (by_field := hooks.call("order_items_by_field", issue_queryset, order_by_param)) is not None:
+        return by_field
+    # ORGDESK-PATCH(P7) end
     # Reject any field that is not in the allowlist before building the queryset.
     # An unrecognised value is silently replaced with the safe default so callers
     # receive consistent output rather than an ORM error or data leak.

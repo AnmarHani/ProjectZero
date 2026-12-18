@@ -151,7 +151,9 @@ class Value(OdModel):
     """One value of a field on one item or client. Read and written only in `orgdesk.items.values`."""
 
     field = _link(Field)
-    issue = _link("db.Issue", null=True)
+    # Named for queries only, so that a list can join the values of one field (`values.group_key`). Plane walks the
+    # named relations of an item when it is deleted, and this one stays out of that walk.
+    issue = _link("db.Issue", null=True, related_query_name="od_value")
     # Becomes a link when the table of clients exists.
     client_id = models.UUIDField(null=True)
     position = models.PositiveIntegerField(default=0)
