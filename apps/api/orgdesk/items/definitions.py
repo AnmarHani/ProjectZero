@@ -13,11 +13,11 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from orgdesk.core import audit, jobs
+from orgdesk.core import audit, i18n, jobs
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
-from orgdesk.items import fields, values
+from orgdesk.items import fields, formulas, values
 from orgdesk.items.field_access import with_details
 from orgdesk.items.field_models import Field, FieldOption, FieldRole
 from orgdesk.org.models import Role
@@ -38,7 +38,7 @@ def create(user, place, given):
     """`given` is the body of `POST /api/od/fields/`. What is missing in it is empty."""
     [(place_type, id)] = place.items()
     field = Field(scope_type=place_type, **({} if place_type == ORGANIZATION else {f"{place_type}_id": id}))
-    _write(field, {"name": {"en": "", "ar": ""}, **given})
+    _write(field, {"name": {"en": "", "ar": ""}, **given}, user)
     _record("field.created", field, user)
     return field
 
@@ -48,10 +48,12 @@ def update(user, field, given):
     """What is not given stays as it is, and the place never changes. The type does only when that loses no value."""
     field = _locked(field)
     before = _state(field)
-    _write(field, given)
+    _write(field, given, user)
     field = _locked(field)
     if parts := [part for part, now in _state(field).items() if now != before[part]]:
         _record("field.changed", field, user, after={"parts": parts})
+    if "field_type" in parts or ("config" in parts and field.type not in fields.COMPUTED):
+        formulas.after_change(field)
     return field
 
 
@@ -67,6 +69,7 @@ def hide(user, field, *, confirmed=False):
     field.purge_at = field.hidden_at + KEPT_HIDDEN
     field.save(update_fields=["hidden_at", "purge_at", "updated_at"])
     _purge_later(field)
+    formulas.after_change(field)
     _record("field.hidden", field, user)
     return field
 
@@ -78,6 +81,7 @@ def restore(user, field):
         raise Conflict("not_hidden", message_key="field_defs.not_hidden")
     field.hidden_at = field.purge_at = None
     field.save(update_fields=["hidden_at", "purge_at", "updated_at"])
+    formulas.after_change(field)
     _record("field.restored", field, user)
     return field
 
@@ -127,9 +131,9 @@ def _state(field):
     }
 
 
-def _write(field, given):
+def _write(field, given, user):
     """Check everything, so that all that is wrong is said at once, and save it."""
-    old_type, wrong = field.type, {}
+    old_type, wrong, problems, checked = field.type, {}, [], None
 
     def check(key, fn, *args):
         try:
@@ -151,16 +155,25 @@ def _write(field, given):
             wrong["help"] = "too_long"
         field.help_en, field.help_ar = given["help"]["en"], given["help"]["ar"]
     field.required = given.get("required", field.required)
-    field.config = check("config", _config, field, given.get("config") or {}) or {}
+    if field.type in fields.COMPUTED:
+        # Nobody fills in what is calculated.
+        field.required = False
+        checked, problems = _formula(field, given.get("config") or {}, old_type, user, wrong)
+    else:
+        field.config = check("config", _config, field, given.get("config") or {}) or {}
     options = check("options", _options, field, given.get("options")) or []
     default = given["default"] if "default" in given else _kept_default(field, old_type)
     if "options" not in wrong:
         field.default = check("default", _default, field, default, options)
     roles = {key: check(key, _roles, field, given[key]) for key in ROLES if key in given}
     if wrong:
-        raise _invalid(wrong)
+        raise _invalid(wrong, problems)
 
     field.save()
+    if checked:
+        formulas.save(field, checked)
+    elif old_type in fields.COMPUTED and field.type not in fields.COMPUTED:
+        formulas.forget(field)
     FieldOption.objects.bulk_create(
         options,
         update_conflicts=True,
@@ -171,8 +184,12 @@ def _write(field, given):
         _save_roles(field, roles)
 
 
-def _invalid(wrong):
-    return Invalid("invalid_field", {"fields": wrong}, message_key="field_defs.invalid_field")
+def _invalid(wrong, problems=()):
+    details = {"fields": wrong}
+    if problems:
+        # Where each one is in the formula, so that the editor can mark it.
+        details["problems"] = [problem.as_json(i18n.current_locale()) for problem in problems]
+    return Invalid("invalid_field", details, message_key="field_defs.invalid_field")
 
 
 def _check_texts(texts, longest):
@@ -189,6 +206,27 @@ def _config(field, given):
     if not re.fullmatch(r"[A-Z]{3}", currency):
         raise fields.Bad("not_a_currency")
     return {"currency": currency}
+
+
+def _formula(field, given, old_type, user, wrong):
+    """`(checked, problems)` for the formula of a formula field. One that is not given again stays as it was saved,
+    because the names in its text may have changed since."""
+    source = given.get("source")
+    if source is None and old_type in fields.COMPUTED:
+        return None, []
+    if field.scope_type not in (Field.Scope.ORGANIZATION, Field.Scope.PROJECT):
+        # The questions of a department's requests are answered by people.
+        wrong["type"] = "formula_not_here"
+        return None, []
+    if not (source or "").strip():
+        wrong["config"] = "no_formula"
+        return None, []
+    config, checked, problems = formulas.prepare(user.id, field, source)
+    if problems:
+        wrong["config"] = "formula_problems"
+        return None, problems
+    field.config = config
+    return checked, []
 
 
 def _options(field, given):

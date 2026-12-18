@@ -9,7 +9,7 @@ from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import ORGANIZATION
 from orgdesk.core.place import given
 from orgdesk.core.views import OdAPIView
-from orgdesk.items import definitions, field_access
+from orgdesk.items import definitions, field_access, fields, formulas
 from orgdesk.items.field_models import Field
 from orgdesk.org.views.grants import Place
 
@@ -23,6 +23,8 @@ class Texts(serializers.Serializer):
 
 class Config(serializers.Serializer):
     currency = serializers.CharField(required=False, allow_blank=True)
+    # How long it may be is asked by the formula checker, which says where it is too long.
+    source = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
 
 
 class Option(serializers.Serializer):
@@ -66,7 +68,7 @@ def _row(field, locale, *, can_edit, with_roles):
         "help": i18n.name(field.help_en, field.help_ar, locale),
         "required": field.required,
         "default": field.default,
-        "config": field.config,
+        "config": _config(field, locale),
         "options": [
             {
                 "id": option.id,
@@ -82,6 +84,13 @@ def _row(field, locale, *, can_edit, with_roles):
         "hidden_at": field.hidden_at,
         "purge_at": field.purge_at,
     }
+
+
+def _config(field, locale):
+    """A formula is shown with the names that its fields have now, because it keeps their IDs."""
+    if field.type not in fields.COMPUTED:
+        return field.config
+    return {**field.config, "source": formulas.source_of(field, locale)}
 
 
 def _answer(request, field_id, status=200):

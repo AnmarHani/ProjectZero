@@ -168,7 +168,7 @@ def write_results(issue_id, results):
     changed = []
     for field_id, (field_type, value, error) in results.items():
         row = stored.get(field_id)
-        wanted = {column: None for column in set(COLUMNS.values())}
+        wanted = dict.fromkeys(COLUMNS.values())
         if value is not None:
             wanted[COLUMNS[field_type]] = value
         if row is None:

@@ -52,6 +52,7 @@
   "problem.field_gone": "This field was deleted, or you no longer have access to it. Remove it from the formula.",
   "problem.not_readable": "{name} holds people, labels, files or related items, which a formula cannot calculate with. Choose another field.",
   "problem.refers_to_itself": "A formula field cannot read its own value. Remove it from the formula, or add it up on sub-items with SUMCHILDREN.",
+  "problem.makes_a_loop": "This formula would read its own result through other formulas: {names}. Remove one of these fields from its formula, so that they no longer go in a circle.",
   "problem.ambiguous_name": "More than one field is named {name}. Choose the one you mean from the list of fields.",
   "problem.unknown_field": "No field named {name} is open to you here. Check the name, or choose the field from the list.",
   "input.start_date": "Start date",
