@@ -11,6 +11,8 @@ import { Sentence } from "@/orgdesk/i18n/sentence";
 const REFUSALS: Record<string, string> = {
   "5801": "identity_reused",
   "5802": "domain_not_allowed",
+  // A team's link without an account: the request waits, and the page never names the team (FR-03.15).
+  "5803": "join_waiting",
 };
 const DOMAINS = /^[\w.-]+(,[\w.-]+)*$/;
 

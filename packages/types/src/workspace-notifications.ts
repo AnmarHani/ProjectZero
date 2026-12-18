@@ -34,9 +34,10 @@ export type TOrgdeskNotice = {
   title: string;
   text: string;
   open: {
-    type: "work_item" | "request" | "settings" | "item_view" | "personal_task";
+    type: "work_item" | "request" | "settings" | "item_view" | "personal_task" | "team";
     page?: string;
     number?: string;
+    id?: string;
   } | null;
 };
 // ORGDESK-PATCH(W13) end

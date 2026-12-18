@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from "react";
 import { observer } from "mobx-react";
-import { LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
+import { GroupOutline, LogOutOutline, PreferencesOutline, SettingsOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -24,6 +24,10 @@ import { ensureTrailingSlash } from "@/app/compat/next/helper";
 import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useUser } from "@/hooks/store/user";
+// ORGDESK-PATCH(W36) begin
+import { useParams } from "next/navigation";
+import { useAppRouter } from "@/hooks/use-app-router";
+// ORGDESK-PATCH(W36) end
 
 export const UserMenuRoot = observer(function UserMenuRoot() {
   // states
@@ -33,6 +37,10 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
   const { data: currentUser } = useUser();
   const { signOut } = useUser();
   const { toggleProfileSettingsModal } = useCommandPalette();
+  // ORGDESK-PATCH(W36) begin
+  const { workspaceSlug } = useParams();
+  const router = useAppRouter();
+  // ORGDESK-PATCH(W36) end
   // derived values
   const isUserInstanceAdmin = false;
   // translation
@@ -110,6 +118,15 @@ export const UserMenuRoot = observer(function UserMenuRoot() {
                   })
                 }
               />
+              {/* ORGDESK-PATCH(W36) begin: one's teams and the teams one may ask to join (FR-03.16) */}
+              {workspaceSlug && (
+                <MenuItem
+                  icon={<Icon icon={GroupOutline} />}
+                  label={t("od-teams:title")}
+                  onClick={() => router.push(`/${workspaceSlug.toString()}/teams`)}
+                />
+              )}
+              {/* ORGDESK-PATCH(W36) end */}
               <MenuItem
                 icon={<Icon icon={PreferencesOutline} />}
                 label={t("preferences")}

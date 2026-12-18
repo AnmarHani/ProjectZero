@@ -2,6 +2,7 @@
   "identity_reused": "The account with this address belongs to a different Google account, so it was not opened. The org admins were told. Ask {contact} how you can sign in.",
   "domain_not_allowed": "This Google account is not on {domain}. Use your work account.",
   "account_not_allowed": "This Google account does not belong to the organization. Use your work account.",
+  "join_waiting": "Your request to join the team waits for its lead. Once it is approved, you are invited to the organization.",
   "org_admin": "an org admin",
   "registered": {
     "text": "Your account is already registered. {link} now.",

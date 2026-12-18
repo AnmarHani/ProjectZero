@@ -54,7 +54,7 @@ def send(kind, recipients, *, item_id=None, place=None, title_key, text_key, par
     """Tell people, given by their IDs, about an item or a place such as `{"department": id}`.
 
     `open` says what a click opens: `{"type": "work_item" | "request" | "settings" | "item_view" |
-    "personal_task", ...}`, with IDs as text. The place of an item is its project.
+    "personal_task" | "team", ...}`, with IDs as text. The place of an item is its project.
     """
     needs_action, about_item, private, _ = KINDS[kind]
     if about_item != (item_id is not None):

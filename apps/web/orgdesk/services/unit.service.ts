@@ -6,7 +6,15 @@ import { OdApiService } from "./od-api.service";
 
 /** A department and a team are both a name with members. Only a department has a code. */
 export type TUnitKind = "departments" | "teams";
-export type TUnit = { id: string; name: TName; code?: string; member_count: number };
+export type TUnit = {
+  id: string;
+  name: TName;
+  code?: string;
+  member_count: number;
+  /** A team's: its department, or null for a team of the organization, and who leads it. */
+  department?: { id: string; code: string; name: TName } | null;
+  leads?: { id: string; display_name: string }[];
+};
 export type TUnitValues = { name: Omit<TName, "label">; code?: string };
 export type TUnitMember = { id: string; display_name: string };
 

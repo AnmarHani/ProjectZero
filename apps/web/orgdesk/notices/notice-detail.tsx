@@ -12,6 +12,7 @@ const addressOf = (open: TOrgdeskNotice["open"]): string | undefined => {
   if (open?.type === "settings") return `/settings/${open.page ?? ""}`;
   if (open?.type === "personal_task") return `/${open.page ?? ""}`;
   if (open?.type === "item_view") return `/item-view/${open.number}`;
+  if (open?.type === "team") return `/teams/${open.id}`;
   return undefined;
 };
 

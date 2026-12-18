@@ -158,7 +158,7 @@ class TestJoiningByTheLink:
         assert waiting(org.networks) == [("Lina", "")]
         [notice] = Notification.objects.filter(receiver=org.Omar)
         assert notice.title == "Lina asks to join Networks"
-        assert notice.data["od"]["open"] == {"type": "settings", "page": f"departments?team={org.networks.id}"}
+        assert notice.data["od"]["open"] == {"type": "team", "id": str(org.networks.id)}
         mine = caller(org.Lina)("GET", "me/join-requests/").json()["results"]
         assert [row["team"]["name"]["label"] for row in mine] == ["Networks"]
 
