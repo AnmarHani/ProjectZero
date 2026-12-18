@@ -12,7 +12,7 @@ export type TProfileSettingsTabs = "general" | "preferences" | "notifications" |
 
 // ORGDESK-PATCH(W15) begin
 /** As our server names them in `settings_pages`. */
-export type TOrgdeskSettingsPage = "departments" | "roles" | "sign-in" | "email" | "ai" | "audit-log" | "jobs";
+export type TOrgdeskSettingsPage = "departments" | "roles" | "sign-in" | "email" | "ai" | "meetings" | "audit-log" | "jobs";
 export type TWorkspaceSettingsTabs =
   | "general"
   | "members"

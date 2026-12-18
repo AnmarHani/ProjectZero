@@ -80,6 +80,7 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
   "sign-in": orgdeskPage("sign-in"),
   email: orgdeskPage("email"),
   ai: orgdeskPage("ai"),
+  meetings: orgdeskPage("meetings"),
   "audit-log": orgdeskPage("audit-log"),
   jobs: orgdeskPage("jobs"),
   // ORGDESK-PATCH(W15) end
@@ -99,6 +100,7 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["sign-in"],
     WORKSPACE_SETTINGS["email"],
     WORKSPACE_SETTINGS["ai"],
+    WORKSPACE_SETTINGS["meetings"],
     WORKSPACE_SETTINGS["export"],
     WORKSPACE_SETTINGS["audit-log"],
     WORKSPACE_SETTINGS["jobs"],

@@ -66,5 +66,37 @@
       "duplicate": "This address is already on the list.",
       "set_in_calendly": "This meeting was booked in Calendly. Change its time, place and participants there."
     }
+  },
+  "settings": {
+    "intro": "Meetings booked in Calendly can become work items of the type Meeting in your projects.",
+    "could_not_load": "The Meetings settings could not be loaded.",
+    "not_connected": "Calendly is not connected.",
+    "connected": "Connected as {name} since {date}.",
+    "before": "With this token {product} reads the upcoming meetings of your whole Calendly organization {minutes, plural, one {every minute} other {every # minutes}}. It keeps only meetings of event types that you link to a project below.",
+    "token": "Personal access token",
+    "token_help": "Create it in Calendly as an owner or admin of your Calendly organization, with the scopes users:read, event_types:read and scheduled_events:read.",
+    "token_saved": "A token is saved. Enter a new one to replace it.",
+    "connect": "Connect",
+    "replace": "Replace token",
+    "test": "Test the connection",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting",
+    "read_now": "Read now",
+    "checking": "Checking the token with Calendly.",
+    "tested_at": "Tested at {time}.",
+    "status": {
+      "ok": "Calendly was last read at {time}. Meetings that follow Calendly: {count}.",
+      "not_read": "Calendly has not been read yet. Meetings that follow Calendly: {count}.",
+      "failing": "Calendly has not answered since {time}. The next try is at {next}. Meetings already here stay as they are.",
+      "refused": "Calendly refused the token on {time}. Reading has stopped. Enter a new token.",
+      "unreadable": "The saved token can no longer be read. Enter it again."
+    },
+    "reading_now": "Calendly is being read now.",
+    "disconnect_dialog": {
+      "title": "Disconnect Calendly?",
+      "text": "The token and all links to projects are deleted. Meetings already created stay in their projects. They no longer follow changes made in Calendly, and their time and place can then be changed here."
+    },
+    "disconnected": "Calendly is disconnected.",
+    "foot": "Changes on this page go to the audit log. Names and addresses of people who book never do."
   }
 }

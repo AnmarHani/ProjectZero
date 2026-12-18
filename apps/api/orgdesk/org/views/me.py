@@ -17,6 +17,7 @@ SETTINGS_PAGES = {
     "sign-in": {p.ORG_SIGNIN_MANAGE},
     "email": {p.ORG_EMAIL_MANAGE},
     "ai": {p.ORG_AI_MANAGE},
+    "meetings": {p.ORG_MEETINGS_MANAGE},
     "audit-log": {p.ORG_AUDIT_READ},
     "jobs": {p.ORG_JOBS_READ},
 }

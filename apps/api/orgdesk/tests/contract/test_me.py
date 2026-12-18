@@ -40,7 +40,16 @@ def department(sara):
 def test_an_org_admin(me, sara):
     give(sara, "org_admin", ORG)
     answer = me()
-    assert answer["settings_pages"] == ["departments", "roles", "sign-in", "email", "ai", "audit-log", "jobs"]
+    assert answer["settings_pages"] == [
+        "departments",
+        "roles",
+        "sign-in",
+        "email",
+        "ai",
+        "meetings",
+        "audit-log",
+        "jobs",
+    ]
     assert answer["general_editable"] and answer["members_manage"]
     assert "org.settings.manage" in answer["permissions"]["organization"]
     assert answer["permissions"]["departments"] == answer["permissions"]["projects"] == {}

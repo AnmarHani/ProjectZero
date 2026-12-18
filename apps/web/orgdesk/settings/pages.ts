@@ -5,6 +5,7 @@ import {
   AiStarOneOutline,
   AuditLogsOutline,
   AutomationsOutline,
+  CalendarOutline,
   HierarchyOutline,
   LogInOutline,
   MailOutline,
@@ -21,12 +22,22 @@ export const ORGDESK_SETTINGS_ICONS: Record<TOrgdeskSettingsPage, IconGlyph> = {
   "sign-in": LogInOutline,
   email: MailOutline,
   ai: AiStarOneOutline,
+  meetings: CalendarOutline,
   "audit-log": AuditLogsOutline,
   jobs: AutomationsOutline,
 };
 
 /** A page joins this list together with its route, so that nobody opens an empty one. */
-const BUILT = new Set<TWorkspaceSettingsTabs>(["departments", "roles", "sign-in", "email", "ai", "audit-log", "jobs"]);
+const BUILT = new Set<TWorkspaceSettingsTabs>([
+  "departments",
+  "roles",
+  "sign-in",
+  "email",
+  "ai",
+  "meetings",
+  "audit-log",
+  "jobs",
+]);
 
 /** Who sees which page of the workspace settings: Plane's levels open its own pages, our server opens ours. */
 export const useSettingsPages = (workspaceSlug: string | undefined) => {

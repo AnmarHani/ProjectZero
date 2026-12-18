@@ -14,7 +14,8 @@ Added on 2026-12-18. The server side of connecting Calendly and linking its even
 - The page joins the workspace settings after "AI" (patch W15: `TOrgdeskSettingsPage`, `WORKSPACE_SETTINGS`, the Administration group) as `/settings/meetings`, in `app/(orgdesk)/routes.ts`. `me/` lists it for holders of `org.meetings.manage`, and `orgdesk/settings/pages.ts` counts it as built.
 - `orgdesk/meetings/settings/`: before a connection, the sentence on what the token is used for, the token field with its help, and "Connect". After: "Connected as {name} since {date}.", "Test the connection" and "Disconnect", the token field saying a token is saved with "Replace token", and the status line with "Read now".
 - The result of "Connect" and of "Test the connection" stays inline under the field, with the server's sentence. "Disconnect" asks first with the dialog's text.
-- Loading: skeleton rows. Error: "Could not load the page." with "Retry".
+- Loading: skeleton rows. Error: "The Meetings settings could not be loaded." with "Retry".
+- Built as `orgdesk/meetings/settings/root.tsx` and `connection.tsx`, with `services/meetings-settings.service.ts`. Two lines are not in the design's table and were added: "Calendly has not been read yet." for a connection that no reading has followed, and "Tested at {time}." under a test's result. The next try of a failing connection is the last try plus the reading interval.
 
 ## TK-443: where booked meetings go
 
