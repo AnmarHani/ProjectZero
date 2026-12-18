@@ -26,6 +26,7 @@ from plane.db.models import (
     IssueComment,
     IssueRelation,
     Label,
+    Notification,
     Profile,
     Project,
     State,
@@ -967,7 +968,10 @@ def test_taking_a_run_back_deletes_what_nobody_changed_since(org):
     first, second = run["instances"]
     assert (first["state"], first["root"], first["kept"]) == ("undone", None, None)
     assert second["state"] == "kept" and second["root"]["name"] == "Onboard Sami"
-    assert second["kept"] == {"by": {"id": str(org.Lina.id), "display_name": org.Lina.display_name}}
+    assert second["kept"] == {
+        "ref": f"INTRA-{sami.sequence_id}",
+        "by": {"id": str(org.Lina.id), "display_name": org.Lina.display_name},
+    }
     # Maya's work items are deleted as a person's delete does it; Sami's row is left whole.
     assert set(Issue.issue_objects.filter(project=org.intranet).values_list("name", flat=True)) == {
         "Onboard Sami",
@@ -1016,4 +1020,46 @@ def test_a_row_that_failed_is_made_again_with_its_answers_corrected(org):
     assert first["state"] == "done" and first["error"] is None and first["root"]["name"] == "Onboard Maya"
     assert first["values"]["buddy"] == str(org.Lina.id)
     assert Issue.issue_objects.filter(project=org.intranet).count() == 6
+    # Lina hears of each row that gave her work once, when it was made.
+    told = Notification.objects.filter(receiver=org.Lina, data__od__kind="template.assigned")
+    assert [notice.data["od"]["text"] for notice in told] == ["They used a template. Work items given to you: 1."] * 2
     assert refusal(retried([{"position": 0, "values": maya(org)["values"]}])) == (409, "nothing_to_retry")
+
+
+def test_whoever_was_given_work_hears_of_it_and_the_creator_of_a_job_when_it_ends(org):
+    run = used(org, published(org), [maya(org), maya(org, employee="Sami")]).json()
+    runs._job({"run_id": run["id"]})
+    [lina] = Notification.objects.filter(receiver=org.Lina, data__od__kind="template.assigned")
+    assert lina.project_id == org.intranet.id
+    assert lina.data["od"]["title"] == f"{org.Sara.display_name} gave you work items in {org.intranet.name}"
+    assert lina.data["od"]["text"] == "They used a template. Work items given to you: 2."
+    [sara] = Notification.objects.filter(receiver=org.Sara)
+    assert sara.data["od"]["kind"] == "template.run_finished"
+    assert sara.data["od"]["title"] == f"Onboarding has finished in {org.intranet.name}"
+    assert sara.data["od"]["text"] == "Every row was made. Rows: 2."
+    # A run made inside the call tells only whoever it gave work to.
+    used(org, published(org), [maya(org)], key="once")
+    assert Notification.objects.filter(receiver=org.Sara).count() == 1
+    assert Notification.objects.filter(receiver=org.Lina).count() == 2
+
+
+def test_a_run_whose_job_keeps_failing_stops_and_says_so(org, monkeypatch):
+    run = used(org, published(org), [maya(org), maya(org, employee="Sami")]).json()
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("The database went away")
+
+    monkeypatch.setattr(runs.make, "write", broken)
+    job = Job.objects.get(kind="templates.run", payload={"run_id": run["id"]})
+    Job.objects.filter(id=job.id).update(state=Job.State.RUNNING)
+    # The job runner tries again a few times.
+    with pytest.raises(RuntimeError):
+        runs._job(job.payload)
+    assert TemplateRun.objects.get(id=run["id"]).state == "running"
+    Job.objects.filter(id=job.id).update(attempts=4)
+    runs._job(job.payload)
+    run = org.call["Sara"]("GET", f"template-runs/{run['id']}/").json()
+    assert (run["state"], run["done"], run["failed"]) == ("failed", 0, 2)
+    assert {row["error"]["code"] for row in run["instances"]} == {"stopped"}
+    [told] = Notification.objects.filter(receiver=org.Sara, data__od__kind="template.run_finished")
+    assert told.data["od"]["text"].startswith("The run stopped after 0 of 2 rows. Nothing is half made.")

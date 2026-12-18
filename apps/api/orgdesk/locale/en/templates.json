@@ -92,5 +92,12 @@
   "undo_closed": "This run can no longer be taken back. A run can be taken back once, for 24 hours after it finished.",
   "cannot_undo_here": "You can no longer change work items in {name}, so this run cannot be taken back.",
   "nothing_to_retry": "This run has no rows that failed, so there is nothing to make again.",
-  "template_gone": "The template version this run used was deleted, so its rows cannot be made again."
+  "template_gone": "The template version this run used was deleted, so its rows cannot be made again.",
+  "notice.assigned_title": "{who} gave you work items in {project}",
+  "notice.assigned_text": "They used a template. Work items given to you: {count}.",
+  "notice.finished_title": "{template} has finished in {project}",
+  "notice.finished_text_done": "Every row was made. Rows: {done}.",
+  "notice.finished_text_failed": "Rows made: {done} of {total}. Rows that failed: {failed}. You can correct them and make them again.",
+  "notice.finished_text_stopped": "The run stopped after {done} of {total} rows. Nothing is half made. You can make the rest again.",
+  "run_error.stopped": "The run stopped before this row was made, so nothing of it was made. You can make it again."
 }

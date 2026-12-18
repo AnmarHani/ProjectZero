@@ -12,20 +12,22 @@ because a label or a member may have gone since the preview. An instance is made
 import json
 import math
 import time
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from functools import partial
+from typing import NamedTuple
 
 import crum
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F
 from django.utils import timezone
 
-from orgdesk.core import audit, i18n, jobs
+from orgdesk.core import audit, i18n, jobs, notify
 from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
+from orgdesk.core.job_models import Job
 from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE
-from orgdesk.items import plane_create
+from orgdesk.items import plane_create, values
 from orgdesk.org import access
-from orgdesk.items.field_models import Value
 from orgdesk.proj.template_models import MadeFrom, Template, TemplateInstance, TemplateRun
 from orgdesk.proj.tpl import make, payload, planner, sharing, use
 from plane.bgtasks.deletion_task import soft_delete_related_objects
@@ -49,6 +51,8 @@ AT_A_TIME = 2
 UNDO_FOR = timedelta(hours=24)
 JOB = "templates.run"
 JOB_SECONDS = 600
+# A job that fails this many times in a row stops the run (design 11.14, "Limits and errors").
+STOP_AFTER = 5
 SHOWN_FOR = timedelta(days=30)
 
 Run, Instance = TemplateRun.State, TemplateInstance.State
@@ -56,6 +60,18 @@ WORKING = (Run.QUEUED, Run.RUNNING)
 
 audit.register_action("template.run", "template", keys=("version", "project_id", "count"))
 audit.register_action("template.run_undone", "template", keys=("undone", "kept"))
+
+ASSIGNED, FINISHED = "template.assigned", "template.run_finished"
+# For their information, so each can be switched off (FR-14.3).
+notify.register_kind(ASSIGNED, about_item=False)
+notify.register_kind(FINISHED, about_item=False)
+
+
+class Change(NamedTuple):
+    """What made a row of a run stay when the run was taken back."""
+
+    item_id: object
+    by_id: object
 
 
 class Failed(Exception):
@@ -142,13 +158,40 @@ def _write(user, found, given, key):
 
 @jobs.handler(JOB)
 def _job(job):
-    if not execute(job["run_id"], seconds=JOB_SECONDS):
+    try:
+        ended = execute(job["run_id"], seconds=JOB_SECONDS, by_job=True)
+    except Exception:
+        # Each instance is whole or absent, so what is made stays made. The job runner tries again, up to a point.
+        if _failures(job["run_id"]) + 1 < STOP_AFTER:
+            raise
+        _stop(job["run_id"])
+        return
+    if not ended:
         # Ten minutes are up: the rest is a job of its own.
         jobs.enqueue(JOB, job, dedupe_key=f"{JOB}:{job['run_id']}")
 
 
-def execute(run_id, *, seconds=JOB_SECONDS):
-    """Make the queued instances of a run in order. Returns False when the time was up before the last one."""
+def _failures(run_id):
+    """How often the job that runs now has failed before."""
+    running = Job.objects.filter(kind=JOB, payload={"run_id": str(run_id)}, state=Job.State.RUNNING)
+    return running.values_list("attempts", flat=True).first() or 0
+
+
+def _stop(run_id):
+    """Give up: the rows not made yet fail with `stopped`, and the creator is told."""
+    run = TemplateRun.objects.filter(id=run_id).select_related("created_by", "project").first()
+    if run is None or run.state not in WORKING:
+        return
+    message = i18n.t("templates.run_error.stopped", i18n.locale_of(run.created_by))
+    run.instances.filter(state=Instance.QUEUED).update(
+        state=Instance.FAILED, error={"code": "stopped", "at": "", "message": message}, updated_at=timezone.now()
+    )
+    _finish(run, by_job=True, stopped=True)
+
+
+def execute(run_id, *, seconds=JOB_SECONDS, by_job=False):
+    """Make the queued instances of a run in order. Returns False when the time was up before the last one. The creator
+    of a run that a job made is told when it ends, because they are no longer looking at it."""
     run = TemplateRun.objects.filter(id=run_id).select_related("created_by", "project__workspace").first()
     if run is None or run.state not in WORKING:
         return True
@@ -160,7 +203,7 @@ def execute(run_id, *, seconds=JOB_SECONDS):
     while _next(run):
         if time.monotonic() > end:
             return False
-    _finish(run)
+    _finish(run, by_job=by_job)
     return True
 
 
@@ -213,11 +256,13 @@ def _make(run, instance):
         except Invalid as refused:
             # A custom value that the field refused when it was written.
             raise Failed(refused.code, "", i18n.t("templates.run_error.not_written", locale)) from None
+        assigned = Counter(str(person["id"]) for item in plan.items for person in item["assignees"])
+        made["assigned"] = dict(assigned)
         plane_create.after_create(issues, run.project.workspace.slug, notify=False, epoch=instance.sealed_epoch)
     return made, {"kind": root["kind"], "id": root["id"]}
 
 
-def _finish(run):
+def _finish(run, *, by_job=False, stopped=False):
     counts = dict(run.instances.values_list("state").annotate(n=Count("id")))
     done, failed = counts.get(Instance.DONE, 0), counts.get(Instance.FAILED, 0)
     state = Run.DONE if not failed else Run.FAILED if not done else Run.PARTLY
@@ -231,8 +276,52 @@ def _finish(run):
         payload=None,
         updated_at=now,
     )
-    if ended and run.template_id and done:
+    if not ended:
+        return
+    if run.template_id and done:
         Template.objects.filter(id=run.template_id).update(uses=F("uses") + 1, last_used_at=now)
+    with transaction.atomic():
+        _tell_assignees(run)
+        if by_job:
+            _tell_creator(run, done, failed, stopped)
+
+
+def _tell_assignees(run):
+    """One notice per person for what the run gave them, once, also after the failed rows were made again. Not to the
+    creator, who did it."""
+    fresh = [one for one in run.instances.filter(state=Instance.DONE) if not (one.made or {}).get("told")]
+    counts = Counter()
+    for instance in fresh:
+        counts.update(instance.made.get("assigned") or {})
+    counts.pop(str(run.created_by_id), None)
+    project = run.project
+    for person, count in counts.items():
+        notify.send(
+            ASSIGNED,
+            [person],
+            place={"project": project.id},
+            title_key="templates.notice.assigned_title",
+            text_key="templates.notice.assigned_text",
+            params={"who": run.created_by.display_name, "count": count, "project": project.name},
+        )
+    for instance in fresh:
+        instance.made["told"] = True
+        instance.save(update_fields=["made", "updated_at"])
+
+
+def _tell_creator(run, done, failed, stopped):
+    run.refresh_from_db(fields=["total"])
+    text = "stopped" if stopped else "failed" if failed else "done"
+    key = f"templates.notice.finished_text_{text}"
+    template = i18n.label(run.template_name_en, run.template_name_ar, i18n.locale_of(run.created_by))
+    notify.send(
+        FINISHED,
+        [run.created_by_id],
+        place={"project": run.project_id},
+        title_key="templates.notice.finished_title",
+        text_key=key,
+        params={"template": template, "done": done, "failed": failed, "total": run.total, "project": run.project.name},
+    )
 
 
 def mine(user):
@@ -277,15 +366,26 @@ def _instance(instance, creator_id):
         "values": instance.values,
         "root": _root(instance, creator_id),
         "error": instance.error and {key: instance.error.get(key) for key in ("code", "message", "at")},
-        "kept": _kept(instance),
+        "kept": _kept(instance, creator_id),
     }
 
 
-def _kept(instance):
+def _kept(instance, creator_id):
+    """The work item whose change kept the row, if its creator may still read it, and who changed it."""
     if instance.state != Instance.KEPT:
         return None
-    by = instance.kept_by
-    return {"by": {"id": str(by.id), "display_name": by.display_name} if by else None}
+    changed, by = (instance.made or {}).get("changed"), instance.kept_by
+    return {
+        "ref": changed and _ref(changed, creator_id),
+        "by": {"id": str(by.id), "display_name": by.display_name} if by else None,
+    }
+
+
+def _ref(item_id, creator_id):
+    readable = access.readable(creator_id)[0]
+    item = Issue.issue_objects.filter(id=item_id, project__in=readable).values("sequence_id", "project__identifier")
+    item = item.first()
+    return item and f"{item['project__identifier']}-{item['sequence_id']}"
 
 
 def _root(instance, creator_id):
@@ -339,15 +439,16 @@ def undo(user, run_id):
         undone = kept = 0
         gone = []
         for instance in run.instances.select_for_update().filter(state=Instance.DONE):
-            changed, by = _changed(instance)
-            if changed:
-                instance.state, instance.kept_by_id = Instance.KEPT, by
+            change = _changed(instance)
+            if change:
+                instance.state, instance.kept_by_id = Instance.KEPT, change.by_id
+                instance.made["changed"] = change.item_id and str(change.item_id)
                 kept += 1
             else:
                 gone += _take_back(instance)
                 instance.state = Instance.UNDONE
                 undone += 1
-            instance.save(update_fields=["state", "kept_by", "updated_at"])
+            instance.save(update_fields=["state", "kept_by", "made", "updated_at"])
         now = timezone.now()
         run.state, run.undone_at = Run.UNDONE, now
         run.save(update_fields=["state", "undone_at", "updated_at"])
@@ -364,33 +465,29 @@ def undo(user, run_id):
 
 
 def _changed(instance):
-    """Whether anybody changed what the row made since it was made, and who if we know."""
+    """Whether anybody changed what the row made since it was made: the work item that changed, and who changed it,
+    where that is known."""
     made = instance.made or {}
     issues, cycles, modules = made.get("issues", []), made.get("cycles", []), made.get("modules", [])
     sealed = datetime.fromtimestamp(instance.sealed_epoch or 0, UTC)
-    if Issue.objects.filter(id__in=issues).count() != len(issues):
-        return True, None
-    if Cycle.objects.filter(id__in=cycles).count() != len(cycles):
-        return True, None
-    if Module.objects.filter(id__in=modules).count() != len(modules):
-        return True, None
+    for model, ids in ((Issue, issues), (Cycle, cycles), (Module, modules)):
+        if model.objects.filter(id__in=ids).count() != len(ids):
+            return Change(None, None)
     checks = (
-        IssueActivity.objects.filter(issue_id__in=issues, epoch__gt=instance.sealed_epoch or 0).order_by("created_at"),
-        IssueComment.objects.filter(issue_id__in=issues).order_by("created_at"),
-        IssueLink.objects.filter(issue_id__in=issues).order_by("created_at"),
-        FileAsset.objects.filter(issue_id__in=issues).order_by("created_at"),
-        Issue.objects.filter(parent_id__in=issues).exclude(id__in=issues).order_by("created_at"),
-        CycleIssue.objects.filter(cycle_id__in=cycles).exclude(issue_id__in=issues).order_by("created_at"),
-        ModuleIssue.objects.filter(module_id__in=modules).exclude(issue_id__in=issues).order_by("created_at"),
+        (IssueActivity.objects.filter(issue_id__in=issues, epoch__gt=instance.sealed_epoch or 0), "issue_id"),
+        (IssueComment.objects.filter(issue_id__in=issues), "issue_id"),
+        (IssueLink.objects.filter(issue_id__in=issues), "issue_id"),
+        (FileAsset.objects.filter(issue_id__in=issues), "issue_id"),
+        (Issue.objects.filter(parent_id__in=issues).exclude(id__in=issues), "parent_id"),
+        (CycleIssue.objects.filter(cycle_id__in=cycles).exclude(issue_id__in=issues), "issue_id"),
+        (ModuleIssue.objects.filter(module_id__in=modules).exclude(issue_id__in=issues), "issue_id"),
     )
-    for query in checks:
-        row = query.first()
+    for query, item in checks:
+        row = query.order_by("created_at").first()
         if row is not None:
-            by = getattr(row, "actor_id", None) or row.created_by_id
-            return True, by
-    if Value.objects.filter(issue_id__in=issues, computed=False, updated_at__gt=sealed).exists():
-        return True, None
-    return False, None
+            return Change(getattr(row, item), getattr(row, "actor_id", None) or row.created_by_id)
+    written = values.changed_since(issues, sealed)
+    return written and Change(written, None)
 
 
 def _take_back(instance):
