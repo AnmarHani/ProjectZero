@@ -1,0 +1,19 @@
+{
+  "ended": {
+    "title": "Did these meetings take place?",
+    "intro": "Their time has passed and their work items are still open. You are one of their assignees.",
+    "no_show_all": "Calendly: marked as a no-show",
+    "no_show_some": "Calendly: some were marked as no-shows",
+    "done": "Done",
+    "not_held": "Didn't happen",
+    "keep_open": "Keep open",
+    "later": "Ask me later",
+    "answered": {
+      "done": "Marked as done.",
+      "not_held": "Marked as cancelled.",
+      "kept": "Kept open. You won't be asked about it again."
+    },
+    "not_saved": "That wasn't saved. Check the connection and try again.",
+    "more": "{count, plural, one {# more meeting} other {# more meetings}} will be asked about next time."
+  }
+}
