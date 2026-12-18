@@ -50,6 +50,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { OrgdeskExportWorkItems } from "@/orgdesk/exports/export-menu"; // ORGDESK-PATCH(WX3)
 
 export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader() {
   // refs
@@ -240,6 +241,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
               </div>
             </>
           )}
+          <OrgdeskExportWorkItems kind={EIssuesStoreType.PROJECT_VIEW} /> {/* ORGDESK-PATCH(WX3) */}
           {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
           {!viewDetails.is_locked && (
             <FiltersDropdown

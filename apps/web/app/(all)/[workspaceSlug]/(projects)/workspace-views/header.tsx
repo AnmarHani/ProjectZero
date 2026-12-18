@@ -32,6 +32,7 @@ import { WorkspaceViewQuickActions } from "@/components/workspace/views/quick-ac
 import { useGlobalView } from "@/hooks/store/use-global-view";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useAppRouter } from "@/hooks/use-app-router";
+import { OrgdeskExportWorkItems } from "@/orgdesk/exports/export-menu"; // ORGDESK-PATCH(WX4)
 
 export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
   // states
@@ -157,6 +158,7 @@ export const GlobalIssuesHeader = observer(function GlobalIssuesHeader() {
         </Header.LeftItem>
 
         <Header.RightItem className="items-center">
+          <OrgdeskExportWorkItems kind={EIssuesStoreType.GLOBAL} /> {/* ORGDESK-PATCH(WX4) */}
           {globalViewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.GLOBAL} entityId={globalViewId} />}
           {!isLocked && (
             <FiltersDropdown title={t("common.display")} placement="bottom-end">

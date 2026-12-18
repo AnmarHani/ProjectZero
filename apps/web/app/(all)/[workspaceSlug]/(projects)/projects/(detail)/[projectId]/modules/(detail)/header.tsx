@@ -50,6 +50,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { OrgdeskExportWorkItems } from "@/orgdesk/exports/export-menu"; // ORGDESK-PATCH(WX2)
 
 export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
   // refs
@@ -196,6 +197,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
                 activeLayout={activeLayout}
               />
             </div>
+            <OrgdeskExportWorkItems kind={EIssuesStoreType.MODULE} /> {/* ORGDESK-PATCH(WX2) */}
             {moduleId && <WorkItemFiltersToggle entityType={EIssuesStoreType.MODULE} entityId={moduleId} />}
             <FiltersDropdown
               title="Display"
