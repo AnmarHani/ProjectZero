@@ -94,9 +94,7 @@ def builtin_names():
     """Every name a built-in is known by, in both languages, folded, with its key."""
     from orgdesk.core.i18n import LOCALES, catalogue
 
-    return {
-        fold(catalogue(locale, "formulas")[f"input.{key}"]): key for locale in LOCALES for key in kinds.BUILTINS
-    }
+    return {fold(catalogue(locale, "formulas")[f"input.{key}"]): key for locale in LOCALES for key in kinds.BUILTINS}
 
 
 class _Checker:
@@ -304,4 +302,3 @@ class _Checker:
         if spec.reads_children:
             self.uses_children = True
         return spec.check(self, node, types)
-

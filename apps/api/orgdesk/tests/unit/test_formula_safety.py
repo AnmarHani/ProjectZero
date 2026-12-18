@@ -33,7 +33,13 @@ TABLE = FieldTable(
 )
 ENV = Env(
     today=date(2027, 1, 10),
-    fields={"b": Decimal("99999999999999"), "u": Decimal("1"), "h": Decimal("0"), "k": date(9999, 12, 31), "n": "x" * 9_000},
+    fields={
+        "b": Decimal("99999999999999"),
+        "u": Decimal("1"),
+        "h": Decimal("0"),
+        "k": date(9999, 12, 31),
+        "n": "x" * 9_000,
+    },
     children={("field", "h"): [Decimal("1E+13")] * 50},
 )
 PIECES = [
@@ -96,11 +102,12 @@ def test_a_stored_tree_beyond_the_limits_is_refused():
 
 
 def test_huge_intermediate_values_give_no_value_instead_of_hanging():
-    checked = check("SUMCHILDREN({Hours}) * {Budget} * {Budget} * {Budget}", TABLE)
+    checked = check("SUMCHILDREN({Hours}) * SUMCHILDREN({Hours}) * {Budget}", TABLE)
+    assert checked.ok
     assert evaluate(checked.tree, checked.type, ENV).error == "out_of_range"
-    checked = check('{Notes} & {Notes} & CONCAT({Notes}, {Notes})', TABLE)
+    checked = check("{Notes} & {Notes} & CONCAT({Notes}, {Notes})", TABLE)
     assert evaluate(checked.tree, checked.type, ENV).error == "out_of_range"
-    checked = check('WORKDAY({Kickoff}, 100000)', TABLE)
+    checked = check("WORKDAY({Kickoff}, 100000)", TABLE)
     assert evaluate(checked.tree, checked.type, ENV).error == "out_of_range"
 
 
