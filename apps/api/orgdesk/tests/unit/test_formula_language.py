@@ -98,12 +98,19 @@ def without_places(node):
             {
                 "k": "chain",
                 "ops": ["+"],
-                "args": [{"k": "num", "v": "1"}, {"k": "chain", "ops": ["*"], "args": [{"k": "num", "v": "2"}, {"k": "num", "v": "3"}]}],
+                "args": [
+                    {"k": "num", "v": "1"},
+                    {"k": "chain", "ops": ["*"], "args": [{"k": "num", "v": "2"}, {"k": "num", "v": "3"}]},
+                ],
             },
         ),
         (
             "1 - 2 + 3",
-            {"k": "chain", "ops": ["-", "+"], "args": [{"k": "num", "v": "1"}, {"k": "num", "v": "2"}, {"k": "num", "v": "3"}]},
+            {
+                "k": "chain",
+                "ops": ["-", "+"],
+                "args": [{"k": "num", "v": "1"}, {"k": "num", "v": "2"}, {"k": "num", "v": "3"}],
+            },
         ),
         ("-(2)", {"k": "neg", "arg": {"k": "num", "v": "2"}}),
         ("+2", {"k": "num", "v": "2"}),
@@ -118,11 +125,17 @@ def without_places(node):
         ("“نص”", {"k": "text", "v": "نص"}),
         ("1 != 2", {"k": "cmp", "op": "<>", "args": [{"k": "num", "v": "1"}, {"k": "num", "v": "2"}]}),
         ("1 ≤ 2", {"k": "cmp", "op": "<=", "args": [{"k": "num", "v": "1"}, {"k": "num", "v": "2"}]}),
-        ('"a" & 1 = "a1"', {
-            "k": "cmp",
-            "op": "=",
-            "args": [{"k": "chain", "ops": ["&"], "args": [{"k": "text", "v": "a"}, {"k": "num", "v": "1"}]}, {"k": "text", "v": "a1"}],
-        }),
+        (
+            '"a" & 1 = "a1"',
+            {
+                "k": "cmp",
+                "op": "=",
+                "args": [
+                    {"k": "chain", "ops": ["&"], "args": [{"k": "text", "v": "a"}, {"k": "num", "v": "1"}]},
+                    {"k": "text", "v": "a1"},
+                ],
+            },
+        ),
     ],
 )
 def test_reads_a_formula_into_a_tree(source, tree):

@@ -40,8 +40,8 @@ _CONTEXT = Context(prec=34, Emax=999_999, Emin=-999_999, traps=[DivisionByZero, 
 class Env:
     """What a formula reads when it is calculated for one item.
 
-    `fields` maps a field ID to its value on the item (a dropdown's value as a `Choice`) and `builtins` a built-in key to
-    its value (`priority` and `status_group` as their keys). `children` maps `(kind, id)` to the values on each
+    `fields` maps a field ID to its value on the item (a dropdown's value as a `Choice`) and `builtins` a built-in key
+    to its value (`priority` and `status_group` as their keys). `children` maps `(kind, id)` to the values on each
     sub-item. Missing keys read as empty.
     """
 
@@ -263,4 +263,3 @@ def _choice(group, key, locale):
         return Blank(STALE)
     names = tuple(catalogue(one, "formulas")[f"option.{group}.{key}"] for one in LOCALES)
     return Choice(key, catalogue(locale, "formulas")[f"option.{group}.{key}"], names)
-

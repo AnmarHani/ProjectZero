@@ -104,8 +104,8 @@ def read(source, dialect="field"):
         elif char in _COMMAS:
             tokens.append(Token(COMMA, ",", at, at + 1))
             at += 1
-        elif source[at : at + 2] in _SIGNS:
-            tokens.append(Token(SIGN, _SIGNS[source[at : at + 2]], at, at + 2))
+        elif len(pair := source[at : at + 2]) == 2 and pair in _SIGNS:
+            tokens.append(Token(SIGN, _SIGNS[pair], at, at + 2))
             at += 2
         elif char in _SIGNS:
             tokens.append(Token(SIGN, _SIGNS[char], at, at + 1))
