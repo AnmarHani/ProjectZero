@@ -67,6 +67,9 @@ export type TWeek = {
   total: number;
 };
 
+/** A project's locked period: nothing on or before `locked_until` is added, changed or deleted. */
+export type TTimeLock = { locked_until: string | null; can_manage: boolean };
+
 class TimeService extends OdApiService {
   item = (itemId: string) => this.call<TItemTime>("get", `/items/${itemId}/time/`);
   add = (itemId: string, input: TTimeInput) => this.call<TTimeEntry>("post", `/items/${itemId}/time/`, input);
@@ -81,11 +84,9 @@ class TimeService extends OdApiService {
   remove = (entryId: string) => this.call<void>("delete", `/time/entries/${entryId}/`);
   /** The week that starts on `start`, or the person's current week. */
   week = (start?: string) => this.call<TWeek>("get", start ? `/time/week/?start=${start}` : "/time/week/");
-  lock = (projectId: string) => this.call<{ locked_until: string | null }>("get", `/projects/${projectId}/time/lock/`);
+  lock = (projectId: string) => this.call<TTimeLock>("get", `/projects/${projectId}/time/lock/`);
   setLock = (projectId: string, lockedUntil: string | null) =>
-    this.call<{ locked_until: string | null }>("put", `/projects/${projectId}/time/lock/`, {
-      locked_until: lockedUntil,
-    });
+    this.call<TTimeLock>("put", `/projects/${projectId}/time/lock/`, { locked_until: lockedUntil });
 }
 
 export const timeService = new TimeService();
@@ -95,4 +96,5 @@ export const TIME_KEYS = {
   item: (itemId: string) => `od-time:item:${itemId}`,
   timer: "od-time:timer",
   week: (start: string) => `od-time:week:${start}`,
+  lock: (projectId: string) => `od-time:lock:${projectId}`,
 };

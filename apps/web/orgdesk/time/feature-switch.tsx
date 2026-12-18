@@ -8,6 +8,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TProject } from "@plane/types";
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 import { useProject } from "@/hooks/store/use-project";
+import { OrgdeskTimeLock } from "./lock-control";
 
 /** Plane keeps the switch on the project and sends it with its details, though its types leave it out. */
 type TWithTime = { is_time_tracking_enabled?: boolean };
@@ -53,6 +54,7 @@ export const OrgdeskTimeTrackingFeature = observer(function OrgdeskTimeTrackingF
           onCheckedChange={(next: boolean) => void change(next)}
         />
       }
+      footer={value ? <OrgdeskTimeLock projectId={projectId} /> : undefined}
     />
   );
 });

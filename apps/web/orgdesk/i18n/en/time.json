@@ -83,5 +83,18 @@
     "none": "No time",
     "hidden": "Work items you can no longer open",
     "where": "Time is logged and changed on each work item. This week shows only your own time."
+  },
+  "lock": {
+    "title": "Locked period",
+    "open": "No period is locked. Time on any past day can be added and changed.",
+    "locked": "Time on or before {date} is locked. Nobody adds, changes or deletes it.",
+    "about": "Choose the last day to lock, today or earlier. Time on or before it can't be added, changed or deleted until a project manager moves the day back or unlocks it. The change is kept in the audit log.",
+    "day": "Lock time up to",
+    "lock": "Lock a period",
+    "change": "Change",
+    "unlock": "Unlock",
+    "save": "Lock",
+    "saved": "Time up to {date} is locked.",
+    "unlocked": "Time is unlocked."
   }
 }

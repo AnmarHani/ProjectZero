@@ -466,8 +466,9 @@ def _project(user, project_id):
 
 
 def lock_of(user, project_id):
-    until = _locked_until(_project(user, project_id).id)
-    return {"locked_until": until and until.isoformat()}
+    project = _project(user, project_id)
+    until = _locked_until(project.id)
+    return {"locked_until": until and until.isoformat(), "can_manage": _can_manage(user.id, project.id)}
 
 
 @transaction.atomic

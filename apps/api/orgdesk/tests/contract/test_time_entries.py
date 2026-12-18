@@ -358,10 +358,13 @@ class TestLock:
     def test_a_manager_locks_and_unlocks_a_period(self, web, people):
         week_ago = (today() - timedelta(days=7)).isoformat()
         answer = lock(people.mona, web.id, week_ago)
-        assert (answer.status_code, answer.json()) == (200, {"locked_until": week_ago})
-        assert caller(people.vera)("GET", f"projects/{web.id}/time/lock/").json() == {"locked_until": week_ago}
+        assert (answer.status_code, answer.json()) == (200, {"locked_until": week_ago, "can_manage": True})
+        assert caller(people.vera)("GET", f"projects/{web.id}/time/lock/").json() == {
+            "locked_until": week_ago,
+            "can_manage": False,
+        }
         assert lock(people.mona, web.id, week_ago).status_code == 200
-        assert lock(people.mona, web.id, None).json() == {"locked_until": None}
+        assert lock(people.mona, web.id, None).json() == {"locked_until": None, "can_manage": True}
         assert not TimeLock.objects.exists()
         records = AuditEntry.objects.filter(action="time.lock_changed").order_by("at", "id")
         assert [(row.before, row.after) for row in records] == [

@@ -11,7 +11,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 | TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | done |
 | TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | done |
 | TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | done |
-| TK-456 | Locking a past period in a project's settings; managers change others' entries | FR-25.4 | TK-451, TK-453 | planned |
+| TK-456 | Locking a past period in a project's settings; managers change others' entries | FR-25.4 | TK-451, TK-453 | done |
 
 Left for later, because each needs more than this: time on requests (the queue's own access rules, FR-25.1), comparing time with estimates (Plane's estimates in this edition are points, not hours, so FR-25.2 needs a decision on what to compare with), and time in dashboards, formulas and PDFs (FR-25.5, with M4 and M5).
 
@@ -59,3 +59,11 @@ Left for later, because each needs more than this: time on requests (the queue's
 - Cells show `1:05`, and a screen reader hears "1 h 5 min". An empty week says "No time logged this week." The table scrolls sideways on a phone, with the item column kept in place.
 - Time is logged and changed on the work item, not in the grid: the grid only shows it.
 - Built as `orgdesk/time/week-tab.tsx` and `week.ts` (tested in `week.test.ts`), the page `app/(orgdesk)/your-work/time/page.tsx` and its route, and the tab in `orgdesk/your-work/use-profile-tabs.ts`. No Plane file changed.
+
+## TK-456: the locked period
+
+- Under the switch "Enable time tracking", while it is on, the project's settings show the locked period: "No period is locked", or "Time on or before Nov 30, 2026 is locked". A holder of `project.time.manage` has "Lock a period" (or "Change") and "Unlock"; the lock's answer says whether the reader may (`can_manage`), and everyone else only reads it. The day is today or earlier; the server says so for a later day. Every change is in the audit log, as TK-451 built it.
+- A manager changes and deletes anybody's entry from the item's Properties panel (TK-453): the server marks each entry the reader may change, and the panel offers Change and Delete on those. A change to someone else's entry is in the audit log. Entries on or before the locked day have no buttons.
+- Built as `orgdesk/time/lock-control.tsx`, in the switch's own panel from TK-452, so no Plane file changed.
+
+With TK-456, every ticket of this plan is done. Left for later, as above: time on requests, time against estimates, and time in dashboards, formulas and PDFs.
