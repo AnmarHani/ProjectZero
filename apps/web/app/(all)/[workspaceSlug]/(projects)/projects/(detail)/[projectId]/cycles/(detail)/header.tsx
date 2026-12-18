@@ -224,6 +224,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                 moduleViewDisabled={!currentProjectDetails?.module_view}
               />
             </FiltersDropdown>
+
             {canUserCreateIssue && (
               <>
                 <span className="hidden @4xl:flex">
