@@ -26,6 +26,8 @@ class TeamRow(TeamName):
     # None for a team of the organization.
     department = DepartmentName(read_only=True)
     member_count = serializers.IntegerField(read_only=True)
+    # Whether a signed-in person may ask to join it (FR-03.16).
+    can_ask = serializers.BooleanField(read_only=True)
 
 
 class OwnTeam(TeamRow):
@@ -34,6 +36,7 @@ class OwnTeam(TeamRow):
 
 class NewTeam(TeamName):
     department = serializers.UUIDField(allow_null=True, required=False)
+    can_ask = serializers.BooleanField(required=False)
 
 
 class TeamChange(NewTeam):
@@ -100,12 +103,14 @@ class TeamView(OdAPIView):
         return _answer(the_team(request.user, team_id, teams.SEE))
 
     def patch(self, request, team_id):
-        """What is left out stays as it is. Who moves a team may have it in both departments."""
+        """What is left out stays as it is. Who moves a team may have it in both departments. A lead may switch asking
+        to join on and off, and change nothing else of the team itself."""
         body = TeamChange(data=request.data)
         body.is_valid(raise_exception=True)
         wanted = body.validated_data
+        may = teams.CHOOSE_MEMBERS if set(wanted) <= {"can_ask"} else teams.MANAGE
         with changes.change(request.user) as ch:
-            team = the_team(request.user, team_id, teams.MANAGE)
+            team = the_team(request.user, team_id, may)
             if "department" in wanted:
                 wanted["department"] = _department(request.user, wanted["department"])
             teams.update(ch, team, **wanted)
