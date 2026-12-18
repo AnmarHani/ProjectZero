@@ -20,10 +20,11 @@ Asked for by the owner on 2026-12-18: dashboards as PDF, lists and work item tab
 
 `POST /live/od/pdf-render` takes the report model of `design.md` 11.17 and answers a PDF. Only the API may call it (the live server's shared secret).
 
-- Code in `apps/live/src/orgdesk/pdf/`: the model's types and a check of its shape, the document (header with logo, name and colour; title, subtitle, meta lines and notes; rows of widgets; page numbers), one component per body kind, and the controller. Patch L1 adds the controller to `apps/live/src/controllers/index.ts`.
-- Fonts: Inter and IBM Plex Sans Arabic in 400, 500 and 600, with the Open Font License, in `apps/live/src/orgdesk/pdf/fonts/`. Arabic text uses Plex Arabic, Latin text Inter; the direction comes from the model.
+- Code in `apps/live/src/orgdesk/pdf/`: the model's types and a check of its shape, the document (header with logo, name and colour; title, subtitle, meta lines and notes; rows of widgets; page numbers), one component per body kind, and the controller. Patch L1 adds the controller to `apps/live/src/controllers/index.ts`; patch L3 copies the fonts next to the bundle in `apps/live/tsdown.config.ts`.
+- Fonts: Inter (from `@fontsource/inter`) and IBM Plex Sans Arabic in 400, 500 and 600, with the Open Font License. Plex Arabic is the web's file made TrueType, Arabic letters only, in `apps/live/src/orgdesk/pdf/fonts/`. Arabic text uses Plex Arabic, Latin text Inter; the direction comes from the model.
+- Pages: a band that does not fit starts a new page; a widget that may be taller than a page gets a band of its own and continues on the next pages.
 - Charts: bar, line and pie as `Svg` shapes with the value written beside each bar, point and slice; colours from the brand colour, never the only way to tell series apart.
-- Limits: `413 too_large` (body over 2 MB, more than 40 widgets or 200 table rows); `422 invalid_model` naming the first problem; `401` without the secret.
+- Limits: `413 too_large` (body over 2 MB, more than 40 widgets or 200 rows in a table); `422 invalid_model` naming the first problem; `401` without the secret; `500 render_failed`; `503 too_slow` after 20 seconds. Renders run one at a time in the live server's process.
 - **Done when:** unit tests render a model of every body kind in English and in Arabic, A4 and Letter, both orientations, and the text read back from the PDF holds the words of the model in the right order; a model with an unknown kind is refused; the type check and the live server's tests pass.
 
 ## TK-432: A dashboard as PDF, the server address
