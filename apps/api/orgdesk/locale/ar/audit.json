@@ -327,6 +327,8 @@
   "sentence.template.shared": "{actor}: تغيير من يُشارَك معه قالب.",
   "action.template.deleted": "حذف قالب مشترك",
   "sentence.template.deleted": "{actor}: حذف قالب كان مشتركًا.",
+  "action.template.run": "استخدام قالب",
+  "sentence.template.run": "{actor}: استخدام قالب.",
   "key.organization": "المؤسسة كلها",
   "key.folders": "المجلدات"
 }

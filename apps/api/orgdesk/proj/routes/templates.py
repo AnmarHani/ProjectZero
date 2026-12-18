@@ -2,7 +2,7 @@
 
 from orgdesk.core.routing import od_path
 from orgdesk.proj.tpl.rules import RuleCheckView
-from orgdesk.proj.tpl.use import PreviewView
+from orgdesk.proj.tpl.use import PreviewView, RunListView, RunsView, RunView
 from orgdesk.proj.tpl.views import (
     DuplicateView,
     PublishView,
@@ -23,4 +23,7 @@ od_urlpatterns = [
     od_path("templates/<uuid:template_id>/versions/", VersionsView.as_view(), "template-versions"),
     od_path("templates/<uuid:template_id>/preview/", PreviewView.as_view(), "template-preview"),
     od_path("templates/<uuid:template_id>/versions/<int:version>/restore/", RestoreView.as_view(), "template-restore"),
+    od_path("templates/<uuid:template_id>/runs/", RunsView.as_view(), "template-runs"),
+    od_path("template-runs/", RunListView.as_view(), "template-run-list"),
+    od_path("template-runs/<uuid:run_id>/", RunView.as_view(), "template-run"),
 ]

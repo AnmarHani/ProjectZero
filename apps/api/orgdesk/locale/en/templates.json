@@ -83,5 +83,10 @@
   "cannot_create_here": "You cannot add work items to {name}.",
   "cannot_create_project": "You cannot add a project in this place.",
   "too_many_rows": "One run can make at most {most} of these. Split the table in two.",
-  "too_many_items": "One run can make at most {most} work items. Split the table in two."
+  "too_many_items": "One run can make at most {most} work items. Split the table in two.",
+  "rows_have_problems": "Some rows need a correction before anything is made. Nothing was made.",
+  "run_in_progress": "Two of your template runs are still being made. Wait until one of them finishes, then try again.",
+  "project_runs_later": "Projects cannot be made from a template yet. Work item and cycle templates can be used now.",
+  "run_error.creator_cannot": "You can no longer add work items to this project, so this row was not made.",
+  "run_error.not_written": "This row could not be saved as planned, so nothing of it was made. Check the row, then create it again."
 }

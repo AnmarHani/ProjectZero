@@ -327,6 +327,8 @@
   "sentence.template.shared": "{actor} changed who a template is shared with.",
   "action.template.deleted": "Shared template deleted",
   "sentence.template.deleted": "{actor} deleted a template that was shared.",
+  "action.template.run": "Template used",
+  "sentence.template.run": "{actor} used a template.",
   "key.organization": "The whole organization",
   "key.folders": "Folders"
 }

@@ -46,6 +46,8 @@ class Plan:
     modules: list = field(default_factory=list)
     links: list = field(default_factory=list)
     project: dict | None = None
+    # The answers as they were understood, by key, in the form they are kept in until the row is made.
+    answers: dict = field(default_factory=dict)
 
     @property
     def ok(self):
@@ -193,6 +195,7 @@ class _Planner:
 
     def run(self):
         self.answers()
+        self.result.answers = {key: answers.as_json(value) for key, value in self.values.items() if value is not None}
         kept = self.conditions()
         self.work_out_dates()
         self.fill(kept)
@@ -407,6 +410,7 @@ class _Planner:
                     "start": self.module_dates.get((module["n"], "start")),
                     "due": self.module_dates.get((module["n"], "due")),
                     "status": module.get("status") or "backlog",
+                    "lead": self.person_of(module.get("lead")),
                 }
             )
 
@@ -437,6 +441,11 @@ class _Planner:
             item["fields"] = self.custom_fields(at, source.get("fields") or {})
             item["cycle"] = source.get("cycle")
             item["modules"] = source.get("modules") or []
+        for module in self.result.modules:
+            lead = module["lead"]
+            if lead and target.project is not None and lead not in target.members:
+                self.leave_out(f"module:{module['n']}.lead", self.person_name(lead), "not_a_member")
+                module["lead"] = None
         self.result.top = self.top(kind)
 
     def overlaps(self):

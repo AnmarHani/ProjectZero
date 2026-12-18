@@ -3,6 +3,7 @@
 """`POST templates/{id}/preview/`: what using a template would make, row by row, before anything is made (design
 11.14, "Endpoints"). The same plan is made again when the run is started, so what the person saw is what is made."""
 
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 from django.utils import timezone
@@ -69,8 +70,8 @@ def org_today():
 
 
 def content_of(user_id, template, wanted):
-    """The payload of the version the person asked for: the published one, an older one or the draft for whoever may
-    change the template, and nothing else."""
+    """The version the person asked for and its payload: the published one, an older one or the draft for whoever may
+    change the template, and nothing else. The draft has no version."""
     changes_it = sharing.can_change(user_id, template)
     if wanted == "draft":
         if not changes_it or template.draft is None:
@@ -83,7 +84,7 @@ def content_of(user_id, template, wanted):
                 {"problems": [problem.as_json(locale) for problem in problems]},
                 message_key="templates.template_has_problems",
             )
-        return content
+        return None, content
     version = template.current_version
     if wanted is not None and (version is None or wanted != version.number):
         version = template.versions.filter(number=wanted).first() if changes_it else None
@@ -92,7 +93,7 @@ def content_of(user_id, template, wanted):
     if version is None:
         raise Conflict("not_published", message_key="templates.not_published")
     try:
-        return payload.upgrade(version.payload)
+        return version, payload.upgrade(version.payload)
     except payload.NewerFormat:
         raise Conflict("newer_format", message_key="templates.problem.newer_format") from None
 
@@ -133,43 +134,61 @@ def people_of_workspace():
     return planner.people_by_text([(str(id), email, name) for id, email, name in rows])
 
 
+class Planned(NamedTuple):
+    template: Template
+    version: object
+    content: dict
+    target: planner.Target
+    rows: list
+    plans: list
+
+
+def valid(serializer_class, data):
+    """The body, or `422 invalid_template` naming the first wrong part."""
+    body = serializer_class(data=data)
+    if not body.is_valid():
+        codes = serializers.ValidationError(body.errors).get_codes()
+        fields = {key: _first(inner) for key, inner in codes.items()}
+        raise Invalid("invalid_template", {"fields": fields}, message_key="templates.invalid_template")
+    return body.validated_data
+
+
+def planned(user, template_id, given):
+    """Everything a preview and a run share: the template the person may use, the version, the target they may create
+    in, and the plan of each row, within the limits of one run."""
+    template = sharing.get_for(user.id, template_id)
+    version, content = content_of(user.id, template, given.get("version"))
+    rows = given["rows"]
+    most = planner.MOST_ROWS[template.kind]
+    if len(rows) > most:
+        raise Invalid("too_many_rows", {"most": most}, message_key="templates.too_many_rows")
+    target = target_of(user, template, given["target"], create_labels=given["create_labels"])
+    today = org_today()
+    typed = given["cells"] == "text"
+    people = people_of_workspace() if typed else None
+    plans = [
+        planner.plan(
+            content,
+            target,
+            planner.Row(start=row.get("start") or today, answers=row["values"], project=row["project"]),
+            today=today,
+            typed=typed,
+            people=people,
+        )
+        for row in rows
+    ]
+    total = sum(len(one.items) for one in plans)
+    if total > planner.MOST_ITEMS_IN_A_RUN:
+        raise Invalid("too_many_items", {"most": planner.MOST_ITEMS_IN_A_RUN}, message_key="templates.too_many_items")
+    return Planned(template, version, content, target, rows, plans)
+
+
 class PreviewView(OdAPIView):
     access_rule = "signed_in"
 
     def post(self, request, template_id):
-        user = request.user
-        body = Preview(data=request.data)
-        if not body.is_valid():
-            codes = serializers.ValidationError(body.errors).get_codes()
-            fields = {key: _first(inner) for key, inner in codes.items()}
-            raise Invalid("invalid_template", {"fields": fields}, message_key="templates.invalid_template")
-        given = body.validated_data
-        template = sharing.get_for(user.id, template_id)
-        content = content_of(user.id, template, given.get("version"))
-        rows = given["rows"]
-        most = planner.MOST_ROWS[template.kind]
-        if len(rows) > most:
-            raise Invalid("too_many_rows", {"most": most}, message_key="templates.too_many_rows")
-        target = target_of(user, template, given["target"], create_labels=given["create_labels"])
-        today = org_today()
-        typed = given["cells"] == "text"
-        people = people_of_workspace() if typed else None
-        plans = [
-            planner.plan(
-                content,
-                target,
-                planner.Row(start=row.get("start") or today, answers=row["values"], project=row["project"]),
-                today=today,
-                typed=typed,
-                people=people,
-            )
-            for row in rows
-        ]
-        total = sum(len(one.items) for one in plans)
-        if total > planner.MOST_ITEMS_IN_A_RUN:
-            raise Invalid(
-                "too_many_items", {"most": planner.MOST_ITEMS_IN_A_RUN}, message_key="templates.too_many_items"
-            )
+        given = valid(Preview, request.data)
+        plans = planned(request.user, template_id, given).plans
         detail = given.get("detail")
         if detail is not None and detail >= len(plans):
             detail = None
@@ -186,3 +205,53 @@ def _first(codes):
     if isinstance(codes, list):
         return _first(next(inner for inner in codes if inner))
     return codes
+
+
+class RunBody(serializers.Serializer):
+    version = Version(required=False)
+    target = Where()
+    rows = PreviewRow(many=True, min_length=1)
+    cells = serializers.ChoiceField(("values", "text"), required=False, default="values")
+    create_labels = serializers.BooleanField(required=False, default=False)
+
+
+class Once(serializers.Serializer):
+    key = serializers.CharField(max_length=64, allow_null=True)
+
+
+class RunsView(OdAPIView):
+    """`POST templates/{id}/runs/`: make what the template plans. 201 with the finished run, or 202 while a job makes
+    it."""
+
+    access_rule = "signed_in"
+
+    def post(self, request, template_id):
+        from orgdesk.proj.tpl import runs
+
+        once = valid(Once, {"key": request.headers.get("Idempotency-Key")})
+        given = valid(RunBody, request.data)
+        run, _ = runs.start(request.user, template_id, given, once["key"])
+        ended = run.state not in runs.WORKING
+        return Response(runs.shape(run, i18n.current_locale()), status=201 if ended else 202)
+
+
+class RunListView(OdAPIView):
+    access_rule = "signed_in"
+
+    def get(self, request):
+        from orgdesk.proj.tpl import runs
+
+        locale = i18n.current_locale()
+        return Response({"results": [runs.shape(run, locale, instances=False) for run in runs.mine(request.user)]})
+
+
+class RunView(OdAPIView):
+    access_rule = "signed_in"
+
+    def get(self, request, run_id):
+        from orgdesk.proj.tpl import runs
+
+        run = runs.mine(request.user).filter(id=run_id).first()
+        if run is None:
+            raise NotFound()
+        return Response(runs.shape(run, i18n.current_locale()))

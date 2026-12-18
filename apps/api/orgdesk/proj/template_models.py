@@ -105,3 +105,117 @@ class TemplateVersion(OdModel):
     class Meta:
         db_table = "od_proj_template_version"
         constraints = [models.UniqueConstraint("template", "number", name="od_proj_template_version_number_once")]
+
+
+class TemplateRun(OdModel):
+    """One use of a template: one row in the window that uses it, or the many rows of the table for many. It keeps a
+    copy of the version's payload until it ends, so a template deleted or changed meanwhile changes nothing."""
+
+    class State(models.TextChoices):
+        QUEUED = "queued"
+        RUNNING = "running"
+        DONE = "done"
+        PARTLY = "partly"
+        FAILED = "failed"
+        UNDONE = "undone"
+
+    template = models.ForeignKey(Template, null=True, on_delete=models.SET_NULL, related_name="runs")
+    version = models.ForeignKey(TemplateVersion, null=True, on_delete=models.SET_NULL, related_name="+")
+    # Copies, so that a run says what it was made from after the template is gone.
+    template_name_en = models.CharField(max_length=255, blank=True, default="")
+    template_name_ar = models.CharField(max_length=255, blank=True, default="")
+    version_number = models.PositiveIntegerField(null=True)
+    kind = models.CharField(max_length=9, choices=Template.Kind.choices)
+    created_by = models.ForeignKey("db.User", on_delete=models.CASCADE, related_name="+")
+    # The project or list it makes things in; empty for a Project template.
+    project = models.ForeignKey("db.Project", null=True, on_delete=models.SET_NULL, related_name="+")
+    # For a Project template: where the new projects go, `{department, folder}`.
+    place = models.JSONField(default=dict)
+    create_labels = models.BooleanField(default=False)
+    schedule_id = models.UUIDField(null=True)
+    idempotency_key = models.CharField(max_length=64, null=True)
+    state = models.CharField(max_length=7, choices=State.choices, default=State.QUEUED)
+    total = models.PositiveIntegerField(default=0)
+    done = models.PositiveIntegerField(default=0)
+    failed = models.PositiveIntegerField(default=0)
+    # The version's payload, emptied when the run ends.
+    payload = models.JSONField(null=True)
+    started_at = models.DateTimeField(null=True)
+    finished_at = models.DateTimeField(null=True)
+    undo_until = models.DateTimeField(null=True)
+    undone_at = models.DateTimeField(null=True)
+
+    class Meta:
+        db_table = "od_proj_template_run"
+        constraints = [
+            models.UniqueConstraint("created_by", "idempotency_key", name="od_proj_template_run_sent_once"),
+        ]
+        indexes = [models.Index(fields=["created_by", "created_at"], name="od_proj_template_run_mine")]
+
+
+class TemplateInstance(OdModel):
+    """One row of a run: what one set of answers made. It is made whole or not at all."""
+
+    class State(models.TextChoices):
+        QUEUED = "queued"
+        RUNNING = "running"
+        DONE = "done"
+        FAILED = "failed"
+        UNDONE = "undone"
+        # Taking the run back left it, because somebody changed it.
+        KEPT = "kept"
+
+    run = models.ForeignKey(TemplateRun, on_delete=models.CASCADE, related_name="instances")
+    position = models.PositiveIntegerField()
+    start_on = models.DateField()
+    # As filled in; emptied 30 days after the run.
+    values = models.JSONField(default=dict)
+    # For a Project template: the name, code and lead typed for this row.
+    project_values = models.JSONField(default=dict)
+    state = models.CharField(max_length=7, choices=State.choices, default=State.QUEUED)
+    # {code, at, details}
+    error = models.JSONField(null=True)
+    label = models.CharField(max_length=255, blank=True, default="")
+    root_kind = models.CharField(max_length=9, blank=True, default="")
+    root_id = models.UUIDField(null=True)
+    # The IDs it wrote: {project, cycles, modules, issues, relations, views, labels, grants}.
+    made = models.JSONField(default=dict)
+    # Plane's history epoch when it was made, to tell later changes from its own.
+    sealed_epoch = models.BigIntegerField(null=True)
+    # Who changed it, when taking the run back left it.
+    kept_by = models.ForeignKey("db.User", null=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        db_table = "od_proj_template_instance"
+        constraints = [models.UniqueConstraint("run", "position", name="od_proj_template_instance_position_once")]
+        ordering = ["position"]
+
+
+class MadeFrom(OdModel):
+    """What a work item, a cycle or a project was made from (FR-24.57). It does not hang on the run, which may be
+    deleted."""
+
+    issue = models.OneToOneField("db.Issue", null=True, on_delete=models.CASCADE, related_name="+")
+    cycle = models.OneToOneField("db.Cycle", null=True, on_delete=models.CASCADE, related_name="+")
+    project = models.OneToOneField("db.Project", null=True, on_delete=models.CASCADE, related_name="+")
+    template = models.ForeignKey(Template, null=True, on_delete=models.SET_NULL, related_name="+")
+    template_name_en = models.CharField(max_length=255, blank=True, default="")
+    template_name_ar = models.CharField(max_length=255, blank=True, default="")
+    version_number = models.PositiveIntegerField(null=True)
+    made_by = models.ForeignKey("db.User", null=True, on_delete=models.SET_NULL, related_name="+")
+    made_at = models.DateTimeField(default=timezone.now)
+    # The work item at the top of what one row made.
+    top = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_proj_made_from"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(issue__isnull=False, cycle=None, project=None)
+                    | Q(issue=None, cycle__isnull=False, project=None)
+                    | Q(issue=None, cycle=None, project__isnull=False)
+                ),
+                name="od_proj_made_from_one_thing",
+            )
+        ]
