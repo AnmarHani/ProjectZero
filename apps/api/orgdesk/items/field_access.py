@@ -129,3 +129,14 @@ def _is_open(user_id, field, limit):
         return True
     may = {row.role_id for row in rows if getattr(row, limit) or row.can_edit}
     return bool(may & access.roles_at(user_id, field.place))
+
+
+def may_see_values(user_id, field):
+    """Whether the person may see what the field holds on an item that they may read, also while the field is hidden.
+    The files of a field follow this (`field_files`)."""
+    return _may_see(user_id, field)
+
+
+def limits_seeing(field):
+    """Whether some people are kept from seeing its values."""
+    return any(row.can_view for row in field.roles.all())

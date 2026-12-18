@@ -60,7 +60,7 @@
   "default_not_saved": "The field is saved, but without its default. Save again to set it.",
   "roles": {
     "view": "Who can see it",
-    "view_file": "The file itself is also among the attachments of the work item. Everyone who can open the work item sees it there, even without access to this field.",
+    "view_file": "People who cannot see this field do not see its file among the attachments of the work item or in its history either. Removing the file from the field deletes it, unless another field holds it.",
     "edit": "Who can edit it",
     "edit_hint": "Whoever can edit it can also see it.",
     "shared": "A field for every project is seen by everyone who can open the item."

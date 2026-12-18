@@ -6,7 +6,7 @@ from datetime import UTC
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import OuterRef
+from django.db.models import OuterRef, Q
 
 from orgdesk.core.errors import Invalid
 from orgdesk.items import fields, money
@@ -32,12 +32,19 @@ COLUMNS = {
     "file": "value_asset_id",
 }
 
-_on_set = []
+_on_set, _on_files_dropped = [], []
 
 
 def on_set(fn):
     """Call `fn(issue_id, field_ids)` in the transaction of every `set`, after its values are written."""
     _on_set.append(fn)
+    return fn
+
+
+def on_files_dropped(fn):
+    """Call `fn([(file_id, field_id)])` in the transaction of a `set` that removed files that no value holds any more,
+    with the field that held each."""
+    _on_files_dropped.append(fn)
     return fn
 
 
@@ -76,6 +83,8 @@ def set(issue_id, answers, questions, *, check_required):
     with transaction.atomic():
         # Two saves of one item at the same time take turns.
         Issue.all_objects.select_for_update(no_key=True).only("id").get(id=issue_id)
+        removed = stored.filter(field__in=list(given), value_asset__isnull=False)
+        removed = list(removed.values_list("value_asset_id", "field_id"))
         stored.filter(field__in=list(given)).delete()
         Value.objects.bulk_create(
             Value(issue_id=issue_id, field_id=field_id, position=position, **{COLUMNS[types[field_id]]: each})
@@ -85,6 +94,24 @@ def set(issue_id, answers, questions, *, check_required):
         )
         for fn in _on_set:
             fn(issue_id, list(given))
+        if removed and (dropped := _no_longer_held(removed)):
+            for fn in _on_files_dropped:
+                fn(dropped)
+
+
+def _no_longer_held(pairs):
+    held = {file_id for file_id, _ in files_held(files=[file_id for file_id, _ in pairs])}
+    return [(file_id, field_id) for file_id, field_id in pairs if file_id not in held]
+
+
+def files_held(*, issues=None, files=None, fields=None):
+    """`[(file_id, field_id)]`: the files that are values of a field, on these items, with these IDs or in these fields.
+    Each may be a list or a query of IDs."""
+    where = Q(pk__in=[])
+    for column, ids in (("issue__in", issues), ("value_asset__in", files), ("field__in", fields)):
+        if ids is not None:
+            where |= Q(**{column: ids})
+    return list(Value.objects.filter(where, value_asset__isnull=False).values_list("value_asset_id", "field_id"))
 
 
 def _unknown(issue_id, given, types):

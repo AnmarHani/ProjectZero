@@ -250,7 +250,7 @@ export function FieldDialog({ projectId, field: first, canShare, onSaved, onClos
                       <FieldRoleSelect
                         id="od-field-view-roles"
                         label={t("od-field-settings:roles.view")}
-                        // Until TK-088 a file has no limits of its own.
+                        // The file follows the limits of its field (TK-088).
                         description={type === "file" ? t("od-field-settings:roles.view_file") : undefined}
                         value={draft.view_roles}
                         onChange={(view_roles) => change({ view_roles })}

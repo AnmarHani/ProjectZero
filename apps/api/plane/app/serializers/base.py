@@ -182,6 +182,12 @@ class DynamicBaseSerializer(BaseSerializer):
                         issue_id=issue_id,
                         entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT,
                     )
+                    # ORGDESK-PATCH(P12) begin
+                    # Without the files of fields that the reader may not see.
+                    from orgdesk.core import hooks
+
+                    issue_attachments = hooks.call("visible_files", issue_attachments, default=issue_attachments)
+                    # ORGDESK-PATCH(P12) end
                     # Serialize issue_attachments and add them to the response
                     response["issue_attachments"] = IssueAttachmentLiteSerializer(issue_attachments, many=True).data
                 else:

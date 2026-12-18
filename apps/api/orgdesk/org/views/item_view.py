@@ -113,6 +113,8 @@ def _files(request, issue, until):
     found = FileAsset.objects.filter(
         issue=issue, entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT, is_uploaded=True
     )
+    # Without the files of fields that the reader may not see.
+    found = hooks.call("visible_files", found, request.user, default=found)
     if not found:
         return []
     storage = S3Storage(request=request)
@@ -146,4 +148,4 @@ def _activity(user, issue):
     )
     entries = Activity(rows, many=True).data
     plane_filters.hide_private_items(entries, user)
-    return entries
+    return hooks.call("without_hidden_files", entries, user, default=entries)

@@ -113,13 +113,13 @@ def build_canary():
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
-    open_field, limited_field = _fields(canary)
+    open_field, limited_field, limited_file = _fields(canary)
     assignments = [
         str(Assignment.objects.of(waiting).get(approver=canary.people[name]).pk)
         for name in ("approver", "approver_of_later_step")
     ]
     for ids in canary.ids.values():  # There is only one department with requests, and everybody asks for them.
-        ids.field, ids.limited_field = str(open_field.id), str(limited_field.id)
+        ids.field, ids.limited_field, ids.limited_file = str(open_field.id), str(limited_field.id), str(limited_file.id)
         ids.request_type, ids.request, ids.request_draft = (str(row.pk) for row in (request_type, sent, draft))
         ids.request_number, ids.request_draft_number = (queues.number(row.issue) for row in (sent, draft))
         ids.request_waiting, ids.request_waiting_number = str(waiting.pk), queues.number(waiting.issue)
@@ -278,7 +278,8 @@ def _template_schedule(canary, template_id):
 
 def _fields(canary):
     """Two fields of project A with a value on its item, one of them only for managers, one of the department, and one
-    of project B, through which the item of B names that of A."""
+    of project B, through which the item of B names that of A. A File field of project A, also only for managers, holds
+    an attachment of the item, which its history names as Plane does (FR-08.3). Returns the first two and the file."""
 
     def field(key, type="text", **place):
         [scope_type] = place
@@ -297,7 +298,30 @@ def _fields(canary):
     fill(canary.item_a, limited, canary.mark("field_limited", "custom field, value"))
     fill(canary.item_b, field("item_b", "relation", project=canary.project_b), str(canary.item_a.id))
     field("field_department", department=canary.department)
-    return open_field, limited
+
+    holder = field("field_limited", "file", project=canary.project_a)
+    FieldRole.objects.create(field=holder, role=roles.builtin("project_manager"), can_view=True)
+    item, inside = canary.item_a, {"workspace": canary.workspace, "project": canary.project_a}
+    file = plane.FileAsset.objects.create(
+        issue=item,
+        entity_type="ISSUE_ATTACHMENT",
+        attributes={"name": canary.mark("field_limited", "file name"), "type": "text/plain", "size": 1},
+        asset=f"{canary.workspace.id}/{canary.mark('field_limited', 'file address')}",
+        is_uploaded=True,
+        **inside,
+    )
+    plane.IssueActivity.objects.create(
+        issue=item,
+        actor=canary.people[AUTHORS["a"]],
+        verb="created",
+        field="attachment",
+        new_value=canary.mark("field_limited", "file, in the history"),
+        new_identifier=file.id,
+        epoch=1,
+        **inside,
+    )
+    fill(item, holder, str(file.id))
+    return open_field, limited, file
 
 
 def _meeting(canary):

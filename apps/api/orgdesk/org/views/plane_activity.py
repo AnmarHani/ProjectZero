@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 """Plane's history of an item and of a person. Entries about a relation or a parent name another item, and here only to
-those who can open it."""
+those who can open it. An entry that adds a file of a field that the caller may not see is left out (FR-08.3)."""
 
+from orgdesk.core import hooks
 from orgdesk.core.permissions import PROJECT, PROJECT_READ
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access
@@ -24,6 +25,7 @@ class ItemActivityView(OdAPIView, IssueActivityEndpoint):
         response = super().get(request, slug=slug, project_id=project_id, issue_id=issue_id)
         if response.status_code == 200:
             hide_private_items(response.data, request.user)
+            response.data = hooks.call("without_hidden_files", response.data, request.user, default=response.data)
         return response
 
 
@@ -39,7 +41,7 @@ class PersonActivityView(OdAPIView, WorkspaceUserActivityEndpoint):
         def results(rows):
             entries = on_results(rows)
             hide_private_items(entries, request.user)
-            return entries
+            return hooks.call("without_hidden_files", entries, request.user, default=entries)
 
         return super().paginate(
             request=request, queryset=queryset.filter(project__in=readable), on_results=results, **kwargs

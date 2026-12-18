@@ -437,8 +437,9 @@ def all_calls(canary):
 def _variants(route, ids, other):
     """The IDs to call an address with. Besides the right ones, those of a page that is private to its author, of the
     requests that are a draft, wait for approval or were sent by a resolver, all requests by their number, the
-    assignment of a later step, the type with approval steps, a field that is limited to managers, the shared dashboard
-    with its card, the shared templates, and those of the other project's content in an address of this project."""
+    assignment of a later step, the type with approval steps, a field that is limited to managers and the file that
+    such a field holds, the shared dashboard with its card, the shared templates, and those of the other project's
+    content in an address of this project."""
     yield ids
     requests = ("request", "request_draft", "request_waiting", "request_by_resolver")
     numbers = [getattr(ids, f"{name}_number") for name in requests]
@@ -459,6 +460,8 @@ def _variants(route, ids, other):
             yield SimpleNamespace(**{**vars(ids), "item_number": number})
     if "<uuid:field_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "field": ids.limited_field})
+    if _names_a_file(route):
+        yield SimpleNamespace(**{**vars(ids), "file": ids.limited_file})
     if "<uuid:dashboard_id>" in route:
         yield SimpleNamespace(**{**vars(ids), "dashboard": ids.dashboard_shared, "card": ids.card_shared})
     if "<uuid:template_id>" in route:
@@ -466,6 +469,13 @@ def _variants(route, ids, other):
             yield SimpleNamespace(**{**vars(ids), "template": getattr(ids, name)})
     if "<uuid:project_id>/" in route and "<uuid:" in route.split("<uuid:project_id>/", 1)[1]:
         yield SimpleNamespace(**{**vars(other), "project": ids.project})
+
+
+def _names_a_file(route):
+    if "<uuid:asset_id>" in route:
+        return True
+    before, found, _ = route.partition("<uuid:pk>")
+    return bool(found) and PK.get(before.rstrip("/").rsplit("/", 1)[-1]) == "file"
 
 
 def _matches(key, method, route):

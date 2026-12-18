@@ -2361,6 +2361,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | P6 | `apps/api/plane/utils/filters/__init__.py` | Line 8: export our backend subclass | FR-08.5, FR-10.1 | M2 | 1 |
 | P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py` | One hook call in each of four functions; the hooks check field visibility and take group values from the caller | FR-08.3, FR-08.5, FR-13.4 | M2 | 2 |
 | P8 | `apps/api/plane/app/views/issue/relation.py`, `views/search/issue.py`, `views/workspace/base.py`, `apps/api/plane/app/serializers/issue.py`, `draft.py`, `intake.py` | Related items pass through `access.visible_issue_ids()` in three places: the base queryset of the relations list (`relation.py:140`), the hand-built `?expand=issue_relation` entries (`serializers/issue.py:886-936`), and the two relation serializers; unknown targets answer 404 | FR-04.13, FR-22 edge | M1 | 6 |
+| P12 | `apps/api/plane/app/serializers/base.py` | `?expand=issue_attachments` without the files of fields that the reader may not see | FR-08.3 | M2 | 1 |
 | W1 | `apps/web/app/routes/extended.ts` | Our routes | Designed extension point | M1 | 1 |
 | W2 | `apps/web/app/root.tsx` | Title, icons, `lang`, `dir`; link to Plane's site removed | FR-01.2, FR-01.6, FR-07.2 | M1 | 1 |
 | W3 | `apps/web/lib/wrappers/instance-wrapper.tsx`, `store-wrapper.tsx` | Load branding, apply colour, mount `DirectionProvider` | FR-01.2, FR-07.2 | M1 | 2 |

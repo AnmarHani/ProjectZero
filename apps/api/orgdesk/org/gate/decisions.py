@@ -105,7 +105,6 @@ _add(
         "<uuid:pk>/": "GET PATCH DELETE",
         "<uuid:entity_id>/bulk/": "POST",
         "download/<uuid:asset_id>/": "GET",
-        "issues/<uuid:issue_id>/attachments/": "GET POST",
         "issues/<uuid:issue_id>/attachments/<uuid:pk>/": "GET PATCH DELETE",
     },
 )

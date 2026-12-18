@@ -11,7 +11,7 @@ from orgdesk.core.after_commit import tasks_after_commit
 from orgdesk.core.errors import OdError, error_response, not_found_response
 from orgdesk.core.routing import DECLARED, OD_PREFIX
 from orgdesk.org import totp
-from orgdesk.org.gate import body, project
+from orgdesk.org.gate import body, files, project
 from orgdesk.org.gate.audit_actions import DESCRIBE
 from orgdesk.org.gate.decisions import decision_for
 from orgdesk.org.gate.patterns import class_of, methods_of
@@ -56,6 +56,7 @@ class RouteGateMiddleware:
                 request.od_ai_assisted = True
             if decision.kind == "project":
                 project.check(request, decision, kwargs)
+            files.check(request, route, kwargs)
             strip_keys = decision.strip_keys
             if decision.list_strip_keys and project.is_list(kwargs):
                 strip_keys += decision.list_strip_keys

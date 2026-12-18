@@ -24,7 +24,7 @@ from orgdesk.core import i18n
 from orgdesk.core.errors import Invalid, NotFound
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import PROJECT
-from orgdesk.items import field_access, item_values, second_names
+from orgdesk.items import field_access, field_files, item_values, second_names
 from orgdesk.items.field_models import FieldOption
 from orgdesk.org.access.places import is_queue_project
 from orgdesk.org.models import Department
@@ -89,7 +89,8 @@ def build(user, given):
     count = queryset.count()
     if count > MOST_ROWS:
         raise Invalid("too_many_rows", {"count": count, "limit": MOST_ROWS}, message_key="exports.too_many_rows")
-    ordered, _ = order_issue_queryset(_counted(queryset), params.get("order_by") or "-created_at")
+    hidden = field_files.hidden_files(user.id, issues=queryset.values("id"))
+    ordered, _ = order_issue_queryset(_counted(queryset, hidden), params.get("order_by") or "-created_at")
     ids = list(dict.fromkeys(ordered.values_list("id", flat=True)))
 
     with_parent = params.get("sub_issue") == "true"
@@ -193,8 +194,8 @@ def _query(params):
     return {key: text(value) for key, value in params.items() if value is not None}
 
 
-def _counted(queryset):
-    """The counts that the list orders by, as Plane's list adds them."""
+def _counted(queryset, hidden_files):
+    """The counts that the list orders by, as Plane's list adds them, without the files that the person may not see."""
     return queryset.annotate(
         cycle_id=Subquery(
             CycleIssue.objects.filter(issue=OuterRef("id"), deleted_at__isnull=True).values("cycle_id")[:1]
@@ -206,6 +207,7 @@ def _counted(queryset):
         attachment_count=FileAsset.objects.filter(
             issue_id=OuterRef("id"), entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
         )
+        .exclude(id__in=hidden_files)
         .order_by()
         .annotate(count=Func(F("id"), function="Count"))
         .values("count"),
@@ -237,6 +239,7 @@ def _field_header(field, locale):
 def _rows(user, ids, plane_columns, fields, parents_from, locale):
     """`parents_from` holds the projects whose items may be named as a parent, or is empty when there is no such
     column."""
+    hidden_files = field_files.hidden_files(user.id, issues=ids)
     items = {
         item.id: item
         for item in Issue.objects.filter(id__in=ids)
@@ -253,6 +256,7 @@ def _rows(user, ids, plane_columns, fields, parents_from, locale):
                 FileAsset.objects.filter(
                     issue_id=OuterRef("id"), entity_type=FileAsset.EntityTypeContext.ISSUE_ATTACHMENT
                 )
+                .exclude(id__in=hidden_files)
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")

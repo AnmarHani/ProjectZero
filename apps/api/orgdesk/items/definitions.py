@@ -17,7 +17,7 @@ from orgdesk.core import audit, i18n, jobs
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
-from orgdesk.items import fields, formulas, values
+from orgdesk.items import field_files, fields, formulas, values
 from orgdesk.items.field_access import with_details
 from orgdesk.items.field_models import Field, FieldOption, FieldRole
 from orgdesk.org.models import Role
@@ -98,7 +98,10 @@ def purge(payload):
         _purge_later(field)
         return
     _record("field.purged", field, None)
+    # Its values go too, and a file that only a limited field held would be an ordinary attachment again.
+    files = field_files.limited(values.files_held(fields=[field.id]))
     field.delete()
+    field_files.let_go(files)
 
 
 def _purge_later(field):

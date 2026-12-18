@@ -119,9 +119,6 @@ DISABLED = {
         "api/assets/v2/user-assets/<uuid:asset_id>/": "POST",
         "api/assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/": "GET PATCH DELETE",
         "api/assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/<uuid:pk>/": "POST",
-        "api/assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/attachments/": (
-            "PATCH DELETE"
-        ),
         "api/assets/v2/workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/attachments/"
         "<uuid:pk>/": "POST",
         P + "cycles/<uuid:pk>/": "PUT",

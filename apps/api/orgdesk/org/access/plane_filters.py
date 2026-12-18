@@ -11,7 +11,7 @@ from itertools import chain
 from crum import get_current_user
 from django.db.models import Manager, Q
 
-from orgdesk.core import i18n
+from orgdesk.core import hooks, i18n
 from orgdesk.core.permissions import PROJECT, PROJECT_READ
 from orgdesk.org import changes
 from orgdesk.org.access import places
@@ -68,7 +68,8 @@ def visible_activity(activity, user):
     projects, _ = _open(user.id)
     rows = [row for row in activity if row.project_id in projects]
     hide_private_items([vars(row) for row in rows], user)
-    return rows
+    # Nor the files of fields that the person may not see.
+    return hooks.call("without_hidden_files", rows, user, default=rows)
 
 
 def hide_private_items(entries, user):

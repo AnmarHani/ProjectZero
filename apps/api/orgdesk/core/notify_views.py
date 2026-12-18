@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
 
-from orgdesk.core import i18n, notify
+from orgdesk.core import hooks, i18n, notify
 from orgdesk.core.errors import Invalid
 from orgdesk.core.notify_models import NotifyPref
 from orgdesk.core.views import OdAPIView
@@ -35,6 +35,10 @@ class NotificationListView(NotificationViewSet):
             planes = [] if self._types() == {REQUESTS} else response.data
             rows = [*planes, *NotificationSerializer(self._ours(), many=True).data]
             response.data = sorted(rows, key=lambda row: row["created_at"], reverse=True)
+        if response.status_code == 200:
+            # A notice of a file that became the file of a field the person may not see loses its name (FR-08.3).
+            rows = response.data if isinstance(response.data, list) else response.data.get("results") or []
+            hooks.call("blank_hidden_file_notices", rows, request.user)
         return response
 
     def paginate(self, request, queryset, **kwargs):
