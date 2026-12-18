@@ -6,7 +6,7 @@ import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { CircularProgress } from "@makeplane/propel/components/circular-progress";
 import { TextButton } from "@makeplane/propel/components/text-button";
-import { StickyNoteOutline } from "@makeplane/propel/icons";
+import { CloseCircleOutline, StickyNoteOutline, TickCircleOutline } from "@makeplane/propel/icons";
 import { StateGroupIcon } from "@plane/blocks/icons";
 import { useTranslation } from "@plane/i18n";
 import { useBrand } from "@plane/utils";
@@ -14,7 +14,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { Sentence } from "@/orgdesk/i18n/sentence";
 import { useOrgdesk } from "@/orgdesk/store/use-orgdesk";
 import { SupportLink } from "@/orgdesk/support/support-contact";
-import type { TAction, THelp } from "./ask";
+import type { TAction, THelp, TResult } from "./ask";
 import type { TMessage } from "./assistant.store";
 
 const QUIET = "text-caption-md-regular text-tertiary";
@@ -96,6 +96,51 @@ const Steps = observer(function Steps({ steps }: { steps: TAction[] }) {
   );
 });
 
+/** What a Confirm did, each with its link. It stays in the conversation. */
+function Results({ steps, results }: { steps: TAction[]; results: TResult[] }) {
+  const { t } = useTranslation();
+  return (
+    <ol
+      aria-label={t("od-assistant:results")}
+      className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle"
+    >
+      {results.map((result) => {
+        const step = steps.find(({ n }) => n === result.n);
+        const isDone = result.state === "done";
+        const Sign = isDone ? TickCircleOutline : CloseCircleOutline;
+        return (
+          <li key={result.n} className="flex gap-2 px-2.5 py-2">
+            <Sign
+              className={`mt-0.5 size-3.5 shrink-0 ${isDone ? "text-success-primary" : "text-danger-primary"}`}
+              aria-hidden="true"
+            />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <p dir="auto" className="wrap-anywhere text-primary">
+                {String(step?.fields.title ?? step?.thing?.title ?? "")}
+              </p>
+              <p className="flex flex-wrap items-center gap-x-3">
+                <span className={QUIET}>{result.message}</span>
+                {result.thing && (
+                  <Link
+                    href={result.thing.link}
+                    className="text-caption-md-medium text-link-primary hover:text-link-primary-hover"
+                  >
+                    {result.thing.ref ? (
+                      <bdi dir="ltr">{result.thing.ref}</bdi>
+                    ) : (
+                      t("od-assistant:window.open_personal")
+                    )}
+                  </Link>
+                )}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** One sentence of the person and the answer. All of it is plain text, and each link is one that we built. */
 export const AssistantMessage = observer(function AssistantMessage({
   message,
@@ -164,7 +209,8 @@ export const AssistantMessage = observer(function AssistantMessage({
       )}
       {help && <HelpText help={help} />}
       {help === null && <NoHelp />}
-      {steps.length > 0 && <Steps steps={steps} />}
+      {steps.length > 0 && !message.results && <Steps steps={steps} />}
+      {message.results && <Results steps={steps} results={message.results} />}
       {notes
         .filter(({ code }) => code === "dropped")
         .map(({ code, used, of }) => (

@@ -1645,6 +1645,15 @@ Added on 2026-12-17 for SRS 1.6. Steps, addresses and threats are in `design.md`
 | Plan too old | Nothing ran: "This plan is more than 30 minutes old. Ask again." and "Close" |
 | AI switched off meanwhile | "AI help was switched off. Nothing was done." |
 
+*As built (TK-225).* The window is `orgdesk/assistant/plan-window.tsx`, a row is `plan-row.tsx`, "Create in" is `place-select.tsx`, and what the window checks, changes and sends is `confirm.ts` with its tests. It sends `POST /api/od/assistant/run/` (design.md 11.13, built by TK-224) and reads `GET …/assistant/runs/latest/` when the connection is lost. Where it differs from the table above:
+
+- The run is one request, so the window cannot know whose turn it is. Every checked row shows a spinner together, and the button reads "Doing 4 actions." instead of "Doing 2 of 4.".
+- Propel's widths are 576, 672 and 800 px; the window is 672 px. On a phone it is propel's full size, with the buttons stretched.
+- A change shows no struck-through old value, and a request is not two rows: the server registers only "Create a work item" and "Create a personal task" so far. The verbs for the other kinds are in the catalogue.
+- "Confirm" does not move focus to a row that needs a value. Such a row cannot be checked, its sentence says what it needs, and the footer counts these rows.
+- A field the window cleared when the project changed keeps its warning mark until the person sets it, even when some people stayed.
+- Moving a task to personal tasks keeps its status, so the server can still take "Done" from it.
+
 **The owner's example**, as the mockup shows it: five stickies; the sentence "take all my stickies and organize it as organized tasks for example, and put the first two as on progress. and complete the last two"; five rows, the first two In progress, the third in the project's default status, the last two Done; the third unchecked gives "Confirm 4 actions" and the half sign on "Select all" (FR-34.18).
 
 **Phone** (under 768 px).

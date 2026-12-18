@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useLocation } from "react-router";
 import { Button } from "@makeplane/propel/components/button";
@@ -70,6 +70,14 @@ export const AssistantPanel = observer(function AssistantPanel() {
   useLayoutEffect(() => {
     if (body.current && follows.current) body.current.scrollTop = body.current.scrollHeight;
   }, [last]);
+
+  // When a plan becomes ready with the panel open, the keyboard goes to "Review and confirm".
+  const review = useRef<HTMLButtonElement>(null);
+  const wasBusy = useRef(isBusy);
+  useEffect(() => {
+    if (wasBusy.current && !isBusy && open && proposed > 0) review.current?.focus();
+    wasBusy.current = isBusy;
+  }, [isBusy, open, proposed]);
 
   const send = () => {
     follows.current = true;
@@ -158,8 +166,16 @@ export const AssistantPanel = observer(function AssistantPanel() {
         </footer>
 
         {proposed > 0 && !isBusy && (
-          <div className="order-3 -mx-4 -mb-3 shrink-0 border-t border-subtle px-4 pt-3">
+          <div className="order-3 -mx-4 -mb-3 flex shrink-0 flex-col items-start gap-2 border-t border-subtle px-4 pt-3 max-md:[--control-height-md:2.75rem]">
             <p className="text-body-xs-regular text-secondary">{t("od-assistant:proposed", { count: proposed })}</p>
+            <Button
+              ref={review}
+              size="md"
+              variant="primary"
+              stretch="auto"
+              label={t("od-assistant:review")}
+              onClick={assistant.review}
+            />
           </div>
         )}
 

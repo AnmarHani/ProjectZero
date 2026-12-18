@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { findLast } from "lodash-es";
+import { findLast, sortBy } from "lodash-es";
 import { makeAutoObservable, observable, runInAction } from "mobx";
 import { assistantService } from "@/orgdesk/services/assistant.service";
 import type { TAssistantMeta } from "@/orgdesk/services/assistant.service";
@@ -43,6 +43,8 @@ export class AssistantStore {
   refusal = "";
   /** An answer came while the panel was closed, and the person has not looked yet. */
   isNews = false;
+  /** The confirmation window of the newest plan is open. */
+  isReviewing = false;
   meta: TAssistantMeta | null = null;
 
   private person: string | undefined;
@@ -70,6 +72,10 @@ export class AssistantStore {
   }
   get position(): number {
     return this.last?.answer.position ?? 0;
+  }
+  /** The newest sentence that led to a plan, with what was read for it. */
+  get planned(): TMessage | undefined {
+    return planned(this.messages);
   }
   /** The newest plan. It stays open while the person asks something else. */
   get plan(): TPlan | null {
@@ -122,13 +128,29 @@ export class AssistantStore {
     this.take({ name: "stopped", data: {} });
   }
 
+  /** Opens the confirmation window of the newest plan. */
+  review(): void {
+    if (this.plan?.steps.length && !this.isBusy) this.isReviewing = true;
+  }
+  endReview(): void {
+    this.isReviewing = false;
+  }
+
+  /** What a Confirm did. A second Confirm of the same plan adds to what the first did. */
   setRun(results: TResult[]): void {
     const confirmed = planned(this.messages);
-    this.messages = this.messages.map((message) => (message === confirmed ? { ...message, results } : message));
+    const merged = (earlier: TResult[] | null) => [
+      ...(earlier ?? []).filter(({ n }) => !results.some((result) => result.n === n)),
+      ...results,
+    ];
+    this.messages = this.messages.map((message) =>
+      message === confirmed ? { ...message, results: sortBy(merged(message.results), "n") } : message
+    );
   }
 
   newConversation(): void {
     this.connection?.abort();
+    this.isReviewing = false;
     this.messages = [];
     this.draft = "";
     this.refusal = "";
