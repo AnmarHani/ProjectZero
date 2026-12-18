@@ -1500,6 +1500,8 @@ A reading stops after 10 minutes and the next one goes on; every step can be rep
 | `GET meetings/meta/` | | `{type_id, in_use}` for every signed-in person. `in_use` says whether a project the caller can read has a Meeting, so that lists ask for nothing where there are none |
 | `POST meetings/read/` | `{ids}`, at most 200 | `{meetings: {item_id: Meeting}}`. An item that is closed to the caller, does not exist or is not a Meeting is absent |
 | `PUT items/{item_id}/meeting/` | `{starts_at, ends_at, place, join_url, people: [{name, email}]}` | `200 Meeting`. Makes the item a Meeting or changes it. The one 404 when the caller cannot open the item, 403 without `project.items.write`, `409 set_in_calendly` while it follows Calendly, `422 invalid_meeting` with `details.fields` |
+| `GET meetings/ended/` | | `{meetings: [{item_id, project_id, name, sequence_id, starts_at, ends_at, no_show, done_state_id, not_held_state_id}], more}`: the caller's ended Meetings to ask about (FR-33.30, FR-33.31), at most 10, the most recent first; `more` counts the rest |
+| `POST meetings/ended/{item_id}/` | `{answer: later or keep_open}` | `204`. The one 404 when the Meeting is not one the caller is asked about. "Done" and "Didn't happen" are Plane's own `PATCH` of the item's `state_id` |
 
 `Meeting` is `{item_id, starts_at, ends_at, place_kind, place, join_url, join_state, hosts, people, more_people, source: manual or calendly, set_in_calendly, moved: {at, from}, cancelled: {at, by, reason}, emptied, can_edit}`.
 
@@ -1509,6 +1511,10 @@ A reading stops after 10 minutes and the next one goes on; every step can be rep
 
 **Privacy.** `people`, `place`, `join_url` and `cancel_reason` are returned by `meetings/read/` alone, after the item check. They are in no Plane row, so Plane's search, export, history, description versions, notifications and emails cannot hold them, and they are no source for filters, cards, formulas or AI prompts. The canary fixture gets a Meeting with a marker in each of them. `manage.py od_meetings_forget <email>` empties one address with its name and answers from every row and records the count (FR-33.29).
 
+**After a Meeting (FR-33.30 to FR-33.34), added 2026-12-18.** A Meeting is asked about when it ended within the last 30 days, was not cancelled, its item exists, is not archived and has a status in neither the Completed nor the Cancelled group. Each assignee who holds `project.items.write` in a project read through a role is asked, so never about a request. The table `od_items_meeting_question` keeps one row per Meeting and person who answered "Later" (`ask_after`, a day on) or "Keep open" (`stopped`); it goes with the Meeting or the person. `GET meetings/ended/` gives each row the project's first state of the group `completed` and of `cancelled` by `sequence`, or null, and the window sends Plane's own `PATCH` of `state_id` as the person, so the history names them (D-10). Nothing here is a notice, an email, a log line or an audit entry.
+
+Calendly's no-show marks: a host marks an invitee by hand, only after the meeting started, and the invitee's `no_show` is then `{uri, created_at}`. Calendly has no field that says a meeting took place. So the reading, after the steps above, reads the invitees of at most 50 Meetings that follow Calendly, ended within 3 days and are still open: once after the end and once a day after it (`no_show_read_at`). `no_show` keeps `all` when every active invitee is marked, `some` when some are, and nothing otherwise; who was marked is not kept. The window shows it as a hint and closes nothing by itself (D-9).
+
 **Web.** `apps/web/orgdesk/meetings/`. Nothing here is a new page except the settings page, which joins the list of 4.3 as `/settings/meetings`; a settings page is where Plane's layout puts such a form (4.2, row 3).
 
 | ID | File | Change | Why | Files |
@@ -1517,6 +1523,7 @@ A reading stops after 10 minutes and the next one goes on; every step can be rep
 | WM1 | `C/issues/issue-modal/form.tsx`, `C/issues/issue-modal/provider.tsx` | The switch "Work item or Meeting" beside the project chip and the Meeting block under the property chips; the block is checked and saved by the two provider functions that TK-205 fills | FR-33.3 | 2 |
 | WM1 | `C/issues/issue-detail/sidebar-sections.tsx` | The section "Meeting" in the Properties panel, which the item page and the peek view share | FR-33.2 | 1 |
 | WM1 | `C/issues/issue-layouts/properties/all-properties.tsx`, `C/issues/issue-layouts/calendar/issue-block.tsx` | The time and "Join" in the rows of list, board and table, and the time before the title in the calendar | FR-33.4 | 2 |
+| WM2 | `C/common/modal/global.tsx` | The window "Did these meetings take place?", mounted once for every page behind sign-in; it asks `meetings/ended/` once a session | FR-33.30 | 1 |
 
 Rows and the item page learn that an item is a Meeting from `meetings/read/`, asked once per page of rows as custom values are (TK-203), and only while `in_use` is true.
 
