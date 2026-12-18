@@ -8,7 +8,8 @@ import uuid
 from datetime import date, timedelta
 
 import pytest
-from django.test import Client
+from asgiref.sync import async_to_sync
+from django.test import AsyncClient, Client
 from django.utils import timezone
 from freezegun import freeze_time
 
@@ -115,6 +116,16 @@ def test_a_plan_runs_once(office, plan):  # noqa: F811
     assert results(again)[2]["thing"]["id"] is None, "nothing about a personal task is kept"
     assert Issue.objects.filter(project=web).count() == 2
     assert PersonalTask.objects.of(office.sara.id).filter(title="Renew the domain").count() == 1
+
+
+def test_through_the_asynchronous_server(office, plan):  # noqa: F811
+    """As the API runs in production, where the request has no WSGI environment to copy."""
+    browser = AsyncClient()
+    browser.force_login(office.sara)
+    body = json.dumps({"steps": signed(office.sara, plan, new_item(office.web))})
+    response = async_to_sync(browser.post)(URL, body, content_type="application/json")
+    assert states(response) == [(1, "done", None)]
+    assert Issue.objects.get().name == "Book the van"
 
 
 def test_the_rows_hold_no_text(office, plan):  # noqa: F811

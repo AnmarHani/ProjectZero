@@ -41,6 +41,8 @@ def call(request, method, path, data=None, headers=None):
         "CONTENT_LENGTH": str(len(body)),
         "wsgi.input": io.BytesIO(body),
     }
+    # A request that came through the asynchronous server keeps its scheme elsewhere.
+    environ.setdefault("wsgi.url_scheme", outer.scheme)
     for name, value in (headers or {}).items():
         environ[f"HTTP_{name.upper().replace('-', '_')}"] = value
     inner = WSGIRequest(environ)
