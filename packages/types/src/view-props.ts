@@ -175,6 +175,7 @@ export interface IIssueDisplayProperties {
   modules?: boolean;
   cycle?: boolean;
   issue_type?: boolean;
+  [key: `customproperty_${string}`]: boolean | undefined; // ORGDESK-PATCH(W12)
 }
 
 export type TIssueKanbanFilters = {

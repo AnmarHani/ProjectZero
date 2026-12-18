@@ -308,6 +308,12 @@ export const getComputedDisplayFilters = (
 export const getComputedDisplayProperties = (
   displayProperties: IIssueDisplayProperties = {}
 ): IIssueDisplayProperties => ({
+  // ORGDESK-PATCH(W12) begin
+  // Custom fields are off unless switched on, and a key that is dropped here is gone with the next save.
+  ...(Object.fromEntries(
+    Object.entries(displayProperties ?? {}).filter(([key]) => key.startsWith("customproperty_"))
+  ) as IIssueDisplayProperties),
+  // ORGDESK-PATCH(W12) end
   assignee: displayProperties?.assignee ?? true,
   start_date: displayProperties?.start_date ?? true,
   due_date: displayProperties?.due_date ?? true,

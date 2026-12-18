@@ -10,7 +10,10 @@ import { PreferencesOutline } from "@makeplane/propel/icons";
 import { Select } from "@plane/blocks/select";
 import { SPREADSHEET_PROPERTY_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import type { ReactNode } from "react"; // ORGDESK-PATCH(W12)
 import type { IIssueDisplayProperties } from "@plane/types";
+import { useFieldColumnOptions } from "@/orgdesk/components/field-columns/display-toggles"; // ORGDESK-PATCH(W12)
+import { isFieldKey } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
 // local imports
 import { SpreadSheetPropertyIcon } from "./issue-layouts/utils";
 
@@ -18,6 +21,7 @@ type TColumnOption = {
   key: keyof IIssueDisplayProperties;
   label: string;
   icon: string | undefined;
+  glyph?: ReactNode; // ORGDESK-PATCH(W12)
 };
 
 type Props = {
@@ -37,9 +41,11 @@ export const SpreadsheetColumnsToggle = observer(function SpreadsheetColumnsTogg
   const { columns, displayProperties, handleDisplayPropertiesUpdate, isEstimateEnabled, isEpic = false } = props;
   // i18n
   const { t } = useTranslation();
+  const fieldOptions = useFieldColumnOptions(); // ORGDESK-PATCH(W12)
 
   const options: TColumnOption[] = columns
     .filter((key) => key !== "estimate" || isEstimateEnabled)
+    .filter((key) => !isFieldKey(key)) // ORGDESK-PATCH(W12)
     .map((key) => {
       const details = SPREADSHEET_PROPERTY_DETAILS[key];
       // Matches the column header, which names the sub-item count after the epic's work items.
@@ -47,6 +53,7 @@ export const SpreadsheetColumnsToggle = observer(function SpreadsheetColumnsTogg
         key === "sub_issue_count" && isEpic ? t("issue.label", { count: 2 }) : details ? t(details.i18n_title) : key;
       return { key, label, icon: details?.icon };
     });
+  options.push(...fieldOptions); // ORGDESK-PATCH(W12)
 
   const selectedKeys = options.filter((option) => !!displayProperties[option.key]).map((option) => option.key);
 
@@ -68,13 +75,16 @@ export const SpreadsheetColumnsToggle = observer(function SpreadsheetColumnsTogg
       getValues={() => options}
       getOptionValue={(option) => option.key}
       getOptionLabel={(option) => option.label}
+      // ORGDESK-PATCH(W12) begin
       getOptionIcon={(option) =>
-        option.icon ? (
+        option.glyph ??
+        (option.icon ? (
           <SpreadSheetPropertyIcon iconKey={option.icon} className="size-4 shrink-0 text-secondary" />
         ) : (
           <span className="size-4 shrink-0" />
-        )
+        ))
       }
+      // ORGDESK-PATCH(W12) end
       placeholder={t("common.properties")}
       searchPlaceholder={t("search")}
       emptyMessage={t("no_matching_results")}

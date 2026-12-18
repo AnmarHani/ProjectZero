@@ -58,6 +58,8 @@ export function displayValue(
       return new Intl.NumberFormat(locale, {
         ...digits,
         ...(currency && { style: "currency", currency }),
+        // "US$" turns into "$US" between Arabic words, and the code is what the field shows when it is edited.
+        ...(locale === "ar" && { currencyDisplay: "code" }),
         minimumFractionDigits: fraction,
         maximumFractionDigits: fraction,
       }).format(exact(value));

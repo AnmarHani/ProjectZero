@@ -17,6 +17,8 @@ import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
+import { shownFieldKeys } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
+import { usePageFields } from "@/orgdesk/components/field-columns/use-page-fields"; // ORGDESK-PATCH(W12)
 // local imports
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { QuickAddIssueRoot, SpreadsheetAddIssueButton } from "../quick-add";
@@ -66,6 +68,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
   const { currentProjectDetails } = useProject();
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
+  const fieldKeys = shownFieldKeys(displayProperties, usePageFields().fields); // ORGDESK-PATCH(W12)
 
   const isEstimateEnabled: boolean = currentProjectDetails?.estimate !== null;
 
@@ -105,7 +108,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
                 containerRef={containerRef}
                 canLoadMoreIssues={canLoadMoreIssues}
                 loadMoreIssues={loadMoreIssues}
-                spreadsheetColumnsList={spreadsheetColumnsList}
+                spreadsheetColumnsList={[...spreadsheetColumnsList, ...fieldKeys]} // ORGDESK-PATCH(W12)
                 selectionHelpers={helpers}
                 isEpic={isEpic}
               />

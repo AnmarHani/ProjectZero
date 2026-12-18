@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { isEmptyValue } from "../format";
 import type { TInputProps } from "./frame";
 import { TypedInput } from "./typed";
 
@@ -14,7 +15,7 @@ export function ProgressInput(props: TInputProps) {
       read={read}
       inputMode="numeric"
       maxLength={3}
-      suffix={<span className="shrink-0 text-tertiary">%</span>}
+      suffix={(!props.compact || !isEmptyValue(props.value)) && <span className="shrink-0 text-tertiary">%</span>}
     />
   );
 }

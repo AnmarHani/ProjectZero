@@ -21,6 +21,7 @@ import {
   FilterOrderBy,
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
+import { OrgdeskFieldToggles } from "@/orgdesk/components/field-columns/display-toggles"; // ORGDESK-PATCH(W12)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -82,6 +83,15 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
           isEpic={isEpic}
         />
       )}
+      {/* ORGDESK-PATCH(W12) begin */}
+      {showDisplayProperties && (
+        <OrgdeskFieldToggles
+          offered={layoutDisplayFiltersOptions.display_properties}
+          displayProperties={displayProperties}
+          handleUpdate={handleDisplayPropertiesUpdate}
+        />
+      )}
+      {/* ORGDESK-PATCH(W12) end */}
 
       {showDisplayProperties && (showDisplayFilters || showExtraOptions) && <MenuSeparator />}
 

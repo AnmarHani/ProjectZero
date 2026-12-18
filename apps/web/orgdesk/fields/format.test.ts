@@ -42,7 +42,7 @@ test("a date with a time is shown where the person is", () => {
 
 test("Arabic keeps the digits 0 to 9", () => {
   const arabic = { locale: "ar", zone: "Asia/Riyadh" };
-  assert.match(show("money", "1200.50", arabic), /1,200\.50/);
+  assert.match(show("money", "1200.50", arabic), /1,200\.50\sUSD$/);
   assert.equal(show("number", "1234.5", arabic), "1,234.5");
   assert.match(show("progress", 80, arabic), /^80/);
   assert.equal(show("rating", 3, arabic), "3 من 5");

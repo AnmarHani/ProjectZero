@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { problemOf } from "@/orgdesk/components/forms/validate";
+import { isEmptyValue } from "../format";
 import { useFieldError } from "./frame";
 import type { TInputProps } from "./frame";
 import { TypedInput } from "./typed";
@@ -15,7 +16,12 @@ export function MoneyInput(props: TInputProps) {
       {...props}
       error={isTooFine ? errorText("too_many_decimals") : props.error}
       inputMode="decimal"
-      suffix={<span className="shrink-0 text-tertiary">{props.field.config?.currency}</span>}
+      // Where an empty value says "None", a currency after it would read as part of it.
+      suffix={
+        (!props.compact || !isEmptyValue(props.value)) && (
+          <span className="shrink-0 text-tertiary">{props.field.config?.currency}</span>
+        )
+      }
     />
   );
 }

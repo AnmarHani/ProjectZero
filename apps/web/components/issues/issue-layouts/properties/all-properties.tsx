@@ -63,6 +63,7 @@ import { useUserProfile } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { useFieldChipEntries } from "@/orgdesk/components/field-columns/row-chips"; // ORGDESK-PATCH(W12)
 // local components
 import { buildLabelStepDownVariants, LabelsStepDownChip } from "./label-step-down";
 import { IssuePropertyLabels } from "./labels";
@@ -123,6 +124,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const { data: userProfile } = useUserProfile();
   const { isMobile } = usePlatformOS();
   const projectDetails = getProjectById(issue.project_id);
+  const fieldEntries = useFieldChipEntries(issue.id, displayProperties); // ORGDESK-PATCH(W12)
 
   // router
   const router = useAppRouter();
@@ -674,6 +676,8 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       },
     });
   }
+
+  entries.push(...fieldEntries); // ORGDESK-PATCH(W12)
 
   if (overflowBudgetPx !== undefined) {
     return (

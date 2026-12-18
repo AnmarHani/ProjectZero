@@ -16,6 +16,8 @@ import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 import { SpreadsheetColumnsToggle } from "@/components/issues/spreadsheet-columns-toggle";
 // hooks
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
+import { isFieldKey } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
+import { OrgdeskFieldHeader } from "@/orgdesk/components/field-columns/table-cell"; // ORGDESK-PATCH(W12)
 import { SpreadsheetHeaderColumn } from "./spreadsheet-header-column";
 
 interface Props {
@@ -79,17 +81,23 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
           </div>
         </th>
 
-        {spreadsheetColumnsList.map((property) => (
-          <SpreadsheetHeaderColumn
-            key={property}
-            property={property}
-            displayProperties={displayProperties}
-            displayFilters={displayFilters}
-            handleDisplayFilterUpdate={handleDisplayFilterUpdate}
-            isEstimateEnabled={isEstimateEnabled}
-            isEpic={isEpic}
-          />
-        ))}
+        {spreadsheetColumnsList.map((property) =>
+          // ORGDESK-PATCH(W12) begin
+          isFieldKey(property) ? (
+            <OrgdeskFieldHeader key={property} fieldKey={property} />
+          ) : (
+            // ORGDESK-PATCH(W12) end
+            <SpreadsheetHeaderColumn
+              key={property}
+              property={property}
+              displayProperties={displayProperties}
+              displayFilters={displayFilters}
+              handleDisplayFilterUpdate={handleDisplayFilterUpdate}
+              isEstimateEnabled={isEstimateEnabled}
+              isEpic={isEpic}
+            />
+          )
+        )}
 
         {/* Config column header, pinned to the right edge */}
         <th className="right-0 z-15 h-11 w-12 min-w-12 border-b-[0.5px] border-l-[0.5px] border-subtle bg-layer-1 shadow-direction-left md:sticky">
