@@ -6,9 +6,13 @@ import { Input } from "@makeplane/propel/components/input";
 import { InputGroup } from "@makeplane/propel/elements/input";
 import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { AddOutline } from "@makeplane/propel/icons";
+import { useContext } from "react";
 import { useTranslation } from "@plane/i18n";
+import { ProposedIcon } from "@/orgdesk/ai/fill-bar";
+import { FillMarks } from "@/orgdesk/ai/fill-marks";
 import { label as inLanguage } from "@/orgdesk/i18n/label";
 import type { TOption, TQuestion, TSection, TTexts } from "../types";
+import { helpKey, labelKey } from "./fill-texts";
 import { MOST, newOption, stepOption } from "./form-edit";
 import { MoveMenu } from "./move-menu";
 import { QUESTION_ICONS } from "./question-types";
@@ -27,6 +31,7 @@ export function SectionEditor({ language, value, onChange }: Props<TSection>) {
       hint={t("od-request-types:form.section_hint")}
       language={language}
       value={value.title}
+      fillKey={value.key}
       onChange={(title) => onChange({ title })}
       isNew={isEmpty(value.title)}
     />
@@ -45,6 +50,7 @@ export function QuestionEditor({ language, value: question, onChange }: Props<TQ
         label={t("od-request-types:form.question")}
         language={language}
         value={question.label}
+        fillKey={labelKey(question.key)}
         onChange={(label) => onChange({ label })}
         isNew={isEmpty(question.label)}
       />
@@ -53,6 +59,7 @@ export function QuestionEditor({ language, value: question, onChange }: Props<TQ
         hint={t("od-request-types:form.help_hint")}
         language={language}
         value={question.help}
+        fillKey={helpKey(question.key)}
         onChange={(help) => onChange({ help })}
       />
       {question.type === "dropdown" && (
@@ -77,6 +84,7 @@ type OptionsProps = { language: TBuilderLanguage; value: TOption[]; onChange: (o
 
 function Options({ language, value: options, onChange }: OptionsProps) {
   const { t } = useTranslation();
+  const isProposed = useContext(FillMarks);
   const move = (key: string, by: -1 | 1) => {
     const next = stepOption(options, key, by);
     return next && (() => onChange(next));
@@ -111,6 +119,7 @@ function Options({ language, value: options, onChange }: OptionsProps) {
                 autoFocus={option.id === null && index === options.length - 1 && index > 1}
               />
             </InputGroup>
+            <ProposedIcon shown={isProposed(option.key, language)} />
             <MoveMenu
               label={t("od-request-types:more", { name: inLanguage(option.label, language) || number })}
               onUp={move(option.key, -1)}
