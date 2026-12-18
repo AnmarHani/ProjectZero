@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
-import { useSWRConfig } from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { startOfToday } from "date-fns";
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -21,21 +21,27 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
+import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 import { useUser } from "@/hooks/store/user";
 import { RepeatDetails } from "@/orgdesk/components/personal-tasks/repeat";
 import { REPEAT_UNITS } from "@/orgdesk/components/personal-tasks/schedule";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import type { TRepeat } from "@/orgdesk/services/personal-task.service";
 import { templateService } from "@/orgdesk/services/template.service";
-import type { TSchedule, TScheduleAsk } from "@/orgdesk/services/template.service";
+import type { TSchedule, TScheduleAsk, TTemplate } from "@/orgdesk/services/template.service";
 import { firstStart, isSchedulesKey, payloadDay } from "./schedule-text";
+import { answersOf, payloadOf } from "./answers";
+import type { TScheduleAnswers } from "./answers";
+import { ScheduleValues } from "./schedule-values";
 
 /** The work item that "Repeat" was chosen on, with the dates its next one is counted from. */
 export type TRepeatedItem = { id: string; projectId: string; start: string | null; due: string | null };
 
 type Props = { onClose: () => void } & (
-  | { schedule: TSchedule; workItem?: undefined }
-  | { schedule?: undefined; workItem: TRepeatedItem }
+  | { schedule: TSchedule; workItem?: undefined; template?: undefined }
+  | { schedule?: undefined; workItem: TRepeatedItem; template?: undefined }
+  /** "Repeat" in a template's menu: the project and the values are chosen here. */
+  | { schedule?: undefined; workItem?: undefined; template: TTemplate }
 );
 
 type THow = "rule" | "after";
@@ -47,35 +53,63 @@ const ruleOf = (repeat: TSchedule["repeat"]): TRepeat =>
     ? { unit: repeat.unit, every: repeat.every, ...(repeat.days ? { days: repeat.days } : {}) }
     : { unit: "month", every: 1 };
 const asDays = (text: string) => Math.min(MOST_DAYS, Math.max(0, Math.floor(Number(text) || 0)));
+const FIELD_ERRORS = new Set([
+  "in_the_past",
+  "before_start",
+  "required",
+  "max_value",
+  "min_value",
+  "not_in_project",
+  "invalid",
+]);
 
 /**
- * "Repeat" on a work item, and the same dialog for a schedule that exists (design 11.14, "Repeating"): how often, or a
- * number of days after the last one is finished; when the next one starts; how many days before its start each one is
- * made; and when it stops. Only the owner changes what it makes; a manager of the project may pause, resume, end, make
- * the next one now or stop it.
+ * "Repeat" on a work item or in a template's menu, and the same dialog for a schedule that exists (design 11.14,
+ * "Repeating"): the project, for a template; how often, or a number of days after the last one is finished; when the
+ * next one starts; how many days before its start each one is made; what each variable is filled in with; and when it
+ * stops. Only the owner changes what it makes; a manager of the project may pause, resume, end, make the next one now
+ * or stop it.
  */
 export const RepeatDialog = observer(function RepeatDialog(props: Props) {
-  const { onClose, schedule, workItem } = props;
+  const { onClose, schedule, workItem, template } = props;
   const { t } = useTranslation();
-  const { data: me } = useUser();
+  const { data: me, projectsWithCreatePermissions } = useUser();
   const { mutate } = useSWRConfig();
   const today = startOfToday();
   const shapes = schedule ? schedule.can.change : true;
+  const kind = schedule?.template.kind ?? template?.kind ?? "work_item";
+  // The variables are read for whoever may change what it makes; a manager leaves the values as they are.
+  const read = template?.id ?? (schedule?.can.change ? schedule.template.id : null);
+  const { data: detail } = useSWR(read ? ["od-template", read] : null, () => templateService.read(read!));
+  const variables = detail?.payload?.variables ?? null;
+  const [answers, setAnswers] = useState<TScheduleAnswers | null>(null);
+  useEffect(() => {
+    if (variables && !answers) setAnswers(answersOf(variables, schedule?.values ?? null, me?.id));
+  }, [variables, answers, schedule, me]);
+  const [project, setProject] = useState<string | null>(null);
   const [how, setHow] = useState<THow>(schedule && !schedule.repeat ? "after" : "rule");
   const [rule, setRule] = useState<TRepeat>(ruleOf(schedule?.repeat ?? null));
   const [after, setAfter] = useState(String(schedule?.after_done_days ?? 1));
   const base = workItem ? (workItem.start ?? workItem.due) : null;
-  const [start, setStart] = useState(schedule ? (schedule.next_start_on ?? "") : firstStart(base, rule, today));
+  const [start, setStart] = useState(() => {
+    if (schedule) return schedule.next_start_on ?? "";
+    return workItem ? firstStart(base, rule, today) : payloadDay(today);
+  });
   // A start the person chose stays when the rule changes.
   const [startChosen, setStartChosen] = useState(!!schedule);
   const [ahead, setAhead] = useState(String(schedule?.ahead_days ?? 0));
   const [ends, setEnds] = useState(schedule?.ends_on ?? "");
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<{ fields: Record<string, string>; problems: string[]; message: string }>();
+  const [failure, setFailure] = useState<{
+    fields: Record<string, string>;
+    values: Record<string, string>;
+    problems: string[];
+    message: string;
+  }>();
   const [stopping, setStopping] = useState(false);
   const person = schedule?.owner.display_name ?? me?.display_name ?? "";
   // From a work item, days after it is finished count from that work item.
-  const waitsForItem = !schedule && how === "after";
+  const waitsForItem = !!workItem && how === "after";
 
   const changeRule = (next: TRepeat) => {
     setRule(next);
@@ -85,8 +119,7 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
   const fieldError = (field: string) => {
     const code = failure?.fields[field];
     if (!code) return undefined;
-    const known = ["in_the_past", "before_start", "required", "max_value", "min_value", "not_in_project", "invalid"];
-    return t(`od-templates:repeat.error.${known.includes(code) ? code : "invalid"}`);
+    return t(`od-templates:repeat.error.${FIELD_ERRORS.has(code) ? code : "invalid"}`);
   };
 
   const refresh = () => mutate(isSchedulesKey);
@@ -96,8 +129,15 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
     const details = error.details ?? {};
     const fields = (details.fields as Record<string, unknown> | undefined) ?? {};
     const problems = (details.problems as { message: string }[] | undefined) ?? [];
+    // A wrong value is named by its variable: `{values: {key: code}}`.
+    const values = (fields.values && typeof fields.values === "object" ? fields.values : {}) as Record<string, unknown>;
     setFailure({
-      fields: Object.fromEntries(Object.entries(fields).map(([key, code]) => [key, String(code)])),
+      fields: Object.fromEntries(
+        Object.entries(fields)
+          .filter(([key]) => key !== "values")
+          .map(([key, code]) => [key, String(code)])
+      ),
+      values: Object.fromEntries(Object.entries(values).map(([key, code]) => [key, String(code)])),
       problems: problems.map((problem) => problem.message),
       message: error.message || t("od-common:try_again"),
     });
@@ -121,9 +161,17 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
     ...(how === "rule" ? { repeat: rule, after_done_days: null } : { repeat: null, after_done_days: asDays(after) }),
     ahead_days: asDays(ahead),
     ends_on: ends || null,
+    ...(variables && answers && variables.length > 0 ? { values: payloadOf(variables, answers) } : {}),
   });
 
   const save = () => {
+    if (template) {
+      if (!project) return;
+      return act(
+        () => templateService.addSchedule({ template: template.id, project, ...shape(), start_on: start || null }),
+        t("od-templates:repeat.saved")
+      );
+    }
     if (!schedule && workItem)
       return act(
         () =>
@@ -182,7 +230,9 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
                       ? t("od-templates:repeat.change_title", {
                           name: schedule.template.label ?? t("od-templates:repeat.a_template"),
                         })
-                      : t("od-templates:repeat.new_title")}
+                      : template
+                        ? t("od-templates:repeat.template_title", { name: template.name.label })
+                        : t("od-templates:repeat.new_title")}
                   </DialogTitle>
                 </DialogHeading>
               </DialogHeader>
@@ -193,7 +243,22 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
                       {t("od-templates:repeat.paused_because", { reason: schedule.pause_message })}
                     </p>
                   )}
-                  {(schedule?.template.kind ?? "work_item") === "work_item" ? (
+                  {template && (
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-body-sm-medium text-primary">{t("od-templates:repeat.project")}</span>
+                      <ProjectSelect
+                        value={project}
+                        onChange={setProject}
+                        filterOption={(id) => id in (projectsWithCreatePermissions ?? {})}
+                        placeholder={t("od-templates:repeat.choose_project")}
+                        variant="select-lg"
+                      />
+                      {fieldError("project") && (
+                        <p className="text-body-xs-regular text-danger-primary">{fieldError("project")}</p>
+                      )}
+                    </div>
+                  )}
+                  {kind === "work_item" ? (
                     <RadioGroupField<THow>
                       name="od-repeat-how"
                       size="lg"
@@ -248,6 +313,17 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
                     />
                   )}
                   {numberField("ahead_days", ahead, setAhead)}
+                  {shapes && variables && answers && (
+                    <ScheduleValues
+                      variables={variables}
+                      answers={answers}
+                      onChange={setAnswers}
+                      projectId={project ?? schedule?.project.id}
+                      start={start || undefined}
+                      errors={failure?.values ?? {}}
+                      disabled={busy}
+                    />
+                  )}
                   <InputField
                     size="lg"
                     orientation="vertical"
@@ -334,7 +410,9 @@ export const RepeatDialog = observer(function RepeatDialog(props: Props) {
                 stretch="auto"
                 label={t(schedule ? "od-templates:repeat.save" : "od-templates:repeat.create")}
                 loading={busy}
-                disabled={!!schedule && !shapes && ends === (schedule.ends_on ?? "")}
+                disabled={
+                  (!!schedule && !shapes && ends === (schedule.ends_on ?? "")) || (!!template && (!project || !answers))
+                }
               />
             </DialogActions>
           </form>

@@ -19,11 +19,13 @@ import type { TSchedule } from "@/orgdesk/services/template.service";
 import { RepeatDialog } from "./repeat-dialog";
 import { isSchedulesKey, schedulesKey, useScheduleText } from "./schedule-text";
 
-/** Who made it, and how its last occurrence went. */
-function useAboutLine() {
+/** Who made it, or in a list of one's own where it makes work, and how its last occurrence went. */
+function useAboutLine(showProject: boolean) {
   const { t, currentLocale } = useTranslation();
   return (schedule: TSchedule) => {
-    const by = t("od-templates:repeat.by", { person: schedule.owner.display_name });
+    const by = showProject
+      ? t("od-templates:repeat.in_project", { project: schedule.project.name })
+      : t("od-templates:repeat.by", { person: schedule.owner.display_name });
     const last = schedule.last_run;
     if (!last) return by;
     const failed = last.state === "failed" || last.state === "partly";
@@ -32,14 +34,19 @@ function useAboutLine() {
   };
 }
 
+type ListProps = {
+  /** One project's, or without it the person's own. */
+  projectId?: string;
+  emptyText: string;
+};
+
 /**
- * The section "Repeating work" of a project's Automations page (FR-24.64): every schedule that makes work in the
- * project, with when the next one starts, how the last one went, and a switch that pauses it. A paused one says why.
+ * Schedules with when the next one starts, how the last one went, and a switch that pauses each. A paused one says why.
  */
-export const OrgdeskRepeatingWork = observer(function OrgdeskRepeatingWork({ projectId }: { projectId: string }) {
+export const ScheduleList = observer(function ScheduleList({ projectId, emptyText }: ListProps) {
   const { t } = useTranslation();
   const scheduleText = useScheduleText();
-  const aboutLine = useAboutLine();
+  const aboutLine = useAboutLine(!projectId);
   const { mutate } = useSWRConfig();
   const [opened, setOpened] = useState<TSchedule | null>(null);
   const [switching, setSwitching] = useState<string | null>(null);
@@ -76,8 +83,7 @@ export const OrgdeskRepeatingWork = observer(function OrgdeskRepeatingWork({ pro
         </Loader>
       );
     const shown = data.results.filter((one) => one.state !== "ended");
-    if (shown.length === 0)
-      return <p className="text-body-sm-regular text-tertiary">{t("od-templates:repeat.none_in_project")}</p>;
+    if (shown.length === 0) return <p className="text-body-sm-regular text-tertiary">{emptyText}</p>;
     return (
       <ul className="flex flex-col gap-3">
         {shown.map((schedule) => {
@@ -121,13 +127,23 @@ export const OrgdeskRepeatingWork = observer(function OrgdeskRepeatingWork({ pro
   };
 
   return (
+    <>
+      {list()}
+      {opened && <RepeatDialog schedule={opened} onClose={() => setOpened(null)} />}
+    </>
+  );
+});
+
+/** The section "Repeating work" of a project's Automations page (FR-24.64): every schedule that makes work there. */
+export function OrgdeskRepeatingWork({ projectId }: { projectId: string }) {
+  const { t } = useTranslation();
+  return (
     <section className="mt-10 flex w-full flex-col gap-4">
       <SettingsHeading
         title={t("od-templates:repeat.section_title")}
         description={t("od-templates:repeat.section_about")}
       />
-      {list()}
-      {opened && <RepeatDialog schedule={opened} onClose={() => setOpened(null)} />}
+      <ScheduleList projectId={projectId} emptyText={t("od-templates:repeat.none_in_project")} />
     </section>
   );
-});
+}

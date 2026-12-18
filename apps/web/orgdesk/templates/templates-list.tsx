@@ -12,7 +12,7 @@ import { Input } from "@makeplane/propel/components/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
-import { CopyOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
+import { CopyOutline, DeleteOutline, MoreHorizontalOutline, RepeatOutline } from "@makeplane/propel/icons";
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { setToast } from "@plane/blocks/toast";
@@ -24,6 +24,8 @@ import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { templateService } from "@/orgdesk/services/template.service";
 import type { TTemplate, TTemplateKind, TTemplateOrigin } from "@/orgdesk/services/template.service";
 import { NewTemplateDialog } from "./new-template-dialog";
+import { RepeatDialog } from "./repeat/repeat-dialog";
+import { ScheduleList } from "./repeat/repeating-work";
 import { UseTemplateDialog } from "./use-dialog";
 
 const ORIGINS: TTemplateOrigin[] = ["", "mine", "shared", "examples", "repeating"];
@@ -41,14 +43,18 @@ export function TemplatesList() {
   const [pages, setPages] = useState<(string | null)[]>([null]);
   const [deleting, setDeleting] = useState<TTemplate | null>(null);
   const [using, setUsing] = useState<TTemplate | null>(null);
+  const [repeating, setRepeating] = useState<TTemplate | null>(null);
   // Set once the server says that schedules use the template; the second question pauses them.
   const [schedules, setSchedules] = useState(0);
   const [busy, setBusy] = useState(false);
   const q = words.trim();
-  const { data, error, mutate } = useSWR(["od-templates", origin, kind, q, pages], async () => {
-    const found = await Promise.all(pages.map((cursor) => templateService.list({ origin, kind, q, cursor })));
-    return { results: found.flatMap(({ results }) => results), next: found[found.length - 1]?.next_cursor ?? null };
-  });
+  const { data, error, mutate } = useSWR(
+    origin === "repeating" ? null : ["od-templates", origin, kind, q, pages],
+    async () => {
+      const found = await Promise.all(pages.map((cursor) => templateService.list({ origin, kind, q, cursor })));
+      return { results: found.flatMap(({ results }) => results), next: found[found.length - 1]?.next_cursor ?? null };
+    }
+  );
   const filter = (change: () => void) => {
     change();
     setPages([null]);
@@ -196,6 +202,13 @@ export function TemplatesList() {
             />
             <MenuContent side="bottom" align="end">
               <MenuItem label={t("od-templates:open")} render={<Link href={pageOf(template)} />} />
+              {template.can.use && template.version && !template.hidden && template.kind !== "project" && (
+                <MenuItem
+                  icon={<Icon icon={RepeatOutline} />}
+                  label={t("od-templates:repeat.menu")}
+                  onClick={() => setRepeating(template)}
+                />
+              )}
               {template.version && (
                 <MenuItem
                   icon={<Icon icon={CopyOutline} />}
@@ -225,6 +238,8 @@ export function TemplatesList() {
   ];
 
   const body = () => {
+    // Under "Repeating", the person's schedules, each with its next day (design 11.14, "Repeating").
+    if (origin === "repeating") return <ScheduleList emptyText={t("od-templates:repeat.none_mine")} />;
     if (!data && error)
       return (
         <EmptyStateCompact
@@ -273,30 +288,34 @@ export function TemplatesList() {
           ))}
         </TabsList>
       </Tabs>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-56 flex-1">
-          <Input
-            size="md"
-            type="search"
-            dir="auto"
-            value={words}
-            placeholder={t("od-templates:search")}
-            aria-label={t("od-templates:search")}
-            onChange={(event) => filter(() => setWords(event.target.value))}
-          />
-        </div>
-        <div className="w-48">
-          <SelectField
-            size="md"
-            aria-label={t("od-templates:column.kind")}
-            value={kind}
-            onValueChange={(value) => filter(() => setKind((value ?? "") as TTemplateKind | ""))}
-            options={[
-              { value: "", label: t("od-templates:kind.all") },
-              ...KINDS.map((one) => ({ value: one, label: t(`od-templates:kind.${one}`) })),
-            ]}
-          />
-        </div>
+      <div className="flex flex-wrap items-end justify-end gap-3">
+        {origin !== "repeating" && (
+          <>
+            <div className="min-w-56 flex-1">
+              <Input
+                size="md"
+                type="search"
+                dir="auto"
+                value={words}
+                placeholder={t("od-templates:search")}
+                aria-label={t("od-templates:search")}
+                onChange={(event) => filter(() => setWords(event.target.value))}
+              />
+            </div>
+            <div className="w-48">
+              <SelectField
+                size="md"
+                aria-label={t("od-templates:column.kind")}
+                value={kind}
+                onValueChange={(value) => filter(() => setKind((value ?? "") as TTemplateKind | ""))}
+                options={[
+                  { value: "", label: t("od-templates:kind.all") },
+                  ...KINDS.map((one) => ({ value: one, label: t(`od-templates:kind.${one}`) })),
+                ]}
+              />
+            </div>
+          </>
+        )}
         <Button
           variant="primary"
           size="md"
@@ -308,6 +327,7 @@ export function TemplatesList() {
       {body()}
       {isNew && <NewTemplateDialog onClose={() => setIsNew(false)} />}
       {using && <UseTemplateDialog template={using} onClose={() => setUsing(null)} onUsed={() => void mutate()} />}
+      {repeating && <RepeatDialog template={repeating} onClose={() => setRepeating(null)} />}
       <ConfirmDialog
         isOpen={!!deleting}
         isSubmitting={busy}

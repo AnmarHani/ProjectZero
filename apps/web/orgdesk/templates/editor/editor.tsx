@@ -28,6 +28,7 @@ import { templateService } from "@/orgdesk/services/template.service";
 import type { TTemplateDetail } from "@/orgdesk/services/template.service";
 import { emptyDraft, problemsBy } from "../draft";
 import type { TProblem, TProblemsBy } from "../draft";
+import { RepeatDialog } from "../repeat/repeat-dialog";
 import { UseTemplateDialog } from "../use-dialog";
 import { Outline } from "./outline";
 import { PreviewPanel } from "./preview-panel";
@@ -279,7 +280,7 @@ export function TemplateEditor({ first }: { first: TTemplateDetail }) {
   const [panel, setPanel] = useState<TPanel>("variables");
   // Kept by work item number and variable key, so they stay at their place while the person corrects them.
   const [found, setFound] = useState<TProblemsBy>(() => problemsBy(first.draft ?? emptyDraft(first.kind), []));
-  const [asking, setAsking] = useState<"publish" | "details" | "versions" | "use" | null>(null);
+  const [asking, setAsking] = useState<"publish" | "details" | "versions" | "use" | "repeat" | null>(null);
   const [busy, setBusy] = useState(false);
   const nextNumber = (template.version?.number ?? 0) + 1;
 
@@ -366,6 +367,15 @@ export function TemplateEditor({ first }: { first: TTemplateDetail }) {
                 onClick={() => void duplicate()}
               />
             )}
+            {template.can.use && template.version && !template.hidden && template.kind !== "project" && (
+              <Button
+                variant="secondary"
+                size="md"
+                stretch="auto"
+                label={t("od-templates:repeat.menu")}
+                onClick={() => setAsking("repeat")}
+              />
+            )}
             {template.can.use && template.version && (
               <Button
                 variant="secondary"
@@ -416,6 +426,7 @@ export function TemplateEditor({ first }: { first: TTemplateDetail }) {
       </div>
       {asking === "details" && <DetailsDialog draft={draft} onClose={() => setAsking(null)} />}
       {asking === "versions" && <VersionsDialog draft={draft} onClose={() => setAsking(null)} />}
+      {asking === "repeat" && <RepeatDialog template={template} onClose={() => setAsking(null)} />}
       {asking === "use" && (
         <UseTemplateDialog
           template={template}
