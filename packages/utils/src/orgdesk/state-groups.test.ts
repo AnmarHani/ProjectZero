@@ -15,7 +15,10 @@ test("Blocked is the sixth group, between In progress and Done, and is unfinishe
 
 test("a project's states come in the order of the groups", () => {
   const states = [state("done", "completed"), state("waiting", "blocked"), state("doing", "started")];
-  assert.deepEqual(sortStates(states)?.map(({ id }) => id), ["doing", "waiting", "done"]);
+  assert.deepEqual(
+    sortStates(states)?.map(({ id }) => id),
+    ["doing", "waiting", "done"]
+  );
 });
 
 test("the group Blocked shows where a project has such a state, and only there", () => {

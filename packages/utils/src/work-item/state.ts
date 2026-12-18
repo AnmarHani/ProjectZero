@@ -13,7 +13,7 @@ export const orderStateGroups = (unorderedStateGroups: IStateResponse | undefine
   if (!unorderedStateGroups) return undefined;
   // ORGDESK-PATCH(WS1) begin: Blocked in its place, and only where the project has such a state. Plane's states
   // address takes no new state of that group: the status sets make them.
-  const ordered = Object.assign(
+  const ordered: IStateResponse = Object.assign(
     { backlog: [], unstarted: [], started: [], blocked: [], completed: [], cancelled: [] },
     unorderedStateGroups
   );
