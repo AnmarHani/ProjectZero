@@ -73,7 +73,8 @@ class TestClean:
             ("dropdown", [OPTION], "unknown_option"),
             ("checkbox", "yes", "not_a_checkbox"),
             ("checkbox", 1, "not_a_checkbox"),
-            ("formula", "5", "unsupported_type"),
+            ("formula", "5", "computed"),
+            ("spreadsheet", "5", "unsupported_type"),
             *(("rating", raw, "not_a_rating") for raw in (0, 6, 3.5, "many", True, [4])),
             *(("progress", raw, "not_a_percentage") for raw in (-1, 101, 0.5, "80%")),
             *(
@@ -173,7 +174,7 @@ def test_decimals_of_a_currency(currency, digits):
 
 
 def test_a_type_becomes_only_one_that_keeps_every_value():
-    types = [*fields.ALL_TYPES, "formula"]
+    types = list(fields.ALL_TYPES)
     assert len(types) == len(Field.Type.choices) == 16
     assert {(old, new) for old, new in product(types, types) if old != new and fields.can_convert(old, new)} == {
         ("text", "long_text"),

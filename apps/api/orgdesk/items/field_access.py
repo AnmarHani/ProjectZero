@@ -20,7 +20,8 @@ from orgdesk.core.permissions import (
     PROJECT_ITEMS_WRITE,
     PROJECT_READ,
 )
-from orgdesk.items.field_models import Field, FieldOption
+from orgdesk.items.field_models import Field, FieldOption, FormulaDep
+from orgdesk.items.fields import COMPUTED
 from orgdesk.org import access
 
 MANAGE = {ORGANIZATION: ORG_SETTINGS_MANAGE, DEPARTMENT: DEPT_TYPES_MANAGE, PROJECT: PROJECT_FIELDS_MANAGE}
@@ -68,7 +69,8 @@ def editable_ids(user_id, place):
     """The IDs of the fields whose values the person may change on the items of a project."""
     if not access.can(user_id, PROJECT_ITEMS_WRITE, place):
         return set()
-    return {id for id, field in visible_fields(user_id, place).items() if _is_open(user_id, field, "can_edit")}
+    visible = visible_fields(user_id, place).items()
+    return {id for id, field in visible if field.type not in COMPUTED and _is_open(user_id, field, "can_edit")}
 
 
 def manageable(user_id, place):
@@ -83,7 +85,7 @@ def manageable(user_id, place):
 def with_details(rows):
     """With everything that says what a field is, in three queries."""
     options = FieldOption.objects.order_by("archived", "position", "created_at")
-    return rows.select_related("item_type").prefetch_related(Prefetch("options", options), "roles")
+    return rows.select_related("item_type", "formula").prefetch_related(Prefetch("options", options), "roles")
 
 
 def _applying(*places):
@@ -94,7 +96,20 @@ def _applying(*places):
 
 
 def _seen_by(user_id, rows):
-    return {str(field.id): field for field in rows if _may_see(user_id, field)}
+    seen = {str(field.id): field for field in rows if _may_see(user_id, field)}
+    return _without_hidden_inputs(seen)
+
+
+def _without_hidden_inputs(seen):
+    """A formula shows what it read, so it is seen only by those who may see every field it reads (design 8.2)."""
+    formulas = [id for id, field in seen.items() if field.type in COMPUTED]
+    if not formulas:
+        return seen
+    reads = FormulaDep.objects.filter(formula_field__in=formulas, dep_field__isnull=False)
+    pairs = [(str(formula), str(read)) for formula, read in reads.values_list("formula_field_id", "dep_field_id")]
+    while hidden := {formula for formula, read in pairs if formula in seen and read not in seen}:
+        seen = {id: field for id, field in seen.items() if id not in hidden}
+    return seen
 
 
 def _may_see(user_id, field):
