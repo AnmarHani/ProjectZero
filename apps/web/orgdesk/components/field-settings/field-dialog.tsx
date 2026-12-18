@@ -19,13 +19,25 @@ import { SelectField } from "@makeplane/propel/components/select-field";
 import { SwitchField } from "@makeplane/propel/components/switch-field";
 import { useTranslation } from "@plane/i18n";
 import { FieldInput } from "@/orgdesk/components/forms/field-input";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields } from "@/orgdesk/components/name-fields";
 import type { TField, TFieldType, TFieldValue } from "@/orgdesk/fields/types";
 import type { TPlace } from "@/orgdesk/services/access.service";
 import { fieldService } from "@/orgdesk/services/field.service";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { orgSettingsService } from "@/orgdesk/services/org-settings.service";
-import { draftOf, fieldOf, keptDefault, problemsOf, saveField, WITH_OPTIONS, WITHOUT_DEFAULT } from "./draft";
+import {
+  draftOf,
+  fieldOf,
+  fillPairsOf,
+  keptDefault,
+  problemsOf,
+  saveField,
+  withFilled,
+  WITH_OPTIONS,
+  WITHOUT_DEFAULT,
+} from "./draft";
 import type { TDraft, TDraftConfig, TFieldErrors } from "./draft";
 import { FieldRoleSelect } from "./role-select";
 import { FIELD_TYPE_PANELS } from "./type-panels";
@@ -63,6 +75,9 @@ export function FieldDialog({ projectId, field: first, canShare, onSaved, onClos
   const place: TPlace = isShared ? { organization: true } : { project: projectId };
   const preview = fieldOf(draft);
   const Panel = FIELD_TYPE_PANELS[type];
+  const fill = useFill(fillPairsOf(written), (key, side, text) =>
+    setWritten((before) => withFilled(before, key, side, text))
+  );
 
   // Whoever presses the button at the end may not see what is wrong at the top.
   useEffect(() => {
@@ -152,7 +167,15 @@ export function FieldDialog({ projectId, field: first, canShare, onSaved, onClos
                 <div className="flex min-w-0 flex-col gap-4">
                   <TypePicker value={type} onChange={changeType} error={lossText ?? textOf(errors.type)} />
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <NameFields value={draft.name} onChange={(name) => change({ name })} error={textOf(errors.name)} />
+                    <div className="sm:col-span-2">
+                      <FillBar fill={fill} />
+                    </div>
+                    <NameFields
+                      value={draft.name}
+                      onChange={(name) => change({ name })}
+                      error={textOf(errors.name)}
+                      proposed={fill.proposedOf("name")}
+                    />
                     {(["en", "ar"] as const).map((language) => (
                       <InputField
                         key={language}
@@ -166,6 +189,7 @@ export function FieldDialog({ projectId, field: first, canShare, onSaved, onClos
                         value={draft.help[language]}
                         onChange={(event) => change({ help: { ...draft.help, [language]: event.target.value } })}
                         error={language === "en" ? textOf(errors.help) : undefined}
+                        hint={fill.isProposed("help", language) ? t("od-ai:fill.proposed") : undefined}
                       />
                     ))}
                   </div>
@@ -176,6 +200,7 @@ export function FieldDialog({ projectId, field: first, canShare, onSaved, onClos
                       onConfigChange={changeConfig}
                       place={place}
                       errors={{ config: textOf(errors.config), options: textOf(errors.options) }}
+                      proposed={fill.isProposed}
                     />
                   )}
                   <SelectField

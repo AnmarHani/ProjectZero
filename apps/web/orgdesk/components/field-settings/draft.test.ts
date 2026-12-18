@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import type { TField, TFieldChange } from "@/orgdesk/fields/types";
-import { draftOf, fieldOf, keptDefault, problemsOf, saveField } from "./draft";
+import { draftOf, fieldOf, fillPairsOf, keptDefault, problemsOf, saveField, withFilled } from "./draft";
 import type { TDraft } from "./draft";
 
 const PLACE = { project: "p" };
@@ -108,4 +108,26 @@ test("a removed option is not a default any more, and an archived one is not off
   assert.equal(keptDefault(["c"], options), null);
   const old = { id: "old", label: { ...texts("Old"), label: "Old" }, color: "", archived: true };
   assert.deepEqual(draftOf({ ...fieldOf(draftOf(null)), options: [old] }).config.options, []);
+});
+
+test("the Translate button sees the name, the help and the options of a list, and writes back into the right one", () => {
+  const list = draft({ type: "dropdown", config: { options: [option("a", "Email"), option("b", "Phone")] } });
+  assert.deepEqual(
+    fillPairsOf(list).map(({ key, about }) => [key, about]),
+    [
+      ["name", "field"],
+      ["help", "help"],
+      ["option:a", "option"],
+      ["option:b", "option"],
+    ]
+  );
+  assert.equal(fillPairsOf({ ...list, type: "text" }).length, 2);
+
+  const filled = withFilled(withFilled(list, "option:b", "ar", "هاتف"), "help", "ar", "كيف وصل الطلب");
+  assert.deepEqual(
+    filled.config.options.map(({ label }) => label),
+    [texts("Email"), { en: "Phone", ar: "هاتف" }]
+  );
+  assert.deepEqual(filled.help, { en: "", ar: "كيف وصل الطلب" });
+  assert.equal(filled.name.en, "Channel");
 });

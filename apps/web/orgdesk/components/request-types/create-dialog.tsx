@@ -15,6 +15,8 @@ import {
 import { useTranslation } from "@plane/i18n";
 import type { TLogoProps } from "@plane/types";
 import { IconField } from "@/orgdesk/components/icon-field";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
 import { useReloadTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
@@ -39,6 +41,9 @@ export function CreateTypeDialog({ departmentId, folderId = null, onClose, onCre
   const [nameError, setNameError] = useState<string>();
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
+  const fill = useFill([{ key: "name", about: "request_type", ...names }], (_key, side, text) =>
+    setNames((now) => ({ ...now, [side]: text }))
+  );
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -70,8 +75,10 @@ export function CreateTypeDialog({ departmentId, folderId = null, onClose, onCre
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-4">
+                <FillBar fill={fill} />
                 <NameFields
                   value={names}
+                  proposed={fill.proposedOf("name")}
                   onChange={(value) => {
                     setNames(value);
                     setNameError(undefined);

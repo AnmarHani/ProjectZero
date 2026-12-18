@@ -14,6 +14,8 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { useTranslation } from "@plane/i18n";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import type { TUnit, TUnitKind, TUnitValues } from "@/orgdesk/services/unit.service";
@@ -37,6 +39,10 @@ export function UnitForm({ kind, unit, onClose, onSave }: Props) {
   const [isSaving, setIsSaving] = useState(false);
 
   const hasCode = kind === "departments";
+  const about = hasCode ? "department" : "team";
+  const fill = useFill([{ key: "name", about, ...names }], (_key, side, text) =>
+    setNames((now) => ({ ...now, [side]: text }))
+  );
   const title = t(`od-units:${kind}.${unit ? "rename" : "add"}`);
 
   const submit = async (event: React.FormEvent) => {
@@ -72,8 +78,10 @@ export function UnitForm({ kind, unit, onClose, onSave }: Props) {
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-4">
+                <FillBar fill={fill} />
                 <NameFields
                   value={names}
+                  proposed={fill.proposedOf("name")}
                   onChange={(value) => {
                     setNames(value);
                     setErrors({ ...errors, name: undefined });

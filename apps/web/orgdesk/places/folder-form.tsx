@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { useTranslation } from "@plane/i18n";
+import { FillBar } from "@/orgdesk/ai/fill-bar";
+import { useFill } from "@/orgdesk/ai/use-fill";
 import { NameFields, trimNames } from "@/orgdesk/components/name-fields";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { placeService } from "@/orgdesk/services/place.service";
@@ -33,6 +35,9 @@ export function FolderForm({ departmentId, folder, onClose }: Props) {
   const [names, setNames] = useState({ en: folder?.name.en ?? "", ar: folder?.name.ar ?? "" });
   const [error, setError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
+  const fill = useFill([{ key: "name", about: "folder", ...names }], (_key, side, text) =>
+    setNames((now) => ({ ...now, [side]: text }))
+  );
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -64,8 +69,10 @@ export function FolderForm({ departmentId, folder, onClose }: Props) {
             </DialogHeader>
             <DialogBody>
               <div className="flex flex-col gap-4">
+                <FillBar fill={fill} />
                 <NameFields
                   value={names}
+                  proposed={fill.proposedOf("name")}
                   onChange={(value) => {
                     setNames(value);
                     setError(undefined);

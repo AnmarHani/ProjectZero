@@ -7,6 +7,7 @@ import type { TPlace } from "@/orgdesk/services/access.service";
 import { CurrencyPanel } from "./currency-panel";
 import type { TDraftConfig } from "./draft";
 import { OptionsEditor } from "./options-editor";
+import type { TSide } from "@/orgdesk/ai/fill";
 
 export type TPanelProps = {
   /** The field as it is in the dialog now. */
@@ -16,6 +17,8 @@ export type TPanelProps = {
   place: TPlace;
   /** Texts of what is wrong, by the part of the field. */
   errors: { config?: string; options?: string };
+  /** Whether the Translate button filled in this text and nobody has changed it since. */
+  proposed?: (key: string, side: TSide) => boolean;
 };
 
 /** What the dialog asks besides for a field of this type. */
