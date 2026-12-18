@@ -60,7 +60,9 @@ def make_link(ch, team):
         created_by=ch.actor,
         expires_at=timezone.now() + timedelta(days=LINK_DAYS),
     )
-    ch.audit("team.link_created", target_id=team.id, department_id=team.department_id, after={"expires_at": link.expires_at})
+    ch.audit(
+        "team.link_created", target_id=team.id, department_id=team.department_id, after={"expires_at": link.expires_at}
+    )
     return link, f"{base_host(None, is_app=True)}/join/{secret}"
 
 
@@ -92,7 +94,9 @@ def _end(ch, team):
 
 def org_domains():
     """The organization's own domains: those that any of its sign-in methods accepts."""
-    return {domain.lower() for domains in Provider.objects.values_list("allowed_domains", flat=True) for domain in domains}
+    return {
+        domain.lower() for domains in Provider.objects.values_list("allowed_domains", flat=True) for domain in domains
+    }
 
 
 def is_ours(email):
@@ -166,7 +170,9 @@ def _ask(ch, team, via, *, user=None, email="", display_name=""):
 
 
 def waiting(team):
-    return TeamJoin.objects.filter(team=team, state=TeamJoin.WAITING).select_related("user").order_by("created_at", "id")
+    return (
+        TeamJoin.objects.filter(team=team, state=TeamJoin.WAITING).select_related("user").order_by("created_at", "id")
+    )
 
 
 def mine(user):

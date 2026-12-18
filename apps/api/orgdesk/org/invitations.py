@@ -67,7 +67,8 @@ def invite(ch, email, preset):
     """Invite an address, or renew its invitation. Returns the invitation and its link.
 
     `preset` may have `manager`, `teams`, `departments`, `grants` as {role, place}, `locale`, and `team_join`, the ID
-    of the approved request to join a team that it comes from. What it leaves out stays as it was. The person who invites needs the right to give each of them.
+    of the approved request to join a team that it comes from. What it leaves out stays as it was. The person who
+    invites needs the right to give each of them.
     """
     email = email.strip().lower()
     if User.objects.filter(email=email).exists():

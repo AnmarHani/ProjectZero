@@ -68,7 +68,8 @@ class TeamLinkView(OdAPIView):
 
 
 class JoinRequestsView(OdAPIView):
-    """`GET` lists the requests that wait, for whoever decides. `POST` with no body asks to join a team that allows it."""
+    """`GET` lists the requests that wait, for whoever decides. `POST` with no body asks to join a team that allows
+    it."""
 
     access_rule = "custom"
 
