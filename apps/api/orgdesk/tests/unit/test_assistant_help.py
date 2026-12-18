@@ -3,7 +3,8 @@
 import pytest
 
 from orgdesk.ai.assistant import help
-from orgdesk.core.permissions import ORG_AUDIT_READ, PROJECT_MANAGE
+from orgdesk.core import permissions
+from orgdesk.core.permissions import ORG_AUDIT_READ, ORG_PEOPLE_MANAGE, PROJECT_MANAGE
 from orgdesk.tests.give import ORG, give
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-34.7")]
@@ -20,6 +21,37 @@ QUESTIONS = {
         ("How do I add a sticky?", "stickies"),
         ("what are stickies", "stickies"),
         ("How to jot down a quick note", "stickies"),
+        ("How do I approve a request?", "approve-a-request"),
+        ("Where are the requests waiting for my approval?", "approve-a-request"),
+        ("how do I send a request back to the requester", "approve-a-request"),
+        ("How do I resolve a request?", "resolve-a-request"),
+        ("how do I take a ticket", "resolve-a-request"),
+        ("How do I add a quick link?", "quick-links"),
+        ("where can I save a bookmark", "quick-links"),
+        ("How do I invite someone?", "invite-people"),
+        ("how do I add a new employee", "invite-people"),
+        ("How do I deactivate a user?", "deactivate-a-person"),
+        ("someone left the company, how do I remove their account", "deactivate-a-person"),
+        ("How do I change someone's manager?", "change-a-manager"),
+        ("How do I create a department?", "create-a-department"),
+        ("how do I add a new division", "create-a-department"),
+        ("How do I create a group of approvers?", "create-a-team"),
+        ("How do I create a role?", "roles"),
+        ("what permissions does a viewer have", "roles"),
+        ("How do I give someone access to a project?", "give-a-role"),
+        ("how do I remove someone's access", "give-a-role"),
+        ("How do I make a new request type?", "create-a-request-type"),
+        ("how do I build a form for requests", "create-a-request-type"),
+        ("how do I add an approval step", "create-a-request-type"),
+        ("How do I add a custom field?", "custom-fields"),
+        ("how do I add a column with a dropdown", "custom-fields"),
+        ("How do I create a project?", "create-a-place"),
+        ("how do I make a list for routine tasks", "create-a-place"),
+        ("how do I move a project to another department", "create-a-place"),
+        ("where is the audit log", "audit-log"),
+        ("who changed this setting", "audit-log"),
+        ("how do I set up the AI", "ai-server"),
+        ("how do I connect ollama", "ai-server"),
     ],
     "ar": [
         ("كيف أرسل طلبًا؟", "send-a-request"),
@@ -32,6 +64,23 @@ QUESTIONS = {
         ("ما هي الملاحظات اللاصقة؟", "stickies"),
         ("كيف أكتب ملاحظه لاصقه", "stickies"),
         ("كيف أرتب ملاحظاتي اللاصقة؟", "stickies"),
+        ("كيف أوافق على طلب؟", "approve-a-request"),
+        ("أين الطلبات التي تنتظر موافقتي؟", "approve-a-request"),
+        ("كيف أنفذ طلبًا؟", "resolve-a-request"),
+        ("كيف أستلم تذكرة؟", "resolve-a-request"),
+        ("كيف أضيف رابطًا سريعًا؟", "quick-links"),
+        ("كيف أدعو موظفًا جديدًا؟", "invite-people"),
+        ("كيف أوقف حساب موظف غادر الشركة؟", "deactivate-a-person"),
+        ("كيف أغير المدير المباشر لموظف؟", "change-a-manager"),
+        ("كيف أنشئ قسمًا؟", "create-a-department"),
+        ("كيف أنشئ فريقًا؟", "create-a-team"),
+        ("كيف أنشئ دورًا جديدًا؟", "roles"),
+        ("كيف أمنح شخصًا دورًا في مشروع؟", "give-a-role"),
+        ("كيف أنشئ نوع طلب جديد؟", "create-a-request-type"),
+        ("كيف أضيف حقلًا مخصصًا؟", "custom-fields"),
+        ("كيف أنشئ قائمة مهام؟", "create-a-place"),
+        ("أين سجل التدقيق؟", "audit-log"),
+        ("كيف أشغل الذكاء الاصطناعي؟", "ai-server"),
     ],
 }
 
@@ -92,6 +141,15 @@ def test_every_text_exists_in_both_languages():
             assert "**" not in text.body and "<" not in text.body
 
 
+@pytest.mark.parametrize("key", sorted(help._texts("en")))
+def test_both_languages_lead_to_the_same_page_for_the_same_people(key):
+    english, arabic = help._texts("en")[key], help._texts("ar")[key]
+    assert (english.page, english.permission) == (arabic.page, arabic.permission)
+    known = {value for value in vars(permissions).values() if isinstance(value, str) and "." in value}
+    assert english.permission is None or english.permission in known
+    assert english.page is None or english.page.format(workspace="w", person="p").startswith("/w")
+
+
 def test_a_text_is_plain_and_its_page_is_the_persons_own(sara):
     found, _ = help.find("personal tasks", "en", sara)
     assert found.page == f"/northwind/profile/{sara.id}/personal-tasks"
@@ -106,6 +164,12 @@ def test_the_page_comes_only_for_who_can_open_it(sara, texts):
     assert help.find("where is the audit log", "en", sara)[0].page == "/northwind/settings/audit-log"
     texts(title="Audit log", page="/{workspace}/settings/audit-log", permission=PROJECT_MANAGE)
     assert help.find("where is the audit log", "en", sara)[0].page is None
+
+
+def test_a_settings_page_comes_only_for_who_manages_it(sara):
+    assert help.find("How do I invite someone?", "en", sara)[0].page is None
+    give(sara, [ORG_PEOPLE_MANAGE], ORG)
+    assert help.find("How do I invite someone?", "en", sara)[0].page == "/northwind/settings/members"
 
 
 def test_other_texts_that_fit_are_offered(sara):
