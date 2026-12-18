@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from functools import partial
 from types import SimpleNamespace
 
@@ -32,6 +32,7 @@ from orgdesk.org.models import (
     TeamMember,
 )
 from orgdesk.proj.template_models import (
+    Schedule,
     MadeFrom,
     Template,
     TemplateInstance,
@@ -108,6 +109,7 @@ def build_canary():
     dashboards = _dashboards(canary)
     templates = _templates(canary)
     template_run = _template_run(canary, templates[0])
+    template_schedule = _template_schedule(canary, templates[0])
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
@@ -129,6 +131,7 @@ def build_canary():
         ids.template, ids.template_shared, ids.template_in_project = templates
         ids.template_version = "1"
         ids.template_run = template_run
+        ids.template_schedule = template_schedule
     return canary
 
 
@@ -253,6 +256,24 @@ def _template_run(canary, template_id):
             top=True,
         )
     return str(run.id)
+
+
+def _template_schedule(canary, template_id):
+    """A schedule of the author of project A for their private template, with a value that has a marker. Its owner and
+    the project's managers see it; only who may see the template learns its name, kept in the schedule as a copy that
+    shows only once the template is gone, so the copy is the template's own name with its marker."""
+    with changes.automatic():
+        schedule = Schedule.objects.create(
+            template_id=template_id,
+            template_name_en=Template.objects.get(pk=template_id).name_en,
+            owner=canary.people["member"],
+            project=canary.project_a,
+            repeat={"unit": "week", "every": 1, "days": [0]},
+            values={"who": {"value": canary.mark("template_schedule", "value")}},
+            next_start_on=date(2027, 1, 4),
+            next_run_at=datetime(2027, 1, 4, tzinfo=UTC),
+        )
+    return str(schedule.id)
 
 
 def _fields(canary):

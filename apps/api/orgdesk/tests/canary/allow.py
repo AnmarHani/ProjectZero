@@ -63,6 +63,8 @@ ALLOW = {
     "template_in_project_draft": {"member", "project_manager"},
     # A run and its rows are its creator's alone (FR-24.52).
     "template_run": {"member"},
+    # A schedule is its owner's and the managers' of its project (design 11.14, "Rights").
+    "template_schedule": {"member", "project_manager"},
     # The name of the template an item was made from: who may see the template and open the item.
     "made_from": {"member"},
 }

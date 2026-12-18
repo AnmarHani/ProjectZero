@@ -34,6 +34,7 @@ READS_ITEMS = {
     "org/views/item_view.py": "The item that `org/emergency.py` found and what belongs to it, after `can_open`",
     "proj/tpl/runs.py": "What a template run made, by the IDs it wrote, and its top item in projects its creator reads",
     "proj/tpl/capture.py": "The work item or cycle saved as a template, with what below it the person may read",
+    "proj/tpl/schedules.py": "Whether the top item that a schedule made is finished, by the ID it wrote; shows nothing",
 }
 MAY_READ_ITEMS = ("items/values.py", "org/access/", "req/content/", "req/service/")
 

@@ -8,7 +8,7 @@ import json
 import uuid
 
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Max, Prefetch, Q, Value, When
+from django.db.models import Case, Count, F, IntegerField, Max, Prefetch, Q, Value, When
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
@@ -21,8 +21,8 @@ from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, changes
 from orgdesk.org.models import Department, ProjectPlace, Team
 from orgdesk.org.views.grants import Entry
-from orgdesk.proj.template_models import Template, TemplatePlace, TemplateVersion
-from orgdesk.proj.tpl import examples, orphans, payload, sharing
+from orgdesk.proj.template_models import Schedule, Template, TemplatePlace, TemplateVersion
+from orgdesk.proj.tpl import examples, orphans, payload, schedules, sharing
 
 PAGE = 50
 # A draft is at most this many bytes of JSON (design 11.14, limits).
@@ -151,6 +151,12 @@ class Rows:
             else set()
         )
         self.hides = any(template.example_key for template in self.templates) and sharing.hides_examples(user_id)
+        # Who may change a template learns how many schedules use it; anyone else, how many of theirs do.
+        live = Schedule.objects.filter(template__in=[template.id for template in self.templates]).exclude(
+            state=Schedule.State.ENDED
+        )
+        self.schedules = dict(live.values_list("template").annotate(n=Count("id")))
+        self.my_schedules = dict(live.filter(owner=user_id).values_list("template").annotate(n=Count("id")))
 
     def row(self, template):
         changes_it = sharing.can_change(self.user_id, template)
@@ -182,8 +188,7 @@ class Rows:
             "counts": version.counts if version else {},
             "uses": template.uses,
             "last_used_at": template.last_used_at,
-            # Schedules come with recurring work.
-            "schedules": 0,
+            "schedules": (self.schedules if changes_it else self.my_schedules).get(template.id, 0),
             "can": {
                 "use": version is not None and template.hidden_at is None,
                 "change": changes_it,
@@ -238,11 +243,11 @@ class TemplatesView(OdAPIView):
         user_id, locale = request.user.id, i18n.current_locale()
         query = request.query_params
         examples.ensure()
-        # A template made for a schedule is reached from the schedule. An example is listed in the reader's language,
-        # and one that is hidden only among the examples of those who may show it again.
+        # A template made for a schedule is listed under "Repeating" only. An example is listed in the reader's
+        # language, and one that is hidden only among the examples of those who may show it again.
         origin = query.get("origin") or ""
         hidden = origin == "examples" and sharing.hides_examples(user_id)
-        rows = sharing.visible_to(user_id, hidden_examples=hidden).filter(for_schedule=False)
+        rows = sharing.visible_to(user_id, hidden_examples=hidden).filter(for_schedule=origin == "repeating")
         rows = rows.filter(Q(example_key=None) | Q(example_key__endswith=f":{locale}"))
         if kind := query.get("kind"):
             if kind not in Template.Kind.values:
@@ -257,6 +262,8 @@ class TemplatesView(OdAPIView):
                 rows = rows.filter(example_key=None).exclude(owner=user_id)
             case "examples":
                 rows = rows.exclude(example_key=None)
+            case "repeating":
+                rows = rows.filter(owner=user_id)
             case _:
                 raise _invalid({"origin": "invalid_choice"})
         if words := query.get("q", "").strip():
@@ -349,6 +356,10 @@ class TemplateView(OdAPIView):
         with transaction.atomic():
             # Who looks after the organization's settings deletes a shared template whose owner left (FR-24.54).
             template = orphans.looked_after(user.id, template_id) or _changeable(user.id, template_id)
+            # Its schedules pause, once whoever deletes it said so (design 11.14).
+            if (count := schedules.in_use(template.id)) and request.query_params.get("pause_schedules") != "1":
+                raise Conflict("used_by_schedule", {"count": count}, message_key="templates.used_by_schedule")
+            schedules.template_deleted(template)
             # Nothing is recorded for a private template.
             if sharing.is_shared(template):
                 audit.record("template.deleted", actor=user, target_id=template.id)

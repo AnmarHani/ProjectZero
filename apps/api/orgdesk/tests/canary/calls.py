@@ -67,6 +67,7 @@ PARAMETERS = {
     "template_id": "template",
     "version": "template_version",
     "run_id": "template_run",
+    "schedule_id": "template_schedule",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -156,6 +157,7 @@ QUERIES = {
     "api/od/templates/": ["project={project}", "origin=shared", "q=CANARY"],
     "api/od/templates/<uuid:template_id>/": ["version=1"],
     "api/od/templates/from/": ["preview=1"],
+    "api/od/template-schedules/": ["project={project}"],
     "api/od/audit/export/": _AUDIT,
 }
 _EXPORT_COLUMNS = [
@@ -217,6 +219,15 @@ BODIES = {
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     # Without a name, so that only the preview saves nothing and answers.
     "PUT api/od/templates/<uuid:template_id>/hidden/": [{"hidden": False}],
+    "PATCH api/od/template-schedules/<uuid:schedule_id>/": [{"state": "paused"}, {"ahead_days": 1}],
+    "POST api/od/template-schedules/": [
+        {
+            "template": "{template}",
+            "project": "{project}",
+            "repeat": {"unit": "day"},
+            "values": {"who": {"value": "x"}},
+        }
+    ],
     "POST api/od/templates/from/": [
         {"source": {"kind": "work_item", "id": "{issue}"}, "people_as_variables": True, "name": {"en": ""}},
         {"source": {"kind": "cycle", "id": "{cycle}"}, "name": {"en": ""}},

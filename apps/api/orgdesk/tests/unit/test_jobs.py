@@ -226,7 +226,13 @@ class TestCelery:
 
         app.loader.import_default_modules()
         ours = {name: entry for name, entry in app.conf.beat_schedule.items() if name.startswith("od-")}
-        assert set(ours) == {"od-run-due-jobs", "od-clean-jobs", "od-projector-reconcile", "od-meetings-tick"}
+        assert set(ours) == {
+            "od-run-due-jobs",
+            "od-clean-jobs",
+            "od-projector-reconcile",
+            "od-meetings-tick",
+            "od-templates-schedules",
+        }
         for name, entry in ours.items():
             assert entry["task"] in app.tasks
             ModelEntry.from_entry(name, app=app, **entry)

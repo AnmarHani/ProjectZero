@@ -219,3 +219,42 @@ class MadeFrom(OdModel):
                 name="od_proj_made_from_one_thing",
             )
         ]
+
+
+class Schedule(OdModel):
+    """A template made again and again in one project (FR-24.59 to FR-24.64). It creates as its owner, with the rights
+    the owner has at that moment, and each occurrence at most once."""
+
+    class State(models.TextChoices):
+        ON = "on"
+        PAUSED = "paused"
+        ENDED = "ended"
+
+    template = models.ForeignKey(Template, null=True, on_delete=models.SET_NULL, related_name="schedules")
+    # Copies, so that a schedule whose template was deleted still says what it made.
+    template_name_en = models.CharField(max_length=255, blank=True, default="")
+    template_name_ar = models.CharField(max_length=255, blank=True, default="")
+    owner = models.ForeignKey("db.User", on_delete=models.CASCADE, related_name="+")
+    project = models.ForeignKey("db.Project", on_delete=models.CASCADE, related_name="+")
+    # The rule of `items/repeat.py`, or empty when the next one comes a set number of days after the last is finished.
+    repeat = models.JSONField(null=True)
+    after_done_days = models.PositiveSmallIntegerField(null=True)
+    ahead_days = models.PositiveSmallIntegerField(default=0)
+    # For each variable `{"value": …}` or `{"rule": …}`, the rule worked out with START as the occurrence's day.
+    values = models.JSONField(default=dict)
+    # The start day of the next occurrence, and when it is made: empty while the last one is not finished yet.
+    next_start_on = models.DateField(null=True)
+    next_run_at = models.DateTimeField(null=True)
+    last_start_on = models.DateField(null=True)
+    last_root_id = models.UUIDField(null=True)
+    state = models.CharField(max_length=6, choices=State.choices, default=State.ON)
+    pause_reason = models.CharField(max_length=32, blank=True, default="")
+    ends_on = models.DateField(null=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = "od_proj_schedule"
+        indexes = [
+            models.Index(fields=["state", "next_run_at"], name="od_proj_schedule_due"),
+            models.Index(fields=["project"], name="od_proj_schedule_project"),
+        ]

@@ -82,9 +82,9 @@ class Failed(Exception):
         self.code, self.at, self.message = code, at, message
 
 
-def start(user, template_id, given, key):
+def start(user, template_id, given, key, *, schedule_id=None):
     """The run of this call, and whether it was started now. The same key again gives the run of the first call,
-    whatever the body (FR-24.31)."""
+    whatever the body (FR-24.31). A schedule starts its runs with its ID."""
     if key and (found := TemplateRun.objects.filter(created_by=user, idempotency_key=key).first()):
         return found, False
     if given.get("version") == "draft":
@@ -102,7 +102,7 @@ def start(user, template_id, given, key):
     inline = len(found.plans) == 1 and len(found.plans[0].items) <= INLINE_ITEMS
     try:
         with transaction.atomic():
-            run = _write(user, found, given, key)
+            run = _write(user, found, given, key, schedule_id)
             if not inline:
                 jobs.enqueue(JOB, {"run_id": str(run.id)}, dedupe_key=f"{JOB}:{run.id}")
     except IntegrityError:
@@ -114,7 +114,7 @@ def start(user, template_id, given, key):
     return run, True
 
 
-def _write(user, found, given, key):
+def _write(user, found, given, key, schedule_id=None):
     template, version = found.template, found.version
     run = TemplateRun.objects.create(
         template=template,
@@ -128,6 +128,7 @@ def _write(user, found, given, key):
         place={part: str(value) for part, value in given["target"].items() if part != "project"},
         create_labels=given["create_labels"],
         idempotency_key=key,
+        schedule_id=schedule_id,
         total=len(found.plans),
         payload=found.content,
     )
@@ -280,6 +281,11 @@ def _finish(run, *, by_job=False, stopped=False):
         return
     if run.template_id and done:
         Template.objects.filter(id=run.template_id).update(uses=F("uses") + 1, last_used_at=now)
+    if run.schedule_id:
+        # Imported here: a schedule starts its runs through this module.
+        from orgdesk.proj.tpl import schedules
+
+        schedules.ran(run, state)
     with transaction.atomic():
         _tell_assignees(run)
         if by_job:
