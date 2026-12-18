@@ -10,7 +10,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 | TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | done |
 | TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | done |
 | TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | done |
-| TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | planned |
+| TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | done |
 | TK-456 | Locking a past period in a project's settings; managers change others' entries | FR-25.4 | TK-451, TK-453 | planned |
 
 Left for later, because each needs more than this: time on requests (the queue's own access rules, FR-25.1), comparing time with estimates (Plane's estimates in this edition are points, not hours, so FR-25.2 needs a decision on what to compare with), and time in dashboards, formulas and PDFs (FR-25.5, with M4 and M5).
@@ -51,3 +51,11 @@ Left for later, because each needs more than this: time on requests (the queue's
 - A timer stopped after 12 hours brings a window, one timer at a time: "How long did you work on PRJ-12?", with the day, the 12 hours and the note ready to correct. "Save time" saves it and ends the question; "Later" asks again the next time the app opens.
 - A timer that the person can no longer correct (its item cannot be opened any more, time tracking or their right to log went away, or its day is locked) keeps its 12 hours and asks nothing, so the question cannot come back for good. The server leaves it out of `asks`.
 - Built as `orgdesk/time/running-timer.tsx`, patch WK3, with `use-minute-clock.ts` shared with the panel.
+
+## TK-455: the week in Your work
+
+- Your work has the tab "Time" after Drafts for whoever may log time in some project now, or has logged some. The timer's answer says so (`can_log`), so the tab costs no extra call: the top bar asks the same.
+- The tab shows the person's own week: one row for each work item, with its key and name opening the item, one column for each day from the person's first day of the week, a total for each row and for each day, and the week's total at the top. Today's column is marked. Earlier and later weeks are one click away, and "This week" comes back. A running timer counts in its row as it goes. Time on items the person can no longer open is one row without names.
+- Cells show `1:05`, and a screen reader hears "1 h 5 min". An empty week says "No time logged this week." The table scrolls sideways on a phone, with the item column kept in place.
+- Time is logged and changed on the work item, not in the grid: the grid only shows it.
+- Built as `orgdesk/time/week-tab.tsx` and `week.ts` (tested in `week.test.ts`), the page `app/(orgdesk)/your-work/time/page.tsx` and its route, and the tab in `orgdesk/your-work/use-profile-tabs.ts`. No Plane file changed.

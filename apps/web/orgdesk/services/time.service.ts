@@ -45,7 +45,12 @@ export type TItemBrief = {
 /** A timer of the person, with its item. The item is null where the person can no longer open it. */
 export type TTimerEntry = TTimeEntry & { item: TItemBrief | null };
 
-export type TTimer = { running: TTimerEntry | null; asks: TTimerEntry[] };
+export type TTimer = {
+  running: TTimerEntry | null;
+  asks: TTimerEntry[];
+  /** The person may log time in some project, or has logged some: they have the tab "Time" of Your work. */
+  can_log: boolean;
+};
 
 /** Time added by hand, or changed. */
 export type TTimeInput = { entry_date: string; minutes: number; note: string };

@@ -196,7 +196,7 @@ class TestTimer:
             90,
             "Header and menu",
         )
-        assert timer(people.sara) == {"running": None, "asks": []}
+        assert timer(people.sara) == {"running": None, "asks": [], "can_log": True}
 
     def test_a_short_timer_counts_one_minute(self, web, people):
         start(people.sara, item(web).id)
@@ -264,6 +264,13 @@ class TestTimer:
         take(grant)
         shown = timer(people.sara)["running"]
         assert (shown["item"], shown["can_change"]) == (None, False)
+
+    def test_who_logs_time_at_all(self, web, people, make_user):
+        assert (timer(people.sara)["can_log"], timer(people.vera)["can_log"]) == (True, False)
+        assert timer(make_user("new@example.com"))["can_log"] is False
+        entry(people.sara, item(web))
+        Project.objects.filter(id=web.id).update(is_time_tracking_enabled=False)
+        assert (timer(people.sara)["can_log"], timer(people.omar)["can_log"]) == (True, False), "Sara has her time"
 
     def test_a_long_timer_one_cannot_correct_asks_nothing(self, web, people, workspace):
         home, days_ago = item(web), today() - timedelta(days=3)

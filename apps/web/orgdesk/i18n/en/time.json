@@ -66,5 +66,22 @@
     "save": "Save time",
     "later": "Later",
     "saved": "Time saved."
+  },
+  "tab": "Time",
+  "week": {
+    "not_loaded": "Your week didn't load.",
+    "earlier": "Earlier week",
+    "later": "Later week",
+    "this_week": "This week",
+    "total": "Week total: {time}",
+    "empty": "No time logged this week.",
+    "empty_text": "Start a timer or add time in the Time section of a work item, and it shows here by day.",
+    "caption": "Your time from {week}, by work item and day",
+    "item": "Work item",
+    "row_total": "Total",
+    "day_total": "Day total",
+    "none": "No time",
+    "hidden": "Work items you can no longer open",
+    "where": "Time is logged and changed on each work item. This week shows only your own time."
   }
 }

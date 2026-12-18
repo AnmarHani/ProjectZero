@@ -254,7 +254,8 @@ def _brief(item):
 
 
 def timer(user):
-    """The caller's running timer, and the timers that were stopped after 12 hours and wait for the right time."""
+    """The caller's running timer, the timers that were stopped after 12 hours and wait for the right time, and
+    whether the caller logs time at all."""
     settle(user_id=user.id)
     mine = TimeEntry.objects.filter(user=user)
     running = mine.filter(RUNNING).first()
@@ -280,7 +281,18 @@ def timer(user):
 
     # A timer that the person can no longer correct keeps its 12 hours and asks nothing, so the question does not
     # come back each time the app opens.
-    return {"running": running and with_item(running), "asks": [with_item(row) for row in asks if may_fix(row)]}
+    return {
+        "running": running and with_item(running),
+        "asks": [with_item(row) for row in asks if may_fix(row)],
+        "can_log": _logs_somewhere(user.id) or mine.exists(),
+    }
+
+
+def _logs_somewhere(user_id):
+    """Whether the person may log time in some project now, which gives them the tab "Time" of Your work."""
+    projects, _ = access.readable(user_id)
+    logging = [place[PROJECT] for place in access.places_with(user_id, PROJECT_TIME_LOG) if PROJECT in place]
+    return projects.filter(id__in=logging, is_time_tracking_enabled=True, archived_at__isnull=True).exists()
 
 
 @transaction.atomic
