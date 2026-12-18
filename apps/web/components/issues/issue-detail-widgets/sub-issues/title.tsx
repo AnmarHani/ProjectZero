@@ -15,6 +15,7 @@ import type { TIssueServiceType, TStateGroups } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { translateLiteral } from "@/orgdesk/i18n/literal"; // ORGDESK-PATCH(WS1)
 
 type Props = {
   parentIssueId: string;
@@ -48,7 +49,8 @@ export const SubIssuesProgressChip = observer(function SubIssuesProgressChip(pro
   const percentage = completedCount && totalCount ? (completedCount / totalCount) * 100 : 0;
   const stateGroupStats = ORDERED_STATE_GROUPS.map((group) => ({
     id: group,
-    name: t(`workspace_projects.state.${group}`),
+    // ORGDESK-PATCH(WS1): Plane's catalogue has no Blocked
+    name: group === "blocked" ? translateLiteral(STATE_GROUPS.blocked.label) : t(`workspace_projects.state.${group}`),
     value: subIssuesDistribution?.[group]?.length ?? 0,
     color: STATE_GROUPS[group].color,
   }));
