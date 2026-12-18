@@ -50,9 +50,11 @@ class PreviewRow(serializers.Serializer):
 
 class Where(serializers.Serializer):
     project = serializers.UUIDField(required=False)
-    # For a Project template: where the new project or list goes.
+    # For a Project template: where the new project or list goes, and which of the two it is. Without `kind`, what the
+    # template says.
     department = serializers.UUIDField(required=False)
     folder = serializers.UUIDField(required=False)
+    kind = serializers.ChoiceField(("project", "list"), required=False)
 
 
 class Preview(serializers.Serializer):
@@ -98,9 +100,10 @@ def content_of(user_id, template, wanted):
         raise Conflict("newer_format", message_key="templates.problem.newer_format") from None
 
 
-def target_of(user, template, where, *, create_labels):
+def target_of(user, template, where, *, create_labels, content=None):
     """The project the template is used in, which the person must be able to add work items to; or for a Project
-    template, a place where they may add a project or list."""
+    template, a place where they may add a project or list, which is a list where `where` or the template's `content`
+    says so."""
     locale = i18n.current_locale()
     if template.kind != Template.Kind.PROJECT:
         if "project" not in where:
@@ -121,10 +124,14 @@ def target_of(user, template, where, *, create_labels):
         department_id and not Department.objects.filter(id=department_id).exists()
     ):
         raise NotFound()
+    made = where.get("kind") or ((content or {}).get("project") or {}).get("kind") or "project"
+    # As Plane's New project window asks (6.7): a list is added to a department, a project anywhere.
+    word = f"add_{made}" if department_id else "add_project"
     kind = "folder" if folder else "department" if department_id else "organization"
-    if "add_project" not in tree.allowed(access.held(user.id), kind, department_id):
+    if word not in tree.allowed(access.held(user.id), kind, department_id):
         raise Refused("cannot_create_here", message_key="templates.cannot_create_project")
-    return planner.Target(user, None, locale=locale)
+    place = planner.NewPlace(made, department_id, folder.id if folder else None)
+    return planner.Target(user, None, locale=locale, place=place)
 
 
 def people_of_workspace():
@@ -162,7 +169,7 @@ def planned(user, template_id, given):
     most = planner.MOST_ROWS[template.kind]
     if len(rows) > most:
         raise Invalid("too_many_rows", {"most": most}, message_key="templates.too_many_rows")
-    target = target_of(user, template, given["target"], create_labels=given["create_labels"])
+    target = target_of(user, template, given["target"], create_labels=given["create_labels"], content=content)
     today = org_today()
     typed = given["cells"] == "text"
     people = people_of_workspace() if typed else None
@@ -177,6 +184,8 @@ def planned(user, template_id, given):
         )
         for row in rows
     ]
+    if template.kind == Template.Kind.PROJECT:
+        planner.taken_twice(plans, target.locale)
     total = sum(len(one.items) for one in plans)
     if total > planner.MOST_ITEMS_IN_A_RUN:
         raise Invalid("too_many_items", {"most": planner.MOST_ITEMS_IN_A_RUN}, message_key="templates.too_many_items")
@@ -270,6 +279,8 @@ class RetryRow(serializers.Serializer):
     position = serializers.IntegerField(min_value=0)
     start = serializers.DateField(required=False, allow_null=True)
     values = serializers.DictField(required=False, default=dict)
+    # For a Project template: what is typed for the new project, when it changes.
+    project = NewProject(required=False, default=dict)
 
 
 class RetryBody(serializers.Serializer):

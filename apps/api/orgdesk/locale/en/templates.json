@@ -86,7 +86,6 @@
   "too_many_items": "One run can make at most {most} work items. Split the table in two.",
   "rows_have_problems": "Some rows need a correction before anything is made. Nothing was made.",
   "run_in_progress": "Two of your template runs are still being made. Wait until one of them finishes, then try again.",
-  "project_runs_later": "Projects cannot be made from a template yet. Work item and cycle templates can be used now.",
   "run_error.creator_cannot": "You can no longer add work items to this project, so this row was not made.",
   "run_error.not_written": "This row could not be saved as planned, so nothing of it was made. Check the row, then create it again.",
   "undo_closed": "This run can no longer be taken back. A run can be taken back once, for 24 hours after it finished.",
@@ -134,5 +133,11 @@
   "schedule.paused_title": "{template} in {project} has stopped repeating",
   "schedule.paused_text": "{reason} Nothing more is made until someone resumes it.",
   "schedule.failed_title": "{template} was not made in {project}",
-  "schedule.failed_text": "The work for {day} was not made. {reason} The next one is made as planned."
+  "schedule.failed_text": "The work for {day} was not made. {reason} The next one is made as planned.",
+  "plan.name_taken": "Another project is already called {name}.",
+  "plan.lead_unavailable": "The person chosen to lead the new project is not active here, so they cannot lead it.",
+  "left_out.lead_unavailable": "This person is no longer active here, so the new project has no lead from the template.",
+  "left_out.not_in_a_list": "A list has no cycles or modules, so this is not made.",
+  "run_error.cannot_add_project": "You can no longer add a project in this place, so this row was not made.",
+  "notice.finished_projects_title": "{template} has finished making projects"
 }

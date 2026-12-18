@@ -16,6 +16,7 @@ from collections import Counter
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from typing import NamedTuple
+from uuid import UUID
 
 import crum
 from django.db import IntegrityError, transaction
@@ -25,11 +26,13 @@ from django.utils import timezone
 from orgdesk.core import audit, i18n, jobs, notify
 from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
 from orgdesk.core.job_models import Job
-from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE
-from orgdesk.items import plane_create, values
-from orgdesk.org import access
+from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE, PROJECT_MANAGE
+from orgdesk.items import plane_create, second_names, values
+from orgdesk.org import access, audience, changes, grants, projects, roles
+from orgdesk.org.models import Folder, Grant, ProjectPlace
+from orgdesk.org.workspace import the_workspace
 from orgdesk.proj.template_models import MadeFrom, Template, TemplateInstance, TemplateRun
-from orgdesk.proj.tpl import make, payload, planner, sharing, use
+from orgdesk.proj.tpl import make, payload, planner, use
 from plane.bgtasks.deletion_task import soft_delete_related_objects
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
@@ -41,8 +44,11 @@ from plane.db.models import (
     IssueComment,
     IssueLink,
     IssueRelation,
+    IssueView,
+    Label,
     Module,
     ModuleIssue,
+    Project,
 )
 from plane.utils.host import base_host
 
@@ -89,10 +95,6 @@ def start(user, template_id, given, key, *, schedule_id=None):
         return found, False
     if given.get("version") == "draft":
         raise Invalid("invalid_template", {"fields": {"version": "invalid"}}, message_key="templates.invalid_template")
-    template = sharing.get_for(user.id, template_id)
-    if template.kind == Template.Kind.PROJECT:
-        # Making a project needs the one function that Plane's window and the template would share (design 11.14).
-        raise Conflict("not_available_yet", message_key="templates.project_runs_later")
     found = use.planned(user, template_id, given)
     wrong = [{"position": position, "problems": one.problems} for position, one in enumerate(found.plans) if not one.ok]
     if wrong:
@@ -230,6 +232,8 @@ def _next(run):
 
 
 def _make(run, instance):
+    if run.kind == Template.Kind.PROJECT:
+        return _make_project(run, instance)
     creator = run.created_by
     locale = i18n.locale_of(creator)
     with crum.impersonate(creator):
@@ -261,6 +265,122 @@ def _make(run, instance):
         made["assigned"] = dict(assigned)
         plane_create.after_create(issues, run.project.workspace.slug, notify=False, epoch=instance.sealed_epoch)
     return made, {"kind": root["kind"], "id": root["id"]}
+
+
+def _make_project(run, instance):
+    """One row of a Project template: the project or list in its place, with its states, labels, views and members,
+    then its work as in an existing project. All of it is one transaction, so a refused part leaves no project."""
+    creator = run.created_by
+    locale = i18n.locale_of(creator)
+    with crum.impersonate(creator):
+        try:
+            if not creator.is_active:
+                raise Refused()
+            target = use.target_of(creator, run, _where(run), create_labels=True, content=run.payload)
+        except (NotFound, Refused):
+            raise Failed("creator_cannot", message=i18n.t("templates.run_error.cannot_add_project", locale)) from None
+        row = planner.Row(start=instance.start_on, answers=instance.values, project=instance.project_values)
+        first = planner.plan(run.payload, target, row, today=use.org_today())
+        if not first.ok:
+            raise Failed(first.problems[0]["code"], first.problems[0]["at"], first.problems[0]["message"])
+        project = _new_project(creator, target.place, first)
+        # Now as an existing project: its states, labels and members are those just made.
+        here = planner.Target(creator, project, create_labels=True, locale=locale)
+        content = run.payload
+        if target.place.kind == ProjectPlace.Kind.LIST:
+            content = content | {"cycles": [], "modules": []}
+        plan = planner.plan(content, here, row, today=use.org_today())
+        if not plan.ok:
+            raise Failed(plan.problems[0]["code"], plan.problems[0]["at"], plan.problems[0]["message"])
+        trace = {
+            "template_id": run.template_id,
+            "template_name_en": run.template_name_en,
+            "template_name_ar": run.template_name_ar,
+            "version_number": run.version_number,
+        }
+        try:
+            made, root, issues = make.write(plan, here, trace=trace, new_project=True)
+            instance.sealed_epoch = math.ceil(timezone.now().timestamp())
+        except make.NotWritten as refused:
+            raise Failed(refused.code, refused.at, i18n.t("templates.run_error.not_written", locale)) from None
+        except Invalid as refused:
+            raise Failed(refused.code, "", i18n.t("templates.run_error.not_written", locale)) from None
+        made["projects"] = [str(project.id)]
+        made["assigned"] = dict(Counter(str(person["id"]) for item in plan.items for person in item["assignees"]))
+        plane_create.after_create(issues, project.workspace.slug, notify=False, epoch=instance.sealed_epoch)
+    return made, root
+
+
+def _where(run):
+    """Where the run makes its projects, as the call that started it gave it."""
+    return use.valid(use.Where, run.place or {})
+
+
+# What a template switches on in a new project, as Plane's project names it.
+FEATURES = {
+    "cycles": "cycle_view",
+    "modules": "module_view",
+    "views": "issue_views_view",
+    "pages": "page_view",
+    "intake": "intake_view",
+    "time_tracking": "is_time_tracking_enabled",
+}
+
+
+def _new_project(creator, place, plan):
+    """The project of one row, made as Plane's New project window makes it, with those the row names as members."""
+    new = plan.project
+    data = {
+        "name": new["name"],
+        "identifier": new["identifier"],
+        "description": new["description"] or "",
+        "project_lead": new["lead"],
+    }
+    data |= {FEATURES[key]: value for key, value in new["features"].items() if key in FEATURES}
+    folder = Folder.objects.filter(id=place.folder_id).first() if place.folder_id else None
+    where = {"department": place.department_id, "folder": place.folder_id, "kind": place.kind}
+    workspace = the_workspace()
+    try:
+        with changes.change(creator) as ch:
+            project = projects.create(
+                ch,
+                workspace,
+                data,
+                kind=place.kind,
+                department_id=place.department_id,
+                folder=folder,
+                states=new["states"],
+                where={key: value and str(value) for key, value in where.items()},
+            )
+            # Editors, as the people chosen in the template (design 11.14); the lead manages it already.
+            for person in plan.adds_members:
+                if person["id"] != new["lead"]:
+                    only_them = audience.make([{"kind": "person", "id": person["id"]}])
+                    grants.give(ch, roles.builtin("member"), only_them, {PROJECT: project.id})
+    except projects.NotMade as refused:
+        message = i18n.t("templates.run_error.not_written", i18n.locale_of(creator))
+        raise Failed("project_not_made", "project", message) from refused
+    seen = set()
+    for label in new["labels"]:
+        name = (label.get("name") or "").strip()
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            made = Label.objects.create(project=project, name=name, color=label.get("color") or "")
+            if (label.get("name_ar") or "").strip():
+                second_names.put(made, label["name_ar"].strip())
+    for view in new["views"]:
+        parts = ("filters", "display_filters", "display_properties", "rich_filters")
+        IssueView.objects.create(
+            project=project,
+            workspace=project.workspace,
+            name=view["name"].strip(),
+            description=view.get("description") or "",
+            # Private to its creator, as a view a person makes is until they share it.
+            access=0,
+            owned_by=creator,
+            **{part: view[part] for part in parts if isinstance(view.get(part), dict)},
+        )
+    return project
 
 
 def _finish(run, *, by_job=False, stopped=False):
@@ -298,17 +418,20 @@ def _tell_assignees(run):
     fresh = [one for one in run.instances.filter(state=Instance.DONE) if not (one.made or {}).get("told")]
     counts = Counter()
     for instance in fresh:
-        counts.update(instance.made.get("assigned") or {})
-    counts.pop(str(run.created_by_id), None)
-    project = run.project
-    for person, count in counts.items():
+        # A Project template makes a project in each row.
+        project_id = str(run.project_id or instance.root_id)
+        for person, count in (instance.made.get("assigned") or {}).items():
+            if person != str(run.created_by_id):
+                counts[project_id, person] += count
+    names = dict(Project.objects.filter(id__in={project for project, _ in counts}).values_list("id", "name"))
+    for (project_id, person), count in counts.items():
         notify.send(
             ASSIGNED,
             [person],
-            place={"project": project.id},
+            place={"project": project_id},
             title_key="templates.notice.assigned_title",
             text_key="templates.notice.assigned_text",
-            params={"who": run.created_by.display_name, "count": count, "project": project.name},
+            params={"who": run.created_by.display_name, "count": count, "project": names.get(UUID(project_id), "")},
         )
     for instance in fresh:
         instance.made["told"] = True
@@ -320,13 +443,25 @@ def _tell_creator(run, done, failed, stopped):
     text = "stopped" if stopped else "failed" if failed else "done"
     key = f"templates.notice.finished_text_{text}"
     template = i18n.label(run.template_name_en, run.template_name_ar, i18n.locale_of(run.created_by))
+    params = {"template": template, "done": done, "failed": failed, "total": run.total}
+    if run.project is None:
+        # New projects, each in its row: the notice is about the run, which the creator opens from their runs.
+        notify.send(
+            FINISHED,
+            [run.created_by_id],
+            place=None,
+            title_key="templates.notice.finished_projects_title",
+            text_key=key,
+            params=params,
+        )
+        return
     notify.send(
         FINISHED,
         [run.created_by_id],
         place={"project": run.project_id},
         title_key="templates.notice.finished_title",
         text_key=key,
-        params={"template": template, "done": done, "failed": failed, "total": run.total, "project": run.project.name},
+        params=params | {"project": run.project.name},
     )
 
 
@@ -399,6 +534,17 @@ def _root(instance, creator_id):
     if not instance.root_id:
         return None
     readable = access.readable(creator_id)[0]
+    if instance.root_kind == "project":
+        project = readable.filter(id=instance.root_id).values("id", "name", "identifier").first()
+        if project is None:
+            return None
+        return {
+            "kind": "project",
+            "id": str(project["id"]),
+            "ref": project["identifier"],
+            "name": project["name"],
+            "project_id": str(project["id"]),
+        }
     if instance.root_kind == "work_item":
         item = (
             Issue.issue_objects.filter(id=instance.root_id, project__in=readable)
@@ -435,7 +581,9 @@ def undo(user, run_id):
     if found is None:
         raise NotFound()
     project = found.project
-    if project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: project.id}):
+    # A row of a Project template made its own project, which is checked with the row.
+    new_projects = found.kind == Template.Kind.PROJECT
+    if not new_projects and (project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: project.id})):
         name = project.name if project else ""
         raise Refused("cannot_undo_here", {"name": name}, message_key="templates.cannot_undo_here")
     with transaction.atomic():
@@ -462,10 +610,12 @@ def undo(user, run_id):
             "template.run_undone",
             actor=user,
             target_id=run.template_id,
-            project_id=project.id,
+            project_id=project.id if project else None,
             after={"undone": undone, "kept": kept},
         )
-        transaction.on_commit(partial(_tell_plane_deleted, gone, str(user.id), str(project.id)), robust=True)
+        if not new_projects:
+            # A deleted project takes its work items with it, as Plane's own delete does.
+            transaction.on_commit(partial(_tell_plane_deleted, gone, str(user.id), str(project.id)), robust=True)
     run.refresh_from_db()
     return run
 
@@ -476,6 +626,8 @@ def _changed(instance):
     made = instance.made or {}
     issues, cycles, modules = made.get("issues", []), made.get("cycles", []), made.get("modules", [])
     sealed = datetime.fromtimestamp(instance.sealed_epoch or 0, UTC)
+    if made.get("projects") and (change := _project_changed(instance, made, sealed)):
+        return change
     for model, ids in ((Issue, issues), (Cycle, cycles), (Module, modules)):
         if model.objects.filter(id__in=ids).count() != len(ids):
             return Change(None, None)
@@ -496,6 +648,31 @@ def _changed(instance):
     return written and Change(written, None)
 
 
+def _project_changed(instance, made, sealed):
+    """Whether the new project of a row is gone, its creator no longer manages it, or anybody added to it or changed
+    its settings since it was made."""
+    [project_id] = made["projects"]
+    project = Project.objects.filter(id=project_id).first()
+    creator_id = instance.run.created_by_id
+    if project is None or not access.can(creator_id, PROJECT_MANAGE, {PROJECT: project.id}):
+        return Change(None, None)
+    if project.updated_at > sealed:
+        return Change(None, project.updated_by_id)
+    issues = set(made.get("issues", []))
+    added = Issue.all_objects.filter(project=project).exclude(id__in=issues).order_by("created_at").first()
+    if added is not None:
+        return Change(added.id, added.created_by_id)
+    for model, ids in ((Cycle, "cycles"), (Module, "modules"), (IssueView, None), (Label, "labels")):
+        query = model.all_objects.filter(project=project, created_at__gt=sealed)
+        if ids:
+            query = query.exclude(id__in=made.get(ids, []))
+        row = query.order_by("created_at").first()
+        if row is not None:
+            return Change(None, row.created_by_id)
+    given = Grant.objects.filter(project=project, created_at__gt=sealed).order_by("created_at").first()
+    return given and Change(None, given.created_by_id)
+
+
 def _take_back(instance):
     """Soft-delete what the row made, as a person's delete does, and return the work items that went."""
     made = instance.made or {}
@@ -513,6 +690,11 @@ def _take_back(instance):
             transaction.on_commit(partial(soft_delete_related_objects.delay, "db", name, str(id)), robust=True)
     MadeFrom.objects.filter(issue_id__in=issues).delete()
     MadeFrom.objects.filter(cycle_id__in=made.get("cycles", [])).delete()
+    for project_id in made.get("projects", []):
+        # As Plane's own delete of a project: the rest goes with it in the background.
+        Project.objects.filter(id=project_id).update(deleted_at=now)
+        transaction.on_commit(partial(soft_delete_related_objects.delay, "db", "project", project_id), robust=True)
+        MadeFrom.objects.filter(project_id=project_id).delete()
     return [str(id) for id in issues]
 
 
@@ -551,13 +733,16 @@ def retry(user, run_id, given):
     if run.version is None:
         raise Conflict("template_gone", message_key="templates.template_gone")
     content = payload.upgrade(run.version.payload)
-    if run.project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: run.project_id}):
+    if run.kind == Template.Kind.PROJECT:
+        target = use.target_of(user, run, _where(run), create_labels=True, content=content)
+    elif run.project is None or not access.can(user.id, PROJECT_ITEMS_WRITE, {PROJECT: run.project_id}):
         raise Refused(
             "cannot_create_here",
             {"name": run.project.name if run.project else ""},
             message_key="templates.cannot_create_here",
         )
-    target = planner.Target(user, run.project, create_labels=run.create_labels, locale=i18n.current_locale())
+    else:
+        target = planner.Target(user, run.project, create_labels=run.create_labels, locale=i18n.current_locale())
     today = use.org_today()
     typed = given["cells"] == "text"
     people = use.people_of_workspace() if typed else None
@@ -565,13 +750,19 @@ def retry(user, run_id, given):
         row["position"]: planner.plan(
             content,
             target,
-            planner.Row(start=row.get("start") or failed[row["position"]].start_on, answers=row["values"]),
+            planner.Row(
+                start=row.get("start") or failed[row["position"]].start_on,
+                answers=row["values"],
+                project=row["project"] or failed[row["position"]].project_values,
+            ),
             today=today,
             typed=typed,
             people=people,
         )
         for row in wanted
     }
+    if run.kind == Template.Kind.PROJECT:
+        planner.taken_twice(list(plans.values()), target.locale)
     wrong = [{"position": position, "problems": one.problems} for position, one in plans.items() if not one.ok]
     if wrong:
         raise Invalid("rows_have_problems", {"rows": wrong}, message_key="templates.rows_have_problems")
@@ -585,8 +776,12 @@ def retry(user, run_id, given):
             instance, plan = still[row["position"]], plans[row["position"]]
             instance.state, instance.error, instance.values = Instance.QUEUED, None, plan.answers
             instance.start_on = row.get("start") or instance.start_on
+            if row["project"]:
+                instance.project_values = {part: str(value) for part, value in row["project"].items() if value}
             instance.label = (plan.top or {}).get("title", "")[:255]
-            instance.save(update_fields=["state", "error", "values", "start_on", "label", "updated_at"])
+            instance.save(
+                update_fields=["state", "error", "values", "start_on", "project_values", "label", "updated_at"]
+            )
         run.state, run.payload, run.finished_at = Run.QUEUED, content, None
         run.failed -= len(wanted)
         run.save(update_fields=["state", "payload", "finished_at", "failed", "updated_at"])

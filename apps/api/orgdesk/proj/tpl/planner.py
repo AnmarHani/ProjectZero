@@ -12,6 +12,8 @@ call that creates and the job all use it, so what the person saw is what is made
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
+from types import SimpleNamespace
+from typing import NamedTuple
 
 from django.db.models import Q
 
@@ -26,10 +28,22 @@ from orgdesk.items.formula.problems import TEMPLATE
 from orgdesk.org import access
 from orgdesk.org.models import ProjectPlace
 from orgdesk.proj.tpl import answers, payload
-from plane.db.models import Cycle, EstimatePoint, Label, Project, ProjectMember, State
+from plane.db.models import DEFAULT_STATES, Cycle, EstimatePoint, Label, Project, ProjectMember, State, WorkspaceMember
 from plane.db.models.user import User
 
 ASSIGNABLE = 15
+# Plane has no group for blocked work yet (FR-37.1), so a new project keeps such a state among the started ones.
+NEW_GROUPS = {"blocked": "started"}
+
+
+class NewPlace(NamedTuple):
+    """Where the new project of a Project template goes: `kind` is project or list."""
+
+    kind: str = "project"
+    department_id: object = None
+    folder_id: object = None
+
+
 # What one run may hold (design 11.14, limits).
 MOST_ROWS = {"work_item": 100, "cycle": 50, "project": 20}
 MOST_ITEMS_IN_A_RUN = 5000
@@ -83,13 +97,16 @@ class Target:
     """An existing project or list that work items or a cycle are made in, or, with `project=None`, the new project of a
     Project template. Read once for all the rows of a run."""
 
-    def __init__(self, person, project=None, *, create_labels=False, locale="en"):
+    def __init__(self, person, project=None, *, create_labels=False, locale="en", place=None):
         self.person, self.project, self.locale = person, project, locale
         self.create_labels = create_labels
         self.states, self.labels, self.types, self.members = [], {}, {}, {}
         self.points, self.fields, self.editable, self.cycles = {}, {}, set(), []
         self.is_list = self.manages = False
+        self.place = place or NewPlace()
         if project is None:
+            # A new project offers the types of its department and those of the whole organization.
+            self._types(~Q(key="") | Q(department=self.place.department_id) if self.place.department_id else ~Q(key=""))
             return
         place = ProjectPlace.objects.filter(project=project).first()
         self.is_list = bool(place and place.kind == ProjectPlace.Kind.LIST)
@@ -99,13 +116,7 @@ class Target:
         arabic = second_names.read("state", [state.id for state in states])
         self.states = [(state, arabic.get(state.id, "")) for state in states]
         self.labels = {label.name.strip().lower(): label for label in Label.objects.filter(project=project)}
-        types = ItemType.objects.filter(
-            Q(project=project) | ~Q(key="") | Q(department=place.department_id if place else None)
-        ).exclude(category=ItemType.Category.REQUEST)
-        for one in types:
-            for name in (one.key, one.name_en, one.name_ar):
-                if name:
-                    self.types.setdefault(name.strip().lower(), one)
+        self._types(Q(project=project) | ~Q(key="") | Q(department=place.department_id if place else None))
         members = ProjectMember.objects.filter(
             project=project, is_active=True, role__gte=ASSIGNABLE, member__is_active=True
         ).select_related("member")
@@ -121,23 +132,57 @@ class Target:
             )
         )
 
+    def _types(self, where):
+        for one in ItemType.objects.filter(where).exclude(category=ItemType.Category.REQUEST):
+            for name in (one.key, one.name_en, one.name_ar):
+                if name:
+                    self.types.setdefault(name.strip().lower(), one)
+
     def state(self, wanted):
         """The state with that name in either language, else one of the group, with whether it was a fallback."""
-        name, group = (wanted.get("name") or "").strip().lower(), wanted.get("group")
-        for state, arabic in self.states:
-            if name and name in (state.name.strip().lower(), arabic.strip().lower()):
-                return state, False
-        of_group = [state for state, _ in self.states if group and state.group == group]
-        default = next((state for state, _ in self.states if state.default), None)
-        if default is not None and (not of_group or default in of_group):
-            return default, bool(name) or (group is not None and default.group != group)
-        if of_group:
-            return of_group[0], bool(name)
-        return default, True
+        return pick_state(self.states, wanted)
 
     def state_label(self, state):
         arabic = dict((one.id, name) for one, name in self.states).get(state.id, "")
         return i18n.state_name(state.name, arabic, self.locale)
+
+
+def pick_state(states, wanted):
+    """Of `[(state, Arabic name)]`, the one with that name in either language, else one of the group, with whether it
+    was a fallback."""
+    name, group = (wanted.get("name") or "").strip().lower(), wanted.get("group")
+    for state, arabic in states:
+        if name and name in (state.name.strip().lower(), arabic.strip().lower()):
+            return state, False
+    of_group = [state for state, _ in states if group and state.group == group]
+    default = next((state for state, _ in states if state.default), None)
+    if default is not None and (not of_group or default in of_group):
+        return default, bool(name) or (group is not None and default.group != group)
+    if of_group:
+        return of_group[0], bool(name)
+    return default, True
+
+
+def new_states(source):
+    """The states a new project gets from its template: `[(state, Arabic name)]`, not saved, triage left aside."""
+    rows = [
+        row for row in source.get("states") or [] if row.get("group") != "triage" and (row.get("name") or "").strip()
+    ]
+    if not rows:
+        rows = [row for row in DEFAULT_STATES if row["group"] != "triage"]
+    default = next((row for row in rows if row.get("default")), rows[0])
+    return [
+        (
+            SimpleNamespace(
+                id=None,
+                name=row["name"].strip(),
+                group=NEW_GROUPS.get(row["group"], row["group"]),
+                default=row is default,
+            ),
+            (row.get("name_ar") or "").strip(),
+        )
+        for row in rows
+    ]
 
 
 @dataclass
@@ -168,6 +213,20 @@ def people_by_text(workspace_people):
     return find
 
 
+def taken_twice(plans, locale):
+    """Two rows of one run cannot make projects with the same name or code: the later row has the problem."""
+    seen = {"name": set(), "identifier": set()}
+    for one in plans:
+        made = one.project or {}
+        for part, code in (("name", "name_taken"), ("identifier", "code_taken")):
+            value = (made.get(part) or "").strip().lower()
+            if value and value in seen[part]:
+                params = {"name": made["name"]} if part == "name" else {"code": made["identifier"]}
+                message = i18n.t(f"templates.plan.{code}", locale, **params)
+                one.problems.append({"at": f"project.{part}", "code": code, "message": message})
+            seen[part].add(value)
+
+
 def plan(content, target, row, *, today, typed=False, people=None, calendar=None):
     return _Planner(content, target, row, today=today, typed=typed, people=people, calendar=calendar).run()
 
@@ -182,6 +241,9 @@ class _Planner:
         self.values = {}
         self.dates = {}
         self.names = {}
+        # A new list leaves out the cycles and modules of its template.
+        self.in_list = False
+        self.new_states = None
 
     def problem(self, at, code, /, **params):
         params = {key: answers.as_json(value) for key, value in params.items()}
@@ -439,8 +501,8 @@ class _Planner:
             item["labels"] = self.labels(at, source.get("labels") or [])
             item["estimate"] = self.estimate(at, source.get("estimate"))
             item["fields"] = self.custom_fields(at, source.get("fields") or {})
-            item["cycle"] = source.get("cycle")
-            item["modules"] = source.get("modules") or []
+            item["cycle"] = None if self.in_list else source.get("cycle")
+            item["modules"] = [] if self.in_list else source.get("modules") or []
         for module in self.result.modules:
             lead = module["lead"]
             if lead and target.project is not None and lead not in target.members:
@@ -465,16 +527,33 @@ class _Planner:
         identifier = (typed.get("identifier") or "").strip().upper()
         if not name:
             self.problem("project.name", "needs_project_name")
+        elif Project.objects.filter(name=name).exists():
+            self.problem("project.name", "name_taken", name=name)
         if not identifier:
             self.problem("project.identifier", "needs_project_code")
         elif Project.objects.filter(identifier=identifier).exists():
             self.problem("project.identifier", "code_taken", code=identifier)
         lead = typed.get("lead") or self.person_of(source.get("lead"))
+        lead = str(lead) if lead else None
+        if lead and not WorkspaceMember.objects.filter(member_id=lead, is_active=True, member__is_active=True).exists():
+            if typed.get("lead"):
+                self.problem("project.lead", "lead_unavailable")
+            else:
+                self.leave_out("project.lead", self.person_name(lead), "lead_unavailable")
+            lead = None
+        kind = self.target.place.kind
+        if kind == ProjectPlace.Kind.LIST:
+            # A list holds no cycles and no modules (FR-24.66).
+            for part in ("cycles", "modules"):
+                for one in getattr(self.result, part):
+                    self.leave_out(f"{part[:-1]}:{one['n']}", one["name"], "not_in_a_list")
+                setattr(self.result, part, [])
+            self.in_list = True
         self.result.project = {
             "name": name,
             "identifier": identifier,
             "description": self.text(source.get("description")),
-            "kind": source.get("kind", "project"),
+            "kind": kind,
             "lead": lead,
             "features": source.get("features") or {},
             "states": source.get("states") or [],
@@ -498,9 +577,8 @@ class _Planner:
         return wanted.get("user")
 
     def type_of(self, at, wanted):
-        if not wanted or self.target.project is None:
-            # The types of a new project come with it.
-            return wanted or None
+        if not wanted:
+            return None
         key = (wanted.get("key") or wanted.get("name") or "").strip().lower()
         found = self.target.types.get(key)
         if found is None:
@@ -510,14 +588,21 @@ class _Planner:
 
     def state_of(self, at, wanted):
         if self.target.project is None:
-            return wanted
-        state, fallback = self.target.state(wanted or {})
-        if state is None:
-            return None
+            if self.new_states is None:
+                self.new_states = new_states(self.content.get("project") or {})
+            states = self.new_states
+            state, fallback = pick_state(states, wanted or {})
+            arabic = next(name for one, name in states if one is state)
+            label = i18n.state_name(state.name, arabic, self.locale)
+        else:
+            state, fallback = self.target.state(wanted or {})
+            if state is None:
+                return None
+            label = self.target.state_label(state)
         if fallback and wanted:
             asked = wanted.get("name") or wanted.get("group")
-            self.leave_out(f"{at}.state", asked, "state_missing", used=self.target.state_label(state))
-        return {"id": str(state.id), "name": self.target.state_label(state), "group": state.group}
+            self.leave_out(f"{at}.state", asked, "state_missing", used=label)
+        return {"id": state.id and str(state.id), "name": label, "group": state.group}
 
     def assignees(self, at, wanted):
         found = []
@@ -562,8 +647,6 @@ class _Planner:
         if not wanted:
             return None
         value = str(wanted.get("value", "")).strip()
-        if self.target.project is None:
-            return {"id": None, "value": value}
         point = self.target.points.get(value.lower())
         if point is None:
             self.leave_out(f"{at}.estimate", value, "estimate_missing")

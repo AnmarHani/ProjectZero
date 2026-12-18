@@ -248,10 +248,9 @@ def test_what_a_schedule_asks_for_is_checked(org, change, field, code):
 def test_a_schedule_is_made_only_where_its_owner_may_use_the_template(org):
     template = published(org)
     project_template = made(org, "Sara", new("project"))
-    assert refusal(org.call["Sara"]("POST", "template-schedules/", body(org, project_template))) == (
-        409,
-        "not_available_yet",
-    )
+    found = org.call["Sara"]("POST", "template-schedules/", body(org, project_template))
+    assert refusal(found) == (422, "invalid_schedule")
+    assert found.json()["details"]["fields"]["template"] == "not_for_projects"
     unpublished = made(org, "Sara")
     found = org.call["Sara"]("POST", "template-schedules/", body(org, unpublished))
     assert found.json()["details"]["fields"]["template"] == "not_published"

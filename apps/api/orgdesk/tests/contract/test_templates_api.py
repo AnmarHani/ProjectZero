@@ -956,8 +956,10 @@ def test_a_project_template_plans_the_new_project_and_who_joins_it(org):
     plan = found.json()["plan"]
     assert plan["project"]["identifier"] == "MOVE" and plan["project"]["lead"] == str(org.Omar.id)
     assert plan["adds_members"] == [{"id": str(org.Omar.id), "display_name": "Omar"}]
+    # INTRA is Intranet's code, and two rows of one run cannot make two projects of one name.
     assert [(problem["at"], problem["code"]) for problem in second["problems"]] == [
-        ("project.identifier", "code_taken")
+        ("project.identifier", "code_taken"),
+        ("project.name", "name_taken"),
     ]
     # With nothing typed, the name is the template's, filled in with what there is.
     assert [problem["code"] for problem in third["problems"]] == ["needs_project_code"]
@@ -1106,16 +1108,6 @@ def test_a_cycle_template_makes_its_cycle_with_its_work_items_in_it(org):
     again = used(org, template, rows, person="Omar", key="again")
     assert refusal(again) == (422, "rows_have_problems")
     assert again.json()["details"]["rows"][0]["problems"][0]["code"] == "cycle_overlaps"
-
-
-def test_projects_are_not_made_from_a_template_yet(org):
-    template = made(org, "Huda", new("project", "Office move"))
-    draft = template["draft"] | {"items": [{"n": 1, "title": "Pack"}]}
-    template = drafted(org, "Huda", template, draft)
-    org.call["Huda"]("POST", f"templates/{template['id']}/publish/")
-    body = {"target": {"folder": str(org.support.id)}, "rows": [{"project": {"identifier": "MOVE"}}]}
-    found = org.call["Huda"]("POST", f"templates/{template['id']}/runs/", body, **{"Idempotency-Key": "k"})
-    assert refusal(found) == (409, "not_available_yet")
 
 
 def made_by_a_job(org, rows, meanwhile=None):

@@ -115,8 +115,8 @@ def _settle(owner, asked, today):
         raise _invalid({"template": "required"})
     template = sharing.get_for(owner.id, asked["template"])
     if template.kind == Template.Kind.PROJECT:
-        # A project is not made from a template yet (design 11.14), so it cannot be made again either.
-        raise Conflict("not_available_yet", message_key="templates.project_runs_later")
+        # A schedule makes work in a project it names (FR-24.59); a Project template makes a new project each time.
+        raise _invalid({"template": "not_for_projects"})
     if template.current_version is None or template.hidden_at is not None:
         raise _invalid({"template": "not_published"})
     project = use.target_of(owner, template, {"project": asked["project"]}, create_labels=False).project

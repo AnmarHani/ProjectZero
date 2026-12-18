@@ -36,7 +36,8 @@ class NotWritten(Exception):
         self.at, self.code, self.details = at, code, details or {}
 
 
-def write(plan, target, *, trace):
+def write(plan, target, *, trace, new_project=False):
+    """With `new_project`, the project itself is what the row made at its top."""
     project = target.project
     made = {"cycles": [], "modules": [], "issues": [], "relations": [], "labels": []}
     labels = _labels(plan, project, made)
@@ -66,8 +67,8 @@ def write(plan, target, *, trace):
             one, other = other, one
         relation = IssueRelation.objects.create(issue=one, related_issue=other, relation_type=kind, project=project)
         made["relations"].append(str(relation.id))
-    root = _root(plan, items, cycles)
-    _trace(items, cycles, root, trace | {"made_by": target.person})
+    root = {"kind": "project", "id": project.id} if new_project else _root(plan, items, cycles)
+    _trace(items, cycles, root, trace | {"made_by": target.person}, project if new_project else None)
     return made, root, issues
 
 
@@ -160,10 +161,12 @@ def _root(plan, items, cycles):
     return {"kind": "work_item", "id": items[top["n"]].id} if top else {"kind": "", "id": None}
 
 
-def _trace(items, cycles, root, common):
+def _trace(items, cycles, root, common, project=None):
     """What each thing was made from (FR-24.57): `common` names the template, its version and who made it."""
     rows = [MadeFrom(issue=issue, top=issue.id == root["id"], **common) for issue in items.values()]
     rows += [MadeFrom(cycle=cycle, top=cycle.id == root["id"], **common) for cycle in cycles.values()]
+    if project is not None:
+        rows.append(MadeFrom(project=project, top=True, **common))
     MadeFrom.objects.bulk_create(rows)
 
 
