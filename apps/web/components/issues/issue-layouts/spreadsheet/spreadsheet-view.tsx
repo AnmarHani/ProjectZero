@@ -19,6 +19,7 @@ import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 import { shownFieldKeys } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
 import { usePageFields } from "@/orgdesk/components/field-columns/use-page-fields"; // ORGDESK-PATCH(W12)
+import { useMeetingColumn } from "@/orgdesk/meetings/table-column"; // ORGDESK-PATCH(WM5)
 // local imports
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { QuickAddIssueRoot, SpreadsheetAddIssueButton } from "../quick-add";
@@ -79,6 +80,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
         if (property === "modules" && !currentProjectDetails?.module_view) return false;
         return true;
       });
+  const columnsWithMeeting = useMeetingColumn(spreadsheetColumnsList, displayProperties); // ORGDESK-PATCH(WM5)
 
   if (!issueIds || issueIds.length === 0) return <></>;
   return (
@@ -108,7 +110,9 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
                 containerRef={containerRef}
                 canLoadMoreIssues={canLoadMoreIssues}
                 loadMoreIssues={loadMoreIssues}
-                spreadsheetColumnsList={[...spreadsheetColumnsList, ...fieldKeys]} // ORGDESK-PATCH(W12)
+                // ORGDESK-PATCH(WM5) begin
+                spreadsheetColumnsList={[...columnsWithMeeting, ...fieldKeys]} // ORGDESK-PATCH(W12)
+                // ORGDESK-PATCH(WM5) end
                 selectionHelpers={helpers}
                 isEpic={isEpic}
               />

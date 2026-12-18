@@ -15,6 +15,7 @@ import { shouldRenderColumn } from "@/helpers/issue-filter.helper";
 import { WithDisplayPropertiesHOC } from "../properties/with-display-properties-HOC";
 import { isFieldKey } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
 import { OrgdeskFieldCell } from "@/orgdesk/components/field-columns/table-cell"; // ORGDESK-PATCH(W12)
+import { isMeetingColumn, OrgdeskMeetingCell } from "@/orgdesk/meetings/table-column"; // ORGDESK-PATCH(WM5)
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -36,6 +37,7 @@ export const IssueColumn = observer(function IssueColumn(props: Props) {
   if (isFieldKey(property))
     return <OrgdeskFieldCell issue={issueDetail} fieldKey={property} disabled={disableUserActions} />;
   // ORGDESK-PATCH(W12) end
+  if (isMeetingColumn(property)) return <OrgdeskMeetingCell issueId={issueDetail.id} />; // ORGDESK-PATCH(WM5)
 
   const Column = SPREADSHEET_COLUMNS[property];
 

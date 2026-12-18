@@ -23,8 +23,17 @@ export class MeetingRowsStore {
   private timer?: ReturnType<typeof setTimeout>;
   /** Whether a project the reader can read has a Meeting, and when that was asked. */
   private inUse?: { answer: Promise<boolean>; at: number };
+  private hasAny = observable.box(false);
 
   constructor(private service: TService = meetingsService) {}
+
+  /** Whether a project the reader can read has a Meeting, as last asked. False until then. */
+  get hasMeetings(): boolean {
+    return this.hasAny.get();
+  }
+
+  /** For a view that shows a column for Meetings only where there are any. */
+  askWhetherInUse = (): void => void this.isInUse();
 
   /** The Meeting of this item. Undefined until it is known, or when it is not one. */
   meetingOf = (itemId: string): TMeeting | undefined => this.read.get(itemId) ?? undefined;
@@ -41,7 +50,10 @@ export class MeetingRowsStore {
   saved = (meeting: TMeeting): void => {
     this.inUse = { answer: Promise.resolve(true), at: Date.now() };
     this.askedAt.set(meeting.item_id, Date.now());
-    runInAction(() => this.read.set(meeting.item_id, meeting));
+    runInAction(() => {
+      this.hasAny.set(true);
+      this.read.set(meeting.item_id, meeting);
+    });
   };
 
   /** Nothing is asked about rows while no project the reader can read has a Meeting. */
@@ -49,7 +61,10 @@ export class MeetingRowsStore {
     if (!this.inUse || Date.now() - this.inUse.at >= FRESH) {
       const answer = this.service
         .meta()
-        .then(({ in_use }) => in_use)
+        .then(({ in_use }) => {
+          runInAction(() => this.hasAny.set(in_use));
+          return in_use;
+        })
         .catch(() => {
           // Asked again with the next rows.
           this.inUse = undefined;

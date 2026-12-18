@@ -58,7 +58,9 @@ export const IssueModalProvider = observer(function IssueModalProvider(props: TI
         handleTemplateChange: () => Promise.resolve(),
         handleConvert: () => Promise.resolve(),
         handleCreateSubWorkItem: () => Promise.resolve(),
-        ...withMeeting(customFields, meeting), // ORGDESK-PATCH(W12, WM3)
+        // ORGDESK-PATCH(WM3) begin
+        ...withMeeting(customFields, meeting), // ORGDESK-PATCH(W12)
+        // ORGDESK-PATCH(WM3) end
       }}
     >
       <OrgdeskWindowMeetingProvider value={meeting}>{children}</OrgdeskWindowMeetingProvider> {/* ORGDESK-PATCH(WM3) */}

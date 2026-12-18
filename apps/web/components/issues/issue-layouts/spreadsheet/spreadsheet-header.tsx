@@ -18,6 +18,7 @@ import { SpreadsheetColumnsToggle } from "@/components/issues/spreadsheet-column
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { isFieldKey } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
 import { OrgdeskFieldHeader } from "@/orgdesk/components/field-columns/table-cell"; // ORGDESK-PATCH(W12)
+import { isMeetingColumn, OrgdeskMeetingHeader } from "@/orgdesk/meetings/table-column"; // ORGDESK-PATCH(WM5)
 import { SpreadsheetHeaderColumn } from "./spreadsheet-header-column";
 
 interface Props {
@@ -85,6 +86,8 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
           // ORGDESK-PATCH(W12) begin
           isFieldKey(property) ? (
             <OrgdeskFieldHeader key={property} fieldKey={property} />
+          ) : isMeetingColumn(property) ? ( // ORGDESK-PATCH(WM5)
+            <OrgdeskMeetingHeader key={property} />
           ) : (
             // ORGDESK-PATCH(W12) end
             <SpreadsheetHeaderColumn

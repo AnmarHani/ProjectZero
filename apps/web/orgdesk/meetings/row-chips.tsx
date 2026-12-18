@@ -24,13 +24,13 @@ const JOIN_PRIORITY = -1;
 const stay = (event: MouseEvent) => event.stopPropagation();
 
 /** The reader's time zone, as in the section. */
-const useZone = () => {
+export const useZone = () => {
   const { data: user } = useUser();
   return user?.user_timezone || "UTC";
 };
 
 /** The Meeting of an item that is drawn, once the rows of the screen were read together. */
-const useRowMeeting = (issueId: string): TMeeting | undefined => {
+export const useRowMeeting = (issueId: string): TMeeting | undefined => {
   const { meetingRows } = useOrgdesk();
   useEffect(() => meetingRows.want(issueId), [meetingRows, issueId]);
   return meetingRows.meetingOf(issueId);

@@ -14,6 +14,7 @@ import type { ReactNode } from "react"; // ORGDESK-PATCH(W12)
 import type { IIssueDisplayProperties } from "@plane/types";
 import { useFieldColumnOptions } from "@/orgdesk/components/field-columns/display-toggles"; // ORGDESK-PATCH(W12)
 import { isFieldKey } from "@/orgdesk/components/field-columns/keys"; // ORGDESK-PATCH(W12)
+import { isMeetingColumn } from "@/orgdesk/meetings/table-column"; // ORGDESK-PATCH(WM5)
 // local imports
 import { SpreadSheetPropertyIcon } from "./issue-layouts/utils";
 
@@ -46,6 +47,7 @@ export const SpreadsheetColumnsToggle = observer(function SpreadsheetColumnsTogg
   const options: TColumnOption[] = columns
     .filter((key) => key !== "estimate" || isEstimateEnabled)
     .filter((key) => !isFieldKey(key)) // ORGDESK-PATCH(W12)
+    .filter((key) => !isMeetingColumn(key)) // ORGDESK-PATCH(WM5)
     .map((key) => {
       const details = SPREADSHEET_PROPERTY_DETAILS[key];
       // Matches the column header, which names the sub-item count after the epic's work items.

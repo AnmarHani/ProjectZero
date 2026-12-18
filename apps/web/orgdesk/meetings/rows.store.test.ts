@@ -23,6 +23,7 @@ test("the rows of a screen are read together, and only Meetings have one", async
   store.want("task");
   await soon();
   assert.equal(meta.mock.callCount(), 1);
+  assert.equal(store.hasMeetings, true);
   assert.deepEqual(
     read.mock.calls.map(({ arguments: [ids] }) => ids.length),
     [200, 51]
@@ -41,8 +42,10 @@ test("nothing is read where the reader has no Meetings, until one is saved here"
   await soon();
   assert.equal(read.mock.callCount(), 0);
   assert.equal(store.meetingOf("m1"), undefined);
+  assert.equal(store.hasMeetings, false);
 
   store.saved(meetingOf("m2"));
+  assert.equal(store.hasMeetings, true);
   assert.equal(store.meetingOf("m2")?.item_id, "m2");
   store.want("m3");
   await soon();

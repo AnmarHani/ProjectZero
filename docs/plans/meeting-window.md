@@ -39,3 +39,4 @@
 - The column shows only when a project the reader can read has a Meeting (`meetings/meta/`), and only while "Due date" is shown: it goes and comes with the dates, so the column picker gets no row of its own.
 - The cell is only to be read, like "Created on". The time's tooltip gives both moments in full, and "Join" opens the link in a new tab without opening the row.
 - Patch WM5: `components/issues/issue-layouts/spreadsheet/spreadsheet-view.tsx` (the column in the list), `spreadsheet-header.tsx` (its head), `issue-column.tsx` (its cell) and `components/issues/spreadsheet-columns-toggle.tsx` (kept out of the picker).
+- Built as `orgdesk/meetings/table-column.tsx`, with the rule for where the column goes in `orgdesk/meetings/columns.ts` (tested in `columns.test.ts`). The rows store now also says whether the reader has any Meeting, which the column waits for before it shows.
