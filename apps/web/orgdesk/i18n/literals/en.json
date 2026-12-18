@@ -40,6 +40,7 @@
   "Authentication required to accept project invitation": "Authentication required to accept project invitation",
   "Authentication required to accept workspace invitation": "Authentication required to accept workspace invitation",
   "Backlog": "Backlog",
+  "Blocked": "Blocked",
   "Both name and slug are required": "Both name and slug are required",
   "Both segment and x axis cannot be same and segment should be valid": "Both segment and x axis cannot be same and segment should be valid",
   "Both start date and end date are either required or are to be null": "Both start date and end date are either required or are to be null",

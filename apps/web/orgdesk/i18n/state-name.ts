@@ -11,6 +11,7 @@ const STANDARD = new Map([
   ["Backlog", "الأعمال المتراكمة"],
   ["Todo", "للتنفيذ"],
   ["In Progress", "قيد التنفيذ"],
+  ["Blocked", "معطّل"],
   ["Done", "مكتمل"],
   ["Cancelled", "ملغى"],
   ["Triage", "الفرز"],

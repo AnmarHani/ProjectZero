@@ -77,6 +77,7 @@ export const ModuleAnalyticsProgress = observer(function ModuleAnalyticsProgress
       unstarted:
         plotType === "points" ? moduleDetails?.unstarted_estimate_points || 0 : moduleDetails?.unstarted_issues || 0,
       started: plotType === "points" ? moduleDetails?.started_estimate_points || 0 : moduleDetails?.started_issues || 0,
+      blocked: 0, // ORGDESK-PATCH(WS1): counted in started, as Plane counts it
       completed:
         plotType === "points" ? moduleDetails?.completed_estimate_points || 0 : moduleDetails?.completed_issues || 0,
       cancelled:

@@ -40,6 +40,7 @@
   "Authentication required to accept project invitation": "يلزم تسجيل الدخول لقبول الدعوة إلى المشروع",
   "Authentication required to accept workspace invitation": "يلزم تسجيل الدخول لقبول الدعوة إلى المؤسسة",
   "Backlog": "الأعمال المتراكمة",
+  "Blocked": "معطّل",
   "Both name and slug are required": "الاسم والمعرّف مطلوبان",
   "Both segment and x axis cannot be same and segment should be valid": "يجب أن يختلف التقسيم عن المحور الأفقي وأن يكون صالحًا",
   "Both start date and end date are either required or are to be null": "يلزم تحديد تاريخ البدء وتاريخ الانتهاء معًا، أو ترك كليهما فارغًا",

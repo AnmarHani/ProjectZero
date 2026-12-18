@@ -18,6 +18,7 @@ const STATE_GROUP_COLOR_CLASS: Record<TStateGroups, string> = {
   backlog: "text-icon-states-backlog",
   unstarted: "text-icon-states-unstarted",
   started: "text-icon-states-started",
+  blocked: "text-icon-states-started", // ORGDESK-PATCH(WS1): Plane counts blocked work as started here
   completed: "text-icon-states-completed",
   cancelled: "text-icon-states-cancelled",
 };
