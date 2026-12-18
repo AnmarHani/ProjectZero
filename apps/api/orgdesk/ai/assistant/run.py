@@ -4,7 +4,7 @@
 on the screen. `docs/design.md` 11.13, "Running once" and "Audit".
 
 A step runs in its own transaction, and the row of the step is written first. The row is unique, so a second Confirm,
-or one sent again after a broken connection, finds it and answers with what was done. A refusal rolls the step back,
+or one sent again after the network failed, finds it and answers with what was done. A refusal rolls the step back,
 row included, so that it can be corrected and confirmed again.
 """
 
@@ -18,15 +18,13 @@ from django.utils import timezone
 from django.utils.html import format_html_join
 
 from orgdesk.ai import config
-from orgdesk.ai.assistant import actions, meta, recheck, seal
+from orgdesk.ai.assistant import actions, meta, recheck, seal, sight
 from orgdesk.ai.run_models import Run, RunStep
 from orgdesk.core import audit, i18n, jobs
 from orgdesk.core.after_commit import tasks_after_commit
 from orgdesk.core.errors import Conflict, Invalid, NotFound
-from orgdesk.org import access
 from orgdesk.org.gate import inner
 from orgdesk.org.workspace import the_workspace
-from plane.db.models import Issue, Project, State
 
 logger = logging.getLogger("orgdesk.ai")
 
@@ -141,7 +139,7 @@ def _step(request, held, n, action, corrected, anyway, done):
 
 def _do(request, row, action, corrected, anyway, done):
     user, n = request.user, row.n
-    kind, fields = _confirmed(action, corrected)
+    kind, fields = _confirmed(user, action, corrected)
     code, names = recheck.check(user, kind, fields)
     if code:
         return _result(user, n, "failed", code, fields=names)
@@ -176,13 +174,13 @@ def _is_done(held, n, done):
     return n in done or RunStep.objects.filter(run=held, n=n).exists()
 
 
-def _confirmed(action, corrected):
+def _confirmed(user, action, corrected):
     """The kind and the fields that run. "Create in" can turn a new work item into a personal task and back."""
     kind, fields = action["kind"], {**action["fields"], **corrected}
     if kind in CREATES and "project_id" in corrected:
         kind = "item.create" if corrected["project_id"] else "personal.create"
     if kind != action["kind"]:
-        fields = _moved(kind, fields)
+        fields = _moved(user, kind, fields)
     return kind, {name: value for name, value in fields.items() if value is not None}
 
 
@@ -190,26 +188,26 @@ def _confirmed(action, corrected):
 TWINS = {"description": "notes", "target_date": "due_on"}
 
 
-def _moved(kind, fields):
+def _moved(user, kind, fields):
     """The fields of the other kind of new task. What it has no field for is left behind; the person sees it.
 
     A name that neither kind knows stays, so that the check refuses it."""
     known = {name for each in CREATES for name in actions.KINDS[each]}
-    return _of(kind, fields) | {name: value for name, value in fields.items() if name not in known}
+    return _of(user, kind, fields) | {name: value for name, value in fields.items() if name not in known}
 
 
-def _of(kind, fields):
+def _of(user, kind, fields):
     if kind == "personal.create":
         for item_name, own in TWINS.items():
             fields.setdefault(own, fields.get(item_name))
         if state := fields.get("state_id"):
-            fields.setdefault("done", State.objects.filter(id=state, group="completed").exists())
+            fields.setdefault("done", sight.is_finished(user, state))
         return {name: fields.get(name) for name in actions.KINDS[kind]}
     for item_name, own in TWINS.items():
         fields.setdefault(item_name, fields.get(own))
     if fields.get("done") and not fields.get("state_id"):
-        finished = State.objects.filter(project_id=fields["project_id"], group="completed").order_by("sequence")
-        fields["state_id"] = next((str(id) for id in finished.values_list("id", flat=True)[:1]), None)
+        finished = sight.first_finished(user, fields["project_id"])
+        fields["state_id"] = finished and str(finished)
     return {name: fields.get(name) for name in actions.KINDS[kind]}
 
 
@@ -269,13 +267,11 @@ def _shown(user, thing):
     if thing.kind == "personal":
         link = f"/{slug}/profile/{user.id}/personal-tasks"
         return {"kind": "personal", "id": thing.id and str(thing.id), "ref": None, "link": link}
-    projects, _ = access.readable(user.id)
-    found = Issue.objects.filter(id=thing.id, project__in=projects.filter(archived_at=None)).select_related("project")
-    issue = found.first()
-    if not issue:
+    found = sight.item_ref(user, thing.id)
+    if not found:
         return None
-    ref = f"{issue.project.identifier}-{issue.sequence_id}"
-    return {"kind": "item", "id": str(issue.id), "ref": ref, "link": f"/{slug}/browse/{ref}/"}
+    issue_id, ref = found
+    return {"kind": "item", "id": str(issue_id), "ref": ref, "link": f"/{slug}/browse/{ref}/"}
 
 
 # The actions
@@ -286,8 +282,8 @@ def _paragraphs(text):
 
 
 def _create_item(request, fields, done):
-    project = Project.objects.get(id=fields["project_id"])
-    base = f"/api/workspaces/{the_workspace().slug}/projects/{project.id}/"
+    project_id = uuid.UUID(str(fields["project_id"]))
+    base = f"/api/workspaces/{the_workspace().slug}/projects/{project_id}/"
     sent = {"name": fields["title"]}
     if text := fields.get("description"):
         sent["description_html"] = _paragraphs(text)
@@ -299,7 +295,7 @@ def _create_item(request, fields, done):
         call(request, "POST", f"{base}cycles/{cycle}/cycle-issues/", {"issues": [created["id"]]})
     if modules := fields.get("module_ids"):
         call(request, "POST", f"{base}issues/{created['id']}/modules/", {"modules": modules, "removed_modules": []})
-    return Thing("item", uuid.UUID(str(created["id"])), project.id)
+    return Thing("item", uuid.UUID(str(created["id"])), project_id)
 
 
 def _create_personal(request, fields, done):

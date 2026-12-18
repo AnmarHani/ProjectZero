@@ -11,7 +11,6 @@ from datetime import date
 
 from orgdesk.ai import prompts
 from orgdesk.ai.assistant import actions, plan, sight
-from plane.db.models import Cycle, Module
 
 PRIORITIES = {*prompts.PRIORITIES, "none"}
 TEXTS = {"title": plan.TITLE_LENGTH, "description": plan.NOTES_LENGTH, "notes": plan.NOTES_LENGTH}
@@ -36,7 +35,7 @@ def check(user, kind, fields):
         return "not_found", ["project_id"]
     if not sight.can_add(user, project_id):
         return "no_right", ["project_id"]
-    wrong = _not_in(project, fields)
+    wrong = _not_in(user, project, fields)
     return ("invalid", sorted(wrong)) if wrong else (None, [])
 
 
@@ -71,7 +70,7 @@ def _is_id(value):
         return False
 
 
-def _not_in(project, fields):
+def _not_in(user, project, fields):
     """The fields that name something the project does not have, or that the person cannot see there."""
     has = {
         "state_id": {str(state["id"]) for state in project.states},
@@ -80,10 +79,10 @@ def _not_in(project, fields):
     }
     wrong = {name for name, ids in has.items() if not set(_listed(fields.get(name))) <= ids}
     if cycle := fields.get("cycle_id"):
-        if not Cycle.objects.filter(id=cycle, project_id=project.id, archived_at=None).exists():
+        if not sight.has_cycle(user, project.id, cycle):
             wrong.add("cycle_id")
     if modules := fields.get("module_ids"):
-        if Module.objects.filter(id__in=modules, project_id=project.id, archived_at=None).count() != len(modules):
+        if not sight.has_modules(user, project.id, modules):
             wrong.add("module_ids")
     return wrong
 

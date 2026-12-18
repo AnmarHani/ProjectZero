@@ -140,6 +140,32 @@ def project(user, id):
     )
 
 
+# What a confirmed step of a plan needs to know of a project that the person reads through a role
+
+
+def is_finished(user, state_id):
+    """Whether the state belongs to the finished group."""
+    return State.objects.filter(id=state_id, project__in=_projects(user), group=StateGroup.COMPLETED).exists()
+
+
+def first_finished(user, project_id):
+    """The ID of the first state of the finished group of the project, or None."""
+    found = State.objects.filter(project_id=project_id, project__in=_projects(user), group=StateGroup.COMPLETED)
+    return next(iter(found.order_by("sequence").values_list("id", flat=True)[:1]), None)
+
+
+def has_cycle(user, project_id, id):
+    """Whether the cycle is one of the project's and not archived."""
+    cycles = Cycle.objects.filter(id=id, project_id=project_id, project__in=_projects(user), archived_at=None)
+    return cycles.exists()
+
+
+def has_modules(user, project_id, ids):
+    """Whether every module is one of the project's and not archived."""
+    modules = Module.objects.filter(id__in=ids, project_id=project_id, project__in=_projects(user), archived_at=None)
+    return modules.count() == len(ids)
+
+
 def _named(kind, rows, *columns):
     things = list(rows.values("id", "name", *columns))
     arabic = second_names.read(kind, [thing["id"] for thing in things])
@@ -161,6 +187,12 @@ def item(user, id):
         return None
     comments = IssueComment.objects.filter(issue=found).order_by("-created_at").values_list("comment_html", flat=True)
     return Item(found.name, from_html(found.description_html), [text for text in map(from_html, comments) if text])
+
+
+def item_ref(user, id):
+    """`(ID, code)` of a work item, such as WEB-12, or None when the person cannot open it now."""
+    found = Issue.objects.filter(id=id, project__in=_projects(user)).select_related("project").first()
+    return found and (found.id, f"{found.project.identifier}-{found.sequence_id}")
 
 
 def place(user, what, id, period=None):

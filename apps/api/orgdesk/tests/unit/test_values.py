@@ -314,4 +314,6 @@ def test_a_project_is_deleted_with_its_fields_and_values(project, item):
 def test_one_module_reads_and_writes_values():
     ours = Path(orgdesk.__file__).parent
     files = [path.relative_to(ours) for path in ours.rglob("*.py") if "Value.objects" in path.read_text()]
-    assert [str(path) for path in files if path.parts[0] != "tests"] == ["items/values.py"]
+    found = sorted(str(path) for path in files if path.parts[0] != "tests")
+    # The seed of the load test writes made-up values in bulk, only in its own projects (TK-078).
+    assert found == ["items/load_seed.py", "items/values.py"]

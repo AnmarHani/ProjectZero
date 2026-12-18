@@ -13,6 +13,8 @@ pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-34.27")]
 
 FOLDER = Path(assistant.__file__).parent
 CONTENT = ("plane.db", "orgdesk.req", "orgdesk.items", "orgdesk.org.access")
+# What `run` writes about a plan that was confirmed (`orgdesk.ai.run_models`), never a thing of the person.
+OWN_RECORDS = ("Run.objects", "RunStep.objects")
 
 
 def imported(source):
@@ -54,8 +56,11 @@ def test_what_is_free():
 def test_only_one_module_reads_content():
     found = {path.stem for path in FOLDER.rglob("*.py") if reads_content(path.read_text())}
     assert found == {"sight"}
-    # Other ways to the same rows.
+    # Other ways to the same rows. The assistant's own record of a confirmed plan is not content.
     for path in FOLDER.rglob("*.py"):
         if path.stem != "sight":
+            text = path.read_text()
+            for own in OWN_RECORDS:
+                text = text.replace(own, "")
             for way in ("get_model", "import_module", "__import__", "connection", ".objects"):
-                assert way not in path.read_text(), f"{path.name}: {way}"
+                assert way not in text, f"{path.name}: {way}"
