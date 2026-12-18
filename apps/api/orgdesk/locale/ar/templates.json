@@ -100,5 +100,18 @@
   "notice.finished_text_failed": "الصفوف التي أُنشئت: {done} من {total}. الصفوف التي فشلت: {failed}. يمكنك تصحيحها وإنشاؤها مرة أخرى.",
   "notice.finished_text_stopped": "توقف الاستخدام بعد {done} من {total} صفوف. لم يُنشأ شيء ناقصًا. يمكنك إنشاء الباقي مرة أخرى.",
   "run_error.stopped": "توقف الاستخدام قبل إنشاء هذا الصف، لذلك لم يُنشأ منه شيء. يمكنك إنشاؤه مرة أخرى.",
-  "too_many_ids": "اسأل عن {limit} عنصر عمل ودورة ومشروع على الأكثر في المرة الواحدة."
+  "too_many_ids": "اسأل عن {limit} عنصر عمل ودورة ومشروع على الأكثر في المرة الواحدة.",
+  "cannot_save_as_template": "لا يمكن حفظ هذا قالبًا إلا لمن يستطيع إضافة عناصر عمل في هذا المشروع.",
+  "too_many_to_save": "يمكن للقالب أن يحمل {limit} عنصر عمل على الأكثر. احفظ جزءًا أصغر، مثل أحد عناصره الفرعية.",
+  "project_save_later": "لا يمكن حفظ المشاريع قوالب بعد. يمكن حفظ عناصر العمل والدورات.",
+  "saved_without.assignees": "المكلَّفون: {count}.",
+  "saved_without.mentions": "إشارات إلى أشخاص في الأوصاف: {count}.",
+  "saved_without.pictures": "صور في الأوصاف: {count}.",
+  "saved_without.embedded_items": "عناصر عمل مضمّنة في الأوصاف: {count}.",
+  "saved_without.files": "ملفات في الأوصاف: {count}.",
+  "saved_without.relations": "علاقات لا تُحفظ: {count}.",
+  "saved_without.restricted_values": "قيم حقول لا يراها إلا بعض الأدوار: {count}.",
+  "saved_without.people_files_relations": "قيم حقول الأشخاص والملفات والعلاقات: {count}.",
+  "saved_without.deeper_items": "عناصر فرعية أعمق من {levels} مستويات: {count}.",
+  "saved_without.never": "لا تُحفظ أبدًا التعليقات والملفات والروابط والسجل والمتابعون والتفاعلات والوقت المسجّل."
 }

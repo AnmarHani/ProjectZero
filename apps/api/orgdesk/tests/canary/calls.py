@@ -154,6 +154,7 @@ QUERIES = {
     "api/od/audit/": _AUDIT,
     "api/od/templates/": ["project={project}", "origin=shared", "q=CANARY"],
     "api/od/templates/<uuid:template_id>/": ["version=1"],
+    "api/od/templates/from/": ["preview=1"],
     "api/od/audit/export/": _AUDIT,
 }
 _EXPORT_COLUMNS = [
@@ -213,6 +214,11 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    # Without a name, so that only the preview saves nothing and answers.
+    "POST api/od/templates/from/": [
+        {"source": {"kind": "work_item", "id": "{issue}"}, "people_as_variables": True, "name": {"en": ""}},
+        {"source": {"kind": "cycle", "id": "{cycle}"}, "name": {"en": ""}},
+    ],
     "POST api/od/made-from/read/": [
         {
             "work_items": ["{issue}", "{other.issue}"],
@@ -318,7 +324,8 @@ COUNT_ROUTES = {
     },
     ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
     ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
-    ("emergency_access", "POST api/od/made-from/read/"): "FR-04.11: who made that item from a template, not the template",
+    ("emergency_access", "POST api/od/made-from/read/"): "FR-04.11: who made that item from a template, not which",
+    ("emergency_access", "POST api/od/templates/from/"): "FR-04.11: they may read that item, not save it as a template",
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,

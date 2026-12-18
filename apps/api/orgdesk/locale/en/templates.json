@@ -100,5 +100,18 @@
   "notice.finished_text_failed": "Rows made: {done} of {total}. Rows that failed: {failed}. You can correct them and make them again.",
   "notice.finished_text_stopped": "The run stopped after {done} of {total} rows. Nothing is half made. You can make the rest again.",
   "run_error.stopped": "The run stopped before this row was made, so nothing of it was made. You can make it again.",
-  "too_many_ids": "Ask about at most {limit} work items, cycles and projects at a time."
+  "too_many_ids": "Ask about at most {limit} work items, cycles and projects at a time.",
+  "cannot_save_as_template": "Only people who can add work items in this project can save this as a template.",
+  "too_many_to_save": "A template can hold at most {limit} work items. Save a smaller part, such as one of its sub-items.",
+  "project_save_later": "Projects cannot be saved as a template yet. Work items and cycles can.",
+  "saved_without.assignees": "Assignees: {count}.",
+  "saved_without.mentions": "Mentions of people in descriptions: {count}.",
+  "saved_without.pictures": "Pictures in descriptions: {count}.",
+  "saved_without.embedded_items": "Work items embedded in descriptions: {count}.",
+  "saved_without.files": "Files in descriptions: {count}.",
+  "saved_without.relations": "Relations that are not kept: {count}.",
+  "saved_without.restricted_values": "Values of fields that only some roles may see: {count}.",
+  "saved_without.people_files_relations": "Values of person, file and relation fields: {count}.",
+  "saved_without.deeper_items": "Sub-items more than {levels} levels deep: {count}.",
+  "saved_without.never": "Comments, files, links, history, followers, reactions and logged time are never saved."
 }

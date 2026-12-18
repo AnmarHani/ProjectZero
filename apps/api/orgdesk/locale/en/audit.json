@@ -341,5 +341,7 @@
   "action.template.run_undone": "Template run taken back",
   "sentence.template.run_undone": "{actor} took back what a template made.",
   "key.organization": "The whole organization",
-  "key.folders": "Folders"
+  "key.folders": "Folders",
+  "action.template.saved_from": "Template saved from work",
+  "sentence.template.saved_from": "{actor} saved a work item or a cycle as a template."
 }

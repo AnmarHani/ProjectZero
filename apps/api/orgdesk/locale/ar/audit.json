@@ -341,5 +341,7 @@
   "action.template.run_undone": "التراجع عن استخدام قالب",
   "sentence.template.run_undone": "{actor}: التراجع عما أنشأه قالب.",
   "key.organization": "المؤسسة كلها",
-  "key.folders": "المجلدات"
+  "key.folders": "المجلدات",
+  "action.template.saved_from": "حُفظ قالب من عمل",
+  "sentence.template.saved_from": "حفظ {actor} عنصر عمل أو دورة قالبًا."
 }

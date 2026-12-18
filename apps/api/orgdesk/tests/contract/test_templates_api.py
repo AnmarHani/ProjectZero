@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 import uuid
+from datetime import UTC, date, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -8,7 +9,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.org import changes, departments, teams
+from orgdesk.items import values
+from orgdesk.items.field_models import Field, FieldRole
+from orgdesk.org import changes, departments, roles, teams
 from orgdesk.org.access import usage
 from orgdesk.org.models import Folder, ProjectPlace
 from orgdesk.proj.template_models import Template, TemplateVersion
@@ -24,6 +27,7 @@ from plane.db.models import (
     Issue,
     IssueAssignee,
     IssueComment,
+    IssueLabel,
     IssueRelation,
     Label,
     Notification,
@@ -1092,3 +1096,159 @@ def test_what_a_work_item_was_made_from_is_told_to_whoever_can_open_it(org):
     many = {"work_items": [str(uuid.uuid4())] * 201}
     assert refusal(org.call["Lina"]("POST", "made-from/read/", many)) == (422, "too_many_ids")
 
+
+def portal(org):
+    """In Intranet: "Launch the portal" with two sub-items that Lina works on, the second blocked by the first, a
+    relation to an item outside it and one to an item of Daily checks, a field anyone sees, one only for managers and a
+    person field."""
+    project = org.intranet
+    doing = State.objects.create(name="Doing", project=project, group="started", color="#000")
+    web = Label.objects.create(name="Web", project=project, color="#336699")
+    top = Issue.objects.create(
+        name="Launch the {{portal}}",
+        project=project,
+        state=doing,
+        priority="high",
+        start_date=date(2027, 3, 1),
+        target_date=date(2027, 3, 10),
+        description_html='<p>Ask <mention-component entity_identifier="x"></mention-component> to look.</p>'
+        '<image-component src="a.png"></image-component><p>Then ship.</p>',
+    )
+    design = Issue.objects.create(
+        name="Design pages", project=project, parent=top, start_date=date(2027, 3, 2), target_date=date(2027, 3, 4)
+    )
+    build = Issue.objects.create(name="Build pages", project=project, parent=top, target_date=date(2027, 3, 8))
+    IssueLabel.objects.create(issue=top, label=web, project=project, workspace=project.workspace)
+    for item, person in ((top, org.Lina), (top, org.Sara), (design, org.Lina)):
+        IssueAssignee.objects.create(issue=item, assignee=person, project=project, workspace=project.workspace)
+    outside = Issue.objects.create(name="Old site", project=project)
+    secret = Issue.objects.create(name="Secret check", project=org.checks)
+    for one, other, kind in (
+        (build, design, "blocked_by"),
+        (top, outside, "relates_to"),
+        (design, secret, "relates_to"),
+    ):
+        IssueRelation.objects.create(
+            issue=one, related_issue=other, relation_type=kind, project=project, workspace=project.workspace
+        )
+    IssueComment.objects.create(issue=top, comment_html="<p>Who has the keys?</p>", project=project)
+    fields = {
+        name: Field.objects.create(scope_type="project", project=project, type=type, name_en=name)
+        for name, type in (("Area", "text"), ("Cost", "number"), ("Owner", "person"))
+    }
+    FieldRole.objects.create(field=fields["Cost"], role=roles.builtin("project_manager"), can_view=True)
+    for name, raw in (("Area", "Public site"), ("Cost", "1200"), ("Owner", str(org.Lina.id))):
+        question = {"field_id": str(fields[name].id), "type": fields[name].type, "required": False}
+        values.set(top.id, {question["field_id"]: raw}, [question], check_required=False)
+    return SimpleNamespace(top=top, design=design, build=build, fields=fields)
+
+
+def saved(org, person, source, preview=False, **body):
+    address = "templates/from/?preview=1" if preview else "templates/from/"
+    return org.call[person]("POST", address, {"source": source, **body})
+
+
+def test_saving_a_work_item_keeps_its_shape_and_nobody_by_name(org):
+    it = portal(org)
+    source = {"kind": "work_item", "id": str(it.top.id)}
+    look = saved(org, "Sara", source, preview=True)
+    assert look.status_code == 200, look.json()
+    assert look.json()["counts"] == {"variables": 0, "items": 3, "links": 1, "cycles": 0, "modules": 0}
+    assert {one["what"]: one["count"] for one in look.json()["left_out"]} == {
+        "assignees": 3,
+        "mentions": 1,
+        "pictures": 1,
+        "relations": 1,
+        "people_files_relations": 1,
+    }
+    assert look.json()["left_out"][0]["label"] == "Assignees: 3."
+    assert "never saved" in look.json()["never_saved"]
+    assert Template.objects.count() == 0
+    # A manager also sees the field that is only for managers, and its value is left out too.
+    managed = saved(org, "Omar", source, preview=True).json()["left_out"]
+    assert {"what": "restricted_values", "count": 1} in [{k: one[k] for k in ("what", "count")} for one in managed]
+
+    found = saved(org, "Sara", source, people_as_variables=True)
+    assert found.status_code == 201, found.json()
+    template = found.json()
+    assert template["name"]["label"] == "Launch the {{portal}}" and template["kind"] == "work_item"
+    assert [one["what"] for one in template["left_out"]] == [
+        "mentions",
+        "pictures",
+        "relations",
+        "people_files_relations",
+    ]
+    payload = template["payload"]
+    assert payload["variables"] == [
+        {"key": "person_1", "type": "person", "name": {"en": "Person 1", "ar": "الشخص 1"}},
+        {"key": "person_2", "type": "person", "name": {"en": "Person 2", "ar": "الشخص 2"}},
+    ]
+    top, design, build = payload["items"]
+    assert top == {
+        "n": 1,
+        "title": "Launch the { {portal}}",
+        "description_html": "<p>Ask  to look.</p><p>Then ship.</p>",
+        "state": {"name": "Doing", "group": "started"},
+        "priority": "high",
+        "labels": [{"name": "Web", "color": "#336699"}],
+        "start": "START",
+        "due": "START + 9",
+        "assignees": [{"var": "person_1"}, {"var": "person_2"}],
+        "fields": {str(it.fields["Area"].id): "Public site"},
+    }
+    assert (design["parent"], design["start"], design["due"], design["assignees"]) == (
+        1,
+        "START + 1",
+        "START + 3",
+        [{"var": "person_1"}],
+    )
+    assert (build["parent"], build.get("start"), build["due"], "assignees" in build) == (1, None, "START + 7", False)
+    assert payload["links"] == [{"from": 2, "to": 3, "type": "FS"}]
+    row = Template.objects.get(id=template["id"])
+    assert (row.owner_id, row.source_kind, row.source_project_id, row.current_version.number) == (
+        org.Sara.id,
+        "work_item",
+        org.intranet.id,
+        1,
+    )
+    assert not row.places.exists() and row.audience_id is None
+    entry = AuditEntry.objects.get(action="template.saved_from")
+    assert entry.after == {"source_kind": "work_item", "items": 3}
+    # Nobody else finds the new template, and a template saved from it makes the same tree again.
+    assert listed(org, "Lina") == []
+    made_again = used(org, template, [{"start": "2027-05-03", "values": {"person_1": str(org.Lina.id)}}])
+    assert made_again.status_code == 201, made_again.json()
+    copy = Issue.issue_objects.get(name="Launch the { {portal}}")
+    assert (str(copy.start_date), str(copy.target_date)) == ("2027-05-03", "2027-05-12")
+
+
+def test_saving_needs_the_right_to_add_work_items_and_a_source_one_can_open(org):
+    it = portal(org)
+    source = {"kind": "work_item", "id": str(it.top.id)}
+    give(org.Zaid, "viewer", {"project": org.intranet.id})
+    assert refusal(saved(org, "Zaid", source, preview=True)) == (403, "cannot_save_as_template")
+    for person in ("Dana", "Adam"):
+        assert refusal(saved(org, person, source)) == (404, "not_found")
+    assert refusal(saved(org, "Sara", {"kind": "work_item", "id": str(uuid.uuid4())})) == (404, "not_found")
+    assert refusal(saved(org, "Omar", {"kind": "project", "id": str(org.intranet.id)})) == (409, "not_available_yet")
+    assert refusal(saved(org, "Sara", source, name={"en": " ", "ar": ""})) == (422, "invalid_template")
+    assert Template.objects.count() == 0
+
+
+def test_saving_a_cycle_keeps_its_work_items_and_dates_as_distances(org):
+    it = portal(org)
+    week = {"start_date": datetime(2027, 2, 26, tzinfo=UTC), "end_date": datetime(2027, 3, 11, tzinfo=UTC)}
+    sprint = Cycle.objects.create(name="Sprint 4", project=org.intranet, owned_by=org.Omar, **week)
+    for item in (it.build, it.design):
+        CycleIssue.objects.create(cycle=sprint, issue=item, project=org.intranet, workspace=org.intranet.workspace)
+    found = saved(org, "Omar", {"kind": "cycle", "id": str(sprint.id)}, name={"en": "Sprint", "ar": "دورة"})
+    assert found.status_code == 201, found.json()
+    payload = found.json()["payload"]
+    assert payload["cycles"] == [{"n": 1, "name": "Sprint 4", "start": "START", "end": "START + 13"}]
+    assert [(one["title"], one.get("start"), one["due"], one["cycle"]) for one in payload["items"]] == [
+        ("Design pages", "START + 4", "START + 6", 1),
+        ("Build pages", None, "START + 10", 1),
+    ]
+    assert payload["links"] == [{"from": 1, "to": 2, "type": "FS"}]
+    assert found.json()["name"]["label"] == "Sprint"
+    assert refusal(saved(org, "Dana", {"kind": "cycle", "id": str(sprint.id)})) == (404, "not_found")
