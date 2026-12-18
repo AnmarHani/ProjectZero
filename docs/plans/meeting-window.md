@@ -15,3 +15,15 @@
 - A draft has no Meeting: Plane's drafts are another table. "Create more" keeps "Meeting" chosen and empties the block.
 - Patch WM3: `components/issues/issue-modal/provider.tsx` (the block's state and its check and save beside the custom fields') and `form.tsx` (title, switch, block).
 - Built as `orgdesk/meetings/window-meeting.tsx`, with the inputs in `orgdesk/meetings/inputs.tsx` for both forms. Propel has no segmented control, so the switch is its contained tabs, as the language switch of the request type builder. One line is not in the design's table and was added: "What to create", the switch's name for screen readers.
+
+## TK-445: a Meeting on the rows of a list, a board and the calendar
+
+| Ticket | What | FR | Needs | Branch |
+|---|---|---|---|---|
+| TK-445 | The time and "Join" chips on list rows and board cards; the start time in a calendar block | FR-33.2 | TK-440 | `feat/tk-445-meeting-rows` |
+
+- List rows and board cards get a chip "10:00 to 10:30" after Plane's own, in the reader's time zone, and "Join" when the Meeting has a link. The time chip is the last chip to collapse when a row is narrow; "Join" comes after it.
+- A calendar block shows the start time before the title.
+- The rows of one screen ask together, at most 200 at a time, and only when a project the reader can read has a Meeting (`meetings/meta/`). A Meeting saved in its section or made in the New work item window shows on its row at once.
+- The table layout is left for a later ticket: a chip there needs a column of its own.
+- Patch WM4: `components/issues/issue-layouts/properties/all-properties.tsx` and `components/issues/issue-layouts/calendar/issue-block.tsx`.
