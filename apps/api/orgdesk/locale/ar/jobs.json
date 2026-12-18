@@ -15,6 +15,7 @@
   "kind.items.recalculate": "نتائج المعادلات في عناصر العمل الأم",
   "kind.items.formula_changed": "نتائج المعادلات بعد تغيير معادلة",
   "kind.items.formulas_today": "التحديث الليلي للمعادلات التي تستخدم تاريخ اليوم",
+  "kind.templates.run": "تشغيل قالب",
   "kind.org.person_left": "متابعة بعد تعطيل حساب",
   "kind.emergency_access.expire": "انتهاء وصول طارئ",
   "kind.meetings.tick": "صيانة الاجتماعات",

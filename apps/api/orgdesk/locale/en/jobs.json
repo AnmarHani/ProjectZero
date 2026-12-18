@@ -15,6 +15,7 @@
   "kind.items.recalculate": "Formula results of parent work items",
   "kind.items.formula_changed": "Formula results after a formula changed",
   "kind.items.formulas_today": "Nightly update of formulas that use today's date",
+  "kind.templates.run": "Running a template",
   "kind.org.person_left": "Follow-up to a deactivation",
   "kind.emergency_access.expire": "End of an emergency access",
   "kind.meetings.tick": "Upkeep of meetings",
