@@ -182,7 +182,8 @@ class TestTheTable:
 
     def test_nobody_hears_of_a_draft(self, desk):  # noqa: F811
         service.cancel(desk.sara, write(desk.sara, desk.laptop).pk)
-        assert (news(), Job.objects.count()) == (set(), 0)
+        # Only the change trigger's own reports (TK-307), which reach no person.
+        assert (news(), Job.objects.exclude(kind="items.changed").count()) == (set(), 0)
 
 
 class TestAComment:
