@@ -201,6 +201,9 @@ _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and 
 _USES_OF_A_TEAM = (
     "Whoever manages teams sees in how many closed places one is used, because that keeps it from deletion"
 )
+_CONFERS_MORE = (
+    "FR-04.14: who decides about a team's requests to join learns that it gives more than they hold, not what or where"
+)
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
 _MAY_ASK = "They may send the request type"
@@ -241,6 +244,9 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
     ("manager_of_department_a", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
     ("manager_of_department_a", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
+    ("manager_of_department_a", "POST api/od/teams/<uuid:team_id>/join-requests/<uuid:join_id>/approve/"): (
+        _CONFERS_MORE
+    ),
     ("project_manager", "POST api/od/grants/"): "They may give it, and each new grant has another ID",
     ("requester", "POST api/od/requests/"): _MAY_ASK,
     ("resolver", "POST api/od/requests/"): _MAY_ASK,
