@@ -4,7 +4,7 @@ description: Requirements for an internal project management and request platfor
 project: ClickUp
 type: spec
 status: validated
-version: 2.1
+version: 2.2
 ---
 
 # Software requirements
@@ -36,7 +36,7 @@ Clients do not use the system. They receive PDFs.
 
 ## 3. Scope
 
-**In:** the 38 features in section 5.
+**In:** the 39 features in section 5.
 
 **Out, unless you decide otherwise:**
 - Client logins and live client links
@@ -79,7 +79,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-17](specs/FR-17-automation.md) | Automation rules | Should | M4 |
 | [FR-18](specs/FR-18-help-ratings.md) | Help links and ratings | Should | M3 |
 | [FR-19](specs/FR-19-formulas.md) | Formulas | Must | M4 |
-| [FR-20](specs/FR-20-dashboards.md) | Dashboards | Must | M4 |
+| [FR-20](specs/FR-20-dashboards.md) | Dashboards | Must | M4; PDF now |
 | [FR-21](specs/FR-21-clients.md) | Clients | Must | M5 |
 | [FR-22](specs/FR-22-gantt.md) | Gantt planning | Must | M5 |
 | [FR-23](specs/FR-23-pdf.md) | PDF reports | Must | M5 |
@@ -87,7 +87,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-25](specs/FR-25-time-tracking.md) | Time tracking | Should | M6 |
 | [FR-26](specs/FR-26-workload.md) | Workload view | Should | M6 |
 | [FR-27](specs/FR-27-budgets-health.md) | Budgets and project health | Should | M6 |
-| [FR-28](specs/FR-28-csv.md) | CSV import and export | Should | M5 |
+| [FR-28](specs/FR-28-csv.md) | CSV and Excel import and export | Should | M5; Excel export now |
 | [FR-29](specs/FR-29-personal-tasks.md) | Personal tasks | Should | M2 |
 | [FR-30](specs/FR-30-email-delivery.md) | Email delivery through an SMTP relay | Must | M1 |
 | [FR-31](specs/FR-31-ai-server.md) | Our own AI server for writing help | Should | M1 |
@@ -98,6 +98,7 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | [FR-36](specs/FR-36-places.md) | One tree of places: folders, lists and moving | Must | M2 |
 | [FR-37](specs/FR-37-status-sets.md) | Status groups with Blocked, status sets, and what adds up from the organization to a project | Must | M2 |
 | [FR-38](specs/FR-38-team-work.md) | Work given to a team: take it, join it | Must | M2 |
+| [FR-39](specs/FR-39-department-home.md) | A home page for each department, with quick links and pinned documents (**proposed**) | Should | M2 |
 
 ## 6. Milestones
 
@@ -113,6 +114,8 @@ Priorities: **Must** for its milestone to ship; **Should** is important but can 
 | **M7** More sign-in | OpenID Connect and SAML in FR-05 | Google, OpenID and SAML all open the same account |
 
 **The structure is built in slices (version 2.0)**, each usable when it is done: words and the tree in the sidebar; teams; the one access rule with "People and roles" and moving; approval steps with alternative and time target, and the department's Requests page; work given to a team; status sets and Blocked; lists; the Dashboards page (with FR-20 in M4); invite links.
+
+**Exports and department homes (version 2.2).** At the owner's request on 2026-12-18, the PDF of a dashboard (FR-20.12, FR-20.18, FR-20.19) and the Excel export of lists and work item tables (FR-28.5 to FR-28.8) are built now, ahead of M4 and M5. The PDF draws the numbers of the widgets once the widget results of M4 exist; until then it draws text widgets and says of the others that their numbers are not available yet. FR-39 is a proposal and is built only once the owner confirms it.
 
 **Templates are built in two parts (version 2.1).** Templates for work items and for cycles, with variables, worked-out dates and many at once (FR-24.4 to FR-24.58, without what is about projects), move forward to M2. They need nothing from M3 or M4, and they are the part people would use every week. M2 is done for them when a person builds "Onboarding a new employee" with three variables, creates it for five new employees from one table, and takes the fifth back. Project templates, schedules and the five examples as a whole (FR-24.1, FR-24.3, FR-24.59 to FR-24.66) stay in M5. This is a suggestion: if M2 must stay small, the whole of FR-24 can stay in M5 without any change to its design.
 
@@ -220,6 +223,18 @@ Made on 2026-12-17 for the structure (version 2.0). You confirmed the structure 
 | A-24.16 | Building a template and filling the table for many need a window of 768 px. Using a template once works on a phone. | D-17 |
 | A-24.17 | A run holds at most 100 work item rows, 50 cycles or 20 projects, and 5,000 work items. A template holds at most 500 work items and 40 variables. | FR-24.13, FR-24.34 |
 
+**Added with version 2.2 for exports and the department home. Not yet reviewed by you.** The reasons are in the tables "Decisions made for you" of [FR-28](specs/FR-28-csv.md) and [FR-39](specs/FR-39-department-home.md).
+
+| ID | Assumption | Where |
+|---|---|---|
+| A-28.1 | An export of a list or a view downloads at once and keeps no copy on the server. Plane's Exports page keeps exporting whole projects in the background | FR-28 D-1 |
+| A-28.2 | An export holds at most 20,000 rows | FR-28 D-2 |
+| A-20.1 | A dashboard's PDF is A4 landscape unless the person chooses Letter or portrait | FR-20.19 |
+| A-39.1 | A department's name in the sidebar opens its home page | FR-39 D-1 |
+| A-39.2 | "Docs" on a department's home are pins to existing Pages; no knowledge base is built | FR-39 D-2 |
+| A-39.3 | Quick links take only `https` addresses, at most 12 per department | FR-39 D-3 |
+| A-39.4 | Department managers change the home page; nobody else does | FR-39 D-5 |
+
 ## 10. Traceability
 
 Design decisions, tickets, tests and commits name the FR or NFR they serve.
@@ -228,6 +243,7 @@ Design decisions, tickets, tests and commits name the FR or NFR they serve.
 
 | Version | Date | Change |
 |---|---|---|
+| 2.2 | 2026-12-18 | At the owner's request: a dashboard exports to PDF with the person's own numbers, in their language, on A4 or Letter (FR-20.18, FR-20.19, which detail FR-20.12); lists, project work items, cycles, modules and saved views export to Excel and CSV as they are shown (FR-28.5 to FR-28.8; FR-28 is renamed "CSV and Excel import and export"). Both are built now, ahead of their milestones. Proposed for the owner to confirm: a home page for each department with "About", quick links, pinned documents, what a person can ask for and the department's places (FR-39). Assumptions A-28.1, A-28.2, A-20.1 and A-39.1 to A-39.4 wait for the owner's review. No privacy rule was loosened: every export and every pin shows only what the person may open, and an export keeps no copy on the server. |
 | 2.1 | 2026-12-17 | The templates plan, written as version 1.7 before the structure and brought in after it: sharing with teams and with places so that templates add up (FR-24.47), lists, status sets and the Team field (FR-24.66 to FR-24.69). At the owner's request: FR-24 is rewritten. Templates for work items, cycles and projects on one Templates page, with variables, dates that are worked out, a preview, many at once from a table, taking a run back, sharing by audience, versions, and schedules that use the same templates. FR-24.1 to FR-24.3 keep their numbers; FR-24.4 to FR-24.66 are new. The first part is suggested for M2 (section 6). Assumptions A-24.1 to A-24.17 wait for the owner's review. A-05 is narrowed by A-24.9. No privacy rule was loosened: a template gives no access, and saving one keeps no people and no restricted values. |
 | 2.0 | 2026-12-17 | At the owner's request, confirmed the same day from a clickable picture and a paper: one tree of places (FR-36), one access rule with seven roles that are the same everywhere (FR-04 rewritten), teams instead of groups, with leads and invite links (FR-03 rewritten), approval steps with an alternative, a time target and handing over as a separate switch, never automatic (FR-12.14 to FR-12.17, FR-15.6), one Requests page per department (FR-13.9, FR-13.10), work given to a team (FR-38), six status groups with Blocked and status sets, and labels, types and fields that add up (FR-37), one Dashboards page with widgets (FR-20.13 to FR-20.17), "Your work" as the start page (FR-29.4, FR-29.6, FR-29.7), stickies that float (FR-35). FR-09.6, FR-09.7 and FR-11.1 follow the roles. Assumptions A-S1 to A-S18 are new and not yet reviewed. |
 | 1.6 | 2026-12-17 | At the owner's request: one assistant in the bottom corner that answers how-to questions, finds work and proposes actions which the person checks and confirms (FR-34, M2; requests in M3). Accepted as proposed, assumptions A-11 to A-21. Four criteria of FR-32 change with it. **FR-32.5** was "suggest the right request type from a plain sentence and fill in its form as a draft"; it now adds that the request is sent only as FR-34.25 says. **FR-32.7** now names the confirmation window of FR-34.12 as the one list. **FR-32.9** was "shall not approve, reject, send back or submit requests, delete anything, or change people, roles, access or settings"; sending is now allowed when the person checks it in the window, and reading the audit log is added to what is forbidden. **FR-32.11** was "shall open inside Plane's existing places: the command menu, the new work item window, the work item page, the page editor, the header of a work item list and the request catalogue"; it is now one panel, opened from its button, the command menu and the keyboard. One privacy rule is loosened on purpose: the assistant may send a request. Every other change tightens: emergency access gives the assistant nothing, and no request's text reaches the AI server. |

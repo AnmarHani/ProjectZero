@@ -943,7 +943,7 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | The workspace itself `PATCH`; `/api/assets/v2/workspaces/{slug}/…` for its logo | Name, time zone (saved in the organization settings too) and logo. Needs `org.settings.manage` in place of Plane's workspace admin. Slug and owner stay. `DELETE` is not offered. What Plane asks a workspace admin for elsewhere is in `research/workspace-admin-endpoints.md` | M1 |
 | `views/{id}/` `PATCH`, `DELETE` | Also changes the shared view of someone else, with `org.settings.manage`. Their private view is 404 | M1 |
 | `views/` and `projects/{id}/views/` `GET`, `POST`, `PATCH`, `DELETE` | Adds audience sharing and the delete rule for views whose owner is gone (8.1) | M2 |
-| `export-issues/` `POST` | Passes the view's filters and the caller's visible fields to Plane's export task. Recorded in the audit log | M5 |
+| `export-issues/` `POST` | Plane's background export of whole projects, recorded in the audit log. Exporting what a list or view shows uses `POST /api/od/exports/work-items/` instead (11.17) | M5 |
 | `home-preferences/` `GET` | Plane's list of Home widgets with our keys added: `od_shortcuts` (M1), `od_new_request` and `od_waiting_for_you` (M3). Plane builds the list from a fixed set (`plane/app/views/workspace/home.py:29-53`); `PATCH` by key is Plane's and needs no change | M1 |
 | `draft-issues/` `GET` | Adds the caller's own request drafts (8.4) | M3 |
 
@@ -1015,6 +1015,9 @@ Our endpoints live under `/api/od/`. There is one workspace, so paths carry no w
 | `GET /api/od/dashboards/{id}/cards/{card}/data.csv` | `filters` | The card's groups and values as CSV (FR-20.12) |
 | `POST /api/od/formulas/check` | `{source, scope, sample_item}` | `{ok, result_type, sample_result, errors: [{from, to, message}]}` |
 | `POST /api/od/dashboards/{id}/cards/{card}/data` | `{filters}` | `{computed_at, groups: [{key, label, values[], empty_count}], scope_notice, error}` |
+| `GET /api/od/dashboards/{id}/pdf/` | `?size=A4 or LETTER&orientation=landscape or portrait&filters=` | The dashboard as a PDF file with the caller's own numbers (11.17). `422 invalid` names a wrong size or orientation; `502 pdf_unavailable` |
+| `POST /api/od/exports/work-items/` | `{project, cycle, module, view, params, columns, format}` | The rows the list shows as an `.xlsx` or `.csv` file (11.17). `422 too_many_rows` above 20,000 |
+| `GET`, `PUT /api/od/departments/{id}/home/` | `{about, links, pins}` | The department's home page (11.18, proposed) |
 | `POST /api/od/projects/{id}/reports` | `{kind, sections, from, to, locale, page, orientation, client, fields, preview}` | `202 {id}`; `GET` returns state and a signed download link |
 
 **Settings**
@@ -2251,6 +2254,81 @@ Added on 2026-12-17 for SRS 2.0. The access rule is in sections 5 and 6; this se
 
 Plane's stickies stay as they are (`plane/app/views/workspace/sticky.py`: only the owner reads them). One table of ours, `od_items_sticky_pin`: `sticky_id` (key, one-to-one, `CASCADE`), `x` and `y` as a share of the window between 0 and 1, `width` and `height` in pixels, `z` (the order on top of each other), `folded`. The place is a share so that it fits another screen; the size is in pixels so that the text keeps its measure. Plane's sticky addresses also return and accept `pin`; the list for the Stickies page leaves pinned ones out when asked, and its search finds them and says that they are pinned. At most 10 pins per person. Whoever is not the owner gets the same 404 as for a sticky that does not exist. The web keeps the pins in one store, mounted once for every page behind sign-in beside the assistant, above panels and windows and below toasts; dragging and resizing are pointer events with `setPointerCapture`, no library. TK-407 has the details.
 
+### 11.17 Exports: a dashboard as PDF, a list or view as Excel (FR-20.12, FR-20.18, FR-20.19, FR-28.5 to FR-28.8)
+
+Added on 2026-12-18 for SRS 2.2, at the owner's request, ahead of M4 and M5. Both exports are made while the person waits and are handed back as the answer; neither keeps a copy on the server, so no storage link outlives the person's access.
+
+**The PDF renderer in the live server (TK-431).** This is the renderer of 11.4, built now for dashboards and used later by FR-23. `POST /live/od/pdf-render` with the shared secret (`apps/live/src/lib/auth-middleware.ts`), body: a report model sent as `application/vnd.orgdesk.report+json` (its own type, so the live server's 100 kB JSON reader leaves it to ours), answer: `application/pdf`. It has no database access and no permission logic, and it holds no text of its own: every word comes in the model, already translated.
+
+```
+REPORT = {version: 1, locale: "en" | "ar", direction: "ltr" | "rtl",
+          page: {size: "A4" | "LETTER", orientation: "landscape" | "portrait"},
+          brand: {name, color: "#RRGGBB", logo: data URL of a PNG or JPEG or null},
+          title, subtitle or null, meta: [{label, value}], notes: [text],
+          page_label: "Page {page} of {pages}", rows: [{widgets: [WIDGET]}]}
+WIDGET = {width: 1 to 12, title, note or null, body: BODY}
+BODY   = {kind: "number", value: text, caption or null}
+       | {kind: "progress", ratio: 0 to 1, value: text}
+       | {kind: "bar" | "line", series: [{label}], groups: [{label, values: [number], texts: [text]}]}
+       | {kind: "pie", slices: [{label, value: number, text}]}
+       | {kind: "table", columns: [{label, align: "start" | "end"}], rows: [[text]], more: text or null}
+       | {kind: "text", paragraphs: [text]}
+       | {kind: "message", text}
+```
+
+- A row of the model is one band of the dashboard: the widgets that share it stand side by side, each `width / 12` of the page, as on screen. A band that does not fit starts a new page. A widget that may be taller than a page (a table of more than 18 rows, a long text, a bar or line chart with many groups) gets a band of its own after the others, as wide as the page, and continues on the next pages; a table's rows are never cut. `more` is the line under a table, already translated, such as "12 more rows are not shown".
+- Charts are drawn with the renderer's `Svg` shapes in a palette taken from the brand colour, with the numbers written beside them, so nothing depends on colour alone. Lines and bars start from the start side, which is the right in Arabic.
+- Fonts (Open Font License): Inter from `@fontsource/inter`, which the live server already depends on, and IBM Plex Sans Arabic, the web's own files (`apps/web/orgdesk/styles/fonts/`) with the Arabic letters only, made TrueType because the renderer cannot cut a WOFF2 file down to the letters a PDF uses. They sit in `apps/live/src/orgdesk/pdf/fonts/` with their licence, and patch L3 has the build copy them next to the bundle. Each text uses both families, in the order of its language, so every letter finds its font. Arabic text is shaped by `@react-pdf/textkit` (11.4).
+- Limits: a body over 2 MB, more than 40 widgets or more than 200 table rows in all answer `413 too_large`; any other fault in the model, another `version` included, answers `422 invalid_model` with the first problem named, such as `rows[1].widgets[0].body.kind`. A render that fails answers `500 render_failed`, one over 20 seconds `503 too_slow`.
+- For dashboards the renderer runs in the live server's own process, one render at a time, as Plane's page export does (`apps/live/src/lib/pdf/`). A dashboard takes about 0.2 seconds and a table of 200 rows about 0.8 seconds, and the live server answers nothing else meanwhile. The worker thread of 11.4 comes with the long reports of FR-23.
+- Patch L1 registers the controller in `apps/live/src/controllers/index.ts`, patch L3 copies the fonts in `apps/live/tsdown.config.ts`. Everything else is in `apps/live/src/orgdesk/`.
+
+**A dashboard as PDF (TK-432).** `GET /api/od/dashboards/{id}/pdf/?size=A4&orientation=landscape&filters=` answers the file as an attachment named after the dashboard and the day. Who may view the dashboard may export it (`ins.dashboards.get_for`); anyone else gets the dashboard's own 404. The server builds the model with the caller's access only: each widget's result comes from the same function as `POST /api/od/dashboards/{id}/cards/{card}/data`, through `ins.dashboard_pdf.register_card_data(fn)`, which the widget results ticket (TK-301) calls. Until it does, a text widget is drawn and every other widget says that its numbers are not available yet. A result's `scope_notice` becomes the widget's note "Shows only items you can open" (FR-20.10), `error` becomes a `message` body, `computed_at` the line "Data read at" in `meta`. A table keeps its first 50 rows, and the tables of one dashboard keep 200 rows together, the renderer's limit; the `more` line says how many were left out. A chart keeps its first 60 groups and says so in its note, and a pie keeps 11 slices and puts the rest in "Other". The filters show in `meta` as a count of conditions, because their words belong to the filter bar (TK-207). Brand name, colour and logo come from `core.branding` (the light logo, PNG or JPEG only). The live server is called with a 30-second limit; when it does not answer, `502 pdf_unavailable` says "The PDF could not be made. Try again in a minute." Each export writes the audit entry `dashboard.exported` with the dashboard, the page size and the orientation. The canary sweep stands in for the live server with the model itself, so it reads everything the PDF would show.
+
+**The button (TK-433).** `apps/web/orgdesk/dashboards/export-pdf/` holds a button with a small menu (A4 or Letter, landscape or portrait, the last choice kept in the browser) and the service that downloads the file. The dashboard page (TK-302) mounts it in its header, as design-ui 8.33 shows; it needs nothing else from that page.
+
+**A list or view as Excel or CSV (TK-434).** `POST /api/od/exports/work-items/` with
+
+```
+{project: id or null, cycle: id or null, module: id or null, view: id or null,
+ params: {the query the list sends today: filters, display filters, order_by, …},
+ columns: ["state", "priority", …, "customproperty_<field id>"], format: "xlsx" | "csv"}
+```
+
+answers the file as an attachment. The rows are found exactly as the list finds them, so the file holds what the person sees:
+
+- The start is the same as Plane's work item list: `Issue.issue_objects` of the project with the guest rule (a guest of a project without `guest_view_all_features` gets only what they created), or, with no project, every project the person is an active member of, with the same rule per project, as Plane's workspace views do. A cycle or a module narrows it as Plane's own lists do. Projects that are request queues are never included (5.2).
+- `params` goes through the same two filters as the list (`ComplexFilterBackend` with our subclass, so custom field conditions work, P6; and Plane's `issue_filters`) and the same `order_issue_queryset`. A view's filters come in `params`, as the web sends them for the list; the `view` itself only names the file, and only when it is public or the person's own, so a private view's name never reaches another person's file.
+- `columns` are Plane's display properties that the table can show, in Plane's order, and custom fields from `items.item_values.read_for`, which already leaves out what the person may not see (FR-08). Unknown names are dropped. The first two columns are always the ID (`WEB-142`) and the title; then the parent's ID when sub-work items are shown.
+- More than 20,000 rows: `422 too_many_rows` with `details.count`, before any file is made (FR-28.7).
+- Excel is written with openpyxl in write-only mode (it is already in Plane's lock file): dates and times as Excel dates in the organization's time zone, numbers as numbers, several values joined with ", ", the first row frozen and an auto filter on all columns, column widths from the longest of the first 200 values, and `sheet_view.rightToLeft` in Arabic. CSV is UTF-8 with a byte-order mark, so Excel reads Arabic correctly (FR-28 edge).
+- Every text cell goes through Plane's `sanitize_csv_value` (`plane/utils/csv_utils.py`), which prefixes a cell that starts with `=`, `+`, `-`, `@`, a tab or a line break (FR-28.4). Plane's own exporters already use it, so patch P9 is no longer needed for that.
+- Column names and values are in the person's language; states, priorities and options use the names the screen shows.
+- Each export writes the audit entry `export.requested` with the place, the format and the number of rows, and no values.
+
+**The menu item (TK-435).** "Export" in the header of a project's or list's work items (patch W29), a cycle, a module, a project view and a workspace view (patches WX1 to WX4), with "Excel (.xlsx)" and "CSV". It sends the store's current query without paging or grouping, and the switched-on display properties of that layout, and shows "Preparing your file…" until the download starts. The file follows the list's order (`order_by`) and is not split into the board's groups. The calendar's month and the timeline's dates are not sent, so those layouts export every work item that matches the filters. A refusal for too many rows says "{count} work items match. Narrow the filters to 20,000 or fewer and export again."
+
+**Plane's Exports page** keeps exporting whole projects in the background, as section 10 says for `export-issues/`. It is not used for these exports.
+
+### 11.18 A home page for each department (FR-39, proposed)
+
+Added on 2026-12-18 for SRS 2.2 as a **proposal for the owner to confirm**. Nothing here is built until FR-39 is confirmed.
+
+| Table (app `org`) | Key columns | Notes |
+|---|---|---|
+| `od_org_department_home` | `department_id` (key, one-to-one, `CASCADE`), `about_en`, `about_ar` (each at most 1,000 characters), `updated_by`, `updated_at` | One row per department, made when first saved |
+| `od_org_department_link` | `department_id`, `title_en`, `title_ar` (at most 80, one of them required), `url` (`https` only, at most 500), `sort_order` | At most 12 per department, checked in the one writing function |
+| `od_org_department_pin` | `department_id`, `page_id` (Plane's `pages`, `CASCADE`), `sort_order` | At most 12 per department; unique per department and page |
+
+- `GET /api/od/departments/{id}/home/` is for everyone for whom `org.tree.of()` lists the department (the sidebar's rule, FR-39.2); anyone else gets the department's 404. It answers `{department: {id, code, label}, about: {en, ar, label}, links: [{id, title: {en, ar, label}, url}], pins: [{id, page: {id, name, project: {id, identifier, label}}}], ask: [{id, label, icon}], places: [{kind, id, label, parent}], can: ["edit"] or []}`.
+- **Pins are filtered per reader.** A pin is returned only when its page is not archived, belongs to a project or list inside the department, and the reader may open it: the page is public in its project and the reader has `project.read` there, or the reader owns it. A pin that fails is left out and nothing counts it.
+- `ask` is `req.portal.open_to(user)` narrowed to the department's types; `places` is the department's branch of `tree.of(user)`, so the page shows no place the sidebar would not.
+- `PUT /api/od/departments/{id}/home/ {about: {en, ar}, links: [{title_en, title_ar, url}], pins: [page ids]}` replaces all three in one transaction and needs `dept.settings.manage` there. A pin must be a page that the caller may open, in the department: `422 invalid_pin` with the page in `details`. Links use the same serializer as the Home shortcuts (`core/views_branding.py`). The audit entry `department.home_changed` records the counts, not the texts.
+- Web: the route `/:slug/departments/:code` (`apps/web/orgdesk/departments/home/`), drawn with Plane's page header and its link and page list blocks. In the sidebar (`apps/web/orgdesk/components/sidebar/department-row.tsx`, which is ours, so no patch), the department's name opens it and the arrow keeps opening the branch. Editing is in place for who may: "About" as a text box per language, links with the link list editor that branding already has, pins with a page picker that searches the department's projects.
+- The canary fixture gets a private page with a marker, pinned by its owner, which no other persona may see in the answer.
+
+**Tickets.** TK-436 the server, TK-437 the page and the sidebar. Both wait for the owner's yes on FR-39.
+
 ## 12. Plane files to patch
 
 Everything not listed is untouched. New files are not patches, and neither are Plane addresses answered by our views (section 10). "Files" counts the files named today; "+" marks an entry whose remaining files are pinned when its ticket is cut. Paths under `apps/web/` are shortened: `C/` is `apps/web/components/`, `K/` is `packages/constants/src/`, `T/` is `packages/types/src/`.
@@ -2265,7 +2343,6 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | P6 | `apps/api/plane/utils/filters/__init__.py` | Line 8: export our backend subclass | FR-08.5, FR-10.1 | M2 | 1 |
 | P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py` | One hook call in each of four functions; the hooks check field visibility and take group values from the caller | FR-08.3, FR-08.5, FR-13.4 | M2 | 2 |
 | P8 | `apps/api/plane/app/views/issue/relation.py`, `views/search/issue.py`, `views/workspace/base.py`, `apps/api/plane/app/serializers/issue.py`, `draft.py`, `intake.py` | Related items pass through `access.visible_issue_ids()` in three places: the base queryset of the relations list (`relation.py:140`), the hand-built `?expand=issue_relation` entries (`serializers/issue.py:886-936`), and the two relation serializers; unknown targets answer 404 | FR-04.13, FR-22 edge | M1 | 6 |
-| P9 | `apps/api/plane/utils/porters/` (the module Plane's export task uses) | One hook for extra columns and filters, and a cell formatter that makes formulas safe | FR-28.2, FR-28.4 | M5 | 2+ |
 | W1 | `apps/web/app/routes/extended.ts` | Our routes | Designed extension point | M1 | 1 |
 | W2 | `apps/web/app/root.tsx` | Title, icons, `lang`, `dir`; link to Plane's site removed | FR-01.2, FR-01.6, FR-07.2 | M1 | 1 |
 | W3 | `apps/web/lib/wrappers/instance-wrapper.tsx`, `store-wrapper.tsx` | Load branding, apply colour, mount `DirectionProvider` | FR-01.2, FR-07.2 | M1 | 2 |
@@ -2295,7 +2372,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W26 | Plane's notification preferences page | Switches for request notices | FR-14.3 | M3 | 1 |
 | W27 | `apps/web/app/(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/automations/page.tsx`, `K/settings/project.ts`, `T/settings.ts` (shared with W15) | Rules on the Automations page; project settings tabs "Types and fields" (M2) and "Import" (M5) | FR-08, FR-17, FR-28 | M2 | 2 |
 | W28 | `C/workspace/sidebar/project-navigation.tsx`, `C/navigation/use-navigation-items.ts`, `C/navigation/tab-navigation-utils.ts` | Project tabs "Reports" and "Budget", through the unused hook in the first file | FR-23, FR-27 | M5 | 3 |
-| W29 | The header of the work item list | "Export" on a view. "From template" is patch WT4 (11.14) | FR-28.2 | M5 | 1 |
+| W29 | The header of the work item list | "Export" with Excel and CSV (11.17). "From template" is patch WT4 (11.14) | FR-28.2, FR-28.5 | Built now | 1 |
 | A1 | `apps/admin/components/common/controller-input.tsx` and the Google form | Secrets are write-only | FR-30.4 | M1 | 2 |
 | A2 | `apps/admin/app/root.tsx` | Title and logo; link to Plane's site removed | FR-01.2, FR-01.6 | M1 | 1 |
 | A3 | Admin sign-in form | Second factor | FR-05.7 | M1 | 1 |
@@ -2315,8 +2392,13 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | WS8 | `C/labels/project-setting-label-item.tsx` | A label from the department or the organization says so and cannot be changed in the project | FR-37.8 | M2 | 1 |
 | D1 | `apps/api/Dockerfile.api` | Copy the `orgdesk` package into the image | NFR-15 | M1 | 1 |
 | G1 | `.gitignore` | Keep `scripts/orgdesk`, which Plane's rule for `scripts/` would ignore | NFR-15 | M1 | 1 |
-| L1 | `apps/live` router | Register the PDF route | FR-23 | M5 | 1 |
+| L1 | `apps/live/src/controllers/index.ts` | Register our PDF controller (11.17) | FR-20.12, FR-23 | M4, built now | 1 |
+| WX1 | `apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/cycles/(detail)/header.tsx` | "Export" for a cycle's work items, as W29 | FR-28.5 | Built now | 1 |
+| WX2 | `apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(detail)/header.tsx` | "Export" for a module's work items, as W29 | FR-28.5 | Built now | 1 |
+| WX3 | `apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(detail)/[viewId]/header.tsx` | "Export" for a project view, as W29 | FR-28.5 | Built now | 1 |
+| WX4 | `apps/web/app/(all)/[workspaceSlug]/(projects)/workspace-views/header.tsx` | "Export" for a workspace view, as W29 | FR-28.5 | Built now | 1 |
 | L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page, and applies the `read_only` value in the answer | FR-02.6, FR-03.6 | M1 | 1 |
+| L3 | `apps/live/tsdown.config.ts` | Copy the Arabic fonts of the PDF renderer next to the bundle (11.17) | FR-20.12 | M4, built now | 1 |
 
 **The count, stated plainly.** Version 1.0 had 26 entries and 34 files. This version has 50 entries. 92 files are named for M1 and 134 in total, and the entries marked "+" will add more: the right-to-left sweep and the text nodes are the two large ones, and together they may reach another 50 to 80 files. So expect about 140 patched files at the end of M1 and 190 to 210 by M5.
 
@@ -2424,7 +2506,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | FR-17 | `auto`; the change trigger; Plane's Automations page (W27) | 11.5 |
 | FR-18 | `od_req_help_link`, `od_req_rating` | 9.4 |
 | FR-19 | `items.formulas` | 8.2 |
-| FR-20 | `ins` cards and compiler; the page "Dashboards" with its grid, Plane's charts (W23, WS4, WS5) | 8.3, 11.15 |
+| FR-20 | `ins` cards and compiler; the page "Dashboards" with its grid, Plane's charts (W23, WS4, WS5); the PDF through the live renderer (L1) | 8.3, 11.15, 11.17 |
 | FR-21 | `proj` clients, shared value table | 9.5, 8.1 |
 | FR-22 | Plane's `issue_relations` with `od_proj_dependency` beside it, baselines; patch W14 | 9.5 |
 | FR-23 | `proj.reports`, live renderer; patches L1, W28 | 11.4 |
@@ -2432,7 +2514,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | FR-25 | `od_proj_time_entry`, locks | 9.5 |
 | FR-26 | `proj` workload query over time, calendars and leave | 9.5, 15 |
 | FR-27 | Budgets, rates, expenses, health, `project.money.read` | 9.5 |
-| FR-28 | Export through Plane's export task and Exports page, extended by patch P9 with the view's filters and the visible fields; cells that start with `=`, `+`, `-` or `@` are prefixed; UTF-8 with a byte-order mark for Excel. Import in `items` | 4.1, 8.1 |
+| FR-28 | Export of what a list or view shows as Excel or CSV from `items.exports`, with the list's own filter and order functions; cells that start with `=`, `+`, `-` or `@` are prefixed; UTF-8 with a byte-order mark for CSV; patches W29, WX1 to WX4. Whole projects through Plane's Exports page. Import in `items` | 4.1, 8.1, 11.17 |
 | FR-29 | `od_items_personal_task` with an owner-required manager; tabs in Plane's "Your work" page (W18) | 4.1, 5.1, 5.3 |
 | FR-30 | `core.mail`, settings endpoints; patches P4, P5, A1 | 11.5 |
 | FR-31 | `ai.client`, `ai.write`; Plane's AI buttons, menu, flag and `LLM_*` keys; patches W21, A4 | 11.11 |
@@ -2440,6 +2522,7 @@ M1 is done when an invited person signs in with Google, in Arabic or English, se
 | FR-36 | `org/models/place.py`, `org.places`, `access.places`; the tree address; patches W5, W18, WS5, WS6 | 6.1, 6.7, 11.15 |
 | FR-37 | `items.status_sets`, `items.labels`; Plane's state and label addresses answered by ours in projects that use a set; patches WS1, WS2 | 11.15 |
 | FR-38 | `od_items_team_work`, the commands of `req.service`, `me/team-work/`; patch WS3 | 11.15 |
+| FR-39 (proposed) | `od_org_department_home`, `…_link`, `…_pin`; `departments/{id}/home/`; the page and our sidebar row | 11.18 |
 | FR-32, FR-34 | `ai.assistant`, `org.gate.inner`; Plane's normal endpoints save, called by the server as the person; patches W22, W34 | 11.13 |
 
 ### 14.2 Quality requirements
@@ -2629,3 +2712,15 @@ The owner confirmed a new structure on 2026-12-17: [plans/structure.md](plans/st
 | Templates | Shared with an audience and with projects | Shared with teams and with places, so they add up; lists and status sets | 11.14 |
 
 **Not verified in version 2.0.** That Plane's web code needs no more than the three files of patch WS1 to draw a sixth status group: the 89 files that name the groups were counted, not read one by one; the status sets ticket starts with that reading. That every place in Plane that sorts by status group accepts the order with Blocked through the hooks of P7. That the projector stays fast when a department with many projects gets a grant: the numbers of queries were reasoned from the code, not measured. That an identity provider returns a display name for a person without an account at the moment the join page needs it.
+
+### 18.3 Changes in version 2.2
+
+The owner asked on 2026-12-18 for dashboards as PDF, lists and work item tables as Excel, and perhaps quick links or documents on a home for each department. SRS 2.2 has the requirements.
+
+| What | Before | Now | Where |
+|---|---|---|---|
+| Dashboard PDF | Named in FR-20.12 for M4, the renderer planned for FR-23 in M5 | The renderer is built now in the live server and draws dashboards; FR-23 reuses it | 11.4, 11.17 |
+| Exporting a view | Plane's background export, extended by patch P9, delivered through the Exports page | Our own address that answers the file at once with the list's own filters, order and columns, as Excel or CSV. P9 is dropped: Plane's porters already make formula cells safe, and nothing else needs a hook in them | 10, 11.17, 12 |
+| A department's landing place | None; its name only opens its branch of the tree | Proposed: a home page with "About", quick links, pinned Pages, what a person may ask for and its places | 11.18 |
+
+**Not verified in version 2.2.** That `@react-pdf/renderer` lays out a whole Arabic page correctly: TK-431 renders one and checks its text with a PDF reader, but no person has looked at it yet. That the file has the rows of the screen in every layout: TK-435 sends what the store's `getFilterParams` gives, and nobody has yet compared a file with the screen by hand. The calendar and timeline send their dates apart from it, so those layouts export every matching row. How long openpyxl needs for 20,000 rows on the owner's server: measured on the build machine only.

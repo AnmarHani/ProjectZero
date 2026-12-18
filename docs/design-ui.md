@@ -1376,6 +1376,36 @@ A sticky's menu has "Pin". A pinned sticky leaves the Stickies page and floats o
 - On a phone pinned stickies are folded in one stack at the bottom and open one at a time. In Arabic the place mirrors.
 - Keyboard: the sticky's bar takes focus; arrow keys move it, Shift and arrow keys resize it, Escape folds it.
 
+### 8.33 A dashboard as PDF (FR-20.12, FR-20.18, FR-20.19)
+
+"Export PDF" in the dashboard's header, beside "Edit", for everyone who may view it (the header in 8.19 already shows it).
+
+- **The menu:** "Page size" with A4 and Letter, "Orientation" with Landscape and Portrait, and the button "Download PDF". The last choice is remembered in this browser.
+- **While it is made:** the button says "Preparing PDF…" and cannot be pressed again; the page stays usable.
+- **The file:** named "{dashboard} {date}.pdf". The first page carries the organization's logo and name in its colour, the dashboard's name, its filters and "Data read at {time}"; every page has "Page 1 of 3" at the foot. Widgets keep their order and widths; charts are sharp at any zoom. In Arabic the whole file reads from right to left.
+- **States.** A refusal from the server: toast "The PDF could not be made. Try again in a minute." A widget without numbers yet says so in its frame, in the file as on screen.
+
+### 8.34 A list or view as Excel (FR-28.2, FR-28.5 to FR-28.8)
+
+"Export" in the header of a project's or list's work items, a cycle, a module, a project view and a workspace view, in every layout. Plane's header keeps its own buttons; ours stands before "Filters" as a small labelled button "Export" with the export icon.
+
+- **The menu:** "Excel (.xlsx)" and "CSV". One line under them: "Exports the {count} work items shown, with the columns that are switched on." The count is the one the list shows. With none shown: "No work items are shown, so the file will have only the column names."
+- **While it is made:** a toast "Preparing your file…", replaced by the browser's download. A refusal turns the toast into "The file could not be made" with the server's reason.
+- **The file:** named "{project or view} {date}.xlsx". First the ID and the title, then the switched-on columns in the table's order, with the names the screen uses; the first row stays in view and has filters.
+- **Too many rows:** "{count} work items match. Narrow the filters to 20,000 or fewer and export again."
+- **On a phone** the button shows where Plane shows its own Filters button. The project, cycle and module headers hide those on a phone, so there the export is for a larger screen for now.
+
+### 8.35 A department's home page (FR-39, proposed)
+
+The department's name in the sidebar opens the page; the arrow beside it still opens and closes its branch. The page uses Plane's page header with the department's name and icon, and one column of sections, at most 960 px wide.
+
+- **About:** the text in the person's language, under the header. "Edit" for its managers turns it into one text box per language.
+- **Quick links:** tiles like the Shortcuts on Home (Plane's link block), opening in a new tab. Managers get "Add link" and a drag handle; the editor is the one branding already uses.
+- **Pinned docs:** rows like Plane's page list: the page's name, its project, the last change. "Pin a doc" opens a picker that searches the Pages of the department's projects and lists.
+- **What you can ask for:** the request types the person may submit, as the tiles of the "New request" widget; each opens the New request window on that type.
+- **Places:** the department's folders, projects and lists that the person may open, as in the sidebar.
+- **States.** Nothing added yet, for a manager: "Give people one place to start: add a short description, the links they need and the docs to read first." with the three buttons; for anyone else only the sections with content, or "Nothing here yet." Loading: Plane's skeleton.
+
 ## 9. AI screens (FR-31, FR-32) · mockup 9
 
 The organization's server is small. A first answer can take a minute while the model loads, and a long one several minutes. Every AI screen is designed around four moments: waiting, writing, stopping and failing. Three rules hold everywhere.
