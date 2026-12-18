@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { findLast } from "lodash-es";
+import { findLast, sortBy } from "lodash-es";
 import { makeAutoObservable, observable, runInAction } from "mobx";
 import { assistantService } from "@/orgdesk/services/assistant.service";
 import type { TAssistantMeta } from "@/orgdesk/services/assistant.service";
@@ -73,6 +73,10 @@ export class AssistantStore {
   get position(): number {
     return this.last?.answer.position ?? 0;
   }
+  /** The newest sentence that led to a plan, with what was read for it. */
+  get planned(): TMessage | undefined {
+    return planned(this.messages);
+  }
   /** The newest plan. It stays open while the person asks something else. */
   get plan(): TPlan | null {
     return planned(this.messages)?.answer.plan ?? null;
@@ -140,7 +144,7 @@ export class AssistantStore {
       ...results,
     ];
     this.messages = this.messages.map((message) =>
-      message === confirmed ? { ...message, results: merged(message.results).toSorted((a, b) => a.n - b.n) } : message
+      message === confirmed ? { ...message, results: sortBy(merged(message.results), "n") } : message
     );
   }
 

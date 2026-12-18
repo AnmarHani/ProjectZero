@@ -10,6 +10,7 @@ import { useUser } from "@/hooks/store/user";
 import { useOrgdesk } from "@/orgdesk/store/use-orgdesk";
 import { AssistantLauncher } from "./launcher";
 import { AssistantPanel } from "./panel";
+import { PlanWindow } from "./plan-window";
 
 const TOAST = "od-assistant";
 
@@ -45,6 +46,7 @@ export const OrgdeskAssistantRoot = observer(function OrgdeskAssistantRoot() {
         <AssistantLauncher />
       </div>
       <AssistantPanel />
+      <PlanWindow />
     </>,
     document.body
   );

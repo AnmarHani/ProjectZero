@@ -62,6 +62,7 @@
     "request_send": "Send the request"
   },
   "proposed": "{count, plural, one {# action} other {# actions}} proposed. Nothing is done until you confirm.",
+  "review": "Review and confirm",
   "stopped": "You stopped it after {seconds, plural, one {# second} other {# seconds}}.{count, plural, =0 {} one { # action was ready.} other { # actions were ready.}}",
   "failed": "The AI server did not answer. Nothing was changed.",
   "state": {
@@ -75,5 +76,85 @@
     "plan_text": "Nothing is done until you confirm.",
     "answer": "Your answer is ready.",
     "open": "Open"
+  },
+  "results": "What was done",
+  "window": {
+    "title": "Confirm {count, plural, one {# action} other {# actions}}",
+    "lead": "This is exactly what will be done, in this order. Uncheck what you do not want.",
+    "create_in": "Create in",
+    "personal": "Personal tasks",
+    "several_places": "Several places",
+    "only_you": "Only you can see them.",
+    "readers": "The {count, plural, one {# member} other {# members}} of {project} will be able to read these work items.",
+    "readers_unknown": "The members of {project} will be able to read these work items.",
+    "select_all": "Select all",
+    "selected": "{count} of {of} selected",
+    "row": "Action {n}: {verb}, {title}",
+    "edit": "Edit",
+    "done_editing": "Done",
+    "title_field": "Title",
+    "no_title": "No title",
+    "no_status": "No status",
+    "no_priority": "No priority",
+    "no_assignee": "No assignee",
+    "no_due_date": "No due date",
+    "no_labels": "No labels",
+    "finished": "Done",
+    "from": {
+      "sticky": "From sticky {n}",
+      "personal": "From personal task {n}",
+      "note": "From note {n}",
+      "item": "From work item {n}"
+    },
+    "mark": {
+      "nobody_found": {
+        "person": "Nobody called \"{word}\" in this project.",
+        "label": "This project has no label \"{word}\".",
+        "other": "Nothing called \"{word}\" was found."
+      },
+      "several_found": {
+        "person": "More than one person is called \"{word}\". Choose one.",
+        "label": "More than one label is called \"{word}\". Choose one.",
+        "other": "More than one thing is called \"{word}\". Choose one."
+      },
+      "guess": {
+        "person": "You asked whether this is \"{word}\". Check it.",
+        "label": "You asked whether this is \"{word}\". Check it.",
+        "other": "You asked whether this is \"{word}\". Check it."
+      },
+      "cleared": {
+        "person": "People who are not members of this project were taken off.",
+        "label": "The labels were taken off, because this project does not have them.",
+        "other": "Emptied, because this project does not have it. Choose one."
+      },
+      "not_a_date": "\"{word}\" could not be read as a date.",
+      "no_such_status": "This project has no status \"{word}\".",
+      "no_status_here": "Personal tasks have no status \"{word}\". Choose a project to keep it.",
+      "not_your_words": "\"{word}\" does not stand in your own words, so it was not used.",
+      "cut": "The title was shortened to fit."
+    },
+    "needs": {
+      "project": "Choose a project or Personal tasks.",
+      "title": "Write a title.",
+      "other": "A value is missing."
+    },
+    "unchecked_under": "The actions under it are unchecked too.",
+    "not_checked": "Not checked.",
+    "anyway": "Change it anyway",
+    "open_personal": "Open Personal tasks",
+    "waiting": "{count, plural, one {# action needs} other {# actions need}} a value from you.",
+    "stickies_stay": "Your stickies stay as they are.",
+    "stickies_there": "Your stickies are still there.",
+    "open_stickies": "Open Stickies",
+    "confirm": "Confirm {count, plural, one {# action} other {# actions}}",
+    "check_one": "Check at least one action.",
+    "doing": "Doing {count, plural, one {# action} other {# actions}}.",
+    "done_all": "{done} done",
+    "done_some": "{done} done, {notDone} not done",
+    "lost": "The connection was lost. The actions go on. Reading the results…",
+    "not_read": "The results could not be read. Look at your work items before you confirm again.",
+    "read_again": "Read the results again",
+    "ai_off": "AI help was switched off. Nothing was done.",
+    "not_done": "Nothing was done. Ask again."
   }
 }
