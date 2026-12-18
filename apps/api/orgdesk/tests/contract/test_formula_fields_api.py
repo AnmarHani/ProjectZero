@@ -26,9 +26,9 @@ def web(workspace, make_user):
     """The project Website: Huda manages it and Sara works in it. Omar runs the organization."""
     project = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
     people = {name: make_user(f"{name}@web.example.com") for name in ("huda", "sara", "omar")}
-    for name, role in (("huda", "project_manager"), ("sara", "member")):
+    for name, role in (("huda", "manager"), ("sara", "editor")):
         give(people[name], role, {"project": project.id})
-    give(people["omar"], "org_admin", ORG)
+    give(people["omar"], "admin", ORG)
     return SimpleNamespace(project=project, place={"project": str(project.id)}, **people)
 
 
@@ -273,7 +273,7 @@ class TestCalculate:
 class TestWhoSees:
     @pytest.mark.fr("FR-08.3")
     def test_a_formula_that_reads_a_restricted_field_is_restricted(self, web):
-        managers = str(roles.builtin("project_manager").id)
+        managers = str(roles.builtin("manager").id)
         define(web, "Salary", view_roles=[managers])
         define(web, "Hours")
         formula(web, "Pay", "{Salary} * {Hours}")
@@ -322,7 +322,7 @@ class TestCheckWhileTyping:
         assert refusal(check(web.sara, web.place, "1 + 1")) == (404, "not_found")
 
     def test_a_field_that_a_manager_may_not_see_is_unknown(self, web, make_user):
-        managers = str(roles.builtin("project_manager").id)
+        managers = str(roles.builtin("manager").id)
         define(web, "Salary", view_roles=[managers])
         lead = make_user("lead@web.example.com")
         give(lead, ["project.read", "project.fields.manage"], {"project": web.project.id})

@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 from collections import defaultdict
+from functools import reduce
+from operator import or_
+
+from django.db.models import Q
 
 from orgdesk.core.permissions import ORGANIZATION, PROJECT_READ
 from orgdesk.org import audience, grants, people
@@ -11,8 +15,9 @@ from orgdesk.org.models import Grant
 def explain(user_id, *, place=None, item_id=None):
     """Why a person has access: a line for every entry of an audience through which a grant reaches them.
 
-    With a department or a project, what they have there. With the organization or with nothing, what they have
-    anywhere. With an item, why they can read it.
+    With a department, a folder, a project or a type, what they have there, from grants on it and on the places
+    above it; each line has the place of its grant. With the organization or with nothing, what they have anywhere.
+    With an item, why they can read it.
     """
     found = read.live_grants()
     lent = []
@@ -23,7 +28,7 @@ def explain(user_id, *, place=None, item_id=None):
         found = found.filter(role__permissions__contains=[PROJECT_READ])
         lent = read.emergency_access(user_id).filter(issue=item_id).select_related("granted_by").order_by("created_at")
     if place and ORGANIZATION not in place:
-        found = found.filter(**Grant.columns(place))
+        found = found.filter(on_chain(place))
     found = found.filter(audience__in=audience.audiences_of(user_id))
     through = set(audience.entries_of(people.active().filter(id=user_id)).values_list("id", flat=True))
 
@@ -57,10 +62,11 @@ def explain(user_id, *, place=None, item_id=None):
 
 
 def ways_in(place=None):
-    """{user ID: [(grant, entry of its audience), …]}: how each person comes to their roles, in one place or in all of
-    them, the oldest grant first. It takes the same few queries for any number of people."""
+    """{user ID: [(grant, entry of its audience), …]}: how each person comes to their roles, in one place with what
+    reaches it from above or in all of them, the oldest grant first. It takes the same few queries for any number of
+    people."""
     found = defaultdict(list)
-    rows = grants.with_names(read.live_grants().filter(**Grant.columns(place) if place else {}))
+    rows = grants.with_names(read.live_grants().filter(on_chain(place) if place else Q()))
     for grant in rows.prefetch_related("audience__entries__team__members", "audience__entries__department__members"):
         for entry in grant.audience.entries.all():
             if entry.kind == audience.Kind.EVERYONE:
@@ -72,3 +78,9 @@ def ways_in(place=None):
             for user_id in user_ids:
                 found[user_id].append((grant, entry))
     return found
+
+
+def on_chain(place):
+    """For `Grant.objects.filter`: the grants on the place and on every place above it. None for what is no place."""
+    spots = places.chain(place)
+    return reduce(or_, (Q(**Grant.columns(spot)) for spot in spots)) if spots else Q(pk__in=[])

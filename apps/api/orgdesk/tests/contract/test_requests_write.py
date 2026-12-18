@@ -28,6 +28,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     question,
     refusal,
     send,
+    set_people,
     write,
 )
 from orgdesk.tests.give import EVERYONE
@@ -143,7 +144,7 @@ class TestDraft:
         for_mona = publish(desk.mona, desk.it, requesters=[person(desk.mona)], resolvers=[person(desk.omar)])
         with changes.change(desk.mona, "test") as ch:
             never_published = types.create(ch, desk.it, both("Phone"), {})
-            types.set_people(ch, never_published, requesters=[EVERYONE])
+            set_people(ch, never_published, requesters=[EVERYONE])
             types.retire(ch, desk.laptop)
         for type_id in (for_mona.id, never_published.id, desk.laptop.id, uuid.uuid4()):
             response = call("POST", "requests/", {"type": str(type_id), "title": "x"})
@@ -196,7 +197,7 @@ class TestSending:
             if change == "retired":
                 types.retire(ch, desk.laptop)
             else:
-                types.set_people(ch, desk.laptop, requesters=[person(desk.mona)])
+                set_people(ch, desk.laptop, requesters=[person(desk.mona)])
         response = call("POST", f"requests/{request.pk}/submit/", **{"Idempotency-Key": "k"})
         assert refusal(response) == (409, "type_closed")
         assert response.json()["message"] == ("This request type is no longer open. Your answers are saved as a draft.")

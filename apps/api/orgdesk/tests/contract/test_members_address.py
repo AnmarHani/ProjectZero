@@ -54,7 +54,7 @@ def person(make_user):
 
 @pytest.fixture
 def admin(person):
-    return person("huda", "org_admin", ORG)
+    return person("huda", "admin", ORG)
 
 
 @pytest.fixture
@@ -77,7 +77,7 @@ def hr(db):
 @pytest.fixture
 def sara(person, admin, it, hr, web):
     """In two departments and a team, with roles of her own and through a department."""
-    sara = person("sara", "viewer", {"project": web.id})
+    sara = person("sara", "reader", {"project": web.id})
     with changes.automatic():
         unit = Team.objects.create(name_en="Approvers")
     with changes.change(admin.user, "test") as ch:
@@ -108,7 +108,7 @@ class TestList:
             "teams": [{"id": str(Team.objects.get().id), "label": "Approvers"}],
             # An org admin does not learn here which project it is.
             "roles": [
-                {"label": "Viewer", "place_kind": "project", "place_label": None},
+                {"label": "Reader", "place_kind": "project", "place_label": None},
                 {"label": "Resolver", "place_kind": "department", "place_label": "IT support"},
             ],
             "last_seen": None,
@@ -121,12 +121,12 @@ class TestList:
         assert admin.people()["sara"]["od"]["last_seen"] == signed_in.isoformat().replace("+00:00", "Z")
 
     def test_a_role_is_listed_once(self, admin, person, web):
-        omar = person("omar", "viewer", {"project": web.id})
-        give(omar.user, "viewer", {"project": web.id})
-        give([{"kind": "everyone"}], "viewer", {"project": web.id})
+        omar = person("omar", "reader", {"project": web.id})
+        give(omar.user, "reader", {"project": web.id})
+        give([{"kind": "everyone"}], "reader", {"project": web.id})
         # Everyone includes the admin, so now they know the project too.
         assert admin.people()["omar"]["od"]["roles"] == [
-            {"label": "Viewer", "place_kind": "project", "place_label": "Website"}
+            {"label": "Reader", "place_kind": "project", "place_label": "Website"}
         ]
 
     @pytest.mark.fr("FR-04.13")
@@ -137,14 +137,14 @@ class TestList:
             response = caller("GET")
             assert {row["member"]["display_name"] for row in response.json()} == {"huda", "sara", "omar"}
             assert all(row["od"].keys() == {"manager"} for row in response.json())
-            for hidden in ("Approvers", "IT support", "Human resources", "Viewer", "Resolver", "Org admin"):
+            for hidden in ("Approvers", "IT support", "Human resources", "Reader", "Resolver", "Admin"):
                 assert hidden not in response.content.decode()
         assert omar.people()["sara"]["od"]["manager"]["display_name"] == "huda"
 
     @pytest.mark.fr("FR-03.4")
     def test_the_manager_of_a_department_reads_more_about_its_members(self, admin, sara, person, it, hr, web):
         """And not what else they do elsewhere: neither the other department nor the project are theirs to know."""
-        lina, noor = person("lina"), person("noor", "department_manager", {"department": it.id})
+        lina, noor = person("lina"), person("noor", "manager", {"department": it.id})
         with changes.change(admin.user, "test") as ch:
             departments.add_member(ch, hr, lina.user)
         rows = noor.people()
@@ -174,7 +174,7 @@ class TestList:
             admin.people()
         with changes.change(admin.user, "test") as ch:
             for n in range(5):
-                departments.add_member(ch, it, person(f"p{n}", "viewer", {"department": it.id}).user)
+                departments.add_member(ch, it, person(f"p{n}", "reader", {"department": it.id}).user)
         with CaptureQueriesContext(connection) as many:
             admin.people()
         assert len(many) <= len(few)
@@ -211,7 +211,7 @@ class TestChange:
         assert not AuditEntry.objects.filter(target_id=sara.user.id, action="person.manager_changed").exists()
 
     def test_needs_the_permission(self, admin, sara, person, it):
-        noor = person("noor", "department_manager", {"department": it.id})
+        noor = person("noor", "manager", {"department": it.id})
         for caller in (sara, noor):
             for method in ("PATCH", "DELETE"):
                 response = caller(method, address(sara), {"od": {"manager": None}})

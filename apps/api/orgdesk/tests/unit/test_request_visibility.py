@@ -11,7 +11,7 @@ from django.utils import timezone
 from orgdesk.org import access, changes, departments, teams
 from orgdesk.req import service, types, visibility
 from orgdesk.req.models import Request
-from orgdesk.tests.desk import as_if, desk, person, send, write  # noqa: F401
+from orgdesk.tests.desk import as_if, desk, person, send, set_people, write  # noqa: F401
 from orgdesk.tests.give import EVERYONE, ORG, give, lend, take
 from plane.db.models import Issue
 
@@ -39,7 +39,7 @@ def lines(user, request):
 
 def put_on(desk, **lists):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
-        types.set_people(ch, desk.laptop, **lists)
+        set_people(ch, desk.laptop, **lists)
 
 
 def test_requester(desk, sent, lina):  # noqa: F811
@@ -59,14 +59,14 @@ class TestResolver:
         assert lines(desk.omar, sent) == {"resolver"}
         assert lines(desk.omar, as_if(sent, opened_at=None)) == set(), "it waits, or it was rejected on the way"
 
-    def test_needs_the_role_and_the_list(self, desk, sent, lina):  # noqa: F811
+    @pytest.mark.fr("FR-04.15")
+    def test_holds_the_role_on_the_type_or_above(self, desk, sent, lina):  # noqa: F811
         put_on(desk, resolvers=[person(desk.omar), person(lina)])
-        assert lines(lina, sent) == set(), "on the list without the role"
-        role = give(lina, "resolver", {"department": desk.it.id})
-        assert lines(lina, sent) == {"resolver"}
+        assert lines(lina, sent) == {"resolver"}, "the list of resolvers is the role on the type"
         put_on(desk, resolvers=[person(desk.omar)])
-        assert lines(lina, sent) == set(), "the role without the list"
-        put_on(desk, resolvers=[person(desk.omar), person(lina)])
+        assert lines(lina, sent) == set()
+        role = give(lina, "resolver", {"department": desk.it.id})
+        assert lines(lina, sent) == {"resolver"}, "the role on the department holds on its types"
         take(role)
         assert lines(lina, sent) == set()
 
@@ -74,7 +74,6 @@ class TestResolver:
         with changes.change(workspace.owner) as ch:
             hr = departments.create(ch, code="HR", name_en="HR")
         give(lina, "resolver", {"department": hr.id})
-        put_on(desk, resolvers=[person(desk.omar), person(lina)])
         assert lines(lina, sent) == set()
 
 
@@ -92,12 +91,15 @@ def test_listed_viewer(desk, sent, lina):  # noqa: F811
 
 
 def test_manager_of_the_department(desk, sent, lina, workspace):  # noqa: F811
-    assert lines(desk.mona, sent) == {"manager"}
+    """The Manager role also resolves, so an open request is theirs to take too (design 6.8, the allowed gain)."""
+    assert lines(desk.mona, sent) == {"manager", "resolver"}
     assert lines(desk.mona, as_if(sent, opened_at=None)) == {"manager"}
     with changes.change(workspace.owner) as ch:
         hr = departments.create(ch, code="HR", name_en="HR")
+    with changes.change(desk.mona) as ch:
         departments.add_member(ch, desk.it, lina)
-    give(lina, "department_manager", {"department": hr.id})
+    assert lines(lina, sent) == set(), "a member of this one (its default reads no request), the manager of another"
+    give(lina, "manager", {"department": hr.id})
     assert lines(lina, sent) == set(), "a member of this one and the manager of another"
 
 
@@ -105,7 +107,7 @@ def test_manager_of_the_department(desk, sent, lina, workspace):  # noqa: F811
 class TestOrgAdmins:
     @pytest.fixture
     def admin(self, lina):
-        give(lina, "org_admin", ORG)
+        give(lina, "admin", ORG)
         return lina
 
     def test_read_nothing_by_themselves(self, sent, admin):
@@ -146,10 +148,10 @@ def test_emergency_access(desk, sent, lina, make_user):  # noqa: F811
 def test_a_draft_is_for_its_requester_only(desk, workspace, make_user):  # noqa: F811
     """Nobody else, whatever they hold."""
     all_of_it = make_user("all@example.com")
-    with changes.change(workspace.owner) as ch:
+    with changes.change(desk.mona) as ch:
         departments.add_member(ch, desk.it, all_of_it)
-    give(all_of_it, "department_manager", {"department": desk.it.id})
-    give(all_of_it, "org_admin", ORG)
+    give(all_of_it, "manager", {"department": desk.it.id})
+    give(all_of_it, "admin", ORG)
     put_on(desk, resolvers=[person(desk.omar), person(all_of_it)], viewers=[EVERYONE])
     with changes.change(desk.mona, "test") as ch:
         types.update(ch, desk.laptop, admins_can_read=True)

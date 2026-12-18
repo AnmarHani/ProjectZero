@@ -80,7 +80,7 @@ def huda(workspace, make_user):
     person = make_user(HUDA, is_password_autoset=False)
     person.set_password("Correct-Horse-7-Battery")
     person.save()
-    give(person, "org_admin", ORG)
+    give(person, "admin", ORG)
     return person
 
 
@@ -308,7 +308,7 @@ class TestTheTest:
 
     def test_it_works_once_for_the_person_who_started_it(self, call, huda, make_user, google, monkeypatch):
         """And whatever is wrong with it, Plane's sign-in never gets to see it."""
-        give(make_user("omar@example.org"), "org_admin", ORG)
+        give(make_user("omar@example.org"), "admin", ORG)
         call("PUT", "google/", SETTINGS)
         configure(IS_GOOGLE_ENABLED="1")
         omar = Caller(User.objects.get(email="omar@example.org"))

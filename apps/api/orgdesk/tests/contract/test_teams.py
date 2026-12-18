@@ -50,9 +50,9 @@ def org(workspace, make_user):
         ):
             teams.add_member(ch, team, people[name])
             teams.set_lead(ch, team, people[name], is_lead)
-    give(people["Adam"], "org_admin", ORG)
-    give(people["Mona"], "department_manager", {"department": it.id})
-    give(people["Rami"], "department_manager", {"department": hr.id})
+    give(people["Adam"], "admin", ORG)
+    give(people["Mona"], "manager", {"department": it.id})
+    give(people["Rami"], "manager", {"department": hr.id})
     return SimpleNamespace(it=it, hr=hr, networks=networks, payroll=payroll, safety=safety, **people)
 
 
@@ -304,12 +304,12 @@ class TestNobodyGivesMoreThanTheyHold:
         return caller(user)("POST", f"teams/{team.id}/members/", {"person": str(person.id), **more})
 
     def test_a_lead_gives_what_the_team_holds(self, org, web):
-        give([{"kind": "team", "id": org.networks.id}], "member", web)
+        give([{"kind": "team", "id": org.networks.id}], "editor", web)
         assert self.add(org.Omar, org.networks, org.Dana).status_code == 204
         assert access.tier(org.Dana.id, web["project"]) == 15
 
     def test_a_manager_who_is_not_in_the_team_does_not(self, org, web):
-        give([{"kind": "team", "id": org.networks.id}], "member", web)
+        give([{"kind": "team", "id": org.networks.id}], "editor", web)
         response = self.add(org.Mona, org.networks, org.Dana)
         assert refusal(response) == (403, "confers_more_than_you_hold")
         assert response.json()["details"] == {"team": str(org.networks.id)}
@@ -319,8 +319,8 @@ class TestNobodyGivesMoreThanTheyHold:
 
     def test_who_stopped_being_in_the_team_gives_nothing(self, org, web):
         """Omar manages IT too, so he may still choose the members, but he does not hold what it holds any more."""
-        give([{"kind": "team", "id": org.networks.id}], "member", web)
-        give(org.Omar, "department_manager", {"department": org.it.id})
+        give([{"kind": "team", "id": org.networks.id}], "editor", web)
+        give(org.Omar, "manager", {"department": org.it.id})
         with changes.change(org.Adam) as ch:
             teams.remove_member(ch, org.networks, org.Omar)
         assert refusal(self.add(org.Omar, org.networks, org.Dana)) == (403, "confers_more_than_you_hold")
@@ -337,7 +337,7 @@ class TestNobodyGivesMoreThanTheyHold:
 
     def test_choosing_members_is_not_giving_roles(self, org, web):
         body = {
-            "role": str(roles.builtin("viewer").id),
+            "role": str(roles.builtin("reader").id),
             "audience": [{"kind": "team", "id": str(org.networks.id)}],
             "place": {"project": str(web["project"])},
         }
@@ -358,7 +358,7 @@ def test_members_come_from_any_department_and_are_in_many_teams(org):
 
 @pytest.mark.fr("FR-03.6")
 def test_who_is_taken_out_loses_the_access_at_once(org, web):
-    give([{"kind": "team", "id": org.networks.id}], "member", web)
+    give([{"kind": "team", "id": org.networks.id}], "editor", web)
     assert access.tier(org.Lina.id, web["project"]) == 15
     body = {"person": str(org.Lina.id)}
     assert caller(org.Omar)("DELETE", f"teams/{org.networks.id}/members/", body).status_code == 204
@@ -369,7 +369,7 @@ def test_a_team_in_use_stays_and_says_where(org, web):
     """The manager of its department reads the names of the places she may know, and of the others how many."""
     entries = [{"kind": "team", "id": org.networks.id}]
     give(entries, "resolver", {"department": org.it.id})
-    give(entries, "member", web)
+    give(entries, "editor", web)
     uses = {"uses": [{"kind": "grant", "place": {"department": str(org.it.id)}, "label": "IT", "role": "Resolver"}]}
     call, address = caller(org.Mona), f"teams/{org.networks.id}/"
     response = call("DELETE", address)

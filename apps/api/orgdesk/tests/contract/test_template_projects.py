@@ -346,7 +346,7 @@ def test_a_saved_project_makes_a_new_one_with_its_estimate(org):
     intranet_to_save(org)
     template = saved(org, "Omar", {"kind": "project", "id": str(org.intranet.id)}, name={"en": "Site project"})
     assert template.status_code == 201, template.json()
-    give(org.Omar, "department_manager", {"department": org.it.id})
+    give(org.Omar, "manager", {"department": org.it.id})
     found = run_of(
         org,
         template.json(),
@@ -370,7 +370,7 @@ def test_a_saved_project_makes_a_new_one_with_its_estimate(org):
 def test_saving_a_project_needs_its_manager_and_no_schedule(org):
     source = {"kind": "project", "id": str(org.intranet.id)}
     assert refusal(saved(org, "Sara", source, preview=True)) == (403, "cannot_save_as_template")
-    for person in ("Dana", "Huda", "Zaid"):
+    for person in ("Dana", "Adam", "Zaid"):
         assert refusal(saved(org, person, source)) == (404, "not_found")
     assert refusal(saved(org, "Omar", source, for_schedule=True)) == (422, "invalid_template")
     assert Template.objects.count() == 0

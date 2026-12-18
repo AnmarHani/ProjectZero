@@ -74,9 +74,9 @@ def office(workspace, make_user):
         for name in ("Sara", "Lina", "Adam", "Vera")
     )
     for person in (sara, lina, adam):
-        give(person, "member", {"project": web.id})
-    give(vera, "viewer", {"project": web.id})
-    give(vera, "member", {"project": finance.id})
+        give(person, "editor", {"project": web.id})
+    give(vera, "reader", {"project": web.id})
+    give(vera, "editor", {"project": finance.id})
     stick(vera, workspace, "MARKER of Vera")
     task(vera, "MARKER of Vera")
     OrgSettings.get()

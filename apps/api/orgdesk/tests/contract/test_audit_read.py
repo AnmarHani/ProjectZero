@@ -56,19 +56,19 @@ def web(project):
 @pytest.fixture
 def sara(person, web):
     """Works in the project, and deletes an item there."""
-    return person("Sara", ("project_manager", web.place))
+    return person("Sara", ("manager", web.place))
 
 
 @pytest.fixture
 def huda(person):
     """An org admin without a role in any project."""
-    return person("Huda", ("org_admin", ORG))
+    return person("Huda", ("admin", ORG))
 
 
 @pytest.fixture
 def omar(person, web):
     """Reads the project and the log."""
-    return person("Omar", ("viewer", web.place), (["org.audit.read"], ORG))
+    return person("Omar", ("reader", web.place), (["org.audit.read"], ORG))
 
 
 @pytest.fixture
@@ -240,7 +240,7 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
         design = teams.create(ch, name_en="Design", name_ar="التصميم")
         teams.add_member(ch, design, lina)
         both = audience.make([{"kind": "person", "id": sara.id}, {"kind": "team", "id": design.id}])
-        grants.grant(ch, roles.builtin("viewer"), both, web.place)
+        grants.grant(ch, roles.builtin("reader"), both, web.place)
         people.set_manager(ch, lina.od_person, sara)
 
     def said(reader):
@@ -249,18 +249,18 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
     by_huda, by_omar = said(huda), said(omar)
     assert [entry["sentence"] for entry in by_huda.values()] == [
         "Huda changed the manager of Lina.",
-        "Huda gave the role Viewer in a project to Design, Sara.",
+        "Huda gave the role Reader in a project to Design, Sara.",
         "Huda added Lina to the team Design.",
         "Huda created the team Design.",
     ]
-    assert by_omar["grant.created"]["sentence"] == "Huda gave the role Viewer in Website to Sara, a team."
+    assert by_omar["grant.created"]["sentence"] == "Huda gave the role Reader in Website to Sara, a team."
     assert by_omar["team.member_added"]["sentence"] == "Huda added Lina to a team."
     granted = {value["key"]: value["value"] for value in by_huda["grant.created"]["after"]}
     assert granted == {
-        "role_id": "Viewer",
+        "role_id": "Reader",
         "audience_id": "Design, Sara",
         "place": "a project",
-        "permissions": ["project.read"],
+        "permissions": ["project.read", "type.requests.read"],
     }
     assert by_huda["person.manager_changed"]["before"] == [{"key": "manager_id", "label": "Manager", "value": None}]
     assert by_huda["person.manager_changed"]["after"] == [{"key": "manager_id", "label": "Manager", "value": "Sara"}]
@@ -270,7 +270,7 @@ def test_the_names_that_the_reader_may_know(ask, huda, omar, sara, person, web):
 def test_values_with_parts(ask, huda, sara, web):
     with changes.change(huda) as ch:
         design = teams.create(ch, name_en="Design")
-    viewer = roles.builtin("viewer").id
+    viewer = roles.builtin("reader").id
     place = {"project": str(web.id)}
     link = {"title_en": "Help", "title_ar": "", "url": "https://help.example.com"}
     after = {"manager": sara.id, "teams": [design.id], "grants": [{"role": viewer, "place": place}]}
@@ -286,7 +286,7 @@ def test_values_with_parts(ask, huda, sara, web):
     found = {entry["action"]: entry["after"] for entry in ask(huda)["results"]}
     values = {action: {value["key"]: value["value"] for value in after} for action, after in found.items() if after}
     assert values == {
-        "person.invited": {"manager": "Sara", "teams": ["Design"], "grants": ["Viewer, a project"]},
+        "person.invited": {"manager": "Sara", "teams": ["Design"], "grants": ["Reader, a project"]},
         "invitation.accepted": {"user_id": "Sara", "left_out": ["Design", "something whose name is not shown"]},
         "branding.changed": {
             "help_links": ["https://help.example.com, Help"],
@@ -300,13 +300,14 @@ def test_values_with_parts(ask, huda, sara, web):
 
 
 def test_in_arabic_and_by_the_system(ask, person, sara, web):
-    nour = person("Nour", ("org_admin", ORG), language="ar")
+    nour = person("Nour", ("admin", ORG), language="ar")
     with changes.change(nour) as ch:
         departments.create(ch, code="IT", name_en="IT", name_ar="تقنية المعلومات")
     write(
         "email.settings_changed", None, after={"keys": ["EMAIL_HOST", "X_NEW"], "EMAIL_HOST": "relay"}, ai_assisted=True
     )
-    by_system, by_nour = ask(nour)["results"]
+    by_system, default, by_nour = ask(nour)["results"]
+    assert default["action"] == "grant.created", "a new department's members read it (FR-04.16)"
     assert by_nour["sentence"] == "Nour: إنشاء القسم تقنية المعلومات."
     assert by_nour["action_label"] == "إنشاء قسم"
     assert (by_system["actor"], by_system["ai_assisted"]) == (None, True)
@@ -332,7 +333,7 @@ def test_every_action_is_offered_as_a_filter(ask, huda, person):
     assert offered(huda).keys() == audit.ACTIONS.keys()
     assert offered(huda)["grant.created"] == "Role given"
     assert list(offered(huda).values()) == sorted(offered(huda).values())
-    assert offered(person("Nour", ("org_admin", ORG), language="ar"))["department.created"] == "إنشاء قسم"
+    assert offered(person("Nour", ("admin", ORG), language="ar"))["department.created"] == "إنشاء قسم"
     assert ask(person("Omar"), "actions/", status=403)["code"] == "forbidden"
 
 
@@ -341,7 +342,7 @@ def test_the_cost_does_not_grow_with_the_entries(ask, huda, person, web, django_
         with changes.change(huda, "x") as ch:
             team = teams.create(ch, name_en=f"Team {number}")
             teams.add_member(ch, team, person(f"P{number}"))
-            grants.grant(ch, roles.builtin("viewer"), audience.make([{"kind": "team", "id": team.id}]), web.place)
+            grants.grant(ch, roles.builtin("reader"), audience.make([{"kind": "team", "id": team.id}]), web.place)
 
     more(0)
     with django_assert_max_num_queries(60) as one:
@@ -365,10 +366,11 @@ def test_what_can_be_asked_for(ask, huda, sara):
     def found(**filters):
         return [entry["action"] for entry in ask(huda, **filters)["results"]]
 
-    assert found() == ["team.deleted", "department.created", "team.created", "team.created"], "the newest first"
+    expected = ["team.deleted", "grant.created", "department.created", "team.created", "team.created"]
+    assert found() == expected, "the newest first, with the default grant of the new department"
     assert found(actor=sara.id) == ["team.deleted"]
     assert found(target=f"team:{design.id}") == ["team.created"]
-    assert found(place=f'{{"department": "{it.id}"}}') == ["department.created"]
+    assert found(place=f'{{"department": "{it.id}"}}') == ["grant.created", "department.created"]
     assert found(place='{"organization": true}') == ["team.deleted", "team.created", "team.created"]
     assert found(**{"from": (timezone.now() + timedelta(hours=1)).isoformat()}) == []
     assert found(action="", actor="", to=timezone.now().isoformat()) == found(), "an empty filter is none"

@@ -4,12 +4,12 @@ import json
 from uuid import UUID
 
 from orgdesk.core.errors import Invalid
-from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
+from orgdesk.core.permissions import KINDS, ORGANIZATION
 
 
 def given(value):
-    """The place in a body, or written as JSON in an address: `{"organization": true}`, `{"department": <id>}` or
-    `{"project": <id>}`.
+    """The place in a body, or written as JSON in an address: `{"organization": true}`, `{"department": <id>}`,
+    `{"folder": <id>}`, `{"project": <id>}` or `{"type": <id>}`.
 
     It may not exist. A view that says whether the caller may decide there before it says whether the place exists
     asks here and not `places.parse`: "not found" for a queue would tell what the ID belongs to.
@@ -18,7 +18,7 @@ def given(value):
         [(place_type, id)] = (json.loads(value) if isinstance(value, str) else value).items()
         if place_type == ORGANIZATION and id is True:
             return {ORGANIZATION: True}
-        if place_type in (DEPARTMENT, PROJECT):
+        if place_type in KINDS and place_type != ORGANIZATION:
             return {place_type: UUID(str(id))}
     except (AttributeError, TypeError, ValueError):
         pass

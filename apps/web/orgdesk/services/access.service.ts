@@ -12,6 +12,8 @@ export type TEntry = {
   id?: string | null;
   label: string;
 };
+/** A line of "People and roles": also "relation", such as the requester's manager, in a row of an approval step. */
+export type TGrantEntry = Omit<TEntry, "kind"> & { kind: TEntry["kind"] | "relation"; detail?: number | null };
 export const APPROVER_ROLES = ["requester_manager", "department_manager"] as const;
 export type TEntryKind = TEntry["kind"];
 
@@ -22,28 +24,36 @@ export type TAudienceOption = TEntry & { kind: "team" | "department"; id: string
 export const toBody = (entries: TEntry[]): Pick<TEntry, "kind" | "id">[] =>
   entries.map(({ kind, id }) => (id ? { kind, id } : { kind }));
 
-export type TPlaceType = "organization" | "department" | "project";
-export type TPlace = { organization: true } | { department: string } | { project: string };
+export type TPlaceType = "organization" | "department" | "folder" | "project" | "type";
+export type TPlace =
+  | { organization: true }
+  | { department: string }
+  | { folder: string }
+  | { project: string }
+  | { type: string };
 /** A place by name. */
 export type TPlaceOption = { kind: TPlaceType; id?: string; label: string };
 export const placeOf = ({ kind, id }: TPlaceOption) => ({ [kind]: id ?? true }) as TPlace;
 
-/** A built-in role has a `key`. Only a role for projects has a `tier`, which is its level in Plane. */
+/**
+ * A built-in role has a `key`. A role is the same in every place, and holds in everything inside the place where it is
+ * given. Its `tier`, its level in Plane's projects, follows from its keys.
+ */
 export type TRole = { id: string; key: string | null; name: TName };
 export type TRoleRow = TRole & {
-  place_type: TPlaceType;
   is_builtin: boolean;
   tier: number | null;
   permissions: string[];
 };
 export type TRoleValues = {
   name: Omit<TName, "label">;
-  place_type: TPlaceType;
-  tier: number | null;
   permissions: string[];
 };
-/** What a role for one type of place can hold. One with a `tier` comes with that level and cannot be chosen. */
-export type TPermission = { key: string; place_type: TPlaceType; tier: number | null };
+/**
+ * What a role can hold: the kinds of place where it means something, the level in Plane it needs in a project, and
+ * whether it counts only on the place where it is given.
+ */
+export type TPermission = { key: string; acts_on: TPlaceType[]; tier: number | null; direct: boolean };
 
 export type TGrant = {
   id: string;
@@ -51,6 +61,26 @@ export type TGrant = {
   audience: TEntry[];
   by: { id: string; display_name: string } | null;
   since: string;
+};
+/** A row of "People and roles": a grant here, the department's default, one from a place above, or a step's approvers. */
+export type TGrantRow = Omit<TGrant, "id" | "audience" | "since"> & {
+  id: string | null;
+  audience: TGrantEntry[];
+  source: {
+    kind: "here" | "default" | "above" | "step";
+    place: TPlaceOption | null;
+    step: { number: number; name: TName } | null;
+  };
+  can_change: boolean;
+  opens_requests: boolean;
+  since: string | null;
+};
+export type TPeopleAndRoles = {
+  place: TPlaceOption & { above: TPlaceOption[] };
+  can: "give"[];
+  /** Those the reader may give here, each with what it means on this kind of place. */
+  roles: (TRole & { meaning: string })[];
+  results: TGrantRow[];
 };
 
 /** One way in which a person has access. `label` is null for a place whose name the reader may not know. */
@@ -79,13 +109,18 @@ class AccessService extends OdApiService {
       ({ results, meta }) => ({ roles: results, permissions: meta.permissions })
     );
   createRole = (values: TRoleValues) => this.call<TRoleRow>("post", "/roles/", values);
-  changeRole = (id: string, { name, tier, permissions }: TRoleValues, reason?: string) =>
-    this.call<TRoleRow>("patch", `/roles/${id}/`, { name, tier, permissions, reason });
+  changeRole = (id: string, { name, permissions }: TRoleValues, reason?: string) =>
+    this.call<TRoleRow>("patch", `/roles/${id}/`, { name, permissions, reason });
 
   places = () => this.call<{ results: TPlaceOption[] }>("get", "/places/").then(({ results }) => results);
+  peopleAndRoles = (place: TPlace) =>
+    this.call<TPeopleAndRoles>("get", `/grants/?place=${encodeURIComponent(JSON.stringify(place))}`);
+  /** The grants on the place itself, which can be changed there. */
   grants = (place: TPlace) =>
-    this.call<{ results: TGrant[] }>("get", `/grants/?place=${encodeURIComponent(JSON.stringify(place))}`).then(
-      ({ results }) => results
+    this.peopleAndRoles(place).then(({ results }) =>
+      results.filter(
+        (row): row is TGrantRow & TGrant => row.id !== null && ["here", "default"].includes(row.source.kind)
+      )
     );
   give = (place: TPlace, entry: TEntry, role: string, reason?: string) =>
     this.call<TGrant>("post", "/grants/", { place, audience: toBody([entry]), role, reason });

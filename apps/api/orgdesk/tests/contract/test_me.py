@@ -28,17 +28,17 @@ def department(sara):
     """`department("IT", sara)`: with these people in it."""
 
     def make(code, *members):
-        with changes.change(sara, "She adds herself") as ch:
+        with changes.change(sara, "test") as ch:
             made = departments.create(ch, name_en=code, code=code)
             for member in members:
-                departments.add_member(ch, made, member)
+                departments.join(ch, made, member)
         return made
 
     return make
 
 
 def test_an_org_admin(me, sara):
-    give(sara, "org_admin", ORG)
+    give(sara, "admin", ORG)
     answer = me()
     assert answer["settings_pages"] == [
         "departments",
@@ -57,7 +57,7 @@ def test_an_org_admin(me, sara):
 
 def test_a_department_manager(me, sara, department):
     it, _ = department("IT"), department("HR")
-    give(sara, "department_manager", {"department": it.id})
+    give(sara, "manager", {"department": it.id})
     answer = me()
     assert answer["settings_pages"] == ["departments"]
     assert not answer["general_editable"] and not answer["members_manage"]
@@ -71,7 +71,7 @@ def test_a_member(me, sara, department, workspace):
     mine, _ = (
         Project.objects.create(name=name, identifier=name, workspace=workspace, network=0) for name in ("MINE", "OTHER")
     )
-    give(sara, "viewer", {"project": mine.id})
+    give(sara, "reader", {"project": mine.id})
     answer = me()
     assert answer["settings_pages"] == []
     assert answer["permissions"]["organization"] == []

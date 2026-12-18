@@ -358,7 +358,7 @@ def _new_project(creator, place, plan):
             for person in plan.adds_members:
                 if person["id"] != new["lead"]:
                     only_them = audience.make([{"kind": "person", "id": person["id"]}])
-                    grants.give(ch, roles.builtin("member"), only_them, {PROJECT: project.id})
+                    grants.give(ch, roles.builtin("editor"), only_them, {PROJECT: project.id})
     except projects.NotMade as refused:
         message = i18n.t("templates.run_error.not_written", i18n.locale_of(creator))
         raise Failed("project_not_made", "project", message) from refused

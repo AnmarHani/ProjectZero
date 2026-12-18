@@ -10,6 +10,7 @@ from orgdesk.org import changes, departments, projector, teams
 from orgdesk.req import types
 from orgdesk.tests.canary.fixture import ICON, employee
 from orgdesk.tests.give import ORG, give, lend, take
+from orgdesk.tests.desk import set_people
 from plane.db.models import ProjectMember
 from plane.license.models import Instance, InstanceAdmin
 
@@ -58,29 +59,29 @@ def member_of_another_project(canary):
 
 @persona
 def viewer(canary):
-    user, _ = _in_project_a(canary, "viewer", "viewer")
+    user, _ = _in_project_a(canary, "viewer", "reader")
     return sign_in(user)
 
 
 @persona
 def project_manager(canary):
     """Manages project A, with its fields and the access to it."""
-    user, _ = _in_project_a(canary, "project_manager", "project_manager")
+    user, _ = _in_project_a(canary, "project_manager", "manager")
     return sign_in(user)
 
 
 @persona
 def member_of_both_projects(canary):
     """Sees both ends of the relations between them, and reads the audit log."""
-    user, _ = _in_project_a(canary, "member_of_both_projects", "member")
-    give(user, "member", {"project": canary.project_b.id})
+    user, _ = _in_project_a(canary, "member_of_both_projects", "editor")
+    give(user, "editor", {"project": canary.project_b.id})
     give(user, ["org.audit.read"], ORG)
     return sign_in(user)
 
 
 @persona
 def removed_from_project(canary):
-    user, grant = _in_project_a(canary, "removed_from_project", "project_manager")
+    user, grant = _in_project_a(canary, "removed_from_project", "manager")
     take(grant)
     return sign_in(user)
 
@@ -97,7 +98,7 @@ def soft_deleted_member(canary):
 @persona
 def deactivated_person(canary):
     """Signed in before the account was switched off, and the projector has not run since."""
-    user, _ = _in_project_a(canary, "deactivated_person", "member")
+    user, _ = _in_project_a(canary, "deactivated_person", "editor")
     client = sign_in(user)
     user.is_active = False
     user.save()
@@ -113,7 +114,7 @@ def department_manager(canary):
 @persona
 def department_member_not_resolver(canary):
     user = employee(canary, "department_member_not_resolver")
-    with changes.change(user, "canary") as ch:
+    with changes.change(canary.people["department_manager"], "canary") as ch:
         departments.add_member(ch, canary.department, user)
     return sign_in(user)
 
@@ -161,12 +162,11 @@ def manager_who_approves(canary):
 
 @persona
 def resolver_of_another_type(canary):
-    """Has the same role in the same department."""
+    """Has the same role in the same department, on another request type."""
     user = employee(canary, "resolver_of_another_type")
-    give(user, "resolver", {"department": canary.department.id})
     with changes.change(canary.people["department_manager"], "canary") as ch:
         other = types.create(ch, canary.department, {"en": "Another type", "ar": ""}, ICON)
-        types.set_people(ch, other, resolvers=[{"kind": "person", "id": user.id}])
+        set_people(ch, other, resolvers=[{"kind": "person", "id": user.id}])
     return sign_in(user)
 
 
@@ -175,15 +175,16 @@ def manager_of_another_department(canary):
     user = employee(canary, "manager_of_another_department")
     with changes.change(canary.workspace.owner, "canary") as ch:
         other = departments.create(ch, code="OTHER", name_en="Another desk")
-    give(user, "department_manager", {"department": other.id})
+    give(user, "manager", {"department": other.id})
     return sign_in(user)
 
 
 @persona
 def manager_of_department_a(canary):
-    """Runs the department where project A is, and has no role in the project."""
+    """Runs the department where project A is, and has no role in the project itself: the one on its department holds
+    there too (design 6.1)."""
     user = employee(canary, "manager_of_department_a")
-    give(user, "department_manager", {"department": canary.ids["a"].department})
+    give(user, "manager", {"department": canary.ids["a"].department})
     return sign_in(user)
 
 
@@ -191,7 +192,7 @@ def manager_of_department_a(canary):
 def org_admin_no_other_grant(canary):
     """Runs the organization and reads nothing inside its projects."""
     user = employee(canary, "org_admin_no_other_grant")
-    give(user, "org_admin", ORG)
+    give(user, "admin", ORG)
     return sign_in(user)
 
 

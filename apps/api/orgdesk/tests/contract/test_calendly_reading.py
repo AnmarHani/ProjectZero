@@ -81,7 +81,7 @@ def office(workspace, make_user, call, calendly):
     old.save(update_fields=["archived_at"])
     nour, omar = make_user("nour@example.com", first_name="Nour"), make_user("omar@example.com", first_name="Omar")
     for person in (nour, omar):
-        give(person, "member", {"project": sales.id})
+        give(person, "editor", {"project": sales.id})
     CalendlyLink.objects.create(event_type=INTRO, name="Intro call", project=sales)
     CalendlyLink.objects.create(event_type=WORKSHOP, name="Workshop", project=old)
     calendly.requests.clear()

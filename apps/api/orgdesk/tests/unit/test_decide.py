@@ -271,7 +271,7 @@ class TestTheNextStep:
     @pytest.mark.fr("FR-12.11")
     def test_nobody_is_left(self, desk, staff, request_):  # noqa: F811
         """The managers of the department decide, and one of them is enough."""
-        give(desk.omar, "department_manager", {"department": desk.it.id})
+        give(desk.omar, "manager", {"department": desk.it.id})
         leave(staff["Lina"], staff["Adam"])
         press(staff["Huda"], request_)
         assert states(request_, 2) == {"Lina": "removed", "Adam": "removed", "Mona": "waiting", "Omar": "waiting"}
@@ -334,8 +334,8 @@ class TestRefused:
 @pytest.mark.fr("FR-12.10")
 def test_nobody_decides_on_their_own_request_whatever_they_are(desk, staff):  # noqa: F811
     """Sara is an org admin, manages the department, is in the approving team and is named herself."""
-    give(desk.sara, "org_admin", ORG)
-    give(desk.sara, "department_manager", {"department": desk.it.id})
+    give(desk.sara, "admin", ORG)
+    give(desk.sara, "manager", {"department": desk.it.id})
     with changes.change(desk.mona, "test") as ch:
         team = teams.create(ch, name_en="Finance approvers")
         for user in (desk.sara, staff["Huda"]):

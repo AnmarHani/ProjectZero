@@ -32,7 +32,7 @@ def org(workspace, make_user):
         networks = teams.create(ch, name_en="Networks")
         for name in ("Lina", "Adam"):
             teams.add_member(ch, networks, people[name])
-    give(people["Adam"], "org_admin", ORG)
+    give(people["Adam"], "admin", ORG)
     call = {name: caller(user) for name, user in people.items()}
     sales = call["Sara"]("POST", "dashboards/", {"name": {"en": "Sales", "ar": ""}, "starter": "work_items"}).json()
     omar = {"kind": "person", "id": str(people["Omar"].id)}
@@ -96,7 +96,7 @@ def test_a_viewer_does_not_learn_who_else_it_is_shared_with(org):
 
 def test_sharing_gives_no_access(org, workspace):
     project = Project.objects.create(name="Sales leads", identifier="LEAD", workspace=workspace, network=0)
-    give(org.Sara, "member", {"project": project.id})
+    give(org.Sara, "editor", {"project": project.id})
     assert access.tier(org.Lina.id, project.id) == access.tier(org.Omar.id, project.id) == 0
 
 

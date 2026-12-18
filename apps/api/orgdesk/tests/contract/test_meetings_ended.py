@@ -26,8 +26,8 @@ def office(workspace, make_user):
     """Sara works in Sales; Ali only reads it."""
     sales = make_project(workspace, "Sales", "SAL")
     sara, ali = make_user("sara@example.com"), make_user("ali@example.com")
-    give(sara, "member", {"project": sales.id})
-    give(ali, "viewer", {"project": sales.id})
+    give(sara, "editor", {"project": sales.id})
+    give(ali, "reader", {"project": sales.id})
     return {"sales": sales, "sara": sara, "ali": ali}
 
 
@@ -115,7 +115,7 @@ def test_ten_at_most_and_the_most_recent_first(office):
 def test_later_asks_again_a_day_later_and_only_that_person(office, make_user):
     sales, sara = office["sales"], office["sara"]
     omar = make_user("omar@example.com")
-    give(omar, "member", {"project": sales.id})
+    give(omar, "editor", {"project": sales.id})
     item = meeting(sales, sara, omar)
     assert say(sara, item, "later").status_code == 204
     assert names(sara) == []

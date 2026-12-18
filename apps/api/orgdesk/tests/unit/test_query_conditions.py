@@ -25,8 +25,8 @@ def board(workspace, make_user):
     State.objects.create(name="Todo", project=other, group="unstarted", default=True, color="#000")
     sara = make_user("sara@example.com")
     omar = make_user("omar@example.com")
-    give(sara, "member", {"project": project.id})
-    give(omar, "member", {"project": project.id})
+    give(sara, "editor", {"project": project.id})
+    give(omar, "editor", {"project": project.id})
     items = {name: Issue.objects.create(name=name, project=project) for name in ("Hit", "Miss", "Empty")}
     secret_item = Issue.objects.create(name="Hidden", project=other)
     return SimpleNamespace(project=project, other=other, sara=sara, omar=omar, items=items, secret=secret_item)

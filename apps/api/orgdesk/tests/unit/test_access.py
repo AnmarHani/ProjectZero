@@ -6,8 +6,9 @@ from datetime import timedelta
 import pytest
 from crum import set_current_request
 from django.core.management import call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.test import RequestFactory
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from orgdesk.core import hooks
@@ -16,7 +17,9 @@ from orgdesk.core.errors import Conflict, Invalid, Refused
 from orgdesk.core.permissions import BUILTIN_ROLES
 from orgdesk.org import access, audience, changes, departments, grants, roles, teams
 from orgdesk.org.access import places
-from orgdesk.org.models import Grant, ItemAccess, Role
+from orgdesk.org.models import Folder, Grant, ItemAccess, ProjectPlace, Role
+from orgdesk.req import types
+from orgdesk.tests.desk import ICON
 from orgdesk.tests.give import EVERYONE, ORG, give, lend
 from plane.db.models import Issue, Project, State
 
@@ -61,6 +64,7 @@ def department(sara):
 @pytest.mark.fr("FR-04.4")
 class TestUnion:
     def test_of_everything_a_person_is_given(self, sara, omar, web, department):
+        give(omar, "manager", {"department": department.id})  # who may add a member: they read what members read
         with changes.change(omar) as ch:
             team = teams.create(ch, name_en="Design")
             teams.add_member(ch, team, sara)
@@ -89,7 +93,7 @@ class TestUnion:
         assert access.permissions(sara.id, place) == {"project.time.log"}
 
     def test_the_same_permission_twice_stays_until_both_are_gone(self, sara, web):
-        one, _ = give(sara, "viewer", web.place), give([EVERYONE], "viewer", web.place)
+        one, _ = give(sara, "reader", web.place), give([EVERYONE], "reader", web.place)
         with changes.automatic():
             Grant.objects.filter(id=one.id).update(revoked_at=timezone.now())
         assert access.can(sara.id, "project.read", web.place)
@@ -99,8 +103,8 @@ class TestNothing:
     """Whatever is unknown, gone or closed gives no access."""
 
     def test_for_someone_deactivated(self, sara, web):
-        give(sara, "org_admin", ORG)
-        give([EVERYONE], "project_manager", web.place)
+        give(sara, "admin", ORG)
+        give([EVERYONE], "manager", web.place)
         lend(sara, web.item.id)
         assert access.can_open(sara.id, web.item.id)
         sara.is_active = False
@@ -111,14 +115,14 @@ class TestNothing:
         assert not access.can_open(sara.id, web.item.id)
 
     def test_for_nobody_and_for_bots(self, make_user, web):
-        give([EVERYONE], "member", web.place)
+        give([EVERYONE], "editor", web.place)
         bot = make_user("bot@example.com", is_bot=True)
         for user_id in (None, uuid.uuid4(), bot.id):
             assert not access.can(user_id, "project.read", web.place)
             assert not access.can_open(user_id, web.item.id)
 
     def test_for_what_is_unknown(self, sara, web):
-        give(sara, "project_manager", web.place)
+        give(sara, "manager", web.place)
         assert access.can(sara.id, "project.manage", {"project": str(web.id)})
         assert not access.can(sara.id, "project.unheard_of", web.place)
         assert not access.can(sara.id, None, web.place)
@@ -142,15 +146,13 @@ class TestNothing:
     def test_for_a_permission_of_another_place(self, sara, web):
         """Also when a role says it holds one."""
         with changes.automatic():
-            odd = Role.objects.create(
-                name_en="Odd", place_type="project", tier=5, permissions=["org.access.manage", "gone", "project.read"]
-            )
+            odd = Role.objects.create(name_en="Odd", tier=5, permissions=["org.access.manage", "gone", "project.read"])
         give(sara, odd, web.place)
         assert access.permissions(sara.id, web.place) == {"project.read"}
         assert access.permissions(sara.id, ORG) == set()
 
     def test_in_a_deleted_project(self, sara, web):
-        give(sara, "project_manager", web.place)
+        give(sara, "manager", web.place)
         lend(sara, web.item.id)
         Project.objects.filter(id=web.id).update(deleted_at=timezone.now())
         assert access.held(sara.id).keys() == {("organization", True)}, (
@@ -159,7 +161,7 @@ class TestNothing:
         assert not access.can_open(sara.id, web.item.id)
 
     def test_for_a_deleted_item(self, sara, web):
-        give(sara, "member", web.place)
+        give(sara, "editor", web.place)
         lend(sara, web.item.id)
         Issue.objects.filter(id=web.item.id).update(deleted_at=timezone.now())
         assert not access.can_open(sara.id, web.item.id)
@@ -170,8 +172,8 @@ class TestNothing:
         department.refresh_from_db()
         queue = {"project": department.queue_project.id}
         request = Issue.objects.create(name="New laptop", project=department.queue_project)
-        give(sara, "project_manager", queue)
-        give(sara, "department_manager", {"department": department.id})
+        give(sara, "manager", queue)
+        give(sara, "manager", {"department": department.id})
         assert access.permissions(sara.id, queue) == set()
         assert not access.can_open(sara.id, request.id)
         assert not places.exists(queue)
@@ -179,8 +181,8 @@ class TestNothing:
 
 @pytest.mark.fr("FR-04.7")
 def test_an_org_admin_reads_no_content(sara, web, department):
-    give(sara, "org_admin", ORG)
-    assert access.permissions(sara.id, ORG) == BUILTIN_ROLES["org_admin"].keys
+    give(sara, "admin", ORG)
+    assert access.permissions(sara.id, ORG) == BUILTIN_ROLES["admin"].keys
     assert not access.can(sara.id, "project.read", web.place)
     assert not access.can(sara.id, "dept.requests.read_all", {"department": department.id})
     assert access.places_with(sara.id, "project.read") == []
@@ -191,7 +193,7 @@ def test_an_org_admin_reads_no_content(sara, web, department):
 def test_the_highest_level_counts(sara, web, project):
     other = project("APP")
     assert access.tier(sara.id, web.id) == 0
-    for role, tier in (("member", 15), ("viewer", 15), ("project_manager", 20)):
+    for role, tier in (("editor", 15), ("reader", 15), ("manager", 20)):
         give(sara, role, web.place)
         assert access.tier(sara.id, web.id) == tier
     assert access.tier(sara.id, str(web.id)) == 20
@@ -200,31 +202,31 @@ def test_the_highest_level_counts(sara, web, project):
 
 def test_the_places_where_a_person_holds_a_permission(sara, web, project, department):
     app, there = project("APP"), {"department": department.id}
-    give(sara, "viewer", web.place)
-    give(sara, "member", app.place)
+    give(sara, "reader", web.place)
+    give(sara, "editor", app.place)
     give(sara, "resolver", there)
-    give(sara, "org_admin", ORG)
+    give(sara, "admin", ORG)
     read = access.places_with(sara.id, "project.read")
     assert sorted(read, key=str) == sorted([web.place, app.place], key=str)
     assert access.places_with(sara.id, "project.items.write") == [app.place]
-    assert access.places_with(sara.id, "dept.requests.resolve") == [there]
+    assert access.places_with(sara.id, "dept.requests.resolve") == [], "it acts on the types of IT, and it has none"
     assert access.places_with(sara.id, "org.roles.manage") == [ORG]
     assert access.places_with(sara.id, "project.money.read") == []
 
 
 def test_everything_a_person_holds(sara, omar, web, project, department):
-    assert access.everything(sara.id) == {"organization": set(), "departments": {}, "projects": {}}
+    nothing = {"organization": set(), "departments": {}, "folders": {}, "projects": {}, "types": {}}
+    assert access.everything(sara.id) == nothing
     app = project("APP")
     give(sara, ["org.audit.read"], ORG)
-    give(sara, "viewer", web.place)
+    give(sara, "reader", web.place)
     give(sara, ["project.import"], web.place)
     give([EVERYONE], "resolver", {"department": department.id})
-    give(omar, "member", app.place)
-    assert access.everything(sara.id) == {
+    give(omar, "editor", app.place)
+    assert access.everything(sara.id) == nothing | {
         "organization": {"org.audit.read"},
-        "departments": {department.id: {"dept.requests.resolve"}},
         "projects": {web.id: {"project.read", "project.import"}},
-    }
+    }, "the role on IT acts on its types, and it has none"
 
 
 @pytest.mark.fr("FR-04.13")
@@ -238,7 +240,7 @@ class TestItems:
         assert access.can_open(sara.id, item)
         assert not access.can_open(omar.id, item)
         assert not access.can(sara.id, "project.read", web.place), "one item is not the project"
-        give(omar, "viewer", web.place)
+        give(omar, "reader", web.place)
         assert access.can_open(omar.id, str(item))
 
     def test_of_a_role_without_reading_stay_closed(self, sara, web):
@@ -247,8 +249,8 @@ class TestItems:
 
     def test_of_a_mixed_list(self, sara, web, project):
         open_one, closed, lent = project("APP"), project("HR"), project("OPS")
-        give(sara, "viewer", web.place)
-        give(sara, "member", open_one.place)
+        give(sara, "reader", web.place)
+        give(sara, "editor", open_one.place)
         lend(sara, lent.item.id)
         second = Issue.objects.create(name="Second", project=lent)
         ids = [made.item.id for made in (web, open_one, closed, lent)] + [second.id, uuid.uuid4()]
@@ -263,26 +265,27 @@ class TestCost:
     def busy(self, sara, project):
         made = [project(f"P{number}") for number in range(5)]
         for each in made:
-            give(sara, "member", each.place)
-            give([EVERYONE], "viewer", each.place)
+            give(sara, "editor", each.place)
+            give([EVERYONE], "reader", each.place)
         return made
 
     def test_of_one_answer(self, sara, busy, django_assert_num_queries):
-        with django_assert_num_queries(2):
+        """Two for the person's grants and four for the tree of places (design 6.1)."""
+        with django_assert_num_queries(6):
             assert access.can(sara.id, "project.read", busy[0].place)
-        with django_assert_num_queries(2):
+        with django_assert_num_queries(6):
             assert len(access.places_with(sara.id, "project.read")) == 5
-        with django_assert_num_queries(2):
+        with django_assert_num_queries(6):
             assert len(access.everything(sara.id)["projects"]) == 5
         # The roles are read for the projects and again for emergency access. In a request once is enough, as below.
-        with django_assert_num_queries(5):
+        with django_assert_num_queries(13):
             assert len(access.visible_issue_ids(sara.id, [each.item.id for each in busy])) == 5
 
     def test_of_many_in_one_request(self, sara, busy, django_assert_num_queries):
-        give(sara, "org_admin", ORG)
+        give(sara, "admin", ORG)
         set_current_request(RequestFactory().get("/"))
         try:
-            with django_assert_num_queries(2):
+            with django_assert_num_queries(6):
                 assert all(access.tier(sara.id, each.id) == 15 for each in busy)
             with django_assert_num_queries(1):
                 assert len(access.visible_issue_ids(sara.id, [each.item.id for each in busy])) == 5
@@ -294,11 +297,34 @@ class TestCost:
         finally:
             set_current_request(None)
 
+    def test_does_not_grow_with_the_places_below_a_grant(self, sara, project, department):
+        """Design 6.1: the tree of places and the person's grants, however many places there are."""
+
+        def counted():
+            with CaptureQueriesContext(connection) as queries:
+                held = access.held(sara.id)
+            return len(queries), len(held)
+
+        give(sara, "manager", {"department": department.id})
+        give(sara, "editor", ORG)
+        few = counted()
+        with changes.change(sara) as ch:
+            for number in range(3):
+                folder = Folder.objects.create(department=department, name_en=f"F{number}")
+                types.create(ch, department, {"en": f"T{number}", "ar": ""}, ICON, folder)
+        for number in range(3):
+            made = project(f"Q{number}")
+            with changes.automatic():
+                ProjectPlace.objects.create(project=made, department=department)
+        many = counted()
+        assert many[1] > few[1] + 6
+        assert many[0] == few[0]
+
     @pytest.mark.fr("FR-03.6")
     def test_nothing_is_kept_for_the_next_request(self, sara, web):
         try:
             set_current_request(RequestFactory().get("/"))
-            given = give(sara, "viewer", web.place)
+            given = give(sara, "reader", web.place)
             assert access.can(sara.id, "project.read", web.place)
             with changes.automatic():
                 Grant.objects.filter(id=given.id).update(revoked_at=timezone.now())
@@ -330,77 +356,65 @@ class TestPlaces:
 class TestBuiltinRoles:
     def test_are_there_and_follow_the_catalogue(self):
         assert set(Role.objects.values_list("key", flat=True)) == BUILTIN_ROLES.keys()
-        for key, (place_type, tier, keys) in BUILTIN_ROLES.items():
+        for key, builtin in BUILTIN_ROLES.items():
             role = roles.builtin(key)
-            assert (role.place_type, role.tier, set(role.permissions)) == (place_type, tier, keys)
+            assert (role.tier, set(role.permissions)) == (builtin.tier, builtin.keys)
             assert role.is_builtin and role.name_en and role.name_ar
-        before = roles.builtin("viewer").id
+        before = roles.builtin("reader").id
         with changes.automatic():
-            Role.objects.filter(key="viewer").update(permissions=[], name_en="Old")
+            Role.objects.filter(key="reader").update(permissions=[], name_en="Old")
             Role.objects.filter(key="resolver").delete()
         roles.seed()
-        assert (roles.builtin("viewer").id, roles.builtin("viewer").name_en) == (before, "Viewer")
-        assert roles.builtin("viewer").permissions == ["project.read"]
+        assert (roles.builtin("reader").id, roles.builtin("reader").name_en) == (before, "Reader")
+        assert roles.builtin("reader").permissions == ["project.read", "type.requests.read"]
         assert Role.objects.count() == len(BUILTIN_ROLES)
 
     @pytest.mark.django_db(transaction=True)
     def test_come_back_after_the_tables_are_emptied(self):
         call_command("flush", interactive=False, verbosity=0)
-        assert roles.builtin("member").tier == 15
+        assert roles.builtin("editor").tier == 15
 
     def test_cannot_be_changed(self, sara):
         with changes.change(sara) as ch, pytest.raises(Conflict) as refused:
-            roles.update_role(ch, roles.builtin("viewer"), permissions=["project.money.read"])
+            roles.update_role(ch, roles.builtin("reader"), permissions=["project.money.read"])
         assert refused.value.code == "builtin_role"
 
 
 @pytest.mark.fr("FR-04.3")
 class TestCustomRoles:
     @pytest.mark.parametrize(
-        ("place_type", "tier", "chosen", "held"),
+        ("chosen", "held", "tier"),
         [
-            ("project", 5, ["project.money.read"], {"project.read", "project.money.read"}),
-            ("project", 15, [], {"project.read", "project.items.write"}),
+            (["project.money.read"], {"project.read", "project.money.read"}, 5),
+            (["project.items.write"], {"project.read", "project.items.write"}, 15),
             (
-                "project",
+                ["project.manage", "dept.structure.manage"],
+                {"project.read", "project.manage", "dept.structure.manage"},
                 20,
-                ["project.read"],
-                {"project.read", "project.items.write", "project.manage", "project.access.grant"},
             ),
-            ("department", None, ["dept.members.manage"], {"dept.members.manage"}),
-            ("organization", None, ["org.audit.read", "org.audit.read"], {"org.audit.read"}),
+            (["dept.members.manage", "type.request"], {"dept.members.manage", "type.request"}, None),
+            (["org.audit.read", "org.audit.read"], {"org.audit.read"}, None),
         ],
     )
-    def test_hold_what_is_chosen_and_what_the_level_brings(self, sara, place_type, tier, chosen, held):
-        give(sara, "org_admin", ORG)
+    def test_hold_what_is_chosen_with_the_level_it_needs(self, sara, chosen, held, tier):
+        """Design 6.5: any keys, and the level is the highest that one of them needs."""
+        give(sara, "admin", ORG)
         with changes.change(sara) as ch:
-            role = roles.create_role(ch, place_type=place_type, tier=tier, permissions=chosen, name_en="Mine")
-        assert set(Role.objects.get(id=role.id).permissions) == held
+            role = roles.create_role(ch, permissions=chosen, name_en="Mine")
+        role.refresh_from_db()
+        assert (set(role.permissions), role.tier) == (held, tier)
         assert AuditEntry.objects.get(action="role.created").after == {"permissions": sorted(held)}
 
-    @pytest.mark.parametrize(
-        ("place_type", "tier", "chosen", "code"),
-        [
-            ("project", 15, ["project.manage"], "wrong_permission"),
-            ("project", 5, ["project.items.write"], "wrong_permission"),
-            ("project", 20, ["org.access.manage"], "wrong_permission"),
-            ("project", 20, ["dept.requests.read_all"], "wrong_permission"),
-            ("department", None, ["project.read"], "wrong_permission"),
-            ("organization", None, ["project.read"], "wrong_permission"),
-            ("organization", None, ["org.unheard_of"], "wrong_permission"),
-            ("project", None, ["project.read"], "invalid"),
-            ("organization", 20, ["org.audit.read"], "invalid"),
-            ("department", None, [], "invalid"),
-        ],
-    )
-    def test_hold_nothing_else(self, sara, place_type, tier, chosen, code):
+    @pytest.mark.parametrize(("chosen", "code"), [(["org.unheard_of"], "wrong_permission"), ([], "invalid")])
+    def test_hold_nothing_else(self, sara, chosen, code):
         with changes.change(sara) as ch, pytest.raises(Invalid) as refused:
-            roles.create_role(ch, place_type=place_type, tier=tier, permissions=chosen, name_en="Mine")
+            roles.create_role(ch, permissions=chosen, name_en="Mine")
         assert refused.value.code == code
 
     def test_change_the_access_of_everyone_who_has_them(self, sara, omar, web):
+        give(sara, "admin", ORG)
         with changes.change(sara) as ch:
-            role = roles.create_role(ch, place_type="project", tier=20, permissions=["project.import"], name_en="Mine")
+            role = roles.create_role(ch, permissions=["project.manage"], name_en="Mine")
         assert ch.affected_users == set()
         give(omar, role, web.place)
         with changes.change(sara) as ch:
@@ -408,7 +422,7 @@ class TestCustomRoles:
         assert ch.affected_users == set()
         assert access.tier(omar.id, web.id) == 20
         with changes.change(sara) as ch:
-            roles.update_role(ch, role, tier=5)
+            roles.update_role(ch, role, permissions=["project.import"])
         assert ch.affected_users == {omar.id}
         assert access.permissions(omar.id, web.place) == {"project.read", "project.import"}
         assert access.tier(omar.id, web.id) == 5
@@ -418,8 +432,8 @@ class TestCustomRoles:
 
 class TestGranting:
     def test_is_recorded_once_and_touches_the_people_concerned(self, sara, omar, web):
-        give(sara, "project_manager", web.place)
-        role = roles.builtin("viewer")
+        give(sara, "manager", web.place)
+        role = roles.builtin("reader")
         with changes.change(sara, "She asked") as ch:
             them = audience.make([{"kind": "person", "id": omar.id}])
             given = [grants.grant(ch, role, them, web.place) for _ in range(2)]
@@ -433,7 +447,7 @@ class TestGranting:
             "role_id": str(role.id),
             "audience_id": str(them.id),
             "place": {"project": str(web.id)},
-            "permissions": ["project.read"],
+            "permissions": ["project.read", "type.requests.read"],
         }
         created, revoked = AuditEntry.objects.filter(target_type="grant").order_by("id")
         assert (created.action, created.before, created.after) == ("grant.created", None, details)
@@ -447,11 +461,11 @@ class TestGranting:
         ("role", "where", "may"),
         [
             (None, None, set()),
-            ("member", "project", set()),
-            ("project_manager", "project", {"project"}),
+            ("editor", "project", set()),
+            ("manager", "project", {"project"}),
             ("resolver", "department", set()),
-            ("department_manager", "department", {"department"}),
-            ("org_admin", "organization", {"project", "other project", "department", "organization"}),
+            ("manager", "department", {"department"}),
+            ("admin", "organization", {"project", "other project", "department", "organization"}),
         ],
     )
     def test_needs_a_permission_there(self, sara, omar, web, project, department, role, where, may):
@@ -463,10 +477,10 @@ class TestGranting:
         }
         if role:
             give(sara, role, there[where])
-        roles_for = {"department": "resolver", "organization": "org_admin"}
+        roles_for = {"department": "resolver", "organization": "admin"}
         done = set()
         for name, place in there.items():
-            role_there = roles_for.get(name, "viewer")
+            role_there = roles_for.get(name, "reader")
             held_by_omar = give(omar, role_there, place)
             with changes.change(sara) as ch:
                 # To Omar again and not to everyone, so that Sara gains nothing on the way.
@@ -481,13 +495,22 @@ class TestGranting:
         assert done == may
 
     def test_gives_a_role_only_where_it_belongs(self, sara, omar, web):
-        give(sara, "org_admin", ORG)
+        give(sara, "admin", ORG)
         with changes.change(sara) as ch:
             them = audience.make([{"kind": "person", "id": omar.id}])
-            for role, place in (("org_admin", web.place), ("project_manager", ORG), ("resolver", web.place)):
+            for role, place, code in (
+                ("admin", web.place, "wrong_place"),
+                ("manager", ORG, "not_on_the_organization"),
+                ("resolver", web.place, "wrong_place"),
+                ("requester", web.place, "wrong_place"),
+            ):
                 with pytest.raises(Invalid) as refused:
                     grants.grant(ch, roles.builtin(role), them, place)
-                assert refused.value.code == "wrong_place"
+                assert refused.value.code == code
+            everybody = audience.make([EVERYONE])
+            with pytest.raises(Invalid) as refused:
+                grants.grant(ch, roles.builtin("admin"), everybody, ORG)
+            assert refused.value.code == "admin_needs_named_people"
         assert access.held(omar.id) == {}
 
 
@@ -501,16 +524,8 @@ def test_what_the_database_refuses(sara, web, department):
             {"place_type": "team"},
         ):
             with pytest.raises(IntegrityError), transaction.atomic():
-                Grant.objects.create(role=roles.builtin("member"), audience=them, **values)
-        for values in (
-            {"place_type": "project"},
-            {"place_type": "project", "tier": 10},
-            {"place_type": "organization", "tier": 20},
-            {"place_type": "team"},
-            {"place_type": "organization", "key": "mine"},
-            {"place_type": "organization", "is_builtin": True},
-            {"place_type": "organization", "name_en": ""},
-        ):
+                Grant.objects.create(role=roles.builtin("editor"), audience=them, **values)
+        for values in ({"tier": 10}, {"key": "mine"}, {"is_builtin": True}, {"name_en": ""}):
             with pytest.raises(IntegrityError), transaction.atomic():
                 Role.objects.create(**{"name_en": "x", "permissions": [], **values})
     with pytest.raises(RuntimeError, match="changes.change"):

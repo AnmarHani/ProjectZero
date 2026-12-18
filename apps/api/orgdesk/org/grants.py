@@ -6,8 +6,7 @@ from django.db.models import Prefetch
 from django.utils import timezone
 
 from orgdesk.core import audit, i18n
-from orgdesk.core.errors import Invalid, Refused
-from orgdesk.core.permissions import ORGANIZATION
+from orgdesk.core.errors import Refused
 from orgdesk.org import audience as audiences
 from orgdesk.org.access import limits
 from orgdesk.org.models import Department, Grant, Role, Team
@@ -15,6 +14,7 @@ from orgdesk.org.models import Department, Grant, Role, Team
 KEYS = ("role_id", "audience_id", "place", "permissions")
 audit.register_action("grant.created", "grant", keys=KEYS)
 audit.register_action("grant.revoked", "grant", keys=KEYS)
+audit.register_action("grant.changed", "grant", keys=KEYS)
 
 
 def with_names(grants):
@@ -40,17 +40,35 @@ def grant(ch, role, audience, place):
 
 def give(ch, role, audience, place):
     """`grant` without asking who makes the change. For what follows from something else they may do: whoever creates
-    a project manages it."""
-    if role.place_type not in place:
-        raise Invalid("wrong_place", message_key="access.wrong_place")
-    if ORGANIZATION in place and audience.entries.exclude(kind=audiences.Kind.PERSON).exists():
-        raise Invalid("org_role_needs_named_people", message_key="access.org_role_needs_named_people")
+    a project manages it. What may be given on the organization, and to whom, is asked all the same."""
+    limits.check_place(role, audience, place)
     given, is_new = Grant.objects.get_or_create(
         role=role, audience=audience, revoked_at=None, **Grant.columns(place), defaults={"created_by": ch.actor}
     )
     if is_new:
         _record(ch, "grant.created", given, "after")
     return given
+
+
+def change_role(ch, grant, role):
+    """Another role for the same audience in the same place, with one log entry."""
+    limits.check_grant(ch.actor, role, grant.place)
+    limits.check_place(role, grant.audience, grant.place)
+    if role.id == grant.role_id:
+        return grant
+    before = _details(grant)
+    grant.role = role
+    grant.save(update_fields=["role", "updated_at"])
+    ch.affected_users |= audiences.members(grant.audience)
+    ch.audit(
+        "grant.changed",
+        target_id=grant.id,
+        department_id=grant.department_id,
+        project_id=grant.project_id,
+        before=before,
+        after=_details(grant),
+    )
+    return grant
 
 
 def revoke(ch, grant):
@@ -75,6 +93,12 @@ def revoke_by_name(ch, user_id, place, keep=None):
     return len(taken)
 
 
+def revoke_all(ch, place):
+    """Every live grant on this very place, for a place that is deleted. Who may delete it decides."""
+    for grant in Grant.objects.filter(revoked_at=None, **Grant.columns(place)).select_related("role"):
+        _revoke(ch, grant)
+
+
 def _revoke(ch, grant):
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at", "updated_at"])
@@ -83,16 +107,19 @@ def _revoke(ch, grant):
 
 def _record(ch, action, grant, when):
     ch.affected_users |= audiences.members(grant.audience)
-    details = {
-        "role_id": grant.role_id,
-        "audience_id": grant.audience_id,
-        "place": grant.place,
-        "permissions": grant.role.permissions,
-    }
     ch.audit(
         action,
         target_id=grant.id,
         department_id=grant.department_id,
         project_id=grant.project_id,
-        **{when: details},
+        **{when: _details(grant)},
     )
+
+
+def _details(grant):
+    return {
+        "role_id": grant.role_id,
+        "audience_id": grant.audience_id,
+        "place": grant.place,
+        "permissions": grant.role.permissions,
+    }

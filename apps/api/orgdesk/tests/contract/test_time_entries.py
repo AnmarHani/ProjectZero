@@ -30,7 +30,7 @@ def web(workspace):
 def people(make_user, web):
     """Sara and Omar log time, Mona manages the project and Vera only reads it."""
     found = {}
-    for name, role in (("sara", "member"), ("omar", "member"), ("mona", "project_manager"), ("vera", "viewer")):
+    for name, role in (("sara", "editor"), ("omar", "editor"), ("mona", "manager"), ("vera", "reader")):
         found[name] = make_user(f"{name}@example.com", display_name=name.title())
         give(found[name], role, {"project": web.id})
     return type("People", (), found)
@@ -259,7 +259,7 @@ class TestTimer:
     def test_a_timer_on_an_item_one_can_no_longer_open(self, web, people, workspace):
         other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
         Project.objects.filter(id=other.id).update(is_time_tracking_enabled=True)
-        grant = give(people.sara, "member", {"project": other.id})
+        grant = give(people.sara, "editor", {"project": other.id})
         start(people.sara, item(other).id)
         take(grant)
         shown = timer(people.sara)["running"]
@@ -280,7 +280,7 @@ class TestTimer:
         assert timer(people.sara)["asks"] == [], "its day is locked"
         other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
         Project.objects.filter(id=other.id).update(is_time_tracking_enabled=True)
-        grant = give(people.sara, "member", {"project": other.id})
+        grant = give(people.sara, "editor", {"project": other.id})
         entry(people.sara, item(other), minutes=0, started_at=timezone.now() - timedelta(hours=13))
         take(grant)
         assert timer(people.sara)["asks"] == [], "its item cannot be opened"

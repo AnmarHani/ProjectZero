@@ -77,10 +77,10 @@ def test_whether_the_person_can_add_work_items_somewhere(ask, sara, project):
 
     item = Issue.objects.create(name="Boxes", project=project, workspace=project.workspace)
     lend(sara, item.id)
-    give(sara, "org_admin", ORG)
-    give(sara, "viewer", {"project": project.id})
+    give(sara, "admin", ORG)
+    give(sara, "reader", {"project": project.id})
     assert not can_add(), "reading is not enough"
-    give(sara, "member", {"project": project.id})
+    give(sara, "editor", {"project": project.id})
     assert can_add()
 
 

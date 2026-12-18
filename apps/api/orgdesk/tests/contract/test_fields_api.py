@@ -32,9 +32,9 @@ def web(workspace, make_user):
     project = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
     people = {name: make_user(f"{name}@web.example.com") for name in ("huda", "sara", "vera", "omar")}
     place = {"project": str(project.id)}
-    for name, role in (("huda", "project_manager"), ("sara", "member"), ("vera", "viewer")):
+    for name, role in (("huda", "manager"), ("sara", "editor"), ("vera", "reader")):
         give(people[name], role, {"project": project.id})
-    give(people["omar"], "org_admin", ORG)
+    give(people["omar"], "admin", ORG)
     return SimpleNamespace(project=project, place=place, **people)
 
 
@@ -103,7 +103,7 @@ class TestWhoDefines:
             "can_manage": {"organization": False, "here": True},
         }
         other = Project.objects.create(name="App", identifier="APP", workspace=workspace, network=0)
-        give(web.huda, "member", {"project": other.id})
+        give(web.huda, "editor", {"project": other.id})
         theirs = Field.objects.create(scope_type="project", project=other, type="text", name_en="Theirs")
         self.refused(web.huda, {"project": str(other.id)}, theirs.id)
         # In the project, and not a manager. And somebody who runs the organization and is not in the project.
@@ -160,7 +160,7 @@ class TestWhoDefines:
 @pytest.mark.fr("FR-08.3")
 class TestWhoSees:
     def test_the_plain_list_tells_nothing_of_what_is_kept_back(self, web):
-        manager = str(roles.builtin("project_manager").id)
+        manager = str(roles.builtin("manager").id)
         shown = define(web.huda, web.place, "Shown", edit_roles=[manager])
         limited = define(web.huda, web.place, "Salary", view_roles=[manager])
         hidden = define(web.huda, web.place, "Old")
@@ -177,7 +177,7 @@ class TestWhoSees:
         assert {(*row["view_roles"], *row["edit_roles"]) for row in plain} == {()}
 
     def test_the_list_for_managers_has_all_and_no_value(self, web):
-        manager = str(roles.builtin("project_manager").id)
+        manager = str(roles.builtin("manager").id)
         limited = define(web.huda, web.place, "Salary", view_roles=[manager])
         hidden = define(web.huda, web.place, "Old")
         fill(web, limited, "MARKER")
@@ -200,7 +200,7 @@ class TestWhoSees:
         assert [row["can_edit"] for row in listed(web.vera, web.place).json()["results"]] == [False]
 
     def test_the_limits_can_be_changed_one_by_one(self, web):
-        manager, member = (str(roles.builtin(key).id) for key in ("project_manager", "member"))
+        manager, member = (str(roles.builtin(key).id) for key in ("manager", "editor"))
         field = define(web.huda, web.place, view_roles=[manager], edit_roles=[manager])
         field = change(web.huda, field, view_roles=[manager, member])
         assert set(field["view_roles"]) == {manager, member} and field["edit_roles"] == [manager]
@@ -209,7 +209,7 @@ class TestWhoSees:
         assert names(web.vera, web.place) == ["Price"]
 
     def test_roles_that_do_not_fit(self, web):
-        member, admin = (str(roles.builtin(key).id) for key in ("member", "org_admin"))
+        member, admin = (str(roles.builtin(key).id) for key in ("editor", "admin"))
         for key in ("view_roles", "edit_roles"):
             refused = define(web.omar, ORG, status=422, **{key: [member]})
             assert wrong(refused) == {key: "org_field_cannot_be_restricted"}
@@ -443,7 +443,7 @@ def test_the_log_has_the_keys_that_changed_and_no_text(web):
         help=both("MARKER help"),
         default=field["options"][0]["id"],
         required=False,
-        view_roles=[str(roles.builtin("member").id)],
+        view_roles=[str(roles.builtin("editor").id)],
     )
     change(web.huda, field, name=both("MARKER new"))
     change(web.huda, field, type="labels")
@@ -469,7 +469,7 @@ def test_the_log_has_the_keys_that_changed_and_no_text(web):
 def test_a_role_that_limits_a_field_cannot_be_deleted(web):
     """Without its last role the field would be open to everyone."""
     with changes.automatic():
-        role = Role.objects.create(name_en="Payroll", place_type="project", permissions=["project.read"], tier=5)
+        role = Role.objects.create(name_en="Payroll", permissions=["project.read"], tier=5)
     define(web.huda, web.place, view_roles=[str(role.id)])
     with changes.automatic(), pytest.raises(Exception, match="protected foreign keys"):
         role.delete()

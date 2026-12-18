@@ -77,8 +77,8 @@ def web(project, make_user):
     """Sara works in Website and Vera in App."""
     web, app = project("WEB"), project("APP")
     sara, vera = make_user("sara@web.example.com", first_name="Sara"), make_user("vera@app.example.com")
-    give(sara, "member", {"project": web.id})
-    give(vera, "member", {"project": app.id})
+    give(sara, "editor", {"project": web.id})
+    give(vera, "editor", {"project": app.id})
     return SimpleNamespace(project=web, app=app, sara=sara, vera=vera)
 
 
@@ -320,7 +320,7 @@ def test_a_project_without_a_period(busy, ask, fake_ai):
 
 def test_a_fact_sheet_is_in_the_language_of_the_reader(busy, ask, fake_ai, make_user):
     huda = make_user("huda@example.com", language="ar")
-    give(huda, "viewer", {"project": busy.project.id})
+    give(huda, "reader", {"project": busy.project.id})
     ask(huda, "project", busy.project.id, period=(TODAY, TODAY))
     told, given = sent(fake_ai)
     assert told.startswith(prompts.SUMMARY_RULES["ar"])
@@ -361,7 +361,7 @@ def test_only_what_the_person_can_open_is_counted(busy, ask, fake_ai, make_user)
     """Plane keeps a cycle to one project. Should a row ever break that, the numbers still do not tell."""
     both = make_user("both@example.com")
     for project in (busy.project, busy.app):
-        give(both, "viewer", {"project": project.id})
+        give(both, "reader", {"project": project.id})
     closed = Issue.objects.get(name="SECRET of App")
     lend(busy.sara, closed.id)
     cycle = Cycle.objects.create(name="Sprint", project=busy.project, owned_by=busy.sara)

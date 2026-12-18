@@ -11,8 +11,9 @@ from django.db.models import Prefetch
 from django.db.models.functions import Lower
 
 from orgdesk.core import i18n
-from orgdesk.org import people
-from orgdesk.org.access import managers
+from orgdesk.core.permissions import DEPT_REQUESTS_READ_ALL, TYPE, TYPE_REQUESTS_READ
+from orgdesk.org import access, people
+from orgdesk.org.access import read
 from orgdesk.org.models import AudienceEntry, Department, Team
 from orgdesk.org.views.members import MEMBER_COUNT
 from orgdesk.req import types
@@ -68,10 +69,12 @@ def by_name(user_ids):
 
 
 def _viewers(type):
-    """As the list was written, without those who left."""
+    """Who was given a role that reads the type's requests on the very type, as the grants name them, without those who
+    left. The same team in two grants is one line."""
     locale = i18n.current_locale()
+    given = read.given_on({TYPE: type.id}, TYPE_REQUESTS_READ)
     entries = (
-        AudienceEntry.objects.filter(audience=type.viewer_audience_id)
+        AudienceEntry.objects.filter(audience__in=given)
         .exclude(user__is_active=False)
         .select_related("user")
         .prefetch_related(
@@ -81,7 +84,8 @@ def _viewers(type):
             )
         )
     )
-    return sorted(map(_entry, entries), key=lambda entry: entry["label"].lower())
+    found = {(entry.kind, entry.user_id or entry.team_id or entry.department_id): entry for entry in entries}
+    return sorted(map(_entry, found.values()), key=lambda entry: entry["label"].lower())
 
 
 def _entry(entry):
@@ -92,5 +96,5 @@ def _entry(entry):
 
 register("you", _you)
 register("resolvers", lambda type: by_name(types.resolvers(type)))
-register("managers", lambda type: by_name(managers.department_managers(type.department_id)))
+register("managers", lambda type: by_name(access.holders(DEPT_REQUESTS_READ_ALL, {TYPE: type.id})))
 register("viewers", _viewers)

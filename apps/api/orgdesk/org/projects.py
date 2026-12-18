@@ -6,7 +6,7 @@
 from orgdesk.core import audit
 from orgdesk.core.permissions import PROJECT
 from orgdesk.items import second_names
-from orgdesk.org import audience, grants, placement, roles
+from orgdesk.org import access, audience, grants, placement, roles
 from orgdesk.org.models import ProjectPlace
 from plane.app.serializers import ProjectSerializer
 from plane.db.models import DEFAULT_STATES, State
@@ -35,11 +35,15 @@ def create(ch, workspace, data, *, kind, department_id=None, folder=None, states
     project = body.save(network=0, guest_view_all_features=True, **fixed)
     if department_id or kind == ProjectPlace.Kind.LIST:
         placement.put(ProjectPlace(project=project, kind=kind), department_id, folder)
+    placement.touch(ch, {PROJECT: project.id})
     _states(project, workspace, ch.actor, states)
-    # As in Plane, whoever is chosen to lead the project manages it too.
+    # As in Plane, whoever is chosen to lead the project manages it too, unless a place above makes them its
+    # Manager already (design 6.2).
+    manager = roles.builtin("manager")
     for user_id in {ch.actor.id, project.project_lead_id} - {None}:
-        only_them = audience.make([{"kind": "person", "id": user_id}])
-        grants.give(ch, roles.builtin("project_manager"), only_them, {PROJECT: project.id})
+        if manager.id not in access.roles_at(user_id, {PROJECT: project.id}):
+            only_them = audience.make([{"kind": "person", "id": user_id}])
+            grants.give(ch, manager, only_them, {PROJECT: project.id})
     about = {"target_id": project.id, "target_ref": project.identifier, "project_id": project.id}
     ch.audit("project.created", **about, after=where)
     return project

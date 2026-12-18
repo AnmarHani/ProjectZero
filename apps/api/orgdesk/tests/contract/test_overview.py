@@ -30,7 +30,7 @@ def web(workspace):
 @pytest.fixture
 def sara(make_user, web):
     sara = make_user("sara@example.com", display_name="Sara")
-    give(sara, "project_manager", {"project": web.id})
+    give(sara, "manager", {"project": web.id})
     return sara
 
 
@@ -57,7 +57,7 @@ def ask(make_user, workspace):
 
     def run(*permissions, status=200):
         person = make_user(f"{len(permissions)}@example.com", display_name="Huda")
-        give(person, list(permissions) or "org_admin", ORG)
+        give(person, list(permissions) or "admin", ORG)
         client = Client()
         client.force_login(person)
         answer = client.get(URL)
@@ -70,7 +70,7 @@ def ask(make_user, workspace):
 def test_an_org_admin_sees_numbers_names_and_managers(ask, web, sara, items, make_user):
     omar, gone = make_user("omar@example.com", display_name="Omar"), make_user("gone@example.com", is_active=False)
     for person in (omar, gone):
-        give(person, "member", {"project": web.id})
+        give(person, "editor", {"project": web.id})
     empty = Project.objects.create(
         name="Archive", identifier="ARC", workspace=web.workspace, network=0, archived_at=timezone.now()
     )

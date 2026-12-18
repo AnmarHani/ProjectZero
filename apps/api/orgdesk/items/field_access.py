@@ -19,10 +19,12 @@ from orgdesk.core.permissions import (
     PROJECT_FIELDS_MANAGE,
     PROJECT_ITEMS_WRITE,
     PROJECT_READ,
+    TYPE,
 )
 from orgdesk.items.field_models import Field, FieldOption, FormulaDep
 from orgdesk.items.fields import COMPUTED
 from orgdesk.org import access
+from orgdesk.org.access import compare, places
 
 MANAGE = {ORGANIZATION: ORG_SETTINGS_MANAGE, DEPARTMENT: DEPT_TYPES_MANAGE, PROJECT: PROJECT_FIELDS_MANAGE}
 # Belonging to a department is not enough: the name of a field can tell what people ask for.
@@ -31,7 +33,7 @@ WORKS_ON_REQUESTS = (DEPT_TYPES_MANAGE, DEPT_REQUESTS_READ_ALL, DEPT_REQUESTS_RE
 
 def may_manage(user_id, place):
     [place_type] = place
-    return access.can(user_id, MANAGE[place_type], place)
+    return place_type in MANAGE and access.can(user_id, MANAGE[place_type], place)
 
 
 def may_list(user_id, place):
@@ -40,8 +42,12 @@ def may_list(user_id, place):
     if ORGANIZATION in place:
         somewhere = (ORG_SETTINGS_MANAGE, PROJECT_READ, *WORKS_ON_REQUESTS)
         return any(access.places_with(user_id, permission) for permission in somewhere)
-    needed = (PROJECT_READ,) if PROJECT in place else WORKS_ON_REQUESTS
-    return any(access.can(user_id, permission, place) for permission in needed)
+    if PROJECT in place:
+        return access.can(user_id, PROJECT_READ, place)
+    if DEPARTMENT not in place:  # a folder or a type has no fields of its own
+        return False
+    # Of the requests of a department one works on some types, and the department itself holds none.
+    return access.anywhere_in(user_id, WORKS_ON_REQUESTS, place)
 
 
 def fields_at(place):
@@ -60,9 +66,12 @@ def visible_fields(user_id, place):
 
 def visible_everywhere(user_id):
     """The same over every project the person may read and every department whose requests they work on."""
-    permissions = (PROJECT_READ, *WORKS_ON_REQUESTS)
-    places = [place for permission in permissions for place in access.places_with(user_id, permission)]
-    return _seen_by(user_id, _applying(*places).filter(hidden_at=None)) if places else {}
+    projects = access.places_with(user_id, PROJECT_READ)
+    on_requests = [place for permission in WORKS_ON_REQUESTS for place in access.places_with(user_id, permission)]
+    # Request types are in departments, and so are the fields of their requests.
+    departments = [spot for place in on_requests for spot in places.chain(place) if DEPARTMENT in spot]
+    found = [*projects, *on_requests, *departments]
+    return _seen_by(user_id, _applying(*found).filter(hidden_at=None)) if found else {}
 
 
 def editable_ids(user_id, place):
@@ -88,8 +97,8 @@ def with_details(rows):
     return rows.select_related("item_type", "formula").prefetch_related(Prefetch("options", options), "roles")
 
 
-def _applying(*places):
-    projects, departments = ([place[kind] for place in places if kind in place] for kind in (PROJECT, DEPARTMENT))
+def _applying(*where):
+    projects, departments = ([place[kind] for place in where if kind in place] for kind in (PROJECT, DEPARTMENT))
     where = Q(scope_type=ORGANIZATION) | Q(project__in=projects) | Q(department__in=departments)
     where |= Q(item_type__department__in=departments)
     return with_details(Field.objects.filter(where)).order_by("created_at", "id")
@@ -123,12 +132,13 @@ def _may_see(user_id, field):
 
 def _is_open(user_id, field, limit):
     """Whether nobody is kept from seeing (`can_view`) or changing (`can_edit`) its values, or the person has one of
-    the roles that may. A role counts only where the field belongs. Who may change may also see."""
+    the roles that may. A role counts only where the field belongs, with what reaches it from above; for a field of a
+    department also on its request types, where its requests are. Who may change may also see."""
     rows = field.roles.all()
     if not any(getattr(row, limit) for row in rows):
         return True
     may = {row.role_id for row in rows if getattr(row, limit) or row.can_edit}
-    return bool(may & access.roles_at(user_id, field.place))
+    return bool(may & access.roles_within(user_id, field.place, (TYPE,)))
 
 
 def may_see_values(user_id, field):
@@ -140,3 +150,10 @@ def may_see_values(user_id, field):
 def limits_seeing(field):
     """Whether some people are kept from seeing its values."""
     return any(row.can_view for row in field.roles.all())
+
+
+@compare.register("field")
+def _compared(user_id):
+    """Only fields that are limited to some roles. Whoever may open an item sees the others."""
+    limited = with_details(Field.objects.filter(roles__can_view=True).distinct())
+    return [(field.id, None) for field in limited if _is_open(user_id, field, "can_view")]

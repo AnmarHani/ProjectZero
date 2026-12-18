@@ -2,43 +2,70 @@
 
 import pytest
 
-from orgdesk.core.permissions import BUILTIN_ROLES, CATALOGUE, DEPARTMENT, ORGANIZATION, PROJECT
+from orgdesk.core.permissions import (
+    BUILTIN_ROLES,
+    CATALOGUE,
+    DEPARTMENT,
+    FOLDER,
+    KINDS,
+    ORGANIZATION,
+    PROJECT,
+    TYPE,
+    tier_of,
+)
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-04.1")]
 
 
-def test_every_permission_belongs_to_a_place():
-    places = {"org": ORGANIZATION, "dept": DEPARTMENT, "project": PROJECT}
-    assert len(CATALOGUE) == 39
-    assert {key: permission.place_type for key, permission in CATALOGUE.items()} == {
-        key: places[key.split(".")[0]] for key in CATALOGUE
+def test_every_permission_acts_on_some_kinds_of_place():
+    """Design 6.5: what a key's name begins with says where it acts first."""
+    first = {"org": ORGANIZATION, "dept": DEPARTMENT, "type": TYPE, "project": PROJECT}
+    assert len(CATALOGUE) == 43
+    for key, permission in CATALOGUE.items():
+        assert permission.acts_on and permission.acts_on <= set(KINDS)
+        assert first[key.split(".")[0]] in permission.acts_on or key.startswith("dept.requests.")
+    assert {key for key, permission in CATALOGUE.items() if FOLDER in permission.acts_on} == {
+        "dept.structure.manage",
+        "dept.types.manage",
+        "dept.access.grant",
     }
+    assert {key for key, permission in CATALOGUE.items() if permission.direct} == {"type.requests.read"}
 
 
-def test_only_four_project_permissions_need_a_plane_level():
+def test_only_five_project_permissions_need_a_plane_level():
     assert {key: permission.tier for key, permission in CATALOGUE.items() if permission.tier} == {
         "project.read": 5,
         "project.items.write": 15,
         "project.manage": 20,
+        "project.delete": 20,
         "project.access.grant": 20,
     }
 
 
-@pytest.mark.parametrize("name", BUILTIN_ROLES)
-def test_built_in_roles_hold_only_what_their_place_and_level_allow(name):
-    role = BUILTIN_ROLES[name]
-    assert role.keys
-    for key in role.keys:
-        assert CATALOGUE[key].place_type == role.place_type
-        assert (CATALOGUE[key].tier or 0) <= (role.tier or 0)
+def test_the_level_of_a_role_follows_from_its_keys():
+    assert tier_of({"org.audit.read", "dept.access.grant"}) is None
+    assert tier_of({"project.money.read"}) == 5
+    assert tier_of({"project.read", "project.items.write"}) == 15
+    assert tier_of({"project.delete"}) == 20
 
 
-def test_the_top_role_of_each_place_holds_everything_there():
-    for name in ("org_admin", "department_manager", "project_manager"):
-        role = BUILTIN_ROLES[name]
-        assert role.keys == {key for key, permission in CATALOGUE.items() if permission.place_type == role.place_type}
+def test_seven_built_in_roles_with_their_levels():
+    assert {name: role.tier for name, role in BUILTIN_ROLES.items()} == {
+        "requester": None,
+        "reader": 5,
+        "editor": 15,
+        "resolver": None,
+        "maintainer": 20,
+        "manager": 20,
+        "admin": None,
+    }
+
+
+def test_a_manager_holds_everything_of_departments_and_projects_but_sending_requests():
+    keys = {key for key in CATALOGUE if key.split(".")[0] in ("dept", "project")} | {"type.requests.read"}
+    assert BUILTIN_ROLES["manager"].keys == keys
 
 
 @pytest.mark.fr("FR-04.7")
-def test_org_admins_hold_no_permission_inside_departments_or_projects():
-    assert all(key.startswith("org.") for key in BUILTIN_ROLES["org_admin"].keys)
+def test_admins_hold_no_permission_inside_departments_or_projects():
+    assert BUILTIN_ROLES["admin"].keys == {key for key in CATALOGUE if key.startswith("org.")}

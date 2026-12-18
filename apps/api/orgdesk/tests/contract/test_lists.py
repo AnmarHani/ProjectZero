@@ -91,7 +91,7 @@ def test_a_project_becomes_a_list_only_without_cycles_and_modules(desk):  # noqa
 
 
 def test_a_shared_project_stays_shared(nour):
-    give(nour, "org_admin", ORG)
+    give(nour, "admin", ORG)
     pool = create(nour)
     assert not ProjectPlace.objects.filter(project=pool).exists()
     assert turn(nour, pool, "list").status_code == 200

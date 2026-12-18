@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.test import RequestFactory
 
 from orgdesk.org import audience, changes, departments, teams
-from orgdesk.org.models import Audience, AudienceEntry, Department, Team
+from orgdesk.org.models import Audience, AudienceEntry, Department, Grant, Team
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-03.5")]
 
@@ -37,7 +37,7 @@ def it(sara):
     """A department with Sara in it."""
     with changes.change(sara, "test") as ch:
         department = departments.create(ch, code="IT", name_en="IT")
-        departments.add_member(ch, department, sara)
+        departments.join(ch, department, sara)  # she holds nothing that its default gives
     return department
 
 
@@ -51,9 +51,10 @@ def make(*things):
 
 
 def test_the_audiences_of_a_person(sara, omar, approvers, it):
-    assert audience.audiences_of(sara.id) == set(), "a team that is in no audience"
+    default = Grant.objects.get(department=it, revoked_at=None).audience_id  # of every department (FR-04.16)
+    assert audience.audiences_of(sara.id) == {default}, "and not that of a team that is in no audience"
     direct, by_team, by_department, everyone = make(sara), make(approvers), make(it, omar), make(EVERYONE)
-    assert audience.audiences_of(sara.id) == {direct.id, by_team.id, by_department.id, everyone.id}
+    assert audience.audiences_of(sara.id) == {default, direct.id, by_team.id, by_department.id, everyone.id}
     assert audience.audiences_of(omar.id) == {by_department.id, everyone.id}
 
 

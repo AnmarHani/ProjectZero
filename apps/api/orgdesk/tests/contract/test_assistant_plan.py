@@ -116,7 +116,7 @@ def test_the_owners_example(office, ask, fake_ai, sentence, notes):  # noqa: F81
 def test_without_a_project_they_become_personal_tasks(office, ask, fake_ai, project):  # noqa: F811
     stick(office.sara, office.workspace, *NOTES)
     read_only = make_project(office.workspace, "Library", "LIB")
-    give(office.sara, "viewer", {"project": read_only.id})
+    give(office.sara, "reader", {"project": read_only.id})
     where = {"closed": office.finance, "missing": uuid.uuid4(), "read only": read_only}.get(project)
     events = ask(OWNERS_SENTENCE, project=where)
     assert of("plan", events)[0]["target"] == {"kind": "personal"}
@@ -348,8 +348,8 @@ def test_a_project_that_the_sentence_names(office, ask, sentence, expected):  # 
     rows = {"second": "Website relaunch 2", "fair": "المعرض", "tasks": "Tasks", "twin": "Twins", "other twin": "twins"}
     made = {key: make_project(office.workspace, name, f"P{n}") for n, (key, name) in enumerate(rows.items())}
     for project in made.values():
-        give(office.sara, "member", {"project": project.id})
-    give(office.sara, "viewer", {"project": make_project(office.workspace, "Library", "LIB").id})
+        give(office.sara, "editor", {"project": project.id})
+    give(office.sara, "reader", {"project": make_project(office.workspace, "Library", "LIB").id})
     made["web"] = office.web
     [head] = of("plan", ask(sentence, says=[create(1)]))
     assert head["target"].get("id") == (str(made[expected].id) if expected else None)
@@ -409,7 +409,7 @@ def test_words_become_values_or_marks(office, ask):  # noqa: F811
 
 def test_two_people_of_one_name(office, ask, make_user):  # noqa: F811
     other = make_user("lina2@office.example.com", display_name="lina")
-    give(other, "member", {"project": office.web.id})
+    give(other, "editor", {"project": office.web.id})
     stick(office.sara, office.workspace, "Ask Lina")
     [step] = of("step", ask(TURN, project=office.web, says=[create(1, who="lina")]))
     assert marks(step) == {("assignee_ids", "several_found", "lina")}
@@ -573,7 +573,7 @@ def test_what_sara_sees_and_what_she_does_not(office):  # noqa: F811
 @pytest.mark.fr("FR-34.30")
 def test_an_org_admin_sees_no_more(office, ask, fake_ai, make_user):  # noqa: F811
     admin = make_user("boss@office.example.com")
-    give(admin, "org_admin", ORG)
+    give(admin, "admin", ORG)
     assert sight.open_to_add(admin) == {} and sight.project(admin, office.web.id) is None
     assert sight.stickies(admin) == sight.personal_tasks(admin) == []
     events = ask(TURN, user=admin, project=office.web)

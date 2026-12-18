@@ -48,7 +48,7 @@ def ours(workspace, make_user):
     """What was there before the seed, and must still be there after `--remove`."""
     sara = make_user("sara@example.com")
     project = make_project(workspace, "Website", "WEB")
-    give(sara, "member", {"project": project.id})
+    give(sara, "editor", {"project": project.id})
     return sara, project
 
 

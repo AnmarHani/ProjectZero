@@ -41,7 +41,7 @@ def web(project):
 def sara(make_user, web):
     """Works in the project."""
     sara = make_user("sara@example.com")
-    give(sara, "member", {"project": web.id})
+    give(sara, "editor", {"project": web.id})
     return sara
 
 
@@ -152,7 +152,7 @@ def test_what_cannot_be_asked(web, sara, client):
 @pytest.mark.fr("FR-33.3")
 def test_who_can_change_it(web, sara, make_user):
     viewer = make_user("viewer@example.com")
-    give(viewer, "viewer", {"project": web.id})
+    give(viewer, "reader", {"project": web.id})
     meeting = make_meeting(item(web)).id
 
     def can_edit(user):

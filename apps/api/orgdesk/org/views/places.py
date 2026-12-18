@@ -49,6 +49,7 @@ class PlacesView(OdAPIView):
     write_rule = "custom"
 
     def get(self, request):
+        """Not those of folders and request types: an org admin is not told of them (FR-04.8)."""
         departments = Department.objects.labelled(current_locale()).values_list("id", "label")
         projects = places.projects().order_by("name").values_list("id", "name")
         rows = [(DEPARTMENT, *row) for row in departments] + [(PROJECT, *row) for row in projects]

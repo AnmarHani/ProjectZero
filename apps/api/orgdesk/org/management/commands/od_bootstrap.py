@@ -56,5 +56,5 @@ class Command(BaseCommand):
             Profile.objects.get_or_create(user=person)
             with changes.change(system, "bootstrap") as ch:
                 only_them = audience.make([{"kind": "person", "id": person.id}])
-                grants.give(ch, roles.builtin("org_admin"), only_them, {ORGANIZATION: True})
+                grants.give(ch, roles.builtin("admin"), only_them, {ORGANIZATION: True})
         self.stdout.write(f"Workspace {workspace.name} ({workspace.slug}) is ready.")

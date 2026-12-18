@@ -79,7 +79,7 @@ def web(workspace):
 def manager(person, web):
     """Huda manages the project."""
     client = person("huda")
-    give(client.user, "project_manager", {"project": web.id})
+    give(client.user, "manager", {"project": web.id})
     return client
 
 
@@ -150,7 +150,7 @@ class TestCreatingAProject:
             20,
             [str(creator.user.id)],
         )
-        assert held(project, creator.user) == ["project_manager"]
+        assert held(project, creator.user) == ["manager"]
         before = list(ProjectMember.all_objects.values())
         projector.reconcile()
         assert list(ProjectMember.all_objects.values()) == before
@@ -177,7 +177,7 @@ class TestCreatingAProject:
         assert Project.objects.count() == 1
 
     def test_it_needs_the_permission_and_the_list_does_not(self, sara, web):
-        give(sara.user, "member", {"project": web.id})
+        give(sara.user, "editor", {"project": web.id})
         assert refusal(send(sara, "POST", f"{W}projects/", self.BODY)) == (403, "forbidden")
         assert not Project.objects.filter(identifier="APP").exists()
         assert [project["id"] for project in sara.get(f"{W}projects/").json()] == [str(web.id)]
@@ -195,7 +195,7 @@ class TestWhatAnyoneMayAsk:
 
     def test_the_last_visited_projects_are_those_they_are_still_in(self, sara, web, workspace):
         url = "/api/users/last-visited-workspace/"
-        grant = give(sara.user, "member", {"project": web.id})
+        grant = give(sara.user, "editor", {"project": web.id})
         answer = sara.get(url).json()
         assert answer["workspace_details"]["slug"] == "northwind"
         [membership] = answer["project_details"]
@@ -219,7 +219,7 @@ class TestMembers:
         added = send(manager, "POST", members, body)
         assert added.status_code == 201
         [shown] = added.json()
-        member = roles.builtin("member")
+        member = roles.builtin("editor")
         assert shown == {
             "id": shown["id"],
             "member": str(sara.user.id),
@@ -229,21 +229,21 @@ class TestMembers:
             "created_at": shown["created_at"],
             "od": {
                 "roles": [
-                    {"id": str(member.id), "key": "member", "name": {"en": "Member", "ar": "عضو", "label": "Member"}}
+                    {"id": str(member.id), "key": "editor", "name": {"en": "Editor", "ar": "محرّر", "label": "Editor"}}
                 ],
                 "via": [{"kind": "person", "id": str(sara.user.id), "label": "sara", "role": str(member.id)}],
             },
         }
-        assert (held(web, sara.user), row(web, sara.user)) == (["member"], (15, True))
+        assert (held(web, sara.user), row(web, sara.user)) == (["editor"], (15, True))
         [(task, arguments)] = sent
         assert task.endswith("project_add_user_email") and str(arguments[1]) == shown["id"]
 
         changed = send(manager, "PATCH", f"{members}{shown['id']}/", {"role": 5})
         assert changed.status_code == 200
         assert (changed.json()["role"], changed.json()["member"]["id"]) == (5, str(sara.user.id))
-        assert [role["key"] for role in changed.json()["od"]["roles"]] == ["viewer"]
+        assert [role["key"] for role in changed.json()["od"]["roles"]] == ["reader"]
         assert "preferences" not in changed.json()
-        assert (held(web, sara.user), row(web, sara.user)) == (["viewer"], (5, True))
+        assert (held(web, sara.user), row(web, sara.user)) == (["reader"], (5, True))
 
         assert send(manager, "DELETE", f"{members}{shown['id']}/").status_code == 204
         assert (held(web, sara.user), row(web, sara.user)) == ([], (5, False))
@@ -254,14 +254,14 @@ class TestMembers:
     def test_our_roles_are_taken_by_their_id(self, manager, sara, web, members):
         with changes.automatic():
             accountant = Role.objects.create(
-                name_en="Accountant", place_type="project", tier=5, permissions=["project.read", "project.money.read"]
+                name_en="Accountant", tier=5, permissions=["project.read", "project.money.read"]
             )
         body = {"members": [{"member_id": str(sara.user.id), "role": str(accountant.id)}]}
         [shown] = send(manager, "POST", members, body).json()
         assert (shown["role"], shown["od"]["roles"][0]["name"]["label"]) == (5, "Accountant")
         assert access.can(sara.user.id, "project.money.read", {"project": web.id})
         url = f"{members}{shown['id']}/"
-        assert send(manager, "PATCH", url, {"role": str(roles.builtin("member").id)}).status_code == 200
+        assert send(manager, "PATCH", url, {"role": str(roles.builtin("editor").id)}).status_code == 200
         assert not access.can(sara.user.id, "project.money.read", {"project": web.id})
         assert refusal(send(manager, "PATCH", url, {"role": str(roles.builtin("resolver").id)})) == (422, "wrong_place")
 
@@ -285,7 +285,7 @@ class TestMembers:
         assert Grant.objects.count() == before
 
     def test_the_keys_that_plane_would_store_are_not_read(self, manager, sara, web, members):
-        give(sara.user, "member", {"project": web.id})
+        give(sara.user, "editor", {"project": web.id})
         url = row_url(members, web, sara.user)
         assert refusal(send(manager, "PATCH", url, {"is_active": False})) == (422, "invalid")
         assert send(manager, "PATCH", url, {"role": 15, "is_active": False}).status_code == 200
@@ -293,20 +293,20 @@ class TestMembers:
 
     def test_those_named_in_the_same_grant_keep_their_role(self, manager, sara, omar, web, members):
         both = [{"kind": "person", "id": client.user.id} for client in (sara, omar)]
-        give(both, "member", {"project": web.id})
+        give(both, "editor", {"project": web.id})
         assert send(manager, "DELETE", row_url(members, web, sara.user)).status_code == 204
-        assert (held(web, sara.user), held(web, omar.user)) == ([], ["member"])
+        assert (held(web, sara.user), held(web, omar.user)) == ([], ["editor"])
         assert (row(web, sara.user), row(web, omar.user)) == ((15, False), (15, True))
 
     def test_a_manager_may_step_down(self, manager, web, members):
         assert send(manager, "PATCH", row_url(members, web, manager.user), {"role": 5}).status_code == 200
-        assert (held(web, manager.user), row(web, manager.user)) == (["viewer"], (5, True))
+        assert (held(web, manager.user), row(web, manager.user)) == (["reader"], (5, True))
         assert send(manager, "PATCH", row_url(members, web, manager.user), {"role": 20}).status_code == 403
 
 
 @pytest.mark.fr("FR-04.2")
 class TestWhoMayChangeThem:
-    @pytest.mark.parametrize("role", ["member", "viewer"])
+    @pytest.mark.parametrize("role", ["editor", "reader", "maintainer"])
     def test_only_those_with_the_permission(self, sara, manager, web, members, role):
         give(sara.user, role, {"project": web.id})
         url = row_url(members, web, manager.user)
@@ -317,18 +317,18 @@ class TestWhoMayChangeThem:
     @pytest.mark.fr("FR-04.14")
     def test_nobody_gives_more_than_they_hold(self, sara, omar, web, members):
         give(sara.user, ["project.read", "project.access.grant", "project.items.write"], {"project": web.id})
-        give(omar.user, "viewer", {"project": web.id})
+        give(omar.user, "reader", {"project": web.id})
         too_much = "cannot_grant_more_than_you_hold"
         new = {"members": [{"member_id": str(omar.user.id), "role": 20}]}
         assert refusal(send(sara, "POST", members, new)) == (403, too_much)
         assert refusal(send(sara, "PATCH", row_url(members, web, omar.user), {"role": 20})) == (403, too_much)
         everyone = {"audience": EVERYONE, "role": 20}
         assert refusal(send(sara, "POST", members, everyone)) == (403, too_much)
-        assert (held(web, omar.user), row(web, omar.user)) == (["viewer"], (5, True))
+        assert (held(web, omar.user), row(web, omar.user)) == (["reader"], (5, True))
 
     @pytest.mark.fr("FR-04.12")
     def test_giving_oneself_more_needs_a_reason(self, sara, web, members):
-        give(sara.user, "viewer", {"project": web.id})
+        give(sara.user, "reader", {"project": web.id})
         give(sara.user, ["org.access.manage"], ORG)
         url = row_url(members, web, sara.user)
         assert refusal(send(sara, "PATCH", url, {"role": 20})) == (422, "reason_required")
@@ -337,7 +337,7 @@ class TestWhoMayChangeThem:
 
     @pytest.mark.fr("FR-04.13")
     def test_a_project_they_are_not_in_looks_like_one_that_does_not_exist(self, sara, manager, web, members):
-        give(sara.user, "org_admin", ORG)
+        give(sara.user, "admin", ORG)
         url = row_url(members, web, manager.user)
         for method, address in (("GET", members), ("POST", members), ("GET", url), ("PATCH", url), ("DELETE", url)):
             closed = send(sara, method, address, {"role": 5})
@@ -347,7 +347,7 @@ class TestWhoMayChangeThem:
 
     def test_a_row_of_another_project_is_not_found(self, manager, sara, members, workspace):
         other = Project.objects.create(name="App", identifier="APP", workspace=workspace, network=0)
-        give(sara.user, "member", {"project": other.id})
+        give(sara.user, "editor", {"project": other.id})
         url = row_url(members, other, sara.user)
         assert refusal(send(manager, "PATCH", url, {"role": 5})) == (404, "not_found")
         assert refusal(send(manager, "DELETE", url)) == (404, "not_found")
@@ -359,11 +359,11 @@ class TestTeamsAndDepartments:
     def test_a_team_from_first_to_last(self, manager, omar, web, members, design):
         added = send(manager, "POST", members, {"audience": {"kind": "team", "id": str(design.id)}, "role": 15})
         assert added.status_code == 201
-        member = roles.builtin("member")
+        member = roles.builtin("editor")
         team = {"kind": "team", "id": str(design.id), "label": "Design"}
         assert added.json() == {
             "id": str(Grant.objects.get(audience__entries__team=design).id),
-            "role": {"id": str(member.id), "key": "member", "name": {"en": "Member", "ar": "عضو", "label": "Member"}},
+            "role": {"id": str(member.id), "key": "editor", "name": {"en": "Editor", "ar": "محرّر", "label": "Editor"}},
             "audience": [team],
             "place": {"project": str(web.id)},
             "by": {"id": str(manager.user.id), "display_name": "huda"},
@@ -380,7 +380,7 @@ class TestTeamsAndDepartments:
         assert manager.get(f"{members}?audiences=true").json()["audiences"] == []
 
     def test_a_person_in_one_is_removed_there_and_not_here(self, manager, omar, web, members, design):
-        give([{"kind": "team", "id": design.id}], "member", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "editor", {"project": web.id})
         url = row_url(members, web, omar.user)
         assert refusal(send(manager, "DELETE", url)) == (409, "access_through_team")
         assert row(web, omar.user) == (15, True)
@@ -388,7 +388,7 @@ class TestTeamsAndDepartments:
         # What they have by name besides is taken, and the rest stays.
         assert send(manager, "PATCH", url, {"role": 20}).json()["role"] == 20
         both = rows(manager, members)[str(omar.user.id)]["od"]
-        assert [role["key"] for role in both["roles"]] == ["member", "project_manager"]
+        assert [role["key"] for role in both["roles"]] == ["editor", "manager"]
         assert [way["kind"] for way in both["via"]] == ["team", "person"]
         assert send(manager, "DELETE", url).status_code == 204
         assert row(web, omar.user) == (15, True)
@@ -405,8 +405,8 @@ class TestTeamsAndDepartments:
         assert [way["kind"] for way in shown[str(omar.user.id)]["od"]["via"]] == ["everyone"]
 
     def test_teams_are_named_only_to_those_who_decide(self, sara, omar, manager, web, members, design):
-        give(sara.user, "member", {"project": web.id})
-        give([{"kind": "team", "id": design.id}], "viewer", {"project": web.id})
+        give(sara.user, "editor", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "reader", {"project": web.id})
         answer = sara.get(f"{members}?audiences=true")
         assert "Design" not in answer.content.decode() and str(design.id) not in answer.content.decode()
         assert answer.json()["audiences"] == []
@@ -416,10 +416,10 @@ class TestTeamsAndDepartments:
     def test_the_list_takes_the_same_queries_for_any_number(
         self, manager, person, web, members, design, django_assert_max_num_queries
     ):
-        give([{"kind": "team", "id": design.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": design.id}], "reader", {"project": web.id})
         with CaptureQueriesContext(connection) as few:
             manager.get(members)
         for name in "abcde":
-            give(person(name).user, "member", {"project": web.id})
+            give(person(name).user, "editor", {"project": web.id})
         with django_assert_max_num_queries(len(few)):
             assert len(manager.get(members).json()) == 7

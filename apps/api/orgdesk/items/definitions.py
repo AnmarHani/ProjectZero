@@ -16,10 +16,11 @@ from django.utils import timezone
 from orgdesk.core import audit, i18n, jobs
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.core.models import OrgSettings
-from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
+from orgdesk.core.permissions import CATALOGUE, DEPARTMENT, ORGANIZATION, PROJECT
 from orgdesk.items import field_files, fields, formulas, values
 from orgdesk.items.field_access import with_details
 from orgdesk.items.field_models import Field, FieldOption, FieldRole
+from orgdesk.org.access import limits
 from orgdesk.org.models import Role
 
 KEPT_HIDDEN = timedelta(days=30)
@@ -280,9 +281,15 @@ def _roles(field, ids):
     ids = set(ids)
     if ids and field.scope_type == Field.Scope.ORGANIZATION:
         raise fields.Bad("org_field_cannot_be_restricted")
-    if Role.objects.filter(id__in=ids, place_type=field.scope_type).count() != len(ids):
+    found = Role.objects.filter(id__in=ids)
+    if len(found) != len(ids) or not all(_acts_there(role, field.scope_type) for role in found):
         raise fields.Bad("unknown_role")
     return ids
+
+
+def _acts_there(role, kind):
+    """One of the role's keys acts on the field's kind of place or on what it may hold, as where a role may be given."""
+    return any(CATALOGUE[key].acts_on & limits.UNDER[kind] for key in role.permissions if key in CATALOGUE)
 
 
 def _save_roles(field, given):

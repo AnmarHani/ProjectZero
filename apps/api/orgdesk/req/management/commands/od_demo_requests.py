@@ -73,14 +73,14 @@ def _person(email):
 
 def _create(ch, manager, resolver):
     desk = departments.create(ch, code=CODE, **DESK)
+    # `add_member` and `grants.grant` ask what the actor holds, and the system holds nothing.
     for person in {manager, resolver}:
-        departments.add_member(ch, desk, person)
-    for role, person in (("department_manager", manager), ("resolver", resolver)):
-        # `grants.grant` asks what the actor holds, and the system holds nothing.
-        grants.give(ch, roles.builtin(role), audience.make([_entry(person)]), {DEPARTMENT: desk.id})
+        departments.join(ch, desk, person)
+    grants.give(ch, roles.builtin("manager"), audience.make([_entry(manager)]), {DEPARTMENT: desk.id})
     type = types.create(ch, desk, TYPE, ICON)
     types.save_draft(ch, type, _draft())
-    types.set_people(ch, type, requesters=[{"kind": "everyone"}], resolvers=[_entry(resolver)])
+    for role, entry in (("requester", {"kind": "everyone"}), ("resolver", _entry(resolver))):
+        grants.give(ch, roles.builtin(role), audience.make([entry]), {"type": type.id})
     types.publish(ch, type)
 
 

@@ -19,7 +19,7 @@ pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-04.12"
 def omar(make_user):
     """An org admin, who makes every change here."""
     omar = make_user("omar@example.com", display_name="Omar")
-    give(omar, "org_admin", ORG)
+    give(omar, "admin", ORG)
     return omar
 
 
@@ -33,7 +33,7 @@ def web(workspace, sara):
     """Sara manages this project."""
     made = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
     made.place = {"project": made.id}
-    give(sara, "project_manager", made.place)
+    give(sara, "manager", made.place)
     return made
 
 
@@ -42,7 +42,7 @@ def it(workspace, sara):
     """Sara manages this department."""
     with changes.automatic():
         made = Department.objects.create(code="IT", name_en="IT", name_ar="تقنية المعلومات")
-    give(sara, "department_manager", {"department": made.id})
+    give(sara, "manager", {"department": made.id})
     return made
 
 
@@ -82,7 +82,7 @@ class TestEachSet:
 
     def test_a_role_in_a_project(self, omar, web):
         def write(ch):
-            grants.grant(ch, roles.builtin("viewer"), only(omar), web.place)
+            grants.grant(ch, roles.builtin("reader"), only(omar), web.place)
 
         line = {"kind": "permissions", "place": web.place, "permissions": ["project.read"], "label": None}
         assert refused(omar, write) == [line], "they are not in the project, so its name is not told"
@@ -99,7 +99,7 @@ class TestEachSet:
         assert "Needed for the launch" in notice.data["od"]["text"]
 
     def test_a_team_that_holds_a_role(self, omar, sara, web, it, team):
-        give([{"kind": "team", "id": team.id}], "member", web.place)
+        give([{"kind": "team", "id": team.id}], "editor", web.place)
 
         def write(ch):
             teams.add_member(ch, team, omar)
@@ -126,8 +126,8 @@ class TestEachSet:
 
     def test_a_team_that_gives_what_they_have_already(self, omar, web, team):
         """The managers are told too: it stays when the older access is taken back."""
-        give([{"kind": "team", "id": team.id}], "viewer", web.place)
-        give(omar, "member", web.place)
+        give([{"kind": "team", "id": team.id}], "reader", web.place)
+        give(omar, "editor", web.place)
         assert accepted(omar, lambda ch: teams.add_member(ch, team, omar)) == [{"kind": "team", "id": str(team.id)}]
         assert told() == [("Sara", "حصول Omar على وصول إلى Website")]
 
@@ -151,7 +151,7 @@ class TestEachSet:
 
     def test_a_permission_in_a_role_they_hold(self, omar, web):
         with changes.change(omar) as ch:
-            role = roles.create_role(ch, place_type="project", tier=5, name_en="Auditor")
+            role = roles.create_role(ch, permissions=["project.read"], name_en="Auditor")
         give(omar, role, web.place)
 
         def write(ch):
@@ -188,9 +188,9 @@ class TestEachSet:
 class TestNoReason:
     def test_is_needed_for_someone_else(self, omar, sara, web, it, team, make_user):
         lina = make_user("lina@example.com")
-        give([{"kind": "team", "id": team.id}], "member", web.place)
+        give([{"kind": "team", "id": team.id}], "editor", web.place)
         with changes.change(omar) as ch:
-            grants.grant(ch, roles.builtin("project_manager"), only(lina), web.place)
+            grants.grant(ch, roles.builtin("manager"), only(lina), web.place)
             teams.add_member(ch, team, lina)
             departments.add_member(ch, it, lina)
             people.set_manager(ch, lina.od_person, sara)
@@ -198,12 +198,12 @@ class TestNoReason:
         assert told() == []
 
     def test_is_needed_to_get_less_or_the_same(self, omar, web, team):
-        own = give(omar, "project_manager", web.place)
+        own = give(omar, "manager", web.place)
         with changes.automatic():
             team.members.create(user=omar)
         with changes.change(omar) as ch:
             grants.revoke(ch, own)
-            grants.grant(ch, roles.builtin("member"), only(omar), web.place)
+            grants.grant(ch, roles.builtin("editor"), only(omar), web.place)
             teams.remove_member(ch, team, omar)
             teams.add_member(ch, team, omar)
         assert access.tier(omar.id, web.id) == 15
@@ -211,27 +211,27 @@ class TestNoReason:
     def test_is_needed_by_whoever_creates_a_project(self, omar, workspace):
         with changes.change(omar) as ch:
             new = Project.objects.create(name="New", identifier="NEW", workspace=workspace, network=0)
-            grants.give(ch, roles.builtin("project_manager"), only(omar), {"project": new.id})
+            grants.give(ch, roles.builtin("manager"), only(omar), {"project": new.id})
         assert access.tier(omar.id, new.id) == 20
 
     def test_is_needed_by_the_system(self, omar, web):
         with changes.change(None) as ch:
-            grants.give(ch, roles.builtin("viewer"), audience.make([EVERYONE]), web.place)
+            grants.give(ch, roles.builtin("reader"), audience.make([EVERYONE]), web.place)
         assert not AuditEntry.objects.filter(action="access.self_granted").exists()
 
 
 def test_by_name_is_more_than_through_a_team(omar, web, team):
     """Otherwise the access would stay, unseen, when they leave the team."""
-    give([{"kind": "team", "id": team.id}], "viewer", web.place)
+    give([{"kind": "team", "id": team.id}], "reader", web.place)
     with changes.automatic():
         team.members.create(user=omar)
-    [line] = refused(omar, lambda ch: grants.grant(ch, roles.builtin("viewer"), only(omar), web.place))
+    [line] = refused(omar, lambda ch: grants.grant(ch, roles.builtin("reader"), only(omar), web.place))
     assert (line["permissions"], line["label"]) == (["project.read"], "Website")
 
 
 def test_everyone_includes_the_person_who_says_it(omar, web):
     def write(ch):
-        grants.grant(ch, roles.builtin("viewer"), audience.make([EVERYONE]), web.place)
+        grants.grant(ch, roles.builtin("reader"), audience.make([EVERYONE]), web.place)
 
     assert [line["kind"] for line in refused(omar, write)] == ["permissions"]
 
@@ -241,7 +241,7 @@ def test_every_use_of_an_audience_is_known():
     `reach.register_provider` and `usage.register_source`, then add it here."""
     uses = {relation.related_model.__name__ for model in (Audience, Team) for relation in model._meta.related_objects}
     # Invite links and requests to join give nobody anything, and go with their team.
-    assert uses == {"AudienceEntry", "Grant", "TeamMember", "RequestType", "TeamLink", "TeamJoin"}
+    assert uses == {"AudienceEntry", "Grant", "TeamMember", "TeamLink", "TeamJoin"}
 
 
 @pytest.mark.fr("FR-03.3")
@@ -254,10 +254,10 @@ class TestWhoRemains:
             for person in (lina, gone):
                 team.members.create(user=person)
         through_team = [{"kind": "team", "id": team.id}]
-        give(through_team, "department_manager", {"department": it.id})
-        give(through_team, ["project.manage"], web.place)
+        give(through_team, "manager", {"department": it.id})
+        give(through_team, ["project.access.grant"], web.place)  # who decides who is in it, not a Maintainer
         give(omar, "resolver", {"department": it.id})
-        give(omar, "member", web.place)
+        give(omar, "editor", web.place)
         assert managers.department_managers(it.id) == {sara.id, lina.id}
         assert managers.project_managers(web.id) == {sara.id, lina.id}
 
@@ -274,7 +274,7 @@ class TestWhoRemains:
             "CC": [{"kind": "department", "id": made["CC"].id}],
             "DD": people_of["DD"],
         }
-        given = {code: give(whom[code], "department_manager", {"department": made[code].id}) for code in made}
+        given = {code: give(whom[code], "manager", {"department": made[code].id}) for code in made}
 
         def switch_off(ch):
             people_of["DD"].is_active = False
@@ -300,7 +300,7 @@ class TestWhoRemains:
             grants.revoke(ch, Grant.objects.get(department=it))
             with pytest.raises(Conflict):
                 managers.ensure_manager_remains(ch, it)
-            grants.grant(ch, roles.builtin("department_manager"), only(lina), there)
+            grants.grant(ch, roles.builtin("manager"), only(lina), there)
             managers.ensure_manager_remains(ch, it)
         assert managers.department_managers(it.id) == {lina.id}
 
@@ -315,7 +315,7 @@ class TestWhoRemains:
     def test_the_last_org_admin_stays(self, omar, sara):
         custom = give(sara, ["org.access.manage"], ORG)
         with changes.change(omar) as ch:
-            grants.revoke(ch, Grant.objects.get(role__key="org_admin"))
+            grants.revoke(ch, Grant.objects.get(role__key="admin"))
 
         def switch_off(ch):
             sara.is_active = False
@@ -337,7 +337,7 @@ class TestWhoRemains:
 
 
 def test_a_grant_that_was_taken_back_gives_no_reach(omar, web):
-    given = give(omar, "viewer", web.place)
+    given = give(omar, "reader", web.place)
     there = ("project", web.id)
     assert Part("permissions", "project.read", there) in reach.reach(omar.id)["permissions"]
     with changes.automatic():

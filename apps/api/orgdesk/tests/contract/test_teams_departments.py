@@ -52,7 +52,10 @@ def add(omar):
         with changes.change(omar, "test") as ch:
             made = service.create(ch, **{"name_en": values.get("code", "Approvers"), **values})
             for member in members:
-                service.add_member(ch, made, member)
+                if service is departments:
+                    departments.join(ch, made, member)
+                else:
+                    service.add_member(ch, made, member)
         return made
 
     return make
@@ -95,7 +98,7 @@ def test_a_team_from_first_to_last(call, allow, sara):
 
 
 @pytest.mark.fr("FR-03.1")
-def test_a_department_and_its_members(call, allow, sara):
+def test_a_department_and_its_members(call, allow, omar, sara):
     allow("org.departments.manage", ORG)
     made = call("POST", "departments/", {"name": {"en": "Information technology"}, "code": "IT"})
     department = made.json()
@@ -104,6 +107,7 @@ def test_a_department_and_its_members(call, allow, sara):
     renamed = call("PATCH", address, {"name": {"en": "IT services"}, "code": "ITS"}).json()
     assert (renamed["name"]["label"], renamed["code"]) == ("IT services", "IT"), "a code never changes"
 
+    give(omar, "reader", {"department": department["id"]})
     assert call("POST", f"{address}members/", {"person": str(sara.id)}).status_code == 204
     assert call("GET", f"{address}members/").json()["results"] == [{"id": str(sara.id), "display_name": "Sara"}]
     assert call("DELETE", f"{address}members/", {"person": str(sara.id)}).status_code == 204
@@ -192,6 +196,7 @@ def test_lists_are_sorted_by_the_name_shown_and_come_in_pages(call, allow, add, 
 
 
 def test_each_change_is_recorded_once_and_without_names(omar, sara):
+    give(omar, ["org.access.manage"], ORG)
     for service, kind in ((teams, "team"), (departments, "department")):
         values = {"code": "SECRET"} if kind == "department" else {}
         with changes.change(omar, "a reason") as ch:
@@ -252,9 +257,10 @@ class TestWhoMayNot:
         assert names(call("GET", "departments/")) == ["FIN", "HR", "IT"]
 
     @pytest.mark.fr("FR-03.4")
-    def test_a_manager_changes_the_members_of_their_own_department_only(self, call, allow, add, sara):
+    def test_a_manager_changes_the_members_of_their_own_department_only(self, call, allow, add, omar, sara):
         own, other = add(departments, code="IT"), add(departments, code="HR")
         allow("dept.members.manage", {"department": own.id})
+        give(omar, "reader", {"department": own.id})
         for method, done in [("GET", 200), ("POST", 204), ("DELETE", 204)]:
             assert call(method, f"departments/{own.id}/members/", {"person": str(sara.id)}).status_code == done
             assert call(method, f"departments/{other.id}/members/", {"person": str(sara.id)}).status_code == 403
@@ -262,10 +268,11 @@ class TestWhoMayNot:
 
 @pytest.mark.fr("FR-03.2")
 class TestPerson:
-    def test_belongs_to_any_number_of_both(self, call, allow, add, sara):
+    def test_belongs_to_any_number_of_both(self, call, allow, add, sara, omar):
         allow("org.people.manage", ORG)
         old, new = add(teams, sara, name_en="Old"), add(teams, name_en="New")
         it, hr = add(departments, sara, code="IT"), add(departments, code="HR")
+        give(omar, "reader", {"department": hr.id})
         wanted = {"teams": [str(new.id)], "departments": [str(it.id), str(hr.id)]}
         answer = call("PATCH", f"people/{sara.id}/", wanted).json()
         assert answer["teams"] == [{"id": str(new.id), "name": {"en": "New", "ar": "", "label": "New"}}]

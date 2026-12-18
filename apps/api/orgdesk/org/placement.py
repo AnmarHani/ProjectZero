@@ -1,18 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Folders, and the place and the order of everything in the tree. Nobody gains or loses access by any of it.
+"""Folders, and the place and the order of everything in the tree.
+
+A role given on a place holds in everything under it, so where a thing is decides who reaches it. Until moving shows
+who gains and who loses before it happens (design 6.7), a move that would give anybody more is refused.
 
 Functions with a `ch` take that of an open `changes.change` block. What its actor may do is asked of their own tree.
 """
 
 from django.db.models import Q
 
-from orgdesk.core import audit
+from orgdesk.core import audit, i18n, notify
 from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
-from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION
-from orgdesk.org import access, tree
+from orgdesk.core.permissions import DEPARTMENT, FOLDER, ORGANIZATION, PROJECT, PROJECT_ACCESS_GRANT
+from orgdesk.org import access, grants, tree
+from orgdesk.org.access import managers, places
 from orgdesk.org.models import Department, Folder, ProjectPlace
-from plane.db.models import Cycle, Module
+from plane.db.models import Cycle, Module, Project, User
 
 WHERE = ("department", "folder")
 for _done in ("created", "renamed", "deleted"):
@@ -21,6 +25,8 @@ audit.register_action("project.moved", "project", keys=WHERE)
 audit.register_action("request_type.moved", "request_type", keys=WHERE)
 audit.register_action("department.reordered", "department", keys=("moved",))
 audit.register_action("project.kind_changed", "project", keys=("kind",))
+MOVED_BACK = "places.moved_back"
+notify.register_kind(MOVED_BACK, about_item=False)
 
 # Kind -> the table that holds its place, and which of its rows are in use. What is archived, retired or deleted is in
 # nobody's tree, so it keeps no folder from being deleted.
@@ -38,10 +44,16 @@ def register(kind, model, in_use):
 
 
 def check_add(user_id, word, department_id=None, folder_id=None):
-    """The folder, or None, if the person may add something there. `word` is one of those in `can`."""
-    if word not in tree.allowed(access.held(user_id), DEPARTMENT if department_id else ORGANIZATION, department_id):
+    """The folder, or None, if the person may add something there. `word` is one of those in `can`, asked of the
+    folder when one is given, otherwise of the department or the organization."""
+    kind = "folder" if department_id and folder_id else DEPARTMENT if department_id else ORGANIZATION
+    if word not in tree.allowed(access.held(user_id), kind, department_id, folder_id):
         if department_id:
-            tree.find_department(tree.of(user_id), department_id)
+            # What the person does not find in the department does not exist for them (FR-04.13).
+            department = tree.find_department(tree.of(user_id), department_id)
+            folders = {str(node["id"]) for node in department["children"] if node["kind"] == "folder"}
+            if folder_id and str(folder_id) not in folders:
+                raise NotFound()
         raise Refused()
     if department_id and not Department.objects.filter(id=department_id).exists():
         raise NotFound()
@@ -77,12 +89,14 @@ def rename_folder(ch, folder_id, *, name_en="", name_ar=""):
 
 
 def delete_folder(ch, folder_id):
+    """Its grants are revoked first, each with its log entry, which the foreign key would not write (design 6.7)."""
     folder, node = check_folder(ch.actor.id, "delete", folder_id)
     if any(
         model.objects.filter(in_use, folder=folder).exists() for model, in_use in _kinds.values() if model != Folder
     ):
         message_key = "places.folder_not_empty" if node["children"] else "places.folder_looks_empty"
         raise Conflict("folder_not_empty", message_key=message_key)
+    grants.revoke_all(ch, {FOLDER: folder.id})
     _record(ch, "folder.deleted", folder)
     folder.delete()
 
@@ -112,8 +126,13 @@ def move(ch, kind, id, department_id=None, folder_id=None, before=None):
 
     model, _ = _kinds["project" if kind == "list" else kind]
     row = model.objects.filter(pk=id).first() or ProjectPlace(project_id=id)
+    place = {"project" if kind == "list" else kind: id}
+    reached = touch(ch, place)
+    held = {user_id: _held_at(user_id, place) for user_id in reached}
     was_ordered = put(row, department_id, folder and Folder.objects.get(id=folder_id), before)
     if was != will:
+        reached |= touch(ch, place)
+        _refuse_gains(place, held, reached)
         _record(ch, "request_type.moved" if kind == "type" else "project.moved", row, was, will)
     elif was_ordered:
         about = {"target_id": department_id, "department_id": department_id}
@@ -146,6 +165,28 @@ def change_kind(ch, project, kind):
     type(project).objects.filter(pk=project.pk).update(cycle_view=is_project, module_view=is_project)
     about = {"target_id": project.id, "target_ref": project.identifier, "project_id": project.id}
     ch.audit("project.kind_changed", **about, before={"kind": was}, after={"kind": kind})
+
+
+def touch(ch, place):
+    """Whoever a role on the chain of the place reaches may have more or less there after a change of the tree: the
+    projector writes their memberships before the change is saved. Returns their IDs."""
+    reached = access.reached_by(place)
+    ch.affected_users |= reached
+    return reached
+
+
+def _held_at(user_id, place):
+    there = access.held(user_id).get(places.key(place))
+    return (there.permissions, there.tier) if there else (frozenset(), 0)
+
+
+def _refuse_gains(place, before, reached):
+    """Nobody may come to more by a move until the preview of TK-412 shows them first."""
+    for user_id in reached:
+        permissions, tier = _held_at(user_id, place)
+        old_permissions, old_tier = before.get(user_id, (frozenset(), 0))
+        if permissions - old_permissions or tier > old_tier:
+            raise Conflict("move_gives_access", message_key="places.move_gives_access")
 
 
 def put(row, department_id, folder=None, before=None):
@@ -193,3 +234,22 @@ def _record(ch, action, row, before=None, after=None):
     if isinstance(row, ProjectPlace):
         about = {"target_id": row.pk, "target_ref": row.project.identifier, "project_id": row.pk}
     ch.audit(action, **about, before=before, after=after)
+
+
+def tell_moved_back(project_id, department_id, count):
+    """A project that the change to the one rule took out of its department (design 6.8): its managers and those of
+    the department hear why, each in their language."""
+    project = Project.objects.get(id=project_id)
+    department = Department.objects.get(id=department_id)
+    told = managers.department_managers(department_id) | access.holders(PROJECT_ACCESS_GRANT, {PROJECT: project_id})
+    for person in User.objects.filter(id__in=told).select_related("profile"):
+        locale = i18n.locale_of(person)
+        names = {"project": project.name, "department": i18n.label(department.name_en, department.name_ar, locale)}
+        notify.send(
+            MOVED_BACK,
+            [person.id],
+            place={PROJECT: project_id},
+            title_key="places.moved_back_title",
+            text_key="places.moved_back_text",
+            params=names | {"count": count},
+        )

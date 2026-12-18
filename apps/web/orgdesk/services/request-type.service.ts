@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { TLogoProps } from "@plane/types";
-import type { TDraft, TPeopleList, TRequestType, TTexts, TTypeSummary } from "@/orgdesk/components/request-types/types";
-import type { TEntry } from "./access.service";
+import type { TDraft, TRequestType, TTexts, TTypeSummary } from "@/orgdesk/components/request-types/types";
 import { OdApiService } from "./od-api.service";
 
 export type TRequestTypeChange = Partial<{
   name: TTexts;
   icon: TLogoProps;
   draft: TDraft;
-  people: Partial<Record<TPeopleList, Pick<TEntry, "kind" | "id">[]>>;
   admins_can_read: boolean;
   /** Asked for when the change gives more access to the person who makes it. */
   reason: string;

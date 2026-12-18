@@ -21,7 +21,7 @@ from orgdesk.req import approvers, chain, types
 from orgdesk.req.models import Assignment, RequestType, TypeVersion
 from orgdesk.tests.desk import ask_approval, desk, person, publish, staff, step, with_steps  # noqa: F401
 from orgdesk.tests.give import ORG, give
-from plane.db.models import Project, WorkspaceMemberInvite
+from plane.db.models import Project, ProjectMember, WorkspaceMemberInvite
 
 # With real transactions, because each migration has one of its own and finds the rows that others saved.
 pytestmark = [pytest.mark.unit, pytest.mark.django_db(transaction=True), pytest.mark.fr("FR-03.1")]
@@ -53,7 +53,7 @@ def filled(desk, staff, workspace, request):  # noqa: F811
     """What was there before: two groups with the same name, Finance with Huda in it and the empty one, and every kind
     of row that names one of them. Written with the tables and the words of that time."""
     web = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
-    give(staff["Adam"], "org_admin", ORG)
+    give(staff["Adam"], "admin", ORG)
     by_name = step("one", person(staff["Huda"]), rule="any")
     with_chain = publish(desk.mona, desk.it, form=with_steps(by_name), resolvers=[person(desk.omar)])
     asked = ask_approval(desk, by_name)
@@ -70,6 +70,9 @@ def filled(desk, staff, workspace, request):  # noqa: F811
         model("AudienceEntry").create(audience=audience, **entry)
     viewer = model("Role").get(key="viewer")
     grant = model("Grant").create(role=viewer, audience=audience, place_type="project", project_id=web.id)
+    # What the projector wrote for that grant: Plane opens a project only to its members.
+    for user in (staff["Huda"], desk.omar):
+        ProjectMember.objects.create(project=web, member=user, role=5, workspace=workspace)
     everyone = model("Audience").create()
     model("AudienceEntry").create(audience=everyone, kind="everyone")
 
@@ -127,7 +130,8 @@ def test_nothing_is_lost(desk, staff, filled, make_user):  # noqa: F811
     }
     members = TeamMember.objects.values_list("team", "user", "is_lead")
     assert list(members) == [(filled.finance, staff["Huda"].id, False)], "and nobody leads anything"
-    assert rows("SELECT id, updated_at FROM od_org_audience_entry ORDER BY id") == before
+    after = rows("SELECT id, updated_at FROM od_org_audience_entry ORDER BY id")
+    assert set(before) <= set(after), "unchanged, beside those that the one rule makes for the lists of a type"
     grant = Grant.objects.get(id=filled.grant)
     entries = set(grant.audience.entries.values_list("kind", "team", "user"))
     assert entries == {("team", filled.finance, None), ("person", None, desk.omar.id)}
@@ -139,7 +143,9 @@ def test_nothing_is_lost(desk, staff, filled, make_user):  # noqa: F811
     assert type.draft == expected
     assert types.definition(type) == expected | {"targets": None}
     assert not types.has_unpublished_changes(type)
-    assert type.viewer_audience_id == grant.audience_id
+    readers = Grant.objects.filter(type=type.id, role__key="reader", revoked_at=None)
+    lines = {(entry.kind, entry.team_id, entry.user_id) for each in readers for entry in each.audience.entries.all()}
+    assert lines == {("team", filled.finance, None), ("person", None, desk.omar.id)}, "the list of viewers is a role"
     [assignment] = Assignment.objects.of(filled.request)
     assert assignment.sources == [
         {"kind": "team", "id": str(filled.finance), "instead_of": str(desk.sara.id)},
@@ -147,7 +153,8 @@ def test_nothing_is_lost(desk, staff, filled, make_user):  # noqa: F811
     ]
     for table, column in (("type", "draft"), ("type_version", "definition"), ("assignment", "sources")):
         assert rows(f"SELECT count(*) FROM od_req_{table} WHERE {column}::text LIKE '%%\"group\"%%'") == [(0,)]
-    assert list(AuditEntry.objects.order_by("id").values()) == log, "the log is never changed"
+    kept = AuditEntry.objects.filter(id__in=[entry["id"] for entry in log]).order_by("id")
+    assert list(kept.values()) == log, "the log is never changed, and the one rule only adds to it"
 
 
 def test_a_published_version_is_protected_again(filled):
@@ -177,7 +184,9 @@ def test_everybody_has_the_access_they_had(desk, staff, filled, workspace):  # n
     assert set(approvers.resolve(second, filled.request).people) == {desk.mona.id, staff["Huda"].id}
     assert list(chain.missing([first, second])) == []
     finance, twin = Team.objects.get(id=filled.finance), Team.objects.get(id=filled.twin)
-    assert sorted(use["kind"] for use in usage.uses_of(finance)) == ["grant", "request_type", "request_type"]
+    assert sorted(use["kind"] for use in usage.uses_of(finance)) == ["grant", "grant", "request_type"], (
+        "the viewers are a grant on the type"
+    )
     assert usage.uses_of(twin) == []
 
 
@@ -228,4 +237,8 @@ def test_going_back_brings_the_groups_back(desk, filled):  # noqa: F811
     before = everything()
     migrate()
     migrate(OLD)
-    assert everything() == before
+    after = everything()
+    # The one rule makes audiences of its own on the way, and going back makes lists of them again.
+    old_entries, entries = before.pop("od_org_audience_entry"), after.pop("od_org_audience_entry")
+    assert set(old_entries) <= set(entries)
+    assert after == before

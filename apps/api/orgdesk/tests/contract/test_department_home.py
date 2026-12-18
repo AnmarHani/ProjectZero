@@ -29,12 +29,12 @@ def it(desk, workspace, make_user):  # noqa: F811
     )
     intranet = _project(workspace, "Intranet", desk.it)
     outside = _project(workspace, "Elsewhere", None)
-    give(desk.mona, "project_manager", {"project": intranet.id})
-    give(desk.mona, "project_manager", {"project": outside.id})
-    give(adam, "member", {"project": intranet.id})
-    give(vera, "viewer", {"project": intranet.id})
-    give(hana, "department_manager", {"department": desk.it.id})
-    give(hana, "member", {"project": intranet.id})
+    give(desk.mona, "manager", {"project": intranet.id})
+    give(desk.mona, "manager", {"project": outside.id})
+    give(adam, "editor", {"project": intranet.id})
+    give(vera, "reader", {"project": intranet.id})
+    give(hana, "manager", {"department": desk.it.id})
+    give(hana, "editor", {"project": intranet.id})
 
     def page(name, owner=desk.mona, project=intranet, **kw):
         made = Page.objects.create(name=name, owned_by=owner, workspace=workspace, **kw)
@@ -106,7 +106,7 @@ class TestReading:
 
     def test_in_arabic(self, it, desk, make_user):  # noqa: F811
         layla = make_user("layla@example.com", language="ar")
-        give(layla, "member", {"project": it.intranet.id})
+        give(layla, "editor", {"project": it.intranet.id})
         assert (
             save(it.mona, it.id, {"en": "We run the computers.", "ar": ""}, [{**LINK, "title_ar": ""}]).status_code
             == 200

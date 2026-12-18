@@ -209,7 +209,7 @@ class TestNobodyLeft:
         return type
 
     def test_an_org_admin_is_asked_and_opens_this_request_only(self, desk, staff, only_huda):  # noqa: F811
-        give(staff["Adam"], "org_admin", ORG)
+        give(staff["Adam"], "admin", ORG)
         User.objects.filter(id=desk.mona.id).update(is_active=False)
         other, request = send(desk.sara, desk.laptop), send(desk.sara, only_huda)
         first = Step.objects.of(request).get(number=1)
@@ -324,7 +324,7 @@ def test_a_team_that_approves_is_not_deleted(desk, staff):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
         team = teams.create(ch, name_en="Finance approvers")
         teams.add_member(ch, team, staff["Huda"])
-    grant = give(staff["Adam"], "org_admin", ORG)
+    grant = give(staff["Adam"], "admin", ORG)
     use = {
         "kind": "request_type",
         "place": {"department": str(desk.it.id)},

@@ -5,10 +5,13 @@ import copy
 import pytest
 from django.db import IntegrityError, transaction
 
-from orgdesk.org import audience, changes, departments, teams
+from orgdesk.core.audit_models import AuditEntry
+from orgdesk.org import changes, departments, teams
+from orgdesk.org.models import Grant
 from orgdesk.req import types
 from orgdesk.req.models import RequestType, TypeVersion
 from orgdesk.tests.give import EVERYONE, give
+from orgdesk.tests.desk import set_people
 
 pytestmark = [pytest.mark.unit, pytest.mark.django_db, pytest.mark.fr("FR-09.5")]
 
@@ -74,7 +77,7 @@ def laptop(manager, it, omar):
     with changes.change(manager) as ch:
         laptop = types.create(ch, it, both("New laptop"), ICON)
         types.save_draft(ch, laptop, DRAFT)
-        types.set_people(ch, laptop, requesters=[EVERYONE], resolvers=[person(omar)])
+        set_people(ch, laptop, requesters=[EVERYONE], resolvers=[person(omar)])
         types.publish(ch, laptop)
     return RequestType.objects.get()
 
@@ -123,7 +126,7 @@ def test_who_can_send_it(laptop, manager, it, omar, make_user):
     with changes.change(manager) as ch:
         team = teams.create(ch, name_en="Design")
         teams.add_member(ch, team, sara)
-        departments.add_member(ch, it, lina)
+        departments.join(ch, it, lina)  # the system holds nothing, so it may not give what membership gives
 
     def can(person):
         return list(types.submittable_by(person.id)) == [laptop]
@@ -136,37 +139,41 @@ def test_who_can_send_it(laptop, manager, it, omar, make_user):
         (): [False, False, False],
     }.items():
         with changes.change(manager) as ch:
-            types.set_people(ch, laptop, requesters=[{"kind": kind, "id": id} for kind, id in entries])
+            set_people(ch, laptop, requesters=[{"kind": kind, "id": id} for kind, id in entries])
         assert [can(sara), can(lina), can(omar)] == expected
 
-    with changes.change(manager) as ch:
-        types.set_people(ch, laptop, requesters=[EVERYONE])
+    with changes.change(manager, "test") as ch:  # it is one of everyone, so it gives itself the role
+        set_people(ch, laptop, requesters=[EVERYONE])
         types.retire(ch, laptop)
         types.create(ch, it, both("Draft"), ICON)
     assert not types.submittable_by(sara.id).exists()
 
 
 @pytest.mark.fr("FR-09.6")
-def test_resolvers_are_on_the_list_and_have_the_role(laptop, manager, it, omar, make_user):
-    listed, gone = make_user("listed@example.com"), make_user("gone@example.com")
-    for user in (gone, make_user("has.only.the.role@example.com")):
-        give(user, "resolver", {"department": it.id})
-    with changes.change(manager) as ch:
-        types.set_people(ch, laptop, resolvers=[person(user) for user in (omar, listed, gone)])
-    assert types.resolvers(laptop) == {omar.id, gone.id}
-    gone.is_active = False
-    gone.save()
-    assert types.resolvers(laptop) == {omar.id}
-    with changes.change(manager) as ch:
-        types.set_people(ch, laptop, resolvers=[])
-    assert (laptop.resolver_audience, types.resolvers(laptop)) == (None, set())
-
-
-def test_two_types_may_share_an_audience(laptop, manager, it, omar):
-    """So deleting one leaves the people of the other alone."""
+def test_resolvers_hold_the_role_on_the_type_or_above(laptop, manager, it, omar, make_user):
+    """Omar resolves for the whole department. A role on one type is enough for that type, and nothing on the next."""
+    on_the_type, gone, elsewhere = (make_user(f"{name}@example.com") for name in ("on.the.type", "gone", "elsewhere"))
+    give(on_the_type, "resolver", {"type": laptop.id})
+    give(gone, "resolver", {"type": laptop.id})
     with changes.change(manager) as ch:
         other = types.create(ch, it, both("Other"), ICON)
-        types.set_people(ch, other, resolvers=[person(omar)])
-        assert other.resolver_audience == laptop.resolver_audience
+    give(elsewhere, "resolver", {"type": other.id})
+    assert types.resolvers(laptop) == {omar.id, on_the_type.id, gone.id}
+    assert types.resolvers(other) == {omar.id, elsewhere.id}
+    gone.is_active = False
+    gone.save()
+    assert types.resolvers(laptop) == {omar.id, on_the_type.id}
+
+
+def test_deleting_one_takes_back_its_own_roles_and_no_others(laptop, manager, it, omar):
+    with changes.change(manager) as ch:
+        other = types.create(ch, it, both("Other"), ICON)
+        set_people(ch, other, resolvers=[person(omar)])
+        place = {"type": str(other.id)}
         types.delete(ch, other)
-    assert audience.members(RequestType.objects.get().resolver_audience) == {omar.id}
+    revoked = AuditEntry.objects.filter(action="grant.revoked").values_list("after", "before")
+    assert [before["place"] for after, before in revoked] == [place]
+    assert {grant.role.key for grant in Grant.objects.filter(type=laptop.id, revoked_at=None)} == {
+        "requester",
+        "resolver",
+    }

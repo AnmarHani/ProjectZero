@@ -54,12 +54,12 @@ class RouteGateMiddleware:
                 if not decision.ai_assisted:
                     raise OdError("ai_header_not_allowed", 400)
                 request.od_ai_assisted = True
+            strip_keys = decision.strip_keys
             if decision.kind == "project":
                 project.check(request, decision, kwargs)
+                if decision.list_strip_keys and project.is_list(kwargs):
+                    strip_keys += decision.list_strip_keys
             files.check(request, route, kwargs)
-            strip_keys = decision.strip_keys
-            if decision.list_strip_keys and project.is_list(kwargs):
-                strip_keys += decision.list_strip_keys
             if strip_keys or decision.force_keys:
                 body.rewrite(request, strip_keys, decision.force_keys)
         except OdError as error:

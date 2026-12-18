@@ -11,7 +11,7 @@ from django.test.utils import CaptureQueriesContext
 
 from orgdesk.core.errors import not_found_response
 from orgdesk.org import changes, departments
-from orgdesk.req import queues, types
+from orgdesk.req import queues
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Request
 from orgdesk.req.service import lifecycle
@@ -24,9 +24,9 @@ from orgdesk.tests.desk import (  # noqa: F401
     publish,
     refusal,
     send,
+    set_people,
     write,
 )
-from orgdesk.tests.give import give
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-13.4")]
 
@@ -37,15 +37,14 @@ BODIES = {"assign": {"resolver": None}, "priority": {"priority": "high"}, "statu
 
 @pytest.fixture
 def people(desk, make_user):  # noqa: F811
-    """One of each kind. Omar and Nour resolve laptops, Huda resolves phones in the same department."""
+    """One of each kind. Omar and Nour resolve laptops, Huda resolves phones in the same department. Mona manages IT,
+    so she resolves both (design 6.5)."""
     nour, huda, vera, lina = (
         make_user(f"{name.lower()}@example.com", display_name=name) for name in ("Nour", "Huda", "Vera", "Lina")
     )
-    for user in (nour, huda):
-        give(user, "resolver", {"department": desk.it.id})
     phone = publish(desk.mona, desk.it, name=both("New phone"), resolvers=[person(huda)])
     with changes.change(desk.mona, "test") as ch:
-        types.set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(nour)], viewers=[person(vera)])
+        set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(nour)], viewers=[person(vera)])
         departments.add_member(ch, desk.it, lina)
     return SimpleNamespace(
         omar=desk.omar, nour=nour, huda=huda, mona=desk.mona, sara=desk.sara, vera=vera, lina=lina, phone=phone
@@ -139,7 +138,7 @@ def test_what_is_not_understood(desk, name, body):  # noqa: F811
 def test_who_may_do_what(desk, people):  # noqa: F811
     """Each command by each kind of person, when the request is ready for it. Being its requester gives no right to
     work on it, and reading it gives none at all."""
-    resolvers, rest = {"omar", "nour"}, {"mona", "sara", "vera"}
+    resolvers, rest = {"omar", "nour", "mona"}, {"sara", "vera"}
     closed = {"huda", "lina"}
 
     def outcomes(name, standard, has_it):
@@ -216,7 +215,8 @@ class TestToResolve:
         ]
         assert [row["id"] for row in found] == [str(each.pk) for each in (third, fourth, first, second)]
         assert [row["name"] for row in listed(people.huda)] == ["For the new colleague"]
-        for user in (desk.mona, desk.sara, people.vera, people.lina):
+        assert [row["name"] for row in listed(desk.mona)] == ["0", "1", "For the new colleague"], "she manages IT"
+        for user in (desk.sara, people.vera, people.lina):
             assert listed(user) == [], user.email
 
     def test_comes_in_pages_at_the_same_cost(self, desk, django_assert_num_queries):  # noqa: F811
@@ -246,7 +246,7 @@ class TestToResolve:
         request = send(desk.sara, desk.laptop)
         lifecycle.take(desk.omar, request.pk)
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, resolvers=[person(people.nour)], viewers=[person(desk.omar)])
+            set_people(ch, desk.laptop, resolvers=[person(people.nour)], viewers=[person(desk.omar)])
         assert listed(desk.omar) == []
         assert not {"release", "resolve", "set_status"} & set(od(desk.omar, request)["actions"])
 
@@ -261,8 +261,8 @@ class TestToResolve:
         one, _ = send(desk.sara, desk.laptop), send(desk.sara, desk.laptop)
         assert tab(desk.omar) == tab(people.nour) == (2, 2)
         lifecycle.take(desk.omar, one.pk)
-        assert (tab(desk.omar), tab(people.nour), tab(people.huda)) == ((2, 2), (1, 1), (0, 0))
-        for user in (desk.mona, desk.sara, people.vera, people.lina):
+        assert (tab(desk.omar), tab(people.nour), tab(people.huda), tab(desk.mona)) == ((2, 2), (1, 1), (0, 0), (1, 1))
+        for user in (desk.sara, people.vera, people.lina):
             assert tab(user) == (None, 0), user.email
         lifecycle.resolve(desk.omar, one.pk)
         assert (tab(desk.omar), tab(desk.sara)) == ((1, 1), (None, 1)), "now it waits for her"
@@ -280,7 +280,7 @@ class TestDetail:
 
         manager = ["assign", "resolve", "set_priority", "set_status"]
         nobody = dict.fromkeys(("omar", "nour", "mona", "sara", "vera"), [])
-        free = nobody | {"omar": ["take"], "nour": ["take"], "mona": manager, "sara": ["cancel"]}
+        free = nobody | {"omar": ["take"], "nour": ["take"], "mona": [*manager, "take"], "sara": ["cancel"]}
         assert actions() == free
         lifecycle.take(desk.omar, request.pk)
         assert actions() == nobody | {
@@ -302,7 +302,7 @@ class TestDetail:
         assert od(desk.sara, request)["statuses"] == od(desk.omar, request)["statuses"] == []
         shown = od(desk.mona, request)
         print("\nlists:", json.dumps({key: shown[key] for key in ("assignable", "statuses")}))
-        assert [each["display_name"] for each in shown["assignable"]] == ["Nour", "Omar"]
+        assert [each["display_name"] for each in shown["assignable"]] == ["Mona", "Nour", "Omar"]
         lifecycle.take(desk.omar, request.pk)
         assert od(desk.omar, request)["statuses"] == [
             {"standard": "open", "label": "Open"},

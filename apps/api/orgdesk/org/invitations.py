@@ -28,7 +28,7 @@ from django.utils.crypto import constant_time_compare
 from django.utils.dateparse import parse_datetime
 
 from orgdesk.core import audit, mail
-from orgdesk.core.errors import Conflict, Invalid, NotFound, OdError
+from orgdesk.core.errors import Conflict, NotFound, OdError
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import ORG_PEOPLE_MANAGE, ORGANIZATION
 from orgdesk.org import access, audience, changes, departments, grants, people, teams
@@ -182,8 +182,7 @@ def _check(actor, preset):
         limits.check_grant(actor, role, place)
         if not places.exists(place):
             raise NotFound()
-        if role.place_type not in place:
-            raise Invalid("wrong_place", message_key="access.wrong_place")
+        limits.check_place(role, None, place)
     for joined in (*preset.get("teams", ()), *preset.get("departments", ())):
         limits.check_membership(actor, joined)
 

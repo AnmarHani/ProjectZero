@@ -73,8 +73,8 @@ def managers(make_user, projects):
     """Lina manages Sales and Omar manages Support. Lina reads Arabic."""
     lina = make_user("lina@example.com", first_name="Lina", display_name="Lina", language="ar")
     omar = make_user("omar@example.com", first_name="Omar", display_name="Omar")
-    give(lina, "project_manager", {"project": projects["sales"].id})
-    give(omar, "project_manager", {"project": projects["support"].id})
+    give(lina, "manager", {"project": projects["sales"].id})
+    give(omar, "manager", {"project": projects["support"].id})
     return {"lina": lina, "omar": omar}
 
 
@@ -194,7 +194,7 @@ def test_linking_moving_and_removing_tell_the_managers_and_record_ids_only(call,
     sales, support = str(projects["sales"].id), str(projects["support"].id)
     lina, omar = managers["lina"], managers["omar"]
     # The person who links is told nothing, even as a manager.
-    give(admin, "project_manager", {"project": projects["sales"].id})
+    give(admin, "manager", {"project": projects["sales"].id})
 
     linked = call("PUT", LINKS, {"event_type": INTRO, "project": sales})
     assert linked.status_code == 200
@@ -270,7 +270,7 @@ def test_a_project_the_person_may_not_name_is_not_found(workspace, make_user, co
     """Without `org.access.manage`, the projects one can read. Calendly is not asked about one that cannot be named."""
     noor = make_user("noor@example.com", first_name="Noor")
     give(noor, ["org.meetings.manage"], ORG)
-    give(noor, "member", {"project": projects["sales"].id})
+    give(noor, "editor", {"project": projects["sales"].id})
     browser = Client()
     browser.force_login(noor)
 

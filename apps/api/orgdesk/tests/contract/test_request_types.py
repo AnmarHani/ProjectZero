@@ -12,7 +12,7 @@ from orgdesk.items.field_models import Field, FieldOption, ItemType
 from orgdesk.org import changes, departments, teams
 from orgdesk.req import types
 from orgdesk.req.models import RequestType, TypeVersion
-from orgdesk.tests.give import EVERYONE, ORG, give
+from orgdesk.tests.give import ORG, give
 from plane.db.models import IssueType
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-09.2")]
@@ -32,7 +32,7 @@ def it(workspace):
 def sara(make_user, it):
     """Manages the department."""
     sara = make_user("sara@example.com", display_name="Sara")
-    give(sara, "department_manager", {"department": it.id})
+    give(sara, "manager", {"department": it.id})
     return sara
 
 
@@ -114,8 +114,8 @@ def problems(response, code):
 
 
 def ready(call, address, omar, form=ONE_OF_EACH):
-    """Give the type what it needs to be published."""
-    response = call("PATCH", address, {"draft": form, "people": {"resolvers": [person(omar)]}})
+    """Give the type what it needs to be published. Omar resolves the requests of every type of IT."""
+    response = call("PATCH", address, {"draft": form})
     assert response.status_code == 200, response.content
 
 
@@ -141,7 +141,6 @@ class TestType:
             {
                 **summary,
                 "draft": {"form": {"sections": []}, "chain": {"steps": []}},
-                "people": {"requesters": [], "resolvers": [], "viewers": [], "resolvers_not_eligible": []},
                 "admins_can_read": False,
             },
         )
@@ -149,8 +148,7 @@ class TestType:
         assert call("GET", address).json() == type
         assert call("GET", place).json() == {"results": [summary]}
 
-        lists = {"requesters": [EVERYONE], "resolvers": [person(omar)]}
-        saved = call("PATCH", address, {"draft": ONE_OF_EACH, "people": lists, "admins_can_read": True})
+        saved = call("PATCH", address, {"draft": ONE_OF_EACH, "admins_can_read": True})
         assert saved.status_code == 200, saved.content
         published = call("POST", f"{address}publish/", {})
         assert published.status_code == 200, published.content
@@ -158,12 +156,7 @@ class TestType:
         assert answer == published.json()
         assert (answer["state"], answer["version"], answer["unpublished_changes"]) == ("published", 1, False)
         assert answer["admins_can_read"] is True
-        assert answer["people"] == {
-            "requesters": [{"kind": "everyone", "label": "Everyone"}],
-            "resolvers": [{**person(omar), "label": "Omar"}],
-            "viewers": [],
-            "resolvers_not_eligible": [],
-        }
+        assert "people" not in answer, "who may do what with a type is said by roles on it"
 
         retired = call("POST", f"{address}retire/").json()
         assert (retired["state"], retired["version"]) == ("retired", 1)
@@ -221,9 +214,6 @@ class TestType:
             {"draft": draft(question("text", "a\x00b"))},
             {"draft": draft({"key": "q"})},
             {"draft": draft(chain={"steps": [{"name": "Manager"}]})},
-            {"people": {"viewers": None}},
-            {"people": {"viewers": [{"kind": "person"}]}},
-            {"people": {"viewers": [{"kind": "team", "id": str(uuid.uuid4())}]}},
         ],
     )
     def test_what_is_not_understood_changes_nothing(self, call, address, change):
@@ -393,8 +383,17 @@ class TestSteps:
 
 @pytest.mark.fr("FR-09.4")
 class TestPublish:
-    def test_says_everything_that_is_missing(self, call, address):
-        assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [
+    @pytest.fixture
+    def builder(self, it, make_user):
+        """Builds the types of IT, and nobody resolves their requests."""
+        builder = make_user("builder@example.com", display_name="Builder")
+        give(builder, ["dept.types.manage"], {"department": it.id})
+        return caller(builder)
+
+    def test_says_everything_that_is_missing(self, builder, it):
+        made = builder("POST", f"departments/{it.id}/request-types/", {"name": NAME, "icon": ICON})
+        address = f"request-types/{made.json()['id']}/"
+        assert problems(builder("POST", f"{address}publish/"), "cannot_publish") == [
             {"code": "no_resolver"},
             {"code": "empty_form"},
         ]
@@ -403,8 +402,8 @@ class TestPublish:
         empty["form"]["sections"].append(
             {"key": "s2", "title": both(""), "questions": [question("dropdown", "Colour", key="colour")]}
         )
-        call("PATCH", address, {"draft": empty})
-        response = call("POST", f"{address}publish/", {})
+        builder("PATCH", address, {"draft": empty})
+        response = builder("POST", f"{address}publish/", {})
         assert problems(response, "cannot_publish") == [
             {"code": "no_name"},
             {"code": "no_resolver"},
@@ -413,23 +412,23 @@ class TestPublish:
             {"code": "empty_label", "key": "key of date"},
             {"code": "dropdown_without_options", "key": "colour"},
         ]
-        assert call("GET", address).json()["state"] == "draft"
+        assert builder("GET", address).json()["state"] == "draft"
         assert not TypeVersion.objects.exists()
 
     @pytest.mark.fr("FR-09.6")
     @pytest.mark.fr("FR-09.7")
-    def test_the_list_and_the_role_make_a_resolver(self, call, address, omar, make_user):
-        lina = make_user("lina@example.com", display_name="Lina")
-        people = {"resolvers": [person(lina)]}
-        answer = call("PATCH", address, {"draft": ONE_OF_EACH, "people": people}).json()
-        assert answer["people"]["resolvers_not_eligible"] == [{"id": str(lina.id), "display_name": "Lina"}]
-        assert problems(call("POST", f"{address}publish/"), "cannot_publish") == [{"code": "no_resolver"}]
-
-        people["resolvers"].append(person(omar))
-        answer = call("PATCH", address, {"people": people}).json()
-        assert [entry["label"] for entry in answer["people"]["resolvers"]] == ["Lina", "Omar"]
-        assert call("POST", f"{address}publish/").status_code == 200
-        assert types.resolvers(RequestType.objects.get()) == {omar.id}
+    def test_a_resolver_holds_the_role_on_the_type_or_above(self, builder, it, make_user):
+        made = builder("POST", f"departments/{it.id}/request-types/", {"name": NAME, "icon": ICON}).json()
+        other = builder("POST", f"departments/{it.id}/request-types/", {"name": both("Other"), "icon": ICON}).json()
+        address = f"request-types/{made['id']}/"
+        builder("PATCH", address, {"draft": ONE_OF_EACH})
+        lina, huda = (make_user(f"{name}@example.com") for name in ("lina", "huda"))
+        give(lina, "resolver", {"type": other["id"]})
+        give(huda, "reader", {"department": it.id})
+        assert problems(builder("POST", f"{address}publish/"), "cannot_publish") == [{"code": "no_resolver"}]
+        give(lina, "resolver", {"type": made["id"]})
+        assert builder("POST", f"{address}publish/").status_code == 200
+        assert types.resolvers(RequestType.objects.get(id=made["id"])) == {lina.id}
 
     def test_says_when_the_draft_is_ahead(self, call, address, omar, it):
         def state(answer):
@@ -438,8 +437,7 @@ class TestPublish:
         ready(call, address, omar)
         published = call("POST", f"{address}publish/").json()
         assert state(published) == ("published", 1, False)
-        lists = {"viewers": [person(omar)]}
-        at_once = {"name": both("Laptop"), "icon": EMOJI, "admins_can_read": True, "people": lists}
+        at_once = {"name": both("Laptop"), "icon": EMOJI, "admins_can_read": True}
         assert state(call("PATCH", address, at_once).json()) == ("published", 1, False), "no part of a version"
 
         form = published["draft"]
@@ -450,84 +448,21 @@ class TestPublish:
         assert state(call("POST", f"{address}publish/").json()) == ("published", 2, False)
 
 
-@pytest.mark.fr("FR-09.6")
-class TestPeople:
-    def test_each_list_is_changed_alone(self, call, address, omar, it, sara):
-        with changes.change(sara) as ch:
-            team = teams.create(ch, name_en="Approvers")
-        of_team, of_it = {"kind": "team", "id": str(team.id)}, {"kind": "department", "id": str(it.id)}
-
-        def lists(**people):
-            response = call("PATCH", address, {"people": people})
-            assert response.status_code == 200, response.content
-            return [response.json()["people"][name] for name in ("requesters", "resolvers", "viewers")]
-
-        requesters = [{**of_it, "label": "IT"}, {**of_team, "label": "Approvers"}]
-        assert lists(requesters=[of_team, of_it, of_team]) == [requesters, [], []]
-        viewers = [{**person(omar), "label": "Omar"}]
-        assert lists(viewers=[person(omar)]) == [requesters, [], viewers]
-        assert lists(requesters=[]) == [[], [], viewers]
-        assert lists() == [[], [], viewers]
-
-    def test_whoever_is_deactivated_is_not_listed(self, call, address, omar, make_user):
-        """The page sends back the list it was given, and a person who left cannot be put on one."""
-        lina = make_user("lina@example.com", display_name="Lina")
-        call("PATCH", address, {"people": {"resolvers": [person(omar), person(lina)]}})
-        lina.is_active = False
-        lina.save()
-        people = call("GET", address).json()["people"]
-        assert people["resolvers"] == [{**person(omar), "label": "Omar"}]
-        assert people["resolvers_not_eligible"] == []
-        assert call("PATCH", address, {"people": {"resolvers": people["resolvers"]}}).status_code == 200
-
-    @pytest.mark.fr("FR-04.12")
-    @pytest.mark.parametrize("name", ["resolvers", "viewers"])
-    def test_putting_oneself_on_a_list_needs_a_reason(self, call, address, sara, it, name):
-        change = {"people": {name: [person(sara)]}}
-        response = call("PATCH", address, change)
-        assert refusal(response) == (422, "reason_required")
-        kind = {"resolvers": "resolves", "viewers": "views"}[name]
-        line = {"kind": kind, "id": address.split("/")[1], "place": {"department": str(it.id)}}
-        assert response.json()["details"] == {"grows": [{**line, "label": "IT"}]}
-        assert call("GET", address).json()["people"][name] == []
-
-        assert call("PATCH", address, {**change, "reason": "I do this work"}).status_code == 200
-        entry = AuditEntry.objects.get(action="access.self_granted")
-        assert (entry.reason, entry.after) == ("I do this work", {"grows": [line]})
-        assert call("PATCH", address, change).status_code == 200, "nothing more than before"
-
-    @pytest.mark.fr("FR-04.12")
-    def test_also_by_name_besides_a_team(self, call, address, sara):
-        with changes.change(sara, "test") as ch:
-            team = teams.create(ch, name_en="Team")
-            teams.add_member(ch, team, sara)
-        team = {"kind": "team", "id": str(team.id)}
-        assert refusal(call("PATCH", address, {"people": {"viewers": [team]}})) == (422, "reason_required")
-        call("PATCH", address, {"people": {"viewers": [team]}, "reason": "x"})
-        with_name = {"people": {"viewers": [team, person(sara)]}}
-        assert refusal(call("PATCH", address, with_name)) == (422, "reason_required"), "it stays after the team"
-
-    def test_requesting_is_no_access(self, call, address, sara):
-        assert call("PATCH", address, {"people": {"requesters": [EVERYONE, person(sara)]}}).status_code == 200
-
-    @pytest.mark.fr("FR-03.1")
-    def test_a_team_on_a_list_is_not_deleted(self, call, address, sara, it, make_user):
-        with changes.change(sara) as ch:
-            team = teams.create(ch, name_en="Approvers")
-        of_team = [{"kind": "team", "id": str(team.id)}]
-        call("PATCH", address, {"people": {"requesters": of_team, "viewers": of_team}})
-        admin = make_user("admin@example.com")
-        give(admin, "org_admin", ORG)
-        response = caller(admin)("DELETE", f"teams/{team.id}/")
-        assert refusal(response) == (409, "team_in_use")
-        use = {"kind": "request_type", "place": {"department": str(it.id)}, "label": "IT"}
-        assert response.json()["details"] == {
-            "uses": [{**use, "role": "Can send requests"}, {**use, "role": "Can view requests"}],
-            "hidden": {},
-        }
-        assert "laptop" not in response.content.decode().lower(), "which types there are is for their managers"
-        call("PATCH", address, {"people": {"requesters": [], "viewers": []}})
-        assert caller(admin)("DELETE", f"teams/{team.id}/").status_code == 204
+@pytest.mark.fr("FR-03.1")
+def test_a_team_with_a_role_on_a_type_is_not_deleted(call, address, sara, make_user):
+    """Who sends to a type and who reads its requests are roles on it now (design 6.8), as anywhere else."""
+    with changes.change(sara) as ch:
+        team = teams.create(ch, name_en="Approvers")
+    given = give([{"kind": "team", "id": team.id}], "requester", {"type": address.split("/")[1]})
+    admin = make_user("admin@example.com")
+    give(admin, "admin", ORG)
+    response = caller(admin)("DELETE", f"teams/{team.id}/")
+    assert refusal(response) == (409, "team_in_use")
+    assert response.json()["details"] == {"uses": [], "hidden": {"type": 1}}, (
+        "which types there are is for their managers"
+    )
+    assert call("DELETE", f"grants/{given.id}/").status_code == 204, "taken back by the manager of the department"
+    assert caller(admin)("DELETE", f"teams/{team.id}/").status_code == 204
 
 
 @pytest.mark.fr("FR-06.1")
@@ -541,14 +476,10 @@ def test_each_change_is_recorded_once_and_without_texts(call, address, omar, it,
     before = 1
     ready(call, address, omar)
     type = RequestType.objects.get()
-    resolvers = str(type.resolver_audience_id)
-    assert recorded() == [
-        ("request_type.changed", None, {"parts": ["draft"]}),
-        ("request_type.changed", {"resolvers": None}, {"parts": ["resolvers"], "resolvers": resolvers}),
-    ]
-    before = 3
+    assert recorded() == [("request_type.changed", None, {"parts": ["draft"]})]
+    before = 2
     same = {"name": NAME, "icon": ICON, "draft": type.draft, "admins_can_read": False}
-    call("PATCH", address, {**same, "people": {"resolvers": [person(omar)]}})
+    call("PATCH", address, same)
     assert recorded() == [], "nothing is different"
     call("PATCH", address, {"name": both("Secret laptop"), "icon": EMOJI, "admins_can_read": True, "reason": "A wish"})
     call("POST", f"{address}publish/")
@@ -560,7 +491,7 @@ def test_each_change_is_recorded_once_and_without_texts(call, address, omar, it,
         ("request_type.published", None, {"version": 1}),
         ("request_type.retired", None, None),
     ]
-    before = 6
+    before = 5
     type.draft["form"]["sections"][0]["title"]["en"] = "Secret laptop"
     assert call("PATCH", address, {"draft": type.draft}).json()["draft"] == type.draft
     assert recorded() == [], "the page saves while somebody writes, and this person was recorded a moment ago"
@@ -578,8 +509,8 @@ def test_for_everyone_else_it_does_not_exist(call, address, it, omar, make_user,
     with changes.change(workspace.owner) as ch:
         hr = departments.create(ch, code="HR", name_en="HR")
     lina, admin = make_user("lina@example.com"), make_user("admin@example.com")
-    give(lina, "department_manager", {"department": hr.id})
-    give(admin, "org_admin", ORG)
+    give(lina, "manager", {"department": hr.id})
+    give(admin, "admin", ORG)
     before = (RequestType.objects.values().get(), AuditEntry.objects.count())
     not_found = (404, not_found_response(RequestFactory().get("/")).content)
     for someone in (lina, omar, admin):
@@ -596,8 +527,9 @@ def test_for_everyone_else_it_does_not_exist(call, address, it, omar, make_user,
                 response = ask(method, path + end, body)
                 assert (response.status_code, response.content) == not_found, (someone.email, method, path + end)
         for department_id in (it.id, uuid.uuid4()):
-            for method, body in (("GET", None), ("POST", {"name": NAME, "icon": ICON})):
-                response = ask(method, f"departments/{department_id}/request-types/", body)
-                assert refusal(response) == (403, "forbidden")
+            where = f"departments/{department_id}/request-types/"
+            assert refusal(ask("GET", where)) == (403, "forbidden")
+            # Adding is refused as in the tree, where none of them finds IT: the type is a draft (FR-04.13).
+            assert refusal(ask("POST", where, {"name": NAME, "icon": ICON})) == (404, "not_found")
     assert (RequestType.objects.values().get(), AuditEntry.objects.count()) == before
     assert call("GET", f"request-types/{uuid.uuid4()}/").content == not_found[1]

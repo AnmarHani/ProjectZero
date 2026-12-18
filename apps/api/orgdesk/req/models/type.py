@@ -10,14 +10,11 @@ def empty_draft():
     return {"form": {"sections": []}, "chain": {"steps": []}}
 
 
-def _people(related_name):
-    return models.ForeignKey("od_org.Audience", null=True, on_delete=models.PROTECT, related_name=related_name)
-
-
 class RequestType(OdModel):
     """What people can ask a department for. Its name is on the item type, its icon in Plane's row for that.
 
-    Only the form and the approval steps have versions. Everything else here applies at once.
+    Only the form and the approval steps have versions. Everything else here applies at once. Who may send to it, read
+    its requests and resolve them is said by roles on it, its folder and its department.
     """
 
     class State(models.TextChoices):
@@ -33,10 +30,6 @@ class RequestType(OdModel):
     state = models.CharField(max_length=9, choices=State.choices, default=State.DRAFT)
     draft = models.JSONField(default=empty_draft)
     current_version = models.ForeignKey("TypeVersion", null=True, on_delete=models.PROTECT, related_name="+")
-    # None is nobody.
-    requester_audience = _people("requesters_of")
-    resolver_audience = _people("resolvers_of")
-    viewer_audience = _people("viewers_of")
     admins_can_read = models.BooleanField(default=False)
 
     class Meta:

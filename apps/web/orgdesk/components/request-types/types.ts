@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { TLogoProps } from "@plane/types";
-import type { APPROVER_ROLES, TEntry } from "@/orgdesk/services/access.service";
+import type { APPROVER_ROLES } from "@/orgdesk/services/access.service";
 import type { TName } from "@/orgdesk/services/me.service";
 
 /** A text in both languages, as it is written in an editor. */
@@ -49,16 +49,10 @@ export type TTypeSummary = {
   updated_at: string;
 };
 
-export type TPeopleList = "requesters" | "resolvers" | "viewers";
-
 /** Something that keeps a draft from being saved or published, and the section, question or option it is about. */
 export type TProblem = { code: string; key?: string };
 
 export type TRequestType = TTypeSummary & {
   draft: TDraft;
-  people: Record<TPeopleList, TEntry[]> & {
-    /** Listed, but without the role that lets them resolve in this department. */
-    resolvers_not_eligible: { id: string; display_name: string }[];
-  };
   admins_can_read: boolean;
 };

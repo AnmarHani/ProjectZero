@@ -17,13 +17,16 @@ from orgdesk.core.errors import NotFound
 from orgdesk.core.permissions import (
     DEPARTMENT,
     DEPT_SETTINGS_MANAGE,
+    DEPT_STRUCTURE_MANAGE,
     DEPT_TYPES_MANAGE,
+    FOLDER,
     ORG_DEPARTMENTS_MANAGE,
     ORG_PROJECT_CREATE,
     ORGANIZATION,
     PROJECT,
     PROJECT_MANAGE,
     PROJECT_READ,
+    TYPE,
 )
 from orgdesk.org import access
 from orgdesk.org.access import places
@@ -45,31 +48,38 @@ class Row(NamedTuple):
     more: dict
 
 
-def allowed(held, kind, department_id=None, project_id=None):
+def allowed(held, kind, department_id=None, id=None):
     """What a person with the roles of `access.held` may do with a place, in the words of `can`. The one place that
-    says so, for the tree and for every change of it."""
+    says so, for the tree and for every change of it. `id` is that of the folder, project, list or type itself.
+
+    What is added to a department or a folder asks for the key there (design 6.7); what flows from above is counted.
+    """
 
     def at(*place):
         return held[place].permissions if place in held else ()
 
-    runs = DEPT_SETTINGS_MANAGE in at(DEPARTMENT, department_id)
-    builds = DEPT_TYPES_MANAGE in at(DEPARTMENT, department_id)
+    there = at(DEPARTMENT, department_id)
+    builds = DEPT_STRUCTURE_MANAGE in there
     creates = ORG_PROJECT_CREATE in at(ORGANIZATION, True)
-    manages = PROJECT_MANAGE in at(PROJECT, project_id)
-    adds = {"add_project": runs or creates, "add_list": runs or creates, "add_type": builds}
+
+    def adds(inside):
+        may_build = DEPT_STRUCTURE_MANAGE in inside
+        return {"add_project": may_build, "add_list": may_build, "add_type": DEPT_TYPES_MANAGE in inside}
+
     match kind:
         case "organization":
             words = {"add_department": ORG_DEPARTMENTS_MANAGE in at(ORGANIZATION, True), "add_project": creates}
         case "department":
-            words = {"add_folder": runs, **adds, "settings": runs, "reorder": runs}
+            words = {"add_folder": builds, **adds(there), "settings": DEPT_SETTINGS_MANAGE in there, "reorder": builds}
         case "folder":
-            words = {**adds, "rename": runs, "delete": runs}
+            words = {**adds(at(FOLDER, id)), "rename": builds, "delete": builds}
         case "project" | "list":
-            # Out of its department, or into one that the person runs.
-            somewhere = department_id or any(DEPT_SETTINGS_MANAGE in there.permissions for there in held.values())
+            manages = PROJECT_MANAGE in at(PROJECT, id)
+            # Out of its department, or into one where the person builds.
+            somewhere = department_id or any(DEPT_STRUCTURE_MANAGE in there.permissions for there in held.values())
             words = {"settings": manages, "move": manages and somewhere}
         case "type":
-            words = {"settings": builds, "move": runs}
+            words = {"settings": DEPT_TYPES_MANAGE in at(TYPE, id), "move": builds}
     return [word for word, may in words.items() if may]
 
 
@@ -94,12 +104,18 @@ def of(user_id):
         ]
 
     ids = {department_id for department_id, _ in inside} | open_requests.keys()
-    ids |= {id for place_type, id in held if place_type == DEPARTMENT}
+    # A role reaches every place under the one where it was given: only one that does something there shows it.
+    acts = {place for place, there in held.items() if there.permissions}
+    ids |= {id for place_type, id in acts if place_type == DEPARTMENT}
+    # Whoever has a role on a folder finds it in its department, also while it is empty.
+    ids |= set(
+        Folder.objects.filter(id__in=[id for kind, id in acts if kind == FOLDER]).values_list("department", flat=True)
+    )
     ids |= set(DepartmentMember.objects.filter(user=user_id).values_list("department_id", flat=True))
     ids.discard(None)
     for folder in Folder.objects.labelled(locale).filter(department__in=ids):
         home = folder.department_id
-        may_add = any(word.startswith("add_") for word in allowed(held, "folder", home))
+        may_add = any(word.startswith("add_") for word in allowed(held, "folder", home, folder.id))
         if inside[home, folder.id] or may_add:
             more = {"children": nodes(home, folder.id)}
             order = (folder.sort_order, folder.created_at)

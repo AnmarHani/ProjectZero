@@ -52,9 +52,9 @@ def web(workspace, make_user):
         name: make_user(f"{name}@web.example.com", display_name=name.title(), language=language)
         for name, language in (("huda", "en"), ("sara", "en"), ("vera", "en"), ("amal", "ar"))
     }
-    for name, role in (("huda", "project_manager"), ("sara", "member"), ("vera", "viewer"), ("amal", "member")):
+    for name, role in (("huda", "manager"), ("sara", "editor"), ("vera", "reader"), ("amal", "editor")):
         give(people[name], role, {"project": website.id})
-    give(people["huda"], "member", {"project": app.id})
+    give(people["huda"], "editor", {"project": app.id})
     items = [
         Issue.objects.create(name=name, project=website, priority=priority)
         for name, priority in (("Laptop", "high"), ("Desk", "low"), ("=HYPERLINK(1)", "none"))
@@ -227,7 +227,7 @@ class TestColumns:
         size = Field.objects.create(type="dropdown", name_en="Size", scope_type="project", project=web.project)
         large = FieldOption.objects.create(field=size, name_en="Large", name_ar="كبير")
         cost = Field.objects.create(type="number", name_en="Cost", scope_type="project", project=web.project)
-        FieldRole.objects.create(field=cost, role=roles.builtin("project_manager"), can_view=True)
+        FieldRole.objects.create(field=cost, role=roles.builtin("manager"), can_view=True)
         given = {str(price.id): "10.5", str(due.id): "2026-03-01", str(done.id): 40, str(size.id): str(large.id)}
         saved = caller(web.huda)("PUT", f"items/{laptop.id}/values/", {**given, str(cost.id): "7"})
         assert saved.status_code == 200, saved.content

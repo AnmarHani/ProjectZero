@@ -6,8 +6,9 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 
 from orgdesk.core import i18n, worktabs
-from orgdesk.core.permissions import DEPARTMENT, DEPT_REQUESTS_RESOLVE
-from orgdesk.org import access, audience, people
+from orgdesk.core.permissions import DEPT_REQUESTS_RESOLVE
+from orgdesk.org import access, people
+from orgdesk.org.access import compare
 from orgdesk.req import actions, detail, rows, types
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Request, RequestType, Status
@@ -41,8 +42,12 @@ def mark(found, user_id):
 
 def types_of(user_id):
     """As `types.resolvers`, asked the other way round."""
-    there = [place[DEPARTMENT] for place in access.places_with(user_id, DEPT_REQUESTS_RESOLVE)]
-    return RequestType.objects.filter(resolver_audience__in=audience.audiences_of(user_id), department__in=there)
+    return RequestType.objects.filter(id__in=access.types_with(user_id, DEPT_REQUESTS_RESOLVE))
+
+
+@compare.register("resolves")
+def _compared(user_id):
+    return types_of(user_id).values_list("id", "department_id")
 
 
 def _tab(user_id):

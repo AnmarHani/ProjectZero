@@ -141,7 +141,7 @@ def test_an_owner_who_may_no_longer_create_there_pauses_it_and_the_managers_hear
     assert omar["title"] == "Repeating work in Intranet has stopped repeating"
     found = org.call["Omar"]("PATCH", f"template-schedules/{schedule['id']}/", {"state": "on"})
     assert refusal(found) == (409, "cannot_resume")
-    give(org.Sara, "member", {"project": org.intranet.id})
+    give(org.Sara, "editor", {"project": org.intranet.id})
     found = org.call["Omar"]("PATCH", f"template-schedules/{schedule['id']}/", {"state": "on"})
     assert found.status_code == 200, found.json()
     assert (found.json()["state"], found.json()["pause_reason"], found.json()["failures"]) == ("on", None, 0)

@@ -2,19 +2,17 @@
 
 from contextlib import contextmanager
 
-from django.db.models import Prefetch
-from django.db.models.functions import Lower
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.response import Response
 
 from orgdesk.core import i18n
 from orgdesk.core.errors import NotFound
-from orgdesk.core.permissions import DEPARTMENT, DEPT_TYPES_MANAGE
+from orgdesk.core.permissions import DEPT_TYPES_MANAGE, TYPE
 from orgdesk.core.views import OdAPIView
-from orgdesk.org import access, audience, changes, people, placement
-from orgdesk.org.models import AudienceEntry, Department, Team
-from orgdesk.org.views.grants import Entry, Reason
+from orgdesk.org import access, changes, placement
+from orgdesk.org.models import Department
+from orgdesk.org.views.grants import Reason
 from orgdesk.req import chain, types
 from orgdesk.req.models import RequestType
 
@@ -121,12 +119,6 @@ class Draft(serializers.Serializer):
     chain = Chain()
 
 
-class People(serializers.Serializer):
-    requesters = Entry(many=True, required=False)
-    resolvers = Entry(many=True, required=False)
-    viewers = Entry(many=True, required=False)
-
-
 class NewType(serializers.Serializer):
     name = TypeName()
     icon = Icon()
@@ -137,7 +129,6 @@ class TypeChange(Reason):
     name = TypeName(required=False)
     icon = Icon(required=False)
     draft = Draft(required=False)
-    people = People(required=False)
     admins_can_read = serializers.BooleanField(required=False)
 
 
@@ -156,43 +147,20 @@ def _summary(type):
 
 
 def _answer(type_id, status=200):
-    type = get_object_or_404(TYPES.prefetch_related(*_entries()), id=type_id)
-    lists = {name: getattr(type, column) for name, column in types.LISTS.items()}
-    shown = {name: Entry(found.entries, many=True).data if found else [] for name, found in lists.items()}
-    not_eligible = audience.members(type.resolver_audience) - types.resolvers(type)
+    """Who may send to the type, read its requests and resolve them is said by roles: `GET /api/od/grants/?place=`."""
+    type = get_object_or_404(TYPES, id=type_id)
     return Response(
-        {
-            **_summary(type),
-            "draft": type.draft,
-            "people": {
-                **{name: sorted(rows, key=lambda row: (row["kind"], row["label"])) for name, rows in shown.items()},
-                "resolvers_not_eligible": people.active()
-                .filter(id__in=not_eligible)
-                .order_by(Lower("display_name"))
-                .values("id", "display_name"),
-            },
-            "admins_can_read": type.admins_can_read,
-        },
+        {**_summary(type), "draft": type.draft, "admins_can_read": type.admins_can_read},
         status=status,
     )
 
 
-def _entries():
-    """The lines of the three lists with their names. Whoever is deactivated is not listed until they come back."""
-    locale = i18n.current_locale()
-    entries = (
-        AudienceEntry.objects.exclude(user__is_active=False)
-        .select_related("user")
-        .prefetch_related(
-            Prefetch("team", Team.objects.labelled(locale)),
-            Prefetch("department", Department.objects.labelled(locale)),
-        )
-    )
-    return [Prefetch(f"{column}__entries", entries) for column in types.LISTS.values()]
-
-
 class RequestTypesView(OdAPIView):
+    """The list is for whoever builds the types of the whole department. A new one may also go into a folder where the
+    person builds them."""
+
     access_rule = DEPT_TYPES_MANAGE
+    write_rule = "custom"
 
     def get(self, request, department_id):
         rows = [_summary(type) for type in TYPES.filter(department=department_id)]
@@ -210,14 +178,14 @@ class RequestTypesView(OdAPIView):
 
 
 class _OneType(OdAPIView):
-    """For whoever manages the types of its department. For all others it does not exist."""
+    """For whoever builds this type, through a role on it, its folder or its department. For all others it does not
+    exist."""
 
     access_rule = "custom"
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        department_id = RequestType.objects.filter(id=kwargs["type_id"]).values_list("department", flat=True).first()
-        if not access.can(request.user.id, DEPT_TYPES_MANAGE, {DEPARTMENT: department_id}):
+        if not access.can(request.user.id, DEPT_TYPES_MANAGE, {TYPE: kwargs["type_id"]}):
             raise NotFound()
 
     @contextmanager
@@ -236,10 +204,9 @@ class RequestTypeView(_OneType):
         body.is_valid(raise_exception=True)
         wanted = body.validated_data
         with self._change(wanted.pop("reason", None)) as (ch, type):
-            lists, draft = wanted.pop("people", {}), wanted.pop("draft", type.draft)
+            draft = wanted.pop("draft", type.draft)
             types.update(ch, type, **wanted)
             types.save_draft(ch, type, draft)
-            types.set_people(ch, type, **lists)
         return _answer(type_id)
 
     def delete(self, request, type_id):

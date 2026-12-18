@@ -7,11 +7,11 @@ from operator import or_
 
 from django.db.models import Q
 
-from orgdesk.core import i18n
+from orgdesk.core import hooks, i18n
 from orgdesk.core.permissions import DEPARTMENT
 from orgdesk.org import people
 from orgdesk.org.access import reach, usage
-from orgdesk.org.models import Team, TeamMember
+from orgdesk.org.models import Department, Team, TeamMember
 from orgdesk.org.views.members import MEMBER_COUNT
 from orgdesk.req.models import RequestType
 
@@ -95,3 +95,50 @@ def _uses(team):
             "place": {DEPARTMENT: department_id},
             "role": i18n.t("approvals.team_decides"),
         }
+
+
+def approver_rows(type_id, locale):
+    """Rows of "People and roles" of a type (design 6.2): who approves in each step of its published version, people
+    by name, teams with their size, and the roles in words. Approvers are worked out from the steps, not given."""
+    found = RequestType.objects.select_related("current_version").filter(id=type_id).first()
+    if not found or not found.current_version:
+        return []
+    steps = found.current_version.definition.get("chain", {}).get("steps", [])
+    department = Department.objects.get(id=found.department_id)
+    place = i18n.label(department.name_en, department.name_ar, locale)
+    active = people.active().filter(id__in=_ids(steps, "person"))
+    called = {str(id): ("person", id, name, None) for id, name in active.values_list("id", "display_name")}
+    teams = Team.objects.labelled(locale).annotate(size=MEMBER_COUNT).filter(id__in=_ids(steps, "team"))
+    called |= {str(team.id): ("team", team.id, team.label, team.size) for team in teams}
+    called |= {
+        role: ("relation", None, i18n.t(f"approvals.role.{role}", locale, department=place), None) for role in ROLES
+    }
+    approver = {"id": None, "key": "approver", "name": i18n.name(*_approver_names(), locale)}
+    return [
+        {
+            "id": None,
+            "role": approver,
+            "audience": [
+                dict(zip(("kind", "id", "label", "detail"), called[key]))
+                for one in step["approvers"]
+                if (key := one.get("role") or one["id"]) in called
+            ],
+            "source": {
+                "kind": "step",
+                "place": None,
+                "step": {"number": number, "name": i18n.name(step["name"]["en"], step["name"]["ar"], locale)},
+            },
+            "can_change": False,
+            "opens_requests": True,
+            "by": None,
+            "since": None,
+        }
+        for number, step in enumerate(steps, 1)
+    ]
+
+
+def _approver_names():
+    return i18n.t("access.approver", "en"), i18n.t("access.approver", "ar")
+
+
+hooks.register("approver_rows", approver_rows)

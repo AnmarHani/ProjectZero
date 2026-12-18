@@ -4,7 +4,8 @@
 
 from orgdesk.core import audit
 from orgdesk.core.errors import Conflict
-from orgdesk.org import people
+from orgdesk.core.permissions import DEPARTMENT
+from orgdesk.org import audience, grants, people, roles
 from orgdesk.org.access import limits
 from orgdesk.org.models import Department, DepartmentMember
 
@@ -19,7 +20,26 @@ def create(ch, *, code, name_en="", name_ar=""):
         raise Conflict("code_taken", {"code": code}, message_key="teams.code_taken")
     department = Department.objects.create(code=code, name_en=name_en, name_ar=name_ar)
     _record(ch, "department.created", department)
+    give_default(ch, department)
     return department
+
+
+def give_default(ch, department):
+    """The department's default (FR-04.15): its members read its projects and lists. An ordinary grant, which its
+    managers may change or take away, known by its shape: the department, Reader on the same department."""
+    members = audience.make([{"kind": audience.Kind.DEPARTMENT, "id": department.id}])
+    return grants.give(ch, roles.builtin("reader"), members, {DEPARTMENT: department.id})
+
+
+def is_default(grant):
+    """Whether a grant has the shape of a department's default, whatever its role is now."""
+    entries = list(grant.audience.entries.all())
+    return (
+        grant.place_type == DEPARTMENT
+        and len(entries) == 1
+        and entries[0].kind == audience.Kind.DEPARTMENT
+        and entries[0].department_id == grant.department_id
+    )
 
 
 def rename(ch, department, *, name_en="", name_ar=""):
@@ -31,6 +51,12 @@ def rename(ch, department, *, name_en="", name_ar=""):
 def add_member(ch, department, user):
     if not department.members.filter(user=user).exists():
         limits.check_membership(ch.actor, department)
+        join(ch, department, user)
+
+
+def join(ch, department, user):
+    """`add_member` without asking who makes the change: for the system, which holds nothing."""
+    if not department.members.filter(user=user).exists():
         DepartmentMember.objects.create(department=department, user=user)
         ch.affected_users.add(user.id)
         _record(ch, "department.member_added", department, after={"user_id": user.id})

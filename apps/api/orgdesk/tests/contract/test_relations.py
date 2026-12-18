@@ -68,7 +68,7 @@ def request_in_queue(workspace):
 
 @pytest.fixture
 def person(make_user):
-    def sign_in(name, *projects, role="member", **kw):
+    def sign_in(name, *projects, role="editor", **kw):
         user = make_user(f"{name}@example.com", display_name=name, **kw)
         for project in projects:
             give(user, role, {"project": project.id})
@@ -150,7 +150,7 @@ def test_only_who_can_open_the_other_item_sees_the_relation(omar, sara, person, 
     ends = (item, hidden) if made_here else (hidden, item)
     IssueRelation.objects.create(issue=ends[0], related_issue=ends[1], relation_type="blocked_by", project=ours)
     assert set(map(tuple, related(omar, item).values())) == {("Salary leak",)}
-    for closed in (sara, person("viewer", ours, role="viewer")):
+    for closed in (sara, person("reader", ours, role="reader")):
         assert set(map(tuple, related(closed, item).values())) == {()}
 
 
@@ -291,7 +291,7 @@ def test_a_parent_the_person_cannot_open_is_refused_like_an_unknown_one(
 def test_so_is_an_item_that_an_intake_item_is_said_to_repeat(person, ours, item, hidden, request_in_queue):
     intake = Intake.objects.create(name="Intake", is_default=True, project=ours)
     IntakeIssue.objects.create(intake=intake, issue=item, project=ours)
-    manager = person("mona", ours, role="project_manager")
+    manager = person("mona", ours, role="manager")
 
     def refusal(id):
         url = f"{W}projects/{ours.id}/inbox-issues/{item.id}/"

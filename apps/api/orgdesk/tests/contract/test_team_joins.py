@@ -52,8 +52,8 @@ def org(workspace, make_user):
         safety = teams.create(ch, name_en="Safety")
         teams.add_member(ch, networks, people["Omar"])
         teams.set_lead(ch, networks, people["Omar"], True)
-    give(people["Adam"], "org_admin", ORG)
-    give(people["Mona"], "department_manager", {"department": it.id})
+    give(people["Adam"], "admin", ORG)
+    give(people["Mona"], "manager", {"department": it.id})
     return SimpleNamespace(it=it, networks=networks, safety=safety, **people)
 
 

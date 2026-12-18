@@ -85,6 +85,11 @@ def test_the_guards_can_be_removed(project):
 
 @pytest.mark.fr("FR-04.7")
 class TestG1:
+    @pytest.fixture(autouse=True)
+    def today(self, monkeypatch):
+        """The roles of that time have other names today (od_req.0007_one_rule)."""
+        monkeypatch.setattr(g1, "ROLES", {20: "manager", 15: "editor", 5: "reader"})
+
     def test_nobody_can_be_an_admin_of_the_workspace(self, workspace, make_user):
         row = WorkspaceMember.objects.create(workspace=workspace, member=make_user("sara@example.com"), role=15)
         with pytest.raises(IntegrityError, match="od_g1_no_admin"), transaction.atomic():
@@ -141,8 +146,8 @@ class TestG1:
         run(g1.give_members_their_role, tables)
         roles.seed()
         assert access.can(sara.id, "project.items.write", {"project": project.id})
-        assert Role.objects.get(key="member").name_en == "Member"
-        give(sara, "project_manager", {"project": project.id})
+        assert Role.objects.get(key="editor").name_en == "Editor"
+        give(sara, "manager", {"project": project.id})
         assert Grant.objects.count() == 2
 
 
@@ -167,7 +172,7 @@ class TestG3:
 
     def test_a_grant_that_names_a_queue_gives_nothing(self, queue, make_user):
         sara = make_user("sara@example.com")
-        give(sara, "project_manager", {"project": queue.id})
+        give(sara, "manager", {"project": queue.id})
         projector.reconcile()
         assert WorkspaceMember.objects.filter(member=sara).exists()
         assert not ProjectMember.all_objects.exists()

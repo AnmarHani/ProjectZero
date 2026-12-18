@@ -5,15 +5,25 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from orgdesk.core.i18n import current_locale
-from orgdesk.core.permissions import CATALOGUE, DEPARTMENT, ORG_ROLES_MANAGE, ORGANIZATION, PROJECT
+from orgdesk.core.permissions import CATALOGUE, KINDS, ORG_ROLES_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import changes, roles
 from orgdesk.org.models import Role
 from orgdesk.org.views.names import Name
 from plane.utils.paginator import BasePaginator
 
-# What an editor of roles can offer.
-META = {"permissions": [{"key": key, **permission._asdict()} for key, permission in CATALOGUE.items()]}
+# What an editor of roles can offer: each key with the kinds of place where it acts, from the top down.
+META = {
+    "permissions": [
+        {
+            "key": key,
+            "acts_on": [kind for kind in KINDS if kind in permission.acts_on],
+            "tier": permission.tier,
+            "direct": permission.direct,
+        }
+        for key, permission in CATALOGUE.items()
+    ]
+}
 
 
 class RoleName(serializers.Serializer):
@@ -24,7 +34,6 @@ class RoleName(serializers.Serializer):
 
 class RoleChange(RoleName):
     permissions = serializers.ListField(child=serializers.CharField(), required=False)
-    tier = serializers.ChoiceField((5, 15, 20), allow_null=True, required=False)
 
 
 class RoleEdit(RoleChange):
@@ -32,7 +41,9 @@ class RoleEdit(RoleChange):
 
 
 class RoleRow(RoleChange):
-    place_type = serializers.ChoiceField((ORGANIZATION, DEPARTMENT, PROJECT))
+    """The level in Plane follows from the keys (design 6.5)."""
+
+    tier = serializers.IntegerField(read_only=True)
     is_builtin = serializers.BooleanField(read_only=True)
 
 
@@ -50,8 +61,6 @@ class RolesView(BasePaginator, OdAPIView):
 
     def get(self, request):
         rows = _rows()
-        if place_type := request.query_params.get("place_type"):
-            rows = rows.filter(place_type=place_type)
         answer = self.paginate(request, queryset=rows, on_results=lambda rows: RoleRow(rows, many=True).data)
         answer.data["meta"] = META
         return answer

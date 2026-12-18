@@ -16,8 +16,11 @@ def give_members_their_role(apps, schema_editor):
     )
     roles = {}
     for level, key in ROLES.items():
-        # `orgdesk.org.roles.seed` completes them when all migrations are done.
-        values = {"place_type": "project", "tier": level, "permissions": [], "name_en": key, "is_builtin": True}
+        # `orgdesk.org.roles.seed` completes them when all migrations are done. A role has had no kind of place since
+        # `od_req.0007_one_rule`; a test runs this with the tables of today.
+        values = {"tier": level, "permissions": [], "name_en": key, "is_builtin": True}
+        if any(field.name == "place_type" for field in Role._meta.fields):
+            values["place_type"] = "project"
         roles[level] = Role.objects.get_or_create(key=key, defaults=values)[0]
 
     members = apps.get_model("db", "ProjectMember")._base_manager.filter(

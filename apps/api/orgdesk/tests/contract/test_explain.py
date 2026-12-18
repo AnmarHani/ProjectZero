@@ -90,23 +90,23 @@ def reasons(response):
 
 class TestPlace:
     def test_one_reason_for_each_way_in(self, ask, omar, sara, web, it, team, make_user):
-        give(omar, "project_manager", web)
+        give(omar, "manager", web)
         both = [{"kind": "person", "id": sara.id}, {"kind": "team", "id": team.id}]
-        given = give(both, "member", web)
+        given = give(both, "editor", web)
         with changes.automatic():
             Grant.objects.filter(id=given.id).update(created_by=omar)
-        give([{"kind": "department", "id": it.id}, {"kind": "person", "id": omar.id}], "viewer", web)
-        give([EVERYONE], "viewer", web)
+        give([{"kind": "department", "id": it.id}, {"kind": "person", "id": omar.id}], "reader", web)
+        give([EVERYONE], "reader", web)
         give(sara, "resolver", {"department": it.id})
         with changes.automatic():
-            Grant.objects.filter(id=give(sara, "project_manager", web).id).update(revoked_at=timezone.now())
+            Grant.objects.filter(id=give(sara, "manager", web).id).update(revoked_at=timezone.now())
 
         shown = reasons(ask("access/explain/", person=sara.id, place=web))
         assert sorted((reason["role"]["key"], reason["via"]["kind"], reason["via"]["label"]) for reason in shown) == [
-            ("member", "person", "Sara"),
-            ("member", "team", "Design"),
-            ("viewer", "department", "IT"),
-            ("viewer", "everyone", "Everyone"),
+            ("editor", "person", "Sara"),
+            ("editor", "team", "Design"),
+            ("reader", "department", "IT"),
+            ("reader", "everyone", "Everyone"),
         ]
         [direct] = [reason for reason in shown if reason["via"]["kind"] == "person"]
         assert direct == {
@@ -126,11 +126,11 @@ class TestPlace:
         assert reasons(ask("access/explain/", person=sara.id, place=web)) == []
 
     def test_the_organization_stands_for_every_place(self, ask, omar, sara, web, it, project):
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         give(sara, ["org.audit.read"], ORG)
-        give(sara, "viewer", web)
+        give(sara, "reader", web)
         give(sara, "resolver", {"department": it.id})
-        give(omar, "viewer", {"project": project("Omar's").id})
+        give(omar, "reader", {"project": project("Omar's").id})
         shown = reasons(ask("access/explain/", person=sara.id, place=ORG))
         assert [(reason["place"], reason["label"]) for reason in shown] == [
             (ORG, "The whole organization"),
@@ -140,9 +140,9 @@ class TestPlace:
 
     def test_is_for_those_who_decide_there(self, ask, omar, sara, web, it):
         own = {"department": str(it.id)}
-        give(omar, "member", web)
-        give(omar, "department_manager", own)
-        give(sara, "viewer", web)
+        give(omar, "editor", web)
+        give(omar, "manager", own)
+        give(sara, "reader", web)
         assert reasons(ask("access/explain/", person=sara.id, place=own)) == []
         refused = [
             ask("access/explain/", person=who, place=place)
@@ -153,7 +153,7 @@ class TestPlace:
         assert refusal(refused[0]) == (403, "forbidden")
 
     def test_what_does_not_exist(self, ask, omar, sara, web, make_user):
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         bot = make_user("bot@example.com", is_bot=True)
         for who, place in ((sara.id, {"project": uuid.uuid4()}), (uuid.uuid4(), web), (bot.id, web)):
             place = {kind: str(id) for kind, id in place.items()}
@@ -170,8 +170,8 @@ class TestPlace:
 
 class TestItem:
     def test_the_project_and_emergency_access(self, ask, omar, sara, web, item, make_user):
-        give(omar, "project_manager", web)
-        give(sara, "viewer", web)
+        give(omar, "manager", web)
+        give(sara, "reader", web)
         give(sara, ["project.money.read"], web)
         how = {"reason": "Private words", "granted_by": omar}
         lent = lend(sara, item.id, **how)
@@ -179,7 +179,7 @@ class TestItem:
         lend(make_user("lina@example.com"), item.id, **how)
         response = ask("access/explain/", person=sara.id, item=item.id)
         through_project, emergency = reasons(response)
-        assert through_project["role"]["key"] == "viewer"
+        assert through_project["role"]["key"] == "reader"
         assert emergency == {
             "kind": "emergency_access",
             "grant": None,
@@ -198,7 +198,7 @@ class TestItem:
     @pytest.mark.fr("FR-04.8")
     def test_is_not_found_when_the_caller_cannot_open_it(self, ask, omar, sara, web, item):
         """Also for an org admin: the answer would tell who is involved."""
-        give(sara, "viewer", web)
+        give(sara, "reader", web)
         closed = not_found_response(RequestFactory().get("/")).content
 
         def same():
@@ -207,13 +207,13 @@ class TestItem:
             return {(answer.status_code, answer.content) for answer in answers}
 
         assert same() == {(404, closed)}
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         assert same() == {(404, closed)}
         lend(omar, item.id, granted_by=omar)
         assert len(reasons(ask("access/explain/", person=sara.id, item=item.id))) == 1
 
     def test_is_refused_to_a_reader_who_does_not_decide(self, ask, omar, sara, web, item):
-        give(omar, "member", web)
+        give(omar, "editor", web)
         assert refusal(ask("access/explain/", person=sara.id, item=item.id)) == (403, "forbidden")
 
 
@@ -221,23 +221,23 @@ class TestItem:
 class TestTeamUsage:
     @pytest.mark.fr("FR-04.13")
     def test_names_what_the_caller_may_see_and_counts_the_rest(self, ask, omar, team, web, it, project):
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         address = f"teams/{team.id}/usage/"
         assert ask(address).json() == {"uses": [], "hidden": {}}
         everybody = [{"kind": "team", "id": team.id}]
         app = {"project": str(project("App").id)}
-        for role, place in (("member", web), ("viewer", app), ("project_manager", app)):
+        for role, place in (("editor", web), ("reader", app), ("manager", app)):
             give(everybody, role, place)
         give(everybody, "resolver", {"department": it.id})
         with changes.automatic():
-            Grant.objects.filter(id=give(everybody, "viewer", web).id).update(revoked_at=timezone.now())
+            Grant.objects.filter(id=give(everybody, "reader", web).id).update(revoked_at=timezone.now())
 
         answer = ask(address)
         department = {"kind": "grant", "place": {"department": str(it.id)}, "role": "Resolver", "label": "IT"}
         assert answer.json() == {"uses": [department], "hidden": {"project": 3}}
         assert "Website" not in answer.content.decode()
-        give(omar, "viewer", web)
-        website = {"kind": "grant", "place": web, "role": "Member", "label": "Website"}
+        give(omar, "reader", web)
+        website = {"kind": "grant", "place": web, "role": "Editor", "label": "Website"}
         assert ask(address).json() == {"uses": [website, department], "hidden": {"project": 2}}
 
     def test_is_for_those_who_manage_teams(self, ask, omar, team):
@@ -251,7 +251,7 @@ class TestTeamUsage:
 
     def test_is_shown_when_a_team_in_use_cannot_be_deleted(self, ask, omar, team, web):
         give(omar, ["org.groups.manage"], ORG)
-        give([{"kind": "team", "id": team.id}], "member", web)
+        give([{"kind": "team", "id": team.id}], "editor", web)
         client = Client()
         client.force_login(omar)
         response = client.delete(f"/api/od/teams/{team.id}/")

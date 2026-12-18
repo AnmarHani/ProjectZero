@@ -235,7 +235,10 @@ class TestDetail:
             "readers": {
                 "groups": [
                     {"kind": "you", "items": [{"label": "Sara", "count": None}]},
-                    {"kind": "resolvers", "items": [{"label": "Omar", "count": None}]},
+                    {
+                        "kind": "resolvers",
+                        "items": [{"label": "Mona", "count": None}, {"label": "Omar", "count": None}],
+                    },
                     {"kind": "managers", "items": [{"label": "Mona", "count": None}]},
                 ],
                 "admins_can_read": False,
@@ -336,7 +339,7 @@ def test_others_add_to_it(desk, monkeypatch):  # noqa: F811
 class TestPrivacy:
     def test_what_is_closed_is_unknown(self, desk, lina, workspace):  # noqa: F811
         """A request of somebody else, a draft, no request at all, and a task of a project."""
-        give(lina, "org_admin", ORG)
+        give(lina, "admin", ORG)
         sent, writing = send(desk.sara, desk.laptop), write(desk.sara, desk.laptop)
         with changes.automatic():
             closed = Project.objects.create(name="Closed", identifier="SHUT", network=0, workspace=workspace)

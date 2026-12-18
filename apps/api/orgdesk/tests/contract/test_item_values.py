@@ -29,9 +29,9 @@ def web(workspace, make_user):
         for name, code in (("Website", "WEB"), ("App", "APP"))
     )
     people = {name: make_user(f"{name}@web.example.com") for name in ("huda", "sara", "vera")}
-    for name, role in (("huda", "project_manager"), ("sara", "member"), ("vera", "viewer")):
+    for name, role in (("huda", "manager"), ("sara", "editor"), ("vera", "reader")):
         give(people[name], role, {"project": website.id})
-    give(people["huda"], "member", {"project": app.id})
+    give(people["huda"], "editor", {"project": app.id})
     return SimpleNamespace(
         project=website,
         item=Issue.objects.create(name="Laptop", project=website),
@@ -42,7 +42,7 @@ def web(workspace, make_user):
 
 @pytest.fixture
 def field(web):
-    """`field("number", view="project_manager")` gives the ID of a field of the project."""
+    """`field("number", view="manager")` gives the ID of a field of the project."""
 
     def make(type="text", view=None, edit=None, **columns):
         columns = columns or {"project": web.project}
@@ -115,7 +115,7 @@ class TestReading:
         request = send(desk.sara, desk.laptop)
         assert load(desk.sara, request.pk).content == b'{"values":{}}'
         assert refusal(caller(desk.sara)("PUT", f"items/{request.pk}/values/", {})) == (404, "not_found")
-        give(desk.sara, "org_admin", ORG)
+        give(desk.sara, "admin", ORG)
         assert load(desk.sara, request.pk).content == b'{"values":{}}'
 
     def test_at_most_200(self, web):
@@ -141,7 +141,7 @@ class TestReading:
 @pytest.mark.fr("FR-08.3")
 class TestLimits:
     def test_a_field_one_may_not_see(self, web, field):
-        shown, salary = field(), field(view="project_manager")
+        shown, salary = field(), field(view="manager")
         save(web.huda, web.item, {shown: "a", salary: "MARKER"})
         assert seen(web.huda, web.item) == {shown: "a", salary: "MARKER"}
         for person in (web.sara, web.vera):
@@ -160,7 +160,7 @@ class TestLimits:
         assert wrong(web.huda, web.item, {old: "y", theirs: "y"}) == {old: "unknown_field", theirs: "unknown_field"}
 
     def test_a_field_one_may_only_read(self, web, field):
-        budget = field("number", edit="project_manager")
+        budget = field("number", edit="manager")
         save(web.huda, web.item, {budget: 5})
         assert seen(web.sara, web.item) == {budget: "5"}
         assert wrong(web.sara, web.item, {budget: 6}) == {budget: "not_editable"}
@@ -236,7 +236,7 @@ class TestSaving:
             field("relation"),
             field(),
         )
-        budget, made_up = field(edit="project_manager"), str(uuid.uuid4())
+        budget, made_up = field(edit="manager"), str(uuid.uuid4())
         given = {must: "", date: "soon", relation: str(web.closed.id), budget: "5", made_up: "x", text: "fine"}
         assert wrong(web.sara, web.item, given) == {
             must: "required",
@@ -279,7 +279,7 @@ class TestWithAiHelp:
         give(auditor, ["org.audit.read"], ORG)
         [shown] = read.shown(auditor, read.entries(auditor, {}), "en")
         assert shown["redacted"] and "after" not in shown
-        give(auditor, "viewer", {"project": web.project.id})
+        give(auditor, "reader", {"project": web.project.id})
         [shown] = read.shown(auditor, read.entries(auditor, {}), "en")
         assert shown["sentence"].endswith(f"changed custom fields of the work item WEB-{web.item.sequence_id}.")
         assert text not in str(shown)

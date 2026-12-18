@@ -80,7 +80,7 @@ def person(make_user):
 
 @pytest.fixture
 def admin(person):
-    return person("huda", "org_admin", ORG)
+    return person("huda", "admin", ORG)
 
 
 @pytest.fixture
@@ -114,7 +114,7 @@ def preset(admin, unit, it, web):
         "manager": str(admin.user.id),
         "teams": [str(unit.id)],
         "departments": [str(it.id)],
-        "grants": [{"role": str(roles.builtin("viewer").id), "place": {"project": str(web.id)}}],
+        "grants": [{"role": str(roles.builtin("reader").id), "place": {"project": str(web.id)}}],
         "locale": "ar",
     }
 
@@ -221,15 +221,16 @@ class TestInviting:
             assert (response.status_code, list(response.json()["details"]["fields"])) == (422, list(wrong))
         for emails in ([], [{"email": "sara"}], [{"role": 15}], "sara@example.com"):
             assert admin("POST", body={"emails": emails}).status_code == 422
-        for place, status in (({"project": gone}, 404), (ORG, 422)):
-            grant = {**preset["grants"][0], "place": place}
+        manager = str(roles.builtin("manager").id)
+        for place, role, status in (({"project": gone}, None, 404), (ORG, manager, 422)):
+            grant = {**preset["grants"][0], "place": place} | ({"role": role} if role else {})
             assert admin("POST", body={"emails": [{"email": SARA}], "grants": [grant]}).status_code == status
         assert not WorkspaceMemberInvite.objects.exists()
 
     @pytest.mark.fr("FR-04.14")
     def test_nobody_presets_more_than_they_may_give(self, recruiter, preset, unit, it, web, person):
         """The recruiter decides about no role, and the team and the department bring access they do not have."""
-        give([{"kind": "team", "id": unit.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": unit.id}], "reader", {"project": web.id})
         give([{"kind": "department", "id": it.id}], "resolver", {"department": it.id})
         for kind, code in {
             "grants": "forbidden",
@@ -241,8 +242,8 @@ class TestInviting:
 
         # Deciding about a project is not enough to give more than one holds there.
         lina = person("lina", ["org.people.manage"], ORG)
-        give(lina.user, ["project.read", "project.access.grant"], {"project": web.id})
-        grant = {"role": str(roles.builtin("project_manager").id), "place": {"project": str(web.id)}}
+        give(lina.user, ["project.read", "type.requests.read", "project.access.grant"], {"project": web.id})
+        grant = {"role": str(roles.builtin("manager").id), "place": {"project": str(web.id)}}
         response = lina("POST", body={"emails": [{"email": SARA}], "grants": [grant]})
         assert (response.status_code, response.json()["code"]) == (403, "cannot_grant_more_than_you_hold")
         assert not WorkspaceMemberInvite.objects.exists()
@@ -281,7 +282,8 @@ class TestFirstSignIn:
         register(admin.invite())
         sara = User.objects.get(email=SARA)
         assert WorkspaceMember.objects.get(member=sara).role == 15
-        assert access.everything(sara.id) == {"organization": set(), "departments": {}, "projects": {}}
+        nothing = {"organization": set(), "departments": {}, "folders": {}, "projects": {}, "types": {}}
+        assert access.everything(sara.id) == nothing
 
     def test_with_google(self, admin, preset, google, unit):
         admin.invite(**preset)
@@ -327,11 +329,11 @@ class TestFirstSignIn:
     def test_what_the_inviter_may_no_longer_give_is_left_out(self, person, preset, unit, it, web):
         """They still manage people. Nothing else of what they may do is left, and one team is gone."""
         rami = person("rami", ["org.people.manage"], ORG)
-        taken = give(rami.user, "project_manager", {"project": web.id})
+        taken = give(rami.user, "manager", {"project": web.id})
         with changes.automatic():
             gone = Team.objects.create(name_en="Gone")
         link = rami.invite(**{**preset, "teams": [str(unit.id), str(gone.id)]})
-        give([{"kind": "team", "id": unit.id}], "org_admin", ORG)
+        give([{"kind": "team", "id": unit.id}], "admin", ORG)
         take(taken)
         with changes.automatic():
             Team.objects.filter(id=gone.id).delete()
@@ -609,7 +611,7 @@ class TestTable:
         assert not WorkspaceMemberInvite.objects.exists() and not AuditEntry.objects.exists()
 
     def test_names_everything_that_is_wrong(self, recruiter, person, unit, it, web):
-        give([{"kind": "team", "id": unit.id}], "viewer", {"project": web.id})
+        give([{"kind": "team", "id": unit.id}], "reader", {"project": web.id})
         with changes.automatic():
             for _ in range(2):
                 Team.objects.create(name_en="Twins")

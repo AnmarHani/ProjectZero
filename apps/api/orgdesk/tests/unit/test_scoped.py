@@ -78,8 +78,8 @@ def test_scoped_work_items_filters_by_project_read_and_excludes_special_rows(wor
         State.objects.create(name="Todo", project=project, group="unstarted", default=True, color="#000")
     triage = State.objects.create(name="Triage", project=proj_a, group="triage", is_triage=True, color="#111")
 
-    give(sara, "member", {"project": proj_a.id})
-    give(sara, "member", {"project": archived_proj.id})
+    give(sara, "editor", {"project": proj_a.id})
+    give(sara, "editor", {"project": archived_proj.id})
     give(sara, ["org.emergency.use"], ORG)
 
     normal = Issue.objects.create(name="Normal", project=proj_a)

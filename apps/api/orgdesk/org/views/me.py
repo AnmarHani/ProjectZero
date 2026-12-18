@@ -41,7 +41,7 @@ class MeView(OdAPIView):
                     "organization": sorted(held["organization"]),
                     **{
                         kind: {str(id): sorted(keys) for id, keys in held[kind].items()}
-                        for kind in ("departments", "projects")
+                        for kind in ("departments", "folders", "projects", "types")
                     },
                 },
                 "departments": DepartmentName(departments.distinct(), many=True).data,

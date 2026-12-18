@@ -28,8 +28,8 @@ def web(workspace, make_user):
     project = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
     State.objects.create(name="Todo", project=project, group="unstarted", default=True, color="#000")
     people = {name: make_user(f"{name}@web.example.com", display_name=name) for name in ("huda", "sara")}
-    give(people["huda"], "project_manager", {"project": project.id})
-    give(people["sara"], "member", {"project": project.id})
+    give(people["huda"], "manager", {"project": project.id})
+    give(people["sara"], "editor", {"project": project.id})
     items = {name: Issue.objects.create(name=name, project=project) for name in ("Alpha", "Bravo", "Charlie", "Delta")}
     return SimpleNamespace(project=project, items=items, **people)
 
@@ -126,7 +126,7 @@ class TestSorting:
         assert names(listed(web.sara, web, f"order_by=-{key(done)}"))[0] == "Alpha"
 
     def test_a_field_hidden_from_the_reader_sorts_like_an_unknown_key(self, web):
-        salary = field(web, "number", view="project_manager")
+        salary = field(web, "number", view="manager")
         fill(web, salary, {"Alpha": "1", "Bravo": "4", "Charlie": "2", "Delta": "3"})
         assert names(listed(web.huda, web, f"order_by=-{key(salary)}")) == ["Bravo", "Delta", "Charlie", "Alpha"]
         unknown = names(listed(web.sara, web, f"order_by=-customproperty_{uuid.uuid4()}"))
@@ -199,7 +199,7 @@ class TestGrouping:
         assert names(state["results"][small]["results"]) == ["Bravo", "Charlie", "Alpha"]
 
     def test_a_field_hidden_from_the_reader_is_left_out_like_an_unknown_one(self, web):
-        salary = field(web, "dropdown", view="project_manager", options=("High",))
+        salary = field(web, "dropdown", view="manager", options=("High",))
         fill(web, salary, {"Alpha": str(salary.choices["High"].id)})
         assert groups(listed(web.huda, web, f"group_by={key(salary)}")) == {
             str(salary.choices["High"].id): ["Alpha"],
@@ -290,7 +290,7 @@ class TestOneGroup:
             assert one(web.sara, web, f"field_group={group}") == ([], 0), group
 
     def test_a_field_hidden_from_the_reader_or_unknown_is_ignored(self, web):
-        salary = field(web, "dropdown", view="project_manager", options=("High",))
+        salary = field(web, "dropdown", view="manager", options=("High",))
         high = str(salary.choices["High"].id)
         fill(web, salary, {"Alpha": high})
         assert one(web.huda, web, f"field_group={key(salary)}:{high}") == (["Alpha"], 1)

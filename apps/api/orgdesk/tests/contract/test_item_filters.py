@@ -37,10 +37,10 @@ def env(workspace, make_user):
     huda = make_user("huda@example.com")
     sara = make_user("sara@example.com")
     omar = make_user("omar@example.com")
-    give(huda, "project_manager", {"project": web.id})
-    give(sara, "member", {"project": web.id})
-    give(omar, "member", {"project": web.id})
-    give(huda, "member", {"project": fin.id})
+    give(huda, "manager", {"project": web.id})
+    give(sara, "editor", {"project": web.id})
+    give(omar, "editor", {"project": web.id})
+    give(huda, "editor", {"project": fin.id})
 
     items = {
         "Alpha": Issue.objects.create(name="Alpha", project=web, priority="high"),
@@ -51,7 +51,7 @@ def env(workspace, make_user):
 
     open_field = Field.objects.create(scope_type="project", project=web, type="number", name_en="Score")
     secret_field = Field.objects.create(scope_type="project", project=web, type="number", name_en="Salary")
-    FieldRole.objects.create(field=secret_field, role=roles.builtin("project_manager"), can_view=True)
+    FieldRole.objects.create(field=secret_field, role=roles.builtin("manager"), can_view=True)
 
     for fld, mapping in (
         (open_field, {"Alpha": "100", "Bravo": "50", "Charlie": "10"}),

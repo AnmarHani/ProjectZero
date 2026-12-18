@@ -8,14 +8,14 @@ from orgdesk.org.models.base import NamedModel
 
 
 class Role(NamedModel):
-    """Written by `orgdesk.org.roles`. The built-in ones come from `orgdesk.core.permissions`."""
+    """Written by `orgdesk.org.roles`. The built-in ones come from `orgdesk.core.permissions`. A role has no kind of
+    place: the same role may be given anywhere, and each of its keys acts where the catalogue says."""
 
     # Built-in roles only.
     key = models.CharField(max_length=32, null=True, unique=True)
-    place_type = models.CharField(max_length=12)
-    # All of them, with those that the level brings.
     permissions = ArrayField(models.TextField())
-    # The level in Plane that a project role maps to: 5 guest, 15 member, 20 admin.
+    # The level in Plane that it gives in a project, 5 guest, 15 member or 20 admin, as `permissions.tier_of` works it
+    # out from the keys. None without a project key.
     tier = models.PositiveSmallIntegerField(null=True)
     is_builtin = models.BooleanField(default=False)
 
@@ -24,9 +24,7 @@ class Role(NamedModel):
         constraints = [
             *NamedModel.Meta.constraints,
             models.CheckConstraint(
-                condition=Q(place_type__in=("organization", "department"), tier=None)
-                | Q(place_type="project", tier__isnull=False, tier__in=(5, 15, 20)),
-                name="od_org_role_tier_matches_place",
+                condition=Q(tier=None) | Q(tier__in=(5, 15, 20)), name="od_org_role_tier_is_a_level"
             ),
             models.CheckConstraint(
                 condition=Q(is_builtin=True, key__isnull=False) | Q(is_builtin=False, key=None),

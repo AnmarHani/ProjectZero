@@ -6,7 +6,7 @@ from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 
 from orgdesk.core.errors import Conflict, Refused
-from orgdesk.core.permissions import BUILTIN_ROLES, PROJECT
+from orgdesk.core.permissions import PROJECT
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, audience, changes, grants, people, roles
 from orgdesk.org.access import limits, read
@@ -23,8 +23,8 @@ from plane.bgtasks.project_add_user_email_task import project_add_user_email
 from plane.db.models import ProjectMember
 from plane.utils.host import base_host
 
-# The level that Plane's page sends -> the built-in role that has it.
-LEVELS = {str(role.tier): key for key, role in BUILTIN_ROLES.items() if role.tier}
+# The level that Plane's page sends -> the built-in role that gives it. Plane's admin of a project is its Manager.
+LEVELS = {"5": "reader", "15": "editor", "20": "manager"}
 # Anyone in the project reads the list. Who may change it does not depend on their level in Plane.
 IN_THE_PROJECT = Decision("project", write_exempt=True)
 

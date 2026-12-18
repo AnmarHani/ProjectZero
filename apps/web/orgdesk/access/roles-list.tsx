@@ -20,8 +20,11 @@ import type { DataTableColumn } from "@/components/common/data-table";
 import { SettingsHeading } from "@/components/settings/heading";
 import type { TRoleRow } from "@/orgdesk/services/access.service";
 import { useAccess, useReloadAccess } from "@/orgdesk/store/use-access";
-import { PermissionList, PLACE_TYPES, RoleEditor } from "./role-editor";
+import { PermissionList, RoleEditor } from "./role-editor";
 import { useRoleCatalogue } from "./use-roles";
+
+/** The built-in roles, from the one that may do most, then those that admins have made. Only the latter can change. */
+const BUILT_IN = ["admin", "manager", "maintainer", "editor", "reader", "resolver", "requester"];
 
 /** The built-in roles and those that admins have made. Only the latter can be changed. */
 export function RolesList() {
@@ -47,13 +50,6 @@ export function RolesList() {
       ),
     },
     {
-      key: "where",
-      content: t("od-roles:where"),
-      tdRender: ({ place_type }) => (
-        <span className="text-body-xs-regular text-secondary">{t(`od-roles:kind.${place_type}`)}</span>
-      ),
-    },
-    {
       key: "built_in",
       content: "",
       tdRender: ({ is_builtin }) => is_builtin && <Badge size="sm" variant="neutral" label={t("od-roles:built_in")} />,
@@ -70,7 +66,11 @@ export function RolesList() {
       />
     );
 
-  const sorted = PLACE_TYPES.flatMap((type) => data?.roles.filter(({ place_type }) => place_type === type) ?? []);
+  const roles = data?.roles ?? [];
+  const sorted = [
+    ...BUILT_IN.flatMap((key) => roles.filter((role) => role.key === key)),
+    ...roles.filter(({ key }) => !key || !BUILT_IN.includes(key)),
+  ];
   const isReadOnly = open && open !== "new" && (open.is_builtin || !canManage);
   return (
     <div className="flex flex-col gap-4">

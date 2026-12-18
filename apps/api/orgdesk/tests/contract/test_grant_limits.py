@@ -77,9 +77,7 @@ class TestGrant:
     def test_never_gives_more_than_the_person_holds_there(self, call, omar, sara, web):
         give(omar, NO_MONEY, web)
         with changes.automatic():
-            role = Role.objects.create(
-                name_en="Accountant", place_type="project", tier=5, permissions=["project.read", "project.money.read"]
-            )
+            role = Role.objects.create(name_en="Accountant", tier=5, permissions=["project.read", "project.money.read"])
         body = {"role": str(role.id), "audience": person(sara), "place": web}
         response = call("POST", "grants/", body)
         assert refusal(response) == (403, "cannot_grant_more_than_you_hold")
@@ -87,21 +85,21 @@ class TestGrant:
         assert response.json()["message"].startswith("This role allows more than you may do here")
         assert access.permissions(sara.id, web) == set()
 
-        assert call("POST", "grants/", body | {"role": str(roles.builtin("member").id)}).status_code == 201
+        assert call("POST", "grants/", body | {"role": str(roles.builtin("editor").id)}).status_code == 201
         give(omar, ["project.money.read"], web)
         assert call("POST", "grants/", body).status_code == 201
 
     def test_is_not_helped_by_what_they_hold_elsewhere(self, call, omar, sara, web, workspace):
         other = Project.objects.create(name="App", identifier="APP", workspace=workspace, network=0)
         give(omar, NO_MONEY, web)
-        give(omar, "project_manager", {"project": other.id})
-        body = {"role": str(roles.builtin("project_manager").id), "audience": person(sara), "place": web}
+        give(omar, "manager", {"project": other.id})
+        body = {"role": str(roles.builtin("manager").id), "audience": person(sara), "place": web}
         assert refusal(call("POST", "grants/", body)) == (403, "cannot_grant_more_than_you_hold")
 
     @pytest.mark.fr("FR-04.12")
     def test_of_an_org_admin_gives_anything_and_to_themselves_with_a_reason(self, call, omar, sara, web):
-        give(omar, "org_admin", ORG)
-        body = {"role": str(roles.builtin("project_manager").id), "place": web}
+        give(omar, "admin", ORG)
+        body = {"role": str(roles.builtin("manager").id), "place": web}
         assert call("POST", "grants/", body | {"audience": person(sara)}).status_code == 201
         mine = body | {"audience": person(omar)}
         response = call("POST", "grants/", mine)
@@ -115,8 +113,8 @@ class TestGrant:
         assert AuditEntry.objects.get(action="access.self_granted").reason == "Handover"
 
     def test_of_a_role_in_the_organization_is_for_named_people(self, call, omar, sara, team, it):
-        give(omar, "org_admin", ORG)
-        body = {"role": str(roles.builtin("org_admin").id), "place": ORG}
+        give(omar, "admin", ORG)
+        body = {"role": str(roles.builtin("admin").id), "place": ORG}
         for entry in (
             {"kind": "team", "id": str(team.id)},
             {"kind": "department", "id": str(it.id)},
@@ -124,7 +122,7 @@ class TestGrant:
         ):
             for entries in ([entry], [entry, *person(sara)]):
                 response = call("POST", "grants/", body | {"audience": entries})
-                assert refusal(response) == (422, "org_role_needs_named_people")
+                assert refusal(response) == (422, "admin_needs_named_people")
         assert call("POST", "grants/", body | {"audience": person(sara)}).status_code == 201
 
 
@@ -136,33 +134,34 @@ class TestMembership:
         assert call("POST", address, {"person": str(sara.id)}).status_code == 204
         assert call("DELETE", address, {"person": str(sara.id)}).status_code == 204
 
-        give([{"kind": "department", "id": it.id}], "member", web)
+        give([{"kind": "department", "id": it.id}], "editor", web)
         response = call("POST", address, {"person": str(sara.id)})
         assert refusal(response) == (403, "confers_more_than_you_hold")
         assert response.json()["details"] == {"department": str(it.id)}
         assert web["project"] not in response.content.decode()
         assert not it.members.exists()
 
-        give(omar, "member", web)
+        give(omar, "editor", web)
         assert call("POST", address, {"person": str(sara.id)}).status_code == 204
         assert access.tier(sara.id, web["project"]) == 15
 
     def test_of_a_team_that_gives_more(self, call, omar, sara, web, it, team):
         give(omar, ["org.groups.manage"], ORG)
-        give(in_team(team), "viewer", web)
+        give(in_team(team), "reader", web)
         give(in_team(team), "resolver", {"department": it.id})
         address = f"teams/{team.id}/members/"
-        for key, place in (("project.read", web), ("dept.requests.resolve", {"department": it.id})):
+        # Every key of the role counts, also one that does nothing in that place (Reader's `type.requests.read`).
+        for role, place in (("reader", web), (["dept.requests.resolve"], {"department": it.id})):
             for who in (sara, omar):
                 assert refusal(call("POST", address, {"person": str(who.id)})) == (403, "confers_more_than_you_hold")
-            give(omar, [key], place)
+            give(omar, role, place)
         assert call("POST", address, {"person": str(sara.id)}).status_code == 204
 
     def test_changed_with_the_person(self, call, omar, sara, web, it, team):
         """`org.people.manage` alone is enough to change where a person belongs."""
         give(omar, ["org.people.manage"], ORG)
-        give([{"kind": "department", "id": it.id}], "department_manager", {"department": it.id})
-        give(in_team(team), "viewer", web)
+        give([{"kind": "department", "id": it.id}], "manager", {"department": it.id})
+        give(in_team(team), "reader", web)
         address = f"people/{sara.id}/"
         for body, details in (
             ({"departments": [str(it.id)]}, {"department": str(it.id)}),
@@ -179,8 +178,8 @@ class TestMembership:
 
     @pytest.mark.fr("FR-04.12")
     def test_of_oneself_asks_for_a_reason(self, call, omar, web, it, team):
-        give(omar, "org_admin", ORG)
-        give(in_team(team), "viewer", web)
+        give(omar, "admin", ORG)
+        give(in_team(team), "reader", web)
         own = f"people/{omar.id}/"
         for method, path, body, kinds in (
             ("POST", f"teams/{team.id}/members/", {"person": str(omar.id)}, ["permissions", "team"]),
@@ -205,7 +204,7 @@ class TestRole:
     def test_never_holds_more_for_the_organization_than_its_author(self, call, omar, own):
         body = {"permissions": ["org.roles.manage", "org.access.manage"]}
         changed = call("PATCH", f"roles/{own.id}/", body)
-        created = call("POST", "roles/", body | {"name": {"en": "Helper"}, "place_type": "organization"})
+        created = call("POST", "roles/", body | {"name": {"en": "Helper"}})
         for response in (changed, created):
             assert refusal(response) == (403, "cannot_grant_more_than_you_hold")
             assert response.json()["details"] == {"permissions": ["org.access.manage"]}
@@ -215,16 +214,17 @@ class TestRole:
 
     def test_never_gives_more_where_somebody_has_it(self, call, omar, sara, own, web):
         address = f"roles/{give(sara, ['project.read'], web).role_id}/"
-        for body in ({"permissions": ["project.money.read"]}, {"tier": 15}):
+        for body in ({"permissions": ["project.money.read"]}, {"permissions": ["project.items.write"]}):
             assert refusal(call("PATCH", address, body)) == (403, "cannot_grant_more_than_you_hold")
         assert access.permissions(sara.id, web) == {"project.read"}
         assert call("PATCH", address, {"name": {"en": "Reader"}}).status_code == 200
-        give(omar, "project_manager", web)
-        assert call("PATCH", address, {"tier": 15}).json()["permissions"] == ["project.items.write", "project.read"]
+        give(omar, "manager", web)
+        raised = call("PATCH", address, {"permissions": ["project.items.write"]}).json()
+        assert (raised["permissions"], raised["tier"]) == (["project.items.write", "project.read"], 15)
 
     @pytest.mark.fr("FR-04.12")
     def test_that_gives_its_author_more_needs_a_reason(self, call, omar, web):
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         address = f"roles/{give(omar, ['project.read'], web).role_id}/"
         body = {"permissions": ["project.money.read"]}
         response = call("PATCH", address, body)
@@ -240,33 +240,33 @@ class TestRole:
 @pytest.mark.fr("FR-03.3")
 class TestLast:
     def test_manager_of_a_department(self, call, omar, sara, it):
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         there = {"department": str(it.id)}
-        last = give(sara, "department_manager", there)
+        last = give(sara, "manager", there)
         response = call("DELETE", f"grants/{last.id}/")
         assert refusal(response) == (409, "last_manager")
         assert response.json()["details"] == there
         assert response.json()["message"].startswith("This would leave a department without a manager")
-        body = {"role": str(roles.builtin("department_manager").id), "audience": person(omar), "place": there}
+        body = {"role": str(roles.builtin("manager").id), "audience": person(omar), "place": there}
         assert call("POST", "grants/", body | {"reason": "Until we hire"}).status_code == 201
         assert call("DELETE", f"grants/{last.id}/").status_code == 204
 
     @pytest.mark.fr("FR-02.6")
     def test_org_admin(self, call, omar, sara):
-        own = give(omar, "org_admin", ORG)
+        own = give(omar, "admin", ORG)
         response = call("DELETE", f"grants/{own.id}/")
         assert refusal(response) == (409, "last_org_admin")
         assert response.json()["message"].startswith("This would leave the organization without an org admin")
-        give(sara, "org_admin", ORG)
+        give(sara, "admin", ORG)
         assert call("DELETE", f"grants/{own.id}/").status_code == 204
 
     @pytest.mark.django_db(transaction=True)
     def test_two_managers_removed_at_once(self, omar, sara, it, team):
         """One through a grant and one through a team, in two connections."""
-        give(omar, "org_admin", ORG)
+        give(omar, "admin", ORG)
         there = {"department": it.id}
-        given = give(sara, "department_manager", there)
-        give(in_team(team), "department_manager", there)
+        given = give(sara, "manager", there)
+        give(in_team(team), "manager", there)
         with changes.automatic():
             team.members.create(user=omar)
         outcome = []

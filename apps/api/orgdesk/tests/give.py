@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from orgdesk.core.permissions import CATALOGUE
+from orgdesk.core.permissions import tier_of
 from orgdesk.org import audience, changes, projector, roles
 from orgdesk.org.models import Grant, ItemAccess, Role
 
@@ -13,7 +13,7 @@ EVERYONE = {"kind": "everyone"}
 
 
 def give(who, role, place):
-    """`give(sara, "member", {"project": id})`: what a grant leaves, with the memberships in Plane that follow from it.
+    """`give(sara, "editor", {"project": id})`: what a grant leaves, with the memberships in Plane that follow from it.
     Nothing is asked and nothing is recorded.
 
     Instead of a person, `who` may be the entries of an audience. Instead of the key of a built-in role, `role` may be
@@ -24,9 +24,7 @@ def give(who, role, place):
         if isinstance(role, str):
             role = roles.builtin(role)
         elif isinstance(role, list):
-            [place_type] = place
-            tier = max([CATALOGUE[key].tier or 5 for key in role]) if place_type == "project" else None
-            role = Role.objects.create(name_en="Test", place_type=place_type, permissions=role, tier=tier)
+            role = Role.objects.create(name_en="Test", permissions=role, tier=tier_of(role))
         grant = Grant.objects.create(role=role, audience=audience.make(entries), **Grant.columns(place))
     projector.project(audience.members(grant.audience))
     return grant

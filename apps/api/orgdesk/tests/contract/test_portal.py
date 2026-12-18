@@ -21,6 +21,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     question,
     refusal,
     send,
+    set_people,
 )
 from orgdesk.tests.give import EVERYONE, ORG, give
 
@@ -73,7 +74,8 @@ def test_what_the_window_gets(desk):  # noqa: F811
         "readers": {
             "groups": [
                 {"kind": "you", "items": [{"label": "Sara", "count": None}]},
-                {"kind": "resolvers", "items": [{"label": "Omar", "count": None}]},
+                # Mona manages IT, and the Manager role resolves too (design 6.5).
+                {"kind": "resolvers", "items": [{"label": "Mona", "count": None}, {"label": "Omar", "count": None}]},
                 {"kind": "managers", "items": [{"label": "Mona", "count": None}]},
             ],
             "admins_can_read": False,
@@ -110,7 +112,7 @@ class TestList:
             EVERYONE,
         ):
             with changes.change(desk.mona, "test") as ch:
-                types.set_people(ch, desk.laptop, requesters=[entry])
+                set_people(ch, desk.laptop, requesters=[entry])
             assert names(lina) == {"IT": ["New laptop"]}
             assert one(lina, desk.laptop)["version"] == 1
             others = names(desk.sara)
@@ -177,7 +179,7 @@ def names_of(call):
 def test_a_draft_and_a_retired_type_are_there_for_nobody(desk):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
         never_published = types.create(ch, desk.it, both("Phone"), ICON)
-        types.set_people(ch, never_published, requesters=[EVERYONE])
+        set_people(ch, never_published, requesters=[EVERYONE])
         types.retire(ch, desk.laptop)
     for user in (desk.sara, desk.omar, desk.mona):
         assert names(user) == {}
@@ -204,7 +206,7 @@ class TestReaders:
         return {group["kind"]: group["items"] for group in one(user, type)["readers"]["groups"]}
 
     def test_are_those_who_can_read_it(self, desk, lina, make_user):  # noqa: F811
-        """A listed resolver without the role is not one. A team is told by name and size only."""
+        """Who is on the list of resolvers holds the role on the type. A team is told by name and size only."""
         gone = make_user("gone@example.com", display_name="Gone")
         with changes.change(desk.mona, "test") as ch:
             finance = teams.create(ch, name_en="Finance", name_ar="المالية")
@@ -212,7 +214,7 @@ class TestReaders:
                 teams.add_member(ch, finance, user)
             departments.add_member(ch, desk.it, lina)
             viewers = [{"kind": "team", "id": finance.id}, {"kind": "department", "id": desk.it.id}, person(lina)]
-            types.set_people(
+            set_people(
                 ch,
                 desk.laptop,
                 resolvers=[person(desk.omar), person(lina), person(desk.mona)],
@@ -223,7 +225,11 @@ class TestReaders:
         gone.save()
         assert self.groups(desk.sara, desk.laptop) == {
             "you": [{"label": "Sara", "count": None}],
-            "resolvers": [{"label": "Mona", "count": None}, {"label": "Omar", "count": None}],
+            "resolvers": [
+                {"label": "Lina", "count": None},
+                {"label": "Mona", "count": None},
+                {"label": "Omar", "count": None},
+            ],
             "managers": [{"label": "Mona", "count": None}],
             "viewers": [
                 {"label": "Everyone", "count": None},
@@ -241,9 +247,9 @@ class TestReaders:
 @pytest.mark.fr("FR-04.13")
 class TestPrivacy:
     def test_an_org_admin_is_an_employee_like_any_other(self, desk, lina):  # noqa: F811
-        give(lina, "org_admin", ORG)
+        give(lina, "admin", ORG)
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, requesters=[person(desk.sara)])
+            set_people(ch, desk.laptop, requesters=[person(desk.sara)])
         assert names(lina) == names(desk.mona) == {}
         for type_id in (desk.laptop.id, uuid.uuid4()):
             assert is_unknown(caller(lina)("GET", f"{LIST}{type_id}/"))

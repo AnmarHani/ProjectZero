@@ -22,7 +22,7 @@ JSON = {"content_type": "application/json"}
 @pytest.fixture
 def admin(workspace, make_user):
     person = make_user("huda@example.com", first_name="Huda")
-    give(person, "org_admin", ORG)
+    give(person, "admin", ORG)
     return person
 
 

@@ -45,6 +45,7 @@ from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
 from orgdesk.tests.give import give
+from orgdesk.tests.desk import set_people
 from plane.db import models as plane
 from plane.license.models import Instance
 
@@ -295,14 +296,14 @@ def _fields(canary):
         values.set(item.id, {question["field_id"]: raw}, [question], check_required=False)
 
     open_field, limited = (field(key, project=canary.project_a) for key in ("field_open", "field_limited"))
-    FieldRole.objects.create(field=limited, role=roles.builtin("project_manager"), can_view=True)
+    FieldRole.objects.create(field=limited, role=roles.builtin("manager"), can_view=True)
     fill(canary.item_a, open_field, canary.mark("field_open", "custom field, value"))
     fill(canary.item_a, limited, canary.mark("field_limited", "custom field, value"))
     fill(canary.item_b, field("item_b", "relation", project=canary.project_b), str(canary.item_a.id))
     field("field_department", department=canary.department)
 
     holder = field("field_limited", "file", project=canary.project_a)
-    FieldRole.objects.create(field=holder, role=roles.builtin("project_manager"), can_view=True)
+    FieldRole.objects.create(field=holder, role=roles.builtin("manager"), can_view=True)
     item, inside = canary.item_a, {"workspace": canary.workspace, "project": canary.project_a}
     file = plane.FileAsset.objects.create(
         issue=item,
@@ -363,14 +364,14 @@ def _queue(canary, owner):
         canary.department = departments.create(ch, code="CQ", name_en="Canary desk")
     canary.department.refresh_from_db()
     queue, manager = canary.department.queue_project, employee(canary, "department_manager")
-    give(manager, "department_manager", {"department": canary.department.id})
+    give(manager, "manager", {"department": canary.department.id})
     with impersonate(manager):
         content = _content(canary, "q", queue, manager)
     ids = {
         "project": queue,
         "person": manager,
         "department": canary.department,
-        "grant": give(manager, "project_manager", {"project": queue.id}),
+        "grant": give(manager, "manager", {"project": queue.id}),
         **content,
     }
     ids = {name: str(row.id) for name, row in ids.items()}
@@ -410,7 +411,6 @@ def _request_type(canary):
         employee(canary, "requester"),
         employee(canary, "resolver"),
     )
-    give(resolver, "resolver", {"department": canary.department.id})
     form = section(
         "type_published",
         "section",
@@ -425,7 +425,7 @@ def _request_type(canary):
         type = types.create(ch, canary.department, both("type_published", "request type"), ICON, folder)
         types.save_draft(ch, type, {"form": {"sections": [form]}, "chain": {"steps": []}})
         requesters = [{"kind": "person", "id": user.id} for user in (requester, resolver)]
-        types.set_people(ch, type, requesters=requesters, resolvers=requesters[1:])
+        set_people(ch, type, requesters=requesters, resolvers=requesters[1:])
         types.publish(ch, type)
         new = section("type_draft", "new section", question("type_draft", "new question"))
         types.save_draft(ch, type, {**type.draft, "form": {"sections": [*type.draft["form"]["sections"], new]}})
@@ -487,13 +487,13 @@ def _waiting(canary):
     }
     section = {"key": "s", "title": text("section"), "questions": [question]}
     steps = [step("first step", "approver"), step("second step", "approver_of_later_step", "manager_who_approves")]
-    give(canary.people["manager_who_approves"], "department_manager", {"department": canary.department.id})
+    give(canary.people["manager_who_approves"], "manager", {"department": canary.department.id})
     manager = canary.people["department_manager"]
     with changes.change(manager, "canary") as ch:
         name = {"en": canary.mark("type_with_steps", "request type with steps"), "ar": ""}
         type = types.create(ch, canary.department, name, ICON)
         types.save_draft(ch, type, {"form": {"sections": [section]}, "chain": {"steps": steps}})
-        types.set_people(ch, type, requesters=[person(requester)], resolvers=[person(canary.people["resolver"])])
+        set_people(ch, type, requesters=[person(requester)], resolvers=[person(canary.people["resolver"])])
         types.publish(ch, type)
     [question] = types.questions_of(types.definition(type))
     answers = {question["field_id"]: canary.mark("request_waiting", "answer")}
@@ -535,7 +535,7 @@ def _project(canary, side, author):
         intake_view=True,
     )
     plane.ProjectIdentifier.objects.create(name=project.identifier, project=project, workspace=workspace)
-    give(author, "member", {"project": project.id})
+    give(author, "editor", {"project": project.id})
     content = _content(canary, side, project, author)
     ids = {
         "project": project,
@@ -758,7 +758,7 @@ def _own(canary, side, project, author, content):
         # A request to join, from an address without an account. Its deciders may read it.
         join = TeamJoin.objects.create(team=team, email=f"joiner-{side}@example.com", via=TeamJoin.ASK)
         # Everybody signed in may read the names of roles, so this one is not a marker.
-        role = Role.objects.create(name_en="Reader", place_type="project", tier=5, permissions=["project.read"])
+        role = Role.objects.create(name_en="Reader", tier=5, permissions=["project.read"])
     grant = give([{"kind": "team", "id": team.id}], role, {"project": project.id})
 
     return {

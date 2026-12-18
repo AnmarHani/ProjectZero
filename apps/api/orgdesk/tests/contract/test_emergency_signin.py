@@ -222,7 +222,7 @@ class TestAnAccountThatIsThereAlready:
         assert logged() == [("succeeded", None), ("failed", "password")]
 
     def test_gets_the_factor_and_stays_what_it_is(self, admin):
-        give(admin, "org_admin", ORG)
+        give(admin, "admin", ORG)
         _, secret, _, password = run(admin.email)
         assert password is None
         assert problem(admin.email, PASSWORD) == "CODE_REQUIRED"
@@ -313,7 +313,7 @@ def test_the_account_reads_nothing_and_is_in_no_list(account, workspace, make_us
     assert console.get("/api/instances/configurations/").status_code == 200
 
     huda = make_user("huda@example.com")
-    give(huda, "org_admin", ORG)
+    give(huda, "admin", ORG)
     reader = Client()
     reader.force_login(huda)
     for path in ("/api/od/audience-options/", "/api/workspaces/northwind/members/"):

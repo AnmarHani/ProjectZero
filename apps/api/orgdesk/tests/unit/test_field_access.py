@@ -34,7 +34,7 @@ def roles():
     """Two roles that may both edit items, and one that may only read."""
     with changes.automatic():
         return {
-            name: Role.objects.create(name_en=name, place_type="project", permissions=keys, tier=15)
+            name: Role.objects.create(name_en=name, permissions=keys, tier=15)
             for name, keys in {"A": WRITES, "B": WRITES, "reader": ["project.read"]}.items()
         }
 
@@ -114,7 +114,7 @@ def test_a_department(workspace, make_user, desk):  # noqa: F811
     everywhere, of_it, place = field(), field(department=desk.it), {"department": desk.it.id}
     reader, member = make_user("reader@example.com"), make_user("member@example.com")
     give(reader, ["dept.requests.read_all"], place)
-    with changes.change(workspace.owner) as ch:
+    with changes.change(desk.mona) as ch:
         departments.add_member(ch, desk.it, member)
     questions = Field.objects.filter(item_type=desk.laptop.item_type)
     assert questions.count() == 6
@@ -136,7 +136,7 @@ def test_a_department(workspace, make_user, desk):  # noqa: F811
 
 def test_a_department_field_with_a_limit(make_user, desk):  # noqa: F811
     with changes.automatic():
-        lead = Role.objects.create(name_en="Lead", place_type="department", permissions=["dept.requests.resolve"])
+        lead = Role.objects.create(name_en="Lead", permissions=["dept.requests.resolve"])
     limited, place, huda = field([lead], department=desk.it), {"department": desk.it.id}, make_user("huda@example.com")
     give(huda, lead, place)
     assert field_access.visible_fields(huda.id, place).keys() == ids(limited)

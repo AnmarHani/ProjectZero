@@ -10,7 +10,7 @@ from django.utils import timezone
 from orgdesk.core import jobs
 from orgdesk.core.job_models import Job
 from orgdesk.org import changes
-from orgdesk.req import queues, service, types
+from orgdesk.req import queues, service
 from orgdesk.req.content import assignee
 from orgdesk.req.service import comments, decide, lifecycle
 from orgdesk.tests.desk import (  # noqa: F401
@@ -24,6 +24,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     publish,
     refusal,
     send,
+    set_people,
     staff,
     step,
     with_steps,
@@ -57,7 +58,7 @@ def taken(desk):  # noqa: F811
 
 def resolvers(desk, *users):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
-        types.set_people(ch, desk.laptop, resolvers=[person(user) for user in users])
+        set_people(ch, desk.laptop, resolvers=[person(user) for user in users])
 
 
 def news():
@@ -87,7 +88,10 @@ def test_from_sending_to_closing(desk, staff):  # noqa: F811
     for command, expected in (
         (None, {("Huda", "approval_needed")}),
         (lambda: press(staff["Huda"], request), {("Lina", "approval_needed")}),
-        (lambda: press(staff["Lina"], request, number=2), {("Sara", "approved"), ("Omar", "in_queue")}),
+        (
+            lambda: press(staff["Lina"], request, number=2),
+            {("Sara", "approved"), ("Omar", "in_queue"), ("Mona", "in_queue")},
+        ),
         (lambda: lifecycle.take(desk.omar, request.pk), {("Sara", "progress")}),
         (
             lambda: lifecycle.transition(desk.omar, request.pk, "waiting_for_requester"),
@@ -122,10 +126,11 @@ def test_who_sent_it_for_somebody_hears_the_same(desk, staff):  # noqa: F811
 
 class TestTheTable:
     def test_without_steps_it_is_in_the_queue_at_once(self, desk, nour):  # noqa: F811
+        """Mona manages IT, and the Manager role resolves too (design 6.5)."""
         send(desk.sara, desk.laptop)
-        assert news() == {("Omar", "in_queue"), ("Nour", "in_queue")}
+        assert news() == {("Omar", "in_queue"), ("Nour", "in_queue"), ("Mona", "in_queue")}
         send(desk.omar, desk.laptop)
-        assert news() == {("Nour", "in_queue")}
+        assert news() == {("Nour", "in_queue"), ("Mona", "in_queue")}
 
     @pytest.mark.parametrize("decision, kind", [("reject", "rejected"), ("send_back", "changes_requested")])
     def test_the_end_of_an_approval(self, desk, staff, decision, kind):  # noqa: F811
@@ -145,7 +150,7 @@ class TestTheTable:
         assert news() == {("Nour", "assigned")}
         lifecycle.release(nour, taken.pk)
         assert news() == set()
-        give(nour, "department_manager", {"department": desk.it.id})
+        give(nour, "manager", {"department": desk.it.id})
         lifecycle.assign(nour, taken.pk, nour.id)
         assert news() == set()
 
@@ -178,7 +183,7 @@ class TestTheTable:
         service.cancel(desk.sara, taken.pk)
         assert news() == {("Omar", "cancelled")}
         service.cancel(desk.sara, send(desk.sara, desk.laptop).pk)
-        assert news() == {("Omar", "in_queue")}, "nobody had it yet"
+        assert news() == {("Omar", "in_queue"), ("Mona", "in_queue")}, "nobody had it yet"
 
     def test_nobody_hears_of_a_draft(self, desk):  # noqa: F811
         service.cancel(desk.sara, write(desk.sara, desk.laptop).pk)
@@ -199,11 +204,11 @@ class TestAComment:
     def test_goes_to_all_resolvers_while_nobody_has_it(self, desk, nour):  # noqa: F811
         request = send(desk.sara, desk.laptop)
         news()
-        assert self.say(desk.sara, request) == {("Omar", "comment"), ("Nour", "comment")}
+        assert self.say(desk.sara, request) == {("Omar", "comment"), ("Nour", "comment"), ("Mona", "comment")}
 
     def test_is_heard_when_whoever_has_it_is_no_resolver_any_more(self, desk, nour, taken):  # noqa: F811
         resolvers(desk, nour)
-        assert self.say(desk.sara, taken) == {("Nour", "comment")}
+        assert self.say(desk.sara, taken) == {("Nour", "comment"), ("Mona", "comment")}
 
     def test_that_is_the_answer_moves_the_request_silently(self, desk, taken):  # noqa: F811
         """The requester has just written it."""
@@ -336,7 +341,7 @@ class TestEmail:
         send(desk.sara, desk.laptop)
         resolvers(desk, nour)
         run_jobs_now()
-        assert list(self.texts(relay)) == ["nour@example.com"]
+        assert set(self.texts(relay)) == {"nour@example.com", "mona@example.com"}, "not to Omar any more"
 
     @pytest.mark.fr("FR-14.5")
     @pytest.mark.fr("FR-13.2")
@@ -395,10 +400,13 @@ def test_every_text_is_filled_in(desk, staff):  # noqa: F811
             f"{number} is approved",
             f"Huda gave the last approval for {number}. It now waits for someone in IT to take it.",
         ),
-        (
-            f"{number} is open and can be taken",
-            f"Sara sent {number} and it is ready for someone to take it. The request type is New laptop.",
-        ),
+        *[
+            (
+                f"{number} is open and can be taken",
+                f"Sara sent {number} and it is ready for someone to take it. The request type is New laptop.",
+            )
+        ]
+        * 2,  # Omar, and Mona, who manages IT
         (f"{number} is yours now", f"Mona assigned {number} to you. The request type is New laptop."),
         *[(f"New comment on {number}", f"Mona commented on {number}.")] * 2,
         (

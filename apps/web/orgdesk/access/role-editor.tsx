@@ -13,7 +13,6 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
-import { RadioGroupField, RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-field";
 import { useTranslation } from "@plane/i18n";
 import { FillBar } from "@/orgdesk/ai/fill-bar";
 import { useFill } from "@/orgdesk/ai/use-fill";
@@ -32,15 +31,13 @@ type Props = {
   onClose: () => void;
 };
 
-export const PLACE_TYPES: TPlaceType[] = ["organization", "department", "project"];
-const LEVELS = [5, 15, 20];
+/** The keys of a role are offered by the first kind of place where they act, from the top down. */
+const GROUPS: TPlaceType[] = ["organization", "department", "type", "project"];
 
 export function RoleEditor({ role, permissions, onSaved, onClose }: Props) {
   const { t } = useTranslation();
   const { withReason, reasonDialog } = useReason();
   const [names, setNames] = useState({ en: role?.name.en ?? "", ar: role?.name.ar ?? "" });
-  const [placeType, setPlaceType] = useState<TPlaceType>(role?.place_type ?? "department");
-  const [level, setLevel] = useState(role?.tier ?? 15);
   const [chosen, setChosen] = useState<string[]>(role?.permissions ?? []);
   const [errors, setErrors] = useState<{ name?: string; other?: string }>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -48,24 +45,19 @@ export function RoleEditor({ role, permissions, onSaved, onClose }: Props) {
     setNames((now) => ({ ...now, [side]: text }))
   );
 
-  const isForProjects = placeType === "project";
-  const offered = permissions.filter(({ key, place_type }) => place_type === placeType && !NOT_BUILT_YET.has(key));
-  /** What comes with the level cannot be chosen one by one. */
-  const byLevel = offered.filter(({ tier }) => tier !== null && tier <= level).map(({ key }) => key);
-  const options = offered.filter(({ tier }) => tier === null);
-  const held = options.filter(({ key }) => chosen.includes(key)).map(({ key }) => key);
+  const offered = permissions.filter(({ key }) => !NOT_BUILT_YET.has(key));
+  const groups = GROUPS.map((kind) => ({
+    kind,
+    options: offered.filter(({ acts_on }) => GROUPS.find((first) => acts_on.includes(first)) === kind),
+  })).filter(({ options }) => options.length > 0);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     const name = trimNames(names);
     if (!name.en && !name.ar) return setErrors({ name: t("od-common:name.needed") });
-    const values: TRoleValues = {
-      name,
-      place_type: placeType,
-      tier: isForProjects ? level : null,
-      // The server adds what the level brings.
-      permissions: held,
-    };
+    // The level in Plane's projects follows from the keys, on the server.
+    // Keys that the screens leave out stay as they are.
+    const values: TRoleValues = { name, permissions: chosen };
     setErrors({});
     setIsSaving(true);
     try {
@@ -104,52 +96,24 @@ export function RoleEditor({ role, permissions, onSaved, onClose }: Props) {
                   }}
                   error={errors.name}
                 />
-                {!role && (
-                  <RadioGroupField<TPlaceType>
-                    name="place_type"
-                    size="lg"
-                    density="compact"
-                    orientation="horizontal"
-                    label={t("od-roles:where")}
-                    value={placeType}
-                    onValueChange={setPlaceType}
-                  >
-                    {PLACE_TYPES.map((type) => (
-                      <RadioGroupFieldOption key={type} value={type} label={t(`od-roles:kind.${type}`)} />
-                    ))}
-                  </RadioGroupField>
-                )}
-                {isForProjects && (
-                  <RadioGroupField<number>
-                    name="level"
-                    size="lg"
-                    density="compact"
-                    orientation="horizontal"
-                    label={t("od-roles:level")}
-                    hint={t("od-roles:level_hint")}
-                    value={level}
-                    onValueChange={setLevel}
-                  >
-                    {LEVELS.map((each) => (
-                      <RadioGroupFieldOption key={each} value={each} label={t(`od-roles:levels.${each}`)} />
-                    ))}
-                  </RadioGroupField>
-                )}
-                {options.length > 0 && (
+                <p className="text-body-xs-regular text-secondary">{t("od-roles:flows_down")}</p>
+                {groups.map(({ kind, options }) => (
                   <CheckboxGroupField
-                    name="permissions"
+                    key={kind}
+                    name={`permissions-${kind}`}
                     size="lg"
                     density="compact"
-                    label={t("od-roles:can")}
-                    value={held}
-                    onValueChange={setChosen}
+                    label={t(`od-roles:can_in.${kind}`)}
+                    value={chosen.filter((key) => options.some((each) => each.key === key))}
+                    onValueChange={(value) =>
+                      setChosen([...chosen.filter((key) => !options.some((each) => each.key === key)), ...value])
+                    }
                   >
                     {options.map(({ key }) => (
                       <CheckboxGroupFieldOption key={key} value={key} label={t(textOf(key))} />
                     ))}
                   </CheckboxGroupField>
-                )}
-                {byLevel.length > 0 && <PermissionList keys={byLevel} />}
+                ))}
                 {errors.other && (
                   <p role="alert" className="text-body-xs-regular text-danger-primary">
                     {errors.other}

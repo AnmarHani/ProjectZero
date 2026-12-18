@@ -8,11 +8,11 @@ from datetime import timedelta
 
 from orgdesk.core import audit, jobs
 from orgdesk.core.errors import Conflict, Refused
-from orgdesk.core.permissions import DEPARTMENT, DEPT_REQUESTS_ASSIGN
-from orgdesk.org import access, people
+from orgdesk.core.permissions import DEPT_REQUESTS_ASSIGN, TYPE
+from orgdesk.org import access, changes, people
 from orgdesk.req import events, queues, types
 from orgdesk.req.content import assignee, issue
-from orgdesk.req.models import Status
+from orgdesk.req.models import Request, Status
 from orgdesk.req.service.base import locked, set_status
 from orgdesk.req.service.drafts import is_theirs
 
@@ -116,13 +116,26 @@ def reopen(user, request_id):
 
 
 def manages(request, user_id):
-    return access.can(user_id, DEPT_REQUESTS_ASSIGN, {DEPARTMENT: request.department_id})
+    return access.can(user_id, DEPT_REQUESTS_ASSIGN, {TYPE: request.type_id})
 
 
 def has(request, user_id):
     """It was given to them, and they still resolve requests of its type."""
     holder = assignee.of(request)
     return holder is not None and holder.id == user_id and user_id in types.resolvers(request.type)
+
+
+@changes.before_commit
+def _release_lost(ch):
+    """Whoever no longer holds `dept.requests.resolve` on a type leaves its requests that they have, which go back to
+    Open, however they lost it: a grant was revoked, they left a team, the type was moved (design 7.2)."""
+    if not ch.affected_users:
+        return
+    rows = Request.objects.system("release what its resolver may no longer resolve").select_for_update(of=("self",))
+    for request in rows.filter(assignee.taken(assignee__in=ch.affected_users), status__standard__in=IN_WORK):
+        holder = assignee.of(request)
+        if holder and holder.id not in types.resolvers(request.type):
+            _hand_over(request, None, None)
 
 
 def may_work(request, user_id):

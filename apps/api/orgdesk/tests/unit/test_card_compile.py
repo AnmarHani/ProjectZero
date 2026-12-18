@@ -36,7 +36,7 @@ def env(workspace, make_user):
     todo = State.objects.create(name="Todo", project=proj, group="unstarted", default=True, color="#60646C")
     done = State.objects.create(name="Done", project=proj, group="completed", color="#46A758")
     sara = make_user("sara@example.com", display_name="Sara")
-    give(sara, "project_manager", {"project": proj.id})
+    give(sara, "manager", {"project": proj.id})
     return SimpleNamespace(proj=proj, todo=todo, done=done, sara=sara)
 
 
@@ -501,7 +501,7 @@ def test_formula_measures_custom_and_builtin_groups_and_arabic_labels(env, make_
     from plane.db.models import Cycle, CycleIssue, Module, ModuleIssue, Profile
 
     ar_user = make_user("lina@example.com", display_name="Lina", language="ar")
-    give(ar_user, "project_manager", {"project": env.proj.id})
+    give(ar_user, "manager", {"project": env.proj.id})
 
     # Formula field returning money:USD (stored in value_number via values.write_results).
     formula_f = Field.objects.create(

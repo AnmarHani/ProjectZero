@@ -71,7 +71,7 @@ def item(web):
 def mona(make_user, web):
     """Manages the project."""
     user = make_user("mona@example.com", display_name="Mona")
-    give(user, "project_manager", {"project": web.id})
+    give(user, "manager", {"project": web.id})
     return user
 
 
@@ -79,7 +79,7 @@ def mona(make_user, web):
 def huda(make_user, item, mona):
     """An org admin with a role in no project."""
     user = make_user("huda@example.com", first_name="Huda", display_name="Huda")
-    give(user, "org_admin", ORG)
+    give(user, "admin", ORG)
     return user
 
 
@@ -107,8 +107,8 @@ def test_it_needs_a_reason(huda, body):
 
 def test_it_is_recorded_and_the_managers_are_told(huda, make_user, web, item):
     lina = make_user("lina@example.com", language="ar")
-    give(lina, "project_manager", {"project": web.id})
-    give(make_user("omar@example.com"), "member", {"project": web.id})
+    give(lina, "manager", {"project": web.id})
+    give(make_user("omar@example.com"), "editor", {"project": web.id})
     before = timezone.now()
     response = caller(huda)("POST", OPEN, {"reason": f" {REASON} "})
     assert response.status_code == 201
@@ -160,7 +160,7 @@ def test_an_unknown_number_is_not_found(huda, number):
 def test_a_request_is_not_opened_here(desk, make_user):  # noqa: F811
     """Neither for the one who asks for emergency access, nor with a row, nor for those who may open the request."""
     huda = make_user("huda@example.com")
-    give(huda, "org_admin", ORG)
+    give(huda, "admin", ORG)
     request = send(desk.sara, desk.laptop)
     path = f"items/{queues.number(request.issue)}/"
     assert answer(caller(huda)("POST", f"{path}emergency-access/", {"reason": REASON})) == not_found()
@@ -299,7 +299,7 @@ def test_a_deactivated_person_reads_nothing(huda):
 def test_it_ends_when_the_person_is_no_org_admin_any_more(huda, contents):
     caller(huda)("POST", OPEN, {"reason": REASON})
     assert caller(huda)("GET", WEB_1).status_code == 200
-    take(Grant.objects.get(role__key="org_admin"))
+    take(Grant.objects.get(role__key="admin"))
     assert answer(caller(huda)("GET", WEB_1)) == not_found()
 
 
@@ -387,7 +387,7 @@ def test_what_they_were_told_about_the_item_goes_with_the_access(huda, web, item
         params={"name": "x", "number": "WEB-1", "until": "", "reason": ""},
     )
     if has_a_role:
-        role = give(huda, "member", {"project": web.id})
+        role = give(huda, "editor", {"project": web.id})
     run_at_expiry()
     assert Notification.objects.filter(receiver=huda).exists() == has_a_role
     assert Notification.objects.exclude(receiver=huda).count() == 1, "the managers keep theirs"
@@ -401,7 +401,7 @@ def test_the_log_shows_it_in_full_to_who_may_open_the_item_only(huda, mona, make
     caller(huda)("GET", WEB_1)
     give(mona, ["org.audit.read"], ORG)
     another = make_user("lina@example.com")
-    give(another, "org_admin", ORG)
+    give(another, "admin", ORG)
 
     def log(person):
         return caller(person)("GET", "audit/?target=WEB-1").json()["results"]
@@ -448,7 +448,7 @@ def test_its_custom_fields_are_shown_with_their_names(huda, mona, web, item, pro
     owner = fill("person", str(mona.id), name="Owner")
     paper = fill("file", str(FileAsset.objects.get(is_uploaded=True).id), name="Paper")
     blocked = fill("relation", str(other.id), name="Waits for")
-    fill("text", "4,500", name="Salary band", view="project_manager")
+    fill("text", "4,500", name="Salary band", view="manager")
     fill("text", None, name="Never filled")
     ask = caller(huda)
     ask("POST", OPEN, {"reason": REASON})

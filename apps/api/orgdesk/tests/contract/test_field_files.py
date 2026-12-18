@@ -31,12 +31,12 @@ def web(workspace, make_user):
     project = Project.objects.create(name="Website", identifier="WEB", workspace=workspace, network=0)
     State.objects.create(name="Todo", project=project, group="unstarted", default=True, color="#000")
     people = {name: make_user(f"{name}@web.example.com", display_name=name) for name in ("huda", "sara")}
-    give(people["huda"], "project_manager", {"project": project.id})
-    give(people["sara"], "member", {"project": project.id})
+    give(people["huda"], "manager", {"project": project.id})
+    give(people["sara"], "editor", {"project": project.id})
     item = Issue.objects.create(name="Laptop", project=project)
     web = SimpleNamespace(project=project, item=item, **people)
     web.photo, web.contract = attach(web, "photo.png"), attach(web, "contract.pdf")
-    web.field = file_field(web, view="project_manager")
+    web.field = file_field(web, view="manager")
     fill(web, web.field, web.contract)
     return web
 
@@ -134,7 +134,7 @@ class TestTheList:
         invoice = attach(web, "invoice.pdf")
         fill(web, later, invoice)
         assert "invoice.pdf" in attachments(web.sara, web)
-        FieldRole.objects.create(field=later, role=roles.builtin("project_manager"), can_view=True)
+        FieldRole.objects.create(field=later, role=roles.builtin("manager"), can_view=True)
         assert "invoice.pdf" not in attachments(web.sara, web)
 
     def test_a_file_that_a_field_they_may_see_holds_too_stays(self, web):
@@ -234,7 +234,7 @@ class TestLettingGo:
         assert attachments(web.huda, web) == {"photo.png"}
 
     def test_unless_another_value_holds_it(self, web):
-        fill(web, file_field(web, view="project_manager", name="Copy"), web.contract)
+        fill(web, file_field(web, view="manager", name="Copy"), web.contract)
         fill(web, web.field, None)
         assert FileAsset.objects.filter(id=web.contract.id).exists()
 

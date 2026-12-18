@@ -33,7 +33,7 @@ def installed(monkeypatch, workspace):
 @pytest.fixture
 def admin(make_user):
     admin = make_user("huda@example.com", display_name="Huda")
-    give(admin, "org_admin", ORG)
+    give(admin, "admin", ORG)
     client = Client()
     client.force_login(admin)
     client.user = admin
@@ -51,7 +51,7 @@ def omar(make_user, web):
     omar = make_user("omar@example.com", display_name="Omar")
     omar.set_password(PASSWORD)
     omar.save()
-    give(omar, "member", {"project": web.id})
+    give(omar, "editor", {"project": web.id})
     return omar
 
 
@@ -163,14 +163,14 @@ def test_the_organization_keeps_an_org_admin(admin, person_who_manages_people):
 def test_a_department_keeps_a_manager(admin, omar, make_user):
     with changes.change(admin.user) as ch:
         it = departments.create(ch, code="IT", name_en="IT")
-    give(omar, "department_manager", {"department": it.id})
+    give(omar, "manager", {"department": it.id})
     assert refusal(ask(admin, omar, confirm=True)) == (409, "last_manager")
-    give(make_user("lina@example.com"), "department_manager", {"department": it.id})
+    give(make_user("lina@example.com"), "manager", {"department": it.id})
     assert ask(admin, omar, confirm=True).status_code == 204
 
 
 def test_nobody_closes_their_own_account(admin, make_user):
-    give(make_user("other@example.com"), "org_admin", ORG)
+    give(make_user("other@example.com"), "admin", ORG)
     assert refusal(ask(admin, admin.user, confirm=True)) == (409, "own_account")
 
 

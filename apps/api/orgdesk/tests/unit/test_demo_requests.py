@@ -42,10 +42,12 @@ def test_makes_a_department_with_a_type_that_everyone_may_send(mona, omar, make_
     assert (desk.code, desk.name_en, desk.queue_project.identifier) == ("DEMO", "Demo desk", "DEMO")
     assert set(desk.members.values_list("user", flat=True)) == {mona.id, omar.id}
     assert set(Grant.objects.values_list("role__key", "audience__entries__user")) == {
-        ("department_manager", mona.id),
+        ("manager", mona.id),
         ("resolver", omar.id),
-    }
-    assert (type.state, type.current_version.number, types.resolvers(type)) == ("published", 1, {omar.id})
+        ("requester", None),
+        ("reader", None),
+    }, "and the department's default, which names no person"
+    assert (type.state, type.current_version.number, types.resolvers(type)) == ("published", 1, {mona.id, omar.id})
 
     questions = types.questions_of(types.definition(type))
     assert [(each["type"], each["required"]) for each in questions] == [
@@ -61,13 +63,13 @@ def test_makes_a_department_with_a_type_that_everyone_may_send(mona, omar, make_
     assert service.submit(sara, request.pk).status.standard == "open"
 
     assert demo("--manager", "mona@example.com", "--yes") == "Demo desk already exists.\n"
-    assert (Department.objects.count(), TypeVersion.objects.count(), Grant.objects.count()) == (1, 1, 2)
+    assert (Department.objects.count(), TypeVersion.objects.count(), Grant.objects.count()) == (1, 1, 4)
 
 
 def test_the_manager_resolves_if_nobody_else_is_named(mona):
     demo("--manager", "mona@example.com", "--yes")
     assert types.resolvers(RequestType.objects.get()) == {mona.id}
-    assert Grant.objects.count() == 2
+    assert Grant.objects.count() == 4
 
 
 def test_writes_nothing_unless_it_can_and_is_told_to(mona, omar, make_user, workspace):

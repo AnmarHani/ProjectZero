@@ -15,7 +15,7 @@ from django.db.models import BooleanField, Case, Q, When
 
 from orgdesk.core import hooks, i18n
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION, PROJECT
+from orgdesk.core.permissions import DEPARTMENT, FOLDER, ORGANIZATION, PROJECT, TYPE
 
 ITEM, REQUEST, PROJECT_ITSELF = "work_item", "request", "project"
 
@@ -74,7 +74,7 @@ HOLDS = {
 # What something was called in older entries. They stay as they were written, and the things have kept their IDs.
 RENAMED = {"group": "team"}
 # Those whose names `org` can look up.
-NAMED = {"person", "team", "department", "project", "role", "audience"}
+NAMED = {"person", "team", "department", "folder", "project", "request_type", "role", "audience"}
 
 
 def entries(viewer, filters):
@@ -222,8 +222,9 @@ def _line(value, name_of, locale):
         return i18n.t("audit.thing.organization", locale)
     if len(value) == 1:
         [(kind, id)] = value.items()
-        if kind in (DEPARTMENT, PROJECT):
-            return name_of(kind, id) or i18n.t(f"audit.thing.{kind}", locale)
+        if kind in (DEPARTMENT, FOLDER, PROJECT, TYPE):
+            holds = HOLDS[kind]
+            return name_of(holds, id) or i18n.t(f"audit.thing.{holds}", locale)
     kind = value.get("kind")
     parts = {kind if key == "id" else key: part for key, part in value.items() if key != "kind" and part}
     texts = [_text(key, part, name_of, locale) for key, part in parts.items()]

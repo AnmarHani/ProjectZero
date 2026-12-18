@@ -24,6 +24,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     person,
     publish,
     send,
+    set_people,
     step,
     write,
 )
@@ -125,12 +126,13 @@ class TestNobodyLearnsOfAnything:
         join(town.it, town.sara)
         send(town.sara, town.laptop)
         [it] = tree(town.sara)["departments"]
-        assert (it["label"], it["requests"], it["children"], it["can"]) == ("IT", None, [], [])
+        assert (it["label"], it["requests"], it["can"]) == ("IT", None, [])
+        assert outline(it["children"]) == [{"Support": ["Daily checks"]}, "Intranet"], "the projects and lists of IT"
 
     def test_the_queue_of_a_department_is_no_project(self, town, nour):
         """Not even to somebody with a role that names it, or if somebody had given it a place."""
         queue = Department.objects.get(id=town.it.id).queue_project
-        give(nour, "project_manager", {"project": queue.id})
+        give(nour, "manager", {"project": queue.id})
         with changes.automatic():
             ProjectPlace.objects.create(project=queue, department=town.it)
         assert tree(nour) == NOTHING
@@ -149,13 +151,14 @@ class TestNobodyLearnsOfAnything:
         join(town.it, nour)
         assert tree(nour)["departments"][0]["requests"] is None
 
-    def test_a_manager_is_not_told_of_projects_that_are_closed_to_them(self, town):
-        """They are in the department, and their number and names are nobody's who has no role there."""
-        assert seen(town.mona) == ({"IT": [{"Support": ["New laptop"]}, {"Plans": []}]}, [])
-        assert "Intranet" not in json.dumps(tree(town.mona))
+    @pytest.mark.fr("FR-04.15")
+    def test_a_manager_of_the_department_finds_all_of_it_and_nothing_else(self, town):
+        """The role on the department holds on everything in it. Of the other departments they learn nothing."""
+        assert seen(town.mona) == ({"IT": [{"Support": ["New laptop", "Daily checks"]}, {"Plans": []}, "Intranet"]}, [])
+        assert "Salaries" not in json.dumps(tree(town.mona))
 
     def test_a_role_that_ended_shows_nothing(self, town, nour):
-        grant = give(nour, "member", {"project": town.intranet.id})
+        grant = give(nour, "editor", {"project": town.intranet.id})
         assert seen(nour) == ({"IT": ["Intranet"]}, [])
         take(grant)
         assert tree(nour) == NOTHING
@@ -163,15 +166,13 @@ class TestNobodyLearnsOfAnything:
     def test_a_type_that_is_not_published_stays_with_who_builds_it(self, town):
         with changes.change(town.mona, "test") as ch:
             phone = types.create(ch, town.it, both("Phone"), ICON)
-            types.set_people(ch, phone, resolvers=[person(town.omar)])
+            set_people(ch, phone, resolvers=[person(town.omar)])
         assert "Phone" in json.dumps(tree(town.mona))
         assert "Phone" not in json.dumps(tree(town.omar))
 
     def test_the_count_is_of_what_the_person_may_open(self, town, nour):
-        """Another resolver of the same department does not learn how many there are of a type that is not theirs."""
+        """Who resolves another type of the same department does not learn how many there are of this one."""
         send(town.sara, town.laptop)
-        give(nour, "resolver", {"department": town.it.id})
-        assert [each["requests"] for each in tree(nour)["departments"]] == [None]
         publish(town.mona, town.it, both("Phone"), resolvers=[person(nour)])
         assert [each["requests"] for each in tree(nour)["departments"]] == [{"open": 0}]
         # What they asked for themselves, under a type that others resolve, is not theirs to do.
@@ -182,7 +183,7 @@ class TestNobodyLearnsOfAnything:
 
 class TestWhoSeesWhat:
     def test_the_whole_answer_for_a_manager(self, town):
-        give(town.mona, "project_manager", {"project": town.checks.id})
+        give(town.mona, "manager", {"project": town.checks.id})
         send(town.sara, town.laptop)
         answer = tree(town.mona)
         print("\ntree:", json.dumps(answer, ensure_ascii=False))
@@ -227,20 +228,30 @@ class TestWhoSeesWhat:
                             "can": [*adds, "rename", "delete"],
                             "children": [],
                         },
+                        {
+                            "kind": "project",
+                            "id": str(town.intranet.id),
+                            "label": "Intranet",
+                            "can": ["settings", "move"],
+                            "logo_props": LOGO,
+                        },
                     ],
                 }
             ],
             "projects": [],
         }
 
+    @pytest.mark.fr("FR-04.16")
     def test_a_member_of_the_department(self, town, nour):
-        """Finds the department, and in it what they have a role on. A folder that is empty for them is not there."""
+        """Reads its projects and lists, by the department's default. A folder that is empty for them is not there."""
         join(town.it, nour)
-        assert seen(nour) == ({"IT": []}, [])
-        give(nour, "member", {"project": town.intranet.id})
         [it] = tree(nour)["departments"]
-        assert (it["can"], it["requests"], outline(it["children"])) == ([], None, ["Intranet"])
-        assert it["children"][0]["can"] == []
+        assert (it["can"], it["requests"], outline(it["children"])) == (
+            [],
+            None,
+            [{"Support": ["Daily checks"]}, "Intranet"],
+        )
+        assert [node["can"] for node in it["children"]] == [[], []]
 
     def test_a_resolver(self, town):
         send(town.sara, town.laptop)
@@ -252,21 +263,21 @@ class TestWhoSeesWhat:
 
     def test_a_member_of_one_project_from_outside(self, town, nour):
         """The way to it, and nothing beside it."""
-        give(nour, "viewer", {"project": town.checks.id})
+        give(nour, "reader", {"project": town.checks.id})
         assert seen(nour) == ({"IT": [{"Support": ["Daily checks"]}]}, [])
-        give(nour, "viewer", {"project": town.move.id})
+        give(nour, "reader", {"project": town.move.id})
         assert seen(nour) == ({"IT": [{"Support": ["Daily checks"]}]}, ["Office move"])
 
     @pytest.mark.fr("FR-04.7")
     def test_an_org_admin_without_another_role(self, town, nour):
         """They find the departments in the settings."""
-        give(nour, "org_admin", ORG)
+        give(nour, "admin", ORG)
         assert tree(nour) == {"can": ["add_department", "add_project"], "departments": [], "projects": []}
-        # In their own department they may add a project to any folder. So they find the folders, not what is inside.
+        # In their own department they read what every member reads, and build nothing there (design 6.7).
         join(town.hr, nour)
         [hr] = tree(nour)["departments"]
-        assert (hr["can"], hr["requests"]) == (["add_project", "add_list"], None)
-        assert outline(hr["children"]) == [{"Payroll": []}]
+        assert (hr["can"], hr["requests"]) == ([], None)
+        assert outline(hr["children"]) == [{"Payroll": ["Salaries"]}]
 
     def test_a_person_on_the_list_of_viewers(self, town, nour):
         """They may open every request of the type. The type itself is for those who work on it."""
@@ -275,17 +286,20 @@ class TestWhoSeesWhat:
         assert tree(nour)["departments"][0]["requests"] == {"open": 0}
 
     def test_a_project_is_moved_by_who_manages_it(self, town, nour):
-        give(nour, "project_manager", {"project": town.move.id})
+        give(nour, "manager", {"project": town.move.id})
         [move] = tree(nour)["projects"]
         assert move["can"] == ["settings"], "there is no other place where they may put it"
-        give(nour, "department_manager", {"department": town.hr.id})
+        give(nour, "manager", {"department": town.hr.id})
         [move] = tree(nour)["projects"]
         assert move["can"] == ["settings", "move"]
 
     def test_each_in_their_language(self, town, make_user):
         huda = make_user("huda@example.com", language="ar")
-        give(huda, "department_manager", {"department": town.it.id})
-        assert seen(huda) == ({"تقنية المعلومات": [{"الدعم": ["حاسوب جديد"]}, {"Plans": []}]}, [])
+        give(huda, "manager", {"department": town.it.id})
+        assert seen(huda) == (
+            {"تقنية المعلومات": [{"الدعم": ["حاسوب جديد", "Daily checks"]}, {"Plans": []}, "Intranet"]},
+            [],
+        )
 
 
 class TestWhatIsThere:
@@ -301,7 +315,7 @@ class TestWhatIsThere:
 
     def test_what_is_retired_archived_or_deleted_is_gone(self, town, nour):
         for project in (town.intranet, town.checks, town.move):
-            give(nour, "member", {"project": project.id})
+            give(nour, "editor", {"project": project.id})
         assert seen(nour) == ({"IT": [{"Support": ["Daily checks"]}, "Intranet"]}, ["Office move"])
         Project.objects.filter(id__in=[town.intranet.id, town.move.id]).update(archived_at=timezone.now())
         Project.objects.filter(id=town.checks.id).update(deleted_at=timezone.now())
@@ -314,33 +328,33 @@ class TestWhatIsThere:
     def test_the_order_is_that_of_the_department(self, town, nour, project):
         """Of shared projects everybody has an order of their own, the one that Plane keeps."""
         for placed in (town.intranet, town.checks):
-            give(nour, "member", {"project": placed.id})
+            give(nour, "editor", {"project": placed.id})
         with changes.automatic():
             ProjectPlace.objects.filter(project=town.intranet).update(sort_order=0)
         assert seen(nour)[0] == {"IT": ["Intranet", {"Support": ["Daily checks"]}]}
 
         for at, shared in enumerate([town.move, project("Alpha"), project("Beta")]):
-            give(nour, "member", {"project": shared.id})
+            give(nour, "editor", {"project": shared.id})
             ProjectUserProperty.objects.filter(user=nour, project=shared).update(sort_order=-at)
         assert seen(nour)[1] == ["Beta", "Alpha", "Office move"]
 
     def test_costs_the_same_for_any_number_of_places(self, town, project, django_assert_num_queries):
         everything = [town.intranet, town.checks, town.salaries, town.move]
         for each in everything:
-            give(town.mona, "member", {"project": each.id})
+            give(town.mona, "editor", {"project": each.id})
         call = caller(town.mona)
         with CaptureQueriesContext(connection) as few:
             assert call("GET", "tree/").status_code == 200
         for number in range(3):
             with changes.change(town.mona, "test") as ch:
                 department = departments.create(ch, code=f"D{number}", name_en=f"Department {number}")
-            give(town.mona, "department_manager", {"department": department.id})
+            give(town.mona, "manager", {"department": department.id})
             inside = folder(department, "Folder")
             type = publish(town.mona, department, both(f"Type {number}"), resolvers=[person(town.mona)])
             send(town.sara, type)
             for name, place in {"In": inside, "Out": None}.items():
                 made = project(f"{name}{number}", department, place)
-                give(town.mona, "member", {"project": made.id})
+                give(town.mona, "editor", {"project": made.id})
         with django_assert_num_queries(len(few)):
             found = call("GET", "tree/").json()
         print(f"\n{len(few)} queries")

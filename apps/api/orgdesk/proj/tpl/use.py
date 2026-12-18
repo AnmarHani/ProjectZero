@@ -128,7 +128,7 @@ def target_of(user, template, where, *, create_labels, content=None):
     # As Plane's New project window asks (6.7): a list is added to a department, a project anywhere.
     word = f"add_{made}" if department_id else "add_project"
     kind = "folder" if folder else "department" if department_id else "organization"
-    if word not in tree.allowed(access.held(user.id), kind, department_id):
+    if word not in tree.allowed(access.held(user.id), kind, department_id, folder.id if folder else None):
         raise Refused("cannot_create_here", message_key="templates.cannot_create_project")
     place = planner.NewPlace(made, department_id, folder.id if folder else None)
     return planner.Target(user, None, locale=locale, place=place)

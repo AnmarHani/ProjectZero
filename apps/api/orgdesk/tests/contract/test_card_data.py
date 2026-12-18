@@ -41,15 +41,15 @@ def org(workspace, make_user):
     dana = make_user("dana@example.com", display_name="Dana")
     only_b = make_user("onlyb@example.com", display_name="OnlyB")
 
-    give(sara, "project_manager", {"project": proj_a.id})
-    give(omar, "member", {"project": proj_a.id})
-    give(huda, "member", {"project": proj_a.id})
-    give(huda, "member", {"project": proj_b.id})
-    give(only_b, "member", {"project": proj_b.id})
+    give(sara, "manager", {"project": proj_a.id})
+    give(omar, "editor", {"project": proj_a.id})
+    give(huda, "editor", {"project": proj_a.id})
+    give(huda, "editor", {"project": proj_b.id})
+    give(only_b, "editor", {"project": proj_b.id})
 
     score = Field.objects.create(scope_type="organization", type="number", name_en="Score", name_ar="النقاط")
     salary = Field.objects.create(scope_type="project", project=proj_a, type="number", name_en="Salary")
-    FieldRole.objects.create(field=salary, role=roles.builtin("project_manager"), can_view=True)
+    FieldRole.objects.create(field=salary, role=roles.builtin("manager"), can_view=True)
 
     # Same 3 items in each project (2 with score, 1 empty).
     for proj, state, assignee in ((proj_a, state_a, omar), (proj_b, state_b, only_b)):

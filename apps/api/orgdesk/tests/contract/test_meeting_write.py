@@ -44,7 +44,7 @@ def web(workspace):
 def sara(make_user, web):
     """May add work items to the project."""
     sara = make_user("sara@example.com")
-    give(sara, "member", {"project": web.id})
+    give(sara, "editor", {"project": web.id})
     return sara
 
 
@@ -163,7 +163,7 @@ class TestByHand:
 class TestWho:
     def test_one_who_may_only_read_is_refused(self, web, make_user):
         viewer = make_user("viewer@example.com")
-        give(viewer, "viewer", {"project": web.id})
+        give(viewer, "reader", {"project": web.id})
         kick_off = item(web)
         assert refusal(put(viewer, kick_off.id)) == (403, "forbidden")
         assert not Meeting.objects.exists()

@@ -10,11 +10,11 @@ from django.db import connection
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import OdError
 from orgdesk.org import changes
-from orgdesk.req import service, types
+from orgdesk.req import service
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Request
 from orgdesk.req.service import lifecycle
-from orgdesk.tests.desk import desk, person, send  # noqa: F401
+from orgdesk.tests.desk import desk, person, send, set_people  # noqa: F401
 from orgdesk.tests.give import give
 from plane.db.models import IssueAssignee
 
@@ -26,7 +26,7 @@ def nour(desk, make_user):  # noqa: F811
     nour = make_user("nour@example.com", display_name="Nour")
     give(nour, "resolver", {"department": desk.it.id})
     with changes.change(desk.mona, "test") as ch:
-        types.set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(nour)])
+        set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(nour)])
     return nour
 
 

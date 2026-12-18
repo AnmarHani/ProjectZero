@@ -24,7 +24,7 @@ EXPORT = "plane.bgtasks.export_task.issue_export_task"
 @pytest.fixture
 def huda(workspace, make_user):
     person = make_user("huda@example.com")
-    give(person, "org_admin", ORG)
+    give(person, "admin", ORG)
     return person
 
 

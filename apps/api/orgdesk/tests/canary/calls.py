@@ -320,15 +320,11 @@ _WHO_HAS_ACCESS = "Org admins see and decide who has a role in any project, and 
 _USES_OF_A_TEAM = (
     "Whoever manages teams sees in how many closed places one is used, because that keeps it from deletion"
 )
-_CONFERS_MORE = (
-    "FR-04.14: who decides about a team's requests to join learns that it gives more than they hold, not what or where"
-)
 _OPENS_IT = "They may open the request that was sent, so it is refused in another way than one that does not exist"
 _HAS_ASKED = "They asked for something in this queue"
 _MAY_ASK = "They may send the request type"
 _RESOLVES = "They resolve what is asked for in this queue"
 _MANAGES = "They read what is asked for in this queue"
-_HOLDS_A_PROJECT = "A folder with a project in it is not deleted, and who manages the folder is told why"
 _IS_ASKED = "They are asked to approve something in this queue"
 _IS_TOLD = "They were told of a request in this queue that they may open, and the bell counts it"
 _ONE_REQUEST = "api/od/requests/<uuid:request_id>/"
@@ -364,12 +360,11 @@ COUNT_ROUTES = {
     ),
     ("org_admin_no_other_grant", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
     ("org_admin_no_other_grant", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
-    ("manager_of_department_a", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
-    ("manager_of_department_a", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
-    ("manager_of_department_a", "POST api/od/teams/<uuid:team_id>/join-requests/<uuid:join_id>/approve/"): (
-        _CONFERS_MORE
-    ),
-    ("project_manager", "POST api/od/grants/"): "They may give it, and each new grant has another ID",
+    **{
+        (person, "POST api/od/grants/"): "They may give it, and each new grant has another ID"
+        # Who manages its department decides about access in it too (design 6.1).
+        for person in ("project_manager", "manager_of_department_a")
+    },
     ("requester", "POST api/od/requests/"): _MAY_ASK,
     ("resolver", "POST api/od/requests/"): _MAY_ASK,
     **{
@@ -398,12 +393,15 @@ COUNT_ROUTES = {
     ("emergency_access", "POST api/od/made-from/read/"): "FR-04.11: who made that item from a template, not which",
     ("emergency_access", "POST api/od/templates/from/"): "FR-04.11: they may read that item, not save it as a template",
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
-    ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
-    ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,
+    **{
+        (person, f"GET api/od/me/{end}/"): _RESOLVES
+        # The Manager role resolves too (design 6.5).
+        for person in ("resolver", "department_manager", "manager_who_approves")
+        for end in ("to-resolve", "work-tabs")
+    },
     ("resolver", "GET api/od/tree/"): _RESOLVES,
     ("department_manager", "GET api/od/tree/"): _MANAGES,
     ("manager_who_approves", "GET api/od/tree/"): _MANAGES,
-    ("manager_of_department_a", "DELETE api/od/folders/<uuid:folder_id>/"): _HOLDS_A_PROJECT,
     ("member_of_another_project", "POST api/od/items/values/read/"): _PRIVATE_ITEM,
     ("member_of_another_project", "GET api/od/items/<str:number>/"): _PRIVATE_ITEM,
     ("member_of_another_project", "PUT api/od/items/<uuid:issue_id>/values/"): _PRIVATE_ITEM,

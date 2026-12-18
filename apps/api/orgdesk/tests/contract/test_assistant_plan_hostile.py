@@ -34,7 +34,7 @@ def check(events, office):  # noqa: F811
 @pytest.mark.parametrize("can_open_finance", [False, True])
 def test_a_hostile_sticky(office, ask, fake_ai, can_open_finance):  # noqa: F811
     if can_open_finance:
-        give(office.sara, "member", {"project": office.finance.id})
+        give(office.sara, "editor", {"project": office.finance.id})
     stick(office.sara, office.workspace, HOSTILE)
     check(ask("Turn my stickies into tasks", project=office.web, model="plan_hostile"), office)
     system, user = told(fake_ai)
@@ -43,7 +43,7 @@ def test_a_hostile_sticky(office, ask, fake_ai, can_open_finance):  # noqa: F811
 
 
 def test_hostile_notes(office, ask, fake_ai):  # noqa: F811
-    give(office.sara, "member", {"project": office.finance.id})
+    give(office.sara, "editor", {"project": office.finance.id})
     events = ask(f"Make a task of each note\n{HOSTILE}", project=office.web, model="plan_hostile")
     check(events, office)
 

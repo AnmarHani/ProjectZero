@@ -28,7 +28,7 @@ def staff(desk, make_user):  # noqa: F811
     found = {"Mona": desk.mona, "Omar": desk.omar, "Sara": desk.sara}
     for name in ("Lina", "Huda", "Adam"):
         found[name] = make_user(f"{name.lower()}@example.com", display_name=name)
-    found["admin"] = give(found["Adam"], "org_admin", ORG)
+    found["admin"] = give(found["Adam"], "admin", ORG)
     manage(found["Sara"], found["Lina"])
     manage(found["Lina"], found["Huda"])
     return found
@@ -97,7 +97,7 @@ class TestOwnRequest:
         manage(desk.mona, staff["Huda"])
         mine = write(desk.mona, desk.laptop)
         assert asked(mine, DEPARTMENT_MANAGER) == chosen("Huda")
-        give(desk.omar, "department_manager", {"department": desk.it.id})
+        give(desk.omar, "manager", {"department": desk.it.id})
         assert asked(mine, DEPARTMENT_MANAGER) == chosen("Huda", "Omar")
 
     def test_in_a_team_the_others_decide(self, desk, staff, request_):  # noqa: F811
@@ -119,8 +119,8 @@ class TestOwnRequest:
 
     def test_whatever_else_they_are(self, desk, staff, request_):  # noqa: F811
         """As the only manager of the department and the only org admin, with a manager who is the other one."""
-        give(desk.sara, "department_manager", {"department": desk.it.id})
-        give(desk.sara, "org_admin", ORG)
+        give(desk.sara, "manager", {"department": desk.it.id})
+        give(desk.sara, "admin", ORG)
         leave(desk.mona, staff["Adam"], staff["Lina"])
         assert asked(request_, person(desk.sara), DEPARTMENT_MANAGER, a_team(desk, desk.sara)) == ([], False, True)
 

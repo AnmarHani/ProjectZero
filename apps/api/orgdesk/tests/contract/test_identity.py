@@ -39,7 +39,7 @@ def installed(monkeypatch, workspace):
 @pytest.fixture
 def huda(make_user):
     person = make_user("huda@example.org", display_name="Huda")
-    give(person, "org_admin", ORG)
+    give(person, "admin", ORG)
     return person
 
 

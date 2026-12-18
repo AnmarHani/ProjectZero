@@ -7,6 +7,7 @@ from contextlib import suppress
 from uuid import UUID
 
 from orgdesk.core import i18n
+from orgdesk.core.permissions import TYPE
 from orgdesk.org.access import places, reach
 from orgdesk.org.models import AudienceEntry, Role
 
@@ -28,9 +29,11 @@ def names_for(viewer_id, things, locale):
         wanted[entry.kind].add(thing[1])
 
     found = places.names([("person", id) for id in wanted["person"]], locale)
-    asked = [(kind, id) for kind in ("team", "department", "project") for id in wanted[kind]]
+    asked = [(kind, id) for kind in ("team", "department", "folder", "project") for id in wanted[kind]]
+    asked += [(TYPE, id) for id in wanted["request_type"]]
     if asked:
-        found |= reach.known(reach.reach(viewer_id), asked, locale)
+        known = reach.known(reach.reach(viewer_id), asked, locale)
+        found |= {("request_type" if kind == TYPE else kind, id): name for (kind, id), name in known.items()}
     for role in Role.objects.filter(id__in=wanted["role"]):
         found["role", role.id] = i18n.label(role.name_en, role.name_ar, locale)
     for audience_id, entries in inside.items():

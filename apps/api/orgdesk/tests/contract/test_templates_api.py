@@ -80,11 +80,11 @@ def org(workspace, make_user):
         ProjectPlace.objects.create(project=intranet, department=it, folder=support)
         ProjectPlace.objects.create(project=checks, department=it, kind="list")
     for name in ("Sara", "Lina"):
-        give(people[name], "member", {"project": intranet.id})
-    give(people["Omar"], "project_manager", {"project": intranet.id})
-    give(people["Dana"], "member", {"project": checks.id})
-    give(people["Huda"], "department_manager", {"department": it.id})
-    give(people["Adam"], "org_admin", ORG)
+        give(people[name], "editor", {"project": intranet.id})
+    give(people["Omar"], "manager", {"project": intranet.id})
+    give(people["Dana"], "editor", {"project": checks.id})
+    give(people["Huda"], "manager", {"department": it.id})
+    give(people["Adam"], "admin", ORG)
     return SimpleNamespace(
         it=it,
         support=support,
@@ -287,11 +287,11 @@ def test_whoever_runs_a_place_it_is_shared_with_may_change_it(org):
 
 
 def test_the_organization_reaches_everyone_who_reads_a_project(org):
-    """Running a department opens none of its projects, so Huda reads none, like Zaid."""
+    """Managing a department reaches its projects, so Huda reads it too; Zaid has no role and reads none."""
     template = made(org, "Adam", new(en="Expense claim"))
     assert shared(org, "Adam", template, places=[place("organization")]).status_code == 200
     found = {person: listed(org, person) for person in ("Sara", "Dana", "Huda", "Zaid")}
-    assert found == {"Sara": ["Expense claim"], "Dana": ["Expense claim"], "Huda": [], "Zaid": []}
+    assert found == {"Sara": ["Expense claim"], "Dana": ["Expense claim"], "Huda": ["Expense claim"], "Zaid": []}
     assert org.call["Sara"]("GET", f"templates/{template['id']}/").json()["sharing"]["places"] == [
         {"kind": "organization", "id": None, "label": "The whole organization"}
     ]
@@ -454,7 +454,7 @@ def test_in_a_project_its_templates_come_first_and_only_kinds_used_there(org):
         "A private one",
         "Sprint",
     ]
-    give(org.Sara, "member", {"project": org.checks.id})
+    give(org.Sara, "editor", {"project": org.checks.id})
     assert "Sprint" not in listed(org, "Sara", f"?project={org.checks.id}")
     assert mine["name"]["label"] in listed(org, "Sara", f"?project={org.checks.id}")
     # A project the person cannot read, or no project at all, changes nothing.
@@ -911,7 +911,7 @@ def test_what_the_project_lacks_is_left_out_and_said(org):
     assert [label["name"] for label in first["labels"]] == ["hiring"]
     assert first["assignees"] == []
     # Whoever manages the project may have the missing labels made.
-    give(org.Omar, "member", {"project": org.intranet.id})
+    give(org.Omar, "editor", {"project": org.intranet.id})
     shared(org, "Sara", template, [team(org), {"kind": "person", "id": str(org.Omar.id)}])
     found = preview(org, template, [maya(org)], person="Omar", create_labels=True, detail=0).json()
     labels = found["plan"]["items"][0]["labels"]
@@ -1068,7 +1068,7 @@ def test_rows_with_problems_make_nothing(org):
 
 def test_many_rows_are_made_by_a_job_and_a_row_that_fails_fails_alone(org):
     template = published(org)
-    dana = give(org.Dana, "member", {"project": org.intranet.id})
+    dana = give(org.Dana, "editor", {"project": org.intranet.id})
     rows = [maya(org, buddy=str(org.Dana.id)), maya(org, employee="Sami")]
     found = used(org, template, rows)
     assert found.status_code == 202, found.json()
@@ -1188,7 +1188,7 @@ def test_a_run_is_taken_back_within_a_day(org):
 
 
 def test_a_row_that_failed_is_made_again_with_its_answers_corrected(org):
-    dana = give(org.Dana, "member", {"project": org.intranet.id})
+    dana = give(org.Dana, "editor", {"project": org.intranet.id})
     rows = [maya(org, buddy=str(org.Dana.id)), maya(org, employee="Sami")]
     run_id = made_by_a_job(org, rows, meanwhile=lambda: take(dana))
     run = org.call["Sara"]("GET", f"template-runs/{run_id}/").json()
@@ -1324,7 +1324,7 @@ def portal(org):
         name: Field.objects.create(scope_type="project", project=project, type=type, name_en=name)
         for name, type in (("Area", "text"), ("Cost", "number"), ("Owner", "person"))
     }
-    FieldRole.objects.create(field=fields["Cost"], role=roles.builtin("project_manager"), can_view=True)
+    FieldRole.objects.create(field=fields["Cost"], role=roles.builtin("manager"), can_view=True)
     for name, raw in (("Area", "Public site"), ("Cost", "1200"), ("Owner", str(org.Lina.id))):
         question = {"field_id": str(fields[name].id), "type": fields[name].type, "required": False}
         values.set(top.id, {question["field_id"]: raw}, [question], check_required=False)
@@ -1413,7 +1413,7 @@ def test_saving_a_work_item_keeps_its_shape_and_nobody_by_name(org):
 def test_saving_needs_the_right_to_add_work_items_and_a_source_one_can_open(org):
     it = portal(org)
     source = {"kind": "work_item", "id": str(it.top.id)}
-    give(org.Zaid, "viewer", {"project": org.intranet.id})
+    give(org.Zaid, "reader", {"project": org.intranet.id})
     assert refusal(saved(org, "Zaid", source, preview=True)) == (403, "cannot_save_as_template")
     for person in ("Dana", "Adam"):
         assert refusal(saved(org, person, source)) == (404, "not_found")
@@ -1455,24 +1455,26 @@ def test_the_managers_of_a_project_hear_once_a_template_saved_from_it_reaches_pe
     # Lina reads Intranet: nobody is told.
     assert shared(org, "Sara", template, [team(org)]).status_code == 200
     assert told() == []
-    # Dana does not: the manager of Intranet hears who shared it, with whom and how many work items it holds.
+    # Dana does not: the managers of Intranet (including IT's manager) hear who shared it, with whom and how many work
+    # items it holds.
     dana = {"kind": "person", "id": str(org.Dana.id)}
     assert shared(org, "Sara", template, [team(org), dana]).status_code == 200
-    assert told() == [
+    assert sorted(told()) == [
         (
-            "Omar",
+            who,
             "Sara shared a template saved from Intranet",
             "It is shared with Dana, Networks, which includes people who cannot open Intranet. Work items in it: 3.",
         )
+        for who in ("Huda", "Omar")
     ]
     assert Template.objects.get(id=template["id"]).told_managers_at is not None
     # The same sharing again changes nothing and tells nobody; the next change that reaches outside tells again.
     assert shared(org, "Sara", template, [team(org), dana]).status_code == 200
-    assert len(told()) == 1
+    assert len(told()) == 2
     zaid = {"kind": "person", "id": str(org.Zaid.id)}
     assert shared(org, "Sara", template, [dana, zaid]).status_code == 200
-    assert len(told()) == 2
+    assert len(told()) == 4
     # A template saved from nothing tells nobody.
     plain = made(org, "Sara")
     assert shared(org, "Sara", plain, [dana]).status_code == 200
-    assert len(told()) == 2
+    assert len(told()) == 4

@@ -4,5 +4,8 @@
   "name_taken": "This department already has a folder called {name}. Choose a different name.",
   "folder_stays_in_department": "Folders stay in their department. Only their order can change.",
   "type_stays_in_department": "Types stay in their department. They can move between its folders.",
-  "has_cycles_or_modules": "This project still has cycles or modules, archived ones included (cycles: {cycles}, modules: {modules}). A list has none, so delete them first, then turn the project into a list."
+  "has_cycles_or_modules": "This project still has cycles or modules, archived ones included (cycles: {cycles}, modules: {modules}). A list has none, so delete them first, then turn the project into a list.",
+  "move_gives_access": "Moving it here would give people more access than they have now. Until the move shows who gains access, give the roles first or move it somewhere else.",
+  "moved_back_title": "{project} was taken out of {department}",
+  "moved_back_text": "{project} was taken out of {department}, because under the new access rule putting it there gives it to {count} more people. It is among the shared projects again, with the same people and roles."
 }

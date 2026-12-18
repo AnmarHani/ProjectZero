@@ -8,7 +8,8 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.core import hooks
-from orgdesk.org import access
+from orgdesk.org import access, changes, departments
+from orgdesk.org.models import ProjectPlace
 from orgdesk.tests.give import give
 from plane.db.models import Issue, Module, Project, ProjectMember, State, WorkspaceMember
 
@@ -118,7 +119,6 @@ def test_a_viewer_changes_nothing(person, project, item):
     viewer, base = person(5), f"{W}projects/{project.id}/"
     assert viewer.get(f"{base}issues/{item.id}/").status_code == 200
     for path, data in {
-        f"issues/{item.id}/comments/": {"comment_html": "<p>Hi</p>"},
         f"issues/{item.id}/reactions/": {"reaction": "128077"},
         "inbox-issues/": {"issue": {"name": "x"}},
         "views/": {"name": "Mine", "filters": {}},
@@ -128,6 +128,8 @@ def test_a_viewer_changes_nothing(person, project, item):
         assert (response.status_code, response.json()["code"]) == (403, "read_only_role"), path
     attachments = f"/api/assets/v2/workspaces/northwind/projects/{project.id}/issues/{item.id}/attachments/"
     assert send(viewer, "post", attachments, {"name": "a.png", "type": "image/png", "size": 1}).status_code == 403
+    comment = send(viewer, "post", f"{base}issues/{item.id}/comments/", {"comment_html": "<p>Hi</p>"})
+    assert comment.status_code == 201, "a Reader comments (design 5.5)"
 
 
 def test_a_viewer_keeps_favourites_and_display_settings(person, project):
@@ -137,23 +139,65 @@ def test_a_viewer_keeps_favourites_and_display_settings(person, project):
     assert send(viewer, "patch", f"{base}user-properties/", {"display_filters": {}}).status_code < 300
 
 
-@pytest.mark.parametrize(("method", "path"), [("patch", ""), ("delete", ""), ("post", "archive/")])
-def test_managing_a_project_needs_the_permission_too(person, project, answers, method, path):
+@pytest.mark.parametrize(
+    ("method", "path", "permission"),
+    [
+        ("patch", "", "project.manage"),
+        ("delete", "", "project.delete"),
+        ("post", "archive/", "project.manage"),
+        ("delete", "bulk-delete-issues/", "project.manage"),
+    ],
+)
+def test_managing_a_project_needs_the_permission_too(person, project, answers, item, method, path, permission):
     admin, url = person(20), f"{W}projects/{project.id}/{path}"
-    refused = send(admin, method, url, {"name": "Renamed"})
+    body = {"name": "Renamed", "issue_ids": [str(item.id)]}
+    refused = send(admin, method, url, body)
     assert (refused.status_code, refused.json()["code"]) == (403, "forbidden")
 
     asked = []
     answers["can"] = lambda *question: asked.append(question) or True
-    assert send(admin, method, url, {"name": "Renamed"}).status_code < 300
-    assert asked == [(admin.user.id, "project.manage", {"project": project.id})]
+    assert send(admin, method, url, body).status_code < 300
+    assert asked == [(admin.user.id, permission, {"project": project.id})]
+
+
+@pytest.mark.fr("FR-04.2")
+@pytest.mark.parametrize("role", ["maintainer", "manager"])
+def test_level_20_is_split_between_the_maintainer_and_the_manager(person, project, answers, item, role):
+    """Design 6.6: both look after the project in Plane, and only a Manager deletes it."""
+    answers["can"] = access.can
+    them, base = person(20), f"{W}projects/{project.id}/"
+    give(them.user, role, {"project": project.id})
+    for method, path, body in (
+        ("post", "states/", {"name": "Review", "group": "started", "color": "#123456"}),
+        ("post", "issue-labels/", {"name": "Bug", "color": "#123456"}),
+        ("patch", "", {"name": "Renamed"}),
+        ("delete", "bulk-delete-issues/", {"issue_ids": [str(item.id)]}),
+    ):
+        response = send(them, method, base + path, body)
+        assert response.status_code < 300, (path, response.content)
+    deleted = send(them, "delete", base)
+    assert deleted.status_code == (204 if role == "manager" else 403)
+    assert Project.objects.filter(id=project.id).exists() == (role == "maintainer")
+
+
+def test_a_list_keeps_no_cycles_and_no_modules(person, project, answers, workspace):
+    answers["can"] = lambda *question: True
+    with changes.change(workspace.owner) as ch:
+        department = departments.create(ch, code="IT", name_en="IT")
+    with changes.automatic():
+        ProjectPlace.objects.create(project=project, department=department, kind=ProjectPlace.Kind.LIST)
+    Project.objects.filter(id=project.id).update(cycle_view=False, module_view=False)
+    body = {"name": "Renamed", "cycle_view": True, "module_view": True}
+    assert send(person(20), "patch", f"{W}projects/{project.id}/", body).status_code == 200
+    project.refresh_from_db()
+    assert (project.name, project.cycle_view, project.module_view) == ("Renamed", False, False)
 
 
 def test_a_project_manager_deletes_their_own_project(person, project, answers):
     answers["can"] = access.can
     manager, admin, url = person(20), person(20), f"{W}projects/{project.id}/"
-    give(manager.user, "project_manager", {"project": project.id})
-    give(admin.user, "member", {"project": project.id})
+    give(manager.user, "manager", {"project": project.id})
+    give(admin.user, "editor", {"project": project.id})
     assert send(admin, "delete", url).status_code == 403, "the level in Plane is not enough"
     assert send(manager, "delete", url).status_code == 204
     assert not Project.objects.filter(id=project.id).exists()

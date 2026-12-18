@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from orgdesk.core import hooks
 from orgdesk.core.errors import Invalid, OdError, Refused, error_response, not_found_response
-from orgdesk.core.permissions import CATALOGUE, ORGANIZATION
+from orgdesk.core.permissions import CATALOGUE, KINDS, ORGANIZATION
 from plane.authentication.session import BaseSessionAuthentication
 
 ACCESS_RULES = {"open", "signed_in", "self", "custom"}
@@ -17,9 +17,10 @@ ACCESS_RULES = {"open", "signed_in", "self", "custom"}
 class OdAPIView(APIView):
     """Base of every view of ours. `access_rule` says who may call it: one of ACCESS_RULES or a permission.
 
-    `write_rule` takes its place for changes, for what many may read and few may change. A permission in a department
-    or project is checked in the place the address names, as `department_id` or `project_id`. With "self" and
-    "custom" the view checks for itself.
+    `write_rule` takes its place for changes, for what many may read and few may change. A permission that does not act
+    on the organization is checked in the place the address names, as `department_id`, `folder_id`, `project_id` or
+    `type_id`, of a kind where it acts. An address that names none such is refused. With "self" and "custom" the view
+    checks for itself.
     """
 
     access_rule = None
@@ -41,9 +42,8 @@ class OdAPIView(APIView):
         super().initial(request, *args, **kwargs)
         rule = self.access_rule if request.method in SAFE_METHODS else self.write_rule or self.access_rule
         if rule in CATALOGUE:
-            place_type = CATALOGUE[rule].place_type
-            place = {place_type: place_type == ORGANIZATION or kwargs[f"{place_type}_id"]}
-            if not hooks.call("can", request.user.id, rule, place, default=False):
+            place = _named_place(CATALOGUE[rule].acts_on, kwargs)
+            if not place or not hooks.call("can", request.user.id, rule, place, default=False):
                 raise Refused()
 
     def handle_exception(self, exc):
@@ -55,3 +55,12 @@ class OdAPIView(APIView):
             # Codes, because the texts of the framework are in English only.
             return error_response(Invalid(details={"fields": exc.get_codes()}), self.request)
         return super().handle_exception(exc)
+
+
+def _named_place(acts_on, kwargs):
+    if ORGANIZATION in acts_on:
+        return {ORGANIZATION: True}
+    for kind in KINDS:
+        if kind in acts_on and f"{kind}_id" in kwargs:
+            return {kind: kwargs[f"{kind}_id"]}
+    return None

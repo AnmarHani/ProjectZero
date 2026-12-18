@@ -309,7 +309,7 @@ class TestMove:
     def test_becomes_a_work_item_of_the_owner(self, sara, project, monkeypatch, django_capture_on_commit_callbacks):
         calls = self.told(monkeypatch)
         person = User.objects.get(email="sara@example.com")
-        give(person, "member", {"project": project.id})
+        give(person, "editor", {"project": project.id})
         task = {
             "title": "Choose a font",
             "notes": "Two <b>options</b>\nAsk Omar",
@@ -334,7 +334,7 @@ class TestMove:
         assert calls == ["issue_activity", "issue_description_version_task", "model_activity"]
         assert sara("post", path, {"project_id": str(project.id)}).status_code == 404, "there is no second time"
 
-    @pytest.mark.parametrize(("role", "expected"), [(None, 404), ("viewer", 403)])
+    @pytest.mark.parametrize(("role", "expected"), [(None, 404), ("reader", 403)])
     def test_only_where_the_owner_can_add_work(self, sara, project, role, expected):
         if role:
             give(User.objects.get(email="sara@example.com"), role, {"project": project.id})
@@ -344,14 +344,14 @@ class TestMove:
         assert not Issue.objects.exists()
 
     def test_a_finished_task_stays(self, sara, project):
-        give(User.objects.get(email="sara@example.com"), "member", {"project": project.id})
+        give(User.objects.get(email="sara@example.com"), "editor", {"project": project.id})
         path = f"{sara('post', body={'title': 'Choose a font', 'done': True}).json()['id']}/move/"
         assert sara("post", path, {"project_id": str(project.id)}).status_code == 422
         assert titles(sara) == ["Choose a font"]
 
     def test_not_the_task_of_another(self, sara, signed_in, project):
         omar = signed_in("omar")
-        give(User.objects.get(email="omar@example.com"), "member", {"project": project.id})
+        give(User.objects.get(email="omar@example.com"), "editor", {"project": project.id})
         path = f"{sara('post', body={'title': 'Choose a font'}).json()['id']}/move/"
         assert omar("post", path, {"project_id": str(project.id)}).status_code == 404
         assert titles(sara) == ["Choose a font"]

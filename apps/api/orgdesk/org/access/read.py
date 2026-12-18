@@ -1,12 +1,24 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+from collections import defaultdict
+from functools import reduce
+from operator import or_
 from typing import NamedTuple
 
 from django.db.models import Q
 from django.utils import timezone
 
 from orgdesk.core.errors import Invalid
-from orgdesk.core.permissions import CATALOGUE, ORG_EMERGENCY_USE, ORGANIZATION, PROJECT, PROJECT_READ
+from orgdesk.core.permissions import (
+    CATALOGUE,
+    KINDS,
+    ORG_EMERGENCY_USE,
+    ORGANIZATION,
+    PROJECT,
+    PROJECT_READ,
+    TYPE,
+    tier_of,
+)
 from orgdesk.org import audience, changes, people
 from orgdesk.org.access import places
 from orgdesk.org.models import Grant, ItemAccess
@@ -14,16 +26,24 @@ from plane.db.models import Issue
 
 
 class Held(NamedTuple):
+    """What reaches a person in one place, from grants on it and on every place above it."""
+
+    # The keys that act here (design 6.1).
     permissions: frozenset = frozenset()
-    # The highest level in Plane among the person's roles in a project.
+    # The highest level in Plane among the roles that reach a project.
     tier: int = 0
-    # Their IDs.
+    # The IDs of the roles that reach the place.
     roles: frozenset = frozenset()
+    # Every key of those roles, whether or not it acts here. A direct key only from a grant on the very place.
+    flowing: frozenset = frozenset()
+    # (role ID, the place of the grant it comes from as `places.key` gives it), for each grant that reaches it.
+    sources: frozenset = frozenset()
 
 
 @changes.once_per_request
 def held(user_id):
-    """{(place type, ID): Held} for every place where the person has a role. The organization has the ID True."""
+    """{(place type, ID): Held} for every place that one of the person's roles reaches. The organization has the ID
+    True. The same few queries for any number of places."""
     return by_place(live_grants().filter(audience__in=audience.audiences_of(user_id)))
 
 
@@ -33,21 +53,32 @@ def live_grants():
 
 
 def by_place(grants):
-    """What these grants give together, in the form of `held`."""
-    found = {}
+    """What these grants give together, in the form of `held`. A role given on a place holds in every place under it,
+    also in those that are added later, because nothing is copied."""
+    tree = places.tree()
+    found = defaultdict(lambda: (set(), [0], set(), set(), set()))
     for grant in grants.select_related("role"):
-        place = places.key(grant.place)
-        before = found.get(place, Held())
-        keys = conferred(grant.role, place[0])
-        found[place] = Held(
-            before.permissions | keys, max(before.tier, grant.role.tier or 0), before.roles | {grant.role_id}
-        )
-    return found
+        start = places.key(grant.place)
+        keys = {key for key in grant.role.permissions if key in CATALOGUE}
+        flows = {key for key in keys if not CATALOGUE[key].direct}
+        for place in tree.under(start):
+            here = keys if place == start else flows
+            acting = {key for key in here if place[0] in CATALOGUE[key].acts_on}
+            permissions, tier, roles, flowing, sources = found[place]
+            permissions |= acting
+            tier[0] = max(tier[0], tier_of(acting) or 0)
+            roles.add(grant.role_id)
+            flowing |= here
+            sources.add((grant.role_id, start))
+    return {
+        place: Held(frozenset(permissions), tier, frozenset(roles), frozenset(flowing), frozenset(sources))
+        for place, (permissions, [tier], roles, flowing, sources) in found.items()
+    }
 
 
-def conferred(role, place_type):
-    """A permission means something only in its own kind of place, whatever the role says."""
-    return {key for key in role.permissions if key in CATALOGUE and CATALOGUE[key].place_type == place_type}
+def conferred(role, kind):
+    """What a role does in a kind of place, whatever else it holds."""
+    return {key for key in role.permissions if key in CATALOGUE and kind in CATALOGUE[key].acts_on}
 
 
 def _at(user_id, place):
@@ -59,7 +90,7 @@ def _at(user_id, place):
 
 
 def permissions(user_id, place):
-    """The union over the person's grants in the place. No grant takes anything away."""
+    """The union over the person's grants on the place and above it. No grant takes anything away."""
     return _at(user_id, place).permissions
 
 
@@ -68,13 +99,23 @@ def can(user_id, permission, place):
 
 
 def tier(user_id, project_id):
-    """The person's level in Plane for this project: 20, 15, 5, or 0 without a role there."""
+    """The person's level in Plane for this project: 20, 15, 5, or 0 without a role that reaches it."""
     return _at(user_id, {PROJECT: project_id}).tier
 
 
 def roles_at(user_id, place):
-    """The IDs of the roles that the person holds in this very place."""
+    """The IDs of the roles that reach the person in this place."""
     return set(_at(user_id, place).roles)
+
+
+def roles_within(user_id, place, kinds=()):
+    """The IDs of the roles that reach the person in the place, or in a place of these kinds under it."""
+    there, tree = places.key(places.given(place)), places.tree()
+    found = set()
+    for spot, reached in held(user_id).items():
+        if spot == there or spot[0] in kinds and there in tree.chain(spot):
+            found |= reached.roles
+    return found
 
 
 def places_with(user_id, permission):
@@ -82,19 +123,45 @@ def places_with(user_id, permission):
     return [{place_type: id} for (place_type, id), there in held(user_id).items() if permission in there.permissions]
 
 
+def types_with(user_id, permission):
+    """The IDs of the request and issue types where the person holds the permission, for `type__in`."""
+    return {id for (kind, id), there in held(user_id).items() if kind == TYPE and permission in there.permissions}
+
+
+def anywhere_in(user_id, wanted, place):
+    """Whether the person holds one of the permissions `wanted` in the place or in any place under it."""
+    there, tree = places.key(place), places.tree()
+    return any(there in tree.chain(spot) for spot, found in held(user_id).items() if found.permissions & set(wanted))
+
+
 def holders(permission, place):
-    """The IDs of everyone who holds the permission in the place."""
-    grants = live_grants().filter(role__permissions__contains=[permission], **Grant.columns(place))
+    """The IDs of everyone who holds the permission in the place, through a grant on it or above it."""
+    there = places.key(places.given(place))
+    meaning = CATALOGUE.get(permission)
+    chain = places.tree().chain(there)
+    if not meaning or not chain or there[0] not in meaning.acts_on:
+        return set()
+    on = reduce(or_, (Q(**Grant.columns(dict([spot]))) for spot in (chain[:1] if meaning.direct else chain)))
+    grants = live_grants().filter(on, role__permissions__contains=[permission])
     return audience.members(*grants.values_list("audience_id", flat=True))
 
 
+def reached_by(place):
+    """The IDs of the active people whom a grant on the place or above it reaches there."""
+    chain = places.tree().chain(places.key(places.given(place)))
+    if not chain:
+        return set()
+    on = reduce(or_, (Q(**Grant.columns(dict([spot]))) for spot in chain))
+    return audience.members(*live_grants().filter(on).values_list("audience_id", flat=True))
+
+
 def everything(user_id):
-    """The person's permissions by place, only where they have a role."""
-    found = {ORGANIZATION: set(), "departments": {}, "projects": {}}
+    """The person's permissions by place, with what flows down counted, only where they hold something."""
+    found = {ORGANIZATION: set(), **{f"{kind}s": {} for kind in KINDS if kind != ORGANIZATION}}
     for (place_type, id), there in held(user_id).items():
         if place_type == ORGANIZATION:
             found[ORGANIZATION] = set(there.permissions)
-        else:
+        elif there.permissions:
             found[f"{place_type}s"][id] = set(there.permissions)
     return found
 
@@ -137,3 +204,9 @@ def emergency_access(user_id):
     if not can(user_id, ORG_EMERGENCY_USE, {ORGANIZATION: True}):
         return ItemAccess.objects.none()
     return ItemAccess.objects.filter(user=user_id, user__in=people.active(), expires_at__gt=timezone.now())
+
+
+def given_on(place, permission):
+    """The audiences of the live grants on this very place whose role holds the permission, for `audience__in`."""
+    on = live_grants().filter(role__permissions__contains=[permission], **Grant.columns(places.given(place)))
+    return on.values("audience")

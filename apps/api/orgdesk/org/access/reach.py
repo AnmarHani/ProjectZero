@@ -21,17 +21,20 @@ from orgdesk.core import audit, i18n, notify
 from orgdesk.core.errors import Invalid
 from orgdesk.core.permissions import (
     DEPARTMENT,
+    DEPT_ACCESS_GRANT,
     DEPT_MEMBERS_MANAGE,
+    FOLDER,
     ORG_DEPARTMENTS_MANAGE,
     ORG_GROUPS_MANAGE,
     ORGANIZATION,
     PROJECT,
     PROJECT_READ,
+    TYPE,
 )
 from orgdesk.org import changes
 from orgdesk.org.access import limits, managers, places, read
 from orgdesk.org.models import DepartmentMember, Person, TeamMember
-from plane.db.models import Project, User
+from plane.db.models import User
 
 SELF_GRANTED = "access.self_granted"
 audit.register_action(SELF_GRANTED, "person", keys=("grows",), reason_required=True)
@@ -110,6 +113,8 @@ def known(reached, some_places, locale=None):
             )
         if place[0] == "team":  # a department manager may read more names in the list of teams
             return (ORG_GROUPS_MANAGE, (ORGANIZATION, True)) in held or Part(*place) in reached["belongs_to"]
+        if place[0] in (FOLDER, TYPE):  # who holds anything there
+            return any(spot == place for _, spot in held)
         return place[0] == ORGANIZATION or (PROJECT_READ, place) in held
 
     return places.names([place for place in some_places if may(place)], locale or i18n.current_locale())
@@ -118,6 +123,7 @@ def known(reached, some_places, locale=None):
 @changes.at_start
 def _remember(ch):
     ch.before["reach"] = reach(ch.actor.id) if ch.actor else {}
+    ch.before["places"] = set(places.tree().parent) if ch.actor else set()
 
 
 @changes.before_commit
@@ -138,9 +144,9 @@ def _grown(ch):
     before = ch.before["reach"]
     grown = set().union(*(parts - before[name] for name, parts in reach(ch.actor.id).items()))
     if grown:
-        # Whoever creates a project manages it, and nothing in it was closed to them.
-        new = Project.objects.filter(created_at__gte=ch.started_at).values_list("id", flat=True)
-        grown = {part for part in grown if part.place not in {(PROJECT, id) for id in new}}
+        # Whoever creates a place has what reaches it, and nothing in it was closed to them.
+        new = set(places.tree().parent) - ch.before["places"]
+        grown = {part for part in grown if part.place not in new}
     return grown
 
 
@@ -179,10 +185,18 @@ def _tell(ch, grown):
             touched.add((DEPARTMENT, part.id))
         if NAMED.get(part.kind) == "person":
             _notify(ch, {part.id}, f"access.self_granted_{part.kind}_title")
-    who_manages = {DEPARTMENT: managers.department_managers, PROJECT: managers.project_managers}
     for place in touched:
-        if place[0] in who_manages:
-            _notify(ch, who_manages[place[0]](place[1]), "access.self_granted_title", place)
+        if place[0] != ORGANIZATION:
+            _notify(ch, _managers_of(place), "access.self_granted_title", place)
+
+
+def _managers_of(place):
+    kind, id = place
+    if kind == DEPARTMENT:
+        return managers.department_managers(id)
+    if kind == PROJECT:
+        return managers.project_managers(id)
+    return read.holders(DEPT_ACCESS_GRANT, {kind: id})
 
 
 def _notify(ch, people, title_key, place=None):

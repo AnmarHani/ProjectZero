@@ -10,12 +10,12 @@ from orgdesk.core import jobs
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, NotFound, Refused
 from orgdesk.core.job_models import Job
-from orgdesk.org import changes
-from orgdesk.req import events, queues, types
+from orgdesk.org import changes, departments
+from orgdesk.req import events, queues
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Request, Status
 from orgdesk.req.service import lifecycle
-from orgdesk.tests.desk import as_if, desk, person, send  # noqa: F401
+from orgdesk.tests.desk import as_if, desk, person, send, set_people  # noqa: F401
 from orgdesk.tests.give import give
 from plane.db.models import Issue, IssueActivity, IssueAssignee, Notification
 
@@ -51,7 +51,7 @@ def heard(monkeypatch):
 
 def resolvers(desk, *users):  # noqa: F811
     with changes.change(desk.mona, "test") as ch:
-        types.set_people(ch, desk.laptop, resolvers=[person(user) for user in users])
+        set_people(ch, desk.laptop, resolvers=[person(user) for user in users])
 
 
 def now(request):
@@ -152,12 +152,14 @@ class TestWhoHasIt:
             ("released", {"previous": nour}),
         ]
 
-    def test_assign_to_somebody_else(self, desk, sent, make_user):  # noqa: F811
+    def test_assign_to_somebody_else(self, desk, sent, make_user, workspace):  # noqa: F811
         """Nobody but a resolver of this type, and the answer does not say why."""
-        listed, with_the_role = make_user("listed@example.com"), make_user("role@example.com")
-        give(with_the_role, "resolver", {"department": desk.it.id})
-        resolvers(desk, desk.omar, listed)
-        for user in (listed, with_the_role, desk.mona, desk.sara, sent.issue.project):
+        reader, elsewhere = make_user("reader@example.com"), make_user("elsewhere@example.com")
+        with changes.change(workspace.owner) as ch:
+            hr = departments.create(ch, code="HR", name_en="HR")
+        give(elsewhere, "resolver", {"department": hr.id})
+        give(reader, "reader", {"type": desk.laptop.id})
+        for user in (reader, elsewhere, desk.sara, sent.issue.project):
             assert refused(lifecycle.assign, desk.mona, sent.pk, user.id) == "not_a_resolver"
         desk.omar.is_active = False
         desk.omar.save()
@@ -184,6 +186,7 @@ class TestWhoHasIt:
         """They can do nothing more with it at the next call, and the manager gives it to somebody else."""
         lifecycle.take(desk.omar, sent.pk)
         resolvers(desk, nour)
+        assert now(sent) == ("open", None), "it went back to the queue with his role (design 7.2)"
         for command, *args in (
             (lifecycle.release,),
             (lifecycle.transition, "resolved"),
@@ -192,7 +195,7 @@ class TestWhoHasIt:
         ):
             assert refused(command, desk.omar, sent.pk, *args) == "not_found"
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, viewers=[person(desk.omar)])
+            set_people(ch, desk.laptop, viewers=[person(desk.omar)])
         assert refused(lifecycle.resolve, desk.omar, sent.pk) == "forbidden", "he may read it again"
         assert refused(lifecycle.release, desk.omar, sent.pk) == "not_yours"
         lifecycle.assign(desk.mona, sent.pk, nour.id)

@@ -8,21 +8,15 @@
   "kind": {
     "organization": "Organization",
     "department": "Department",
-    "project": "Project"
+    "project": "Project",
+    "folder": "Folder",
+    "type": "Request type"
   },
   "about_access": "Choose a place to see who has a role in it. A role in the organization counts everywhere.",
-  "about_roles": "A role is a list of things a person can do in one place.",
+  "about_roles": "A role is a list of things a person can do. Given on a place, it holds there and in everything inside it.",
   "add": "New role",
   "edit": "Edit role",
-  "where": "Where it is used",
   "built_in": "Built in",
-  "level": "Level",
-  "level_hint": "Each level includes the one before it.",
-  "levels": {
-    "5": "Viewer",
-    "15": "Member",
-    "20": "Manager"
-  },
   "can": "People with this role can",
   "open": "Open the role {name}",
   "search_empty": "No roles match the search",
@@ -90,14 +84,17 @@
         "manage": "Create request types, with their forms and approval steps"
       },
       "access": {
-        "grant": "Give roles in the department"
+        "grant": "Give roles in the department, its folders and request types"
       },
       "requests": {
-        "read_all": "Read every request of the department",
+        "read_all": "Read every request",
         "assign": "Assign requests and change their priority",
-        "resolve": "Resolve requests, for the request types that list them",
+        "resolve": "Take and resolve requests once they are open",
         "submit_for": "Send a request for somebody else",
         "share": "Share a request with organization admins"
+      },
+      "structure": {
+        "manage": "Create, rename, move and delete folders, projects and lists"
       }
     },
     "project": {
@@ -105,10 +102,24 @@
       "items": {
         "write": "Create and edit work items, comments, files and views"
       },
-      "manage": "Change the project’s settings, states and labels, and delete the project",
+      "manage": "Change the project’s settings, states and labels",
       "access": {
         "grant": "Add members and give roles in the project"
+      },
+      "delete": "Delete the project"
+    },
+    "type": {
+      "request": "Send requests and follow one’s own",
+      "requests": {
+        "read": "Read and comment on every request of the request type where it is given"
       }
     }
+  },
+  "flows_down": "A role is the same everywhere. Where it is given, each permission holds on the kinds of place it is made for, and in everything inside.",
+  "can_in": {
+    "organization": "In the whole organization",
+    "department": "In departments and folders",
+    "type": "In request types",
+    "project": "In projects and lists"
   }
 }

@@ -53,7 +53,8 @@ def project(user_ids):
             (id, user_id): there.tier
             for user_id in active
             for (place_type, id), there in access.held(user_id).items()
-            if place_type == PROJECT
+            # A role reaches every project under the place where it was given; only one with a tier opens it.
+            if place_type == PROJECT and there.tier
         }
         new, lost, changed_here = _switch(ProjectMember, "project", wanted, user_ids)
         _add_to_projects(workspace, new)

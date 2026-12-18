@@ -9,6 +9,7 @@ Access comes from grants alone, and whatever is unknown gives none.
 
 from orgdesk.org.access import scoped
 from orgdesk.org.access.read import (
+    anywhere_in,
     can,
     can_open,
     everything,
@@ -16,14 +17,18 @@ from orgdesk.org.access.read import (
     holders,
     permissions,
     places_with,
+    reached_by,
     readable,
     register_queue_rule,
     roles_at,
+    roles_within,
     tier,
+    types_with,
     visible_issue_ids,
 )
 
 __all__ = [
+    "anywhere_in",
     "can",
     "can_open",
     "everything",
@@ -31,10 +36,13 @@ __all__ = [
     "holders",
     "permissions",
     "places_with",
+    "reached_by",
     "readable",
     "register_queue_rule",
     "roles_at",
+    "roles_within",
     "scoped",
     "tier",
+    "types_with",
     "visible_issue_ids",
 ]

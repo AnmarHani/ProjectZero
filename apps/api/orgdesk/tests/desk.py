@@ -7,9 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 from django.test import Client
+from django.utils import timezone
 
-from orgdesk.org import changes, departments
-from orgdesk.org.models import Person
+from orgdesk.org import audience, changes, departments, grants, roles
+from orgdesk.org.models import Grant, Person
 from orgdesk.req import service, types
 from orgdesk.req.models import Assignment, Request, RequestType
 from orgdesk.tests.give import EVERYONE, give
@@ -69,11 +70,28 @@ def with_steps(*steps):
     return draft(*QUESTIONS) | {"chain": {"steps": list(steps)}}
 
 
+# What the lists of a request type were, and the role on the type that each of them became (design 6.8).
+LISTS = {"requesters": "requester", "resolvers": "resolver", "viewers": "reader"}
+
+
+def set_people(ch, type, requesters=None, resolvers=None, viewers=None):
+    """Each list that is given replaces the grants of its role on the type: one grant for all its lines."""
+    for name, lines in (("requesters", requesters), ("resolvers", resolvers), ("viewers", viewers)):
+        if lines is None:
+            continue
+        role = roles.builtin(LISTS[name])
+        for grant in Grant.objects.filter(revoked_at=None, type=type.id, role=role):
+            ch.affected_users |= audience.members(grant.audience)
+            Grant.objects.filter(id=grant.id).update(revoked_at=timezone.now())
+        if lines:
+            grants.give(ch, role, audience.make(list(lines)), {"type": type.id})
+
+
 def publish(manager, department, name=NAME, form=None, requesters=(EVERYONE,), resolvers=(), viewers=(), **switches):
     with changes.change(manager, "test") as ch:
         type = types.create(ch, department, name, ICON)
         types.save_draft(ch, type, form or draft(*QUESTIONS))
-        types.set_people(ch, type, list(requesters), list(resolvers), list(viewers))
+        set_people(ch, type, requesters, resolvers, viewers)
         types.update(ch, type, **switches)
         types.publish(ch, type)
     return RequestType.objects.get(id=type.id)
@@ -81,15 +99,14 @@ def publish(manager, department, name=NAME, form=None, requesters=(EVERYONE,), r
 
 @pytest.fixture
 def desk(workspace, make_user):
-    """Mona manages IT and Omar resolves its requests. Everyone may ask for a laptop, and Sara does."""
+    """Mona manages IT and Omar resolves the requests for a laptop. Everyone may ask for one, and Sara does."""
     with changes.change(workspace.owner) as ch:
         it = departments.create(ch, code="IT", name_en="IT", name_ar="تقنية المعلومات")
     it.refresh_from_db()
     mona, omar, sara = (
         make_user(f"{name.lower()}@example.com", display_name=name) for name in ("Mona", "Omar", "Sara")
     )
-    give(mona, "department_manager", {"department": it.id})
-    give(omar, "resolver", {"department": it.id})
+    give(mona, "manager", {"department": it.id})
     laptop = publish(mona, it, resolvers=[person(omar)])
     return SimpleNamespace(it=it, mona=mona, omar=omar, sara=sara, laptop=laptop)
 

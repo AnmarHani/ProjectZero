@@ -47,12 +47,12 @@ def person(make_user, department, request):
     """Those who come closest to the queue, one after the other."""
     user = make_user(f"{request.param}@example.com")
     if request.param == "department_manager":
-        give(user, "department_manager", {"department": department.id})
+        give(user, "manager", {"department": department.id})
     elif request.param == "org_admin":
-        give(user, "org_admin", ORG)
+        give(user, "admin", ORG)
     else:
         with changes.change(user, "test") as ch:
-            departments.add_member(ch, department, user)
+            departments.join(ch, department, user)
     client = Client(raise_request_exception=False)
     client.force_login(user)
     client.user = user
@@ -142,7 +142,7 @@ def test_it_is_no_place_for_a_role(person, queue):
 
     def answers(project_id):
         place = {"project": str(project_id)}
-        body = {"role": str(builtin("viewer").id), "audience": [{"kind": "everyone"}], "place": place, "reason": "x"}
+        body = {"role": str(builtin("reader").id), "audience": [{"kind": "everyone"}], "place": place, "reason": "x"}
         query = json.dumps(place)
         return [
             (response.status_code, response.content)

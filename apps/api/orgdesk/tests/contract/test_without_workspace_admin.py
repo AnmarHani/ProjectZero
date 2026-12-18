@@ -63,9 +63,9 @@ class Person:
 
 @pytest.fixture
 def person(make_user, workspace):
-    """`person("member", {"project": id})`, or `person()` for somebody who only works here."""
+    """`person("editor", {"project": id})`, or `person()` for somebody who only works here."""
 
-    def make(role="viewer", place=None):
+    def make(role="reader", place=None):
         user = make_user(f"{uuid.uuid4().hex}@example.com")
         give(user, role, place) if place else give(user, [], ORG)
         assert set(WorkspaceMember.objects.values_list("role", flat=True)) == {15}
@@ -76,17 +76,17 @@ def person(make_user, workspace):
 
 @pytest.fixture
 def manager(person, project):
-    return person("project_manager", {"project": project.id})
+    return person("manager", {"project": project.id})
 
 
 @pytest.fixture
 def member(person, project):
-    return person("member", {"project": project.id})
+    return person("editor", {"project": project.id})
 
 
 @pytest.fixture
 def org_admin(person):
-    return person("org_admin", ORG)
+    return person("admin", ORG)
 
 
 @pytest.fixture
@@ -312,7 +312,7 @@ class TestWorkspaceSettings:
     def test_other_files_are_still_planes(self, member, person, project):
         cover = {**PNG, "entity_type": "PROJECT_COVER", "entity_identifier": str(project.id)}
         member("POST", FILES, cover, 403)
-        person("org_admin", ORG)("POST", FILES, cover, 403)
+        person("admin", ORG)("POST", FILES, cover, 403)
         picture = member("POST", FILES, {**PNG, "entity_type": "USER_AVATAR", "entity_identifier": str(member.user.id)})
         url = f"{FILES}{picture['asset_id']}/"
         member("PATCH", url, {}, 204)

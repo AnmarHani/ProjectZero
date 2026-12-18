@@ -26,7 +26,7 @@ def person(make_user, project):
 
     def sign_in(email):
         user = make_user(email)
-        give(user, "member", {"project": project.id})
+        give(user, "editor", {"project": project.id})
         client = Client()
         client.force_login(user)
 

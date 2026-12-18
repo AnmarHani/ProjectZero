@@ -8,7 +8,7 @@ from django.test import Client
 from orgdesk.core.job_models import Job
 from orgdesk.core.mail_models import Email
 from orgdesk.org import changes, projector
-from orgdesk.req import events, service, types
+from orgdesk.req import events, service
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Assignment, Step
 from orgdesk.req.service import comments, decide, lifecycle
@@ -21,6 +21,7 @@ from orgdesk.tests.desk import (  # noqa: F401
     person,
     publish,
     send,
+    set_people,
     staff,
     step,
     with_steps,
@@ -98,7 +99,7 @@ class TestAPrivateNote:
     def test_is_not_told_while_it_waits_for_approval(self, desk, staff):  # noqa: F811
         """With nothing but the commands. Huda decides now and Adam later, and both manage the department."""
         for name in ("Huda", "Adam"):
-            give(staff[name], "department_manager", {"department": desk.it.id})
+            give(staff[name], "manager", {"department": desk.it.id})
         request = ask_approval(desk, step("one", person(staff["Huda"])), step("two", person(staff["Adam"])))
         others = [desk.sara, desk.omar, *staff.values()]
         before = [everything(user) for user in others]
@@ -123,7 +124,7 @@ class TestAPrivateNote:
         """Huda manages the department and heard of the note. Then she has to approve, because others have left, and
         cannot read it any more. Its email waits for five minutes and would come after that."""
         huda, adam, lina = (staff[name] for name in ("Huda", "Adam", "Lina"))
-        give(huda, "department_manager", {"department": desk.it.id})
+        give(huda, "manager", {"department": desk.it.id})
         request = ask_approval(desk, step("one", person(lina)), step("two", person(adam)))
         say(desk.mona, request, private=True)
         assert "private note" in str(everything(huda)[0]) and "private note" in str(everything(huda)[1])
@@ -145,7 +146,7 @@ class TestEmergencyAccess:
     def test_brings_no_notices(self, desk, taken, lina):  # noqa: F811
         """It is for reading once, for a reason. Omar has the request and left the list of those who resolve them."""
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, resolvers=[person(lina)])
+            set_people(ch, desk.laptop, resolvers=[person(lina)])
         lend(desk.omar, taken.pk)
         before = everything(desk.omar)
         for private in (False, True):
@@ -197,7 +198,7 @@ class TestNobodyCanDecide:
     def test_an_org_admin_is_told_and_learns_nothing_of_the_request(self, desk, staff):  # noqa: F811
         """As when the role was given after the step was blocked. Before it, an org admin would have been asked."""
         request, adam = ask_approval(desk, step("one", person(staff["Huda"]))), staff["Adam"]
-        give(adam, "org_admin", ORG)
+        give(adam, "admin", ORG)
         Notification.objects.all().delete()
         Job.objects.all().delete()
         events.emit("step_blocked", request, desk.sara, step=Step.objects.of(request).get())
@@ -219,7 +220,7 @@ class TestNobodyCanDecide:
 
     def test_the_only_org_admin_asked_for_it(self, desk, staff):  # noqa: F811
         """Otherwise an org admin would decide. So they hear of it although they sent it themselves."""
-        give(desk.sara, "org_admin", ORG)
+        give(desk.sara, "admin", ORG)
         form = with_steps(step("one", person(staff["Huda"])))
         type = publish(desk.mona, desk.it, form=form, resolvers=[person(desk.omar)])
         leave(desk.mona, staff["Huda"])

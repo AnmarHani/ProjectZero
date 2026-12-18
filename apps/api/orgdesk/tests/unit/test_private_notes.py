@@ -8,11 +8,11 @@ from django.utils import timezone
 
 from orgdesk.core.errors import Conflict, NotFound, OdError, Refused
 from orgdesk.org import changes
-from orgdesk.req import detail, events, queues, service, types, visibility
+from orgdesk.req import detail, events, queues, service, visibility
 from orgdesk.req.content import assignee
 from orgdesk.req.models import Assignment, Request, Step
 from orgdesk.req.service import comments, lifecycle
-from orgdesk.tests.desk import as_if, desk, person, send, write  # noqa: F401
+from orgdesk.tests.desk import as_if, desk, person, send, set_people, write  # noqa: F401
 from orgdesk.tests.give import ORG, give, lend
 from plane.db.models import IssueActivity, IssueComment, Notification
 
@@ -48,11 +48,11 @@ def ask(request, user, state, cycle=1):
 
 def put(desk, user, *roles):  # noqa: F811
     if MANAGES in roles:
-        give(user, "department_manager", {"department": desk.it.id})
+        give(user, "manager", {"department": desk.it.id})
     if RESOLVES in roles:
         give(user, "resolver", {"department": desk.it.id})
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(user)])
+            set_people(ch, desk.laptop, resolvers=[person(desk.omar), person(user)])
 
 
 def page(user, request):
@@ -117,12 +117,12 @@ def test_an_approver_of_another_request(desk, sent, lina):  # noqa: F811
 class TestWhoOnlyReads:
     def test_a_listed_viewer(self, desk, sent, lina):  # noqa: F811
         with changes.change(desk.mona, "test") as ch:
-            types.set_people(ch, desk.laptop, viewers=[person(lina)])
+            set_people(ch, desk.laptop, viewers=[person(lina)])
         assert reads(lina, sent) == PUBLIC
 
     @pytest.mark.parametrize("way", ["admins_can_read", "shared_with_admins_at"])
     def test_an_org_admin(self, sent, lina, way):
-        give(lina, "org_admin", ORG)
+        give(lina, "admin", ORG)
         assert reads(lina, as_if(sent, **{way: timezone.now() if way.endswith("at") else True})) == PUBLIC
 
     def test_with_emergency_access(self, desk, sent, lina):  # noqa: F811

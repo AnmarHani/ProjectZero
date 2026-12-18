@@ -276,7 +276,7 @@ def _members(people, projects, rng):
         first = number % len(projects)
         for step in range(min(PROJECTS_EACH, len(projects))):
             chosen[projects[(first + step) % len(projects)].id].append(person)
-    member = roles.builtin("member")
+    member = roles.builtin("editor")
     with changes.automatic():
         for project in projects:
             entries = [{"kind": "person", "id": person.id} for person in chosen[project.id]]

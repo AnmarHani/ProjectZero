@@ -28,11 +28,10 @@ class Decision(NamedTuple):
     write_exempt: bool = False
     # A permission from the catalogue that the caller also needs.
     permission: str | None = None
-    # Keys taken out of the body, and keys set in it, before Plane reads it.
+    # Keys taken out of the body, and keys set in it, before Plane reads it. Of a list, also `list_strip_keys`.
     strip_keys: tuple = ()
-    force_keys: dict | None = None
-    # Keys also taken out when the project is a list.
     list_strip_keys: tuple = ()
+    force_keys: dict | None = None
     audit: str | None = None
     ai_assisted: bool = False
 
@@ -170,9 +169,11 @@ _add(
 _add(
     "project",
     P,
-    {"issues/<uuid:pk>/": "DELETE", "bulk-delete-issues/": "DELETE", "inbox-issues/<uuid:pk>/": "DELETE"},
+    {"issues/<uuid:pk>/": "DELETE", "inbox-issues/<uuid:pk>/": "DELETE"},
     audit="work_item.deleted",
 )
+# Deleting many at once is a Maintainer's: Plane asks for level 20 (design 6.6).
+_add("project", P, {"bulk-delete-issues/": "DELETE"}, permission="project.manage", audit="work_item.deleted")
 
 # plane/app/urls/issue.py
 _add(
@@ -190,13 +191,9 @@ _add(
         "issues/<uuid:issue_id>/sub-issues/": "GET",
         "issues/<uuid:issue_id>/issue-links/": "GET POST",
         "issues/<uuid:issue_id>/issue-links/<uuid:pk>/": "PATCH DELETE",
-        "issues/<uuid:issue_id>/comments/": "POST",
-        "issues/<uuid:issue_id>/comments/<uuid:pk>/": "PATCH DELETE",
         "issues/<uuid:issue_id>/subscribe/": "GET POST DELETE",
         "issues/<uuid:issue_id>/reactions/": "GET POST",
         "issues/<uuid:issue_id>/reactions/<str:reaction_code>/": "DELETE",
-        "comments/<uuid:comment_id>/reactions/": "GET POST",
-        "comments/<uuid:comment_id>/reactions/<str:reaction_code>/": "DELETE",
         "archived-issues/": "GET",
         "issues/<uuid:pk>/archive/": "GET POST DELETE",
         "issues/<uuid:issue_id>/issue-relation/": "GET",
@@ -208,6 +205,19 @@ _add(
         "issues/<uuid:issue_id>/meta/": "GET",
     },
 )
+# A Reader comments (design 5.5): text, mentions and emoji. Plane lets only the author or level 20 change a comment.
+_add(
+    "project",
+    P,
+    {
+        "issues/<uuid:issue_id>/comments/": "POST",
+        "issues/<uuid:issue_id>/comments/<uuid:pk>/": "PATCH DELETE",
+        "comments/<uuid:comment_id>/reactions/": "POST",
+        "comments/<uuid:comment_id>/reactions/<str:reaction_code>/": "DELETE",
+    },
+    write_exempt=True,
+)
+_add("project", P, {"comments/<uuid:comment_id>/reactions/": "GET"})
 # These answer with other work items, not only with what was sent.
 _add(
     "project",
@@ -288,11 +298,12 @@ _add(
     {"projects/<uuid:pk>/": "PATCH"},
     permission="project.manage",
     strip_keys=("network", "guest_view_all_features"),
-    # A list has no cycles and no modules (FR-36.6).
+    # A list has no cycles and no modules (FR-36.6, design 6.6).
     list_strip_keys=("cycle_view", "module_view"),
     audit="project.settings_changed",
 )
-_add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.manage", audit="project.deleted")
+# Only a Manager deletes the project or list (design 6.6).
+_add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.delete", audit="project.deleted")
 _add("project", P, {"archive/": "POST DELETE"}, permission="project.manage")
 _add("project", P, {"project-members/me/": "GET"})
 _add("project", P, {"preferences/member/<uuid:member_id>/": "GET PATCH"}, write_exempt=True)

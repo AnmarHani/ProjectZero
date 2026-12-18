@@ -24,14 +24,11 @@ SPECS = ("FR-04", "FR-12", "FR-13", "FR-16")
 
 # Criterion -> what builds it (design 13). Empty once all are built.
 PENDING = {
-    "FR-04.15": "Structure, TK-410 on: a role holds in every place inside its place",
-    "FR-04.16": "Structure, TK-410 on: the department's default grant of Reader",
     "FR-04.17": "Structure, TK-410 on: the window People and roles",
     "FR-04.18": "Structure, TK-410 on: roles that cannot be given on the organization",
     "FR-04.19": "Structure, TK-410 on: Approver only through a step",
     "FR-04.20": "Structure, TK-410 on: the creator of a project or a list is its Manager",
     "FR-04.21": "Structure, TK-410 on: a Reader may comment and change nothing else",
-    "FR-04.22": "Structure, TK-410 on: the comparison before and after the change of rules",
     "FR-12.9": "M3: conditions on chains and steps",
     "FR-12.14": "M3: the alternative of a step",
     "FR-12.15": "M3: the time target of a step",

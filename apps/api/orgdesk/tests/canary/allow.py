@@ -3,7 +3,8 @@
 _MANAGERS = {"department_manager", "manager_who_approves"}
 # Item key -> the people who may see it. Everybody else must see nothing of it.
 ALLOW = {
-    "item_a": {"member", "viewer", "member_of_both_projects", "project_manager"},
+    # A role on a department holds in everything in it (design 6.1).
+    "item_a": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
     "own_a": {"member"},
     "item_b": {"member_of_another_project", "member_of_both_projects"},
     "own_b": {"member_of_another_project"},
@@ -25,8 +26,8 @@ ALLOW = {
     "note_on_request_by_resolver": _MANAGERS,
     "note_on_request_waiting": {"department_manager"},
     # A custom field: its name, and its value on an item.
-    "field_open": {"member", "viewer", "member_of_both_projects", "project_manager"},
-    "field_limited": {"project_manager"},
+    "field_open": {"member", "viewer", "member_of_both_projects", "project_manager", "manager_of_department_a"},
+    "field_limited": {"project_manager", "manager_of_department_a"},
     "field_department": {"resolver", "resolver_of_another_type", *_MANAGERS},
     "department_a": {"member", "org_admin_no_other_grant", "manager_of_department_a"},
     "department_b": {"member_of_another_project", "org_admin_no_other_grant"},
@@ -59,12 +60,18 @@ ALLOW = {
     "template_private_draft": {"member"},
     "template_shared": {"member", "member_of_another_project"},
     "template_shared_draft": {"member"},
-    "template_in_project": {"member", "viewer", "member_of_both_projects", "project_manager"},
-    "template_in_project_draft": {"member", "project_manager"},
+    "template_in_project": {
+        "member",
+        "viewer",
+        "member_of_both_projects",
+        "project_manager",
+        "manager_of_department_a",
+    },
+    "template_in_project_draft": {"member", "project_manager", "manager_of_department_a"},
     # A run and its rows are its creator's alone (FR-24.52).
     "template_run": {"member"},
     # A schedule is its owner's and the managers' of its project (design 11.14, "Rights").
-    "template_schedule": {"member", "project_manager"},
+    "template_schedule": {"member", "project_manager", "manager_of_department_a"},
     # The name of the template an item was made from: who may see the template and open the item.
     "made_from": {"member"},
 }
@@ -82,8 +89,11 @@ NAMED_THERE = {
         "item_b: project name",
     },
     # FR-04.5: who decides about access to a project knows the teams that have it or get it.
-    ("project_manager", "GET api/od/grants/"): {"team_a: team"},
+    # FR-04.5 and FR-03.1: the places above a project are named with the roles that come from them, as in the tree.
+    ("project_manager", "GET api/od/grants/"): {"team_a: team", "department_a: department"},
     ("project_manager", "POST api/od/grants/"): {"team_a: team", "team_b: team"},
+    # The same for who decides about access to it from its department (design 6.1), who knows the first already.
+    ("manager_of_department_a", "POST api/od/grants/"): {"team_b: team"},
     ("project_manager", "GET api/od/access/explain/"): {"team_a: team"},
     ("project_manager", "GET api/workspaces/<str:slug>/projects/<uuid:project_id>/members/"): {"team_a: team"},
     # FR-03.5: who decides about access or request types anywhere chooses among all teams and departments.

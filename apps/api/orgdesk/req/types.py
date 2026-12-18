@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Request types: a form that is written as a draft and published in numbered versions, and the people it is for.
+"""Request types: a form that is written as a draft and published in numbered versions. Who may send to a type, read
+its requests and resolve them is a matter of roles on the type, its folder and its department (design 6.1).
 
 Each function that changes a type takes the `ch` of an open `changes.change` block. Texts are `{"en": …, "ar": …}`.
 Whether the caller may manage the types of the department is asked by the view.
@@ -10,14 +11,13 @@ from datetime import timedelta
 
 from django.utils import timezone
 
-from orgdesk.core import audit, i18n
+from orgdesk.core import audit
 from orgdesk.core.audit_models import AuditEntry
 from orgdesk.core.errors import Conflict, Invalid
-from orgdesk.core.permissions import DEPARTMENT, DEPT_REQUESTS_RESOLVE
+from orgdesk.core.permissions import DEPT_REQUESTS_RESOLVE, TYPE, TYPE_REQUEST
 from orgdesk.items import fields
-from orgdesk.org import access, audience, placement
-from orgdesk.org.access import reach, usage
-from orgdesk.org.models import AudienceEntry
+from orgdesk.org import access, grants, placement
+from orgdesk.org.access import compare
 from orgdesk.req import chain
 from orgdesk.req.models import RequestType, TypeVersion
 
@@ -26,29 +26,27 @@ State = RequestType.State
 MOST_SECTIONS, MOST_QUESTIONS, MOST_OPTIONS = 20, 100, 50
 LONGEST_TEXT = 255
 
-# Who can request, resolve and view, and where each list is kept.
-LISTS = {"requesters": "requester_audience", "resolvers": "resolver_audience", "viewers": "viewer_audience"}
-
-# `parts` names what changed. Of a list its audience is recorded, of a text nothing.
+# `parts` names what changed. Of a text nothing is recorded.
 audit.register_action("request_type.created", "request_type")
-audit.register_action("request_type.changed", "request_type", keys=("parts", "admins_can_read", *LISTS))
+audit.register_action("request_type.changed", "request_type", keys=("parts", "admins_can_read"))
 audit.register_action("request_type.published", "request_type", keys=("version",))
 audit.register_action("request_type.retired", "request_type")
 audit.register_action("request_type.deleted", "request_type")
 
 
 def create(ch, department, name, icon, folder=None):
-    """A draft without questions and without people."""
+    """A draft without questions. Whoever holds a role on its folder or department has it here too."""
     _check_name(name)
     item_type = fields.create_type(department, name["en"], name["ar"], icon)
     type = RequestType(item_type=item_type, department=department)
     placement.put(type, department.id, folder)
+    placement.touch(ch, {TYPE: type.id})
     _record(ch, "request_type.created", type)
     return type
 
 
 def update(ch, type, *, name=None, icon=None, admins_can_read=None):
-    """What applies at once and is no list. What is not given stays as it is."""
+    """What applies at once. What is not given stays as it is."""
     item_type, parts, before, after = type.item_type, [], {}, {}
     old_name, old_icon = _name(type), item_type.issue_type.logo_props
     if name not in (None, old_name):
@@ -83,20 +81,6 @@ def save_draft(ch, type, draft):
         _save_changed(ch, type, ["draft"])
 
 
-def set_people(ch, type, requesters=None, resolvers=None, viewers=None):
-    """Who is on each list, as entries of an audience. A list that is not given stays as it is."""
-    given = {"requesters": requesters, "resolvers": resolvers, "viewers": viewers}
-    before, after = {}, {}
-    for name, entries in given.items():
-        if entries is None:
-            continue
-        old, new = getattr(type, f"{LISTS[name]}_id"), audience.make(entries) if entries else None
-        if old != (new and new.id):
-            before[name], after[name] = old, new and new.id
-            setattr(type, LISTS[name], new)
-    _save_changed(ch, type, list(after), before, after)
-
-
 def publish(ch, type):
     """Make the draft the next version. A retired type is open again."""
     if problems := _missing(type):
@@ -121,22 +105,29 @@ def retire(ch, type):
 
 
 def delete(ch, type):
-    """The audiences stay, because others may share them."""
+    """Its grants are revoked first, each with its log entry, which the foreign key would not write (design 6.7)."""
     if type.current_version:
         raise Conflict("type_was_published", message_key="request_types.type_was_published")
+    grants.revoke_all(ch, {TYPE: type.id})
     _record(ch, "request_type.deleted", type)
     type.delete()
     fields.delete_type(type.item_type)
 
 
 def resolvers(type):
-    """The IDs of those who resolve its requests. The role makes a person eligible, the list decides."""
-    there = {DEPARTMENT: type.department_id}
-    return audience.members(type.resolver_audience) & access.holders(DEPT_REQUESTS_RESOLVE, there)
+    """The IDs of those who resolve its requests: who holds `dept.requests.resolve` on the type, its folder or its
+    department."""
+    return access.holders(DEPT_REQUESTS_RESOLVE, {TYPE: type.id})
 
 
 def submittable_by(user_id):
-    return RequestType.objects.filter(state=State.PUBLISHED, requester_audience__in=audience.audiences_of(user_id))
+    return RequestType.objects.filter(state=State.PUBLISHED, id__in=access.types_with(user_id, TYPE_REQUEST))
+
+
+@compare.register("requests_to")
+def _compared(user_id):
+    """In any state: a draft or a retired type may be sent to again later."""
+    return [(id, None) for id in access.types_with(user_id, TYPE_REQUEST)]
 
 
 def definition(type):
@@ -238,36 +229,3 @@ def _is_recorded(actor, type):
 
 def _record(ch, action, type, **entry):
     ch.audit(action, target_id=type.id, department_id=type.department_id, **entry)
-
-
-def _lists_with(audiences):
-    """As reach. A place on a list counts before the type is published and before the person has the role, because both
-    may follow."""
-    return {
-        reach.Part(kind, type_id, (DEPARTMENT, department_id))
-        for kind, column in (("resolves", LISTS["resolvers"]), ("views", LISTS["viewers"]))
-        for type_id, department_id in RequestType.objects.filter(**{f"{column}__in": audiences}).values_list(
-            "id", "department_id"
-        )
-    }
-
-
-reach.register_provider("request_types", lambda user_id: _lists_with(audience.audiences_of(user_id)))
-# Who is on a list by name stays there after leaving the team that is on it too.
-reach.register_provider(
-    "request_types_by_name",
-    lambda user_id: _lists_with(AudienceEntry.objects.filter(user=user_id).values("audience")),
-)
-
-
-@usage.register_source
-def _uses(team):
-    """One line for each kind of list in a department. Which types it has is for those who manage them."""
-    for name, column in LISTS.items():
-        types = RequestType.objects.filter(**{f"{column}__entries__team": team})
-        for department_id in types.values_list("department_id", flat=True).distinct():
-            yield {
-                "kind": "request_type",
-                "place": {DEPARTMENT: department_id},
-                "role": i18n.t(f"request_types.team_is_for.{name}"),
-            }
