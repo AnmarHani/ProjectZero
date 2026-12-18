@@ -1,0 +1,16 @@
+# A new Meeting from Plane's New work item window: ticket TK-444
+
+**Numbers.** The highest ticket number in this repository was TK-443, so this is TK-444. If the ticket vault already uses it, renumber it.
+
+| Ticket | What | FR | Needs | Branch |
+|---|---|---|---|---|
+| TK-444 | "Work item \| Meeting" in the New work item window | FR-33.1, FR-33.3, FR-33.5 | TK-440, TK-441 | `feat/tk-444-meeting-window` |
+
+## TK-444: the switch and the block
+
+- The switch "Work item | Meeting" sits beside Plane's project chip (design-ui 8.24). It shows for a new item of a project, not when an item is changed or copied, and not for a request type or a personal task.
+- With "Meeting" the window's title is "New meeting" and the block of TK-441 (start, end, place, join link, participants) appears under the custom fields. The block's inputs move out of `panel-edit.tsx` into one part that both use, so the two never differ.
+- Plane's start date and due date chips follow the block's start and end as the person types, in the person's time zone. The server sets them again from the organization's time zone when it saves the Meeting (FR-33.5).
+- Save checks the block like the custom fields: what is wrong shows under its input and Plane's Save does nothing. After Plane has made the item, `PUT items/{id}/meeting/` makes it a Meeting. If that fails, the toast "The work item was created. Its meeting time was not saved." with "Open", as the custom fields do.
+- A draft has no Meeting: Plane's drafts are another table. "Create more" keeps "Meeting" chosen and empties the block.
+- Patch WM3: `components/issues/issue-modal/provider.tsx` (the block's state and its check and save beside the custom fields') and `form.tsx` (title, switch, block).
