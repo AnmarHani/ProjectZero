@@ -34,7 +34,7 @@ _DIGITS = {**{chr(0x0660 + n): str(n) for n in range(10)}, **{chr(0x06F0 + n): s
 _DECIMAL_SIGNS = {".", "\u066b"}
 _QUOTES = {'"', "\u201c", "\u201d", "\u201e"}
 _COMMAS = {",", "\u060c"}
-_WRITTEN_DATE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})(?![\d\w])")
+_WRITTEN_DATE = r"([0-9]{4})-([0-9]{1,2})-([0-9]{1,2})(?![\d\w])"
 _INVISIBLE = {"\u200e", "\u200f", "\u061c", "\u200b", "\ufeff", "\u2066", "\u2067", "\u2068", "\u2069"}
 # Two-character signs first, so that `<=` is not read as `<` then `=`.
 _SIGNS = {
@@ -205,7 +205,7 @@ def _ref(source, at, dialect):
 
 def _date(source, at):
     """A date written out, `2027-03-01`, or None when the digits are not one."""
-    found = _WRITTEN_DATE.match("".join(_DIGITS.get(char, char) for char in source[at : at + 12]))
+    found = re.match(_WRITTEN_DATE, "".join(_DIGITS.get(char, char) for char in source[at : at + 12]))
     if not found:
         return None
     year, month, day = (int(part) for part in found.groups())

@@ -8,6 +8,7 @@ for every dialect the language has.
 
 import random
 import re
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -16,8 +17,10 @@ import pytest
 
 from orgdesk.items import formula
 from orgdesk.items.formula import Env, FieldInput, FieldTable, FormulaError, Result, check, evaluate, kinds
+from orgdesk.items.formula.check import TemplateNames, Variable
 from orgdesk.items.formula.functions import DIALECTS, FUNCTIONS
 from orgdesk.items.formula.parser import depth, parse, size
+from orgdesk.items.formula.problems import LIMITS, TEMPLATE
 
 pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-19.7")]
 
@@ -41,6 +44,12 @@ ENV = Env(
         "n": "x" * 9_000,
     },
     children={("field", "h"): [Decimal("1E+13")] * 50},
+    start=date(2027, 1, 10),
+    variables={"launch": date(9999, 12, 31), "weeks": Decimal("99999999999999")},
+    dates={("item", "1.due"): date(1, 1, 1)},
+)
+NAMES = TemplateNames(
+    [Variable("launch", "Launch", kinds.T_DATE), Variable("weeks", "Weeks", kinds.T_NUMBER)], items=[1], cycles=["c1"]
 )
 PIECES = [
     *FUNCTIONS,
@@ -48,6 +57,8 @@ PIECES = [
     *["0", "1", "9999999999999", "0.5", "٣", "TRUE", "FALSE", '"days"', '"months"', '"next"', '"a"', '""'],
     *["{Budget}", "{USD}", "{Hours}", "{Kickoff}", "{Done}", "{Notes}", "{Due date}", "{Priority}", "{#b}", "{x"],
     *["}", "{{", '"', "#", "__import__", "os.system", "eval", ";", "\n"],
+    *["{{launch}}", "{{weeks}}", "{{#1.due}}", "{{#2.start}}", "{{c1.end}}", "{{x}}", "}}", "TODAY", "START"],
+    *[" 2 weeks", " 3 working days", " 1 month", " 80 years", "2027-02-30", "2028-02-29", " 1.5 d", " أيام", "wd"],
 ]
 
 
@@ -56,14 +67,15 @@ def test_random_input_gives_a_result_or_a_problem_and_nothing_else(dialect):
     picker = random.Random(306)
     for _ in range(4_000):
         source = "".join(picker.choice(PIECES) for _ in range(picker.randint(0, 24)))
-        checked = check(source, TABLE, dialect=dialect)
+        checked = check(source, TABLE, dialect=dialect, names=NAMES)
         assert checked.ok == (not checked.problems)
         for problem in checked.problems:
             assert 0 <= problem.start <= problem.end <= max(len(source), 1)
             assert problem.message("en") and problem.message("ar")
         if checked.ok:
-            assert size(checked.tree) <= formula.MAX_NODES and depth(checked.tree) <= formula.MAX_DEPTH
-            result = evaluate(checked.tree, checked.type, ENV)
+            limits = LIMITS[dialect]
+            assert size(checked.tree) <= limits.nodes and depth(checked.tree) <= limits.depth
+            result = evaluate(checked.tree, checked.type, replace(ENV, dialect=dialect))
             assert isinstance(result, Result)
             assert result.value is not None or result.error in ("", *formula.values.CODES)
 
@@ -81,10 +93,21 @@ def test_random_input_gives_a_result_or_a_problem_and_nothing_else(dialect):
     ],
 )
 def test_limits_hold_without_running_out_of_stack(dialect, source, code):
+    # A template rule is held to shorter limits, and its texts say so (design 11.14).
+    limits = LIMITS[dialect]
+    code = limits.code("too_long" if len(source) > limits.length else code)
     with pytest.raises(FormulaError) as stopped:
         parse(source, dialect)
     assert stopped.value.problem.code == code
     assert [problem.code for problem in check(source, TABLE, dialect=dialect).problems] == [code]
+
+
+def test_template_rules_hit_their_own_limits():
+    assert [p.code for p in check("TODAY + " + "1 + " * 150 + "1", dialect=TEMPLATE).problems] == ["rule_too_long"]
+    assert [p.code for p in check("TODAY" + " + 1" * 60, dialect=TEMPLATE).problems] == ["rule_too_many_parts"]
+    assert [p.code for p in check("(" * 13 + "TODAY" + ")" * 13, dialect=TEMPLATE).problems] == ["rule_too_deep"]
+    assert check("TODAY" + " + 1" * 58, dialect=TEMPLATE).ok
+    assert check("(" * 11 + "TODAY" + ")" * 11, dialect=TEMPLATE).ok
 
 
 def test_long_sums_stay_flat_under_the_depth_limit():
