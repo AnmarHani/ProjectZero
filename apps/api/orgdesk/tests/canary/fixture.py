@@ -115,6 +115,7 @@ def build_canary():
         ids.assignment, ids.later_assignment = assignments
         (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
         ids.template, ids.template_shared, ids.template_in_project = templates
+        ids.template_version = 1
     return canary
 
 
@@ -177,8 +178,8 @@ def _templates(canary):
 
     def payload(key, what):
         mark = partial(canary.mark, key)
-        item = {"n": 1, "name": mark(f"{what} work item"), "description": mark(f"{what} description")}
-        variable = {"key": "who", "type": "text", "label": {"en": mark(f"{what} variable"), "ar": ""}}
+        item = {"n": 1, "title": mark(f"{what} work item"), "description_html": mark(f"{what} description")}
+        variable = {"key": "who", "type": "text", "name": {"en": mark(f"{what} variable"), "ar": ""}}
         empty = {"links": [], "cycles": [], "modules": [], "project": None}
         return {"format": 1, "kind": "work_item", "variables": [variable], "items": [item], **empty}
 

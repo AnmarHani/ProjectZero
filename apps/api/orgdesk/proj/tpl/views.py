@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""The addresses that list, make, change, share, duplicate and delete templates (design 11.14, "Endpoints")."""
+"""The addresses that list, make, change, share, duplicate, publish, restore and delete templates (design 11.14,
+"Endpoints")."""
 
+import copy
 import json
 import uuid
 
 from django.db import transaction
-from django.db.models import Case, F, IntegerField, Prefetch, Q, Value, When
+from django.db.models import Case, F, IntegerField, Max, Prefetch, Q, Value, When
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
@@ -17,18 +19,18 @@ from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, changes
 from orgdesk.org.models import Department, ProjectPlace, Team
 from orgdesk.org.views.grants import Entry
-from orgdesk.proj.template_models import Template, TemplatePlace
-from orgdesk.proj.tpl import sharing
+from orgdesk.proj.template_models import Template, TemplatePlace, TemplateVersion
+from orgdesk.proj.tpl import payload, sharing
 
 PAGE = 50
 # A draft is at most this many bytes of JSON (design 11.14, limits).
-MOST_BYTES = 1_000_000
+MOST_BYTES = payload.MOST_BYTES
 
 
 def empty_payload(kind):
     """Format 1 with nothing in it yet."""
     return {
-        "format": 1,
+        "format": payload.FORMAT,
         "kind": kind,
         "variables": [],
         "items": [],
@@ -386,3 +388,93 @@ class DuplicateView(OdAPIView):
             draft=payload,
         )
         return _answer(request, template.id, status=201)
+
+
+class PublishView(OdAPIView):
+    """`POST templates/{id}/publish/`: the draft becomes the next version, once nothing in it needs a correction. A
+    version is never changed afterwards, so what was made from it can always be traced to what it said."""
+
+    access_rule = "signed_in"
+
+    def post(self, request, template_id):
+        user, locale = request.user, i18n.current_locale()
+        with transaction.atomic():
+            template = _changeable(user.id, template_id)
+            if template.draft is None:
+                raise Conflict("nothing_to_publish", message_key="templates.nothing_to_publish")
+            if problems := payload.validate(template.draft, template.kind):
+                raise Invalid(
+                    "template_has_problems",
+                    {"problems": [problem.as_json(locale) for problem in problems]},
+                    message_key="templates.template_has_problems",
+                )
+            last = template.versions.aggregate(last=Max("number"))["last"] or 0
+            version = TemplateVersion.objects.create(
+                template=template,
+                number=last + 1,
+                format=payload.FORMAT,
+                payload=template.draft,
+                counts=payload.counts(template.draft),
+                published_by=user,
+            )
+            template.current_version = version
+            template.draft = None
+            template.draft_rev += 1
+            template.save(update_fields=["current_version", "draft", "draft_rev", "updated_at"])
+        return Response({"version": {"number": version.number, "published_at": version.published_at}}, status=201)
+
+
+class VersionsView(OdAPIView):
+    """`GET templates/{id}/versions/`, newest first, for whoever may change the template and so restore one."""
+
+    access_rule = "signed_in"
+
+    def get(self, request, template_id):
+        user_id = request.user.id
+        template = sharing.get_for(user_id, template_id)
+        if not sharing.can_change(user_id, template):
+            raise NotFound()
+        versions = template.versions.select_related("published_by").order_by("-number")
+        return Response(
+            {
+                "results": [
+                    {
+                        "number": version.number,
+                        "published_at": version.published_at,
+                        "published_by": version.published_by
+                        and {"id": version.published_by.id, "display_name": version.published_by.display_name},
+                        "counts": version.counts,
+                        "current": version.id == template.current_version_id,
+                    }
+                    for version in versions
+                ]
+            }
+        )
+
+
+class Restore(serializers.Serializer):
+    # Given, it guards a draft that someone else saved since the editor read it.
+    draft_rev = serializers.IntegerField(required=False, min_value=0)
+
+
+class RestoreView(OdAPIView):
+    """`POST templates/{id}/versions/{n}/restore/`: an earlier version becomes the draft, to be published again."""
+
+    access_rule = "signed_in"
+
+    def post(self, request, template_id, version):
+        values = _checked(Restore, request.data)
+        with transaction.atomic():
+            template = _changeable(request.user.id, template_id)
+            found = template.versions.filter(number=version).first()
+            if found is None:
+                raise NotFound()
+            if "draft_rev" in values and values["draft_rev"] != template.draft_rev:
+                raise Conflict("stale_draft", {"draft_rev": template.draft_rev}, message_key="templates.stale_draft")
+            try:
+                template.draft = payload.upgrade(copy.deepcopy(found.payload))
+            except payload.NewerFormat:
+                raise Conflict("newer_format", message_key="templates.problem.newer_format") from None
+            template.draft_rev += 1
+            template.save(update_fields=["draft", "draft_rev", "updated_at"])
+        return _answer(request, template_id)

@@ -64,6 +64,7 @@ PARAMETERS = {
     "dashboard_id": "dashboard",
     "card_id": "card",
     "template_id": "template",
+    "version": "template_version",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }

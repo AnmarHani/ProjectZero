@@ -420,3 +420,154 @@ def test_a_team_that_has_templates_says_so(org):
     template = made(org, "Sara")
     shared(org, "Sara", template, [team(org)])
     assert [use["kind"] for use in usage.uses_of(org.networks)] == ["template"]
+
+
+def onboarding(draft):
+    """The example of design 11.14: a work item with two sub-items, a person who is asked for and a date counted
+    from the first day."""
+    variables = [
+        {"key": "employee", "type": "text", "name": {"en": "Employee", "ar": "الموظف"}, "required": True},
+        {"key": "first_day", "type": "date", "name": {"en": "First day", "ar": "أول يوم عمل"}},
+        {"key": "buddy", "type": "person", "name": {"en": "Buddy", "ar": "الزميل المرافق"}},
+        {"key": "laptop", "type": "yes_no", "name": {"en": "Needs a laptop", "ar": "يحتاج إلى حاسوب"}, "default": True},
+    ]
+    items = [
+        {"n": 1, "title": "Onboard {{employee}}", "start": "{{first_day}} - 1 week", "due": "{{first_day}} + 1 month"},
+        {"n": 2, "parent": 1, "title": "Order a laptop", "due": "{{first_day}} - 5 working days"},
+        {
+            "n": 3,
+            "parent": 1,
+            "title": "Walk {{employee}} through",
+            "assignees": [{"var": "buddy"}],
+            "due": "{{#2.due}}",
+        },
+    ]
+    items[1]["only_when"] = {"var": "laptop", "is": True}
+    return draft | {"variables": variables, "items": items, "links": [{"from": 2, "to": 3, "type": "FS"}]}
+
+
+def drafted(org, person, template, draft):
+    found = org.call[person](
+        "PATCH", f"templates/{template['id']}/", {"draft": draft, "draft_rev": template["draft_rev"]}
+    )
+    assert found.status_code == 200, found.json()
+    return found.json()
+
+
+def test_publishing_makes_the_draft_the_next_version(org):
+    template = drafted(org, "Sara", made(org, "Sara"), onboarding(made(org, "Sara")["draft"]))
+    shared(org, "Sara", template, [team(org)])
+    one = f"templates/{template['id']}/"
+    assert status(org, "Lina", "POST", f"{one}publish/") == 403
+    assert status(org, "Zaid", "POST", f"{one}publish/") == 404
+    published = org.call["Sara"]("POST", f"{one}publish/")
+    assert published.status_code == 201
+    assert list(published.json()) == ["version"] and published.json()["version"]["number"] == 1
+    found = org.call["Sara"]("GET", one).json()
+    assert found["version"]["number"] == 1 and found["has_draft"] is False and found["draft"] is None
+    assert found["draft_rev"] == template["draft_rev"] + 1
+    assert found["payload"] == template["draft"]
+    assert found["counts"] == {"variables": 4, "items": 3, "links": 1, "cycles": 0, "modules": 0}
+    # Whoever it is shared with may now use it.
+    assert org.call["Lina"]("GET", one).json()["can"]["use"] is True
+    # Until the draft changes again there is nothing new to publish.
+    assert refusal(org.call["Sara"]("POST", f"{one}publish/")) == (409, "nothing_to_publish")
+    assert TemplateVersion.objects.filter(template=template["id"]).count() == 1
+    # Nothing is recorded for a template's content.
+    assert not AuditEntry.objects.filter(action__startswith="template.").exclude(action="template.shared").exists()
+
+
+def test_a_draft_with_problems_is_not_published_and_each_says_where_it_is(org):
+    draft = onboarding(made(org, "Sara")["draft"])
+    draft["items"][0]["title"] = "Onboard {{employe}}"
+    draft["items"][1]["due"] = "{{#3.start}}"
+    draft["items"][2]["start"] = "{{#2.due}} + 1"
+    draft["items"][2]["due"] = "{{first_day}} +"
+    draft["links"].append({"from": 2, "to": 9, "type": "FS"})
+    template = drafted(org, "Sara", made(org, "Sara"), draft)
+    found = org.call["Sara"]("POST", f"templates/{template['id']}/publish/")
+    assert refusal(found) == (422, "template_has_problems")
+    problems = found.json()["details"]["problems"]
+    by_place = {problem["at"]: problem for problem in problems}
+    assert by_place["items.0.title"]["code"] == "unknown_variable"
+    assert by_place["items.0.title"]["message"] == "The variable employe is not in this template."
+    assert by_place["links.1"]["message"] == "Work item 9 is not in this template."
+    # A problem inside a rule says which characters it covers.
+    assert {"from", "to"} <= set(by_place["items.2.due"])
+    assert by_place["items.1.due"]["message"] == "Work items 2 and 3 take their dates from each other."
+    assert org.call["Sara"]("GET", f"templates/{template['id']}/").json()["version"] is None
+
+
+def test_an_earlier_version_can_be_restored_as_the_draft(org):
+    template = made(org, "Sara")
+    one = f"templates/{template['id']}/"
+    first = onboarding(template["draft"])
+    template = drafted(org, "Sara", template, first)
+    org.call["Sara"]("POST", f"{one}publish/")
+    second = first | {"items": first["items"][:1], "links": []}
+    template = drafted(org, "Sara", org.call["Sara"]("GET", one).json(), second)
+    org.call["Sara"]("POST", f"{one}publish/")
+    shared(org, "Sara", template, [team(org)])
+    versions = org.call["Sara"]("GET", f"{one}versions/").json()["results"]
+    assert [(row["number"], row["current"], row["counts"]["items"]) for row in versions] == [
+        (2, True, 1),
+        (1, False, 3),
+    ]
+    assert versions[0]["published_by"] == {"id": str(org.Sara.id), "display_name": "Sara"}
+    # Only who may change it may see its older versions and restore one.
+    assert status(org, "Lina", "GET", f"{one}versions/") == 404
+    assert status(org, "Lina", "POST", f"{one}versions/1/restore/") == 403
+    assert status(org, "Zaid", "POST", f"{one}versions/1/restore/") == 404
+    assert status(org, "Sara", "POST", f"{one}versions/7/restore/") == 404
+    rev = org.call["Sara"]("GET", one).json()["draft_rev"]
+    stale = org.call["Sara"]("POST", f"{one}versions/1/restore/", {"draft_rev": rev - 1})
+    assert refusal(stale) == (409, "stale_draft")
+    restored = org.call["Sara"]("POST", f"{one}versions/1/restore/", {"draft_rev": rev}).json()
+    assert restored["draft"] == first and restored["draft_rev"] == rev + 1
+    # The version the others use stays the last one published.
+    assert restored["version"]["number"] == 2 and restored["payload"] == second
+    assert org.call["Sara"]("POST", f"{one}publish/").json()["version"]["number"] == 3
+
+
+def rule(org, body, person="Sara"):
+    found = org.call[person]("POST", "templates/rules/check/", body)
+    assert found.status_code == 200, found.json()
+    return found.json()
+
+
+def test_a_rule_is_checked_as_it_is_typed(org):
+    variables = [{"key": "launch", "type": "date", "name": {"en": "Launch", "ar": "الإطلاق"}}]
+    sample = {"today": "2026-12-17", "values": {"launch": "2027-01-31"}}
+    found = rule(org, {"rule": "{{launch}} - 2 weeks", "variables": variables, "sample": sample})
+    assert found == {
+        "ok": True,
+        "sentence": "2 weeks before Launch.",
+        "canonical": "{{launch}} - 2 weeks",
+        "result": "2027-01-17",
+        "depends_on": [{"kind": "var", "id": "launch"}],
+        "errors": [],
+    }
+    # Arabic digits and words are read, and the rule is stored in its one written form.
+    found = rule(org, {"rule": "{{launch}} + ١ أسبوع", "variables": variables, "sample": sample})
+    assert found["canonical"] == "{{launch}} + 1 week" and found["result"] == "2027-02-07"
+    # Read from a work item's date, it has a result only when the sample gives that date.
+    found = rule(org, {"rule": "{{#2.due}} + 1", "items": [1, 2], "cycles": [{"n": 1, "name": "Sprint"}]})
+    assert found["ok"] is True and found["result"] is None and found["depends_on"] == [{"kind": "item", "id": "2.due"}]
+    found = rule(org, {"rule": "{{#2.due}} + 1", "items": [2], "sample": {"dates": {"#2.due": "2027-01-04"}}})
+    assert found["result"] == "2027-01-05"
+
+
+def test_a_wrong_rule_says_where_and_why(org):
+    found = rule(org, {"rule": "{{nope}} + 1 week"})
+    assert found["ok"] is False and found["sentence"] is None and found["result"] is None
+    assert [set(error) for error in found["errors"]] == [{"from", "to", "code", "message"}]
+    assert found["errors"][0]["from"] == 0
+    # A field's rule may give a number; a date rule may not.
+    number = [{"key": "budget", "type": "number"}]
+    assert rule(org, {"rule": "{{budget}} * 2", "variables": number})["ok"] is False
+    found = rule(
+        org, {"rule": "{{budget}} * 2", "variables": number, "wants": "any", "sample": {"values": {"budget": 5}}}
+    )
+    assert found["ok"] is True and found["result"] == "10"
+    bad = org.call["Sara"]("POST", "templates/rules/check/", {"variables": [{"key": "Bad Key", "type": "date"}]})
+    assert bad.status_code == 400
