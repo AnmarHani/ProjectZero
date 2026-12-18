@@ -1,0 +1,19 @@
+{
+  "export": "Export PDF",
+  "preparing": "Preparing PDF…",
+  "download": "Download PDF",
+  "size": {
+    "label": "Page size",
+    "A4": "A4",
+    "LETTER": "Letter"
+  },
+  "orientation": {
+    "label": "Orientation",
+    "landscape": "Landscape",
+    "portrait": "Portrait"
+  },
+  "not_made": "The PDF could not be made",
+  "try_again": "Try again in a minute.",
+  "try_it": "Dashboard to export",
+  "try_it_hint": "Paste the ID of a dashboard you can open to try “Export PDF”."
+}

@@ -1,0 +1,19 @@
+{
+  "export": "تصدير PDF",
+  "preparing": "جارٍ تجهيز ملف PDF…",
+  "download": "تنزيل ملف PDF",
+  "size": {
+    "label": "حجم الصفحة",
+    "A4": "A4",
+    "LETTER": "Letter"
+  },
+  "orientation": {
+    "label": "الاتجاه",
+    "landscape": "أفقي",
+    "portrait": "عمودي"
+  },
+  "not_made": "تعذّر إنشاء ملف PDF",
+  "try_again": "حاول مرة أخرى بعد دقيقة.",
+  "try_it": "لوحة المعلومات المراد تصديرها",
+  "try_it_hint": "الصق معرّف لوحة معلومات يمكنك فتحها لتجربة «تصدير PDF»."
+}

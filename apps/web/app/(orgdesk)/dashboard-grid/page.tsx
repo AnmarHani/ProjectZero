@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
+import { Input } from "@makeplane/propel/components/input";
 import { Menu, MenuContent, MenuTrigger } from "@makeplane/propel/components/menu";
 import { Switch } from "@makeplane/propel/components/switch";
 import { AddOutline, DashboardsOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
@@ -20,6 +21,9 @@ import { place } from "@/orgdesk/dashboards/grid/layout";
 import type { TGridWidget } from "@/orgdesk/dashboards/grid/layout";
 import { OrgdeskMoveItems, useCanArrange } from "@/orgdesk/dashboards/grid/move-menu";
 import { OrgdeskWidgetHeader } from "@/orgdesk/dashboards/grid/widget-header";
+import { OrgdeskExportPdf } from "@/orgdesk/dashboards/export-pdf/export-pdf";
+
+const AN_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NUMBER = { w: 2, h: 1 };
 const CHART = { w: 3, h: 2 };
@@ -128,6 +132,8 @@ export default function DashboardGridPage() {
   const [widgets, setWidgets] = useState(FEW);
   const [canEdit, setCanEdit] = useState(true);
   const [count, setCount] = useState(0);
+  // "Export PDF" needs a real dashboard until the dashboard page (TK-302) mounts it.
+  const [dashboardId, setDashboardId] = useState("");
   const title = t("od-dashboard-grid:example.title");
   const renderWidget = useCallback((id: string) => <Example id={id} />, []);
 
@@ -170,6 +176,19 @@ export default function DashboardGridPage() {
                 label={t("od-dashboard-grid:example.add")}
                 onClick={() => setWidgets(add)}
               />
+              <div className="w-40">
+                <Input
+                  size="md"
+                  type="text"
+                  dir="ltr"
+                  aria-label={t("od-dashboard-pdf:try_it")}
+                  title={t("od-dashboard-pdf:try_it_hint")}
+                  placeholder={t("od-dashboard-pdf:try_it")}
+                  value={dashboardId}
+                  onChange={(event) => setDashboardId(event.target.value.trim())}
+                />
+              </div>
+              {AN_ID.test(dashboardId) && <OrgdeskExportPdf dashboardId={dashboardId} name={title} />}
             </Header.RightItem>
           </Header>
         }
