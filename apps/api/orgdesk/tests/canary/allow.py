@@ -74,6 +74,11 @@ NAMED_THERE = {
     # FR-04.8: an org admin knows the name of every project. Without it nobody could replace its last manager.
     ("org_admin_no_other_grant", "GET api/od/places/"): {"item_a: project name", "item_b: project name"},
     ("org_admin_no_other_grant", "GET api/od/overview/"): {"item_a: project name", "item_b: project name"},
+    # Design 11.12: a booked meeting may be sent to any project the person may name, as `GET api/od/places/` shows them.
+    ("org_admin_no_other_grant", "GET api/od/settings/meetings/calendly/event-types/"): {
+        "item_a: project name",
+        "item_b: project name",
+    },
     # FR-04.5: who decides about access to a project knows the teams that have it or get it.
     ("project_manager", "GET api/od/grants/"): {"team_a: team"},
     ("project_manager", "POST api/od/grants/"): {"team_a: team", "team_b: team"},

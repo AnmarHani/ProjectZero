@@ -301,6 +301,9 @@ COUNT_ROUTES = {
     ("org_admin_no_other_grant", "PATCH api/workspaces/<str:slug>/members/<uuid:pk>/"): _WHO_HAS_ACCESS,
     ("org_admin_no_other_grant", "GET api/od/places/"): "FR-04.8: an org admin knows the name of every project",
     ("org_admin_no_other_grant", "GET api/od/overview/"): "FR-04.8: how many tasks and members every project has",
+    ("org_admin_no_other_grant", "GET api/od/settings/meetings/calendly/event-types/"): (
+        "Design 11.12: booked meetings may go to any project the person may name, so its name is offered"
+    ),
     ("org_admin_no_other_grant", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,
     ("org_admin_no_other_grant", "DELETE api/od/teams/<uuid:team_id>/"): _USES_OF_A_TEAM,
     ("manager_of_department_a", "GET api/od/teams/<uuid:team_id>/usage/"): _USES_OF_A_TEAM,

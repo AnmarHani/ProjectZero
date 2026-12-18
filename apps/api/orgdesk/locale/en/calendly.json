@@ -8,5 +8,10 @@
   "other_organization": "This token belongs to another Calendly organization. Disconnect first, then connect the new one.",
   "not_connected": "Calendly is not connected.",
   "unreadable": "The saved token can no longer be read. Enter it again.",
-  "test_passed": "It works. Calendly answered as {name}, and the token can read the event types and meetings of the whole organization."
+  "test_passed": "It works. Calendly answered as {name}, and the token can read the event types and meetings of the whole organization.",
+  "unknown_event_type": "Calendly has no such event type. Read the list again.",
+  "linked_title": "Calendly meetings now arrive in {project}.",
+  "linked_text": "{admin} linked the event type \"{type}\". Each booking becomes a Meeting in this project, with the names and email addresses of the people who booked.",
+  "unlinked_title": "Calendly meetings no longer arrive in {project}.",
+  "unlinked_text": "{admin} removed the link of the event type \"{type}\". Meetings already here stay and can be changed here."
 }

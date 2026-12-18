@@ -16,7 +16,8 @@ from django.utils import timezone
 
 from orgdesk.core import audit, i18n, secrets
 from orgdesk.core.errors import Conflict, Invalid
-from orgdesk.items.calendly import client
+from orgdesk.items.calendly import client, links
+from orgdesk.items.calendly_models import CalendlyLink
 from plane.license.models import InstanceConfiguration
 
 TOKEN = "CALENDLY_TOKEN"
@@ -92,14 +93,16 @@ def connect(actor, token):
 
 
 def disconnect(actor):
-    """Deletes the token and the other keys. Meetings already created stay in their projects."""
+    """Deletes the token, the other keys and every link in one transaction. Meetings already created stay in their
+    projects, and the managers of those projects are told that no more arrive."""
     with transaction.atomic():
         stored = _locked_organization()
-        if not stored and not secrets.is_set(TOKEN):
+        if not stored and not secrets.is_set(TOKEN) and not CalendlyLink.objects.exists():
             return
         secrets.write({ORGANIZATION: "", ACCOUNT: "", CONNECTED_AT: "", STATUS: ""})
         # `DEPENDENT` deletes the token with the organization. This is for a token stored without one.
         InstanceConfiguration.objects.filter(key=TOKEN).exclude(value="").update(value="")
+        links.remove_all(actor)
         audit.record("calendly.disconnected", actor=actor, before={"calendly_organization": stored or None})
 
 

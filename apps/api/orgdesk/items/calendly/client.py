@@ -25,6 +25,8 @@ LARGEST_ANSWER = 2 * 1024 * 1024
 LONGEST_WAIT = 60
 # The largest page that Calendly is assumed to give (design 11.12, "Not verified").
 PAGE = 100
+# 5,000 event types. An organization with more is not one this was made for.
+MOST_PAGES = 50
 
 # In debug mode httpx writes every address with its parameters to the log.
 for _name in ("httpx", "httpcore"):
@@ -34,6 +36,9 @@ for _name in ("httpx", "httpcore"):
 _UUID = r"[0-9A-Za-z-]{1,64}"
 _URIS = {kind: re.compile(rf"{re.escape(HOST)}/{kind}/{_UUID}") for kind in ("users", "organizations", "event_types")}
 _SCOPE = re.compile(r"[a-z_]{1,40}:[a-z_]{1,40}")
+# A page token is sent back as a parameter, never as part of an address.
+_PAGE_TOKEN = re.compile(r"[0-9A-Za-z_=-]{1,500}")
+EVENT_TYPE_KINDS = ("solo", "group")
 
 # For tests, which put a fake Calendly here. Nothing else sets it.
 transport = None
@@ -76,6 +81,25 @@ class Calendly:
     def can_read_events(self, organization):
         """Asks for one meeting of the whole organization."""
         self._get("/scheduled_events", {"organization": uri(organization, "organizations"), "count": 1})
+
+    def event_types(self, organization):
+        """Every event type of the organization, deleted ones too: `{uri, name, owner, kind, active, deleted}`.
+
+        A row whose URI is not one of Calendly's is left out, not followed."""
+        params = {"organization": uri(organization, "organizations"), "count": PAGE}
+        found = {}
+        for _ in range(MOST_PAGES):
+            body = self._get("/event_types", params)
+            rows, token = _page(body)
+            for row in rows:
+                try:
+                    found.setdefault(uri(row.get("uri"), "event_types"), row)
+                except CalendlyError:
+                    continue
+            if not token:
+                break
+            params = {**params, "page_token": token}
+        return [_event_type(address, row) for address, row in found.items()]
 
     def _get(self, path, params=None):
         for _ in range(3):
@@ -153,6 +177,30 @@ def _refusal(status, body):
         raise CalendlyError("not_org_admin", status)
     if status != 200 or not isinstance(body, dict):
         raise CalendlyError("no_answer", status)
+
+
+def _page(body):
+    """The rows of a list and the token of the next page, if there is one."""
+    rows = body.get("collection")
+    pagination = body.get("pagination")
+    if not isinstance(rows, list) or not isinstance(pagination or {}, dict):
+        raise CalendlyError("no_answer")
+    token = (pagination or {}).get("next_page_token")
+    if token is not None and not (isinstance(token, str) and _PAGE_TOKEN.fullmatch(token)):
+        raise CalendlyError("no_answer")
+    return [row for row in rows if isinstance(row, dict)], token
+
+
+def _event_type(address, row):
+    profile = row.get("profile") if isinstance(row.get("profile"), dict) else {}
+    return {
+        "uri": address,
+        "name": _text(row.get("name")),
+        "owner": _text(profile.get("name")),
+        "kind": row.get("kind") if row.get("kind") in EVENT_TYPE_KINDS else "",
+        "active": row.get("active") is True,
+        "deleted": bool(row.get("deleted_at")),
+    }
 
 
 def _text(value):

@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from orgdesk.core.i18n import locale_of
 from orgdesk.core.permissions import ORG_MEETINGS_MANAGE
 from orgdesk.core.views import OdAPIView
-from orgdesk.items.calendly import connection
+from orgdesk.items.calendly import connection, event_types
 
 
 class TokenRequest(serializers.Serializer):
@@ -42,3 +42,26 @@ class CalendlyTestView(OdAPIView):
 
     def post(self, request):
         return Response(connection.test(locale_of(request.user)))
+
+
+class EventTypesView(OdAPIView):
+    access_rule = ORG_MEETINGS_MANAGE
+
+    def get(self, request):
+        return Response(event_types.listed(request.user))
+
+
+class LinkRequest(serializers.Serializer):
+    event_type = serializers.CharField(max_length=300)
+    # None removes the link.
+    project = serializers.UUIDField(allow_null=True)
+
+
+class LinkView(OdAPIView):
+    access_rule = ORG_MEETINGS_MANAGE
+
+    def put(self, request):
+        body = LinkRequest(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        return Response(event_types.link(request.user, data["event_type"], data["project"]))
