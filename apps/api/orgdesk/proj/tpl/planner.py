@@ -29,11 +29,14 @@ from orgdesk.org import access
 from orgdesk.org.models import ProjectPlace
 from orgdesk.proj.tpl import answers, payload
 from plane.db.models import DEFAULT_STATES, Cycle, EstimatePoint, Label, Project, ProjectMember, State, WorkspaceMember
+from plane.db.models.estimate import EstimateType
 from plane.db.models.user import User
 
 ASSIGNABLE = 15
 # Plane has no group for blocked work yet (FR-37.1), so a new project keeps such a state among the started ones.
 NEW_GROUPS = {"blocked": "started"}
+# Plane's kinds of estimate; the first is Plane's own default.
+ESTIMATE_TYPES = tuple(EstimateType.values)
 
 
 class NewPlace(NamedTuple):
@@ -185,6 +188,23 @@ def new_states(source):
     ]
 
 
+def new_estimate(source):
+    """The estimate a new project gets from its template, or None: a name, Plane's type and its points, each point
+    once, in their order."""
+    if not isinstance(source, dict):
+        return None
+    points, seen = [], set()
+    for point in source.get("points") or []:
+        value = str(point).strip()[:255]
+        if value and value.lower() not in seen:
+            seen.add(value.lower())
+            points.append(value)
+    if not points:
+        return None
+    kind = source.get("type") if source.get("type") in ESTIMATE_TYPES else ESTIMATE_TYPES[0]
+    return {"name": (str(source.get("name") or "").strip() or "Estimate")[:255], "type": kind, "points": points}
+
+
 @dataclass
 class Row:
     """What one row of a run gives: the day it starts and the answers by key."""
@@ -244,6 +264,7 @@ class _Planner:
         # A new list leaves out the cycles and modules of its template.
         self.in_list = False
         self.new_states = None
+        self.new_points = {}
 
     def problem(self, at, code, /, **params):
         params = {key: answers.as_json(value) for key, value in params.items()}
@@ -559,7 +580,11 @@ class _Planner:
             "states": source.get("states") or [],
             "labels": source.get("labels") or [],
             "views": source.get("views") or [],
+            "estimate": new_estimate(source.get("estimate")),
         }
+        # The new project's estimate gives the points that its work items may take.
+        points = (self.result.project["estimate"] or {}).get("points", [])
+        self.new_points = {value.lower(): SimpleNamespace(id=None, value=value) for value in points}
         people = {lead} if lead else set()
         for variable_key, variable in self.variables.items():
             if variable.get("type") == "person" and self.values.get(variable_key):
@@ -647,11 +672,12 @@ class _Planner:
         if not wanted:
             return None
         value = str(wanted.get("value", "")).strip()
-        point = self.target.points.get(value.lower())
+        points = self.target.points if self.target.project is not None else self.new_points
+        point = points.get(value.lower())
         if point is None:
             self.leave_out(f"{at}.estimate", value, "estimate_missing")
             return None
-        return {"id": str(point.id), "value": point.value}
+        return {"id": point.id and str(point.id), "value": point.value}
 
     def custom_fields(self, at, wanted):
         found = {}

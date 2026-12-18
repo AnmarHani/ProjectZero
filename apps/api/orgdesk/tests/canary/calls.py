@@ -232,6 +232,7 @@ BODIES = {
     "POST api/od/templates/from/": [
         {"source": {"kind": "work_item", "id": "{issue}"}, "people_as_variables": True, "name": {"en": ""}},
         {"source": {"kind": "cycle", "id": "{cycle}"}, "name": {"en": ""}},
+        {"source": {"kind": "project", "id": "{project}"}, "people_as_variables": True, "name": {"en": ""}},
     ],
     "POST api/od/made-from/read/": [
         {

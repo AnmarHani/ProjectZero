@@ -1390,7 +1390,6 @@ def test_saving_needs_the_right_to_add_work_items_and_a_source_one_can_open(org)
     for person in ("Dana", "Adam"):
         assert refusal(saved(org, person, source)) == (404, "not_found")
     assert refusal(saved(org, "Sara", {"kind": "work_item", "id": str(uuid.uuid4())})) == (404, "not_found")
-    assert refusal(saved(org, "Omar", {"kind": "project", "id": str(org.intranet.id)})) == (409, "not_available_yet")
     assert refusal(saved(org, "Sara", source, name={"en": " ", "ar": ""})) == (422, "invalid_template")
     assert Template.objects.count() == 0
 

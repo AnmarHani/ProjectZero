@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
-"""Saving a work item or a cycle as a template (FR-24.41 to FR-24.46; design 11.14, "Saving something as a
+"""Saving a work item, a cycle or a project as a template (FR-24.41 to FR-24.46; design 11.14, "Saving something as a
 template").
 
 What is read is read through the eyes of the person saving: the items they may open and the fields they may see. Then
@@ -9,6 +9,11 @@ or becomes a person variable with the option `people_as_variables`. Values of fi
 person, file and relation fields, are left out with no option. A relation stays when both its ends are saved. Dates
 become distances from the earliest start date among what is saved. Comments, files, links, history and item numbers
 are never read. The answer counts what was read and left out.
+
+A project keeps its states, labels, estimate, modules, cycles, views and feature switches. Its members, client,
+budget, rates, time entries, intake items, pages, archived and draft items are not read; the lead and the leads of
+modules are left out or become person variables. A view keeps its name, filters and display, but a filter that names
+something by its ID (a person, or a state or label of this project) is cleared.
 """
 
 import re
@@ -20,17 +25,33 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from orgdesk.core import audit, i18n
-from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
-from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE
+from orgdesk.core.errors import Invalid, NotFound, Refused
+from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE, PROJECT_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.items import field_access, second_names, values
 from orgdesk.items.field_models import FieldRole, ItemType
 from orgdesk.items.formula import kinds
 from orgdesk.org import access
+from orgdesk.org.models import ProjectPlace
 from orgdesk.proj.template_models import Template, TemplateVersion
 from orgdesk.proj.tpl import payload as payloads
 from orgdesk.proj.tpl import views
-from plane.db.models import Cycle, CycleIssue, Issue, IssueAssignee, IssueLabel, IssueRelation
+from plane.db.models import (
+    Cycle,
+    CycleIssue,
+    EstimatePoint,
+    Issue,
+    IssueAssignee,
+    IssueLabel,
+    IssueRelation,
+    IssueView,
+    Label,
+    Module,
+    ModuleIssue,
+    Project,
+    ProjectMember,
+    State,
+)
 
 audit.register_action("template.saved_from", "template", keys=("source_kind", "items"))
 
@@ -59,9 +80,23 @@ _TAGS = "|".join(re.escape(tag) for tag in IN_DESCRIPTIONS)
 IN_DESCRIPTION = re.compile(rf"<({_TAGS})\b[^>]*?(?:/>|>(?:(?:(?!<\1\b).)*?</\1\s*>)?)", re.S | re.I)
 # What looks like a variable in a title or a description stays as typed: a space goes between the two braces.
 BRACES = re.compile(r"\{\{")
+# Plane's switch of a project for each feature of a template.
+FEATURES = {
+    "cycles": "cycle_view",
+    "modules": "module_view",
+    "views": "issue_views_view",
+    "pages": "page_view",
+    "intake": "intake_view",
+    "time_tracking": "is_time_tracking_enabled",
+}
+# A value of a view's filter that names something by its ID: a person, or a state, label, cycle or module of the
+# project, which a new project does not have.
+AN_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
 # The order of the list of what was left out.
 LEFT_OUT = (
     "assignees",
+    "leads",
+    "members",
     "mentions",
     "pictures",
     "embedded_items",
@@ -70,17 +105,20 @@ LEFT_OUT = (
     "restricted_values",
     "people_files_relations",
     "deeper_items",
+    "view_filters",
+    "over_limits",
 )
 
 
 def from_source(user_id, kind, id, *, people_as_variables=False):
-    """`(content, left_out, project, title)` for a work item and its sub-items, or a cycle and its work items.
+    """`(content, left_out, project, title)` for a work item and its sub-items, a cycle and its work items, or a
+    project with what it holds.
 
-    A source the person cannot open does not exist for them (404); one they may open but not add work items next to is
-    refused (403, FR-24.41). A project is saved once Project templates can be used.
+    A source the person cannot open does not exist for them (404); one they may open but not add work items next to,
+    or a project they do not manage, is refused (403, FR-24.41).
     """
     if kind == Template.Kind.PROJECT:
-        raise Conflict("not_available_yet", message_key="templates.project_save_later")
+        return _from_project(user_id, id, people_as_variables)
     left_out = Counter()
     if kind == Template.Kind.WORK_ITEM:
         top = _items().filter(id=id).select_related("project").first()
@@ -98,8 +136,65 @@ def from_source(user_id, kind, id, *, people_as_variables=False):
     items = _with_sub_items(user_id, top, left_out) if cycle is None else _in_cycle(user_id, cycle)
     if len(items) > payloads.MOST_ITEMS:
         raise Invalid("too_many_items", {"limit": payloads.MOST_ITEMS}, message_key="templates.too_many_to_save")
-    content = _Writer(user_id, project, items, cycle, people_as_variables, left_out).write(kind)
+    content = _Writer(user_id, project, items, [cycle] if cycle else [], people_as_variables, left_out).write(kind)
     return content, left_out, project, title
+
+
+def _from_project(user_id, id, people_as_variables):
+    project = Project.objects.filter(id=id, id__in=access.readable(user_id)[0]).first()
+    if project is None:
+        raise NotFound()
+    if not access.can(user_id, PROJECT_MANAGE, {PROJECT: project.id}):
+        raise Refused("cannot_save_as_template", message_key="templates.cannot_save_as_template")
+    left_out = Counter()
+    items = _in_project(user_id, project, left_out)
+    if len(items) > payloads.MOST_ITEMS:
+        raise Invalid("too_many_items", {"limit": payloads.MOST_ITEMS}, message_key="templates.too_many_to_save")
+    place = ProjectPlace.objects.filter(project=project).first()
+    kind = place.kind if place else ProjectPlace.Kind.PROJECT
+    cycles, modules = [], []
+    if kind == ProjectPlace.Kind.PROJECT:
+        # A list holds no cycles and no modules (FR-24.66).
+        cycles = _first(Cycle.objects.filter(project=project, archived_at=None), "cycles", left_out, "start_date")
+        modules = _first(Module.objects.filter(project=project, archived_at=None), "modules", left_out, "sort_order")
+    writer = _Writer(user_id, project, items, cycles, people_as_variables, left_out, modules=modules)
+    content = writer.write(Template.Kind.PROJECT, kind_of_project=kind)
+    others = ProjectMember.objects.filter(project=project, is_active=True, member__is_active=True)
+    left_out["members"] += others.exclude(member_id=user_id).count()
+    return content, left_out, project, project.name
+
+
+def _first(rows, name, left_out, order):
+    """The first rows up to the most a template holds; the others are counted as over the limits."""
+    left_out["over_limits"] += max(rows.count() - payloads.MOST[name], 0)
+    return list(rows.order_by(order, "created_at")[: payloads.MOST[name]])
+
+
+def _in_project(user_id, project, left_out):
+    """The work items of the project that the person may open, parents first, as deep as a template goes. A sub-item
+    whose parent they may not open starts a tree of its own. Archived and draft items are not read."""
+    ids = list(Issue.issue_objects.filter(project=project).values_list("id", flat=True))
+    seen = access.visible_issue_ids(user_id, ids) if ids else set()
+    items = list(_items().filter(id__in=seen).order_by("sort_order", "created_at"))
+    parent = {item.id: item.parent_id for item in items}
+    depth = {}
+
+    def level(id):
+        if id not in depth:
+            above = parent[id]
+            depth[id] = 1 if above not in parent else level(above) + 1
+        return depth[id]
+
+    for item in items:
+        # Iteratively from the top, so that a deep tree does not go past Python's limit of calls.
+        chain = [item.id]
+        while parent[chain[-1]] in parent and parent[chain[-1]] not in depth:
+            chain.append(parent[chain[-1]])
+        for one in reversed(chain):
+            level(one)
+    kept = [item for item in items if depth[item.id] <= payloads.MOST_LEVELS]
+    left_out["deeper_items"] += len(items) - len(kept)
+    return _parents_first(kept)
 
 
 def as_list(left_out, locale):
@@ -167,28 +262,49 @@ def _parents_first(items):
 
 
 class _Writer:
-    def __init__(self, user_id, project, items, cycle, people_as_variables, left_out):
-        self.user_id, self.project, self.items, self.cycle = user_id, project, items, cycle
+    def __init__(self, user_id, project, items, cycles, people_as_variables, left_out, *, modules=()):
+        self.user_id, self.project, self.items = user_id, project, items
+        self.cycles, self.modules = list(cycles), list(modules)
         self.people_as_variables, self.left_out = people_as_variables, left_out
         self.numbers = {item.id: n for n, item in enumerate(items, start=1)}
         self.people = {}
+        ids = list(self.numbers)
+        cycle_numbers = {cycle.id: n for n, cycle in enumerate(self.cycles, start=1)}
+        module_numbers = {module.id: n for n, module in enumerate(self.modules, start=1)}
+        self.cycle_of, self.modules_of = {}, {}
+        if ids and cycle_numbers:
+            for row in CycleIssue.objects.filter(issue_id__in=ids, cycle_id__in=list(cycle_numbers)).order_by(
+                "created_at"
+            ):
+                self.cycle_of.setdefault(row.issue_id, cycle_numbers[row.cycle_id])
+        if ids and module_numbers:
+            rows = ModuleIssue.objects.filter(issue_id__in=ids, module_id__in=list(module_numbers)).order_by(
+                "created_at"
+            )
+            for row in rows:
+                self.modules_of.setdefault(row.issue_id, []).append(module_numbers[row.module_id])
         starts = [item.start_date for item in items if item.start_date]
         days = [day for item in items for day in (item.start_date, item.target_date) if day]
-        for day, among in ((cycle and cycle.start_date, starts), (cycle and cycle.end_date, days)):
-            if day:
-                among.append(day.date())
+        for start, end in [(one.start_date, one.end_date) for one in self.cycles] + [
+            (one.start_date, one.target_date) for one in self.modules
+        ]:
+            if start:
+                starts.append(_day(start))
+            days += [_day(day) for day in (start, end) if day]
         # The earliest start date; with none, the earliest date of all, so that the distances between dates stay.
         self.anchor = min(starts or days, default=None)
 
-    def write(self, kind):
+    def write(self, kind, *, kind_of_project=None):
         content = views.empty_payload(kind)
         ids = list(self.numbers)
         labels, assignees = _labels_of(ids), _assignees_of(ids)
         self.types = _types_of({item.type_id for item in self.items if item.type_id})
         kept_fields, refused = self._fields()
         stored = values.read(ids, [*kept_fields, *refused]) if ids and (kept_fields or refused) else {}
-        if self.cycle:
-            content["cycles"] = [self._cycle()]
+        content["cycles"] = [self._cycle(cycle, n) for n, cycle in enumerate(self.cycles, start=1)]
+        content["modules"] = [self._module(module, n) for n, module in enumerate(self.modules, start=1)]
+        if kind == Template.Kind.PROJECT:
+            content["project"] = self._project(kind_of_project)
         # A value of a relation field is counted only when the person may open the item it names: otherwise the count
         # would tell of an item that they may not open.
         named = []
@@ -215,22 +331,129 @@ class _Writer:
     def _rule(self, day):
         if day is None or self.anchor is None:
             return None
-        if hasattr(day, "date"):
-            day = day.date()
-        distance = (day - self.anchor).days
+        distance = (_day(day) - self.anchor).days
         if distance == 0:
             return "START"
         return f"START + {distance}" if distance > 0 else f"START - {-distance}"
 
-    def _cycle(self):
-        cycle = self.cycle
-        row = {"n": 1, "name": _text(cycle.name)[: payloads.TEXT_LENGTH]}
+    def _cycle(self, cycle, n):
+        row = {"n": n, "name": _text(cycle.name)[: payloads.TEXT_LENGTH]}
         if cycle.description:
             row["description"] = _text(cycle.description)[: payloads.LONG_TEXT_LENGTH]
         for part, day in (("start", cycle.start_date), ("end", cycle.end_date)):
             if rule := self._rule(day):
                 row[part] = rule
         return row
+
+    def _module(self, module, n):
+        row = {"n": n, "name": _text(module.name)[: payloads.TEXT_LENGTH]}
+        if module.description:
+            row["description"] = _text(module.description)[: payloads.LONG_TEXT_LENGTH]
+        for part, day in (("start", module.start_date), ("due", module.target_date)):
+            if rule := self._rule(day):
+                row[part] = rule
+        if module.status in payloads.MODULE_STATUSES:
+            row["status"] = module.status
+        if lead := self._lead(module.lead_id):
+            row["lead"] = lead
+        return row
+
+    def _lead(self, person_id):
+        """A lead becomes a person variable with the option, and is otherwise left out (FR-24.42, FR-24.43)."""
+        if person_id is None:
+            return None
+        if self.people_as_variables:
+            return {"var": self._person(str(person_id))}
+        self.left_out["leads"] += 1
+        return None
+
+    def _project(self, kind):
+        project = self.project
+        found = {"name": _text(project.name)[: payloads.TEXT_LENGTH], "kind": kind}
+        if project.description:
+            found["description"] = _text(project.description)[: payloads.LONG_TEXT_LENGTH]
+        if lead := self._lead(project.project_lead_id):
+            found["lead"] = lead
+        found["features"] = {key: bool(getattr(project, name)) for key, name in FEATURES.items()}
+        found["states"] = self._states()
+        found["labels"] = self._labels()
+        found["views"] = self._views()
+        if project.estimate_id:
+            points = EstimatePoint.objects.filter(estimate_id=project.estimate_id).order_by("key")
+            values_ = [point.value[: payloads.TEXT_LENGTH] for point in points]
+            estimate = project.estimate
+            found["estimate"] = {
+                "name": estimate.name[: payloads.TEXT_LENGTH],
+                "type": estimate.type,
+                "points": values_,
+            }
+        return found
+
+    def _states(self):
+        rows = State.objects.filter(project=self.project, is_triage=False).exclude(group="triage")
+        states = list(_first(rows, "states", self.left_out, "sequence"))
+        arabic = second_names.read("state", [state.id for state in states])
+        found = []
+        for state in states:
+            row = {"name": state.name[: payloads.TEXT_LENGTH], "group": state.group}
+            if arabic.get(state.id):
+                row["name_ar"] = arabic[state.id][: payloads.TEXT_LENGTH]
+            if state.color and re.fullmatch(payloads.COLOR, state.color):
+                row["color"] = state.color
+            if state.default:
+                row["default"] = True
+            found.append(row)
+        return found
+
+    def _labels(self):
+        labels = _first(Label.objects.filter(project=self.project), "labels", self.left_out, "sort_order")
+        arabic = second_names.read("label", [label.id for label in labels])
+        found = []
+        for label in labels:
+            row = {"name": label.name[: payloads.TEXT_LENGTH]}
+            if arabic.get(label.id):
+                row["name_ar"] = arabic[label.id][: payloads.TEXT_LENGTH]
+            if label.color and re.fullmatch(payloads.COLOR, label.color):
+                row["color"] = label.color
+            found.append(row)
+        return found
+
+    def _views(self):
+        """The project's views that the person sees: those shared in the project, and their own private ones."""
+        mine = Q(access=1) | Q(owned_by_id=self.user_id)
+        found = []
+        for view in _first(IssueView.objects.filter(mine, project=self.project), "views", self.left_out, "sort_order"):
+            row = {"name": _text(view.name)[: payloads.TEXT_LENGTH]}
+            if view.description:
+                row["description"] = _text(view.description)[: payloads.LONG_TEXT_LENGTH]
+            for part in ("filters", "rich_filters"):
+                if isinstance(getattr(view, part), dict):
+                    row[part] = self._without_ids(getattr(view, part))
+            for part in ("display_filters", "display_properties"):
+                if isinstance(getattr(view, part), dict):
+                    row[part] = getattr(view, part)
+            found.append(row)
+        return found
+
+    def _without_ids(self, node):
+        """A filter, with every condition that names something by its ID taken out and counted. Plane's older filters
+        keep the key with no value; a condition in a tree of filters goes."""
+        if isinstance(node, list):
+            return [one for one in (self._without_ids(one) for one in node) if one]
+        if not isinstance(node, dict):
+            return node
+        kept = {}
+        for key, value in node.items():
+            if key.lower() in ("and", "or", "not"):
+                if inner := self._without_ids(value):
+                    kept[key] = inner
+            elif value is not None and AN_ID.search(str(value)):
+                self.left_out["view_filters"] += 1
+                if isinstance(value, list):
+                    kept[key] = None
+            else:
+                kept[key] = value
+        return kept
 
     def _item(self, item, labels, assignees):
         row = {"n": self.numbers[item.id], "title": _text(item.name)[: payloads.TITLE_LENGTH]}
@@ -255,8 +478,10 @@ class _Writer:
             row["assignees"] = [{"var": self._person(person)} for person in assignees]
         elif assignees:
             self.left_out["assignees"] += len(assignees)
-        if self.cycle:
-            row["cycle"] = 1
+        if item.id in self.cycle_of:
+            row["cycle"] = self.cycle_of[item.id]
+        if item.id in self.modules_of:
+            row["modules"] = self.modules_of[item.id]
         return row
 
     def _person(self, person_id):
@@ -312,6 +537,10 @@ def _text(value):
     return BRACES.sub("{ {", value or "")
 
 
+def _day(value):
+    return value.date() if hasattr(value, "date") else value
+
+
 def _labels_of(ids):
     found = {}
     rows = list(IssueLabel.objects.filter(issue_id__in=ids, label__deleted_at=None).select_related("label"))
@@ -356,7 +585,8 @@ class SaveAs(serializers.Serializer):
 
 class SaveAsView(OdAPIView):
     """`POST templates/from/`: a private template, published as version 1, of what the person can see of a work item
-    and its sub-items, or of a cycle and its work items. With `?preview=1` what it would hold, and nothing is saved."""
+    and its sub-items, of a cycle and its work items, or of a project. With `?preview=1` what it would hold, and
+    nothing is saved."""
 
     access_rule = "signed_in"
 
@@ -364,6 +594,9 @@ class SaveAsView(OdAPIView):
         user, locale = request.user, i18n.current_locale()
         asked = views._checked(SaveAs, request.data)
         kind = asked["source"]["kind"]
+        if kind == Template.Kind.PROJECT and asked["for_schedule"]:
+            # A schedule makes work in a project; it does not make projects.
+            raise views._invalid({"for_schedule": "not_for_projects"})
         content, left_out, project, title = from_source(
             user.id, kind, asked["source"]["id"], people_as_variables=asked["people_as_variables"]
         )

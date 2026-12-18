@@ -3,6 +3,8 @@
 
 """A Project template makes a new project or list in each row (FR-24.1, FR-24.66, design 11.14)."""
 
+from datetime import UTC, date, datetime
+
 import pytest
 
 from orgdesk.core.audit_models import AuditEntry
@@ -12,8 +14,23 @@ from orgdesk.org import access
 from orgdesk.org.models import ProjectPlace
 from orgdesk.proj.template_models import MadeFrom
 from orgdesk.proj.tpl import runs
-from orgdesk.tests.contract.test_templates_api import drafted, made, new, org, refusal, shared
-from plane.db.models import Cycle, CycleIssue, Issue, IssueView, Label, Module, ModuleIssue, Project, State
+from orgdesk.proj.template_models import Template
+from orgdesk.tests.contract.test_templates_api import drafted, made, new, org, portal, refusal, saved, shared
+from orgdesk.tests.give import give
+from plane.db.models import (
+    Cycle,
+    CycleIssue,
+    Estimate,
+    EstimatePoint,
+    Issue,
+    IssueView,
+    Label,
+    Module,
+    ModuleIssue,
+    Project,
+    ProjectMember,
+    State,
+)
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-24.1")]
 
@@ -204,3 +221,156 @@ def test_taking_the_run_back_deletes_the_new_projects_nobody_changed(org):
     assert not Project.objects.filter(identifier="MOVE").exists()
     assert Project.objects.filter(identifier="MOVE2").exists()
     assert not MadeFrom.objects.filter(project__identifier="MOVE").exists()
+
+
+def intranet_to_save(org):
+    """Intranet as Omar manages it: the work items of the portal, a state with an Arabic name, a cycle, a module that
+    Lina leads, a shared view that filters by a person and by a state, Omar's own view and Sara's, and an estimate."""
+    it = portal(org)
+    project = org.intranet
+    doing = it.top.state
+    second_names.put(doing, "قيد العمل")
+    sprint = Cycle.objects.create(
+        name="Sprint 1",
+        project=project,
+        owned_by=org.Omar,
+        start_date=datetime(2027, 2, 26, tzinfo=UTC),
+        end_date=datetime(2027, 3, 11, tzinfo=UTC),
+    )
+    CycleIssue.objects.create(cycle=sprint, issue=it.design, project=project, workspace=project.workspace)
+    phase = Module.objects.create(
+        name="Phase 1",
+        project=project,
+        lead=org.Lina,
+        status="in-progress",
+        start_date=date(2027, 3, 1),
+        target_date=date(2027, 3, 20),
+    )
+    ModuleIssue.objects.create(module=phase, issue=it.top, project=project, workspace=project.workspace)
+    shared_view = {
+        "filters": {"priority": ["high"], "assignees": [str(org.Lina.id)]},
+        "rich_filters": {"and": [{"priority__in": "high"}, {"state_id__in": str(doing.id)}]},
+        "display_filters": {"layout": "list"},
+    }
+    IssueView.objects.create(
+        name="Open", project=project, workspace=project.workspace, access=1, owned_by=org.Sara, **shared_view
+    )
+    for person, name in ((org.Omar, "Mine"), (org.Sara, "Sara's own")):
+        IssueView.objects.create(name=name, project=project, workspace=project.workspace, access=0, owned_by=person)
+    size = Estimate.objects.create(name="Size", type="points", project=project)
+    points = [
+        EstimatePoint.objects.create(estimate=size, key=key, value=v, project=project) for key, v in enumerate("123")
+    ]
+    it.build.estimate_point = points[1]
+    it.build.save()
+    Project.objects.filter(id=project.id).update(
+        estimate=size, project_lead=org.Lina, cycle_view=True, module_view=True, issue_views_view=True
+    )
+    return it
+
+
+def test_a_project_is_saved_with_what_it_holds_and_nobody_by_name(org):
+    intranet_to_save(org)
+    source = {"kind": "project", "id": str(org.intranet.id)}
+    look = saved(org, "Omar", source, preview=True)
+    assert look.status_code == 200, look.json()
+    assert look.json()["counts"] == {"variables": 0, "items": 4, "links": 2, "cycles": 1, "modules": 1}
+    members = ProjectMember.objects.filter(project=org.intranet, is_active=True).exclude(member=org.Omar).count()
+    assert members >= 2
+    assert {one["what"]: one["count"] for one in look.json()["left_out"]} == {
+        "assignees": 3,
+        "leads": 2,
+        "members": members,
+        "mentions": 1,
+        "pictures": 1,
+        "restricted_values": 1,
+        "people_files_relations": 1,
+        "view_filters": 2,
+    }
+    assert Template.objects.count() == 0
+
+    found = saved(org, "Omar", source)
+    assert found.status_code == 201, found.json()
+    assert (found.json()["kind"], found.json()["name"]["label"]) == ("project", "Intranet")
+    payload = found.json()["payload"]
+    assert payload["variables"] == []
+    project = payload["project"]
+    assert {key: project[key] for key in ("name", "kind", "features")} == {
+        "name": "Intranet",
+        "kind": "project",
+        "features": {
+            "cycles": True,
+            "modules": True,
+            "views": True,
+            "pages": True,
+            "intake": False,
+            "time_tracking": False,
+        },
+    }
+    assert "lead" not in project
+    # A color that is not of six digits is left out, and the project's states keep their Arabic names.
+    assert {"name": "Doing", "name_ar": "قيد العمل", "group": "started"} in project["states"]
+    assert project["labels"] == [{"name": "Web", "color": "#336699"}]
+    # Sara's private view stays hers; what names a person or a state of this project is cleared.
+    assert [view["name"] for view in project["views"]] == ["Open", "Mine"]
+    shared_view = project["views"][0]
+    assert shared_view["filters"] == {"priority": ["high"], "assignees": None}
+    assert shared_view["rich_filters"] == {"and": [{"priority__in": "high"}]}
+    assert shared_view["display_filters"] == {"layout": "list"}
+    assert project["estimate"] == {"name": "Size", "type": "points", "points": ["1", "2", "3"]}
+    # Dates count from the cycle's start, the earliest of all.
+    assert payload["cycles"] == [{"n": 1, "name": "Sprint 1", "start": "START", "end": "START + 13"}]
+    assert payload["modules"] == [
+        {"n": 1, "name": "Phase 1", "start": "START + 3", "due": "START + 22", "status": "in-progress"}
+    ]
+    top, design, build, outside = payload["items"]
+    assert (top["title"], top["start"], top["modules"], "cycle" in top) == (
+        "Launch the { {portal}}",
+        "START + 3",
+        [1],
+        False,
+    )
+    assert (design["parent"], design["cycle"]) == (1, 1)
+    assert build["estimate"] == {"value": "2"}
+    assert outside["title"] == "Old site" and "parent" not in outside
+    assert payload["links"] == [{"from": 2, "to": 3, "type": "FS"}, {"from": 1, "to": 4, "type": "relates_to"}]
+    row_ = Template.objects.get(id=found.json()["id"])
+    assert (row_.source_kind, row_.source_project_id) == ("project", org.intranet.id)
+
+    # With people as variables, the leads become variables too.
+    leads = saved(org, "Omar", source, preview=True, people_as_variables=True).json()["left_out"]
+    assert "leads" not in [one["what"] for one in leads] and "assignees" not in [one["what"] for one in leads]
+
+
+def test_a_saved_project_makes_a_new_one_with_its_estimate(org):
+    intranet_to_save(org)
+    template = saved(org, "Omar", {"kind": "project", "id": str(org.intranet.id)}, name={"en": "Site project"})
+    assert template.status_code == 201, template.json()
+    give(org.Omar, "department_manager", {"department": org.it.id})
+    found = run_of(
+        org,
+        template.json(),
+        [{"start": "2027-06-01", "project": {"name": "New site", "identifier": "SITE"}}],
+        person="Omar",
+    )
+    assert found.status_code == 201, found.json()
+    assert found.json()["instances"][0]["state"] == "done", found.json()
+    project = Project.objects.get(identifier="SITE")
+    points = list(
+        EstimatePoint.objects.filter(estimate=project.estimate).order_by("key").values_list("value", flat=True)
+    )
+    assert (project.estimate.name, project.estimate.type, points) == ("Size", "points", ["1", "2", "3"])
+    build = Issue.issue_objects.get(project=project, name="Build pages")
+    assert build.estimate_point.estimate_id == project.estimate_id and build.estimate_point.value == "2"
+    assert Module.objects.get(project=project).name == "Phase 1"
+    assert Cycle.objects.get(project=project).name == "Sprint 1"
+    assert set(IssueView.objects.filter(project=project).values_list("name", flat=True)) == {"Open", "Mine"}
+
+
+def test_saving_a_project_needs_its_manager_and_no_schedule(org):
+    source = {"kind": "project", "id": str(org.intranet.id)}
+    assert refusal(saved(org, "Sara", source, preview=True)) == (403, "cannot_save_as_template")
+    for person in ("Dana", "Huda", "Zaid"):
+        assert refusal(saved(org, person, source)) == (404, "not_found")
+    assert refusal(saved(org, "Omar", source, for_schedule=True)) == (422, "invalid_template")
+    assert Template.objects.count() == 0

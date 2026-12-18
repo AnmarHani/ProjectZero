@@ -38,6 +38,8 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import (
     Cycle,
     CycleIssue,
+    Estimate,
+    EstimatePoint,
     FileAsset,
     Issue,
     IssueActivity,
@@ -360,6 +362,15 @@ def _new_project(creator, place, plan):
     except projects.NotMade as refused:
         message = i18n.t("templates.run_error.not_written", i18n.locale_of(creator))
         raise Failed("project_not_made", "project", message) from refused
+    if estimate := new.get("estimate"):
+        # As Plane's estimate settings make one: its points numbered from 0, in their order.
+        made = Estimate.objects.create(project=project, name=estimate["name"], type=estimate["type"], last_used=True)
+        EstimatePoint.objects.bulk_create(
+            EstimatePoint(project=project, workspace=project.workspace, estimate=made, key=key, value=value)
+            for key, value in enumerate(estimate["points"])
+        )
+        project.estimate = made
+        project.save(update_fields=["estimate"])
     seen = set()
     for label in new["labels"]:
         name = (label.get("name") or "").strip()
