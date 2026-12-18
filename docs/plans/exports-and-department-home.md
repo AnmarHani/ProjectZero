@@ -12,7 +12,7 @@ Asked for by the owner on 2026-12-18: dashboards as PDF, lists and work item tab
 | TK-432 | A dashboard as PDF: the server address | FR-20.12, FR-20.18, FR-20.19 | TK-431; numbers from TK-301 | `feat/tk-432-dashboard-pdf` |
 | TK-433 | "Export PDF" button for the dashboard page | FR-20.12, FR-20.19 | TK-432; mounted by TK-302 | `feat/tk-433-dashboard-pdf-button` |
 | TK-434 | A list or view as Excel or CSV: the server address | FR-28.2, FR-28.4 to FR-28.8 | nothing | `feat/tk-434-excel-export` |
-| TK-435 | "Export" in the work item headers | FR-28.2, FR-28.5, FR-28.7 | TK-434 | `feat/tk-435-excel-export-button` |
+| TK-435 | "Export" in the work item headers | FR-28.2, FR-28.5, FR-28.7 | TK-434 | `feat/tk-435-export-menu` |
 | TK-436 | Department home: the server | FR-39 | owner's yes on FR-39 | `feat/tk-436-department-home` |
 | TK-437 | Department home: the page and the sidebar | FR-39 | TK-436 | `feat/tk-437-department-home-page` |
 
@@ -37,9 +37,9 @@ Asked for by the owner on 2026-12-18: dashboards as PDF, lists and work item tab
 
 ## TK-433: "Export PDF" button
 
-`apps/web/orgdesk/dashboards/export-pdf/`: the button with its menu (A4 or Letter, landscape or portrait, kept in local storage), the service that fetches the file and starts the download, the busy state and the error toast. Words in the `dashboards` catalogue in English and Arabic.
+`apps/web/orgdesk/dashboards/export-pdf/`: the button with its menu (A4 or Letter, landscape or portrait, kept in local storage), the service that fetches the file and starts the download, the busy state and the error toast. Words in a catalogue of its own, `dashboard-pdf`, in English and Arabic.
 
-- It is not mounted yet: the dashboard page is TK-302. Until then the grid test page shows it, so it can be tried.
+- It is not mounted yet: the dashboard page is TK-302. Until then the grid test page has a box for a dashboard's ID and shows the button beside it, so it can be tried.
 - **Done when:** the type check passes and the button downloads a file from the test page against a local server.
 
 ## TK-434: A list or view as Excel or CSV, the server address
@@ -53,7 +53,7 @@ Asked for by the owner on 2026-12-18: dashboards as PDF, lists and work item tab
 
 ## TK-435: "Export" in the work item headers
 
-`apps/web/orgdesk/exports/`: the button with the menu "Excel (.xlsx)" and "CSV", the service, and a hook that reads the current query and switched-on display properties from Plane's issue store of the page's kind. Patches W29 and WX1 to WX4 mount it in the five headers.
+`apps/web/orgdesk/exports/`: the button with the menu "Excel (.xlsx)" and "CSV", the service, and the query helpers. The button reads the list's query from Plane's issue store of the page's kind (`issuesFilter.getFilterParams`, without paging or grouping) and the switched-on display properties. Patch W29 mounts it in `apps/web/components/issues/header.tsx`, which the project's work item page renders, and WX1 to WX4 in the cycle, module, project view and workspace view headers. Words in the `exports` catalogue.
 
 - **Done when:** the type check passes; by hand on the local app, the file of a filtered, sorted list has the same rows in the same order as the screen, in the list, table and board layouts, in a cycle, a module, a project view and a workspace view, in English and Arabic.
 

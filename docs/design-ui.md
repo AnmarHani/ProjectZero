@@ -1387,13 +1387,13 @@ A sticky's menu has "Pin". A pinned sticky leaves the Stickies page and floats o
 
 ### 8.34 A list or view as Excel (FR-28.2, FR-28.5 to FR-28.8)
 
-"Export" in the header of a project's or list's work items, a cycle, a module, a project view and a workspace view, in every layout. Plane's header keeps its own buttons; ours stands before "Display" as an icon button with a tooltip "Export".
+"Export" in the header of a project's or list's work items, a cycle, a module, a project view and a workspace view, in every layout. Plane's header keeps its own buttons; ours stands before "Filters" as a small labelled button "Export" with the export icon.
 
-- **The menu:** "Excel (.xlsx)" and "CSV". One line under them: "Exports the {count} work items shown, with the columns that are switched on." The count is the one the list shows.
-- **While it is made:** a toast "Preparing your file…", replaced by the browser's download.
+- **The menu:** "Excel (.xlsx)" and "CSV". One line under them: "Exports the {count} work items shown, with the columns that are switched on." The count is the one the list shows. With none shown: "No work items are shown, so the file will have only the column names."
+- **While it is made:** a toast "Preparing your file…", replaced by the browser's download. A refusal turns the toast into "The file could not be made" with the server's reason.
 - **The file:** named "{project or view} {date}.xlsx". First the ID and the title, then the switched-on columns in the table's order, with the names the screen uses; the first row stays in view and has filters.
 - **Too many rows:** "{count} work items match. Narrow the filters to 20,000 or fewer and export again."
-- **On a phone** the button sits in the header's overflow menu.
+- **On a phone** the button shows where Plane shows its own Filters button. The project, cycle and module headers hide those on a phone, so there the export is for a larger screen for now.
 
 ### 8.35 A department's home page (FR-39, proposed)
 
