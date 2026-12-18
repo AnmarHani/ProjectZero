@@ -31,6 +31,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { OrgdeskExportWorkItems } from "@/orgdesk/exports/export-menu"; // ORGDESK-PATCH(W29)
 
 export const IssuesHeader = observer(function IssuesHeader() {
   // router
@@ -110,6 +111,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
       </Header.LeftItem>
       <Header.RightItem>
         <div className="hidden gap-2 md:flex">
+          <OrgdeskExportWorkItems kind={EIssuesStoreType.PROJECT} /> {/* ORGDESK-PATCH(W29) */}
           <HeaderFilters
             projectId={projectId}
             currentProjectDetails={currentProjectDetails}

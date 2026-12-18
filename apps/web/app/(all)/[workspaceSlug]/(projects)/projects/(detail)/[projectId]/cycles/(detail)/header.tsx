@@ -51,6 +51,7 @@ import useLocalStorage from "@/hooks/use-local-storage";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { OrgdeskExportWorkItems } from "@/orgdesk/exports/export-menu"; // ORGDESK-PATCH(WX1)
 
 /** The breadcrumb switcher offers every cycle of the project, completed ones included. */
 const ALL_CYCLE_STATUSES: TCycleGroups[] = CYCLE_STATUS.map((status) => status.value);
@@ -203,6 +204,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                 activeLayout={activeLayout}
               />
             </div>
+            <OrgdeskExportWorkItems kind={EIssuesStoreType.CYCLE} /> {/* ORGDESK-PATCH(WX1) */}
             <WorkItemFiltersToggle entityType={EIssuesStoreType.CYCLE} entityId={cycleId} />
             <FiltersDropdown
               title={t("common.display")}
@@ -222,7 +224,6 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                 moduleViewDisabled={!currentProjectDetails?.module_view}
               />
             </FiltersDropdown>
-
             {canUserCreateIssue && (
               <>
                 <span className="hidden @4xl:flex">
