@@ -24,6 +24,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
+import { OrgdeskMeetingStart } from "@/orgdesk/meetings/row-chips"; // ORGDESK-PATCH(WM4)
 // local components
 import { WorkItemPreviewCard } from "../../preview-card";
 import type { TRenderQuickActions } from "../list/list-view-types";
@@ -149,6 +150,7 @@ export const CalendarIssueBlock = observer(
                         <span className="sr-only">{workItemId}</span>
                       </span>
                     )}
+                    <OrgdeskMeetingStart issueId={issue.id} /> {/* ORGDESK-PATCH(WM4) */}
                     <div className="min-w-0 flex-1 truncate text-caption-md-medium lg:text-body-xs-regular">
                       {issue.name}
                     </div>

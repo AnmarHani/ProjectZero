@@ -137,5 +137,8 @@
     "title": "New meeting",
     "not_saved": "The work item was created. Its meeting time was not saved.",
     "open": "Open"
+  },
+  "rows": {
+    "time": "{start} to {end}"
   }
 }

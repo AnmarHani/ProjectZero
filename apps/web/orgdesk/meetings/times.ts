@@ -25,3 +25,7 @@ export const dayText = (time: string, locale: string, timeZone: string): string 
   new Intl.DateTimeFormat(locale, { ...gregory, day: "numeric", month: "short", year: "numeric", timeZone }).format(
     new Date(time)
   );
+
+/** "10:00", the time of day in the reader's own time zone. */
+export const clockText = (time: string, locale: string, timeZone: string): string =>
+  new Intl.DateTimeFormat(locale, { ...gregory, hour: "numeric", minute: "2-digit", timeZone }).format(new Date(time));

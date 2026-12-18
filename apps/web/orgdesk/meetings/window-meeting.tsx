@@ -4,6 +4,7 @@ import { createContext, useContext, useId, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { useFormContext } from "react-hook-form";
+import { mutate } from "swr";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
@@ -12,6 +13,7 @@ import { useCreateIssueToastActions } from "@/components/issues/create-issue-toa
 import type { TIssueModalContext } from "@/components/issues/issue-modal/context";
 import { useUser } from "@/hooks/store/user";
 import { meetingsService } from "@/orgdesk/services/meetings.service";
+import { useOrgdesk } from "@/orgdesk/store/use-orgdesk";
 import { emptyDraft, hasProblems, inputOf, problemsOf } from "./draft";
 import type { TDraft, TPart, TProblems } from "./draft";
 import { MeetingInputs } from "./inputs";
@@ -51,6 +53,7 @@ export function useWindowMeeting(item: Partial<TIssue> = {}): TWindowMeeting {
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   const toastActions = useCreateIssueToastActions();
+  const { meetingRows } = useOrgdesk();
   const id = useId();
   // As the window was opened: Plane takes `sourceIssueId` away when a copy is saved.
   const [isNew] = useState(!item.id && !item.sourceIssueId);
@@ -84,7 +87,9 @@ export function useWindowMeeting(item: Partial<TIssue> = {}): TWindowMeeting {
     setDraft(emptyDraft());
     setProblems(null);
     try {
-      await meetingsService.write(issueId, input);
+      meetingRows.saved(await meetingsService.write(issueId, input));
+      // The first Meeting the reader can see: the section of an item asks again whether there are any.
+      void mutate((key) => typeof key === "string" && key.startsWith("od-meetings-meta:"));
     } catch {
       const open = toastActions({ workspaceSlug: workspaceSlug?.toString() ?? "", issueId }).find(
         ({ primary }) => primary

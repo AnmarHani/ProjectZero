@@ -9,6 +9,7 @@ import { FieldValuesStore } from "@/orgdesk/fields/values.store";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
 import { setLiteralLanguage, translateLiteral } from "@/orgdesk/i18n/literal";
 import { loadOrgdeskCatalogues } from "@/orgdesk/i18n/load";
+import { MeetingRowsStore } from "@/orgdesk/meetings/rows.store";
 import { FloatingStickies } from "@/orgdesk/stickies/floating.store";
 import type { CoreRootStore } from "@/store/root.store";
 
@@ -18,6 +19,7 @@ export class OrgdeskRootStore {
   defaultLanguage: TLanguage = "en";
   assistant: AssistantStore;
   fieldValues = new FieldValuesStore();
+  meetingRows = new MeetingRowsStore();
   stickies: FloatingStickies;
 
   constructor(root: CoreRootStore) {
@@ -33,6 +35,7 @@ export class OrgdeskRootStore {
   /** The next person sees nothing of the one before. */
   resetOnSignOut() {
     this.fieldValues = new FieldValuesStore();
+    this.meetingRows = new MeetingRowsStore();
     this.stickies.reset();
   }
 }

@@ -27,3 +27,4 @@
 - The rows of one screen ask together, at most 200 at a time, and only when a project the reader can read has a Meeting (`meetings/meta/`). A Meeting saved in its section or made in the New work item window shows on its row at once.
 - The table layout is left for a later ticket: a chip there needs a column of its own.
 - Patch WM4: `components/issues/issue-layouts/properties/all-properties.tsx` and `components/issues/issue-layouts/calendar/issue-block.tsx`.
+- Built as `orgdesk/meetings/row-chips.tsx` with the store `orgdesk/meetings/rows.store.ts` (tested in `rows.store.test.ts`). The time chip's tooltip gives both moments in full. A hidden time chip shows its range in the "+N" menu, and a hidden "Join" opens the link from there.

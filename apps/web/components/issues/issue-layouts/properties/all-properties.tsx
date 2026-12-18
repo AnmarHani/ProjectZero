@@ -64,6 +64,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useFieldChipEntries } from "@/orgdesk/components/field-columns/row-chips"; // ORGDESK-PATCH(W12)
+import { useMeetingChipEntries } from "@/orgdesk/meetings/row-chips"; // ORGDESK-PATCH(WM4)
 // local components
 import { buildLabelStepDownVariants, LabelsStepDownChip } from "./label-step-down";
 import { IssuePropertyLabels } from "./labels";
@@ -125,6 +126,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   const { isMobile } = usePlatformOS();
   const projectDetails = getProjectById(issue.project_id);
   const fieldEntries = useFieldChipEntries(issue.id, displayProperties); // ORGDESK-PATCH(W12)
+  const meetingEntries = useMeetingChipEntries(issue.id); // ORGDESK-PATCH(WM4)
 
   // router
   const router = useAppRouter();
@@ -678,6 +680,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   }
 
   entries.push(...fieldEntries); // ORGDESK-PATCH(W12)
+  entries.push(...meetingEntries); // ORGDESK-PATCH(WM4): after Plane's date chips, and kept longest on a narrow row
 
   if (overflowBudgetPx !== undefined) {
     return (

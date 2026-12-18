@@ -27,8 +27,10 @@ import { useUser } from "@/hooks/store/user";
 import type { TMeetingPerson } from "@/orgdesk/services/emergency.service";
 import { meetingsService } from "@/orgdesk/services/meetings.service";
 import type { TMeeting } from "@/orgdesk/services/meetings.service";
+import { useOrgdesk } from "@/orgdesk/store/use-orgdesk";
 import { OrgdeskMeetingEdit } from "./panel-edit";
 import { dayText, momentText } from "./times";
+import { isWebAddress } from "./web-address";
 
 type Props = {
   workspaceSlug: string;
@@ -39,7 +41,6 @@ type Props = {
 };
 
 /** Only an address on the web opens, so that a link saved by hand cannot run anything in the page. */
-const isWebAddress = (address: string) => /^https?:\/\//i.test(address);
 
 /** Text from Calendly or a person, in either direction, among our own words. */
 const isolate = (text: string) => `\u2068${text}\u2069`;
@@ -53,6 +54,7 @@ export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection(pro
   const { t } = useTranslation();
   const { data: user } = useUser();
   const { fetchIssue } = useIssueDetail();
+  const { meetingRows } = useOrgdesk();
   const [isEditing, setIsEditing] = useState(false);
   const [isTakenOver, setIsTakenOver] = useState(false);
   // One question for the whole session: whether the reader can see any Meeting at all.
@@ -71,6 +73,8 @@ export const OrgdeskMeetingSection = observer(function OrgdeskMeetingSection(pro
 
   const saved = async (meeting: TMeeting) => {
     setIsEditing(false);
+    // Its row shows the new time too.
+    meetingRows.saved(meeting);
     await read.mutate(meeting, { revalidate: false });
     // FR-33.5: the server moved the item's start and due dates with the meeting.
     await fetchIssue(workspaceSlug, projectId, issueId).catch(() => undefined);
