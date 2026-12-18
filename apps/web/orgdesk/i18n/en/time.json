@@ -5,5 +5,53 @@
     "on": "Time tracking is on in this project.",
     "off": "Time tracking is off in this project. The time logged so far stays.",
     "not_changed": "Time tracking was not changed."
+  },
+  "duration": {
+    "hours_minutes": "{hours} h {minutes} min",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min"
+  },
+  "form": {
+    "day": "Day",
+    "time": "Time spent",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "note": "Note (optional)"
+  },
+  "error": {
+    "no_day": "Choose the day.",
+    "invalid": "Enter whole numbers of hours and minutes.",
+    "out_of_range": "Enter between 1 minute and 24 hours.",
+    "too_long": "A note holds 1000 characters at most.",
+    "in_future": "Choose today or an earlier day."
+  },
+  "panel": {
+    "title": "Time",
+    "not_loaded": "The time on this work item didn't load.",
+    "total": "Logged",
+    "entries": "{count, plural, one {# entry} other {# entries}}",
+    "off": "Time tracking is off in this project, so no more time can be logged here. The time below stays.",
+    "asks_time": "{count, plural, one {Your timer ran for 12 hours and was stopped there. Check its time below.} other {# of your timers ran for 12 hours and were stopped there. Check their time below.}}",
+    "locked": "Time up to {date} is locked.",
+    "running": "Your timer is running: {time}",
+    "start": "Start timer",
+    "stop": "Stop timer",
+    "add": "Add time",
+    "added": "Time added.",
+    "other_stopped": "Your timer on another work item was stopped after {time}.",
+    "list": "Time entries",
+    "show_all": "Show all {count}",
+    "show_fewer": "Show fewer",
+    "newest_only": "Only the newest {count} entries show here.",
+    "someone": "A former member",
+    "running_mark": "Running",
+    "asks_mark": "Check the time",
+    "change": "Change entry",
+    "remove": "Delete entry"
+  },
+  "remove": {
+    "title": "Delete this time?",
+    "text": "{time} on {date} will be deleted. This can't be undone.",
+    "action": "Delete"
   }
 }

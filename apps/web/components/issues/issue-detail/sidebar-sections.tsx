@@ -30,6 +30,7 @@ import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { OrgdeskPanelFields } from "@/orgdesk/components/item-fields/panel-fields"; // ORGDESK-PATCH(W12)
 import { OrgdeskMeetingSection } from "@/orgdesk/meetings/panel-section"; // ORGDESK-PATCH(WM1)
+import { OrgdeskTimeSection } from "@/orgdesk/time/panel-section"; // ORGDESK-PATCH(WK2)
 import { OrgdeskMadeFrom } from "@/orgdesk/templates/made-from"; // ORGDESK-PATCH(WT5)
 // local imports
 import { IssueCycleSelect } from "./cycle-select";
@@ -162,6 +163,9 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             disabled={disabled}
           />
         )}
+
+        {/* ORGDESK-PATCH(WK2): the section "Time", with the item's total, a timer and each entry */}
+        <OrgdeskTimeSection key={`time-${issueId}`} issueId={issueId} archived={!!issue.archived_at} />
 
         {hasProjectStructureProperties && (
           <>

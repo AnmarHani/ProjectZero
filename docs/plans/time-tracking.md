@@ -8,7 +8,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 |---|---|---|---|---|
 | TK-451 | The server: entries by timer and by hand, one running timer, the 12-hour stop, an item's time, the person's week, locking a period | FR-25.1, FR-25.3, FR-25.4 | FR-04 | done |
 | TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | done |
-| TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | planned |
+| TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | done |
 | TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | planned |
 | TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | planned |
 | TK-456 | Locking a past period in a project's settings; managers change others' entries | FR-25.4 | TK-451, TK-453 | planned |
@@ -35,3 +35,11 @@ Left for later, because each needs more than this: time on requests (the queue's
 
 - "Enable time tracking" is the last switch on the project's Features page and in the window after a project is made. Plane already keeps it in `is_time_tracking_enabled` and saves it like the other switches, for those who may change the project's features; only the switch on the page was missing.
 - Built as `orgdesk/time/feature-switch.tsx`, patch WK1. Plane's list of projects leaves the switch out, so the switch reads the project's details once when it has no value yet, and stays disabled until then.
+
+## TK-453: time on the work item
+
+- The section "Time" of the Properties panel, in the item page and the peek view, shows the item's total and how many entries it has, with a running timer counted as it goes. It shows nothing where the switch is off and nobody logged time on the item, and nothing to someone who cannot open the item.
+- "Start timer" starts the person's timer on the item; a timer they had running elsewhere stops first, and a notice says how long it ran. "Stop timer" stops it. "Add time" asks for the day (today where the person is), the hours and minutes, from 1 minute to 24 hours, and a note.
+- Each entry shows who, how long, the day and the note, five at first and the rest under "Show all". An entry its person may change has Change and Delete; Delete asks first. A running timer cannot be changed until it stops. A timer stopped at 12 hours is marked, with a notice to check its time.
+- Where the switch is off the time stays, with a notice and no buttons. An archived item shows its time without buttons. A locked period is named in the section, and its entries have no Change or Delete.
+- Built as `orgdesk/time/panel-section.tsx`, `entry-form.tsx`, `duration.ts` (tested in `duration.test.ts`), `refresh.ts` and `orgdesk/services/time.service.ts`, patch WK2. A change anywhere asks again for every time on screen, so the panel, the top bar and the week agree.
