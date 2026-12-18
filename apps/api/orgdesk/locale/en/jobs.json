@@ -6,6 +6,7 @@
   "unknown": "It failed for a reason that is not known here. The server's log has the details.",
   "cannot_retry": "It cannot be run again from here, because what it was given is not kept.",
   "kind.reminder": "Reminder to self",
+  "kind.ai.runs.forget": "Removal of confirmed AI plans after a day",
   "kind.core.email": "Email",
   "kind.core.email.resend": "Email",
   "kind.items.remind": "Reminder to self",
