@@ -98,5 +98,36 @@
     },
     "disconnected": "Calendly is disconnected.",
     "foot": "Changes on this page go to the audit log. Names and addresses of people who book never do."
+  },
+  "links": {
+    "heading": "Where booked meetings go",
+    "about": "A booking of a linked event type becomes a Meeting in that project. Bookings of all other event types are ignored, and nothing about them is kept.",
+    "read_again": "Read the list again",
+    "columns": {
+      "type": "Event type in Calendly",
+      "owner": "Owner",
+      "project": "Project"
+    },
+    "not_linked": "Not linked",
+    "choose_for": "Project for {type}",
+    "switched_off": "Switched off in Calendly",
+    "gone": "No longer in Calendly",
+    "archived": "This project is archived. New meetings are not created.",
+    "empty": "Calendly has no event types yet. Create one in Calendly, then read the list again.",
+    "not_read": "The list could not be read from Calendly. The links below are the saved ones.",
+    "could_not_load": "The list of event types could not be loaded.",
+    "link_dialog": {
+      "title": "Link \"{type}\" to {project}?",
+      "text": "Upcoming meetings of this type, up to {days, plural, one {# day} other {# days}} ahead, appear in {project} within {minutes, plural, one {# minute} other {# minutes}}, and every new booking after that. Everyone who can open {project} will see the names, email addresses and answers of the people who booked. The project's managers are told.",
+      "moving": "Meetings already in {old} stay there."
+    },
+    "unlink_dialog": {
+      "title": "Remove the link of \"{type}\"?",
+      "text": "New bookings of this type are ignored from now on. Meetings already in {project} stay there and no longer follow Calendly. The project's managers are told."
+    },
+    "link": "Link",
+    "linking": "Linking",
+    "unlink": "Remove link",
+    "unlinking": "Removing the link"
   }
 }

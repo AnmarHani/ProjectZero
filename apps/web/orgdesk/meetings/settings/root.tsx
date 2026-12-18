@@ -8,6 +8,7 @@ import { useTranslation } from "@plane/i18n";
 import { SettingsHeading } from "@/components/settings/heading";
 import { meetingSettingsService } from "@/orgdesk/services/meetings-settings.service";
 import { CalendlyConnection } from "./connection";
+import { EventTypeLinks } from "./links";
 
 /** The settings page "Meetings" (design-ui 8.24). It opens nothing of a Meeting itself. */
 export function MeetingsSettings() {
@@ -46,6 +47,14 @@ export function MeetingsSettings() {
         onSaved={(next) => void mutate(next, { revalidate: false })}
         onReload={() => void mutate()}
       />
+      {data.calendly.token_set && (
+        <EventTypeLinks
+          // A new token is read afresh: the list it gives may differ.
+          key={data.calendly.connected_at ?? ""}
+          windowDays={data.window_days}
+          intervalMinutes={data.interval_minutes}
+        />
+      )}
       <p className="text-body-xs-regular text-tertiary">{t("od-meetings:settings.foot")}</p>
     </div>
   );
