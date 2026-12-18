@@ -7,6 +7,7 @@ import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useAccess } from "@/orgdesk/store/use-access";
 import { BrandingSection } from "./branding-form";
 import { OrganizationSection } from "./organization-section";
+import { WorkingDaysSection } from "./working-days-section";
 
 /** The "General" page, in place of Plane's form for the name, picture and size of a workspace. */
 export const GeneralSettings = observer(function GeneralSettings() {
@@ -30,6 +31,7 @@ export const GeneralSettings = observer(function GeneralSettings() {
         />
       )}
       <OrganizationSection />
+      <WorkingDaysSection />
     </div>
   );
 });

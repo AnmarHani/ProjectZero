@@ -24,11 +24,20 @@ class OrgSettings(OdModel):
     timezone = models.CharField(max_length=64, default="UTC")
     currency = models.CharField(max_length=3, default="USD")
     source_url = models.URLField(blank=True, default="")
+    # The working calendar that templates and formulas count working days with. Made at first use (`calendar`).
+    default_calendar = models.ForeignKey(
+        "od_core.Calendar", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    # The first day of the week, Monday being 0. Sunday unless an admin changes it.
+    week_starts = models.PositiveSmallIntegerField(default=6)
+    # When an admin last saved the working days, so the start values are not taken as confirmed.
+    working_days_confirmed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "od_core_org_settings"
         constraints = [
-            models.CheckConstraint(condition=models.Q(id=ORG_SETTINGS_ID), name="od_core_org_settings_one_row")
+            models.CheckConstraint(condition=models.Q(id=ORG_SETTINGS_ID), name="od_core_org_settings_one_row"),
+            models.CheckConstraint(condition=models.Q(week_starts__lte=6), name="od_core_org_settings_week_starts"),
         ]
 
     @classmethod
