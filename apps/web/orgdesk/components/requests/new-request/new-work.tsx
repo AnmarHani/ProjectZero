@@ -2,18 +2,20 @@
 
 import { DialogActions, DialogMain } from "@makeplane/propel/components/dialog";
 import { useTranslation } from "@plane/i18n";
+import { OrgdeskTemplateBody } from "@/orgdesk/templates/from-template";
 import { LeaveButton } from "./leave";
 import { PersonalTaskBody } from "./personal-task-body";
 import { OrgdeskRequestFormBody } from "./request-form-body";
 import { NewWorkContext } from "./use-new-work";
 import type { TNewWork } from "./use-new-work";
 
-/** The lower part of Plane's window, in place of Plane's, when it makes something other than a work item. */
+/** The lower part of Plane's window, in place of Plane's, when it makes something other than one work item. */
 export function OrgdeskNewWork({ work }: { work: TNewWork }) {
   const { t } = useTranslation();
   const { choice, close } = work;
 
   const body = () => {
+    if (work.template) return <OrgdeskTemplateBody key={work.template.id} work={work} />;
     if (choice.kind === "request") {
       const { kind: _, ...wanted } = choice;
       return <OrgdeskRequestFormBody key={wanted.requestId ?? wanted.typeId} {...wanted} onDone={close} />;

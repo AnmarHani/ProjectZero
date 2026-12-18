@@ -132,7 +132,14 @@ export type TRun = {
 export const isWorking = (run: TRun) => run.state === "queued" || run.state === "running";
 
 class TemplateService extends OdApiService {
-  list = (params: { origin?: TTemplateOrigin; kind?: TTemplateKind | ""; q?: string; cursor?: string | null }) => {
+  /** With `project`, those shared with it or its department come first, and those that cannot be used there are left out. */
+  list = (params: {
+    origin?: TTemplateOrigin;
+    kind?: TTemplateKind | "";
+    q?: string;
+    cursor?: string | null;
+    project?: string | null;
+  }) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) if (value) query.set(key, value);
     return this.call<TTemplateList>("get", `/templates/?${query.toString()}`);

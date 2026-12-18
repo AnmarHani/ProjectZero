@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { MutableRefObject, ReactNode } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "react-router";
 import useSWR from "swr";
@@ -52,34 +52,39 @@ export function UseTemplateDialog({ template, projectId, onClose, onUsed }: Prop
   const { data, error, mutate } = useSWR(["od-template", template.id], () => templateService.read(template.id));
   const name = template.name.label;
 
-  const notice = (text: string, retry = false) => (
-    <div className="flex flex-col items-start gap-3 pb-2">
-      <p className="text-body-sm-regular text-secondary" role={retry ? "alert" : undefined}>
-        {text}
-      </p>
-      {retry && (
-        <Button variant="secondary" size="sm" stretch="auto" label={t("common.retry")} onClick={() => void mutate()} />
-      )}
-    </div>
+  const [busy, setBusy] = useState(false);
+  const header = (
+    <DialogHeader>
+      <DialogHeading>
+        <DialogTitle>{t("od-templates:use.title", { name })}</DialogTitle>
+      </DialogHeading>
+    </DialogHeader>
   );
 
   if (data?.payload)
     return (
-      <UseForm template={template} payload={data.payload} projectId={projectId} onClose={onClose} onUsed={onUsed} />
+      <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
+        <DialogContent size="xl">
+          <UseTemplatePanel
+            template={template}
+            payload={data.payload}
+            projectId={projectId}
+            choosesProject
+            header={header}
+            onBusy={setBusy}
+            onClose={onClose}
+            onUsed={onUsed}
+          />
+        </DialogContent>
+      </Dialog>
     );
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent size="md">
         <DialogMain>
-          <DialogHeader>
-            <DialogHeading>
-              <DialogTitle>{t("od-templates:use.title", { name })}</DialogTitle>
-            </DialogHeading>
-          </DialogHeader>
+          {header}
           <DialogBody>
-            {error && !data
-              ? notice((error as TOdError).message || t("od-templates:use.could_not_read"), true)
-              : notice(t(data ? "od-templates:use.not_published" : "od-templates:use.reading"))}
+            <ReadNotice isRead={!!data} error={error as TOdError | undefined} onRetry={() => void mutate()} />
           </DialogBody>
         </DialogMain>
         <DialogActions>
@@ -87,6 +92,22 @@ export function UseTemplateDialog({ template, projectId, onClose, onUsed }: Prop
         </DialogActions>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Until the template is read: reading, could not be read, or has no published version to use. */
+export function ReadNotice({ isRead, error, onRetry }: { isRead: boolean; error?: TOdError; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const failed = !!error && !isRead;
+  return (
+    <div className="flex flex-col items-start gap-3 pb-2">
+      <p className="text-body-sm-regular text-secondary" role={failed ? "alert" : undefined}>
+        {failed
+          ? error.message || t("od-templates:use.could_not_read")
+          : t(isRead ? "od-templates:use.not_published" : "od-templates:use.reading")}
+      </p>
+      {failed && <Button variant="secondary" size="sm" stretch="auto" label={t("common.retry")} onClick={onRetry} />}
+    </div>
   );
 }
 
@@ -116,9 +137,26 @@ function targetOf(place: string, made: "project" | "list"): TTarget {
 
 const today = () => renderFormattedPayloadDate(new Date()) ?? "";
 
-type FormProps = Omit<Props, "template"> & { template: TTemplate; payload: TPayload };
+type PanelProps = {
+  template: TTemplate;
+  payload: TPayload;
+  /** The project chosen at first, or, without `choosesProject`, the one the window around the panel has chosen. */
+  projectId?: string | null;
+  choosesProject?: boolean;
+  /** The window's header, when the panel is the whole window. */
+  header?: ReactNode;
+  /** Inside the form of another window, which calls this to create; otherwise the panel is a form itself. */
+  submitRef?: MutableRefObject<() => void>;
+  /** In place of Cancel, told whether the person has written anything. */
+  discard?: (isChanged: boolean) => ReactNode;
+  onBusy?: (busy: boolean) => void;
+  onClose: () => void;
+  onUsed?: () => void;
+};
 
-const UseForm = observer(function UseForm({ template, payload, projectId, onClose, onUsed }: FormProps) {
+/** What a template asks for, beside what it would create, and the button that creates it. */
+export const UseTemplatePanel = observer(function UseTemplatePanel(props: PanelProps) {
+  const { template, payload, projectId, choosesProject, header, submitRef, discard, onBusy, onClose, onUsed } = props;
   const { t } = useTranslation();
   const router = useAppRouter();
   const { workspaceSlug = "" } = useParams();
@@ -135,7 +173,8 @@ const UseForm = observer(function UseForm({ template, payload, projectId, onClos
   const asksStart = useMemo(() => usesStart(payload), [payload]);
   const places = placesFor(tree, made, t("od-templates:use.place_shared"));
 
-  const [project, setProject] = useState<string | null>(projectId ?? null);
+  const [ownProject, setProject] = useState<string | null>(projectId ?? null);
+  const project = choosesProject ? ownProject : (projectId ?? null);
   const [place, setPlace] = useState<string | null>(null);
   const [newProject, setNewProject] = useState({ name: "", identifier: "" });
   const [start, setStart] = useState(today);
@@ -145,6 +184,7 @@ const UseForm = observer(function UseForm({ template, payload, projectId, onClos
   const [run, setRun] = useState<TRun | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
+  const [isChanged, setIsChanged] = useState(false);
 
   // The only place there is is the one to use.
   useEffect(() => {
@@ -256,7 +296,7 @@ const UseForm = observer(function UseForm({ template, payload, projectId, onClos
   }, [run]);
 
   const create = async () => {
-    if (!body || !plan?.ok) return;
+    if (!body || !plan?.ok || busy || (run && isWorking(run))) return;
     setBusy(true);
     setFailure("");
     try {
@@ -270,6 +310,14 @@ const UseForm = observer(function UseForm({ template, payload, projectId, onClos
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    onBusy?.(busy);
+  }, [busy, onBusy]);
+  // The form of the window around the panel sends here.
+  useEffect(() => {
+    if (submitRef) submitRef.current = () => void create();
+  });
 
   const problems = plan?.problems ?? [];
   const isCurrent = asked === (body && JSON.stringify(body)) && !isValidating;
@@ -311,152 +359,159 @@ const UseForm = observer(function UseForm({ template, payload, projectId, onClos
     return "";
   };
 
-  return (
-    <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-      <DialogContent size="xl">
-        <form
-          noValidate
-          className="flex min-h-0 flex-1 flex-col"
-          onSubmit={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            void create();
-          }}
-        >
-          <DialogMain>
-            <DialogHeader>
-              <DialogHeading>
-                <DialogTitle>{t("od-templates:use.title", { name: template.name.label })}</DialogTitle>
-              </DialogHeading>
-            </DialogHeader>
-            <DialogBody>
-              <div className="grid gap-6 pb-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-                <section className="flex min-w-0 flex-col gap-4" aria-label={t("od-templates:use.fill_in")}>
-                  <h3 className="text-body-sm-medium text-primary">{t("od-templates:use.fill_in")}</h3>
-                  {isProject ? (
-                    <>
-                      <SelectField
-                        size="lg"
-                        label={t("od-templates:use.place")}
-                        placeholder={t("od-templates:use.choose_place")}
-                        value={place}
-                        onValueChange={(value) => setPlace(value || null)}
-                        options={places}
-                        error={tree && places.length === 0 ? t("od-templates:use.no_place") : undefined}
-                      />
-                      <InputField
-                        size="lg"
-                        orientation="vertical"
-                        type="text"
-                        dir="auto"
-                        maxLength={255}
-                        label={words.name}
-                        value={newProject.name}
-                        onChange={(event) => setNewProject((now) => ({ ...now, name: event.target.value }))}
-                        error={problemAt(problems, "project.name")}
-                      />
-                      <InputField
-                        size="lg"
-                        orientation="vertical"
-                        type="text"
-                        dir="ltr"
-                        maxLength={12}
-                        label={words.id}
-                        hint={words.idAbout}
-                        value={newProject.identifier}
-                        onChange={(event) =>
-                          setNewProject((now) => ({
-                            ...now,
-                            identifier: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
-                          }))
-                        }
-                        error={problemAt(problems, "project.identifier")}
-                      />
-                    </>
-                  ) : (
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-body-sm-medium text-primary">{t("od-templates:use.project")}</span>
-                      <ProjectSelect
-                        value={project}
-                        onChange={setProject}
-                        filterOption={(id) => id in (projectsWithCreatePermissions ?? {})}
-                        placeholder={t("od-templates:use.choose_project")}
-                        variant="select-lg"
-                      />
-                    </div>
-                  )}
-                  {asksStart && (
-                    <Answer error={problemAt(problems, "start")}>
-                      <FieldInput
-                        question={startQuestion}
-                        value={start}
-                        onChange={(value) => setStart(typeof value === "string" ? value : "")}
-                      />
-                    </Answer>
-                  )}
-                  {questions.map(({ variable, question }) => (
-                    <Answer key={variable.key} error={problemOf(problems, variable.key)}>
-                      <FieldInput
-                        question={question}
-                        projectId={project ?? undefined}
-                        value={values[variable.key] as TInputProps["value"]}
-                        onChange={(value: unknown) => {
-                          if (variable.type === "date") chosen.current.add(variable.key);
-                          setValues((now) => ({ ...now, [variable.key]: value }));
-                        }}
-                      />
-                    </Answer>
-                  ))}
-                </section>
-                <section
-                  className="flex min-w-0 flex-col gap-3 rounded-md bg-layer-1 p-4"
-                  aria-label={t("od-templates:use.plan")}
-                  aria-busy={!isCurrent}
-                >
-                  <h3 className="text-body-sm-medium text-primary">{t("od-templates:use.plan")}</h3>
-                  {planColumn()}
-                </section>
-              </div>
-              {plan && plan.left_out.length > 0 && (
-                <div className="flex flex-col gap-1 pb-2 text-body-xs-regular text-secondary">
-                  <span className="text-body-xs-medium text-primary">{t("od-templates:use.left_out")}</span>
-                  {plan.left_out.map((one) => (
-                    <span key={`${one.at}:${one.what}`}>{one.why}</span>
-                  ))}
-                </div>
-              )}
-              {failure && (
-                <p className="pb-2 text-body-sm-regular text-danger-primary" role="alert">
-                  {failure}
-                </p>
-              )}
-            </DialogBody>
-          </DialogMain>
-          <DialogActions>
-            <p className="me-auto text-body-xs-regular text-tertiary" aria-live="polite">
-              {footnote()}
+  const content = (
+    <>
+      <DialogMain>
+        {header}
+        <DialogBody>
+          <div className="@container">
+            <div className="grid gap-6 pb-2 @[640px]:grid-cols-2">
+              <section className="flex min-w-0 flex-col gap-4" aria-label={t("od-templates:use.fill_in")}>
+                <h3 className="text-body-sm-medium text-primary">{t("od-templates:use.fill_in")}</h3>
+                {isProject && (
+                  <>
+                    <SelectField
+                      size="lg"
+                      label={t("od-templates:use.place")}
+                      placeholder={t("od-templates:use.choose_place")}
+                      value={place}
+                      onValueChange={(value) => {
+                        setIsChanged(true);
+                        setPlace(value || null);
+                      }}
+                      options={places}
+                      error={tree && places.length === 0 ? t("od-templates:use.no_place") : undefined}
+                    />
+                    <InputField
+                      size="lg"
+                      orientation="vertical"
+                      type="text"
+                      dir="auto"
+                      maxLength={255}
+                      label={words.name}
+                      value={newProject.name}
+                      onChange={(event) => {
+                        setIsChanged(true);
+                        setNewProject((now) => ({ ...now, name: event.target.value }));
+                      }}
+                      error={problemAt(problems, "project.name")}
+                    />
+                    <InputField
+                      size="lg"
+                      orientation="vertical"
+                      type="text"
+                      dir="ltr"
+                      maxLength={12}
+                      label={words.id}
+                      hint={words.idAbout}
+                      value={newProject.identifier}
+                      onChange={(event) => {
+                        setIsChanged(true);
+                        setNewProject((now) => ({
+                          ...now,
+                          identifier: event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""),
+                        }));
+                      }}
+                      error={problemAt(problems, "project.identifier")}
+                    />
+                  </>
+                )}
+                {!isProject && choosesProject && (
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-body-sm-medium text-primary">{t("od-templates:use.project")}</span>
+                    <ProjectSelect
+                      value={project}
+                      onChange={setProject}
+                      filterOption={(id) => id in (projectsWithCreatePermissions ?? {})}
+                      placeholder={t("od-templates:use.choose_project")}
+                      variant="select-lg"
+                    />
+                  </div>
+                )}
+                {asksStart && (
+                  <Answer error={problemAt(problems, "start")}>
+                    <FieldInput
+                      question={startQuestion}
+                      value={start}
+                      onChange={(value) => {
+                        setIsChanged(true);
+                        setStart(typeof value === "string" ? value : "");
+                      }}
+                    />
+                  </Answer>
+                )}
+                {questions.map(({ variable, question }) => (
+                  <Answer key={variable.key} error={problemOf(problems, variable.key)}>
+                    <FieldInput
+                      question={question}
+                      projectId={project ?? undefined}
+                      value={values[variable.key] as TInputProps["value"]}
+                      onChange={(value: unknown) => {
+                        setIsChanged(true);
+                        if (variable.type === "date") chosen.current.add(variable.key);
+                        setValues((now) => ({ ...now, [variable.key]: value }));
+                      }}
+                    />
+                  </Answer>
+                ))}
+              </section>
+              <section
+                className="flex min-w-0 flex-col gap-3 rounded-md bg-layer-1 p-4"
+                aria-label={t("od-templates:use.plan")}
+                aria-busy={!isCurrent}
+              >
+                <h3 className="text-body-sm-medium text-primary">{t("od-templates:use.plan")}</h3>
+                {planColumn()}
+              </section>
+            </div>
+          </div>
+          {plan && plan.left_out.length > 0 && (
+            <div className="flex flex-col gap-1 pb-2 text-body-xs-regular text-secondary">
+              <span className="text-body-xs-medium text-primary">{t("od-templates:use.left_out")}</span>
+              {plan.left_out.map((one) => (
+                <span key={`${one.at}:${one.what}`}>{one.why}</span>
+              ))}
+            </div>
+          )}
+          {failure && (
+            <p className="pb-2 text-body-sm-regular text-danger-primary" role="alert">
+              {failure}
             </p>
-            <Button
-              variant="secondary"
-              size="md"
-              stretch="auto"
-              label={t("cancel")}
-              disabled={busy}
-              onClick={onClose}
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              stretch="auto"
-              label={busy || working ? t("od-templates:use.creating") : createLabel}
-              loading={busy || working}
-              disabled={!body || !plan?.ok || !isCurrent || !!previewError || working}
-            />
-          </DialogActions>
-        </form>
-      </DialogContent>
-    </Dialog>
+          )}
+        </DialogBody>
+      </DialogMain>
+      <DialogActions>
+        <p className="me-auto text-body-xs-regular text-tertiary" aria-live="polite">
+          {footnote()}
+        </p>
+        {discard?.(isChanged) ?? (
+          <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} disabled={busy} onClick={onClose} />
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          stretch="auto"
+          label={busy || working ? t("od-templates:use.creating") : createLabel}
+          loading={busy || working}
+          disabled={!body || !plan?.ok || !isCurrent || !!previewError || working}
+        />
+      </DialogActions>
+    </>
+  );
+  if (submitRef) return content;
+  return (
+    <form
+      noValidate
+      className="flex min-h-0 flex-1 flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        void create();
+      }}
+    >
+      {content}
+    </form>
   );
 });
 

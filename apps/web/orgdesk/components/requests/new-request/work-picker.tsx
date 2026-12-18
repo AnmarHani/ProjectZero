@@ -13,6 +13,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TLogoProps } from "@plane/types";
 import { useProject } from "@/hooks/store/use-project";
 import { label } from "@/orgdesk/i18n/label";
+import { OrgdeskFromTemplate } from "@/orgdesk/templates/from-template";
 import { useRequestForm } from "./use-new-request";
 import type { TWanted } from "./use-new-request";
 import type { TNewWork } from "./use-new-work";
@@ -63,7 +64,10 @@ type Props = {
   tabIndex?: number;
 };
 
-/** Plane's project chip, which also lists the request types and the personal task. A request has a second chip. */
+/**
+ * Plane's project chip, which also lists the request types and the personal task. A request has a second chip, and a
+ * project the chip "From template".
+ */
 export const OrgdeskWorkPicker = observer(function OrgdeskWorkPicker(props: Props) {
   const { work, projectId, onProject, allowedProjectIds } = props;
   const { t, currentLocale } = useTranslation();
@@ -222,6 +226,7 @@ export const OrgdeskWorkPicker = observer(function OrgdeskWorkPicker(props: Prop
           {chip()}
         </Select.Trigger>
       </Select>
+      {choice.kind === "project" && <OrgdeskFromTemplate work={work} projectId={projectId} />}
       {choice.kind === "request" && type && (
         <Select<TOption>
           getValues={() => options.requests.filter(({ id }) => here?.types.some((each) => each.id === id))}

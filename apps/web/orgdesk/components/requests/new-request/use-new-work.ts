@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from "uuid";
 import { useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 import { useUser } from "@/hooks/store/user";
+import type { TTemplate } from "@/orgdesk/services/template.service";
 import { UNSENT } from "@/orgdesk/unsent";
 import { currentOpening, forgetOpening } from "./open";
 import type { TOpening } from "./open";
@@ -48,6 +49,8 @@ export function useNewWork({ methods, titleRef, isForAll, hasProjects, onClose }
     return { kind: !opening && (hasProjects || !isForAll) ? "project" : "none" };
   });
   const [busy, setBusy] = useState<TBusy | null>(null);
+  /** A work item template in the chosen project, which makes its own work items in place of Plane's form. */
+  const [template, setTemplate] = useState<TTemplate | null>(null);
   const isRunning = useRef(false);
   const submit = useRef<() => void>(() => {});
   /** The title that the window wrote, until the person writes another. */
@@ -90,11 +93,20 @@ export function useNewWork({ methods, titleRef, isForAll, hasProjects, onClose }
   return {
     windowId,
     choice,
-    isProject: choice.kind === "project",
+    isProject: choice.kind === "project" && !template,
+    /** Plane's title field, which a template does without: it names its own work items. */
+    hasTitle: choice.kind !== "none" && !template,
     isForAll,
     hasProjects,
-    heading: t(heading()),
+    heading: template ? t("od-templates:use.title", { name: template.name.label }) : t(heading()),
+    template,
+    /** Removing it brings Plane's form back as it was. */
+    chooseTemplate: (next: TTemplate | null) => {
+      setTemplate(next);
+      if (!next) goToTitle();
+    },
     choose: (next: TChoice) => {
+      if (next.kind !== "project") setTemplate(null);
       if (next.kind !== "request") fillIn("");
       setChoice(next);
       if (next.kind !== "project") goToTitle();

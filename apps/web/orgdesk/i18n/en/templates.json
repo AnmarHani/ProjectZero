@@ -129,5 +129,13 @@
     "partly": "Created {done} of {total}. What failed is listed in your notifications.",
     "failed": "Nothing was created.",
     "open": "Open"
+  },
+  "from": {
+    "choose": "From template",
+    "chosen": "From template: {name}",
+    "remove": "Remove the template {name}",
+    "here": "This project",
+    "organization": "The whole organization",
+    "items": "{count, plural, one {# work item} other {# work items}}"
   }
 }

@@ -416,8 +416,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
             </DialogHeader>
             {/* Full-width field: outside the header, so it clears the header's close-button end padding and
                 lines up with the description below. */}
-            {/* ORGDESK-PATCH(W5) */}
-            {work.choice.kind !== "none" && (
+            {/* ORGDESK-PATCH(W5), ORGDESK-PATCH(WT2): a template names its own work items */}
+            {work.hasTitle && (
               <IssueTitleInput
                 control={control}
                 issueTitleRef={issueTitleRef}
