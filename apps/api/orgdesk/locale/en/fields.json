@@ -18,5 +18,6 @@
   "errors.unknown_item": "This work item does not exist, or you do not have access to it.",
   "errors.unknown_file": "This file is not attached to this item. Attach it first, then choose it.",
   "errors.unsupported_type": "This question cannot take this kind of answer.",
+  "errors.computed": "This field is calculated by its formula, so its value cannot be typed in.",
   "errors.field_type_fixed": "The type of a saved question stays as it is, because answers may already use it. Add a new question with the type you need."
 }

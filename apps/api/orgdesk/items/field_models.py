@@ -189,3 +189,39 @@ class Value(OdModel):
             _by(Lower(Left("value_text", 64)), name="text"),
             models.Index(fields=["issue", "field"], name="od_items_value_of_item"),
         ]
+
+
+class Formula(OdModel):
+    """What a formula field calculates (FR-19, design 8.2). `source` is what its author typed; `tree` is what is
+    calculated, with fields kept by ID so that a renamed field keeps working. Read and written in `items.formulas`."""
+
+    field = models.OneToOneField(Field, on_delete=models.CASCADE, related_name="formula")
+    source = models.TextField()
+    tree = models.JSONField()
+    # Such as `number`, `money:SAR` or `date`, as `formula.kinds.Type` writes it.
+    result_type = models.CharField(max_length=16)
+    uses_today = models.BooleanField(default=False)
+    uses_children = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_items_formula"
+
+
+class FormulaDep(OdModel):
+    """A field or a built-in that a formula reads, on the item itself or on its sub-items."""
+
+    formula_field = models.ForeignKey(Field, on_delete=models.CASCADE, related_name="+")
+    # A field that is purged takes its rows here with it, and the formula answers `field_gone` until it is corrected.
+    dep_field = models.ForeignKey(Field, null=True, on_delete=models.CASCADE, related_name="+")
+    dep_builtin = models.CharField(max_length=16, blank=True, default="")
+    via_children = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "od_items_formula_dep"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(dep_field__isnull=False, dep_builtin="") | Q(dep_field=None) & ~Q(dep_builtin=""),
+                name="od_items_formula_dep_one_input",
+            )
+        ]
+        indexes = [models.Index(fields=["dep_field"], name="od_items_formula_dep_by_input")]

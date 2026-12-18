@@ -117,15 +117,29 @@ def read(issue_ids, field_ids=None):
     if field_ids is not None:
         rows = rows.filter(field__in=list(field_ids))
     for row in rows.values("issue_id", "field_id", "field__type", "field__config", *COLUMNS.values()):
-        field_id, field_type = str(row["field_id"]), row["field__type"]
+        field_id = str(row["field_id"])
+        field_type = fields.stored_type(row["field__type"], row["field__config"])
         # Empty when the type of the field changed at the moment when the value was saved.
-        if (stored := row[COLUMNS[field_type]]) is None:
+        if field_type is None or (stored := row[COLUMNS[field_type]]) is None:
             continue
         value = as_json(field_type, stored, row["field__config"])
         if field_type in fields.MULTI:
             found[row["issue_id"]].setdefault(field_id, []).append(value)
         else:
             found[row["issue_id"]][field_id] = value
+    return found
+
+
+def read_stored(issue_ids, field_types):
+    """`{issue_id: {field_id: value}}` as Python keeps it, for formulas: a number as `Decimal`, a date as `date`, an
+    option as its ID. `field_types` maps each field ID to its stored type. Fields with several values are left out."""
+    found = {issue_id: {} for issue_id in issue_ids}
+    single = {field_id: kind for field_id, kind in field_types.items() if kind and kind not in fields.MULTI}
+    rows = Value.objects.filter(issue__in=list(found), field__in=list(single))
+    for row in rows.values("issue_id", "field_id", *COLUMNS.values()):
+        field_id = str(row["field_id"])
+        if (stored := row[COLUMNS[single[field_id]]]) is not None:
+            found[row["issue_id"]][field_id] = str(stored) if isinstance(stored, UUID) else stored
     return found
 
 
@@ -145,6 +159,30 @@ def as_json(field_type, value, config):
         case "datetime":
             return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
     return str(value) if isinstance(value, UUID) else value
+
+
+def write_results(issue_id, results):
+    """Store what formulas calculated for one item: `{field_id: (stored_type, value, error)}`. A result without a value
+    keeps its error code and no value, never zero (FR-19). Only rows that change are written."""
+    stored = {str(row.field_id): row for row in Value.objects.filter(issue=issue_id, field__in=list(results))}
+    changed = []
+    for field_id, (field_type, value, error) in results.items():
+        row = stored.get(field_id)
+        wanted = dict.fromkeys(COLUMNS.values())
+        if value is not None:
+            wanted[COLUMNS[field_type]] = value
+        if row is None:
+            if value is None and not error:
+                continue
+            Value.objects.create(issue_id=issue_id, field_id=field_id, computed=True, error=error, **wanted)
+            changed.append(field_id)
+        elif any(getattr(row, column) != each for column, each in wanted.items()) or row.error != error:
+            for column, each in wanted.items():
+                setattr(row, column, each)
+            row.computed, row.error = True, error
+            row.save()
+            changed.append(field_id)
+    return changed
 
 
 def count_items(field_id):

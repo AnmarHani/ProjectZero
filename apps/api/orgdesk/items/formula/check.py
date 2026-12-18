@@ -36,6 +36,7 @@ class FieldTable:
     """The fields a formula may name, looked up by any of their names without regard to case."""
 
     def __init__(self, inputs=()):
+        inputs = list(inputs)
         self._by_id = {str(one.id): one for one in inputs}
         self._by_name = {}
         for one in inputs:

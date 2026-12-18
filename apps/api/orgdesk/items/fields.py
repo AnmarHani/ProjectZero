@@ -18,7 +18,13 @@ from plane.db.models import IssueType
 
 # What the form builder offers.
 BASIC_TYPES = ("text", "long_text", "number", "date", "dropdown", "checkbox")
-ALL_TYPES = (*BASIC_TYPES, "money", "datetime", "labels", "person", "rating", "progress", "link", "file", "relation")
+# Calculated from other fields, never typed in (FR-19).
+COMPUTED = ("formula",)
+ALL_TYPES = (
+    *BASIC_TYPES,
+    *("money", "datetime", "labels", "person", "rating", "progress", "link", "file", "relation"),
+    *COMPUTED,
+)
 # Those with several values on one item.
 MULTI = ("labels",)
 MOST_VALUES = 20
@@ -51,6 +57,17 @@ class Bad(ValueError):
         self.code = code
 
 
+def stored_type(field_type, config):
+    """The type whose column holds the values: that of the field, or for a formula that of its result. An option that
+    a formula gives is kept as its name. None for a formula that has no result type yet."""
+    if field_type not in COMPUTED:
+        return field_type
+    kind = str((config or {}).get("result_type", "")).partition(":")[0]
+    return {"checkbox": "checkbox", "date": "date", "datetime": "datetime", "money": "money", "number": "number"}.get(
+        kind, "long_text" if kind == "text" else None
+    )
+
+
 def can_convert(old, new):
     """Whether a field of one type can become one of the other without losing a value."""
     return old == new or CONVERSIONS.get(old) == new
@@ -66,6 +83,8 @@ def clean(field_type, raw, option_ids=(), config=None):
         raise Bad("unsupported_type")
     if raw is None or raw == "":
         return None
+    if field_type in COMPUTED:
+        raise Bad("computed")
     match field_type:
         case "number":
             return _number(raw, "not_a_number")

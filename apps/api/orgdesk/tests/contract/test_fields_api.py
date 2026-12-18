@@ -226,7 +226,7 @@ class TestWhatIsChecked:
             ({"name": both(" ", " ")}, {"name": "no_name"}),
             ({"name": both("x" * 256)}, {"name": "too_long"}),
             ({"help": both("", "x" * 2001)}, {"help": "too_long"}),
-            ({"type": "formula"}, {"type": "unsupported_type"}),
+            ({"type": "formula"}, {"config": "no_formula"}),
             ({"type": "colour"}, {"type": "unsupported_type"}),
             ({"type": "number", "default": "many"}, {"default": "not_a_number"}),
             ({"type": "money", "default": "10.005"}, {"default": "too_many_decimals"}),

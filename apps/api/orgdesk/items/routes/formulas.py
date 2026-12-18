@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from orgdesk.core.routing import od_path
+from orgdesk.items.views.formulas import CheckFormulaView
+
+od_urlpatterns = [
+    od_path("formulas/check/", CheckFormulaView.as_view(), "formula-check"),
+]

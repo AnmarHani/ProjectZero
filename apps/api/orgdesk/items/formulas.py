@@ -1,0 +1,414 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Formula fields: checking and saving a formula, and keeping its result on every item up to date (FR-19, 8.2).
+
+The language itself is `items.formula`, which reads nothing. This module gives it the fields a person may use, the
+values of one item and of its sub-items, and stores the results as ordinary values, so that filters, sorting,
+grouping, exports and dashboards treat a formula like any other field (FR-19.4).
+
+When it runs:
+- a custom value of an item changes: in the same transaction (`values.on_set`);
+- a formula is saved: every item it applies to, in batches (`items.formula_changed`);
+- a sub-item changes and its parent adds it up: the parent, as a job (`items.recalculate`);
+- midnight where the organization is: items with a formula that uses `TODAY` (`items.formulas_today`);
+- a built-in of an item changes (dates, estimate, priority, status): the change trigger (11.5) enqueues
+  `items.recalculate` for it.
+"""
+
+from datetime import datetime, time, timedelta
+from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
+
+from django.db import transaction
+from django.utils import timezone
+
+from orgdesk.core import i18n, jobs
+from orgdesk.core.models import OrgSettings
+from orgdesk.core.permissions import ORGANIZATION, PROJECT
+from orgdesk.items import field_access, fields, values
+from orgdesk.items.field_models import Field, Formula, FormulaDep
+from orgdesk.items.formula import Choice, Env, FieldInput, FieldTable, Problem, Result, check, evaluate, kinds, recheck
+from orgdesk.items.formula.deps import in_order, loop_through
+from orgdesk.items.formula.text import to_text
+from orgdesk.org import access
+from orgdesk.org.access import places
+from plane.db.models import Issue
+
+BATCH = 1_000
+# The columns of a work item that formulas read as built-ins.
+_BUILTIN_COLUMNS = {
+    "start_date": "start_date",
+    "due_date": "target_date",
+    "priority": "priority",
+    "status_group": "state__group",
+    "estimate": "estimate_point__value",
+}
+
+
+# Checking and saving
+
+
+def table(rows, currency=None):
+    """The fields a formula may name, from `Field` rows that the person may see."""
+    currency = currency or OrgSettings.get().currency
+    return FieldTable(
+        FieldInput(
+            str(field.id),
+            field.name_en or field.name_ar,
+            kinds.of_field(field.type, field.config, currency),
+            names=(field.name_en, field.name_ar),
+        )
+        for field in rows
+    )
+
+
+def check_at(user_id, place, source, own_id=None):
+    """`source` checked against the fields of `place` that the person may see. A field they may not see is unknown to
+    their formula, so a formula can neither read nor reveal it (FR-08.3)."""
+    visible = field_access.visible_fields(user_id, place)
+    return check(source, table(visible.values()), own_id=own_id)
+
+
+def prepare(user_id, field, source):
+    """`(config, checked, problems)` for a formula field that is about to be saved. `problems` is empty when it can be
+    saved. Refuses a formula that would read itself through other formulas (FR-19 edge cases)."""
+    checked = check_at(user_id, field.place, source, own_id=field.id)
+    if not checked.ok:
+        return None, checked, checked.problems
+    reads = {item.id for item in checked.inputs if item.kind == "field" and not item.via_children}
+    graph = _graph(field.place) | {str(field.id): reads}
+    loop = loop_through(graph, str(field.id))
+    if loop:
+        locale = i18n.current_locale()
+        rows = Field.objects.filter(id__in=loop).values_list("id", "name_en", "name_ar")
+        names = {str(id): i18n.label(en, ar, locale) for id, en, ar in rows}
+        names[str(field.id)] = i18n.label(field.name_en, field.name_ar, locale)
+        named = ", ".join(names.get(id, "") for id in loop)
+        return None, checked, [Problem("makes_a_loop", 0, len(source), {"names": named})]
+    config = {"source": source, "result_type": str(checked.type)}
+    if checked.type.kind == kinds.MONEY:
+        config["currency"] = checked.type.currency
+    return config, checked, []
+
+
+def save(field, checked):
+    """Store the formula of a field that was just saved, and calculate it again everywhere."""
+    Formula.objects.update_or_create(
+        field=field,
+        defaults={
+            "source": field.config["source"],
+            "tree": checked.tree,
+            "result_type": str(checked.type),
+            "uses_today": checked.uses_today,
+            "uses_children": checked.uses_children,
+        },
+    )
+    FormulaDep.objects.filter(formula_field=field).delete()
+    FormulaDep.objects.bulk_create(
+        FormulaDep(
+            formula_field=field,
+            dep_field_id=read.id if read.kind == "field" else None,
+            dep_builtin=read.id if read.kind == "builtin" else "",
+            via_children=read.via_children,
+        )
+        for read in checked.inputs
+    )
+    jobs.enqueue("items.formula_changed", {"field_id": str(field.id)}, dedupe_key=f"formula_changed:{field.id}")
+    if checked.uses_today:
+        _today_later()
+
+
+def after_change(field):
+    """A field was deleted, restored or changed its type: the formulas that read it are calculated again everywhere,
+    and so is the field itself when it is one."""
+    ids = set(FormulaDep.objects.filter(dep_field=field).values_list("formula_field_id", flat=True))
+    if field.type in fields.COMPUTED:
+        ids.add(field.id)
+    for id in ids:
+        jobs.enqueue("items.formula_changed", {"field_id": str(id)}, dedupe_key=f"formula_changed:{id}")
+
+
+def forget(field):
+    """A formula field that became another type."""
+    Formula.objects.filter(field=field).delete()
+    FormulaDep.objects.filter(formula_field=field).delete()
+
+
+def source_of(field, locale):
+    """The formula as its author edits it, with the current names of the fields it reads."""
+    try:
+        tree = field.formula.tree
+    except Formula.DoesNotExist:
+        return field.config.get("source", "")
+    rows = Field.objects.filter(id__in=_field_ids(tree)).values_list("id", "name_en", "name_ar")
+    names = {str(id): i18n.label(en, ar, locale) for id, en, ar in rows}
+
+    def name_of(kind, id):
+        return i18n.t(f"formulas.input.{id}", locale) if kind == "builtin" else names.get(id)
+
+    return to_text(tree, name_of)
+
+
+def _graph(place):
+    """`{formula field ID: {field IDs it reads on the item itself}}` for the formulas that apply at `place`."""
+    graph = {}
+    formulas = [str(field.id) for field in field_access.fields_at(place) if field.type in fields.COMPUTED]
+    rows = FormulaDep.objects.filter(formula_field__in=formulas, dep_field__isnull=False, via_children=False)
+    for formula, read in rows.values_list("formula_field_id", "dep_field_id"):
+        graph.setdefault(str(formula), set()).add(str(read))
+    return graph
+
+
+def _field_ids(node):
+    if node["k"] == "field":
+        return [node["id"]]
+    below = [node["arg"]] if node["k"] == "neg" else node.get("args", [])
+    return [id for child in below for id in _field_ids(child)]
+
+
+# Calculating
+
+
+class Context:
+    """What the formulas of a project need, read once for a whole batch of items."""
+
+    def __init__(self):
+        self.settings = OrgSettings.get()
+        self.tz = _zone(self.settings)
+        self._projects = {}
+
+    def today(self):
+        return timezone.now().astimezone(self.tz).date()
+
+    def project(self, project_id):
+        """`(fields that apply, their table, their stored types)`."""
+        if project_id not in self._projects:
+            applying = {str(field.id): field for field in field_access.fields_at({PROJECT: project_id})}
+            stored = {id: fields.stored_type(field.type, field.config) for id, field in applying.items()}
+            self._projects[project_id] = (applying, table(applying.values(), self.settings.currency), stored)
+        return self._projects[project_id]
+
+
+def recalculate(issue_id, context=None):
+    """Calculate every formula of one item again, in order, and store the results that changed. Returns the IDs of the
+    formula fields whose result changed."""
+    item = _item(issue_id)
+    if item is None:
+        return []
+    context = context or Context()
+    applying, fields_table, stored_types = context.project(item["project_id"])
+    formulas = {id: field for id, field in applying.items() if field.type in fields.COMPUTED and _formula(field)}
+    if not formulas:
+        return []
+    own = values.read_stored([item["id"]], stored_types)[item["id"]]
+    graph = {id: {read for read in _reads(field) if read in formulas} for id, field in formulas.items()}
+    results = {}
+    for id in in_order(graph):
+        formula = formulas[id].formula
+        checked = recheck(formula.tree, fields_table, own_id=id)
+        if not checked.ok or str(checked.type) != formula.result_type:
+            # A field it reads was deleted or got another type since the formula was saved.
+            result = Result(None, "stale")
+        else:
+            result = _evaluate(checked, item, own, formula, applying, stored_types, context)
+        results[id] = (stored_types[id], result.value, "" if result.error == "empty" else result.error)
+        if result.value is None:
+            own.pop(id, None)
+        else:
+            own[id] = result.value
+    changed = values.write_results(item["id"], results)
+    if changed and item["parent_id"]:
+        later([item["parent_id"]])
+    return changed
+
+
+def sample(user_id, checked, issue_id):
+    """The result of a formula that is being written, on an item that the person may open, or None when they may not.
+    Only what they may see goes in, because the formula itself can only name such fields."""
+    projects, _ = access.readable(user_id)
+    item = _item(issue_id, project__in=projects)
+    if item is None:
+        return None
+    context = Context()
+    applying, _, stored_types = context.project(item["project_id"])
+    visible = field_access.visible_fields(user_id, {PROJECT: item["project_id"]})
+    applying = {id: field for id, field in applying.items() if id in visible}
+    own = values.read_stored([item["id"]], {id: stored_types[id] for id in applying})[item["id"]]
+    return _evaluate(checked, item, own, None, applying, stored_types, context)
+
+
+def as_json(result, result_type, locale):
+    """`{value, error, message}` for the editor."""
+    value, kind = result.value, kinds.Type.parse(result_type).kind
+    if value is not None:
+        stored = {kinds.MONEY: "money", kinds.DATE: "date", kinds.DATETIME: "datetime", kinds.NUMBER: "number"}
+        value = values.as_json(stored.get(kind, ""), value, {"currency": kinds.Type.parse(result_type).currency})
+    error = result.error
+    return {"value": value, "error": error, "message": i18n.t(f"formulas.result.{error}", locale) if error else ""}
+
+
+def later(issue_ids):
+    """Calculate these items again in a job, normally within a second."""
+    if issue_ids:
+        ids = sorted({str(id) for id in issue_ids})
+        key = f"recalculate:{ids[0]}" if len(ids) == 1 else None
+        jobs.enqueue("items.recalculate", {"issue_ids": ids}, dedupe_key=key)
+
+
+def _item(issue_id, **where):
+    """A work item of a project. A department's queue holds requests, whose fields are questions without formulas."""
+    rows = _items().filter(id=issue_id, **where)
+    return rows.values("id", "project_id", "parent_id", *_BUILTIN_COLUMNS.values()).first()
+
+
+def _evaluate(checked, item, own, formula, applying, stored_types, context):
+    env = Env(
+        today=context.today(),
+        tz=context.tz,
+        locale=context.settings.default_locale,
+        fields={id: _as_input(applying[id], value) for id, value in own.items() if id in applying},
+        builtins=_builtins(item),
+        children=_children(item, checked, applying, stored_types) if checked.uses_children else {},
+    )
+    return evaluate(checked.tree, checked.type, env)
+
+
+def _formula(field):
+    try:
+        return field.formula
+    except Formula.DoesNotExist:
+        return None
+
+
+def _reads(field):
+    return set(_field_ids(field.formula.tree))
+
+
+def _as_input(field, value):
+    """A stored value as the formula language takes it: an option as a `Choice` with both its names."""
+    if field.type != "dropdown" or value is None:
+        return value
+    for option in field.options.all():
+        if str(option.id) == str(value):
+            return Choice(str(option.id), option.name_en or option.name_ar, (option.name_en, option.name_ar))
+    return None
+
+
+def _builtins(item):
+    found = {key: item[column] for key, column in _BUILTIN_COLUMNS.items()}
+    try:
+        found["estimate"] = Decimal(found["estimate"]) if found["estimate"] not in (None, "") else None
+    except InvalidOperation:
+        # An estimate in T-shirt sizes has no number.
+        found["estimate"] = None
+    if found["estimate"] is not None and not found["estimate"].is_finite():
+        found["estimate"] = None
+    if found["priority"] not in kinds.PRIORITIES:
+        found["priority"] = None
+    if found["status_group"] not in kinds.STATUS_GROUPS:
+        found["status_group"] = None
+    # Time tracking (FR-25) is not built yet.
+    found["logged_time"] = None
+    return found
+
+
+def _children(item, checked, applying, stored_types):
+    """`{(kind, id): [value of each sub-item]}` for what the formula adds up on sub-items."""
+    rows = list(Issue.objects.filter(parent_id=item["id"], deleted_at=None).values("id", *_BUILTIN_COLUMNS.values()))
+    reads = [read for read in checked.inputs if read.via_children]
+    if not rows or not reads:
+        return {}
+    wanted = {read.id: stored_types[read.id] for read in reads if read.kind == "field" and read.id in applying}
+    child_values = values.read_stored([row["id"] for row in rows], wanted)
+    found = {}
+    for read in reads:
+        if read.kind == "builtin":
+            found["builtin", read.id] = [_builtins(row)[read.id] for row in rows]
+        elif read.id in wanted:
+            field = applying[read.id]
+            found["field", read.id] = [_as_input(field, child_values[row["id"]].get(read.id)) for row in rows]
+    return found
+
+
+def _zone(settings):
+    try:
+        return ZoneInfo(settings.timezone)
+    except (ValueError, KeyError):
+        return ZoneInfo("UTC")
+
+
+def _today_later():
+    """The next run at midnight where the organization is."""
+    tz = _zone(OrgSettings.get())
+    tomorrow = timezone.now().astimezone(tz).date() + timedelta(days=1)
+    jobs.enqueue(
+        "items.formulas_today", {}, run_at=datetime.combine(tomorrow, time(0, 1), tz), dedupe_key="formulas_today"
+    )
+
+
+def _items():
+    return Issue.objects.filter(deleted_at=None, project__in=places.projects())
+
+
+def _items_of(field):
+    rows = _items()
+    if field.scope_type == Field.Scope.PROJECT:
+        return rows.filter(project_id=field.project_id)
+    if field.scope_type == ORGANIZATION:
+        return rows
+    # A department's fields are the questions of its requests, which formulas do not reach.
+    return rows.none()
+
+
+@values.on_set
+def _after_values(issue_id, field_ids):
+    """A custom value changed: the item's formulas in the same transaction, so that the result is there when the save
+    returns, and its parent's in a job when the parent adds the field up (design 8.2)."""
+    reads = set(FormulaDep.objects.filter(dep_field__in=list(field_ids)).values_list("via_children", flat=True))
+    if False in reads:
+        recalculate(issue_id)
+    if True in reads:
+        later(Issue.objects.filter(id=issue_id, parent__isnull=False).values_list("parent_id", flat=True))
+
+
+@jobs.handler(
+    "items.recalculate", merge=lambda queued, new: {"issue_ids": sorted({*queued["issue_ids"], *new["issue_ids"]})}
+)
+def _recalculate_job(payload):
+    _each(payload["issue_ids"])
+
+
+@jobs.handler("items.formula_changed")
+def _formula_changed(payload):
+    """Every item the formula applies to, a thousand at a time; the rest in the next job."""
+    field = Field.objects.filter(id=payload["field_id"], hidden_at=None, type__in=fields.COMPUTED).first()
+    if field is None:
+        return
+    rows = _items_of(field).order_by("id")
+    if payload.get("after"):
+        rows = rows.filter(id__gt=payload["after"])
+    batch = list(rows.values_list("id", flat=True)[:BATCH])
+    _each(batch)
+    if len(batch) == BATCH:
+        jobs.enqueue("items.formula_changed", {"field_id": payload["field_id"], "after": str(batch[-1])})
+
+
+@jobs.handler("items.formulas_today")
+def _formulas_today(payload):
+    """At midnight, every open item with a formula that uses `TODAY`. Closed items keep their last result, so that one
+    night cannot start thousands of automation runs (design 8.2)."""
+    using = list(Field.objects.filter(hidden_at=None, formula__uses_today=True))
+    if using:
+        rows = _items().exclude(state__group__in=("completed", "cancelled"))
+        if all(field.scope_type == Field.Scope.PROJECT for field in using):
+            rows = rows.filter(project__in={field.project_id for field in using})
+        _each(rows.order_by("id").values_list("id", flat=True).iterator())
+        _today_later()
+
+
+def _each(issue_ids):
+    """One transaction for each item, so that a batch never holds the rows of a thousand items at once."""
+    context = Context()
+    for issue_id in issue_ids:
+        with transaction.atomic():
+            recalculate(issue_id, context)
