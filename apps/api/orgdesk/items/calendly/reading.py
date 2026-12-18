@@ -8,12 +8,19 @@ Every 15 minutes the active meetings of the organization that start within 60 da
 type that is not linked is compared in memory and dropped: no line of it reaches a table, a log or the job
 (FR-33.13). For a linked one, a Meeting is created in the linked project, or the one that exists is brought up to
 date. Its title, description, status, labels and the assignees added by hand are the system's and are never written
-here (FR-33.18). A booking that is missing from the list, because it was moved or cancelled, is TK-237's.
+here (FR-33.18).
+
+A Meeting of the window that is missing from the list was moved or cancelled, and it is looked at first, at most 50 per
+reading. Calendly moves a booking by cancelling it and making a new one: the Meeting then follows the new one, with when
+it was moved and from which time (FR-33.16). Otherwise it is cancelled, with who cancelled it and why, and its item
+gets the project's cancelled status unless it is already completed or cancelled (FR-33.17). While missing Meetings
+wait, no new one is created, so that a moved booking does not become a second Meeting.
 
 A second reading that starts while one runs ends at once. Correctness does not rest on that: `source_event` is unique,
 so a booking makes one Meeting also when two readings meet (FR-33.20). Every step can be repeated without harm.
 """
 
+import json
 import time
 from datetime import timedelta
 
@@ -31,19 +38,27 @@ from orgdesk.items.calendly import client, connection, links
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.org import access
 from orgdesk.org.workspace import system_owner
-from plane.db.models import Issue, IssueAssignee
+from plane.app.serializers import IssueCreateSerializer
+from plane.bgtasks.issue_activities_task import issue_activity
+from plane.db.models import Issue, IssueAssignee, State
+from plane.utils.host import base_host
 from plane.settings.redis import redis_instance
 
 WINDOW = timedelta(days=connection.WINDOW_DAYS)
 # The rest come with the next reading.
 MOST_NEW = 100
+MOST_MISSING = 50
 # The next reading goes on where this one stopped.
 LONGEST_SECONDS = 10 * 60
 LOCK = "od:calendly:reading"
 LOCK_SECONDS = 15 * 60
 
-# What `_follow` did with one meeting of a linked event type.
+# What `_follow` did with one meeting of a linked event type, and `_find` with one that was missing.
 CREATED, CHANGED, SAME, WAITING, LEFT = "created", "changed", "same", "waiting", "left"
+MOVED, CANCELLED = "moved", "cancelled"
+COUNTS = (CREATED, CHANGED, MOVED, CANCELLED, SAME, WAITING, LEFT)
+# Plane's groups in which an item stays as it is when Calendly cancels it.
+CLOSED = ("completed", "cancelled")
 
 
 def read(now=None):
@@ -64,18 +79,28 @@ def read(now=None):
 
 def _read(token, organization, now):
     linked = links.saved()
-    counts = dict.fromkeys((CREATED, CHANGED, SAME, WAITING, LEFT), 0)
+    counts = dict.fromkeys(COUNTS, 0)
     stop = time.monotonic() + LONGEST_SECONDS
     try:
         with client.open(token) as calendly:
-            for event in calendly.scheduled_events(organization, now, now + WINDOW):
+            events = calendly.scheduled_events(organization, now, now + WINDOW)
+            listed = {event["uri"]: event for event in events}
+            missing = _missing(linked, listed, now)
+            for row_id in missing[:MOST_MISSING]:
+                if time.monotonic() > stop:
+                    break
+                counts[_find(calendly, row_id, listed, now)] += 1
+            # Until each missing Meeting was looked at, a new booking may be one of them, moved.
+            looked_at = len(missing) <= MOST_MISSING and time.monotonic() <= stop
+            for event in events:
                 link = linked.get(event["event_type"])
                 if link is None:
                     continue
                 if time.monotonic() > stop:
                     counts[WAITING] += 1
                     continue
-                counts[_follow(calendly, event, link, now, full=counts[CREATED] >= MOST_NEW)] += 1
+                full = counts[CREATED] >= MOST_NEW or not looked_at
+                counts[_follow(calendly, event, link, now, full=full)] += 1
     except client.CalendlyError as error:
         connection.record_reading(now, problem=error.code)
         return {"problem": error.code}
@@ -166,6 +191,102 @@ def _update(calendly, row, event):
             start_date=first, target_date=last
         )
     return CHANGED
+
+
+def _missing(linked, listed, now):
+    """The Meetings that follow a linked event type, start in the window and are not listed, soonest first. One whose
+    item was deleted is among them, so that a booking that moves stays deleted (FR-33.19)."""
+    rows = Meeting.objects.filter(
+        source_type__in=linked, starts_at__gte=now, starts_at__lt=now + WINDOW, cancelled_at=None
+    ).exclude(source_event=None)
+    found = rows.order_by("starts_at", "id").values_list("id", "source_event")
+    return [row_id for row_id, event in found if event not in listed]
+
+
+def _find(calendly, row_id, listed, now):
+    """What became of one missing Meeting."""
+    row = Meeting.objects.get(id=row_id)
+    old = calendly.event(row.source_event)
+    if old is None or old["active"]:
+        # Not moved and not cancelled: it started while the list was read, or Calendly could not say.
+        return SAME
+    moved_to = calendly.moved_to(row.source_event)
+    new = (listed.get(moved_to) or calendly.event(moved_to)) if moved_to else None
+    if new is not None and new.get("active", True):
+        return _move(row_id, old, new, now)
+    return _cancel(row_id, old["cancellation"], now)
+
+
+def _move(row_id, old, new, now):
+    """FR-33.16. The same Meeting, at the new booking's time and place. Its people are read again when the new booking
+    is listed; a Meeting whose item was deleted only follows, so that it is not created again."""
+    try:
+        with transaction.atomic():
+            row = Meeting.objects.select_for_update(of=("self",)).select_related("issue").get(id=row_id)
+            if row.source_event != old["uri"] or row.cancelled_at is not None:
+                return SAME
+            row.moved_from, row.moved_at = row.starts_at, old["cancellation"]["at"] or now
+            row.source_event, row.source_type = new["uri"], new["event_type"]
+            row.source_updated_at, row.source_people = None, 0
+            row.starts_at, row.ends_at = new["starts_at"], new["ends_at"]
+            if not _left_alone(row):
+                for key, value in _kept(new).items():
+                    setattr(row, key, value)
+                first, last = meetings.days(row.starts_at, row.ends_at)
+                Issue.all_objects.filter(id=row.issue_id).update(start_date=first, target_date=last)
+            row.save()
+    except IntegrityError:
+        # The new booking already has its own Meeting: this one was read before the move was. It ends here.
+        return _cancel(row_id, old["cancellation"], now)
+    return MOVED
+
+
+def _cancel(row_id, cancellation, now):
+    """FR-33.17. The Meeting stays, with who cancelled it and why, and its item is cancelled unless somebody already
+    finished or cancelled it."""
+    with transaction.atomic():
+        row = Meeting.objects.select_for_update(of=("self",)).select_related("issue").get(id=row_id)
+        if row.cancelled_at is not None:
+            return SAME
+        row.cancelled_at = cancellation["at"] or now
+        row.cancelled_by = cancellation["by"]
+        row.cancel_reason = cancellation["reason"]
+        row.save(update_fields=["cancelled_at", "cancelled_by", "cancel_reason", "updated_at"])
+        if not _left_alone(row):
+            _cancel_item(row.issue)
+    return CANCELLED
+
+
+def _cancel_item(item):
+    """The project's first cancelled status, as Plane's window would set it, with Plane's history line and no notice."""
+    cancelled = State.objects.filter(project_id=item.project_id, group="cancelled").order_by("sequence").first()
+    if cancelled is None or item.state is None or item.state.group in CLOSED:
+        return
+    before = {"state_id": str(item.state_id)}
+    written = {"state_id": str(cancelled.id)}
+    with crum.impersonate(system_owner()):
+        body = IssueCreateSerializer(
+            item,
+            data=written,
+            partial=True,
+            context={"project_id": item.project_id, "workspace_id": item.workspace_id},
+        )
+        body.is_valid(raise_exception=True)
+        body.save()
+    transaction.on_commit(
+        lambda: issue_activity.delay(
+            type="issue.activity.updated",
+            requested_data=json.dumps(written),
+            actor_id=str(system_owner().id),
+            issue_id=str(item.id),
+            project_id=str(item.project_id),
+            current_instance=json.dumps(before),
+            epoch=int(timezone.now().timestamp()),
+            notification=False,
+            origin=base_host(None, is_app=True),
+        ),
+        robust=True,
+    )
 
 
 def _left_alone(row):

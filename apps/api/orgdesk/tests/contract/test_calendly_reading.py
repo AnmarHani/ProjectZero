@@ -98,6 +98,10 @@ def invitee_calls(calendly):
     return [path for path in calendly.paths() if path.endswith("/invitees")]
 
 
+def counts(**given):
+    return dict.fromkeys(reading.COUNTS, 0) | given
+
+
 def the_meeting():
     return Meeting.objects.select_related("issue").get()
 
@@ -105,7 +109,7 @@ def the_meeting():
 @pytest.mark.fr("FR-33.12", "FR-33.14", "FR-33.15")
 def test_a_booking_of_a_linked_event_type_becomes_a_meeting(office, calendly):
     books(calendly, event("EV1"))
-    assert reading.read() == {"created": 1, "changed": 0, "same": 0, "waiting": 0, "left": 0}
+    assert reading.read() == counts(created=1)
     row = the_meeting()
     item = row.issue
     assert (item.project_id, item.name, item.type_id) == (
@@ -144,7 +148,7 @@ def test_no_number_and_no_link_of_the_invitee_is_kept(office, calendly):
 @pytest.mark.fr("FR-33.13")
 def test_nothing_is_written_for_an_event_type_that_is_not_linked(office, calendly):
     books(calendly, event("EV1", kind=OTHER))
-    assert reading.read() == {"created": 0, "changed": 0, "same": 0, "waiting": 0, "left": 0}
+    assert reading.read() == counts()
     assert not Meeting.objects.exists()
     assert invitee_calls(calendly) == [], "its invitees are not asked for"
     assert "OTHER3" not in json.dumps(connection.status())
@@ -174,7 +178,7 @@ def test_the_rest_wait_for_the_next_reading(office, calendly, monkeypatch):
 def test_one_booking_makes_one_meeting(office, calendly):
     books(calendly, event("EV1"))
     reading.read()
-    assert reading.read() == {"created": 0, "changed": 0, "same": 1, "waiting": 0, "left": 0}
+    assert reading.read() == counts(same=1)
     assert (Meeting.objects.count(), Issue.all_objects.count()) == (1, 1)
 
 
@@ -298,7 +302,7 @@ def test_a_failure_lasts_from_its_first_reading_until_a_good_one(office, calendl
     reading.read(first + timedelta(minutes=30))
     status = connection.status()
     assert (status["state"], "failing_since" in status, "problem" in status) == ("ok", False, False)
-    assert status["counts"] == {"created": 0, "changed": 0, "same": 0, "waiting": 0, "left": 0}
+    assert status["counts"] == counts()
 
 
 def test_a_second_reading_ends_at_once(office, calendly):

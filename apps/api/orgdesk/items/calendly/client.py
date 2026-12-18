@@ -43,6 +43,9 @@ _URIS = {
     kind: re.compile(rf"{re.escape(HOST)}/{kind}/{_UUID}")
     for kind in ("users", "organizations", "event_types", "scheduled_events")
 }
+# The invitee a rescheduled one became: the meeting it is in is the first group.
+_NEW_INVITEE = re.compile(rf"({re.escape(HOST)}/scheduled_events/{_UUID})/invitees/{_UUID}")
+CANCELLERS = ("host", "invitee")
 _SCOPE = re.compile(r"[a-z_]{1,40}:[a-z_]{1,40}")
 # A page token is sent back as a parameter, never as part of an address.
 _PAGE_TOKEN = re.compile(r"[0-9A-Za-z_=-]{1,500}")
@@ -161,6 +164,35 @@ class Calendly:
                 }
             )
         return found
+
+    def event(self, address):
+        """One meeting as `scheduled_events` gives it, with `active` and its `cancellation`: `{by, reason, at}`, where
+        `by` is `host` or `invitee` and never a name. None when the answer is not a meeting that can be kept."""
+        resource = self._get(uri(address, "scheduled_events").removeprefix(HOST)).get("resource")
+        found = _event(resource) if isinstance(resource, dict) else None
+        if not found:
+            return None
+        cancellation = resource.get("cancellation") if isinstance(resource.get("cancellation"), dict) else {}
+        by = cancellation.get("canceler_type")
+        return found | {
+            "active": resource.get("status") == "active",
+            "cancellation": {
+                "by": by if by in CANCELLERS else "",
+                "reason": _text(cancellation.get("reason"), 1000),
+                "at": _moment(cancellation.get("created_at")),
+            },
+        }
+
+    def moved_to(self, address):
+        """The meeting that an invitee of this one was rescheduled to, or None when nobody was. Calendly cancels the
+        old meeting and makes a new one; the invitee's `new_invitee` names it."""
+        path = uri(address, "scheduled_events").removeprefix(HOST)
+        rows, _ = _page(self._get(f"{path}/invitees", {"count": PAGE}))
+        for row in rows:
+            new = row.get("new_invitee")
+            if row.get("rescheduled") is True and isinstance(new, str) and (found := _NEW_INVITEE.fullmatch(new)):
+                return found.group(1)
+        return None
 
     def _get(self, path, params=None):
         for _ in range(3):
