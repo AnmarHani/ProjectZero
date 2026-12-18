@@ -1179,6 +1179,8 @@ A timeline is cut by Django into pages of N columns by M rows; each page repeats
 
 ### 11.5 Working time, scheduled work, automation, notifications
 
+**A person's day (FR-29.4, TK-405).** A person who never chose a time zone has the organization's: a new account gets it at its first sign-in, by any method, and changes it in the profile, which offers the device's zone when that is another one. "Today" on the server (time targets, overdue counts, summaries and their periods, `ai.dates.today()`) is the day in the person's own zone, through `core.zones`; a job about nobody uses the organization's. Plane's overdue marks on screen use the same day (patch W36). *As built:* the migration `od_core.0007` moves everybody still on UTC to the organization's zone, and a change of the organization's zone moves everybody who was on the old one. People who chose UTC, or the old zone, on purpose cannot be told apart from the others and move too; they set it back in the profile.
+
 **Working time.** `core.calendar.add_working_time(start, minutes, calendar)` and `working_minutes_between(a, b, calendar)` are the only two functions that know about hours, holidays and time zones. A department uses its own calendar or the organization's.
 
 **Time targets (FR-15).** When a request becomes Open, the engine creates the response and resolution targets from the type version and priority and computes `due_at` and `warn_at` (80%). Entering Waiting for requester stores the remaining minutes and clears `due_at`; leaving it recomputes from now. A priority change recomputes from the original start. Reopening continues the resolution target. Time in approval is read from the steps' `activated_at` and `completed_at`.
@@ -2382,6 +2384,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | W31 | `C/issues/workspace-draft/` list and row | Request drafts in Plane's Drafts page | FR-11.5 | M3 | 2 |
 | W32 | `C/settings/profile/content/pages/general/form.tsx` | No own change of email address and no own deactivation. An address is how a person is recognised at sign-in; someone who moved it to a private mailbox could reset the password there after leaving | FR-02.6, FR-05.3 | M1 | 1 |
 | W33 | `C/power-k/config/creation/command.ts`, `root.ts` | "New personal task" (N then T). "New request" joins in M3 | FR-29.1, FR-11 | M2 | 1 |
+| W36 | `packages/utils/src/work-item/base.ts`, `packages/utils/src/index.ts`, `apps/web/store/user/index.ts`, `C/settings/profile/content/pages/preferences/language-and-timezone-list.tsx` | A due date is marked overdue by the day in the person's own time zone, as in Your work and on the server; the profile offers the device's time zone when it is another one (TK-405) | FR-29.4 | M2 | 4 |
 | WS1 | `packages/types/src/state.ts`, `packages/constants/src/state.ts`, `packages/blocks/src/icons/state/state-group-icon.tsx` | The sixth status group Blocked: its type, its place between Started and Completed, its icon | FR-37.1, FR-37.2 | M2 | 3 |
 | WS2 | `C/project-states/` + | The states page of a project shows its status set, read-only where the set is shared, with the way to the set | FR-37.5, FR-37.6 | M2 | 3+ |
 | WS3 | `C/issues/issue-detail/sidebar-sections.tsx` (shared with W12, WT5), `C/issues/issue-modal/` + | The row "Team" with "Take it" and "Join" | FR-38 | M2 | 2+ |

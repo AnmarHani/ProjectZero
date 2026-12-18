@@ -3,6 +3,7 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from django.utils import timezone
 
 from orgdesk.ai import dates
 from orgdesk.core.models import OrgSettings
@@ -104,7 +105,7 @@ def test_what_names_no_day(words):
 
 @pytest.mark.django_db
 def test_today_is_the_day_where_the_organization_is(monkeypatch):
-    monkeypatch.setattr(dates.timezone, "now", lambda: datetime(2026, 12, 17, 22, 30, tzinfo=UTC))
+    monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 12, 17, 22, 30, tzinfo=UTC))
     assert dates.today() == date(2026, 12, 17)
     OrgSettings.objects.update(timezone="Asia/Amman")
     assert dates.today() == date(2026, 12, 18)

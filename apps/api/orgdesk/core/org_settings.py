@@ -4,9 +4,9 @@
 
 from django.db import transaction
 
-from orgdesk.core import audit
+from orgdesk.core import audit, zones
 from orgdesk.core.models import OrgSettings
-from plane.db.models import Workspace
+from plane.db.models import User, Workspace
 
 KEYS = ("default_locale", "timezone", "currency", "source_url")
 
@@ -25,5 +25,7 @@ def update(actor, values):
         if "timezone" in after:
             # Plane shows dates of cycles and exports in the time zone of its workspace.
             Workspace.objects.update(timezone=after["timezone"])
+            # Who never chose a time zone has the organization's, also after it moved (TK-405).
+            zones.move_people(User, before["timezone"], after["timezone"])
         audit.record("org.settings_changed", actor=actor, target_id=settings.id, before=before, after=after)
     return settings

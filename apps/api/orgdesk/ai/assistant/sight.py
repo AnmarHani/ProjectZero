@@ -176,27 +176,28 @@ def place(user, what, id, period=None):
     if not found:
         return None
 
-    today, closed = dates.today(), (StateGroup.COMPLETED, StateGroup.CANCELLED)
-    period = period or _own_period(what, found)
+    # The person's own day, as in the lists they look at.
+    zone, today, closed = dates.zone(user), dates.today(user), (StateGroup.COMPLETED, StateGroup.CANCELLED)
+    period = period or _own_period(what, found, zone)
     counted = {group: Q(state__group=group) for group in states.GROUPS}
     counted["late"] = Q(target_date__lt=today) & ~Q(state__group__in=closed)
     if period:
-        counted |= {"finished": _within("completed_at", period), "added": _within("created_at", period)}
+        counted |= {"finished": _within("completed_at", period, zone), "added": _within("created_at", period, zone)}
     counts = items.aggregate(total=Count("id"), **{name: Count("id", filter=which) for name, which in counted.items()})
     rows = items.order_by("-updated_at").values_list("name", "state__group", "target_date")[:MOST_TITLES]
     listed = [(name, group, bool(due and due < today and group not in closed)) for name, group, due in rows]
     return Place(found.name, period, counts, listed)
 
 
-def _own_period(what, place):
+def _own_period(what, place, zone):
     if what == "cycle" and place.start_date and place.end_date:
-        return tuple(timezone.localdate(moment, dates.zone()) for moment in (place.start_date, place.end_date))
+        return tuple(timezone.localdate(moment, zone) for moment in (place.start_date, place.end_date))
     if what == "module" and place.start_date and place.target_date:
         return place.start_date, place.target_date
     return None
 
 
-def _within(column, period):
+def _within(column, period, zone):
     first, last = period
-    begin, end = (datetime.combine(day, time.min, dates.zone()) for day in (first, last + timedelta(days=1)))
+    begin, end = (datetime.combine(day, time.min, zone) for day in (first, last + timedelta(days=1)))
     return Q(**{f"{column}__gte": begin, f"{column}__lt": end})
