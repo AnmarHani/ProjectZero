@@ -31,6 +31,8 @@ class Decision(NamedTuple):
     # Keys taken out of the body, and keys set in it, before Plane reads it.
     strip_keys: tuple = ()
     force_keys: dict | None = None
+    # Keys also taken out when the project is a list.
+    list_strip_keys: tuple = ()
     audit: str | None = None
     ai_assisted: bool = False
 
@@ -287,6 +289,8 @@ _add(
     {"projects/<uuid:pk>/": "PATCH"},
     permission="project.manage",
     strip_keys=("network", "guest_view_all_features"),
+    # A list has no cycles and no modules (FR-36.6).
+    list_strip_keys=("cycle_view", "module_view"),
     audit="project.settings_changed",
 )
 _add("project", W, {"projects/<uuid:pk>/": "DELETE"}, permission="project.manage", audit="project.deleted")

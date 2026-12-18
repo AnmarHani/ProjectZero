@@ -12,6 +12,7 @@ from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
 from orgdesk.core.permissions import DEPARTMENT, ORGANIZATION
 from orgdesk.org import access, tree
 from orgdesk.org.models import Department, Folder, ProjectPlace
+from plane.db.models import Cycle, Module
 
 WHERE = ("department", "folder")
 for _done in ("created", "renamed", "deleted"):
@@ -19,6 +20,7 @@ for _done in ("created", "renamed", "deleted"):
 audit.register_action("project.moved", "project", keys=WHERE)
 audit.register_action("request_type.moved", "request_type", keys=WHERE)
 audit.register_action("department.reordered", "department", keys=("moved",))
+audit.register_action("project.kind_changed", "project", keys=("kind",))
 
 # Kind -> the table that holds its place, and which of its rows are in use. What is archived, retired or deleted is in
 # nobody's tree, so it keeps no folder from being deleted.
@@ -117,6 +119,33 @@ def move(ch, kind, id, department_id=None, folder_id=None, before=None):
         about = {"target_id": department_id, "department_id": department_id}
         thing = {"type": "request_type", "list": "project"}.get(kind, kind)
         ch.audit("department.reordered", **about, after={"moved": {thing: id}})
+
+
+def change_kind(ch, project, kind):
+    """Turn a list into a project, or a project into a list while it has no cycle and no module (FR-36.7).
+
+    A list keeps Plane's Cycles and Modules off, and a project gets them back. Its place in the tree stays.
+    """
+    row = ProjectPlace.objects.filter(project=project).first()
+    was = row.kind if row else ProjectPlace.Kind.PROJECT
+    if was == kind:
+        return
+    if kind == ProjectPlace.Kind.LIST:
+        # Archived ones too, because they can be brought back.
+        counts = {"cycles": Cycle.objects.filter(project=project).count()}
+        counts["modules"] = Module.objects.filter(project=project).count()
+        if any(counts.values()):
+            raise Conflict("has_cycles_or_modules", counts, message_key="places.has_cycles_or_modules")
+    if row:
+        row.kind = kind
+        row.save(update_fields=["kind", "updated_at"])
+    else:
+        # A shared project has no row yet. It stays shared.
+        put(ProjectPlace(project=project, kind=kind), None)
+    is_project = kind == ProjectPlace.Kind.PROJECT
+    type(project).objects.filter(pk=project.pk).update(cycle_view=is_project, module_view=is_project)
+    about = {"target_id": project.id, "target_ref": project.identifier, "project_id": project.id}
+    ch.audit("project.kind_changed", **about, before={"kind": was}, after={"kind": kind})
 
 
 def put(row, department_id, folder=None, before=None):

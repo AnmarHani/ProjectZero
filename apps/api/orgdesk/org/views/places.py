@@ -4,11 +4,12 @@ from rest_framework import serializers
 from rest_framework.response import Response
 
 from orgdesk.core.i18n import current_locale
-from orgdesk.core.permissions import DEPARTMENT, ORG_ACCESS_MANAGE, PROJECT
+from orgdesk.core.errors import NotFound
+from orgdesk.core.permissions import DEPARTMENT, ORG_ACCESS_MANAGE, PROJECT, PROJECT_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import changes, placement
 from orgdesk.org.access import places
-from orgdesk.org.models import Department
+from orgdesk.org.models import Department, ProjectPlace
 
 
 class Place(serializers.Serializer):
@@ -60,3 +61,24 @@ class PlacesView(OdAPIView):
         with changes.change(request.user) as ch:
             placement.move(ch, move["kind"], move["id"], move["department"], move["folder"], move["before"])
         return Response(status=204)
+
+
+class Kind(serializers.Serializer):
+    kind = serializers.ChoiceField(ProjectPlace.Kind.choices)
+
+
+class ProjectKindView(OdAPIView):
+    """`PUT {kind}` turns a list into a project, or a project into a list while it has no cycle and no module."""
+
+    access_rule = PROJECT_MANAGE
+    http_method_names = ["put", "options"]
+
+    def put(self, request, project_id):
+        if not (project := places.projects().filter(id=project_id).first()):
+            raise NotFound()
+        body = Kind(data=request.data)
+        body.is_valid(raise_exception=True)
+        kind = body.validated_data["kind"]
+        with changes.change(request.user) as ch:
+            placement.change_kind(ch, project, kind)
+        return Response({"kind": kind})

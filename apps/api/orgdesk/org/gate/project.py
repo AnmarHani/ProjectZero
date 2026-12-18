@@ -2,6 +2,7 @@
 
 from orgdesk.core import hooks
 from orgdesk.core.errors import NotFound, Refused
+from orgdesk.org.models import ProjectPlace
 from plane.db.models import Project, ProjectMember
 
 WRITE_LEVEL = 15
@@ -36,6 +37,10 @@ def check(request, decision, kwargs):
         "can", request.user.id, decision.permission, {"project": project_id}, default=False
     ):
         raise Refused()
+
+
+def is_list(kwargs):
+    return ProjectPlace.objects.filter(project=_project_id(kwargs), kind=ProjectPlace.Kind.LIST).exists()
 
 
 def _project_id(kwargs):

@@ -56,8 +56,11 @@ class RouteGateMiddleware:
                 request.od_ai_assisted = True
             if decision.kind == "project":
                 project.check(request, decision, kwargs)
-            if decision.strip_keys or decision.force_keys:
-                body.rewrite(request, decision.strip_keys, decision.force_keys)
+            strip_keys = decision.strip_keys
+            if decision.list_strip_keys and project.is_list(kwargs):
+                strip_keys += decision.list_strip_keys
+            if strip_keys or decision.force_keys:
+                body.rewrite(request, strip_keys, decision.force_keys)
         except OdError as error:
             return error_response(error, request)
         # Our own views record what they change themselves.
