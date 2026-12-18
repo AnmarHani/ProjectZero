@@ -27,7 +27,14 @@ from orgdesk.org.models import (
     Team,
     TeamMember,
 )
-from orgdesk.proj.template_models import Template, TemplateInstance, TemplatePlace, TemplateRun, TemplateVersion
+from orgdesk.proj.template_models import (
+    MadeFrom,
+    Template,
+    TemplateInstance,
+    TemplatePlace,
+    TemplateRun,
+    TemplateVersion,
+)
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
@@ -231,6 +238,15 @@ def _template_run(canary, template_id):
             label=canary.mark("template_run", "row label"),
             state=TemplateInstance.State.FAILED,
             error={"code": "creator_cannot", "at": "", "message": canary.mark("template_run", "error")},
+        )
+        # The item of project A was made from the private template: its readers learn that, and only its author which.
+        MadeFrom.objects.create(
+            issue=canary.item_a,
+            template_id=template_id,
+            template_name_en=canary.mark("made_from", "template name"),
+            version_number=1,
+            made_by=author,
+            top=True,
         )
     return str(run.id)
 

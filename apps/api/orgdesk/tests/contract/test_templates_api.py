@@ -1063,3 +1063,32 @@ def test_a_run_whose_job_keeps_failing_stops_and_says_so(org, monkeypatch):
     assert {row["error"]["code"] for row in run["instances"]} == {"stopped"}
     [told] = Notification.objects.filter(receiver=org.Sara, data__od__kind="template.run_finished")
     assert told.data["od"]["text"].startswith("The run stopped after 0 of 2 rows. Nothing is half made.")
+
+
+def test_what_a_work_item_was_made_from_is_told_to_whoever_can_open_it(org):
+    template = published(org)
+    used(org, template, [maya(org)])
+    items = Issue.issue_objects.filter(project=org.intranet)
+    top, laptop = (items.get(name=name) for name in ("Onboard Maya", "Order a laptop"))
+    body = {"work_items": [str(top.id), str(laptop.id)], "projects": [str(org.intranet.id)]}
+
+    def made(person):
+        found = org.call[person]("POST", "made-from/read/", body)
+        assert found.status_code == 200, found.json()
+        return found.json()["made"]
+
+    lina = made("Lina")
+    assert set(lina) == {str(top.id), str(laptop.id)}
+    assert lina[str(top.id)] | {"at": None} == {
+        "template": {"id": template["id"], "label": "Onboarding"},
+        "version": 1,
+        "by": {"id": str(org.Sara.id), "display_name": "Sara"},
+        "at": None,
+    }
+    # Omar manages the project, but the template is not shared with him.
+    omar = made("Omar")[str(top.id)]
+    assert (omar["template"], omar["version"], omar["by"]["display_name"]) == (None, None, "Sara")
+    assert made("Dana") == {}
+    many = {"work_items": [str(uuid.uuid4())] * 201}
+    assert refusal(org.call["Lina"]("POST", "made-from/read/", many)) == (422, "too_many_ids")
+

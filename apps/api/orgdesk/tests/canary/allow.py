@@ -52,6 +52,8 @@ ALLOW = {
     "template_in_project_draft": {"member", "project_manager"},
     # A run and its rows are its creator's alone (FR-24.52).
     "template_run": {"member"},
+    # The name of the template an item was made from: who may see the template and open the item.
+    "made_from": {"member"},
 }
 
 _ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}

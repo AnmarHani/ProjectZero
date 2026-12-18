@@ -209,6 +209,13 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    "POST api/od/made-from/read/": [
+        {
+            "work_items": ["{issue}", "{other.issue}"],
+            "cycles": ["{cycle}", "{other.cycle}"],
+            "projects": ["{project}", "{other.project}"],
+        }
+    ],
     # CSV, so that the texts can be read: an Excel file is zipped.
     "POST api/od/exports/work-items/": [
         {
@@ -307,6 +314,7 @@ COUNT_ROUTES = {
     },
     ("emergency_access", "GET api/od/items/<str:number>/"): "They may read this item until tomorrow",
     ("emergency_access", "GET api/od/access/explain/"): "And are refused in another way than for one they cannot read",
+    ("emergency_access", "POST api/od/made-from/read/"): "FR-04.11: who made that item from a template, not the template",
     ("resolver", "GET api/od/me/requests/"): _HAS_ASKED,
     ("resolver", "GET api/od/me/to-resolve/"): _RESOLVES,
     ("resolver", "GET api/od/me/work-tabs/"): _RESOLVES,

@@ -2,6 +2,7 @@
 
 from orgdesk.core.routing import od_path
 from orgdesk.proj.tpl.rules import RuleCheckView
+from orgdesk.proj.tpl.trace import MadeFromView
 from orgdesk.proj.tpl.use import PreviewView, RetryView, RunListView, RunsView, RunView, UndoView
 from orgdesk.proj.tpl.views import (
     DuplicateView,
@@ -28,4 +29,5 @@ od_urlpatterns = [
     od_path("template-runs/<uuid:run_id>/", RunView.as_view(), "template-run"),
     od_path("template-runs/<uuid:run_id>/undo/", UndoView.as_view(), "template-run-undo"),
     od_path("template-runs/<uuid:run_id>/retry/", RetryView.as_view(), "template-run-retry"),
+    od_path("made-from/read/", MadeFromView.as_view(), "made-from-read"),
 ]

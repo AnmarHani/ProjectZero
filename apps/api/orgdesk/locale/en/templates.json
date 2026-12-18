@@ -99,5 +99,6 @@
   "notice.finished_text_done": "Every row was made. Rows: {done}.",
   "notice.finished_text_failed": "Rows made: {done} of {total}. Rows that failed: {failed}. You can correct them and make them again.",
   "notice.finished_text_stopped": "The run stopped after {done} of {total} rows. Nothing is half made. You can make the rest again.",
-  "run_error.stopped": "The run stopped before this row was made, so nothing of it was made. You can make it again."
+  "run_error.stopped": "The run stopped before this row was made, so nothing of it was made. You can make it again.",
+  "too_many_ids": "Ask about at most {limit} work items, cycles and projects at a time."
 }
