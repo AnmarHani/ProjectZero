@@ -14,5 +14,9 @@
   "linked_text": "{admin} linked the event type \"{type}\". Each booking becomes a Meeting in this project, with the names and email addresses of the people who booked.",
   "unlinked_title": "Calendly meetings no longer arrive in {project}.",
   "unlinked_text": "{admin} removed the link of the event type \"{type}\". Meetings already here stay and can be changed here.",
-  "too_soon": "Calendly was read less than a minute ago."
+  "too_soon": "Calendly was read less than a minute ago.",
+  "refused_title": "Calendly refused the token.",
+  "refused_text": "Booked meetings no longer arrive. Enter a new token on the Meetings settings page.",
+  "failing_title": "Calendly has not answered for an hour.",
+  "failing_text": "Meetings are not updated until it answers again. The Meetings settings page shows the reason."
 }

@@ -10,15 +10,17 @@ deleted with the organization it belongs to (`secrets.DEPENDENT`), and goes nowh
 """
 
 import json
+from datetime import datetime, timedelta
 
 from django.db import transaction
 from django.utils import timezone
 
-from orgdesk.core import audit, i18n, secrets
+from orgdesk.core import audit, i18n, notify, permissions, secrets
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.items.calendly import client, links
 from orgdesk.items.calendly_models import CalendlyLink
 from orgdesk.items.meeting_models import Meeting
+from orgdesk.org import access
 from plane.license.models import InstanceConfiguration
 
 TOKEN = "CALENDLY_TOKEN"
@@ -32,6 +34,13 @@ INTERVAL_MINUTES = 15
 # What the reading writes into the status that the page may show. `told` is the reading's own business.
 SHOWN_STATUS = ("state", "last_ok_at", "last_try_at", "failing_since", "problem", "counts")
 # What a token needs, for a refusal that names no scope.
+# FR-33.21, FR-33.22: who manages Meetings is told once when the token is refused, and once when Calendly has not
+# answered for this long. `told` in the status keeps it at once, until a good reading.
+REFUSED, FAILING = "meetings.calendly_refused", "meetings.calendly_failing"
+TELL_AFTER = timedelta(hours=1)
+notify.register_kind(REFUSED, about_item=False, needs_action=True)
+notify.register_kind(FAILING, about_item=False, needs_action=True)
+
 SCOPES = ("users:read", "event_types:read", "scheduled_events:read")
 
 # IDs only (FR-33.11): the URI of the Calendly organization, never the name of the account.
@@ -96,10 +105,30 @@ def record_reading(at, problem=None, counts=None):
             found |= {"state": "ok", "last_ok_at": at.isoformat(), "counts": counts or {}}
         elif problem == "token_refused":
             found |= {"state": "refused", "problem": problem}
+            found.pop("failing_since", None)
+            _tell_once(found, REFUSED)
         else:
             since = found.get("failing_since") or at.isoformat()
             found |= {"state": "failing", "problem": problem, "failing_since": since}
+            if at - datetime.fromisoformat(since) >= TELL_AFTER:
+                _tell_once(found, FAILING)
         secrets.write({STATUS: json.dumps(found)})
+
+
+def _tell_once(found, kind):
+    """One notice of this kind until a good reading or a new token. Its text names no account and no meeting."""
+    if found.get("told") == kind:
+        return
+    found["told"] = kind
+    name = kind.removeprefix("meetings.calendly_")
+    notify.send(
+        kind,
+        access.holders(permissions.ORG_MEETINGS_MANAGE, {permissions.ORGANIZATION: True}),
+        place={permissions.ORGANIZATION: True},
+        title_key=f"calendly.{name}_title",
+        text_key=f"calendly.{name}_text",
+        open={"type": "settings", "page": "meetings"},
+    )
 
 
 def connect(actor, token):

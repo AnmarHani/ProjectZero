@@ -375,3 +375,49 @@ def test_the_job_reads_calendly_after_the_upkeep(office, calendly):
     assert jobs.run_job(job_id) is True
     assert Meeting.objects.count() == 1
     assert "lina" not in json.dumps(Job.objects.get(id=job_id).payload).lower()
+
+
+def notices(person):
+    rows = Notification.objects.filter(receiver=person).order_by("created_at")
+    return [(row.data["od"]["kind"], row.data["od"]["title"]) for row in rows]
+
+
+@pytest.mark.fr("FR-33.21")
+def test_a_refusal_tells_who_manages_meetings_once_for_each_token(office, calendly, call, admin):
+    calendly.answers["/scheduled_events"] = httpx.Response(401, json={"title": "Unauthenticated"})
+    reading.read()
+    reading.read()
+    told = [("meetings.calendly_refused", "Calendly refused the token.")]
+    assert notices(admin) == told
+    assert notices(office["nour"]) == [], "only who manages Meetings"
+    [row] = Notification.objects.filter(receiver=admin)
+    assert row.data["od"]["open"] == {"type": "settings", "page": "meetings"}
+    assert TOKEN not in json.dumps(row.data)
+
+    del calendly.answers["/scheduled_events"]
+    assert call("PUT", CALENDLY, {"token": TOKEN}).status_code == 200
+    calendly.answers["/scheduled_events"] = httpx.Response(401, json={"title": "Unauthenticated"})
+    reading.read()
+    assert notices(admin) == told * 2, "a new token that is refused again is told again"
+
+
+@pytest.mark.fr("FR-33.22")
+def test_a_failure_tells_them_once_after_an_hour(office, calendly, admin):
+    first = timezone.now()
+    calendly.answers["/scheduled_events"] = httpx.Response(500)
+    for minutes in (0, 15, 45):
+        reading.read(first + timedelta(minutes=minutes))
+    assert notices(admin) == []
+    for minutes in (60, 75, 90):
+        reading.read(first + timedelta(minutes=minutes))
+    told = [("meetings.calendly_failing", "Calendly has not answered for an hour.")]
+    assert notices(admin) == told
+    assert connection.status()["told"] == "meetings.calendly_failing"
+
+    books(calendly)
+    reading.read(first + timedelta(minutes=105))
+    assert "told" not in connection.status()
+    calendly.answers["/scheduled_events"] = httpx.Response(500)
+    for minutes in (120, 150, 180):
+        reading.read(first + timedelta(minutes=minutes))
+    assert notices(admin) == told * 2, "a good reading ends the failure, and the next one is told again"
