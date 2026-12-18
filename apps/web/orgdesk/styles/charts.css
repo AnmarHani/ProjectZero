@@ -1,0 +1,40 @@
+/* The eight series colours of every chart, in this order and never cycled (design-ui 2.4). A ninth series is folded
+   into "Other", which is grey. Text in a chart keeps the text colours. */
+
+:root {
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-other: #a3a7ad;
+}
+
+[data-theme*="dark"] {
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-other: #6b6f76;
+}
+
+/* The widgets of a dashboard on twelve columns, each placed by its layout. On a phone they come in one column. */
+.od-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 92px;
+  gap: 10px;
+}
+
+@media (max-width: 767px) {
+  .od-dashboard-cards > * {
+    grid-column: 1 / -1 !important;
+  }
+}

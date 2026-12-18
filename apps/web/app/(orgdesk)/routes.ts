@@ -29,6 +29,8 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
         route(":workspaceSlug/templates", "./(orgdesk)/templates/page.tsx"),
         route(":workspaceSlug/templates/:templateId", "./(orgdesk)/templates/template/page.tsx"),
         route(":workspaceSlug/teams/:teamId", "./(orgdesk)/teams/team/page.tsx"),
+        route(":workspaceSlug/dashboards", "./(orgdesk)/dashboards/page.tsx"),
+        route(":workspaceSlug/dashboards/:dashboardId", "./(orgdesk)/dashboards/dashboard/page.tsx"),
         // For trying the grid of a dashboard by hand. No page links to it.
         route(":workspaceSlug/dashboard-grid", "./(orgdesk)/dashboard-grid/page.tsx"),
       ]),

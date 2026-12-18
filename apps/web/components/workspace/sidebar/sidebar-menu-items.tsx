@@ -11,6 +11,7 @@ import { WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS } from "@plane/constants";
 import { usePersonalNavigationPreferences } from "@/hooks/use-navigation-preferences";
 // ORGDESK-PATCH(W18) begin
 import { NotificationAppSidebarOption } from "@/components/workspace-notifications/notification-app-sidebar-option";
+import { DASHBOARDS_ENTRY } from "@/orgdesk/dashboards/sidebar-entry"; // ORGDESK-PATCH(WS4)
 import { useWorkTabs } from "@/orgdesk/your-work/use-work-tabs";
 import { WaitingCount } from "@/orgdesk/your-work/waiting-count";
 // ORGDESK-PATCH(W18) end
@@ -34,7 +35,8 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
   const filteredStaticNavigationItems = useMemo(() => {
     // ORGDESK-PATCH(W18) begin: Home and Drafts are part of "Your work", which starts the list
     const { "your-work": yourWork, inbox, stickies } = WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS;
-    return [yourWork, inbox, ...(personalPreferences.items.stickies?.enabled ? [stickies] : [])];
+    // ORGDESK-PATCH(WS4): Dashboards in the place of Analytics
+    return [yourWork, inbox, ...(personalPreferences.items.stickies?.enabled ? [stickies] : []), DASHBOARDS_ENTRY];
     // ORGDESK-PATCH(W18) end
   }, [personalPreferences]);
 
@@ -47,7 +49,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
             key={item.key}
             item={item}
             additionalRender={renderCount}
-            additionalStaticItems={["inbox"]}
+            additionalStaticItems={["inbox", DASHBOARDS_ENTRY.key]} // ORGDESK-PATCH(WS4)
           />
         ))}
         {/* ORGDESK-PATCH(W18) end */}

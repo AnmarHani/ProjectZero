@@ -29,6 +29,7 @@ type Props = {
   name: string;
   /** The filters the screen shows now. Without them the file uses the dashboard's saved filters. */
   filters?: object;
+  buttonSize?: "sm" | "md";
 };
 
 const save = (file: Blob, name: string) => {
@@ -40,7 +41,7 @@ const save = (file: Blob, name: string) => {
 };
 
 /** "Export PDF" in a dashboard's header (design-ui 8.33). The browser remembers the last page size and orientation. */
-export function OrgdeskExportPdf({ dashboardId, name, filters }: Props) {
+export function OrgdeskExportPdf({ dashboardId, name, filters, buttonSize = "sm" }: Props) {
   const { t } = useTranslation();
   const { storedValue, setValue } = useLocalStorage<TPdfPage>("od-dashboard-pdf-page", DEFAULT_PAGE);
   const page = knownPage(storedValue);
@@ -67,7 +68,7 @@ export function OrgdeskExportPdf({ dashboardId, name, filters }: Props) {
         render={
           <Button
             variant="secondary"
-            size="sm"
+            size={buttonSize}
             stretch="auto"
             icon={<Icon icon={ExportOutline} />}
             label={t(isPreparing ? "od-dashboard-pdf:preparing" : "od-dashboard-pdf:export")}

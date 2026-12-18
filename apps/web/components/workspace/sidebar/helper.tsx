@@ -8,6 +8,7 @@ import {
   AnalyticsOutline,
   ArchiveOutline,
   CyclesOutline,
+  DashboardsOutline, // ORGDESK-PATCH(WS4)
   DraftsOutline,
   HomeOutline,
   InboxOutline,
@@ -44,5 +45,8 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <MultipleStickyOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "od_templates": // ORGDESK-PATCH(WT1)
       return <TemplatesOutline className={cn("size-4 flex-shrink-0", className)} />; // ORGDESK-PATCH(WT1)
+    // ORGDESK-PATCH(WS4)
+    case "dashboards":
+      return <DashboardsOutline className={cn("size-4 flex-shrink-0", className)} />;
   }
 };

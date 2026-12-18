@@ -1,0 +1,97 @@
+{
+  "title": "Dashboards",
+  "tabs": {
+    "label": "Which dashboards",
+    "mine": "Mine",
+    "shared": "Shared with me",
+    "ready_made": "Ready-made"
+  },
+  "new": "New dashboard",
+  "list": {
+    "widgets": "{count, plural, =0 {No widgets} one {# widget} other {# widgets}}",
+    "only_you": "Only you",
+    "shared": "Shared",
+    "can_edit": "You can edit",
+    "can_view": "You can view",
+    "owner_gone": "The owner's account is deactivated",
+    "could_not_load": "The dashboards could not be loaded."
+  },
+  "empty": {
+    "mine": "You have no dashboard yet.",
+    "mine_text": "Create one to see how work is going.",
+    "look": "Look at the ready-made ones",
+    "shared": "Nobody has shared a dashboard with you yet.",
+    "shared_text": "Dashboards that others share with you appear here."
+  },
+  "ready": {
+    "about": "Open one as it is. Overview and Work items are the two pages Analytics has today.",
+    "overview": "Analytics: Overview",
+    "overview_text": "Projects, people and work items in numbers",
+    "work_items": "Analytics: Work items",
+    "work_items_text": "Created and finished, by project"
+  },
+  "create": {
+    "name": "Name",
+    "start": "Start with",
+    "work_items": "Work items overview",
+    "work_items_text": "Open work items, work items by state, and those created each week",
+    "requests": "Requests overview",
+    "requests_text": "Open requests, the average time to resolve, and requests by department",
+    "empty": "Empty",
+    "empty_text": "No widgets to begin with",
+    "create": "Create dashboard"
+  },
+  "page": {
+    "refresh": "Refresh",
+    "more": "More for this dashboard",
+    "rename": "Rename",
+    "delete": "Delete",
+    "updated": "Updated {time}",
+    "scope": "Shows only items you can open.",
+    "empty": "This dashboard has no widgets yet.",
+    "could_not_load": "This dashboard could not be loaded."
+  },
+  "rename": {
+    "title": "Rename the dashboard",
+    "save": "Save"
+  },
+  "delete": {
+    "title": "Delete {name}?",
+    "text": "Its widgets go with it, also for the people it is shared with. This cannot be undone.",
+    "done": "{name} was deleted."
+  },
+  "card": {
+    "menu": "More for {name}",
+    "as_table": "Show as a table",
+    "as_chart": "Show as a chart",
+    "could_not_load": "This widget could not be loaded.",
+    "nothing": "Nothing matches these filters.",
+    "ignored": "A condition of this widget is ignored, because a field is not available.",
+    "more": "{count, plural, other {and # more}}",
+    "other": "Other",
+    "group": "Group",
+    "all": "All",
+    "without_value": "Without a value",
+    "progress": "{value} of {target}",
+    "kind": {
+      "number": "Number",
+      "bar": "Bar chart",
+      "line": "Line chart",
+      "pie": "Pie chart",
+      "table": "Table",
+      "progress": "Progress",
+      "text": "Text"
+    },
+    "combined": {
+      "divide": "Ratio",
+      "subtract": "Difference",
+      "add": "Sum",
+      "multiply": "Product"
+    },
+    "summary": {
+      "bar": "Bar chart, {count, plural, one {# group} other {# groups}}, largest: {label}, {value}",
+      "line": "Line chart, {count, plural, one {# point} other {# points}}, highest: {label}, {value}",
+      "pie": "Pie chart, {count, plural, one {# part} other {# parts}}, largest: {label}, {value}"
+    }
+  }
+}

@@ -25,6 +25,9 @@ export const TEMPLATES_ITEM: IWorkspaceSidebarNavigationItem = {
   highlight: (pathname: string, url: string) => pathname.startsWith(url),
 };
 
+/** Analytics is opened from the ready-made dashboards. */
+const ELSEWHERE = new Set(["analytics"]);
+
 /** The pages across all projects, closed at first: the list of projects, then Plane's others in the person's own order. */
 export const MoreSection = observer(function MoreSection() {
   const { t } = useTranslation();
@@ -44,7 +47,7 @@ export const MoreSection = observer(function MoreSection() {
           ...WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS,
           ...(mayUseTemplates(me) ? [TEMPLATES_ITEM] : []),
           ...sortBy(
-            WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
+            WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter(({ key }) => !ELSEWHERE.has(key)),
             ({ key }) => preferences.items[key]?.sort_order ?? 0
           ),
         ].map((item) => (
