@@ -43,6 +43,8 @@ export class AssistantStore {
   refusal = "";
   /** An answer came while the panel was closed, and the person has not looked yet. */
   isNews = false;
+  /** The confirmation window of the newest plan is open. */
+  isReviewing = false;
   meta: TAssistantMeta | null = null;
 
   private person: string | undefined;
@@ -122,13 +124,29 @@ export class AssistantStore {
     this.take({ name: "stopped", data: {} });
   }
 
+  /** Opens the confirmation window of the newest plan. */
+  review(): void {
+    if (this.plan?.steps.length && !this.isBusy) this.isReviewing = true;
+  }
+  endReview(): void {
+    this.isReviewing = false;
+  }
+
+  /** What a Confirm did. A second Confirm of the same plan adds to what the first did. */
   setRun(results: TResult[]): void {
     const confirmed = planned(this.messages);
-    this.messages = this.messages.map((message) => (message === confirmed ? { ...message, results } : message));
+    const merged = (earlier: TResult[] | null) => [
+      ...(earlier ?? []).filter(({ n }) => !results.some((result) => result.n === n)),
+      ...results,
+    ];
+    this.messages = this.messages.map((message) =>
+      message === confirmed ? { ...message, results: merged(message.results).toSorted((a, b) => a.n - b.n) } : message
+    );
   }
 
   newConversation(): void {
     this.connection?.abort();
+    this.isReviewing = false;
     this.messages = [];
     this.draft = "";
     this.refusal = "";
