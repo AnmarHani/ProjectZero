@@ -7,15 +7,29 @@ import {
   WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
   WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS,
 } from "@plane/constants";
+import type { IWorkspaceSidebarNavigationItem } from "@plane/constants";
+import { EUserWorkspaceRoles } from "@plane/types";
 import { useTranslation } from "@plane/i18n";
 import { SidebarItemBase } from "@/components/workspace/sidebar/sidebar-item";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { useWorkspaceNavigationPreferences } from "@/hooks/use-navigation-preferences";
+import { useAccess } from "@/orgdesk/store/use-access";
+import { mayUseTemplates } from "@/orgdesk/templates/may-use";
+
+/** Our page of templates, after the list of projects (FR-24.5). Who sees it is decided by our permissions. */
+export const TEMPLATES_ITEM: IWorkspaceSidebarNavigationItem = {
+  key: "od_templates",
+  labelTranslationKey: "od-templates:title",
+  href: "/templates/",
+  access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
+  highlight: (pathname: string, url: string) => pathname.startsWith(url),
+};
 
 /** The pages across all projects, closed at first: the list of projects, then Plane's others in the person's own order. */
 export const MoreSection = observer(function MoreSection() {
   const { t } = useTranslation();
   const { preferences } = useWorkspaceNavigationPreferences();
+  const { me } = useAccess();
   const { storedValue: isOpen, setValue: setIsOpen } = useLocalStorage("od_more_menu_open", false);
 
   return (
@@ -28,6 +42,7 @@ export const MoreSection = observer(function MoreSection() {
       <div className="flex w-full flex-col gap-px">
         {[
           ...WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS,
+          ...(mayUseTemplates(me) ? [TEMPLATES_ITEM] : []),
           ...sortBy(
             WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
             ({ key }) => preferences.items[key]?.sort_order ?? 0

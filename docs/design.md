@@ -2181,7 +2181,7 @@ Nobody else, and that includes org admins: there is no permission that opens tem
 
 | ID | File | Change | Why | Files |
 |---|---|---|---|---|
-| WT1 | `K/workspace.ts`, `C/workspace/sidebar/helper.tsx`, `C/workspace/sidebar/sidebar-menu-items.tsx` (shared with W18) | The entry "Templates" in the section "More" of the sidebar (TK-401), its icon, and showing it by our permissions | FR-24.5 | 3 |
+| WT1 | `C/workspace/sidebar/helper.tsx` | The icon of the entry "Templates" in the section "More" of the sidebar (TK-401). The section is our own file, so the entry and showing it by our permissions need no change to Plane | FR-24.5 | 1 |
 | WT2 | `C/issues/issue-modal/provider.tsx` (shared with W12), `C/issues/issue-modal/form.tsx` (shared with W5) | The window's template state becomes real; "From template" beside the project chip; with a template chosen the body is `OrgdeskUseTemplate` | FR-24.6, 24.27 | 2 |
 | WT3 | `C/issues/issue-layouts/quick-action-dropdowns/helper.tsx`, `C/common/quick-actions-helper.tsx`, `C/project/card.tsx`, `C/workspace/sidebar/projects-list-item.tsx` | "Save as template" in the menus of a work item, a cycle and a project | FR-24.6 | 4 |
 | WT4 | `C/cycles/modal.tsx`, `C/project/create-project-modal.tsx`, `C/projects/create/root.tsx` | "From template" in the New cycle and New project windows | FR-24.6 | 3 |

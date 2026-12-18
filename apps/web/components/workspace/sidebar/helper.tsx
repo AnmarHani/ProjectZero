@@ -14,6 +14,7 @@ import {
   MultipleStickyOutline,
   ProjectsOutline,
   WorkItemsOutline, // ORGDESK-PATCH(W5)
+  TemplatesOutline, // ORGDESK-PATCH(WT1)
   YourWorkOutline,
 } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
@@ -41,5 +42,7 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <ArchiveOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "stickies":
       return <MultipleStickyOutline className={cn("size-4 flex-shrink-0", className)} />;
+    case "od_templates": // ORGDESK-PATCH(WT1)
+      return <TemplatesOutline className={cn("size-4 flex-shrink-0", className)} />; // ORGDESK-PATCH(WT1)
   }
 };

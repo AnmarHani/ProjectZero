@@ -1,0 +1,66 @@
+{
+  "title": "Templates",
+  "about": "Ready-made work items, cycles and projects that you and your colleagues can start from.",
+  "origin": {
+    "all": "All",
+    "mine": "Mine",
+    "shared": "Shared with me",
+    "examples": "Examples",
+    "repeating": "Repeating"
+  },
+  "kind": {
+    "all": "All kinds",
+    "work_item": "Work item",
+    "cycle": "Cycle",
+    "project": "Project"
+  },
+  "column": {
+    "name": "Name",
+    "kind": "Kind",
+    "version": "Version",
+    "sharing": "Shared with",
+    "owner": "Owner",
+    "used": "Used"
+  },
+  "version": {
+    "none": "Not published yet",
+    "number": "Version {number}",
+    "draft": "changes not published"
+  },
+  "sharing": {
+    "private": "Only the owner",
+    "shared": "Shared"
+  },
+  "example": "Example",
+  "hidden": "Hidden",
+  "you": "You",
+  "left": "A former member",
+  "used": "{count, plural, one {Once} other {# times}}",
+  "used_last": "{count, plural, one {Once, on {last}} other {# times, last on {last}}}",
+  "not_used": "Not used yet",
+  "more": "More for {name}",
+  "more_templates": "Show more templates",
+  "search": "Search templates",
+  "duplicate": "Duplicate",
+  "duplicated": "A copy of {name} is in your templates.",
+  "not_duplicated": "The template was not duplicated",
+  "hide": "Hide from everyone",
+  "show": "Show again",
+  "not_changed": "The template was not changed",
+  "not_deleted": "The template was not deleted",
+  "could_not_load": "The templates could not be loaded",
+  "none_found": "No template fits this search.",
+  "none": {
+    "all": "There are no templates yet. Save a work item, cycle or project as a template to start one.",
+    "mine": "You have no templates of your own yet.",
+    "shared": "Nobody has shared a template with you yet.",
+    "examples": "There are no example templates.",
+    "repeating": "No template makes work on a schedule yet."
+  },
+  "delete": {
+    "title": "Delete this template?",
+    "text": "{name} will be deleted for everyone it is shared with. What was already made from it stays.",
+    "schedules": "{count, plural, one {{name} makes work on a schedule. Deleting it pauses that schedule first. What was already made from it stays.} other {{name} makes work on # schedules. Deleting it pauses them first. What was already made from it stays.}}",
+    "pause_and_delete": "Pause and delete"
+  }
+}
