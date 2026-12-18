@@ -30,6 +30,7 @@ import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useUser } from "@/hooks/store/user/user-user";
+import { OrgdeskTemplateChip } from "@/orgdesk/templates/template-window"; // ORGDESK-PATCH(WT4)
 
 type Props = {
   handleFormSubmit: (values: Partial<ICycle>) => Promise<void>;
@@ -105,6 +106,7 @@ export function CycleForm(props: Props) {
                 )}
               />
             )}
+            {!status && <OrgdeskTemplateChip /> /* ORGDESK-PATCH(WT4) */}
             <DialogHeading>
               <DialogTitle>{status ? t("project_cycles.update_cycle") : t("project_cycles.create_cycle")}</DialogTitle>
             </DialogHeading>

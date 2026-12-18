@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@makeplane/propel/components/dialog"; // ORGDESK-PATCH(WT4): the content is ours
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
 // helpers
@@ -20,6 +20,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import { startOf, useProjectWords } from "@/orgdesk/places/new-project";
 import type { TNewPlace } from "@/orgdesk/services/place.service";
 // ORGDESK-PATCH(W5) end
+import { OrgdeskTemplateContent } from "@/orgdesk/templates/template-window"; // ORGDESK-PATCH(WT4)
 const fileService = new FileService();
 import { ProjectFeatureUpdate } from "./project-feature-update";
 
@@ -84,7 +85,15 @@ export function CreateProjectModal(props: Props) {
         if (!open) onClose();
       }}
     >
-      <DialogContent size="lg" aria-label={words.create /* ORGDESK-PATCH(W5) */}>
+      {/* ORGDESK-PATCH(WT4): "From template" */}
+      <OrgdeskTemplateContent
+        size="lg"
+        aria-label={words.create /* ORGDESK-PATCH(W5) */}
+        kind="project"
+        isNew={currentStep === EProjectCreationSteps.CREATE_PROJECT}
+        where={place}
+        onClose={onClose}
+      >
         {currentStep === EProjectCreationSteps.CREATE_PROJECT && (
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <CreateProjectForm
@@ -101,7 +110,7 @@ export function CreateProjectModal(props: Props) {
         {currentStep === EProjectCreationSteps.FEATURE_SELECTION && (
           <ProjectFeatureUpdate projectId={createdProjectId} workspaceSlug={workspaceSlug} onClose={onClose} />
         )}
-      </DialogContent>
+      </OrgdeskTemplateContent>
     </Dialog>
   );
 }

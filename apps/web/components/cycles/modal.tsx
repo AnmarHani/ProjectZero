@@ -10,7 +10,7 @@ import { mutate } from "swr";
 import { setToast } from "@plane/blocks/toast";
 import type { CycleDateCheckData, ICycle, TCycleTabOptions } from "@plane/types";
 // ui
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@makeplane/propel/components/dialog"; // ORGDESK-PATCH(WT4): the content is ours
 // hooks
 import { renderFormattedPayloadDate } from "@plane/utils";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -21,6 +21,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import { CycleService } from "@/services/cycle.service";
 // local imports
 import { CycleForm } from "./form";
+import { OrgdeskTemplateContent } from "@/orgdesk/templates/template-window"; // ORGDESK-PATCH(WT4)
 
 type CycleModalProps = {
   isOpen: boolean;
@@ -187,7 +188,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
         if (!open) handleClose();
       }}
     >
-      <DialogContent size="md">
+      {/* ORGDESK-PATCH(WT4): "From template" */}
+      <OrgdeskTemplateContent
+        size="md"
+        kind="cycle"
+        isNew={!data}
+        projectId={activeProject}
+        onProject={setActiveProject}
+        onClose={handleClose}
+      >
         <CycleForm
           handleFormSubmit={handleFormSubmit}
           handleClose={handleClose}
@@ -197,7 +206,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
           data={data}
           isMobile={isMobile}
         />
-      </DialogContent>
+      </OrgdeskTemplateContent>
     </Dialog>
   );
 }

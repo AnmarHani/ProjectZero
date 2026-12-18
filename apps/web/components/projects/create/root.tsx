@@ -26,6 +26,7 @@ import { getProjectFormValues } from "./utils";
 // ORGDESK-PATCH(W5) begin
 import { isList, NewProjectPlace } from "@/orgdesk/places/new-project";
 // ORGDESK-PATCH(W5) end
+import { OrgdeskTemplateChip } from "@/orgdesk/templates/template-window"; // ORGDESK-PATCH(WT4)
 
 export type TCreateProjectFormProps = {
   setToFavorite?: boolean;
@@ -194,6 +195,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
                 setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
               />
               <NewProjectPlace /* ORGDESK-PATCH(W5) */ />
+              <OrgdeskTemplateChip /* ORGDESK-PATCH(WT4) */ />
               <ProjectAttributes isMobile={isMobile} />
             </div>
           </form>

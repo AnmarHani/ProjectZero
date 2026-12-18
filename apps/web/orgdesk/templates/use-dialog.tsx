@@ -33,8 +33,10 @@ import { useTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { isWorking, templateService } from "@/orgdesk/services/template.service";
 import type { TPayload, TRun, TTarget, TTemplate, TUse } from "@/orgdesk/services/template.service";
+import type { TNewPlace } from "@/orgdesk/services/place.service";
 import type { TTree } from "@/orgdesk/services/place.service";
 import { PlanOutline } from "./plan-outline";
+import { useAfterRun } from "./use-after-run";
 import { dateRuleOf, filled, problemOf, questionOf, startValues, usesStart } from "./variables";
 
 type Props = {
@@ -43,7 +45,7 @@ type Props = {
   projectId?: string;
   onClose: () => void;
   /** Once something was made, so that the use count can be read again. */
-  onUsed?: () => void;
+  onUsed?: (run: TRun) => void;
 };
 
 /** The window "New from template" (design 11.14, "Using a template once"). */
@@ -53,6 +55,7 @@ export function UseTemplateDialog({ template, projectId, onClose, onUsed }: Prop
   const name = template.name.label;
 
   const [busy, setBusy] = useState(false);
+  const afterRun = useAfterRun();
   const header = (
     <DialogHeader>
       <DialogHeading>
@@ -73,7 +76,10 @@ export function UseTemplateDialog({ template, projectId, onClose, onUsed }: Prop
             header={header}
             onBusy={setBusy}
             onClose={onClose}
-            onUsed={onUsed}
+            onUsed={(run) => {
+              afterRun(run);
+              onUsed?.(run);
+            }}
           />
         </DialogContent>
       </Dialog>
@@ -149,14 +155,28 @@ type PanelProps = {
   submitRef?: MutableRefObject<() => void>;
   /** In place of Cancel, told whether the person has written anything. */
   discard?: (isChanged: boolean) => ReactNode;
+  /** Where a new project or list is made at first, as the window that opened it says. */
+  startPlace?: Partial<TNewPlace>;
   onBusy?: (busy: boolean) => void;
   onClose: () => void;
-  onUsed?: () => void;
+  onUsed?: (run: TRun) => void;
 };
 
 /** What a template asks for, beside what it would create, and the button that creates it. */
 export const UseTemplatePanel = observer(function UseTemplatePanel(props: PanelProps) {
-  const { template, payload, projectId, choosesProject, header, submitRef, discard, onBusy, onClose, onUsed } = props;
+  const {
+    template,
+    payload,
+    projectId,
+    choosesProject,
+    header,
+    submitRef,
+    discard,
+    startPlace,
+    onBusy,
+    onClose,
+    onUsed,
+  } = props;
   const { t } = useTranslation();
   const router = useAppRouter();
   const { workspaceSlug = "" } = useParams();
@@ -175,7 +195,11 @@ export const UseTemplatePanel = observer(function UseTemplatePanel(props: PanelP
 
   const [ownProject, setProject] = useState<string | null>(projectId ?? null);
   const project = choosesProject ? ownProject : (projectId ?? null);
-  const [place, setPlace] = useState<string | null>(null);
+  const [place, setPlace] = useState<string | null>(() => {
+    if (!startPlace) return null;
+    if (startPlace.folder) return `folder:${startPlace.folder}`;
+    return startPlace.department ? `department:${startPlace.department}` : ORGANIZATION;
+  });
   const [newProject, setNewProject] = useState({ name: "", identifier: "" });
   const [start, setStart] = useState(today);
   const [values, setValues] = useState(() => startValues(payload.variables, me?.id));
@@ -186,10 +210,12 @@ export const UseTemplatePanel = observer(function UseTemplatePanel(props: PanelP
   const [failure, setFailure] = useState("");
   const [isChanged, setIsChanged] = useState(false);
 
-  // The only place there is is the one to use.
+  // A place the person cannot add to is no choice; the only place there is is the one to use.
   useEffect(() => {
-    if (isProject && place === null && places.length === 1) setPlace(places[0].value);
-  }, [isProject, place, places]);
+    if (!isProject || !tree) return;
+    if (place !== null && !places.some(({ value }) => value === place)) setPlace(null);
+    else if (place === null && places.length === 1) setPlace(places[0].value);
+  }, [isProject, tree, place, places]);
 
   // A date given by a rule is worked out again for every start date, until the person chooses one.
   useEffect(() => {
@@ -289,7 +315,7 @@ export const UseTemplatePanel = observer(function UseTemplatePanel(props: PanelP
       setRun(null);
       return;
     }
-    onUsed?.();
+    onUsed?.(run);
     onClose();
     created(run);
     // eslint-disable-next-line react-hooks/exhaustive-deps

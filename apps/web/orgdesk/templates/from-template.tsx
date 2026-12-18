@@ -18,28 +18,40 @@ import type { TNewWork } from "@/orgdesk/components/requests/new-request/use-new
 import { useTree } from "@/orgdesk/places/use-tree";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { templateService } from "@/orgdesk/services/template.service";
-import type { TTemplate } from "@/orgdesk/services/template.service";
-import { GROUPS, groupOf, placeOf } from "./groups";
+import type { TTemplate, TTemplateKind } from "@/orgdesk/services/template.service";
+import { GROUPS, groupOf, placeAt, placeOf } from "./groups";
 import type { TGroup } from "./groups";
 import { ReadNotice, UseTemplatePanel } from "./use-dialog";
+import { useAfterRun } from "./use-after-run";
 
-type Props = { work: TNewWork; projectId: string | null };
+type ChipProps = {
+  kind: TTemplateKind;
+  /** The project it is used in, which also puts first the templates shared with it. */
+  projectId: string | null;
+  /** Where a new project will be, for a Project template. */
+  where?: { department?: string | null; folder?: string | null };
+  template: TTemplate | null;
+  onChoose: (template: TTemplate | null) => void;
+  disabled?: boolean;
+};
 
 /**
- * "From template" beside the project chip of Plane's New work item window: a work item template of those that one may
- * use, which then makes the work items in place of Plane's form. Without any, there is no chip.
+ * "From template" in one of Plane's New windows: the templates of its kind that one may use, grouped by where they are
+ * shared. Without any, there is no chip. With one chosen, it names the template and can be removed.
  */
-export const OrgdeskFromTemplate = observer(function OrgdeskFromTemplate({ work, projectId }: Props) {
+export const TemplateChip = observer(function TemplateChip(props: ChipProps) {
+  const { kind, projectId, where, template, onChoose, disabled = false } = props;
   const { t } = useTranslation();
   const { tree } = useTree();
-  const { data, error, mutate } = useSWR(projectId ? ["od-templates-for", projectId] : null, () =>
-    templateService.list({ kind: "work_item", project: projectId })
+  const forProject = kind === "project" ? null : projectId;
+  const { data, error, mutate } = useSWR(
+    kind === "project" || projectId ? ["od-templates-for", kind, forProject] : null,
+    () => templateService.list({ kind, project: forProject })
   );
-  const { template, chooseTemplate } = work;
-  const place = placeOf(tree, projectId);
+  const place = where ? placeAt(tree, where.department, where.folder) : placeOf(tree, projectId);
 
   const usable = (data?.results ?? []).filter((each) => each.can.use && each.version);
-  const options = sortBy(usable, (each) => GROUPS.indexOf(groupOf(each, projectId, place)));
+  const options = sortBy(usable, (each) => GROUPS.indexOf(groupOf(each, forProject, place)));
   if (!template && !error && options.length === 0) return null;
 
   const groupName = (group: TGroup) => {
@@ -47,22 +59,28 @@ export const OrgdeskFromTemplate = observer(function OrgdeskFromTemplate({ work,
     if (group === "here" || group === "organization") return t(`od-templates:from.${group}`);
     return t(`od-templates:tabs.${group}`);
   };
-  const isFixed = !!work.busy;
+  const about = (option: TTemplate) => {
+    if (option.description.label) return option.description.label;
+    if (option.kind === "work_item") return t("od-templates:from.items", { count: option.counts.items ?? 0 });
+    return t("od-templates:use.counts", {
+      items: option.counts.items ?? 0,
+      cycles: option.counts.cycles ?? 0,
+      modules: option.counts.modules ?? 0,
+    });
+  };
 
   return (
     <div className="flex min-w-0 items-center">
       <Select<TTemplate>
         getValues={() => options}
         value={options.find((each) => each.id === template?.id) ?? null}
-        onChange={(id) => chooseTemplate(options.find((each) => each.id === id) ?? null)}
+        onChange={(id) => onChoose(options.find((each) => each.id === id) ?? null)}
         getOptionValue={(option) => option.id}
         getOptionLabel={(option) => option.name.label}
         getOptionSearchText={(option) => `${option.name.label} ${option.description.label}`}
-        getOptionDescription={(option) =>
-          option.description.label || t("od-templates:from.items", { count: option.counts.items ?? 0 })
-        }
+        getOptionDescription={about}
         getOptionIcon={() => <TemplatesOutline className="size-4 shrink-0" aria-hidden="true" />}
-        getOptionGroup={(option) => groupName(groupOf(option, projectId, place))}
+        getOptionGroup={(option) => groupName(groupOf(option, forProject, place))}
         placeholder={t("od-templates:from.choose")}
         searchPlaceholder={t("od-templates:search")}
         emptyMessage={() => t("od-templates:none_found")}
@@ -81,9 +99,9 @@ export const OrgdeskFromTemplate = observer(function OrgdeskFromTemplate({ work,
           ) : undefined
         }
         pinSelected={false}
-        disabled={isFixed}
+        disabled={disabled}
       >
-        <Select.Trigger variant="pill-md" disabled={isFixed}>
+        <Select.Trigger variant="pill-md" disabled={disabled}>
           <TemplatesOutline className="size-3.5 shrink-0" aria-hidden="true" />
           <span className="min-w-0 grow truncate text-start">
             {template ? t("od-templates:from.chosen", { name: template.name.label }) : t("od-templates:from.choose")}
@@ -91,16 +109,33 @@ export const OrgdeskFromTemplate = observer(function OrgdeskFromTemplate({ work,
           <ChevronDownOutline className="size-2.5 shrink-0 text-placeholder" aria-hidden="true" />
         </Select.Trigger>
       </Select>
-      {template && !isFixed && (
+      {template && !disabled && (
         <IconButton
           variant="ghost"
           size="xs"
           aria-label={t("od-templates:from.remove", { name: template.name.label })}
           icon={<Icon icon={CloseOutline} />}
-          onClick={() => chooseTemplate(null)}
+          onClick={() => onChoose(null)}
         />
       )}
     </div>
+  );
+});
+
+/** The chip in Plane's New work item window, beside the project chip, for a new work item that is not a sub-item. */
+export const OrgdeskFromTemplate = observer(function OrgdeskFromTemplate(props: {
+  work: TNewWork;
+  projectId: string | null;
+}) {
+  const { work, projectId } = props;
+  return (
+    <TemplateChip
+      kind="work_item"
+      projectId={projectId}
+      template={work.template}
+      onChoose={work.chooseTemplate}
+      disabled={!!work.busy}
+    />
   );
 });
 
@@ -113,6 +148,7 @@ export const OrgdeskTemplateBody = observer(function OrgdeskTemplateBody({ work 
     templateService.read(template!.id)
   );
   const onBusy = useCallback((busy: boolean) => setBusy(busy ? "add" : null), [setBusy]);
+  const afterRun = useAfterRun();
   if (!template) return null;
 
   if (data?.payload)
@@ -125,6 +161,7 @@ export const OrgdeskTemplateBody = observer(function OrgdeskTemplateBody({ work 
         discard={(isChanged) => <LeaveButton isChanged={isChanged} />}
         onBusy={onBusy}
         onClose={close}
+        onUsed={afterRun}
       />
     );
   return (
