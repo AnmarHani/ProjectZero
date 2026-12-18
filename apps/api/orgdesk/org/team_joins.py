@@ -26,6 +26,7 @@ from orgdesk.core.errors import Conflict, NotFound, Refused
 from orgdesk.core.permissions import DEPARTMENT, DEPT_MEMBERS_MANAGE, ORG_GROUPS_MANAGE, ORG_PEOPLE_MANAGE, ORGANIZATION
 from orgdesk.org import access, changes, identity, invitations, teams
 from orgdesk.org.models import Provider, Team, TeamJoin, TeamLink, TeamMember
+from orgdesk.org.workspace import the_workspace
 from plane.db.models import User
 from plane.utils.host import base_host
 
@@ -106,7 +107,7 @@ def by_link(ch, secret, user):
     if not (link := link_of(secret)):
         raise NotFound()
     if not is_ours(user.email):
-        raise Refused("not_our_address", message_key="teams.not_our_address")
+        raise Refused("not_our_address", {"organization": the_workspace().name}, message_key="teams.not_our_address")
     return _ask(ch, link.team, TeamJoin.LINK, user=user)
 
 
@@ -128,6 +129,18 @@ def without_account(secret, email, display_name):
         return None  # they have an account after all, and use the link after signing in
     with changes.change(None, "team link") as ch:
         return _ask(ch, link.team, TeamJoin.LINK, email=email, display_name=display_name[:255])
+
+
+def refuse_with_request(request, email, user_data):
+    """At the end of a sign-in with a provider by somebody without an account (patch P1). When the browser came from a
+    team's link, their request is kept and the sign-in is refused with JOIN_WAITING, so that the page can say that it
+    waits for the team's lead. Otherwise nothing happens and the usual refusal follows."""
+    secret = request.session.get(SESSION_KEY) if hasattr(request, "session") else None
+    told = (user_data or {}).get("user", {})
+    name = " ".join(f"{told.get('first_name') or ''} {told.get('last_name') or ''}".split())
+    if secret and without_account(secret, email, name):
+        request.session.pop(SESSION_KEY, None)
+        raise identity.refusal("JOIN_WAITING", email)
 
 
 def _ask(ch, team, via, *, user=None, email="", display_name=""):
