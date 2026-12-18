@@ -232,6 +232,7 @@ class TestCelery:
             "od-projector-reconcile",
             "od-meetings-tick",
             "od-templates-schedules",
+            "od-time-tick",
         }
         for name, entry in ours.items():
             assert entry["task"] in app.tasks

@@ -396,5 +396,14 @@
   "action.template.handed_over": "Template given to someone else",
   "sentence.template.handed_over": "{actor} gave a shared template whose owner left to {owner}.",
   "key.example": "Example",
-  "key.owner": "Owner"
+  "key.owner": "Owner",
+  "action.time.lock_changed": "Time lock changed",
+  "sentence.time.lock_changed": "{actor} changed up to which day the time of {target} is locked.",
+  "action.time.entry_changed": "Someone else's time changed",
+  "sentence.time.entry_changed": "{actor} changed time that someone else logged on {target}.",
+  "action.time.entry_deleted": "Someone else's time deleted",
+  "sentence.time.entry_deleted": "{actor} deleted time that someone else logged on {target}.",
+  "key.locked_until": "Locked until",
+  "key.entry_date": "Day",
+  "key.minutes": "Minutes"
 }

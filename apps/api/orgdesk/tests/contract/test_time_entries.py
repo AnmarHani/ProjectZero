@@ -1,0 +1,436 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+"""Time on work items (FR-25.1), the person's week (FR-25.3) and locked periods (FR-25.4). TK-451."""
+
+import uuid
+from datetime import date, timedelta
+
+import pytest
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from orgdesk.core.audit_models import AuditEntry
+from orgdesk.proj import time_entries
+from orgdesk.proj.time_models import TimeEntry, TimeLock
+from orgdesk.tests.desk import caller, desk, refusal, send  # noqa: F401
+from orgdesk.tests.give import give, lend, take
+from plane.db.models import Issue, Profile, Project
+
+pytestmark = [pytest.mark.contract, pytest.mark.django_db]
+
+
+@pytest.fixture
+def web(workspace):
+    return Project.objects.create(
+        name="Website", identifier="WEB", workspace=workspace, network=0, is_time_tracking_enabled=True
+    )
+
+
+@pytest.fixture
+def people(make_user, web):
+    """Sara and Omar log time, Mona manages the project and Vera only reads it."""
+    found = {}
+    for name, role in (("sara", "member"), ("omar", "member"), ("mona", "project_manager"), ("vera", "viewer")):
+        found[name] = make_user(f"{name}@example.com", display_name=name.title())
+        give(found[name], role, {"project": web.id})
+    return type("People", (), found)
+
+
+def item(project, name="Home page"):
+    return Issue.objects.create(name=name, project=project)
+
+
+def today():
+    return timezone.now().date()
+
+
+def entry(user, issue, day=None, minutes=30, **kw):
+    return TimeEntry.objects.create(issue=issue, user=user, entry_date=day or today(), minutes=minutes, **kw)
+
+
+def add(user, issue_id, **body):
+    return caller(user)("POST", f"items/{issue_id}/time/", {"entry_date": today().isoformat(), "minutes": 30} | body)
+
+
+def read(user, issue_id):
+    return caller(user)("GET", f"items/{issue_id}/time/")
+
+
+@pytest.mark.fr("FR-25.1")
+class TestByHand:
+    def test_time_is_added_and_shown_on_the_item(self, web, people):
+        home = item(web)
+        answer = add(people.sara, home.id, minutes=90, note="  Layout  ")
+        assert answer.status_code == 201
+        added = answer.json()
+        assert added | {"id": None} == {
+            "id": None,
+            "item_id": str(home.id),
+            "user_id": str(people.sara.id),
+            "entry_date": today().isoformat(),
+            "minutes": 90,
+            "note": "Layout",
+            "started_at": None,
+            "ended_at": None,
+            "running": False,
+            "asks_time": False,
+            "can_change": True,
+        }
+        entry(people.omar, home, minutes=15)
+        found = read(people.sara, home.id).json()
+        assert {
+            key: found[key] for key in ("on", "can_log", "can_manage", "locked_until", "total_minutes", "count")
+        } == {
+            "on": True,
+            "can_log": True,
+            "can_manage": False,
+            "locked_until": None,
+            "total_minutes": 105,
+            "count": 2,
+        }
+        assert {(row["user_id"], row["can_change"]) for row in found["entries"]} == {
+            (str(people.sara.id), True),
+            (str(people.omar.id), False),
+        }
+
+    def test_whoever_opens_the_item_sees_its_time(self, web, people):
+        home = item(web)
+        entry(people.sara, home, note="Layout")
+        found = read(people.vera, home.id).json()
+        assert (found["can_log"], found["total_minutes"], found["entries"][0]["note"]) == (False, 30, "Layout")
+        assert refusal(add(people.vera, home.id)) == (403, "forbidden")
+
+    def test_nothing_is_logged_while_the_switch_is_off(self, web, people):
+        home = item(web)
+        Project.objects.filter(id=web.id).update(is_time_tracking_enabled=False)
+        answer = add(people.sara, home.id)
+        assert refusal(answer) == (409, "time_tracking_off")
+        assert "switch it on" in answer.json()["message"]
+        assert (read(people.sara, home.id).json()["on"], TimeEntry.objects.count()) == (False, 0)
+
+    def test_nothing_is_logged_on_what_is_archived(self, web, people):
+        home = item(web)
+        Issue.objects.filter(id=home.id).update(archived_at=today())
+        assert refusal(add(people.sara, home.id)) == (409, "archived")
+        other = item(web, "Contact page")
+        Project.objects.filter(id=web.id).update(archived_at=timezone.now())
+        assert refusal(add(people.sara, other.id)) == (409, "archived")
+
+    @pytest.mark.parametrize(
+        ("body", "wrong"),
+        [
+            ({"minutes": 0}, {"minutes": ["out_of_range"]}),
+            ({"minutes": 24 * 60 + 1}, {"minutes": ["out_of_range"]}),
+            ({"minutes": "30"}, {"minutes": ["invalid"]}),
+            ({"minutes": True}, {"minutes": ["invalid"]}),
+            ({"entry_date": "soon"}, {"entry_date": ["invalid"]}),
+            ({"entry_date": (date.today() + timedelta(days=2)).isoformat()}, {"entry_date": ["in_future"]}),
+            ({"note": "x" * 1001}, {"note": ["too_long"]}),
+            ({"note": 5}, {"note": ["invalid"]}),
+        ],
+    )
+    def test_what_cannot_be_saved(self, web, people, body, wrong):
+        answer = add(people.sara, item(web).id, **body)
+        assert refusal(answer) == (422, "invalid_time")
+        assert answer.json()["details"] == {"fields": wrong}
+        assert not TimeEntry.objects.exists()
+
+    def test_one_cannot_tell_why_an_item_is_missing(self, web, people, workspace):
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        Project.objects.filter(id=other.id).update(is_time_tracking_enabled=True)
+        deleted = item(web)
+        Issue.objects.filter(id=deleted.id).update(deleted_at=timezone.now())
+        ids = (item(other).id, uuid.uuid4(), deleted.id)
+        answers = [add(people.sara, id) for id in ids] + [read(people.sara, id) for id in ids]
+        assert {(answer.status_code, answer.content) for answer in answers} == {(404, answers[0].content)}
+
+    @pytest.mark.fr("FR-04.11")
+    def test_emergency_access_changes_nothing_here(self, web, make_user):
+        admin, home = make_user("admin@example.com"), item(web)
+        lend(admin, home.id)
+        assert refusal(add(admin, home.id)) == (404, "not_found")
+        assert refusal(read(admin, home.id)) == (404, "not_found")
+
+    def test_a_request_has_no_time(self, desk):  # noqa: F811
+        request = send(desk.sara, desk.laptop)
+        Project.objects.filter(id=request.issue.project_id).update(is_time_tracking_enabled=True)
+        assert refusal(add(desk.sara, request.issue_id)) == (404, "not_found")
+        assert refusal(read(desk.omar, request.issue_id)) == (404, "not_found")
+
+    def test_one_who_is_not_signed_in(self, web, client):
+        assert client.get(f"/api/od/items/{item(web).id}/time/").status_code == 401
+        assert client.get("/api/od/time/week/").status_code == 401
+
+
+def start(user, issue_id, body=None):
+    return caller(user)("POST", f"items/{issue_id}/time/timer/", body)
+
+
+def timer(user):
+    return caller(user)("GET", "time/timer/").json()
+
+
+@pytest.mark.fr("FR-25.1")
+class TestTimer:
+    def test_a_timer_runs_and_stops(self, web, people):
+        home = item(web)
+        answer = start(people.sara, home.id, {"note": "Header"})
+        assert answer.status_code == 201
+        assert answer.json()["stopped"] is None
+        running = answer.json()["entry"]
+        assert (running["running"], running["minutes"], running["note"]) == (True, 0, "Header")
+        shown = timer(people.sara)
+        assert shown["running"]["id"] == running["id"]
+        assert shown["running"]["item"] == {
+            "id": str(home.id),
+            "name": "Home page",
+            "project_id": str(web.id),
+            "project_identifier": "WEB",
+            "sequence_id": home.sequence_id,
+        }
+        TimeEntry.objects.filter(id=running["id"]).update(started_at=timezone.now() - timedelta(minutes=90))
+        stopped = caller(people.sara)("POST", "time/timer/stop/", {"note": "Header and menu"})
+        assert stopped.status_code == 200
+        assert (stopped.json()["running"], stopped.json()["minutes"], stopped.json()["note"]) == (
+            False,
+            90,
+            "Header and menu",
+        )
+        assert timer(people.sara) == {"running": None, "asks": []}
+
+    def test_a_short_timer_counts_one_minute(self, web, people):
+        start(people.sara, item(web).id)
+        assert caller(people.sara)("POST", "time/timer/stop/").json()["minutes"] == 1
+
+    def test_starting_a_timer_stops_the_other(self, web, people):
+        home, contact = item(web), item(web, "Contact page")
+        first = start(people.sara, home.id).json()["entry"]
+        TimeEntry.objects.filter(id=first["id"]).update(started_at=timezone.now() - timedelta(minutes=20))
+        answer = start(people.sara, contact.id).json()
+        assert (answer["stopped"]["id"], answer["stopped"]["minutes"]) == (first["id"], 20)
+        assert TimeEntry.objects.filter(time_entries.RUNNING).get().issue_id == contact.id
+        start(people.omar, home.id)
+        assert TimeEntry.objects.filter(time_entries.RUNNING).count() == 2, "one timer for each person"
+
+    def test_the_database_keeps_one_running_timer(self, web, people):
+        home = item(web)
+        TimeEntry.objects.create(issue=home, user=people.sara, started_at=timezone.now(), entry_date=today())
+        with pytest.raises(IntegrityError), transaction.atomic():
+            TimeEntry.objects.create(issue=home, user=people.sara, started_at=timezone.now(), entry_date=today())
+
+    def test_nothing_to_stop(self, web, people):
+        assert refusal(caller(people.sara)("POST", "time/timer/stop/")) == (404, "not_found")
+
+    def test_a_timer_needs_what_time_by_hand_needs(self, web, people):
+        home = item(web)
+        assert refusal(start(people.vera, home.id)) == (403, "forbidden")
+        Project.objects.filter(id=web.id).update(is_time_tracking_enabled=False)
+        assert refusal(start(people.sara, home.id)) == (409, "time_tracking_off")
+
+    def test_a_timer_left_for_twelve_hours_stops_and_asks(self, web, people):
+        home = item(web)
+        started = timezone.now() - timedelta(hours=13)
+        left = entry(people.sara, home, minutes=0, started_at=started)
+        shown = timer(people.sara)
+        assert shown["running"] is None
+        [asked] = shown["asks"]
+        assert (asked["id"], asked["minutes"], asked["asks_time"], asked["item"]["id"]) == (
+            str(left.id),
+            720,
+            True,
+            str(home.id),
+        )
+        assert TimeEntry.objects.get(id=left.id).ended_at == started + timedelta(hours=12)
+        answer = caller(people.sara)("PATCH", f"time/entries/{left.id}/", {"minutes": 300})
+        assert (answer.json()["minutes"], answer.json()["asks_time"]) == (300, False)
+        assert timer(people.sara)["asks"] == []
+
+    def test_the_job_stops_every_long_timer(self, web, people):
+        home = item(web)
+        long_ago = timezone.now() - timedelta(hours=12, minutes=1)
+        for user in (people.sara, people.omar):
+            entry(user, home, minutes=0, started_at=long_ago)
+        entry(people.mona, home, minutes=0, started_at=timezone.now() - timedelta(hours=1))
+        time_entries.tick({})
+        assert sorted(TimeEntry.objects.values_list("asks_time", flat=True)) == [False, True, True]
+        assert TimeEntry.objects.filter(time_entries.RUNNING).get().user_id == people.mona.id
+        assert time_entries.settle() == 0
+
+    def test_a_timer_on_an_item_one_can_no_longer_open(self, web, people, workspace):
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        Project.objects.filter(id=other.id).update(is_time_tracking_enabled=True)
+        grant = give(people.sara, "member", {"project": other.id})
+        start(people.sara, item(other).id)
+        take(grant)
+        shown = timer(people.sara)["running"]
+        assert (shown["item"], shown["can_change"]) == (None, False)
+
+
+def change(user, entry_id, body):
+    return caller(user)("PATCH", f"time/entries/{entry_id}/", body)
+
+
+def delete(user, entry_id):
+    return caller(user)("DELETE", f"time/entries/{entry_id}/")
+
+
+@pytest.mark.fr("FR-25.4")
+class TestChanging:
+    def test_one_changes_and_deletes_ones_own_time(self, web, people):
+        mine = entry(people.sara, item(web), note="Layout")
+        answer = change(people.sara, mine.id, {"minutes": 45, "note": "Layout and menu"})
+        assert (answer.status_code, answer.json()["minutes"], answer.json()["note"]) == (200, 45, "Layout and menu")
+        assert delete(people.sara, mine.id).status_code == 204
+        assert not TimeEntry.objects.exists()
+        assert not AuditEntry.objects.filter(action__startswith="time.").exists(), "one's own time is not audited"
+
+    def test_nobody_else_but_a_manager(self, web, people):
+        hers = entry(people.sara, item(web))
+        assert refusal(change(people.omar, hers.id, {"minutes": 1})) == (403, "forbidden")
+        assert refusal(delete(people.vera, hers.id)) == (403, "forbidden")
+        assert TimeEntry.objects.get(id=hers.id).minutes == 30
+
+    def test_a_manager_changes_anybodys_time_and_it_is_audited(self, web, people):
+        home = item(web)
+        hers = entry(people.sara, home, note="Private words")
+        answer = change(people.mona, hers.id, {"minutes": 60, "note": "Kept"})
+        assert answer.status_code == 200
+        record = AuditEntry.objects.get(action="time.entry_changed")
+        assert (str(record.target_id), record.target_ref, str(record.project_id)) == (
+            str(home.id),
+            f"WEB-{home.sequence_id}",
+            str(web.id),
+        )
+        assert (record.before, record.after) == (
+            {"user_id": str(people.sara.id), "entry_date": today().isoformat(), "minutes": 30},
+            {"user_id": str(people.sara.id), "entry_date": today().isoformat(), "minutes": 60},
+        )
+        change(people.mona, hers.id, {"note": "Only the note"})
+        assert AuditEntry.objects.filter(action="time.entry_changed").count() == 1, "a note alone is not recorded"
+        assert delete(people.mona, hers.id).status_code == 204
+        assert AuditEntry.objects.get(action="time.entry_deleted").before["minutes"] == 60
+        assert "Private" not in str(list(AuditEntry.objects.values("before", "after")))
+
+    def test_a_running_timer_is_stopped_before_it_is_changed(self, web, people):
+        running = start(people.sara, item(web).id).json()["entry"]
+        assert refusal(change(people.sara, running["id"], {"minutes": 5})) == (409, "running")
+        assert delete(people.sara, running["id"]).status_code == 204, "a timer may be thrown away"
+
+    def test_what_is_changed_follows_the_rules_of_adding(self, web, people):
+        mine = entry(people.sara, item(web))
+        answer = change(people.sara, mine.id, {"entry_date": (today() + timedelta(days=3)).isoformat()})
+        assert answer.json()["details"] == {"fields": {"entry_date": ["in_future"]}}
+
+    def test_an_entry_on_an_item_one_cannot_open(self, web, people, workspace):
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        theirs = entry(people.omar, item(other))
+        assert refusal(change(people.mona, theirs.id, {"minutes": 1})) == (404, "not_found")
+        assert refusal(delete(people.sara, uuid.uuid4())) == (404, "not_found")
+
+
+def lock(user, project_id, until):
+    return caller(user)("PUT", f"projects/{project_id}/time/lock/", {"locked_until": until})
+
+
+@pytest.mark.fr("FR-25.4")
+class TestLock:
+    def test_a_manager_locks_and_unlocks_a_period(self, web, people):
+        week_ago = (today() - timedelta(days=7)).isoformat()
+        answer = lock(people.mona, web.id, week_ago)
+        assert (answer.status_code, answer.json()) == (200, {"locked_until": week_ago})
+        assert caller(people.vera)("GET", f"projects/{web.id}/time/lock/").json() == {"locked_until": week_ago}
+        assert lock(people.mona, web.id, week_ago).status_code == 200
+        assert lock(people.mona, web.id, None).json() == {"locked_until": None}
+        assert not TimeLock.objects.exists()
+        records = AuditEntry.objects.filter(action="time.lock_changed").order_by("at", "id")
+        assert [(row.before, row.after) for row in records] == [
+            ({"locked_until": None}, {"locked_until": week_ago}),
+            ({"locked_until": week_ago}, {"locked_until": None}),
+        ], "the same day again changes nothing"
+        assert {row.target_ref for row in records} == {"WEB"}
+
+    def test_only_a_manager_locks(self, web, people):
+        assert refusal(lock(people.sara, web.id, today().isoformat())) == (403, "forbidden")
+        assert not TimeLock.objects.exists()
+
+    def test_a_project_one_cannot_read_looks_like_none(self, web, people, workspace):
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        for project_id in (other.id, uuid.uuid4()):
+            assert refusal(caller(people.mona)("GET", f"projects/{project_id}/time/lock/")) == (404, "not_found")
+            assert refusal(lock(people.mona, project_id, None)) == (404, "not_found")
+
+    def test_a_lock_is_on_a_past_day(self, web, people):
+        answer = lock(people.mona, web.id, (today() + timedelta(days=2)).isoformat())
+        assert answer.json()["details"] == {"fields": {"locked_until": ["in_future"]}}
+        assert lock(people.mona, web.id, "soon").json()["details"] == {"fields": {"locked_until": ["invalid"]}}
+
+    def test_nothing_on_or_before_the_locked_day_changes(self, web, people):
+        home = item(web)
+        last_week, yesterday = today() - timedelta(days=7), today() - timedelta(days=1)
+        old, new = entry(people.sara, home, last_week), entry(people.sara, home, today())
+        lock(people.mona, web.id, yesterday.isoformat())
+        answer = add(people.sara, home.id, entry_date=yesterday.isoformat())
+        assert refusal(answer) == (409, "locked")
+        assert answer.json()["details"] == {"locked_until": yesterday.isoformat()}
+        assert yesterday.isoformat() in answer.json()["message"]
+        assert refusal(change(people.sara, old.id, {"minutes": 1})) == (409, "locked")
+        assert refusal(change(people.mona, old.id, {"minutes": 1})) == (409, "locked"), "a manager unlocks first"
+        assert refusal(delete(people.sara, old.id)) == (409, "locked")
+        assert refusal(change(people.sara, new.id, {"entry_date": last_week.isoformat()})) == (409, "locked")
+        assert change(people.sara, new.id, {"minutes": 50}).status_code == 200
+        found = read(people.sara, home.id).json()
+        assert found["locked_until"] == yesterday.isoformat()
+        assert {row["id"]: row["can_change"] for row in found["entries"]} == {str(old.id): False, str(new.id): True}
+
+
+@pytest.mark.fr("FR-25.3")
+class TestWeek:
+    START = date(2026, 11, 2)  # a Monday
+
+    def week(self, user, start=None):
+        return caller(user)("GET", "time/week/" + (f"?start={start}" if start else "")).json()
+
+    def test_the_week_by_item_and_day(self, web, people):
+        home, contact = item(web), item(web, "Contact page")
+        entry(people.sara, home, self.START, 60)
+        entry(people.sara, home, self.START, 30)
+        entry(people.sara, home, self.START + timedelta(days=2), 15)
+        entry(people.sara, contact, self.START + timedelta(days=6), 120)
+        entry(people.sara, contact, self.START + timedelta(days=7), 500)
+        entry(people.omar, home, self.START, 45)
+        found = self.week(people.sara, self.START.isoformat())
+        assert found["start"] == "2026-11-02"
+        assert found["days"][-1] == "2026-11-08"
+        assert [(row["item"]["id"], row["minutes"], row["total"]) for row in found["rows"]] == [
+            (str(home.id), [90, 0, 15, 0, 0, 0, 0], 105),
+            (str(contact.id), [0, 0, 0, 0, 0, 0, 120], 120),
+        ]
+        assert (found["totals"], found["total"]) == ([90, 0, 15, 0, 0, 0, 120], 225)
+
+    def test_a_week_starts_on_the_persons_first_day(self, web, people):
+        wednesday = self.START + timedelta(days=2)
+        assert time_entries.week_start(people.sara, wednesday) == date(2026, 11, 1), "Plane's default is Sunday"
+        Profile.objects.filter(user=people.sara).update(start_of_the_week=1)
+        assert time_entries.week_start(people.sara, wednesday) == self.START
+        assert self.week(people.sara)["start"] == time_entries.week_start(people.sara, today()).isoformat()
+
+    def test_the_running_timer_has_its_row(self, web, people):
+        home = item(web)
+        start(people.sara, home.id)
+        [row] = self.week(people.sara, time_entries.week_start(people.sara, today()).isoformat())["rows"]
+        assert (row["item"]["id"], row["running"], row["total"]) == (str(home.id), True, 0)
+
+    def test_time_on_items_one_can_no_longer_open_keeps_no_names(self, web, people, workspace):
+        other = Project.objects.create(name="Ops", identifier="OPS", workspace=workspace, network=0)
+        entry(people.sara, item(other, "Secret plan"), self.START, 40)
+        entry(people.sara, item(web), self.START + timedelta(days=1), 10)
+        found = self.week(people.sara, self.START.isoformat())
+        assert [(row["item"] and row["item"]["name"], row["total"]) for row in found["rows"]] == [
+            ("Home page", 10),
+            (None, 40),
+        ]
+        assert found["total"] == 50
+
+    def test_a_day_that_is_no_day(self, people):
+        answer = caller(people.sara)("GET", "time/week/?start=monday")
+        assert refusal(answer) == (422, "invalid_time")

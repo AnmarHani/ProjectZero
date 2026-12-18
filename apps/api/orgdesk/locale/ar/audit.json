@@ -396,5 +396,14 @@
   "action.template.handed_over": "تسليم قالب لشخص آخر",
   "sentence.template.handed_over": "سلّم {actor} قالبًا مشتركًا غادر صاحبه إلى {owner}.",
   "key.example": "المثال",
-  "key.owner": "المالك"
+  "key.owner": "المالك",
+  "action.time.lock_changed": "تغيير قفل الوقت",
+  "sentence.time.lock_changed": "{actor}: تغيير اليوم الذي يُقفل حتى نهايته وقت {target}.",
+  "action.time.entry_changed": "تعديل وقت سجّله شخص آخر",
+  "sentence.time.entry_changed": "{actor}: تعديل وقت سجّله شخص آخر على {target}.",
+  "action.time.entry_deleted": "حذف وقت سجّله شخص آخر",
+  "sentence.time.entry_deleted": "{actor}: حذف وقت سجّله شخص آخر على {target}.",
+  "key.locked_until": "مقفل حتى",
+  "key.entry_date": "اليوم",
+  "key.minutes": "الدقائق"
 }

@@ -6,7 +6,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 
 | Ticket | What | FR | Needs | State |
 |---|---|---|---|---|
-| TK-451 | The server: entries by timer and by hand, one running timer, the 12-hour stop, an item's time, the person's week, locking a period | FR-25.1, FR-25.3, FR-25.4 | FR-04 | in progress |
+| TK-451 | The server: entries by timer and by hand, one running timer, the 12-hour stop, an item's time, the person's week, locking a period | FR-25.1, FR-25.3, FR-25.4 | FR-04 | done |
 | TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | planned |
 | TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | planned |
 | TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | planned |
@@ -29,3 +29,4 @@ Left for later, because each needs more than this: time on requests (the queue's
 - Tables `od_proj_time_entry` and `od_proj_time_lock` in `orgdesk/proj/time_models.py`, migration `0004_time`. The lock is one row per project with `locked_until`.
 - Addresses under `/api/od/`: `items/{id}/time/` (read the item's time; add by hand), `items/{id}/time/timer/` (start), `time/timer/` (the caller's running or stopped-at-12-hours timer; stop it), `time/entries/{id}/` (change, delete), `time/week/?start=` (the caller's week), `projects/{id}/time/lock/` (read, set).
 - The upkeep is a job every 15 minutes, as the Meetings' upkeep.
+- Built as `orgdesk/proj/time_entries.py` (the rules), `time_views.py` and `routes/time_tracking.py`, tested in `tests/contract/test_time_entries.py` and swept by the canary with a note in each project. A timer of less than a minute counts one minute. Errors: `time_tracking_off`, `archived`, `locked` (with `locked_until`), `running`, `timer_running` and `invalid_time`, whose `fields` hold `invalid`, `in_future`, `out_of_range` or `too_long`. The audit log records only who logged the time, the day and the minutes. `project.time.log` and `project.time.manage` are no longer waiting for a milestone in the access matrix.

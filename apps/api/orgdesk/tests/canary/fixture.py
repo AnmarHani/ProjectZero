@@ -14,6 +14,7 @@ from orgdesk.ins.dashboard_models import Dashboard
 from orgdesk.items import meetings, second_names, values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.meeting_models import Meeting
+from orgdesk.proj.time_models import TimeEntry, TimeLock
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.items.sticky_pin_models import StickyPin
 from orgdesk.org import audience, changes, departments, placement, projector, roles
@@ -105,6 +106,7 @@ def build_canary():
     _relation(canary, "b", "a", "blocked_by", "blocking")
     _relation(canary, "a", "b", "relates_to", "relates_to")
     _meeting(canary)
+    _time(canary)
     canary.ids["q"] = _queue(canary, owner)
     dashboards = _dashboards(canary)
     templates = _templates(canary)
@@ -499,6 +501,23 @@ def _waiting(canary):
     sent = service.submit(requester, draft.pk)
     _comment(canary, sent, manager, "note_on_request_waiting", private=True)
     return sent
+
+
+def _time(canary):
+    """Time tracking is on in both projects, an earlier month is locked, and each item has time with a note."""
+    today = timezone.now().date()
+    for side, name in AUTHORS.items():
+        project, item = getattr(canary, f"project_{side}"), getattr(canary, f"item_{side}")
+        plane.Project.objects.filter(pk=project.pk).update(is_time_tracking_enabled=True)
+        TimeLock.objects.create(project=project, locked_until=today - timedelta(days=30))
+        entry = TimeEntry.objects.create(
+            issue=item,
+            user=canary.people[name],
+            entry_date=today,
+            minutes=30,
+            note=canary.mark(f"item_{side}", "time note"),
+        )
+        canary.ids[side].time_entry = str(entry.id)
 
 
 def _project(canary, side, author):

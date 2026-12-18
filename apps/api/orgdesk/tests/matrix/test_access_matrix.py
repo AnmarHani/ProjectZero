@@ -78,8 +78,6 @@ PENDING = {
     "project.import": "M5",
     "project.baseline.manage": "M5",
     "project.reports.create": "M5",
-    "project.time.log": "M6",
-    "project.time.manage": "M6",
     "project.money.read": "M6",
     "project.money.manage": "M6",
 }

@@ -1,0 +1,12 @@
+{
+  "time_tracking_off": "Time tracking is off in this project. A project manager can switch it on in the project's features.",
+  "archived": "This work item or its project is archived, so no time can be logged on it.",
+  "locked": "Time up to {locked_until} is locked in this project. A project manager can unlock it.",
+  "timer_running": "A timer was started at the same moment. Reload to see it.",
+  "running": "This timer is still running. Stop it first, then change it.",
+  "invalid_time": "Some details of the time need a correction. Each one says what to change.",
+  "errors.in_future": "Choose today or an earlier day.",
+  "errors.out_of_range": "Enter between 1 minute and 24 hours.",
+  "errors.too_long": "A note holds 1000 characters at most.",
+  "errors.invalid": "Enter a valid value here."
+}

@@ -68,6 +68,7 @@ PARAMETERS = {
     "version": "template_version",
     "run_id": "template_run",
     "schedule_id": "template_schedule",
+    "entry_id": "time_entry",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }
@@ -130,6 +131,7 @@ QUERIES = {
         "type=custom-work-items&x_axis=LABELS&project_ids={project}",
     ],
     "/project-stats/": ["project_ids={project}"],
+    "api/od/time/week/": ["start=2026-11-02"],
     "/recent-visits/": ["entity_name=issue", "entity_name=page", "entity_name=project"],
     "/live-access/": ["action=view", "action=edit"],
     "/users/notifications/": [f"type={type}" for type in ("assigned", "created", "subscribed", "requests")]
@@ -268,6 +270,9 @@ BODIES = {
     "PUT api/od/items/<uuid:issue_id>/meeting/": [
         {"starts_at": "2027-01-10T09:00:00Z", "ends_at": "2027-01-10T10:00:00Z", "people": [{"name": "x"}]}
     ],
+    "POST api/od/items/<uuid:issue_id>/time/": [{"entry_date": "{today}", "minutes": 15, "note": "x"}],
+    "PATCH api/od/time/entries/<uuid:entry_id>/": [{"minutes": 45, "note": "x"}],
+    "PUT api/od/projects/<uuid:project_id>/time/lock/": [{"locked_until": "{today}"}, {"locked_until": None}],
     "POST api/od/approvals/<uuid:assignment_id>/decide/": [
         {"decision": "approve"},
         {"decision": "send_back", "comment": "x"},

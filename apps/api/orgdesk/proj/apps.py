@@ -23,4 +23,10 @@ class ProjConfig(OdAppConfig):
                 "schedule": schedule(run_every=15 * 60),
                 "options": {"expire_seconds": 15 * 60},
             },
+            # Timers left running for 12 hours are stopped (FR-25), at most 15 minutes late.
+            "od-time-tick": {
+                "task": "orgdesk.proj.time_tasks.tick",
+                "schedule": schedule(run_every=15 * 60),
+                "options": {"expire_seconds": 15 * 60},
+            },
         }
