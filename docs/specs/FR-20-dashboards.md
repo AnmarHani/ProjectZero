@@ -31,6 +31,8 @@ requires: [FR-10, FR-19]
 - **FR-20.15** A project or list shall be able to show dashboards as a tab of its own, to everybody who may read it.
 - **FR-20.16** Everything that can be done by dragging shall also be possible from the keyboard and from a menu.
 - **FR-20.17** WHILE the window is narrower than 768 px, the widgets shall stand in one column in reading order, and arranging shall not be offered.
+- **FR-20.18** The PDF of a dashboard (FR-20.12) shall show its widgets in their order and with their widths, with the person's own numbers (FR-20.10), the dashboard's filters, the time the data was read, and "Shows only items you can open" where the screen says it. Charts shall be drawn as shapes, not pictures, so they stay sharp when printed. *(Added in SRS 2.2.)*
+- **FR-20.19** The person shall choose A4 or Letter, portrait or landscape; A4 landscape is first. The PDF shall be in the person's language and direction, with the organization's name, colour and logo from Branding, and a page number on each page. *(Added in SRS 2.2.)*
 
 ## Edge cases
 
@@ -39,3 +41,5 @@ requires: [FR-10, FR-19]
 - Items with no value are left out of averages and counted separately.
 - A widget that takes too long stops and suggests narrowing its filters.
 - A dashboard that a project shows lets nobody see more than their own roles open: each person's totals are their own (FR-20.10).
+- In the PDF, a widget that failed or took too long carries its message instead of an empty frame, and a table widget shows its first 50 rows and says how many were left out.
+- A widget is never cut between two pages; a widget taller than a page starts on a new page and is shortened with a note.
