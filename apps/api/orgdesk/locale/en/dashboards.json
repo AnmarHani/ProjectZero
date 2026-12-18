@@ -1,0 +1,16 @@
+{
+  "invalid_dashboard": "The dashboard was not saved, because some of its settings need a correction. Each one says what to change.",
+  "invalid_card": "The widget was not saved, because one of its settings needs a correction.",
+  "too_many_cards": "A dashboard holds at most {most} widgets. Remove one before adding another.",
+  "changed_elsewhere": "Someone else changed this dashboard first. Reload it to see the latest version.",
+  "view_only": "You can view this dashboard, but not change it. Ask its owner if you need to.",
+  "owner_only": "Only the owner of this dashboard can delete it, hand it over or change who it is shared with.",
+  "team_can.view": "Can view dashboards",
+  "team_can.edit": "Can edit dashboards",
+  "starter.open_work_items": "Open work items",
+  "starter.work_items_by_state": "Work items by state",
+  "starter.created_each_week": "Created each week",
+  "starter.open_requests": "Open requests",
+  "starter.requests_by_department": "Requests by department",
+  "starter.time_to_resolve": "Average time to resolve"
+}

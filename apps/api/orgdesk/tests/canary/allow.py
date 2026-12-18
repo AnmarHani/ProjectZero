@@ -39,6 +39,9 @@ ALLOW = {
     "team_b": {"member_of_another_project", "org_admin_no_other_grant"},
     "invitation": {"org_admin_no_other_grant"},
     "invitation_secret": set(),
+    # A dashboard is seen by its owner and by whoever it is shared with, and gives nobody access to anything.
+    "dashboard_private": {"member"},
+    "dashboard_shared": {"member", "member_of_another_project"},
 }
 
 _ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}

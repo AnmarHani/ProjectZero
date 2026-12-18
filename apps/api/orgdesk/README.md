@@ -9,7 +9,7 @@ Everything we add to Plane's API. `docs/design.md` section 4 explains the struct
 | `items/` | Personal tasks, item types, fields and their values, and what a Meeting has besides its work item |
 | `ai/` | The connection to the local AI server, and the assistant. Each kind of sentence it takes registers with `ai/assistant/ask.py`, and its how-to answers are the files in `ai/assistant/help/`. All content is read in `ai/assistant/sight.py`, as the person who asks. The model only writes words: `dates`, `names` and `states` turn them into values or say why not, and `summarize` counts for it |
 | `req/` | Request types with their forms and versions, requests, and the queue of each department, where they are kept, with their statuses |
-| `ins/` | The numbers of the whole organization for org admins |
+| `ins/` | Dashboards and their widgets, which carry no access, and the numbers of the whole organization for org admins |
 | `proj/`, `auto/` | Empty until projects and automation are built |
 | `locale/en/`, `locale/ar/` | Texts, one `<feature>.json` per feature, with the same keys in both languages |
 | `tests/` | `contract/` calls addresses, `unit/` calls functions, `canary/` looks for leaks, `matrix/` for wrong access |

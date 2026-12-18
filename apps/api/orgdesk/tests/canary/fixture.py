@@ -10,12 +10,13 @@ from crum import impersonate
 from django.utils import timezone
 
 from orgdesk.core import audit
+from orgdesk.ins.dashboard_models import Dashboard
 from orgdesk.items import meetings, second_names, values
 from orgdesk.items.field_models import Field, FieldRole
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.items.personal_models import PersonalTask
 from orgdesk.items.sticky_pin_models import StickyPin
-from orgdesk.org import changes, departments, placement, projector, roles
+from orgdesk.org import audience, changes, departments, placement, projector, roles
 from orgdesk.org.models import (
     Department,
     DepartmentMember,
@@ -92,6 +93,7 @@ def build_canary():
     _relation(canary, "a", "b", "relates_to", "relates_to")
     _meeting(canary)
     canary.ids["q"] = _queue(canary, owner)
+    dashboards = _dashboards(canary)
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
@@ -109,6 +111,7 @@ def build_canary():
         ids.type_with_steps = str(waiting.type_id)
         ids.item_number = f"{ids.identifier}-{ids.number}"
         ids.assignment, ids.later_assignment = assignments
+        (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
     return canary
 
 
@@ -131,6 +134,32 @@ def _relation(canary, side, other, kind, inverse):
                 epoch=1,
                 **inside,
             )
+
+
+def _dashboards(canary):
+    """Two of the author of project A, one private and one shared to view with team A and with a team that the author of
+    project B is in. Its viewers must not learn who else it is shared with. Returns the IDs of each and of a card."""
+    author = canary.people["member"]
+    with changes.automatic():
+        readers = Team.objects.create(name_en="Readers of a dashboard")
+        TeamMember.objects.create(team=readers, user=canary.people["member_of_another_project"])
+        teams = audience.make([{"kind": "team", "id": team} for team in (readers.id, canary.ids["a"].team)])
+    made = []
+    for key, view_audience in (("dashboard_private", None), ("dashboard_shared", teams)):
+        dashboard = Dashboard.objects.create(
+            owner=author, name_en=canary.mark(key, "name"), view_audience=view_audience
+        )
+        card = dashboard.cards.create(
+            kind="number",
+            title=canary.mark(key, "widget title"),
+            spec={"source": "work_items", "measures": [{"fn": "count"}]},
+            layout={"x": 0, "y": 0, "w": 3, "h": 2},
+        )
+        dashboard.cards.create(
+            kind="text", spec={"text": canary.mark(key, "text widget")}, layout={"x": 3, "y": 0, "w": 3, "h": 2}
+        )
+        made.append((str(dashboard.id), str(card.id)))
+    return made
 
 
 def _fields(canary):
