@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from orgdesk.ai import sse
 from orgdesk.ai.assistant import ask, meta, router
+from orgdesk.ai.assistant import run as running
 from orgdesk.ai.routes.write import StreamView
 from orgdesk.core.errors import OdError
 from orgdesk.core.routing import od_path
@@ -70,8 +71,42 @@ class MetaView(OdAPIView):
         return Response(meta.shown(request.user))
 
 
+class Step(Strict):
+    """A checked action as it was signed, with what the person corrected."""
+
+    signed = serializers.CharField()
+    fields = serializers.DictField(default=dict)
+    anyway = serializers.BooleanField(default=False)
+
+
+class RunRequest(Strict):
+    steps = Step(many=True, allow_empty=False)
+
+
+class RunView(OdAPIView):
+    """Runs the confirmed actions of a plan, once (FR-34.15)."""
+
+    access_rule = "custom"
+
+    def post(self, request):
+        body = RunRequest(data=request.data)
+        body.is_valid(raise_exception=True)
+        return Response(running.run(request, body.validated_data["steps"]))
+
+
+class LatestRunView(OdAPIView):
+    """What the newest plan did, for a panel whose connection broke while it ran (FR-34.43)."""
+
+    access_rule = "custom"
+
+    def get(self, request):
+        return Response(running.latest(request.user))
+
+
 od_urlpatterns = [
     # Below `ai/`, because the proxy sends these addresses to the process that is never restarted.
     od_path("ai/assistant/ask", AskView.as_view(), "assistant-ask"),
     od_path("assistant/meta/", MetaView.as_view(), "assistant-meta"),
+    od_path("assistant/run/", RunView.as_view(), "assistant-run"),
+    od_path("assistant/runs/latest/", LatestRunView.as_view(), "assistant-runs-latest"),
 ]
