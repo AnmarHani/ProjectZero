@@ -224,6 +224,9 @@ BODIES = {
             "columns": [*_EXPORT_COLUMNS, "customproperty_{field}", "customproperty_{limited_field}"],
         },
     ],
+    "PUT api/od/items/<uuid:issue_id>/meeting/": [
+        {"starts_at": "2027-01-10T09:00:00Z", "ends_at": "2027-01-10T10:00:00Z", "people": [{"name": "x"}]}
+    ],
     "POST api/od/approvals/<uuid:assignment_id>/decide/": [
         {"decision": "approve"},
         {"decision": "send_back", "comment": "x"},
