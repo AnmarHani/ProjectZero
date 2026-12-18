@@ -181,12 +181,12 @@ class _Planner:
         self.dates = {}
         self.names = {}
 
-    def problem(self, at, code, **params):
+    def problem(self, at, code, /, **params):
         params = {key: answers.as_json(value) for key, value in params.items()}
         message = i18n.t(f"templates.plan.{code}", self.locale, **params)
         self.result.problems.append({"at": at, "code": code, "message": message})
 
-    def leave_out(self, at, what, why, **params):
+    def leave_out(self, at, what, why, /, **params):
         self.result.left_out.append(
             {"at": at, "what": what, "why": i18n.t(f"templates.left_out.{why}", self.locale, **params)}
         )

@@ -134,7 +134,7 @@ def _date(raw, typed):
     try:
         if match := re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", text):
             return date(int(match[3]), int(match[2]), int(match[1]))
-        if match := re.fullmatch(r"(\d{1,2}) (\S+),? (\d{4})", text):
+        if match := re.fullmatch(r"(\d{1,2}) ([^\s,]+),? (\d{4})", text):
             month = _MONTH_WORDS.get(match[2].lower())
             if month:
                 return date(int(match[3]), month, int(match[1]))

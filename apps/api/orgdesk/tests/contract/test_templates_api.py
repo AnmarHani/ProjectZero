@@ -14,7 +14,8 @@ from orgdesk.org.models import Folder, ProjectPlace
 from orgdesk.proj.template_models import Template, TemplateVersion
 from orgdesk.tests.desk import caller, refusal
 from orgdesk.tests.give import ORG, give
-from plane.db.models import Project
+from orgdesk.core.permissions import PROJECT_READ
+from plane.db.models import Issue, Label, Profile, Project, State
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-24")]
 
@@ -571,3 +572,211 @@ def test_a_wrong_rule_says_where_and_why(org):
     assert found["ok"] is True and found["result"] == "10"
     bad = org.call["Sara"]("POST", "templates/rules/check/", {"variables": [{"key": "Bad Key", "type": "date"}]})
     assert bad.status_code == 422
+
+
+def published(org, person="Sara", change=None):
+    """The onboarding example, published by Sara and shared with the team Networks."""
+    template = made(org, person)
+    draft = onboarding(template["draft"])
+    if change:
+        change(draft)
+    template = drafted(org, person, template, draft)
+    assert org.call[person]("POST", f"templates/{template['id']}/publish/").status_code == 201
+    shared(org, person, template, [team(org)])
+    return template
+
+
+def preview(org, template, rows, person="Sara", project=None, **more):
+    body = {"target": {"project": str((project or org.intranet).id)}, "rows": rows, **more}
+    return org.call[person]("POST", f"templates/{template['id']}/preview/", body)
+
+
+def maya(org, **values):
+    return {
+        "start": "2027-01-04",
+        "values": {"employee": "Maya", "first_day": "2027-01-19", "buddy": str(org.Lina.id)} | values,
+    }
+
+
+def test_a_preview_shows_what_would_be_made_and_makes_nothing(org):
+    template = published(org)
+    found = preview(org, template, [maya(org)], detail=0)
+    assert found.status_code == 200, found.json()
+    row = found.json()["rows"][0]
+    assert row["ok"] is True and row["problems"] == [] and row["left_out"] == []
+    assert row["counts"] == {"items": 3, "cycles": 0, "modules": 0, "links": 1}
+    assert row["top"] == {"kind": "work_item", "title": "Onboard Maya", "start": "2027-01-12", "due": "2027-02-19"}
+    plan = found.json()["plan"]
+    items = {item["n"]: item for item in plan["items"]}
+    assert [items[n]["parent"] for n in (1, 2, 3)] == [None, 1, 1]
+    assert items[3]["title"] == "Walk Maya through"
+    assert items[3]["assignees"] == [{"id": str(org.Lina.id), "display_name": "Lina"}]
+    # Five working days before Tuesday 19 January, the weekend being Friday and Saturday.
+    assert items[2]["due"] == items[3]["due"] == "2027-01-12"
+    assert plan["links"] == [{"from": 2, "to": 3, "type": "FS", "lag_days": 0}]
+    assert not Issue.objects.filter(project=org.intranet).exists()
+    # Without the detail, only each row's summary comes back.
+    assert preview(org, template, [maya(org)]).json()["plan"] is None
+
+
+def test_an_item_whose_condition_is_not_met_is_left_out_with_its_links(org):
+    template = published(org)
+    found = preview(org, template, [maya(org, laptop=False)], detail=0).json()
+    assert found["rows"][0]["counts"] == {"items": 2, "cycles": 0, "modules": 0, "links": 0}
+    # A date read from the skipped work item is still worked out.
+    assert [item["due"] for item in found["plan"]["items"]] == ["2027-02-19", "2027-01-12"]
+
+
+def test_each_row_says_what_is_wrong_with_its_answers(org):
+    template = published(org)
+    rows = [
+        maya(org),
+        {"values": {"first_day": "next week", "buddy": str(org.Zaid.id)}},
+        {"values": {"employee": "Sami", "buddy": str(uuid.uuid4())}},
+    ]
+    found = preview(org, template, rows)
+    assert found.status_code == 200, found.json()
+    first, second, third = found.json()["rows"]
+    assert first["ok"] is True
+    assert second["ok"] is False
+    assert {(problem["at"], problem["code"]) for problem in second["problems"]} == {
+        ("var:employee", "needs_answer"),
+        ("var:first_day", "wrong_answer"),
+        ("var:buddy", "not_assignable"),
+    }
+    messages = {problem["code"]: problem["message"] for problem in second["problems"]}
+    assert messages["needs_answer"] == "Employee needs an answer."
+    assert {(problem["at"], problem["code"]) for problem in third["problems"]} == {("var:buddy", "wrong_answer")}
+
+
+def test_typed_cells_are_read_as_people_type_them(org):
+    template = published(org)
+    values = {"employee": "Maya", "first_day": "19/1/2027", "buddy": "lina@example.com", "laptop": "no"}
+    found = preview(org, template, [{"values": values}], cells="text", detail=0).json()
+    assert found["rows"][0]["ok"] is True, found["rows"][0]
+    assert found["rows"][0]["counts"]["items"] == 2
+    assert found["plan"]["items"][1]["assignees"] == [{"id": str(org.Lina.id), "display_name": "Lina"}]
+    wrong = preview(org, template, [{"values": values | {"buddy": "Nobody"}}], cells="text").json()
+    assert [problem["code"] for problem in wrong["rows"][0]["problems"]] == ["wrong_answer"]
+
+
+def test_the_texts_are_in_the_language_of_whoever_uses_it(org):
+    template = published(org, change=lambda draft: draft["items"][0].update(title="{{employee}} from {{first_day}}"))
+    Profile.objects.filter(user=org.Lina).update(language="ar")
+    org.Lina.refresh_from_db()
+    found = preview(org, template, [maya(org)], person="Lina")
+    assert found.json()["rows"][0]["top"]["title"] == "Maya from 19 يناير 2027"
+
+
+def test_what_the_project_lacks_is_left_out_and_said(org):
+    def change(draft):
+        draft["items"][0]["state"] = {"name": "Waiting", "group": "backlog"}
+        draft["items"][0]["labels"] = [{"name": "Hiring"}, {"name": "People"}]
+        draft["items"][0]["estimate"] = {"value": "5"}
+        draft["items"][0]["assignees"] = [{"user": str(org.Zaid.id)}]
+
+    template = published(org, change=change)
+    with transaction.atomic():
+        backlog = State.objects.create(project=org.intranet, name="Backlog", group="backlog", default=True)
+        Label.objects.create(project=org.intranet, name="hiring")
+    found = preview(org, template, [maya(org)], detail=0).json()
+    row = found["rows"][0]
+    assert row["ok"] is True
+    assert sorted((one["at"], one["what"]) for one in row["left_out"]) == [
+        ("item:1.assignees", "Zaid"),
+        ("item:1.estimate", "5"),
+        ("item:1.labels", "People"),
+        ("item:1.state", "Waiting"),
+    ]
+    assert {one["at"]: one["why"] for one in row["left_out"]}["item:1.state"] == (
+        "This project has no such state, so Backlog is used."
+    )
+    first = found["plan"]["items"][0]
+    assert first["state"] == {"id": str(backlog.id), "name": "Backlog", "group": "backlog"}
+    assert [label["name"] for label in first["labels"]] == ["hiring"]
+    assert first["assignees"] == []
+    # Whoever manages the project may have the missing labels made.
+    give(org.Omar, "member", {"project": org.intranet.id})
+    shared(org, "Sara", template, [team(org), {"kind": "person", "id": str(org.Omar.id)}])
+    found = preview(org, template, [maya(org)], person="Omar", create_labels=True, detail=0).json()
+    labels = found["plan"]["items"][0]["labels"]
+    assert [(label["name"], label["create"]) for label in labels] == [("hiring", False), ("People", True)]
+
+
+def test_who_may_preview_and_with_which_version(org):
+    template = published(org)
+    one = f"templates/{template['id']}/preview/"
+    rows = [maya(org)]
+    # Not shared with Zaid, the template is not there for him.
+    assert status(org, "Zaid", "POST", one, {"target": {"project": str(org.intranet.id)}, "rows": rows}) == 404
+    # Lina reads it through her team, but not a project she cannot read.
+    assert preview(org, template, rows, person="Lina").status_code == 200
+    assert preview(org, template, rows, person="Lina", project=org.checks).status_code == 404
+    # Reading a project is not enough to add work items to it.
+    give(org.Lina, [PROJECT_READ], {"project": org.checks.id})
+    refused = preview(org, template, rows, person="Lina", project=org.checks)
+    assert refusal(refused) == (403, "cannot_create_here")
+    assert refused.json()["message"] == "You cannot add work items to Daily checks."
+    # The draft and older versions are for whoever may change the template.
+    assert preview(org, template, rows, person="Lina", version="draft").status_code == 404
+    assert preview(org, template, rows, person="Lina", version=1).status_code == 200
+    assert preview(org, template, rows, version="draft").status_code == 404
+    current = org.call["Sara"]("GET", f"templates/{template['id']}/").json()
+    drafted(org, "Sara", current, current["payload"] | {"links": []})
+    draft = preview(org, template, rows, version="draft").json()
+    assert draft["rows"][0]["counts"]["links"] == 0
+    assert preview(org, template, rows, person="Lina", version="draft").status_code == 404
+
+
+def test_an_unpublished_template_and_too_many_rows_are_refused(org):
+    template = made(org, "Sara")
+    rows = [maya(org)]
+    assert refusal(preview(org, template, rows)) == (409, "not_published")
+    template = published(org)
+    found = preview(org, template, [maya(org)] * 101)
+    assert refusal(found) == (422, "too_many_rows")
+    assert found.json()["details"] == {"most": 100}
+    assert refusal(preview(org, template, [])) == (422, "invalid_template")
+    assert refusal(org.call["Sara"]("POST", f"templates/{template['id']}/preview/", {"rows": rows})) == (
+        422,
+        "invalid_template",
+    )
+
+
+def test_a_project_template_plans_the_new_project_and_who_joins_it(org):
+    template = made(org, "Huda", new("project", "Office move"))
+    draft = template["draft"] | {
+        "variables": [{"key": "owner", "type": "person", "name": {"en": "Owner"}}],
+        "project": {"name": "Move {{owner}}", "lead": {"var": "owner"}},
+        "items": [{"n": 1, "title": "Pack", "start": "START", "due": "START + 2 weeks"}],
+    }
+    template = drafted(org, "Huda", template, draft)
+    assert org.call["Huda"]("POST", f"templates/{template['id']}/publish/").status_code == 201
+    body = {
+        "target": {"folder": str(org.support.id)},
+        "rows": [
+            {"start": "2027-03-01", "values": {"owner": str(org.Omar.id)}, "project": {"identifier": "move"}},
+            {"start": "2027-03-01", "values": {"owner": str(org.Omar.id)}, "project": {"identifier": "intra"}},
+            {"start": "2027-03-01", "values": {}, "project": {"name": " "}},
+        ],
+        "detail": 0,
+    }
+    found = org.call["Huda"]("POST", f"templates/{template['id']}/preview/", body)
+    assert found.status_code == 200, found.json()
+    first, second, third = found.json()["rows"]
+    assert first["ok"] is True
+    assert first["top"] == {"kind": "project", "title": "Move Omar", "start": "2027-03-01", "due": "2027-03-15"}
+    plan = found.json()["plan"]
+    assert plan["project"]["identifier"] == "MOVE" and plan["project"]["lead"] == str(org.Omar.id)
+    assert plan["adds_members"] == [{"id": str(org.Omar.id), "display_name": "Omar"}]
+    assert [(problem["at"], problem["code"]) for problem in second["problems"]] == [
+        ("project.identifier", "code_taken")
+    ]
+    # With nothing typed, the name is the template's, filled in with what there is.
+    assert [problem["code"] for problem in third["problems"]] == ["needs_project_code"]
+    # Only who may add a project there may use it there.
+    shared(org, "Huda", template, [{"kind": "person", "id": str(org.Sara.id)}])
+    assert refusal(org.call["Sara"]("POST", f"templates/{template['id']}/preview/", body)) == (
+        403,
+        "cannot_create_here",
+    )
