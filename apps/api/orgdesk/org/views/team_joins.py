@@ -47,13 +47,15 @@ def _team_name(team):
 
 class TeamLinkView(OdAPIView):
     """`GET` says whether the team has a link that works and until when; `POST` makes a new one, which ends the old one,
-    and is the only answer that holds the address; `DELETE` ends it."""
+    and is the only answer that holds the address; `DELETE` ends it. Both answers name the addresses that it works
+    for."""
 
     access_rule = "custom"
 
     def get(self, request, team_id):
         link = team_joins.live_link(the_team(request.user, team_id, teams.CHOOSE_MEMBERS))
-        return Response({"link": link and {"expires_at": link.expires_at, "created_at": link.created_at}})
+        live = link and {"expires_at": link.expires_at, "created_at": link.created_at}
+        return Response({"link": live, "domains": sorted(team_joins.org_domains())})
 
     def post(self, request, team_id):
         with changes.change(request.user) as ch:

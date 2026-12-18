@@ -143,6 +143,14 @@ class TestList:
             "Dana": [],
         }
 
+    def test_names_the_leads(self, org):
+        rows = caller(org.Adam)("GET", "teams/").json()["results"]
+        assert {row["name"]["label"]: row["leads"] for row in rows} == {
+            "Networks": [{"id": str(org.Omar.id), "display_name": "Omar"}],
+            "Payroll": [{"id": str(org.Huda.id), "display_name": "Huda"}],
+            "Safety": [],
+        }
+
     def test_of_ones_own_says_which_one_leads(self, org):
         rows = caller(org.Omar)("GET", "me/teams/").json()["results"]
         assert [(row["name"]["label"], row["is_lead"], row["member_count"]) for row in rows] == [

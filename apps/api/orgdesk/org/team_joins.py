@@ -241,6 +241,8 @@ def _tell_deciders(join):
         title_key="teams.join_waiting_title",
         text_key="teams.join_waiting_text",
         params={"name": who, "team": team.name_en or team.name_ar},
+        # The team's page, where the request waits.
+        open={"type": "settings", "page": f"departments?team={team.id}"},
     )
 
 

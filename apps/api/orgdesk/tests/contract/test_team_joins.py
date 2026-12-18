@@ -105,7 +105,7 @@ class TestTheLink:
         secret = body["url"].rsplit("/", 1)[1]
         assert len(secret) >= 43 and secret not in str(list(TeamLink.objects.values()))
         shown = caller(org.Omar)("GET", f"teams/{org.networks.id}/link/").json()
-        assert shown["link"].keys() == {"expires_at", "created_at"}
+        assert (shown["link"].keys(), shown["domains"]) == ({"expires_at", "created_at"}, ["example.org"])
 
     def test_a_new_one_ends_the_old_one_and_it_can_be_ended(self, org):
         first = link_of(org)
@@ -113,7 +113,7 @@ class TestTheLink:
         assert (team_joins.link_of(first), team_joins.link_of(second).team) == (None, org.networks)
         assert caller(org.Omar)("DELETE", f"teams/{org.networks.id}/link/").status_code == 204
         assert team_joins.link_of(second) is None
-        assert caller(org.Omar)("GET", f"teams/{org.networks.id}/link/").json() == {"link": None}
+        assert caller(org.Omar)("GET", f"teams/{org.networks.id}/link/").json()["link"] is None
         assert TeamLink.objects.filter(revoked_at=None).count() == 0
         assert [entry.action for entry in AuditEntry.objects.filter(action__startswith="team.link").order_by("id")] == [
             "team.link_created",
@@ -158,6 +158,7 @@ class TestJoiningByTheLink:
         assert waiting(org.networks) == [("Lina", "")]
         [notice] = Notification.objects.filter(receiver=org.Omar)
         assert notice.title == "Lina asks to join Networks"
+        assert notice.data["od"]["open"] == {"type": "settings", "page": f"departments?team={org.networks.id}"}
         mine = caller(org.Lina)("GET", "me/join-requests/").json()["results"]
         assert [row["team"]["name"]["label"] for row in mine] == ["Networks"]
 
