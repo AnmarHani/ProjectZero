@@ -1,0 +1,859 @@
+{
+  "kind": "project",
+  "name": {
+    "en": "Client project",
+    "ar": "مشروع عميل"
+  },
+  "description": {
+    "en": "A project for one client, from the kickoff to going live and the final invoice, with its statuses, labels, modules and views.",
+    "ar": "مشروع لعميل واحد، من الاجتماع التمهيدي حتى الإطلاق والفاتورة النهائية، بحالاته وتصنيفاته ووحداته وطرق عرضه."
+  },
+  "payload": {
+    "format": 1,
+    "kind": "project",
+    "variables": [
+      {
+        "key": "client",
+        "type": "text",
+        "name": {
+          "en": "Client",
+          "ar": "العميل"
+        },
+        "required": true,
+        "default": null
+      },
+      {
+        "key": "kickoff",
+        "type": "date",
+        "name": {
+          "en": "Kickoff",
+          "ar": "الاجتماع التمهيدي"
+        },
+        "required": true,
+        "default": {
+          "rule": "ONWORKDAY(TODAY + 1 week, \"next\")"
+        }
+      },
+      {
+        "key": "go_live",
+        "type": "date",
+        "name": {
+          "en": "Go-live",
+          "ar": "موعد الإطلاق"
+        },
+        "required": true,
+        "default": {
+          "rule": "TODAY + 3 months"
+        }
+      },
+      {
+        "key": "account_manager",
+        "type": "person",
+        "name": {
+          "en": "Account manager",
+          "ar": "مدير الحساب"
+        },
+        "required": true,
+        "default": {
+          "role": "creator"
+        }
+      },
+      {
+        "key": "budget",
+        "type": "money",
+        "currency": "SAR",
+        "name": {
+          "en": "Budget",
+          "ar": "الميزانية"
+        },
+        "required": false,
+        "default": null
+      }
+    ],
+    "items": [
+      {
+        "n": 1,
+        "parent": null,
+        "title": {
+          "en": "Hold the kickoff meeting with {{client}}",
+          "ar": "عقد الاجتماع التمهيدي مع {{client}}"
+        },
+        "priority": "high",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Meeting",
+              "ar": "اجتماع"
+            }
+          }
+        ],
+        "start": "{{kickoff}}",
+        "due": "{{kickoff}}",
+        "modules": [1]
+      },
+      {
+        "n": 2,
+        "parent": null,
+        "title": {
+          "en": "Agree on the goals and how success is measured",
+          "ar": "الاتفاق على الأهداف وطريقة قياس النجاح"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Client review",
+              "ar": "مراجعة العميل"
+            }
+          }
+        ],
+        "due": "{{kickoff}} + 3 working days",
+        "modules": [1]
+      },
+      {
+        "n": 3,
+        "parent": null,
+        "title": {
+          "en": "Collect the content and brand files from {{client}}",
+          "ar": "جمع المحتوى وملفات الهوية من {{client}}"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Content",
+              "ar": "المحتوى"
+            }
+          }
+        ],
+        "due": "{{kickoff}} + 1 week",
+        "modules": [1]
+      },
+      {
+        "n": 4,
+        "parent": null,
+        "title": {
+          "en": "Interview the people who will use the work",
+          "ar": "مقابلة من سيستخدمون العمل"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Design",
+              "ar": "التصميم"
+            }
+          }
+        ],
+        "due": "{{kickoff}} + 1 week",
+        "modules": [1]
+      },
+      {
+        "n": 5,
+        "parent": null,
+        "title": {
+          "en": "Write the scope and the requirements",
+          "ar": "كتابة نطاق العمل والمتطلبات"
+        },
+        "priority": "high",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "due": "{{kickoff}} + 8 working days",
+        "modules": [1]
+      },
+      {
+        "n": 6,
+        "parent": null,
+        "title": {
+          "en": "Get the scope signed off by {{client}}",
+          "ar": "اعتماد {{client}} لنطاق العمل"
+        },
+        "priority": "high",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Client review",
+              "ar": "مراجعة العميل"
+            }
+          }
+        ],
+        "due": "{{kickoff}} + 2 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 7,
+        "parent": null,
+        "title": {
+          "en": "Plan the timeline up to going live on {{go_live}}",
+          "ar": "وضع الجدول الزمني حتى الإطلاق في {{go_live}}"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Meeting",
+              "ar": "اجتماع"
+            }
+          }
+        ],
+        "due": "{{kickoff}} + 1 week",
+        "modules": [1]
+      },
+      {
+        "n": 8,
+        "parent": null,
+        "title": {
+          "en": "Send the first invoice to {{client}}",
+          "ar": "إرسال الفاتورة الأولى إلى {{client}}"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Billing",
+              "ar": "الفوترة"
+            }
+          }
+        ],
+        "due": "{{#6.due}}",
+        "modules": [1]
+      },
+      {
+        "n": 9,
+        "parent": null,
+        "title": {
+          "en": "Draw the wireframes",
+          "ar": "رسم المخططات الأولية"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Design",
+              "ar": "التصميم"
+            }
+          }
+        ],
+        "start": "{{#6.due}}",
+        "due": "{{#6.due}} + 1 week",
+        "modules": [2]
+      },
+      {
+        "n": 10,
+        "parent": null,
+        "title": {
+          "en": "Review the wireframes with {{client}}",
+          "ar": "مراجعة المخططات الأولية مع {{client}}"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Client review",
+              "ar": "مراجعة العميل"
+            }
+          }
+        ],
+        "due": "{{#9.due}} + 2 working days",
+        "modules": [2]
+      },
+      {
+        "n": 11,
+        "parent": null,
+        "title": {
+          "en": "Make the visual design",
+          "ar": "إعداد التصميم المرئي"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Design",
+              "ar": "التصميم"
+            }
+          }
+        ],
+        "start": "{{#10.due}}",
+        "due": "{{#10.due}} + 2 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 12,
+        "parent": null,
+        "title": {
+          "en": "Get the design approved by {{client}}",
+          "ar": "اعتماد {{client}} للتصميم"
+        },
+        "priority": "high",
+        "labels": [
+          {
+            "name": {
+              "en": "Client review",
+              "ar": "مراجعة العميل"
+            }
+          }
+        ],
+        "due": "{{#11.due}} + 3 working days",
+        "modules": [2]
+      },
+      {
+        "n": 13,
+        "parent": null,
+        "title": {
+          "en": "Build the first version",
+          "ar": "بناء النسخة الأولى"
+        },
+        "priority": "high",
+        "labels": [
+          {
+            "name": {
+              "en": "Development",
+              "ar": "التطوير"
+            }
+          }
+        ],
+        "start": "{{#12.due}}",
+        "due": "{{go_live}} - 3 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 14,
+        "parent": null,
+        "title": {
+          "en": "Write and load the content",
+          "ar": "كتابة المحتوى وإدخاله"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Content",
+              "ar": "المحتوى"
+            }
+          }
+        ],
+        "due": "{{go_live}} - 3 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 15,
+        "parent": null,
+        "title": {
+          "en": "Show {{client}} the progress every week",
+          "ar": "عرض التقدم على {{client}} كل أسبوع"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Meeting",
+              "ar": "اجتماع"
+            }
+          }
+        ],
+        "start": "{{kickoff}} + 2 weeks",
+        "due": "{{go_live}} - 2 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 16,
+        "parent": null,
+        "title": {
+          "en": "Send the mid-project invoice to {{client}}",
+          "ar": "إرسال فاتورة منتصف المشروع إلى {{client}}"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Billing",
+              "ar": "الفوترة"
+            }
+          }
+        ],
+        "due": "{{#13.due}}",
+        "modules": [2]
+      },
+      {
+        "n": 17,
+        "parent": null,
+        "title": {
+          "en": "Test everything before going live",
+          "ar": "اختبار كل شيء قبل الإطلاق"
+        },
+        "priority": "high",
+        "labels": [
+          {
+            "name": {
+              "en": "Development",
+              "ar": "التطوير"
+            }
+          }
+        ],
+        "start": "{{go_live}} - 2 weeks",
+        "due": "{{go_live}} - 7 working days",
+        "modules": [3]
+      },
+      {
+        "n": 18,
+        "parent": null,
+        "title": {
+          "en": "Run the acceptance tests with {{client}}",
+          "ar": "إجراء اختبارات القبول مع {{client}}"
+        },
+        "priority": "high",
+        "labels": [
+          {
+            "name": {
+              "en": "Client review",
+              "ar": "مراجعة العميل"
+            }
+          }
+        ],
+        "due": "{{go_live}} - 5 working days",
+        "modules": [3]
+      },
+      {
+        "n": 19,
+        "parent": null,
+        "title": {
+          "en": "Fix what the tests found",
+          "ar": "إصلاح ما كشفته الاختبارات"
+        },
+        "priority": "urgent",
+        "labels": [
+          {
+            "name": {
+              "en": "Development",
+              "ar": "التطوير"
+            }
+          }
+        ],
+        "due": "{{go_live}} - 2 working days",
+        "modules": [3]
+      },
+      {
+        "n": 20,
+        "parent": null,
+        "title": {
+          "en": "Train the team of {{client}}",
+          "ar": "تدريب فريق {{client}}"
+        },
+        "priority": "medium",
+        "labels": [
+          {
+            "name": {
+              "en": "Meeting",
+              "ar": "اجتماع"
+            }
+          }
+        ],
+        "due": "{{go_live}} - 1 working day",
+        "modules": [3]
+      },
+      {
+        "n": 21,
+        "parent": null,
+        "title": {
+          "en": "Go live",
+          "ar": "الإطلاق"
+        },
+        "priority": "urgent",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "start": "{{go_live}}",
+        "due": "{{go_live}}",
+        "modules": [3]
+      },
+      {
+        "n": 22,
+        "parent": null,
+        "title": {
+          "en": "Check that everything works after going live",
+          "ar": "التأكد من عمل كل شيء بعد الإطلاق"
+        },
+        "priority": "high",
+        "labels": [
+          {
+            "name": {
+              "en": "Development",
+              "ar": "التطوير"
+            }
+          }
+        ],
+        "due": "{{go_live}} + 2 working days",
+        "modules": [3]
+      },
+      {
+        "n": 23,
+        "parent": null,
+        "title": {
+          "en": "Send the final invoice to {{client}}",
+          "ar": "إرسال الفاتورة النهائية إلى {{client}}"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Billing",
+              "ar": "الفوترة"
+            }
+          }
+        ],
+        "due": "{{go_live}} + 1 week",
+        "modules": [3]
+      },
+      {
+        "n": 24,
+        "parent": null,
+        "title": {
+          "en": "Hold the closing meeting with {{client}}",
+          "ar": "عقد الاجتماع الختامي مع {{client}}"
+        },
+        "priority": "medium",
+        "assignees": [
+          {
+            "var": "account_manager"
+          }
+        ],
+        "labels": [
+          {
+            "name": {
+              "en": "Meeting",
+              "ar": "اجتماع"
+            }
+          }
+        ],
+        "due": "{{go_live}} + 2 weeks",
+        "modules": [3]
+      }
+    ],
+    "links": [
+      {
+        "from": 6,
+        "to": 9,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 11,
+        "to": 12,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 13,
+        "to": 17,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 17,
+        "to": 18,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 18,
+        "to": 19,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 19,
+        "to": 21,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "type": "FS",
+        "lag_days": 0
+      }
+    ],
+    "cycles": [],
+    "modules": [
+      {
+        "n": 1,
+        "name": {
+          "en": "Discovery",
+          "ar": "الاستكشاف"
+        },
+        "description": {
+          "en": "Understand what {{client}} needs and agree on the scope.",
+          "ar": "فهم احتياجات {{client}} والاتفاق على نطاق العمل."
+        },
+        "start": "{{kickoff}}",
+        "due": "{{kickoff}} + 2 weeks",
+        "status": "planned",
+        "lead": {
+          "var": "account_manager"
+        }
+      },
+      {
+        "n": 2,
+        "name": {
+          "en": "Build",
+          "ar": "التنفيذ"
+        },
+        "description": {
+          "en": "Design and build the work.",
+          "ar": "تصميم العمل وتنفيذه."
+        },
+        "start": "{{kickoff}} + 2 weeks",
+        "due": "{{go_live}} - 2 weeks",
+        "status": "planned",
+        "lead": {
+          "var": "account_manager"
+        }
+      },
+      {
+        "n": 3,
+        "name": {
+          "en": "Launch",
+          "ar": "الإطلاق"
+        },
+        "description": {
+          "en": "Test, train and go live on {{go_live}}.",
+          "ar": "الاختبار والتدريب والإطلاق في {{go_live}}."
+        },
+        "start": "{{go_live}} - 2 weeks",
+        "due": "{{go_live}} + 2 weeks",
+        "status": "planned",
+        "lead": {
+          "var": "account_manager"
+        }
+      }
+    ],
+    "project": {
+      "name": "{{client}}",
+      "description": {
+        "en": "Work for {{client}}, from the kickoff on {{kickoff}} to going live on {{go_live}}. Budget: {{budget}}.",
+        "ar": "العمل لصالح {{client}}، من الاجتماع التمهيدي في {{kickoff}} حتى الإطلاق في {{go_live}}. الميزانية: {{budget}}."
+      },
+      "lead": {
+        "var": "account_manager"
+      },
+      "kind": "project",
+      "status_set": null,
+      "features": {
+        "cycles": false,
+        "modules": true,
+        "views": true,
+        "pages": true,
+        "intake": false,
+        "time_tracking": true
+      },
+      "states": [
+        {
+          "name": {
+            "en": "Backlog",
+            "ar": "قائمة الانتظار"
+          },
+          "color": "#A3A3A3",
+          "group": "backlog",
+          "default": false
+        },
+        {
+          "name": {
+            "en": "To do",
+            "ar": "للتنفيذ"
+          },
+          "color": "#3A3A3A",
+          "group": "unstarted",
+          "default": true
+        },
+        {
+          "name": {
+            "en": "In progress",
+            "ar": "قيد التنفيذ"
+          },
+          "color": "#F59E0B",
+          "group": "started",
+          "default": false
+        },
+        {
+          "name": {
+            "en": "Waiting for the client",
+            "ar": "بانتظار العميل"
+          },
+          "color": "#DB2777",
+          "group": "started",
+          "default": false
+        },
+        {
+          "name": {
+            "en": "Done",
+            "ar": "منجز"
+          },
+          "color": "#16A34A",
+          "group": "completed",
+          "default": false
+        },
+        {
+          "name": {
+            "en": "Cancelled",
+            "ar": "ملغى"
+          },
+          "color": "#9CA3AF",
+          "group": "cancelled",
+          "default": false
+        }
+      ],
+      "labels": [
+        {
+          "name": {
+            "en": "Design",
+            "ar": "التصميم"
+          },
+          "color": "#7C3AED"
+        },
+        {
+          "name": {
+            "en": "Development",
+            "ar": "التطوير"
+          },
+          "color": "#2563EB"
+        },
+        {
+          "name": {
+            "en": "Content",
+            "ar": "المحتوى"
+          },
+          "color": "#0D9488"
+        },
+        {
+          "name": {
+            "en": "Client review",
+            "ar": "مراجعة العميل"
+          },
+          "color": "#D97706"
+        },
+        {
+          "name": {
+            "en": "Meeting",
+            "ar": "اجتماع"
+          },
+          "color": "#DB2777"
+        },
+        {
+          "name": {
+            "en": "Billing",
+            "ar": "الفوترة"
+          },
+          "color": "#65A30D"
+        }
+      ],
+      "views": [
+        {
+          "name": {
+            "en": "Board",
+            "ar": "اللوحة"
+          },
+          "description": {
+            "en": "Every work item by its status.",
+            "ar": "كل عناصر العمل حسب حالتها."
+          },
+          "filters": {},
+          "display_filters": {
+            "layout": "kanban",
+            "group_by": "state",
+            "order_by": "sort_order",
+            "sub_issue": true,
+            "show_empty_groups": true
+          },
+          "display_properties": {},
+          "rich_filters": {}
+        },
+        {
+          "name": {
+            "en": "Urgent and high",
+            "ar": "العاجل والمهم"
+          },
+          "description": {
+            "en": "Work items of urgent or high priority, by due date.",
+            "ar": "عناصر العمل ذات الأولوية العاجلة أو العالية، حسب تاريخ الاستحقاق."
+          },
+          "filters": {
+            "priority": ["urgent", "high"]
+          },
+          "display_filters": {
+            "layout": "list",
+            "group_by": "priority",
+            "order_by": "target_date",
+            "sub_issue": true,
+            "show_empty_groups": false
+          },
+          "display_properties": {},
+          "rich_filters": {}
+        }
+      ],
+      "dashboards": []
+    }
+  }
+}

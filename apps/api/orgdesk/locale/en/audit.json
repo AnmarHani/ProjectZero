@@ -385,5 +385,13 @@
   "key.organization": "The whole organization",
   "key.folders": "Folders",
   "action.template.saved_from": "Template saved from work",
-  "sentence.template.saved_from": "{actor} saved a work item or a cycle as a template."
+  "sentence.template.saved_from": "{actor} saved a work item or a cycle as a template.",
+  "action.template.example_hidden": "Example template hidden",
+  "sentence.template.example_hidden": "{actor} hid an example template from everybody.",
+  "action.template.example_shown": "Example template shown again",
+  "sentence.template.example_shown": "{actor} showed an example template to everybody again.",
+  "action.template.handed_over": "Template given to someone else",
+  "sentence.template.handed_over": "{actor} gave a shared template whose owner left to {owner}.",
+  "key.example": "Example",
+  "key.owner": "Owner"
 }

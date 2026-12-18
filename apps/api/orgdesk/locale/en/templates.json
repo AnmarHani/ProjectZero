@@ -115,5 +115,6 @@
   "saved_without.deeper_items": "Sub-items more than {levels} levels deep: {count}.",
   "saved_without.never": "Comments, files, links, history, followers, reactions and logged time are never saved.",
   "notice.shared_outside_title": "{who} shared a template saved from {project}",
-  "notice.shared_outside_text": "It is shared with {whom}, which includes people who cannot open {project}. Work items in it: {count}."
+  "notice.shared_outside_text": "It is shared with {whom}, which includes people who cannot open {project}. Work items in it: {count}.",
+  "invalid_owner": "Choose a person of the organization whose account is active to give this template to."
 }

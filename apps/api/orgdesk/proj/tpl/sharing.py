@@ -51,16 +51,20 @@ def readable_places(user_id):
     )
 
 
-def visible_to(user_id):
+def visible_to(user_id, *, hidden_examples=False):
     """Its owner, its audience, readers of a project or list inside a place it is shared with, and for an example
-    that is not hidden, everybody. Org admins see no more than others."""
+    that is not hidden, everybody. Org admins see no more than others, but for the hidden examples they list to show
+    them again."""
     shared = TemplatePlace.objects.filter(readable_places(user_id)).values("template")
+    examples = Q(example_key__isnull=False) if hidden_examples else Q(example_key__isnull=False, hidden_at=None)
     return Template.objects.filter(
-        Q(owner=user_id)
-        | Q(audience__in=audience.audiences_of(user_id))
-        | Q(id__in=shared)
-        | Q(example_key__isnull=False, hidden_at=None)
+        Q(owner=user_id) | Q(audience__in=audience.audiences_of(user_id)) | Q(id__in=shared) | examples
     )
+
+
+def hides_examples(user_id):
+    """Who may hide an example from everybody, and show it again (FR-24.65)."""
+    return access.can(user_id, ORG_SETTINGS_MANAGE, {ORGANIZATION: True})
 
 
 def get_for(user_id, template_id, *, lock=False):

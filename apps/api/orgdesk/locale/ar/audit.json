@@ -385,5 +385,13 @@
   "key.organization": "المؤسسة كلها",
   "key.folders": "المجلدات",
   "action.template.saved_from": "حُفظ قالب من عمل",
-  "sentence.template.saved_from": "حفظ {actor} عنصر عمل أو دورة قالبًا."
+  "sentence.template.saved_from": "حفظ {actor} عنصر عمل أو دورة قالبًا.",
+  "action.template.example_hidden": "إخفاء قالب مثال",
+  "sentence.template.example_hidden": "أخفى {actor} قالب مثال عن الجميع.",
+  "action.template.example_shown": "إظهار قالب مثال من جديد",
+  "sentence.template.example_shown": "أظهر {actor} قالب مثال للجميع من جديد.",
+  "action.template.handed_over": "تسليم قالب لشخص آخر",
+  "sentence.template.handed_over": "سلّم {actor} قالبًا مشتركًا غادر صاحبه إلى {owner}.",
+  "key.example": "المثال",
+  "key.owner": "المالك"
 }

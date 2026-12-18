@@ -1,0 +1,167 @@
+{
+  "kind": "cycle",
+  "name": { "en": "Software release", "ar": "إصدار برمجي" },
+  "description": {
+    "en": "A two-week cycle that ends on the release day, with the steps of a release in the order they depend on each other.",
+    "ar": "دورة من أسبوعين تنتهي يوم الإصدار، فيها خطوات الإصدار مرتبة حسب اعتماد كل خطوة على ما قبلها."
+  },
+  "payload": {
+    "format": 1,
+    "kind": "cycle",
+    "variables": [
+      {
+        "key": "version",
+        "type": "text",
+        "name": { "en": "Version", "ar": "رقم الإصدار" },
+        "help": { "en": "Such as 2.4.0.", "ar": "مثل 2.4.0." },
+        "required": true,
+        "default": null
+      },
+      {
+        "key": "release_date",
+        "type": "date",
+        "name": { "en": "Release date", "ar": "تاريخ الإصدار" },
+        "required": true,
+        "default": { "rule": "TODAY + 2 weeks" }
+      },
+      {
+        "key": "release_manager",
+        "type": "person",
+        "name": { "en": "Release manager", "ar": "مسؤول الإصدار" },
+        "required": true,
+        "default": { "role": "creator" }
+      }
+    ],
+    "cycles": [
+      {
+        "n": 1,
+        "name": { "en": "Release {{version}}", "ar": "الإصدار {{version}}" },
+        "description": {
+          "en": "Everything that goes into version {{version}}, released on {{release_date}}.",
+          "ar": "كل ما يدخل في الإصدار {{version}}، الذي يصدر في {{release_date}}."
+        },
+        "start": "{{release_date}} - 13 days",
+        "end": "{{release_date}}"
+      }
+    ],
+    "items": [
+      {
+        "n": 1,
+        "parent": null,
+        "title": { "en": "Agree on what goes into {{version}}", "ar": "الاتفاق على محتوى الإصدار {{version}}" },
+        "state": { "group": "unstarted" },
+        "priority": "high",
+        "assignees": [{ "var": "release_manager" }],
+        "labels": [{ "name": { "en": "Release", "ar": "إصدار" }, "color": "#6B3FA0" }],
+        "start": "{{cycle1.start}}",
+        "due": "{{cycle1.start}} + 1 day",
+        "cycle": 1
+      },
+      {
+        "n": 2,
+        "parent": null,
+        "title": { "en": "Finish the work planned for {{version}}", "ar": "إنهاء العمل المخطط للإصدار {{version}}" },
+        "state": { "group": "unstarted" },
+        "priority": "high",
+        "start": "{{#1.due}}",
+        "due": "{{release_date}} - 6 days",
+        "cycle": 1
+      },
+      {
+        "n": 3,
+        "parent": null,
+        "title": { "en": "Create the release branch", "ar": "إنشاء فرع الإصدار" },
+        "state": { "group": "unstarted" },
+        "priority": "medium",
+        "due": "{{#2.due}} + 1 day",
+        "cycle": 1
+      },
+      {
+        "n": 4,
+        "parent": null,
+        "title": { "en": "Run all the tests on the release branch", "ar": "تشغيل جميع الاختبارات على فرع الإصدار" },
+        "state": { "group": "unstarted" },
+        "priority": "high",
+        "start": "{{#3.due}}",
+        "due": "{{#3.due}} + 1 day",
+        "cycle": 1
+      },
+      {
+        "n": 5,
+        "parent": null,
+        "title": { "en": "Fix the problems the tests found", "ar": "إصلاح المشكلات التي كشفتها الاختبارات" },
+        "state": { "group": "unstarted" },
+        "priority": "urgent",
+        "start": "{{#4.due}}",
+        "due": "{{release_date}} - 2 days",
+        "cycle": 1
+      },
+      {
+        "n": 6,
+        "parent": null,
+        "title": { "en": "Write the release notes for {{version}}", "ar": "كتابة ملاحظات الإصدار {{version}}" },
+        "state": { "group": "unstarted" },
+        "priority": "medium",
+        "assignees": [{ "var": "release_manager" }],
+        "due": "{{release_date}} - 2 days",
+        "cycle": 1
+      },
+      {
+        "n": 7,
+        "parent": null,
+        "title": { "en": "Update the user guide", "ar": "تحديث دليل المستخدم" },
+        "state": { "group": "unstarted" },
+        "priority": "low",
+        "due": "{{release_date}} - 1 day",
+        "cycle": 1
+      },
+      {
+        "n": 8,
+        "parent": null,
+        "title": { "en": "Decide whether {{version}} is ready to release", "ar": "تقرير جاهزية الإصدار {{version}}" },
+        "state": { "group": "unstarted" },
+        "priority": "high",
+        "assignees": [{ "var": "release_manager" }],
+        "due": "{{release_date}} - 1 day",
+        "cycle": 1
+      },
+      {
+        "n": 9,
+        "parent": null,
+        "title": { "en": "Release {{version}}", "ar": "نشر الإصدار {{version}}" },
+        "state": { "group": "unstarted" },
+        "priority": "urgent",
+        "assignees": [{ "var": "release_manager" }],
+        "start": "{{release_date}}",
+        "due": "{{release_date}}",
+        "cycle": 1
+      },
+      {
+        "n": 10,
+        "parent": null,
+        "title": {
+          "en": "Watch for errors and feedback after the release",
+          "ar": "متابعة الأخطاء والملاحظات بعد الإصدار"
+        },
+        "state": { "group": "unstarted" },
+        "priority": "medium",
+        "start": "{{release_date}}",
+        "due": "{{cycle1.end}}",
+        "cycle": 1
+      }
+    ],
+    "links": [
+      { "from": 1, "to": 2, "type": "FS", "lag_days": 0 },
+      { "from": 2, "to": 3, "type": "FS", "lag_days": 0 },
+      { "from": 3, "to": 4, "type": "FS", "lag_days": 0 },
+      { "from": 4, "to": 5, "type": "FS", "lag_days": 0 },
+      { "from": 5, "to": 8, "type": "FS", "lag_days": 0 },
+      { "from": 6, "to": 8, "type": "FS", "lag_days": 0 },
+      { "from": 7, "to": 8, "type": "FS", "lag_days": 0 },
+      { "from": 8, "to": 9, "type": "FS", "lag_days": 0 },
+      { "from": 9, "to": 10, "type": "SS", "lag_days": 0 }
+    ],
+    "modules": [],
+    "project": null
+  }
+}

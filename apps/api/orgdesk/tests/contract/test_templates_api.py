@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
+import copy
 import uuid
 from datetime import UTC, date, datetime
 from types import SimpleNamespace
@@ -20,7 +21,7 @@ from orgdesk.tests.give import ORG, give, take
 from orgdesk.core.permissions import PROJECT_READ
 from orgdesk.core.job_models import Job
 from orgdesk.proj.template_models import MadeFrom, TemplateRun
-from orgdesk.proj.tpl import runs
+from orgdesk.proj.tpl import examples, runs
 from plane.db.models import (
     Cycle,
     CycleIssue,
@@ -34,9 +35,23 @@ from plane.db.models import (
     Profile,
     Project,
     State,
+    User,
 )
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-24")]
+
+
+@pytest.fixture(autouse=True)
+def without_examples(request, monkeypatch):
+    """The examples are made the first time the list is asked for. The tests of the list are clearer without them;
+    those about the examples ask for `with_examples`."""
+    if "with_examples" not in request.fixturenames:
+        monkeypatch.setattr(examples, "ensure", lambda: None)
+
+
+@pytest.fixture
+def with_examples(monkeypatch):
+    monkeypatch.setattr(examples, "_checked", False)
 
 
 def new(kind="work_item", en="Onboarding", ar=""):
@@ -127,7 +142,7 @@ def test_a_new_template_is_private_with_an_empty_draft(org):
         True,
     )
     assert template["sharing"] == {"state": "private", "audience": [], "places": []}
-    assert template["can"] == {"use": False, "change": True, "share": True, "delete": True}
+    assert template["can"] == {"use": False, "change": True, "share": True, "delete": True, "hide": False}
     assert template["draft"]["format"] == 1 and template["draft"]["kind"] == "work_item"
     assert template["draft"]["items"] == [] and template["draft_rev"] == 0
     assert template["payload"] is None
@@ -255,7 +270,7 @@ def test_whoever_runs_a_place_it_is_shared_with_may_change_it(org):
     template = made(org, "Sara")
     shared(org, "Sara", template, [team(org)], [place("project", org.intranet.id)])
     for_omar = org.call["Omar"]("GET", f"templates/{template['id']}/").json()
-    assert for_omar["can"] == {"use": False, "change": True, "share": True, "delete": True}
+    assert for_omar["can"] == {"use": False, "change": True, "share": True, "delete": True, "hide": False}
     assert for_omar["draft"]["kind"] == "work_item"
     assert [entry["label"] for entry in for_omar["sharing"]["audience"]] == ["Networks"]
     assert org.call["Lina"]("GET", f"templates/{template['id']}/").json()["can"]["change"] is False
@@ -420,20 +435,173 @@ def test_in_a_project_its_templates_come_first_and_only_kinds_used_there(org):
         assert listed(org, "Dana", f"?project={project}") == plain
 
 
-def test_an_example_is_for_everyone_in_their_language_and_changed_by_nobody(org):
-    for locale in ("en", "ar"):
-        Template.objects.create(
-            kind="work_item", name_en="Onboarding", name_ar="تهيئة", example_key=f"onboarding:{locale}"
-        )
-    Template.objects.create(kind="cycle", name_en="Hidden", example_key="hidden:en", hidden_at=timezone.now())
-    [example] = org.call["Zaid"]("GET", "templates/?origin=examples").json()["results"]
-    assert (example["example"], example["owner"], example["can"]["change"]) == (True, None, False)
-    assert Template.objects.get(id=example["id"]).example_key == "onboarding:en"
+EXAMPLES = {
+    "Onboarding a new employee": ("work_item", 12),
+    "Monthly closing": ("work_item", 9),
+    "Software release": ("cycle", 10),
+    "Client project": ("project", 24),
+    "Event": ("project", 30),
+}
+
+
+def examples_of(org, person, query=""):
+    found = org.call[person]("GET", f"templates/?origin=examples{query}")
+    assert found.status_code == 200, found.json()
+    return {row["name"]["label"]: row for row in found.json()["results"]}
+
+
+def test_the_examples_are_made_once_for_everyone_in_their_language(org, with_examples):
+    english = examples_of(org, "Zaid")
+    assert {name: (row["kind"], row["counts"]["items"]) for name, row in english.items()} == EXAMPLES
+    for row in english.values():
+        assert (row["example"], row["hidden"], row["owner"], row["mine"]) == (True, False, None, False)
+        assert row["can"] == {"use": True, "change": False, "share": False, "delete": False, "hide": False}
+        assert row["version"]["number"] == 1
+    examples_of(org, "Sara")
+    assert Template.objects.exclude(example_key=None).count() == TemplateVersion.objects.count() == 10
+    Profile.objects.filter(user=org.Lina).update(language="ar")
+    arabic = examples_of(org, "Lina")
+    assert set(arabic) == {"استقبال موظف جديد", "الإقفال الشهري", "إصدار برمجي", "مشروع عميل", "فعالية"}
+    onboarding = org.call["Lina"]("GET", f"templates/{arabic['استقبال موظف جديد']['id']}/").json()
+    assert onboarding["payload"]["items"][0]["title"] == "استقبال {{employee}}"
+    # An example is changed by nobody, not even who looks after the organization; a copy is the copier's.
+    example = english["Onboarding a new employee"]
     for person in ("Zaid", "Adam"):
         assert status(org, person, "PATCH", f"templates/{example['id']}/", {"name": {"en": "x"}}) == 403
         assert status(org, person, "DELETE", f"templates/{example['id']}/") == 403
     copy = org.call["Zaid"]("POST", f"templates/{example['id']}/duplicate/").json()
     assert copy["can"]["change"] is True and copy["example"] is False
+    assert copy["draft"]["items"][1]["title"] == "Send {{employee}} a welcome note with the plan for the first day"
+
+
+def test_an_example_whose_file_changed_gets_a_new_version(org, with_examples, monkeypatch):
+    examples_of(org, "Zaid")
+    earlier = examples.source
+
+    def changed(name):
+        found = copy.deepcopy(earlier(name))
+        if name == "event":
+            found["payload"]["items"][0]["title"]["en"] = "Agree on the goals of {{event_name}}"
+        return found
+
+    monkeypatch.setattr(examples, "source", changed)
+    monkeypatch.setattr(examples, "_checked", False)
+    event = examples_of(org, "Zaid")["Event"]
+    assert event["version"]["number"] == 2
+    payload = org.call["Zaid"]("GET", f"templates/{event['id']}/").json()["payload"]
+    assert payload["items"][0]["title"] == "Agree on the goals of {{event_name}}"
+    # Its Arabic edition did not change, and neither did the other examples.
+    numbers = dict(Template.objects.exclude(example_key=None).values_list("example_key", "current_version__number"))
+    assert numbers == {key: 2 if key == "event:en" else 1 for key in examples.KEYS}
+
+
+def test_who_looks_after_the_organization_hides_an_example_from_everybody(org, with_examples):
+    example = examples_of(org, "Zaid")["Software release"]
+    address = f"templates/{example['id']}/hidden/"
+    assert refusal(org.call["Zaid"]("PUT", address, {"hidden": True}))[0] == 403
+    assert refusal(org.call["Adam"]("PUT", address, {"hidden": "maybe"}))[0] == 422
+    assert org.call["Adam"]("PUT", f"templates/{made(org, 'Adam')['id']}/hidden/", {"hidden": True}).status_code == 404
+    for _ in range(2):
+        found = org.call["Adam"]("PUT", address, {"hidden": True})
+        assert found.status_code == 200 and found.json()["hidden"] is True
+    # Both editions are hidden; the change is recorded once.
+    assert Template.objects.filter(example_key__startswith="software_release:", hidden_at=None).count() == 0
+    [entry] = AuditEntry.objects.filter(action="template.example_hidden")
+    assert entry.after == {"example": "software_release"}
+    for person in ("Zaid", "Adam"):
+        assert "Software release" not in listed(org, person)
+        assert status(org, person, "GET", f"templates/{example['id']}/") == 404
+    assert "Software release" not in examples_of(org, "Zaid")
+    # Among the examples, who may show it again sees it, and cannot use it while it is hidden.
+    hidden = examples_of(org, "Adam")["Software release"]
+    assert hidden["hidden"] is True and hidden["can"]["hide"] is True and hidden["can"]["use"] is False
+    assert examples_of(org, "Adam")["Event"]["can"]["hide"] is True
+    assert org.call["Adam"]("PUT", address, {"hidden": False}).json()["hidden"] is False
+    assert "Software release" in examples_of(org, "Zaid")
+    assert AuditEntry.objects.filter(action="template.example_shown").count() == 1
+
+
+def test_the_examples_can_be_used_as_they_come(org, with_examples):
+    english = examples_of(org, "Sara")
+    rows = [
+        {
+            "start": "2027-01-03",
+            "values": {
+                "employee": "Maya",
+                "first_day": "2027-01-19",
+                "manager": str(org.Omar.id),
+                "it_contact": str(org.Lina.id),
+                "place": "remote",
+            },
+        }
+    ]
+    found = preview(org, english["Onboarding a new employee"], rows, detail=0)
+    assert found.status_code == 200, found.json()
+    [row] = found.json()["rows"]
+    assert row["ok"] is True, row
+    # The desk at the office is left out for someone who works remotely.
+    assert row["counts"]["items"] == 11
+    assert row["top"]["title"] == "Onboard Maya"
+    closing = [
+        {
+            "start": "2027-01-03",
+            "values": {"month_end": "2027-01-31", "accountant": str(org.Sara.id), "reviewer": str(org.Omar.id)},
+        }
+    ]
+    [row] = preview(org, english["Monthly closing"], closing).json()["rows"]
+    assert row["ok"] is True and row["counts"]["items"] == 9, row
+    release = [
+        {
+            "start": "2027-01-03",
+            "values": {"version": "2.4", "release_date": "2027-02-18", "release_manager": str(org.Sara.id)},
+        }
+    ]
+    found = preview(org, english["Software release"], release, detail=0).json()
+    assert found["rows"][0]["ok"] is True, found["rows"][0]
+    assert found["rows"][0]["counts"] == {"items": 10, "cycles": 1, "modules": 0, "links": 9}
+    assert [(cycle["start"], cycle["end"]) for cycle in found["plan"]["cycles"]] == [("2027-02-05", "2027-02-18")]
+
+
+def test_a_shared_template_whose_owner_left_is_handed_over_or_deleted_unopened(org):
+    kept = made(org, "Sara", new(en="Weekly report"))
+    shared(org, "Sara", kept, [team(org)])
+    gone = made(org, "Sara", new("cycle", "Old sprint"))
+    shared(org, "Sara", gone, places=[place("project", org.intranet.id)])
+    private = made(org, "Sara", new(en="Private"))
+    omars = made(org, "Omar", new(en="Omar's"))
+    shared(org, "Omar", omars, [team(org)])
+    assert org.call["Adam"]("GET", "templates/orphans/").json()["results"] == []
+    User.objects.filter(id=org.Sara.id).update(is_active=False)
+    found = org.call["Adam"]("GET", "templates/orphans/").json()["results"]
+    assert [
+        (row["name"]["label"], row["kind"], row["owner"]["display_name"], row["audience"], row["places"])
+        for row in found
+    ] == [("Old sprint", "cycle", "Sara", 0, 1), ("Weekly report", "work_item", "Sara", 1, 0)]
+    # Its name, its kind and how many it reaches, and nothing of what is in it.
+    assert set(found[0]) == {"id", "kind", "name", "owner", "audience", "places", "uses", "last_used_at"}
+    for person in ("Omar", "Lina", "Zaid"):
+        assert status(org, person, "GET", "templates/orphans/") == 403
+    # It stays usable by whoever it is shared with.
+    assert "Weekly report" in listed(org, "Lina")
+    address = f"templates/{kept['id']}/owner/"
+    assert status(org, "Omar", "PUT", address, {"owner": str(org.Lina.id)}) == 403
+    for wrong in (str(org.Sara.id), str(uuid.uuid4()), "nobody"):
+        assert refusal(org.call["Adam"]("PUT", address, {"owner": wrong})) == (422, "invalid_owner")
+    for other in (private, omars):
+        assert status(org, "Adam", "PUT", f"templates/{other['id']}/owner/", {"owner": str(org.Lina.id)}) == 404
+    found = org.call["Adam"]("PUT", address, {"owner": str(org.Lina.id)})
+    assert found.status_code == 200 and found.json()["owner"]["display_name"] == "Lina"
+    assert org.call["Lina"]("GET", f"templates/{kept['id']}/").json()["can"]["change"] is True
+    [entry] = AuditEntry.objects.filter(action="template.handed_over")
+    assert (entry.before, entry.after) == ({"owner": str(org.Sara.id)}, {"owner": str(org.Lina.id)})
+    # Deleting needs no look inside either; a template that is no orphan stays out of reach.
+    assert status(org, "Zaid", "DELETE", f"templates/{gone['id']}/") == 404
+    assert org.call["Adam"]("DELETE", f"templates/{gone['id']}/").status_code == 204
+    assert not Template.objects.filter(id=gone["id"]).exists()
+    assert AuditEntry.objects.filter(action="template.deleted", target_id=gone["id"]).count() == 1
+    for other in (private, omars):
+        assert status(org, "Adam", "DELETE", f"templates/{other['id']}/") == 404
+    assert org.call["Adam"]("GET", "templates/orphans/").json()["results"] == []
 
 
 def test_a_team_that_has_templates_says_so(org):

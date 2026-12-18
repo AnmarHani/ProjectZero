@@ -216,6 +216,7 @@ BODIES = {
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     # Without a name, so that only the preview saves nothing and answers.
+    "PUT api/od/templates/<uuid:template_id>/hidden/": [{"hidden": False}],
     "POST api/od/templates/from/": [
         {"source": {"kind": "work_item", "id": "{issue}"}, "people_as_variables": True, "name": {"en": ""}},
         {"source": {"kind": "cycle", "id": "{cycle}"}, "name": {"en": ""}},

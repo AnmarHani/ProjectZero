@@ -1,0 +1,198 @@
+{
+  "kind": "work_item",
+  "name": { "en": "Onboarding a new employee", "ar": "استقبال موظف جديد" },
+  "description": {
+    "en": "Everything to prepare before a new employee's first day and to follow up in their first three months.",
+    "ar": "كل ما يلزم تجهيزه قبل أول يوم عمل للموظف الجديد، وما يلزم متابعته في أشهره الثلاثة الأولى."
+  },
+  "payload": {
+    "format": 1,
+    "kind": "work_item",
+    "variables": [
+      {
+        "key": "employee",
+        "type": "text",
+        "name": { "en": "Employee", "ar": "الموظف" },
+        "help": { "en": "Their full name.", "ar": "الاسم الكامل." },
+        "required": true,
+        "default": null
+      },
+      {
+        "key": "first_day",
+        "type": "date",
+        "name": { "en": "First day", "ar": "أول يوم عمل" },
+        "required": true,
+        "default": { "rule": "TODAY + 2 weeks" }
+      },
+      {
+        "key": "manager",
+        "type": "person",
+        "name": { "en": "Manager", "ar": "المدير" },
+        "required": true,
+        "default": { "role": "creator" }
+      },
+      {
+        "key": "it_contact",
+        "type": "person",
+        "name": { "en": "IT contact", "ar": "مسؤول تقنية المعلومات" },
+        "required": true
+      },
+      {
+        "key": "buddy",
+        "type": "person",
+        "name": { "en": "Buddy", "ar": "الزميل المرافق" },
+        "help": { "en": "A colleague who helps them in the first weeks.", "ar": "زميل يساعده في الأسابيع الأولى." },
+        "required": false
+      },
+      {
+        "key": "laptop",
+        "type": "yes_no",
+        "name": { "en": "Needs a laptop", "ar": "يحتاج إلى حاسوب" },
+        "default": true
+      },
+      {
+        "key": "place",
+        "type": "choice",
+        "name": { "en": "Works from", "ar": "مكان العمل" },
+        "options": [
+          { "key": "office", "name": { "en": "Office", "ar": "المكتب" } },
+          { "key": "remote", "name": { "en": "Remote", "ar": "عن بُعد" } }
+        ],
+        "default": "office"
+      }
+    ],
+    "items": [
+      {
+        "n": 1,
+        "parent": null,
+        "title": { "en": "Onboard {{employee}}", "ar": "استقبال {{employee}}" },
+        "description_html": {
+          "en": "<p>{{employee}} starts on {{first_day}}.</p>",
+          "ar": "<p>يبدأ {{employee}} العمل في {{first_day}}.</p>"
+        },
+        "state": { "group": "unstarted" },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "labels": [{ "name": { "en": "Onboarding", "ar": "استقبال الموظفين" }, "color": "#0B6B6B" }],
+        "start": "{{first_day}} - 1 week",
+        "due": "{{first_day}} + 3 months"
+      },
+      {
+        "n": 2,
+        "parent": 1,
+        "title": {
+          "en": "Send {{employee}} a welcome note with the plan for the first day",
+          "ar": "إرسال رسالة ترحيب إلى {{employee}} مع خطة اليوم الأول"
+        },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "due": "ONWORKDAY({{first_day}} - 1 week, \"previous\")"
+      },
+      {
+        "n": 3,
+        "parent": 1,
+        "title": { "en": "Order a laptop for {{employee}}", "ar": "طلب حاسوب لـ {{employee}}" },
+        "priority": "high",
+        "assignees": [{ "var": "it_contact" }],
+        "due": "ONWORKDAY({{first_day}} - 5 working days, \"previous\")",
+        "only_when": { "var": "laptop", "is": true }
+      },
+      {
+        "n": 4,
+        "parent": 1,
+        "title": {
+          "en": "Create the accounts and email of {{employee}}",
+          "ar": "إنشاء حسابات {{employee}} وبريده الإلكتروني"
+        },
+        "priority": "high",
+        "assignees": [{ "var": "it_contact" }],
+        "due": "{{first_day}} - 2 working days"
+      },
+      {
+        "n": 5,
+        "parent": 1,
+        "title": {
+          "en": "Prepare a desk and an access card for {{employee}}",
+          "ar": "تجهيز مكتب وبطاقة دخول لـ {{employee}}"
+        },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "due": "{{first_day}} - 1 working day",
+        "only_when": { "var": "place", "is": "office" }
+      },
+      {
+        "n": 6,
+        "parent": 1,
+        "title": { "en": "Send the equipment to {{employee}}'s home", "ar": "إرسال الأجهزة إلى منزل {{employee}}" },
+        "priority": "medium",
+        "assignees": [{ "var": "it_contact" }],
+        "due": "{{first_day}} - 3 working days",
+        "only_when": { "var": "place", "is": "remote" }
+      },
+      {
+        "n": 7,
+        "parent": 1,
+        "title": { "en": "Introduce {{employee}} to the team", "ar": "تعريف {{employee}} بالفريق" },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "start": "{{first_day}}",
+        "due": "{{first_day}}"
+      },
+      {
+        "n": 8,
+        "parent": 1,
+        "title": { "en": "Walk {{employee}} through the first week", "ar": "مرافقة {{employee}} في أسبوعه الأول" },
+        "priority": "medium",
+        "assignees": [{ "var": "buddy" }],
+        "start": "{{first_day}}",
+        "due": "{{first_day}} + 4 days"
+      },
+      {
+        "n": 9,
+        "parent": 1,
+        "title": {
+          "en": "Agree on goals for the first month with {{employee}}",
+          "ar": "الاتفاق مع {{employee}} على أهداف الشهر الأول"
+        },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "due": "{{first_day}} + 1 week"
+      },
+      {
+        "n": 10,
+        "parent": 1,
+        "title": {
+          "en": "Make sure {{employee}} finishes the required training",
+          "ar": "التأكد من إتمام {{employee}} للتدريب المطلوب"
+        },
+        "priority": "low",
+        "assignees": [{ "var": "manager" }],
+        "due": "{{first_day}} + 2 weeks"
+      },
+      {
+        "n": 11,
+        "parent": 1,
+        "title": { "en": "Check in with {{employee}} after 30 days", "ar": "لقاء متابعة مع {{employee}} بعد 30 يومًا" },
+        "priority": "medium",
+        "assignees": [{ "var": "manager" }],
+        "due": "ONWORKDAY({{first_day}} + 30 days, \"next\")"
+      },
+      {
+        "n": 12,
+        "parent": 1,
+        "title": { "en": "Review the probation period of {{employee}}", "ar": "تقييم فترة التجربة لـ {{employee}}" },
+        "priority": "high",
+        "assignees": [{ "var": "manager" }],
+        "due": "ONWORKDAY({{first_day}} + 3 months, \"previous\")"
+      }
+    ],
+    "links": [
+      { "from": 4, "to": 7, "type": "FS", "lag_days": 0 },
+      { "from": 9, "to": 11, "type": "FS", "lag_days": 0 },
+      { "from": 11, "to": 12, "type": "FS", "lag_days": 0 }
+    ],
+    "cycles": [],
+    "modules": [],
+    "project": null
+  }
+}

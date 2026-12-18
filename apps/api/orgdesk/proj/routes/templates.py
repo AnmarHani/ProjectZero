@@ -2,11 +2,13 @@
 
 from orgdesk.core.routing import od_path
 from orgdesk.proj.tpl.capture import SaveAsView
+from orgdesk.proj.tpl.orphans import OrphansView, OwnerView
 from orgdesk.proj.tpl.rules import RuleCheckView
 from orgdesk.proj.tpl.trace import MadeFromView
 from orgdesk.proj.tpl.use import PreviewView, RetryView, RunListView, RunsView, RunView, UndoView
 from orgdesk.proj.tpl.views import (
     DuplicateView,
+    HiddenView,
     PublishView,
     RestoreView,
     SharingView,
@@ -19,9 +21,12 @@ od_urlpatterns = [
     od_path("templates/", TemplatesView.as_view(), "templates"),
     od_path("templates/rules/check/", RuleCheckView.as_view(), "template-rule-check"),
     od_path("templates/from/", SaveAsView.as_view(), "template-from"),
+    od_path("templates/orphans/", OrphansView.as_view(), "template-orphans"),
     od_path("templates/<uuid:template_id>/", TemplateView.as_view(), "template"),
     od_path("templates/<uuid:template_id>/sharing/", SharingView.as_view(), "template-sharing"),
     od_path("templates/<uuid:template_id>/duplicate/", DuplicateView.as_view(), "template-duplicate"),
+    od_path("templates/<uuid:template_id>/hidden/", HiddenView.as_view(), "template-hidden"),
+    od_path("templates/<uuid:template_id>/owner/", OwnerView.as_view(), "template-owner"),
     od_path("templates/<uuid:template_id>/publish/", PublishView.as_view(), "template-publish"),
     od_path("templates/<uuid:template_id>/versions/", VersionsView.as_view(), "template-versions"),
     od_path("templates/<uuid:template_id>/preview/", PreviewView.as_view(), "template-preview"),

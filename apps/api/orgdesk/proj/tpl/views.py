@@ -9,18 +9,20 @@ import uuid
 
 from django.db import transaction
 from django.db.models import Case, F, IntegerField, Max, Prefetch, Q, Value, When
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.settings import api_settings
 
 from orgdesk.core import audit, i18n
 from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
+from orgdesk.core.permissions import ORG_SETTINGS_MANAGE
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, changes
 from orgdesk.org.models import Department, ProjectPlace, Team
 from orgdesk.org.views.grants import Entry
 from orgdesk.proj.template_models import Template, TemplatePlace, TemplateVersion
-from orgdesk.proj.tpl import payload, sharing
+from orgdesk.proj.tpl import examples, orphans, payload, sharing
 
 PAGE = 50
 # A draft is at most this many bytes of JSON (design 11.14, limits).
@@ -148,6 +150,7 @@ class Rows:
             if ids
             else set()
         )
+        self.hides = any(template.example_key for template in self.templates) and sharing.hides_examples(user_id)
 
     def row(self, template):
         changes_it = sharing.can_change(self.user_id, template)
@@ -168,6 +171,7 @@ class Rows:
             "owner": owner and {"id": owner.id, "display_name": owner.display_name},
             "mine": template.owner_id == self.user_id,
             "example": template.example_key is not None,
+            "hidden": template.hidden_at is not None,
             "sharing": {
                 "state": "shared" if audience or template.places.all() else "private",
                 "audience": sorted(entries, key=lambda entry: (entry["kind"], entry["label"])),
@@ -180,7 +184,13 @@ class Rows:
             "last_used_at": template.last_used_at,
             # Schedules come with recurring work.
             "schedules": 0,
-            "can": {"use": version is not None, "change": changes_it, "share": changes_it, "delete": changes_it},
+            "can": {
+                "use": version is not None and template.hidden_at is None,
+                "change": changes_it,
+                "share": changes_it,
+                "delete": changes_it,
+                "hide": bool(template.example_key) and self.hides,
+            },
         }
 
 
@@ -227,14 +237,18 @@ class TemplatesView(OdAPIView):
     def get(self, request):
         user_id, locale = request.user.id, i18n.current_locale()
         query = request.query_params
-        # A template made for a schedule is reached from the schedule. An example is listed in the reader's language.
-        rows = sharing.visible_to(user_id).filter(for_schedule=False)
+        examples.ensure()
+        # A template made for a schedule is reached from the schedule. An example is listed in the reader's language,
+        # and one that is hidden only among the examples of those who may show it again.
+        origin = query.get("origin") or ""
+        hidden = origin == "examples" and sharing.hides_examples(user_id)
+        rows = sharing.visible_to(user_id, hidden_examples=hidden).filter(for_schedule=False)
         rows = rows.filter(Q(example_key=None) | Q(example_key__endswith=f":{locale}"))
         if kind := query.get("kind"):
             if kind not in Template.Kind.values:
                 raise _invalid({"kind": "invalid_choice"})
             rows = rows.filter(kind=kind)
-        match query.get("origin") or "":
+        match origin:
             case "":
                 pass
             case "mine":
@@ -333,7 +347,8 @@ class TemplateView(OdAPIView):
     def delete(self, request, template_id):
         user = request.user
         with transaction.atomic():
-            template = _changeable(user.id, template_id)
+            # Who looks after the organization's settings deletes a shared template whose owner left (FR-24.54).
+            template = orphans.looked_after(user.id, template_id) or _changeable(user.id, template_id)
             # Nothing is recorded for a private template.
             if sharing.is_shared(template):
                 audit.record("template.deleted", actor=user, target_id=template.id)
@@ -388,6 +403,42 @@ class DuplicateView(OdAPIView):
             draft=payload,
         )
         return _answer(request, template.id, status=201)
+
+
+audit.register_action("template.example_hidden", "template", keys=("example",))
+audit.register_action("template.example_shown", "template", keys=("example",))
+
+
+class Hidden(serializers.Serializer):
+    hidden = serializers.BooleanField()
+
+
+class HiddenView(OdAPIView):
+    """`PUT templates/{id}/hidden/`: hides an example from everybody, or shows it again (FR-24.65). Its English and
+    its Arabic edition are one example, so both change. A template that is no example does not exist here."""
+
+    access_rule = ORG_SETTINGS_MANAGE
+
+    def put(self, request, template_id):
+        hidden = _checked(Hidden, request.data)["hidden"]
+        with transaction.atomic():
+            key = (
+                Template.objects.filter(id=template_id).exclude(example_key=None).values_list("example_key", flat=True)
+            )
+            if not (key := key.first()):
+                raise NotFound()
+            name = key.rsplit(":", 1)[0]
+            editions = list(
+                Template.objects.select_for_update().filter(example_key__in=[f"{name}:{one}" for one in ("en", "ar")])
+            )
+            changed = [one for one in editions if (one.hidden_at is not None) != hidden]
+            for one in changed:
+                one.hidden_at = timezone.now() if hidden else None
+                one.save(update_fields=["hidden_at", "updated_at"])
+            if changed:
+                action = "template.example_hidden" if hidden else "template.example_shown"
+                audit.record(action, actor=request.user, target_id=template_id, after={"example": name})
+        return Response({"id": template_id, "hidden": hidden})
 
 
 class PublishView(OdAPIView):

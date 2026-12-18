@@ -36,6 +36,7 @@ HOLDS = {
     "resolver": "person",
     "manages": "person",
     "stand_ins": "person",
+    "owner": "person",
     "teams": "team",
     "team": "team",
     "groups": "team",

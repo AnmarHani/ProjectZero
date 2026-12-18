@@ -115,5 +115,6 @@
   "saved_without.deeper_items": "عناصر فرعية أعمق من {levels} مستويات: {count}.",
   "saved_without.never": "لا تُحفظ أبدًا التعليقات والملفات والروابط والسجل والمتابعون والتفاعلات والوقت المسجّل.",
   "notice.shared_outside_title": "شارك {who} قالبًا محفوظًا من {project}",
-  "notice.shared_outside_text": "إنه مُشارَك مع {whom}، ومن بينهم أشخاص لا يستطيعون فتح {project}. عناصر العمل فيه: {count}."
+  "notice.shared_outside_text": "إنه مُشارَك مع {whom}، ومن بينهم أشخاص لا يستطيعون فتح {project}. عناصر العمل فيه: {count}.",
+  "invalid_owner": "اختر شخصًا من المؤسسة حسابه نشط لتسليمه هذا القالب."
 }
