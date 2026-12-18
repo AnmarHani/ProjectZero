@@ -304,6 +304,26 @@ def test_an_audience_must_name_people_who_exist(org, audience, code):
     assert list(found.json()["details"]["fields"]) == [code or "places"]
 
 
+def test_whoever_shares_a_template_learns_what_sharing_shows(org):
+    """The project it was saved from and the people it sets by name, for the sharing dialog. A reader learns neither."""
+    template = made(org, "Sara")
+    draft = onboarding(template["draft"])
+    draft["items"][0]["assignees"] = [{"user": str(org.Omar.id)}]
+    template = drafted(org, "Sara", template, draft)
+    Template.objects.filter(id=template["id"]).update(source_project_id=org.intranet.id)
+    assert shared(org, "Sara", template, [team(org)]).status_code == 200
+    one = f"templates/{template['id']}/"
+    found = org.call["Sara"]("GET", one).json()
+    assert found["source_project"] == {"id": str(org.intranet.id), "name": "Intranet"}
+    assert found["named_people"] == [{"id": str(org.Omar.id), "display_name": "Omar"}]
+    read = org.call["Lina"]("GET", one)
+    assert read.status_code == 200
+    assert "source_project" not in read.json() and "named_people" not in read.json()
+    # A project the sharer cannot open is not named to them.
+    Template.objects.filter(id=template["id"]).update(source_project_id=org.checks.id)
+    assert org.call["Sara"]("GET", one).json()["source_project"] == {"id": None, "name": None}
+
+
 def test_sharing_is_recorded_with_ids_only(org):
     template = made(org, "Sara", new(en="Secret plan"))
     shared(org, "Sara", template, [team(org)], [place("project", org.intranet.id)])

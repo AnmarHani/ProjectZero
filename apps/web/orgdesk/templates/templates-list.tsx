@@ -25,6 +25,7 @@ import { templateService } from "@/orgdesk/services/template.service";
 import type { TTemplate, TTemplateKind, TTemplateOrigin } from "@/orgdesk/services/template.service";
 import { NewTemplateDialog } from "./new-template-dialog";
 import { RepeatDialog } from "./repeat/repeat-dialog";
+import { ShareTemplateDialog } from "./share-dialog";
 import { ScheduleList } from "./repeat/repeating-work";
 import { UseTemplateDialog } from "./use-dialog";
 
@@ -44,6 +45,7 @@ export function TemplatesList() {
   const [deleting, setDeleting] = useState<TTemplate | null>(null);
   const [using, setUsing] = useState<TTemplate | null>(null);
   const [repeating, setRepeating] = useState<TTemplate | null>(null);
+  const [sharing, setSharing] = useState<TTemplate | null>(null);
   // Set once the server says that schedules use the template; the second question pauses them.
   const [schedules, setSchedules] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -216,6 +218,9 @@ export function TemplatesList() {
                   onClick={() => void duplicate(template)}
                 />
               )}
+              {template.can.share && !template.example && (
+                <MenuItem label={t("od-templates:share.action")} onClick={() => setSharing(template)} />
+              )}
               {template.can.hide && (
                 <MenuItem
                   label={t(template.hidden ? "od-templates:show" : "od-templates:hide")}
@@ -328,6 +333,7 @@ export function TemplatesList() {
       {isNew && <NewTemplateDialog onClose={() => setIsNew(false)} />}
       {using && <UseTemplateDialog template={using} onClose={() => setUsing(null)} onUsed={() => void mutate()} />}
       {repeating && <RepeatDialog template={repeating} onClose={() => setRepeating(null)} />}
+      {sharing && <ShareTemplateDialog template={sharing} onClose={() => setSharing(null)} />}
       <ConfirmDialog
         isOpen={!!deleting}
         isSubmitting={busy}

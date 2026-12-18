@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { toBody } from "./access.service";
+import type { TEntry } from "./access.service";
 import type { TName } from "./me.service";
 import type { TRepeat } from "./personal-task.service";
 import { OdApiService } from "./od-api.service";
@@ -20,8 +22,9 @@ export type TTemplate = {
   hidden: boolean;
   sharing: {
     state: "private" | "shared";
-    audience: { kind: string; id: string; label: string }[];
-    places: { kind: string; id: string; label: string }[];
+    /** For whoever may share it; empty for anybody else. */
+    audience: TEntry[];
+    places: TTemplatePlace[];
   };
   version: { number: number; published_at: string } | null;
   has_draft: boolean;
@@ -70,7 +73,19 @@ export type TPayload = {
   project?: ({ kind?: "project" | "list" } & Record<string, unknown>) | null;
 };
 /** With what its published version holds; a draft only for whoever may change it. */
-export type TTemplateDetail = TTemplate & { payload: TPayload | null; draft?: TPayload | null; draft_rev?: number };
+export type TTemplateDetail = TTemplate & {
+  payload: TPayload | null;
+  draft?: TPayload | null;
+  draft_rev?: number;
+  /** For whoever may share it: the project it was saved from (unnamed to who cannot open it), and the people it sets
+   * by name. */
+  source_project?: { id: string; name: string } | { id: null; name: null } | null;
+  named_people?: { id: string; display_name: string }[];
+};
+
+/** Where a template is offered: in every project and list inside it (FR-37.8). */
+export type TTemplatePlaceKind = "organization" | "department" | "folder" | "project";
+export type TTemplatePlace = { kind: TTemplatePlaceKind; id: string | null; label: string };
 
 /** Where it is used: a project for a work item or a cycle, a place for a new project or list. */
 export type TTarget = { project: string } | { department?: string; folder?: string; kind?: "project" | "list" };
@@ -230,6 +245,12 @@ class TemplateService extends OdApiService {
     return this.call<TTemplateList>("get", `/templates/?${query.toString()}`);
   };
   duplicate = (id: string) => this.call<TTemplate>("post", `/templates/${id}/duplicate/`);
+  /** Replaces who may use it and where it is offered. */
+  share = (id: string, audience: TEntry[], places: TTemplatePlace[]) =>
+    this.call<TTemplateDetail>("put", `/templates/${id}/sharing/`, {
+      audience: toBody(audience),
+      places: places.map(({ kind, id: placeId }) => (kind === "organization" ? { kind } : { kind, id: placeId })),
+    });
   /** `409 used_by_schedule` names how many schedules use it; with `pauseSchedules` they are paused and told. */
   remove = (id: string, pauseSchedules = false) =>
     this.call<void>("delete", `/templates/${id}/${pauseSchedules ? "?pause_schedules=1" : ""}`);

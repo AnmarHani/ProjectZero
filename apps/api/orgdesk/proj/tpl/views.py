@@ -215,6 +215,7 @@ def _answer(request, template_id, status=200, version_number=None):
     found["payload"] = version and version.payload
     if changes_it:
         found["draft"], found["draft_rev"] = template.draft, template.draft_rev
+        found.update(sharing.what_sharing_shows(request.user.id, template))
     return Response(found, status=status)
 
 

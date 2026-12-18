@@ -5,6 +5,8 @@
 A template gives nobody access to anything. Whoever uses one creates only what they may create by hand.
 """
 
+import uuid
+
 from django.db.models import Q
 from django.utils import timezone
 
@@ -156,6 +158,38 @@ def share(user, template, entries, wanted):
     if after != before:
         audit.record("template.shared", actor=user, target_id=template.id, before=before, after=after)
         _tell_source_managers(user, template)
+
+
+def what_sharing_shows(user_id, template):
+    """For whoever may share the template (design 11.14, "Sharing"): the project it was saved from, whose managers are
+    told when it reaches people who cannot open that project, named only to who can open it; and the people it sets
+    by name, whom everyone it is shared with will see, in the published version or the draft."""
+    source = None
+    if template.source_project_id and places.projects().filter(id=template.source_project_id).exists():
+        readable = access.readable(user_id)[0].filter(id=template.source_project_id).values("id", "name").first()
+        source = readable or {"id": None, "name": None}
+    ids = set()
+    version = template.current_version
+    for content in (version and version.payload, template.draft):
+        _named(content, ids)
+    people = User.objects.filter(id__in=ids).order_by("display_name", "id").values("id", "display_name")
+    return {"source_project": source, "named_people": list(people)}
+
+
+def _named(value, ids):
+    """Adds to IDS each person set by name, `{"user": ID}`, anywhere in a payload."""
+    if isinstance(value, dict):
+        if set(value) == {"user"} and isinstance(value["user"], str):
+            try:
+                ids.add(uuid.UUID(value["user"]))
+            except ValueError:
+                pass
+            return
+        for inner in value.values():
+            _named(inner, ids)
+    elif isinstance(value, list):
+        for inner in value:
+            _named(inner, ids)
 
 
 def _tell_source_managers(user, template):

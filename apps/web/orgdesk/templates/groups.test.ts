@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { TTree } from "../services/place.service";
-import type { TTemplate } from "../services/template.service";
+import type { TTemplate, TTemplatePlaceKind } from "../services/template.service";
 import { groupOf, placeOf } from "./groups";
 
 const tree = {
@@ -38,7 +38,7 @@ const template = (one: Partial<TTemplate> & { places?: TTemplate["sharing"]["pla
     ...one,
   }) as TTemplate;
 
-const at = (kind: string, id: string) => [{ kind, id, label: "" }];
+const at = (kind: TTemplatePlaceKind, id: string) => [{ kind, id, label: "" }];
 
 test("a project is found in its department, or in a folder of it", () => {
   assert.equal(placeOf(tree, "p1").department?.id, "hr");

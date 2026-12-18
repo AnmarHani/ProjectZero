@@ -358,5 +358,31 @@
       "not_in_project": "This work item is in another project.",
       "invalid": "Check this value."
     }
+  },
+  "share": {
+    "action": "Share",
+    "title": "Share {name}",
+    "about": "Sharing lets people read and use the template. It gives no access to any project or work item.",
+    "audience": "Who can use this template",
+    "places": "Offer it in",
+    "places_hint": "It is offered in every project and list inside each place you choose.",
+    "type_a_place": "Type a name",
+    "no_place": "Nothing matches.",
+    "remove": "Remove {name}",
+    "organization": "The whole organization",
+    "kind": {
+      "organization": "Organization",
+      "department": "Departments",
+      "folder": "Folders",
+      "project": "Projects"
+    },
+    "from_project": "This template was saved from {project}. Its managers are told when you share it with people who cannot open that project.",
+    "from_other_project": "This template was saved from a project you cannot open. Its managers are told when you share it with people who cannot open that project.",
+    "names": "{count, plural, one {Everyone who can use this template will see the name {people}.} other {Everyone who can use this template will see the names {people}.}}",
+    "save": "Save",
+    "saved": "Sharing saved",
+    "private": "Only you can use this template now",
+    "reading": "Reading who can use it…",
+    "could_not_load": "Could not read who can use this template."
   }
 }
