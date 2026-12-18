@@ -74,6 +74,9 @@
       },
       "project": {
         "create": "Create projects"
+      },
+      "meetings": {
+        "manage": "Connect Calendly and choose the projects that booked meetings go to"
       }
     },
     "dept": {

@@ -1,0 +1,12 @@
+{
+  "token_refused": "Calendly refused the token. Check that it was copied whole and has not been revoked.",
+  "scope_missing": "The token lacks a scope: {scopes}. Create a new token that has it.",
+  "scope_missing_unnamed": "The token lacks a scope that is needed. Create a new token with the scopes {scopes}.",
+  "not_org_admin": "This token cannot read the whole organization. Use the token of an owner or admin of your Calendly organization.",
+  "unreachable": "Calendly could not be reached from this server. Check that the server may open api.calendly.com.",
+  "no_answer": "Calendly did not give a usable answer. Try again in a few minutes.",
+  "other_organization": "This token belongs to another Calendly organization. Disconnect first, then connect the new one.",
+  "not_connected": "Calendly is not connected.",
+  "unreadable": "The saved token can no longer be read. Enter it again.",
+  "test_passed": "It works. Calendly answered as {name}, and the token can read the event types and meetings of the whole organization."
+}

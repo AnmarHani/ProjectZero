@@ -22,6 +22,7 @@ ORG_EMERGENCY_USE = "org.emergency.use"
 ORG_JOBS_READ = "org.jobs.read"
 ORG_PROJECT_CREATE = "org.project.create"
 ORG_CLIENTS_MANAGE = "org.clients.manage"
+ORG_MEETINGS_MANAGE = "org.meetings.manage"
 
 DEPT_SETTINGS_MANAGE = "dept.settings.manage"
 DEPT_MEMBERS_MANAGE = "dept.members.manage"
@@ -71,6 +72,7 @@ CATALOGUE = {
     ORG_JOBS_READ: Permission(ORGANIZATION),
     ORG_PROJECT_CREATE: Permission(ORGANIZATION),
     ORG_CLIENTS_MANAGE: Permission(ORGANIZATION),
+    ORG_MEETINGS_MANAGE: Permission(ORGANIZATION),
     DEPT_SETTINGS_MANAGE: Permission(DEPARTMENT),
     DEPT_MEMBERS_MANAGE: Permission(DEPARTMENT),
     DEPT_TYPES_MANAGE: Permission(DEPARTMENT),
@@ -124,6 +126,7 @@ BUILTIN_ROLES = {
                 ORG_JOBS_READ,
                 ORG_PROJECT_CREATE,
                 ORG_CLIENTS_MANAGE,
+                ORG_MEETINGS_MANAGE,
             }
         ),
     ),

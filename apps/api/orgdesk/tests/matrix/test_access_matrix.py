@@ -44,6 +44,7 @@ MATRIX = {
     "org.jobs.read": {"org_admin"},
     "org.project.create": {"org_admin"},
     "org.clients.manage": {"org_admin"},
+    "org.meetings.manage": {"org_admin"},
     "dept.settings.manage": {"department_manager"},
     "dept.members.manage": {"department_manager"},
     "dept.types.manage": {"department_manager"},

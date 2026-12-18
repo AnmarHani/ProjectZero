@@ -21,6 +21,7 @@ DEPENDENT = {
     "EMAIL_HOST_PASSWORD": ["EMAIL_HOST", "EMAIL_PORT", "EMAIL_USE_TLS", "EMAIL_USE_SSL"],
     "LLM_API_KEY": ["LLM_BASE_URL"],
     "GOOGLE_CLIENT_SECRET": ["GOOGLE_CLIENT_ID"],
+    "CALENDLY_TOKEN": ["CALENDLY_ORGANIZATION"],
 }
 PLANES = {item["key"]: item for item in instance_config_variables}
 

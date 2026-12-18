@@ -9,7 +9,7 @@ pytestmark = [pytest.mark.unit, pytest.mark.fr("FR-04.1")]
 
 def test_every_permission_belongs_to_a_place():
     places = {"org": ORGANIZATION, "dept": DEPARTMENT, "project": PROJECT}
-    assert len(CATALOGUE) == 38
+    assert len(CATALOGUE) == 39
     assert {key: permission.place_type for key, permission in CATALOGUE.items()} == {
         key: places[key.split(".")[0]] for key in CATALOGUE
     }
