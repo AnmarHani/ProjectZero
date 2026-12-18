@@ -9,6 +9,7 @@ import { action, makeObservable, observable, runInAction, computed } from "mobx"
 // plane imports
 import { EUserPermissions, API_BASE_URL } from "@plane/constants";
 import type { IUser, TUserPermissions } from "@plane/types";
+import { setPersonTimeZone } from "@plane/utils"; // ORGDESK-PATCH(W36)
 // plane web imports
 import type { RootStore } from "@/store/root.store";
 import type { IUserPermissionStore } from "@/store/user/base-permissions.store";
@@ -116,6 +117,7 @@ export class UserStore implements IUserStore {
         this.error = undefined;
       });
       const user = await this.userService.currentUser();
+      setPersonTimeZone(user?.user_timezone); // ORGDESK-PATCH(W36)
       if (user && user?.id) {
         await Promise.all([
           this.userProfile.fetchUserProfile(),
@@ -162,6 +164,7 @@ export class UserStore implements IUserStore {
         });
       }
       const user = await this.userService.updateUser(data);
+      if (user?.user_timezone) setPersonTimeZone(user.user_timezone); // ORGDESK-PATCH(W36)
       if (user && this.data) {
         runInAction(() => {
           Object.keys(user).forEach((key: string) => {

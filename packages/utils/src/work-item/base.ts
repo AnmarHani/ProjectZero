@@ -7,6 +7,7 @@
 import { differenceInCalendarDays } from "date-fns/differenceInCalendarDays";
 import { isEmpty } from "lodash-es";
 import { v4 as uuidv4 } from "uuid";
+import { personToday } from "../orgdesk/today"; // ORGDESK-PATCH(W36)
 // plane imports
 import type { TIssueFilterPriorityObject, TIssuePriorities } from "@plane/constants";
 import { ISSUE_DISPLAY_FILTERS_BY_PAGE, ISSUE_PRIORITY_FILTERS, STATE_GROUPS } from "@plane/constants";
@@ -180,7 +181,7 @@ export const shouldHighlightIssueDueDate = (
   const parsedDate = getDate(date);
   if (!parsedDate) return false;
 
-  const targetDateDistance = differenceInCalendarDays(parsedDate, new Date());
+  const targetDateDistance = differenceInCalendarDays(parsedDate, personToday()); // ORGDESK-PATCH(W36)
 
   // if the issue is overdue, highlight the due date
   return targetDateDistance <= 0;
@@ -197,7 +198,9 @@ export const getIssueDueDateClassName = (date: string | Date | null, stateGroup:
   if (!shouldHighlightIssueDueDate(date, stateGroup)) return "";
   const parsedDate = getDate(date);
   if (!parsedDate) return "";
-  return differenceInCalendarDays(parsedDate, new Date()) < 0 ? "text-label-crimson-text" : "text-label-yellow-text";
+  // ORGDESK-PATCH(W36) begin
+  return differenceInCalendarDays(parsedDate, personToday()) < 0 ? "text-label-crimson-text" : "text-label-yellow-text";
+  // ORGDESK-PATCH(W36) end
 };
 
 export const getIssueBlocksStructure = (block: TIssue): IGanttBlock => ({

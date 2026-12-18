@@ -15,6 +15,7 @@ import { StartOfWeekPreference } from "@/components/profile/start-of-week-prefer
 import { SettingsControlItem } from "@/components/settings/control-item";
 // hooks
 import { useUser, useUserProfile } from "@/hooks/store/user";
+import { OrgdeskDeviceTimeZone } from "@/orgdesk/time-zone/device-offer"; // ORGDESK-PATCH(W36)
 
 export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
   function ProfileSettingsLanguageAndTimezonePreferencesList() {
@@ -78,6 +79,7 @@ export const ProfileSettingsLanguageAndTimezonePreferencesList = observer(
             />
           }
         />
+        <OrgdeskDeviceTimeZone onUse={(zone) => void handleTimezoneChange(zone)} /> {/* ORGDESK-PATCH(W36) */}
         <SettingsControlItem
           title={t("language")}
           description={t("language_setting")}
