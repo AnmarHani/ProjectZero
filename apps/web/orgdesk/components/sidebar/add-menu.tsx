@@ -96,7 +96,7 @@ export function AddMenu({ name, can, department, folderId, onAdd }: Props) {
             const { id } = await unitService.create("departments", values);
             // It has no people yet, so it is in nobody's sidebar.
             closeOnPhone();
-            router.push(`/${workspaceSlug}/settings/departments?open=${id}`);
+            router.push(`/${workspaceSlug}/settings/departments/${id}`);
           }}
         />
       )}

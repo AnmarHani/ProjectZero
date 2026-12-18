@@ -33,7 +33,8 @@ const orgdeskPage = (key: TOrgdeskSettingsPage): TWorkspaceSettingsItem => ({
   i18n_label: `od-settings:pages.${key}`,
   href: `/settings/${key}`,
   access: [],
-  highlight: (pathname: string, baseUrl: string) => pathname === `${baseUrl}/settings/${key}/`,
+  // A page can have pages under it, such as one department's settings (TK-427).
+  highlight: (pathname: string, baseUrl: string) => pathname.startsWith(`${baseUrl}/settings/${key}/`),
 });
 // ORGDESK-PATCH(W15) end
 

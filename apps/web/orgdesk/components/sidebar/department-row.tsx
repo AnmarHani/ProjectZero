@@ -57,7 +57,7 @@ export function DepartmentRow({ department }: { department: TTreeDepartment }) {
               <MenuItem
                 icon={<Icon icon={SettingsOutline} />}
                 label={t("settings")}
-                render={<Link href={`/${workspaceSlug}/settings/departments?open=${id}`} />}
+                render={<Link href={`/${workspaceSlug}/settings/departments/${id}`} />}
                 onClick={closeOnPhone}
               />
             )}

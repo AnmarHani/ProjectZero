@@ -41,5 +41,18 @@
       "department": "{count, plural, one {# department whose name you cannot see} other {# departments whose names you cannot see}}",
       "project": "{count, plural, one {# project whose name you cannot see} other {# projects whose names you cannot see}}"
     }
+  },
+  "settings": {
+    "title": "Department settings",
+    "could_not_load": "The department could not be loaded",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "tabs": {
+      "general": "General",
+      "folders": "Folders"
+    },
+    "names": "Name",
+    "members_about": "Who belongs to the department.",
+    "folders_about": "Folders group the department's projects and lists in the sidebar. Only an empty folder can be deleted.",
+    "no_folders": "No folders yet"
   }
 }

@@ -31,6 +31,10 @@ export const orgdeskRoutes: RouteConfigEntry[] = [
       layout("./(all)/[workspaceSlug]/(settings)/layout.tsx", [
         layout("./(all)/[workspaceSlug]/(settings)/settings/(workspace)/layout.tsx", [
           route(":workspaceSlug/settings/departments", "./(orgdesk)/settings/departments/page.tsx"),
+          route(
+            ":workspaceSlug/settings/departments/:departmentId",
+            "./(orgdesk)/settings/departments/department/page.tsx"
+          ),
           route(":workspaceSlug/settings/roles", "./(orgdesk)/settings/roles/page.tsx"),
           route(":workspaceSlug/settings/sign-in", "./(orgdesk)/settings/sign-in/page.tsx"),
           route(":workspaceSlug/settings/email", "./(orgdesk)/settings/email/page.tsx"),

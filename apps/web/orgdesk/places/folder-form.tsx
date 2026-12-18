@@ -25,9 +25,11 @@ type Props = {
   /** The one to rename. Without it, a new one is made. */
   folder?: TFolder;
   onClose: () => void;
+  /** Called after it was saved, before it closes. */
+  onSaved?: () => void;
 };
 
-export function FolderForm({ departmentId, folder, onClose }: Props) {
+export function FolderForm({ departmentId, folder, onClose, onSaved }: Props) {
   const { t } = useTranslation();
   const reloadTree = useReloadTree();
   const [names, setNames] = useState({ en: folder?.name.en ?? "", ar: folder?.name.ar ?? "" });
@@ -45,6 +47,7 @@ export function FolderForm({ departmentId, folder, onClose }: Props) {
     try {
       await (folder ? placeService.renameFolder(folder.id, name) : placeService.createFolder(departmentId, name));
       await reloadTree();
+      onSaved?.();
       onClose();
     } catch (refusal) {
       setError((refusal as TOdError).message || t("od-common:try_again"));

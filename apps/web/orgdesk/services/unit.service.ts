@@ -3,6 +3,7 @@
 import type { TPlace, TPlaceType } from "./access.service";
 import type { TName } from "./me.service";
 import { OdApiService } from "./od-api.service";
+import type { TFolder } from "./place.service";
 
 /** A department and a team are both a name with members. Only a department has a code. */
 export type TUnitKind = "departments" | "teams";
@@ -24,6 +25,14 @@ export type TTeamUsage = {
   hidden: Partial<Record<TPlaceType, number>>;
 };
 
+/** A department's settings page (TK-427). `can` says what the reader may change there; `folders` comes only to who
+ * runs the department, as in the sidebar's tree. */
+export type TDepartmentSettings = TUnit & {
+  code: string;
+  can: ("rename" | "members" | "roles" | "folders")[];
+  folders: TFolder[];
+};
+
 type TPage<T> = { results: T[] };
 
 class UnitService extends OdApiService {
@@ -39,6 +48,8 @@ class UnitService extends OdApiService {
     this.call<void>("post", `/${kind}/${id}/members/`, { person, reason });
   removeMember = (kind: TUnitKind, id: string, person: string, reason?: string) =>
     this.call<void>("delete", `/${kind}/${id}/members/`, { person, reason });
+
+  department = (id: string) => this.call<TDepartmentSettings>("get", `/departments/${id}/`);
 
   teamUsage = (id: string) => this.call<TTeamUsage>("get", `/teams/${id}/usage/`);
 }
