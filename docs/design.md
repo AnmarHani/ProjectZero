@@ -2171,7 +2171,7 @@ Nobody else, and that includes org admins: there is no permission that opens tem
 | `PUT templates/{id}/hidden/` | `{hidden}` | For an example, with `org.settings.manage` |
 | `GET`, `PUT settings/working-days/` | `{week_starts, working_days: [0 to 6], holidays: [{on, name: {en, ar}}], confirmed}` | `GET` for everyone signed in; `PUT` needs `org.settings.manage` |
 
-`Template` is `{id, kind, name, description, logo_props, owner: {id, display_name} or null, mine, example, sharing: {state: private or shared, audience, places: [{kind, id, label}]}, version: {number, published_at} or null, has_draft, counts, uses, last_used_at, schedules, can: {use, change, share, delete}}`. `Run` is `{id, template: {id, label}, version, kind, state, total, done, failed, can_undo, undo_until, instances: [{position, state, label, root: {kind, id, ref, name, project_id}, error: {code, message, at}, kept: {ref, by}}]}`.
+`Template` is `{id, kind, name, description, logo_props, owner: {id, display_name} or null, mine, example, sharing: {state: private or shared, reach: {everyone, people, places} for who may share it, else null, audience, places: [{kind, id, label}]}, version: {number, published_at} or null, has_draft, counts, uses, last_used_at, schedules, can: {use, change, share, delete}}`. `Run` is `{id, template: {id, label}, version, kind, state, total, done, failed, can_undo, undo_until, instances: [{position, state, label, root: {kind, id, ref, name, project_id}, error: {code, message, at}, kept: {ref, by}}]}`.
 
 **Rights.** No new permission. Using a template needs what creating by hand needs; saving one needs what FR-24.41 says; examples are hidden and orphans are handed over with `org.settings.manage`, which already covers shared views left behind (6.5).
 

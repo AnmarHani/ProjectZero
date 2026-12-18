@@ -26,6 +26,7 @@ import type { TTemplate, TTemplateKind, TTemplateOrigin } from "@/orgdesk/servic
 import { NewTemplateDialog } from "./new-template-dialog";
 import { RepeatDialog } from "./repeat/repeat-dialog";
 import { ShareTemplateDialog } from "./share-dialog";
+import { sharingChip } from "./sharing-chip";
 import { ScheduleList } from "./repeat/repeating-work";
 import { UseTemplateDialog } from "./use-dialog";
 
@@ -112,6 +113,11 @@ export function TemplatesList() {
     return has_draft && can.change ? `${text} · ${t("od-templates:version.draft")}` : text;
   };
 
+  const sharingText = (template: TTemplate) => {
+    const { key, count } = sharingChip(template.sharing);
+    return t(`od-templates:sharing.${key}`, { count });
+  };
+
   const columns: DataTableColumn<TTemplate>[] = [
     {
       key: "name",
@@ -147,7 +153,7 @@ export function TemplatesList() {
           {template.example ? (
             <Badge variant="neutral" size="sm" label={t("od-templates:example")} />
           ) : (
-            <span className="text-secondary">{t(`od-templates:sharing.${template.sharing.state}`)}</span>
+            <span className="text-secondary">{sharingText(template)}</span>
           )}
           {template.hidden && <Badge variant="warning" size="sm" label={t("od-templates:hidden")} />}
         </div>

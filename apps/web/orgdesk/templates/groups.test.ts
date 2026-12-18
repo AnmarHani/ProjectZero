@@ -34,7 +34,7 @@ const template = (one: Partial<TTemplate> & { places?: TTemplate["sharing"]["pla
   ({
     mine: false,
     example: false,
-    sharing: { state: "shared", audience: [], places: one.places ?? [] },
+    sharing: { state: "shared", reach: null, audience: [], places: one.places ?? [] },
     ...one,
   }) as TTemplate;
 

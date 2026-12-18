@@ -160,6 +160,20 @@ def share(user, template, entries, wanted):
         _tell_source_managers(user, template)
 
 
+def reach(template):
+    """How far the template reaches, for whoever may share it (design 8.24, the sharing chip): everyone, when its
+    audience holds "everyone" or it is offered in the organization; otherwise how many other active people its audience
+    holds, and in how many places it is offered. Nobody else learns this, as nobody else learns who has it."""
+    entries = list(template.audience.entries.all()) if template.audience_id else []
+    rows = list(template.places.all())
+    if any(entry.kind == audience.Kind.EVERYONE for entry in entries) or any(
+        row.place_type == Kind.ORGANIZATION for row in rows
+    ):
+        return {"everyone": True, "people": 0, "places": len(rows)}
+    people = len(audience.members(template.audience_id) - {template.owner_id}) if entries else 0
+    return {"everyone": False, "people": people, "places": len(rows)}
+
+
 def what_sharing_shows(user_id, template):
     """For whoever may share the template (design 11.14, "Sharing"): the project it was saved from, whose managers are
     told when it reaches people who cannot open that project, named only to who can open it; and the people it sets

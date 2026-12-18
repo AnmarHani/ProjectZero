@@ -22,6 +22,8 @@ export type TTemplate = {
   hidden: boolean;
   sharing: {
     state: "private" | "shared";
+    /** For whoever may share it: how far it reaches. Nobody else learns this. */
+    reach: TTemplateReach | null;
     /** For whoever may share it; empty for anybody else. */
     audience: TEntry[];
     places: TTemplatePlace[];
@@ -34,6 +36,8 @@ export type TTemplate = {
   schedules: number;
   can: { use: boolean; change: boolean; share: boolean; delete: boolean; hide: boolean };
 };
+
+export type TTemplateReach = { everyone: boolean; people: number; places: number };
 
 export type TTemplateList = { results: TTemplate[]; next_cursor: string | null };
 

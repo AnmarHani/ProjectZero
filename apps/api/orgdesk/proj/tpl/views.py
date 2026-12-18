@@ -180,6 +180,7 @@ class Rows:
             "hidden": template.hidden_at is not None,
             "sharing": {
                 "state": "shared" if audience or template.places.all() else "private",
+                "reach": sharing.reach(template) if changes_it else None,
                 "audience": sorted(entries, key=lambda entry: (entry["kind"], entry["label"])),
                 "places": sorted(places, key=lambda place: (place["kind"], place["label"].lower())),
             },

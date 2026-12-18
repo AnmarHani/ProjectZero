@@ -141,7 +141,8 @@ def test_a_new_template_is_private_with_an_empty_draft(org):
         None,
         True,
     )
-    assert template["sharing"] == {"state": "private", "audience": [], "places": []}
+    nowhere = {"everyone": False, "people": 0, "places": 0}
+    assert template["sharing"] == {"state": "private", "reach": nowhere, "audience": [], "places": []}
     assert template["can"] == {"use": False, "change": True, "share": True, "delete": True, "hide": False}
     assert template["draft"]["format"] == 1 and template["draft"]["kind"] == "work_item"
     assert template["draft"]["items"] == [] and template["draft_rev"] == 0
@@ -209,16 +210,23 @@ def test_a_reader_learns_nothing_of_who_else_has_it(org):
     people = [team(org), {"kind": "person", "id": str(org.Dana.id)}]
     found = shared(org, "Sara", template, people, [place("project", org.intranet.id)]).json()
     assert found["sharing"]["state"] == "shared"
+    # Its owner learns how far it reaches: Dana, and Lina through Networks, in one place.
+    assert found["sharing"]["reach"] == {"everyone": False, "people": 2, "places": 1}
     assert [entry["label"] for entry in found["sharing"]["audience"]] == ["Dana", "Networks"]
     assert found["sharing"]["places"] == [{"kind": "project", "id": str(org.intranet.id), "label": "Intranet"}]
     # Dana reads it as a person of the audience, but cannot read Intranet, so she does not learn of it either.
     for_dana = org.call["Dana"]("GET", f"templates/{template['id']}/").json()
-    assert for_dana["sharing"] == {"state": "shared", "audience": [], "places": []}
+    assert for_dana["sharing"] == {"state": "shared", "reach": None, "audience": [], "places": []}
     assert "draft" not in for_dana and "draft_rev" not in for_dana
     # Lina reads Intranet, so she sees that it is shared there.
     for_lina = org.call["Lina"]("GET", f"templates/{template['id']}/").json()
     assert for_lina["sharing"]["places"] == found["sharing"]["places"]
-    assert for_lina["sharing"]["audience"] == []
+    assert for_lina["sharing"]["audience"] == [] and for_lina["sharing"]["reach"] is None
+    # Shared with everyone, or offered in the organization, it reaches everyone.
+    everyone = shared(org, "Sara", template, [{"kind": "everyone"}]).json()
+    assert everyone["sharing"]["reach"] == {"everyone": True, "people": 0, "places": 0}
+    whole = shared(org, "Adam", made(org, "Adam"), places=[place("organization")]).json()
+    assert whole["sharing"]["reach"] == {"everyone": True, "people": 0, "places": 1}
 
 
 def test_sharing_with_a_place_needs_the_right_there(org):

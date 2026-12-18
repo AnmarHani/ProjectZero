@@ -28,8 +28,11 @@
     "draft": "changes not published"
   },
   "sharing": {
-    "private": "Only the owner",
-    "shared": "Shared"
+    "private": "Private",
+    "shared": "Shared",
+    "everyone": "Everyone",
+    "people": "{count, plural, one {Shared with # person} other {Shared with # people}}",
+    "places": "{count, plural, one {Offered in # place} other {Offered in # places}}"
   },
   "example": "Example",
   "hidden": "Hidden",
