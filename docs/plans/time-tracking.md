@@ -7,7 +7,7 @@ FR-25 is a "should" of M6. Nothing of it was built: Plane's edition has only the
 | Ticket | What | FR | Needs | State |
 |---|---|---|---|---|
 | TK-451 | The server: entries by timer and by hand, one running timer, the 12-hour stop, an item's time, the person's week, locking a period | FR-25.1, FR-25.3, FR-25.4 | FR-04 | done |
-| TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | planned |
+| TK-452 | The switch "Time tracking" on a project's Features page | FR-25.1 | TK-451 | done |
 | TK-453 | Time in the Properties panel: the total, Start and Stop, Add time, the entries | FR-25.1, FR-25.4 | TK-451 | planned |
 | TK-454 | The running timer in the top bar, and the question after 12 hours | FR-25.1 | TK-451 | planned |
 | TK-455 | Your work, tab "Time": the week of the person, items by days | FR-25.3 | TK-451 | planned |
@@ -30,3 +30,8 @@ Left for later, because each needs more than this: time on requests (the queue's
 - Addresses under `/api/od/`: `items/{id}/time/` (read the item's time; add by hand), `items/{id}/time/timer/` (start), `time/timer/` (the caller's running or stopped-at-12-hours timer; stop it), `time/entries/{id}/` (change, delete), `time/week/?start=` (the caller's week), `projects/{id}/time/lock/` (read, set).
 - The upkeep is a job every 15 minutes, as the Meetings' upkeep.
 - Built as `orgdesk/proj/time_entries.py` (the rules), `time_views.py` and `routes/time_tracking.py`, tested in `tests/contract/test_time_entries.py` and swept by the canary with a note in each project. A timer of less than a minute counts one minute. Errors: `time_tracking_off`, `archived`, `locked` (with `locked_until`), `running`, `timer_running` and `invalid_time`, whose `fields` hold `invalid`, `in_future`, `out_of_range` or `too_long`. The audit log records only who logged the time, the day and the minutes. `project.time.log` and `project.time.manage` are no longer waiting for a milestone in the access matrix.
+
+## TK-452: the switch
+
+- "Enable time tracking" is the last switch on the project's Features page and in the window after a project is made. Plane already keeps it in `is_time_tracking_enabled` and saves it like the other switches, for those who may change the project's features; only the switch on the page was missing.
+- Built as `orgdesk/time/feature-switch.tsx`, patch WK1. Plane's list of projects leaves the switch out, so the switch reads the project's details once when it has no value yet, and stays disabled until then.

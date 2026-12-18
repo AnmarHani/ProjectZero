@@ -16,6 +16,7 @@ import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 // ORGDESK-PATCH(W19): the upgrade badge is not shown
+import { OrgdeskTimeTrackingFeature } from "@/orgdesk/time/feature-switch"; // ORGDESK-PATCH(WK1)
 // local imports
 import { ProjectFeatureToggle } from "./helper";
 
@@ -131,6 +132,8 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
           }
         />
       ))}
+      {/* ORGDESK-PATCH(WK1): the switch "Time tracking", which Plane keeps on the project and shows nowhere */}
+      <OrgdeskTimeTrackingFeature workspaceSlug={workspaceSlug} projectId={projectId} isAdmin={isAdmin} />
     </section>
   );
 });

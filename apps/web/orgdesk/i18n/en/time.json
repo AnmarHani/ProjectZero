@@ -1,0 +1,9 @@
+{
+  "feature": {
+    "title": "Enable time tracking",
+    "about": "Log time on work items with a timer or by hand, and see each person's week.",
+    "on": "Time tracking is on in this project.",
+    "off": "Time tracking is off in this project. The time logged so far stays.",
+    "not_changed": "Time tracking was not changed."
+  }
+}
