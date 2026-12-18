@@ -510,12 +510,15 @@ def test_its_meeting_is_shown(huda, mona, item):
         "place_kind": "online",
         "place": "Zoom",
         "join_url": "https://example.com/join",
+        "join_state": "",
         "hosts": [{"name": "Mona", "user_id": str(mona.id)}],
         "people": [person],
         "more_people": 2,
         "moved": None,
         "cancelled": None,
         "emptied": "",
+        "source": "manual",
+        "set_in_calendly": False,
         "can_edit": False,
     }
     assert caller(mona)("GET", WEB_1).json()["od"]["meeting"]["can_edit"] is False, "the page changes nothing"

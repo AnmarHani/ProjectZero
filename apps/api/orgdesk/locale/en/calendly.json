@@ -13,5 +13,6 @@
   "linked_title": "Calendly meetings now arrive in {project}.",
   "linked_text": "{admin} linked the event type \"{type}\". Each booking becomes a Meeting in this project, with the names and email addresses of the people who booked.",
   "unlinked_title": "Calendly meetings no longer arrive in {project}.",
-  "unlinked_text": "{admin} removed the link of the event type \"{type}\". Meetings already here stay and can be changed here."
+  "unlinked_text": "{admin} removed the link of the event type \"{type}\". Meetings already here stay and can be changed here.",
+  "too_soon": "Calendly was read less than a minute ago."
 }

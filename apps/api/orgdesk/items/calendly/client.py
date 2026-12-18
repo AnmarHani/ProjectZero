@@ -15,6 +15,7 @@ import os
 import re
 import time
 from contextlib import contextmanager
+from datetime import UTC, datetime
 
 import httpx
 
@@ -27,6 +28,10 @@ LONGEST_WAIT = 60
 PAGE = 100
 # 5,000 event types. An organization with more is not one this was made for.
 MOST_PAGES = 50
+# 20,000 meetings in 60 days, three times what 250 people with three bookings a week have.
+MOST_EVENT_PAGES = 200
+# Kept of each meeting: the hosts and guests named, as `meetings.MAX_PEOPLE`.
+MOST_PEOPLE = 50
 
 # In debug mode httpx writes every address with its parameters to the log.
 for _name in ("httpx", "httpcore"):
@@ -34,11 +39,18 @@ for _name in ("httpx", "httpcore"):
 
 # What a URI in an answer may look like before it is used as a name. Never opened.
 _UUID = r"[0-9A-Za-z-]{1,64}"
-_URIS = {kind: re.compile(rf"{re.escape(HOST)}/{kind}/{_UUID}") for kind in ("users", "organizations", "event_types")}
+_URIS = {
+    kind: re.compile(rf"{re.escape(HOST)}/{kind}/{_UUID}")
+    for kind in ("users", "organizations", "event_types", "scheduled_events")
+}
 _SCOPE = re.compile(r"[a-z_]{1,40}:[a-z_]{1,40}")
 # A page token is sent back as a parameter, never as part of an address.
 _PAGE_TOKEN = re.compile(r"[0-9A-Za-z_=-]{1,500}")
 EVENT_TYPE_KINDS = ("solo", "group")
+# Calendly's kinds of location (design 11.12). The number of a call is never read (FR-33.25), and neither is what
+# the person who booked typed for "ask_invitee", which may be their number.
+CONFERENCES = ("google_conference", "zoom", "gotomeeting", "microsoft_teams_conference", "webex_conference")
+CALLS = ("outbound_call", "inbound_call")
 
 # For tests, which put a fake Calendly here. Nothing else sets it.
 transport = None
@@ -100,6 +112,55 @@ class Calendly:
                 break
             params = {**params, "page_token": token}
         return [_event_type(address, row) for address, row in found.items()]
+
+    def scheduled_events(self, organization, starts_from, starts_before):
+        """The active meetings of the organization that start in the window, by start time. Each is
+        `{uri, name, event_type, starts_at, ends_at, updated_at, place_kind, place, join_url, join_state, hosts,
+        guests, people}`: `hosts` are `{name, email}`, `guests` addresses, `people` the number of active invitees.
+
+        A row whose URIs or times are not Calendly's is left out, not followed."""
+        params = {
+            "organization": uri(organization, "organizations"),
+            "status": "active",
+            "min_start_time": _iso(starts_from),
+            "max_start_time": _iso(starts_before),
+            "sort": "start_time:asc",
+            "count": PAGE,
+        }
+        found = {}
+        for _ in range(MOST_EVENT_PAGES):
+            rows, token = _page(self._get("/scheduled_events", params))
+            for row in rows:
+                if event := _event(row):
+                    found.setdefault(event["uri"], event)
+            if not token:
+                break
+            params = {**params, "page_token": token}
+        return list(found.values())
+
+    def invitees(self, event):
+        """The active invitees of a meeting on the first page: `[{name, email, answers: [{question, answer}]}]`.
+        Their links, numbers and tracking are not read (FR-33.25)."""
+        path = uri(event, "scheduled_events").removeprefix(HOST)
+        rows, _ = _page(self._get(f"{path}/invitees", {"count": PAGE}))
+        found = []
+        for row in rows:
+            if row.get("status") != "active":
+                continue
+            answers = row.get("questions_and_answers")
+            answers = [
+                {"question": _text(each.get("question"), 300), "answer": _text(each.get("answer"), 1000)}
+                for each in (answers if isinstance(answers, list) else [])[:MOST_PEOPLE]
+                if isinstance(each, dict)
+            ]
+            found.append(
+                {
+                    "name": _text(row.get("name")),
+                    "email": _email(row.get("email")),
+                    "answers": [each for each in answers if each["question"] and each["answer"]],
+                }
+            )
+        return found
 
     def _get(self, path, params=None):
         for _ in range(3):
@@ -203,5 +264,80 @@ def _event_type(address, row):
     }
 
 
-def _text(value):
-    return value.strip()[:200] if isinstance(value, str) else ""
+def _event(row):
+    """A meeting as `scheduled_events` gives it, or None when it is not one that can be kept."""
+    try:
+        address, event_type = uri(row.get("uri"), "scheduled_events"), uri(row.get("event_type"), "event_types")
+    except CalendlyError:
+        return None
+    starts_at, ends_at = _moment(row.get("start_time")), _moment(row.get("end_time"))
+    if not starts_at or not ends_at or ends_at <= starts_at:
+        return None
+    counter = row.get("invitees_counter") if isinstance(row.get("invitees_counter"), dict) else {}
+    people = counter.get("active")
+    return {
+        "uri": address,
+        "name": _text(row.get("name")),
+        "event_type": event_type,
+        "starts_at": starts_at,
+        "ends_at": ends_at,
+        "updated_at": _moment(row.get("updated_at")),
+        **_place(row.get("location")),
+        "hosts": [
+            {"name": _text(each.get("user_name")), "email": _email(each.get("user_email"))}
+            for each in _rows(row.get("event_memberships"))
+        ],
+        "guests": [email for each in _rows(row.get("event_guests")) if (email := _email(each.get("email")))],
+        "people": people if isinstance(people, int) and people >= 0 else 0,
+    }
+
+
+def _place(location):
+    """`{place_kind, place, join_url, join_state}` of a location. A link is checked where it is kept."""
+    location = location if isinstance(location, dict) else {}
+    kind = location.get("type")
+    found = {"place_kind": "", "place": "", "join_url": "", "join_state": ""}
+    if kind in CONFERENCES:
+        link = location.get("join_url") if isinstance(location.get("join_url"), str) else ""
+        failed = location.get("status") == "failed"
+        state = "failed" if failed else ("" if link else "pending")
+        return found | {"place_kind": "online", "join_url": "" if failed else link.strip()[:2000], "join_state": state}
+    if kind in CALLS:
+        return found | {"place_kind": "phone"}
+    if kind == "physical":
+        return found | {"place_kind": "physical", "place": _text(location.get("location"), 300)}
+    if kind:
+        place = _text(location.get("location"), 300) if kind == "custom" else ""
+        return found | {"place_kind": "other", "place": place}
+    return found
+
+
+def _rows(value):
+    return [each for each in value[:MOST_PEOPLE] if isinstance(each, dict)] if isinstance(value, list) else []
+
+
+def _moment(value):
+    """A time with its zone, or None."""
+    if not isinstance(value, str) or len(value) > 40:
+        return None
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else None
+
+
+def _iso(moment):
+    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
+
+
+def _email(value):
+    """An address as Calendly gives it, or "". Whether it is one is checked where it is kept."""
+    return value.strip()[:254] if isinstance(value, str) and "@" in value else ""
+
+
+def _text(value, longest=200):
+    """One line of printable text."""
+    if not isinstance(value, str):
+        return ""
+    return " ".join("".join(each for each in value if each.isprintable() or each.isspace()).split())[:longest]

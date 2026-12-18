@@ -21,6 +21,7 @@ from orgdesk.core.errors import Conflict, Invalid, NotFound, Refused
 from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import PROJECT, PROJECT_ITEMS_WRITE
 from orgdesk.items import fields
+from orgdesk.items.calendly import connection, links
 from orgdesk.items.field_models import ItemType
 from orgdesk.items.meeting_models import Meeting
 from orgdesk.org import access, people
@@ -77,11 +78,13 @@ def read_for(user_id, issue_ids):
     rows = Meeting.objects.filter(issue__in=issue_ids, issue__project__in=projects, issue__deleted_at=None)
     writable = {place[PROJECT] for place in access.places_with(user_id, PROJECT_ITEMS_WRITE) if PROJECT in place}
     rows = rows.annotate(project_id=F("issue__project"))
-    return {row.issue_id: shape(row, row.project_id in writable) for row in rows}
+    followed = calendly_types()
+    return {row.issue_id: shape(row, row.project_id in writable, followed) for row in rows}
 
 
-def shape(row, can_edit):
-    """As the web gets it."""
+def shape(row, can_edit, followed=None):
+    """As the web gets it. `followed` is what `calendly_types` gives, for many rows at once."""
+    followed = calendly_types() if followed is None else followed
     return {
         "item_id": row.issue_id,
         "starts_at": _utc(row.starts_at),
@@ -89,6 +92,7 @@ def shape(row, can_edit):
         "place_kind": row.place_kind,
         "place": row.place,
         "join_url": row.join_url,
+        "join_state": row.join_state,
         "hosts": row.hosts,
         "people": row.people,
         "more_people": row.more_people,
@@ -97,6 +101,8 @@ def shape(row, can_edit):
         if row.cancelled_at
         else None,
         "emptied": row.emptied,
+        "source": "calendly" if row.source_event else "manual",
+        "set_in_calendly": _follows(row, followed),
         "can_edit": can_edit,
     }
 
@@ -145,9 +151,18 @@ def write(user, issue_id, given):
 
 def follows_calendly(row):
     """Whether the time, place, link and participants are Calendly's and not editable here (FR-33.18): a row with a
-    `source_event` of a linked event type, while the connection is on. The reading of Calendly (design 11.12) brings
-    those; until then every Meeting is one made by hand."""
-    return False
+    `source_event` of a linked event type, while the connection is on. Once the link or the connection is gone, the
+    Meeting is one like any other."""
+    return _follows(row, calendly_types())
+
+
+def calendly_types():
+    """The event types whose Meetings follow Calendly now: the linked ones, while an organization is connected."""
+    return set(links.saved()) if connection.is_connected() else set()
+
+
+def _follows(row, followed):
+    return bool(row.source_event) and row.source_type in followed
 
 
 def _check(given):

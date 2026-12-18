@@ -69,6 +69,7 @@ class TestByHand:
             "place_kind": "",
             "place": "Room 4",
             "join_url": "https://meet.example.org/k",
+            "join_state": "",
             "hosts": [],
             "people": [
                 {"kind": "guest", "name": "Lina", "email": "Lina@Example.org", "user_id": None},
@@ -78,6 +79,8 @@ class TestByHand:
             "moved": None,
             "cancelled": None,
             "emptied": "",
+            "source": "manual",
+            "set_in_calendly": False,
             "can_edit": True,
         }
         saved = Issue.objects.get(id=kick_off.id)

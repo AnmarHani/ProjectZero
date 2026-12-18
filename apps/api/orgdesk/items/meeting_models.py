@@ -26,6 +26,10 @@ class Meeting(OdModel):
         ANSWERS = "answers"
         PEOPLE = "people"
 
+    class JoinState(models.TextChoices):
+        PENDING = "pending"
+        FAILED = "failed"
+
     # Empty once the item is deleted.
     issue = models.OneToOneField("db.Issue", null=True, on_delete=models.SET_NULL, related_name="od_meeting")
     starts_at = models.DateTimeField()
@@ -33,6 +37,8 @@ class Meeting(OdModel):
     place_kind = models.CharField(max_length=8, choices=PlaceKind.choices, blank=True, default="")
     place = models.CharField(max_length=300, blank=True, default="")
     join_url = models.CharField(max_length=2000, blank=True, default="")
+    # Calendly's conference link is made after the booking: not there yet, or it could not be made.
+    join_state = models.CharField(max_length=7, choices=JoinState.choices, blank=True, default="")
     # [{"name": "Huda", "user_id": null}]
     hosts = models.JSONField(default=list)
     # [{"kind": "invitee" or "guest", "name": "Lina", "email": "lina@example.org", "user_id": null,
@@ -47,6 +53,13 @@ class Meeting(OdModel):
     moved_from = models.DateTimeField(null=True)
     # What was removed because it was old.
     emptied = models.CharField(max_length=7, choices=Emptied.choices, blank=True, default="")
+    # The booking in Calendly, for a Meeting that the reading made (design 11.12). One Meeting per booking (FR-33.20),
+    # also after its item was deleted, so that it is not made again (FR-33.19).
+    source_event = models.CharField(max_length=300, null=True, unique=True)
+    source_type = models.CharField(max_length=300, blank=True, default="")
+    # What Calendly said when its invitees were last read: they are read again only when one of these changed.
+    source_updated_at = models.DateTimeField(null=True)
+    source_people = models.PositiveIntegerField(default=0)
 
     class Meta:
         db_table = "od_items_meeting"

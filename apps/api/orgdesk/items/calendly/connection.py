@@ -18,6 +18,7 @@ from orgdesk.core import audit, i18n, secrets
 from orgdesk.core.errors import Conflict, Invalid
 from orgdesk.items.calendly import client, links
 from orgdesk.items.calendly_models import CalendlyLink
+from orgdesk.items.meeting_models import Meeting
 from plane.license.models import InstanceConfiguration
 
 TOKEN = "CALENDLY_TOKEN"
@@ -57,12 +58,48 @@ def shown():
             "connected_at": (secrets.get_value(CONNECTED_AT) or None) if token_set else None,
             "token_set": token_set,
             "status": {key: status[key] for key in SHOWN_STATUS if key in status},
-            # The Meetings that follow Calendly are counted once the reading creates them (TK-236).
-            "following": 0,
+            "following": following(),
         },
         "window_days": WINDOW_DAYS,
         "interval_minutes": INTERVAL_MINUTES,
     }
+
+
+def is_connected():
+    """Whether an organization is connected. Its Meetings follow Calendly also while it fails or refuses."""
+    return bool(secrets.get_value(ORGANIZATION))
+
+
+def status():
+    """What the last reading wrote, `told` included."""
+    return _status() if secrets.is_set(TOKEN) else {}
+
+
+def following():
+    """How many Meetings follow Calendly: made by the reading, of a linked event type, and not deleted."""
+    if not is_connected():
+        return 0
+    rows = Meeting.objects.filter(source_type__in=links.saved().keys(), issue__isnull=False, issue__deleted_at=None)
+    return rows.exclude(source_event=None).count()
+
+
+def record_reading(at, problem=None, counts=None):
+    """What a reading found. `token_refused` stops the reading until a new token is saved; any other problem is a
+    failure since the first one. A good reading ends both. Nothing is written once the connection is gone."""
+    with transaction.atomic():
+        if not _locked_organization():
+            return
+        found = _status() | {"last_try_at": at.isoformat()}
+        if problem is None:
+            for key in ("failing_since", "problem", "told"):
+                found.pop(key, None)
+            found |= {"state": "ok", "last_ok_at": at.isoformat(), "counts": counts or {}}
+        elif problem == "token_refused":
+            found |= {"state": "refused", "problem": problem}
+        else:
+            since = found.get("failing_since") or at.isoformat()
+            found |= {"state": "failing", "problem": problem, "failing_since": since}
+        secrets.write({STATUS: json.dumps(found)})
 
 
 def connect(actor, token):

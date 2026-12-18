@@ -108,12 +108,11 @@ class TestDeletedItem:
         assert upkeep()["dates"] == 0
         assert dates(kick_off) == (None, None)
 
-    def test_a_row_that_follows_calendly_is_kept_until_it_has_ended(self, project, monkeypatch):
-        """Calendly's reading would make it again (design 11.12). Without its field, the step is not yet needed."""
-        monkeypatch.setattr(meeting_upkeep, "_follows_calendly", lambda: True)
-        monkeypatch.setattr(meeting_upkeep, "SOURCE", "place")
-        coming = add(starts_at=NOW + timedelta(days=1), place="Room 4")
-        ended = add(starts_at=NOW - timedelta(days=1), place="Room 5")
+    def test_a_row_that_follows_calendly_is_kept_until_it_has_ended(self, project):
+        """Calendly's reading would make it again (design 11.12)."""
+        events = "https://api.calendly.com/scheduled_events"
+        coming = add(starts_at=NOW + timedelta(days=1), place="Room 4", source_event=f"{events}/A")
+        ended = add(starts_at=NOW - timedelta(days=1), place="Room 5", source_event=f"{events}/B")
         assert upkeep()["deleted"] == 2
         coming.refresh_from_db()
         assert (coming.people, coming.more_people, coming.place, coming.place_kind, coming.join_url) == (

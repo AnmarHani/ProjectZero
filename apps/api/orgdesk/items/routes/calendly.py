@@ -7,6 +7,7 @@ from orgdesk.items.views.calendly import (
     EventTypesView,
     LinkView,
     MeetingSettingsView,
+    ReadNowView,
 )
 
 od_urlpatterns = [
@@ -15,4 +16,5 @@ od_urlpatterns = [
     od_path("settings/meetings/calendly/test/", CalendlyTestView.as_view(), "meetings-calendly-test"),
     od_path("settings/meetings/calendly/event-types/", EventTypesView.as_view(), "meetings-calendly-event-types"),
     od_path("settings/meetings/calendly/links/", LinkView.as_view(), "meetings-calendly-links"),
+    od_path("settings/meetings/calendly/read-now/", ReadNowView.as_view(), "meetings-calendly-read-now"),
 ]

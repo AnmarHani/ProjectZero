@@ -4,8 +4,8 @@
 (design 11.12 "Upkeep", TK-231).
 
 Beat queues the job `meetings.tick`; at most one waits at a time. Its handler does the upkeep below also when Calendly
-is not connected. Reading Calendly joins the same job (TK-236). Every step can be repeated without harm, and nothing
-about a participant is logged, kept in the job or recorded in the audit log.
+is not connected, then reads Calendly when it is (`calendly/reading.py`). Every step can be repeated without harm, and
+nothing about a participant is logged, kept in the job or recorded in the audit log.
 
 - FR-33.5: Plane's start date and due date are the first and the last day of the Meeting, in the organization's time
   zone. A date that somebody changed by hand is put back.
@@ -24,14 +24,13 @@ from django.utils import timezone
 
 from orgdesk.core import jobs
 from orgdesk.core.models import OrgSettings
+from orgdesk.items.calendly import reading
 from orgdesk.items.meeting_models import Meeting
 from plane.db.models import Issue
 
 KIND = "meetings.tick"
 KEEP = timedelta(days=30)
 BATCH = 500
-# Added by the Calendly reading (design 11.12): a row with it follows a booking.
-SOURCE = "source_event"
 
 
 def queue():
@@ -42,6 +41,7 @@ def queue():
 @jobs.handler(KIND)
 def tick(payload):
     upkeep()
+    reading.read()
 
 
 def upkeep(now=None):
@@ -80,10 +80,10 @@ def forget_deleted(now):
     gone = Meeting.objects.filter(Q(issue__isnull=True) | Q(issue__deleted_at__isnull=False))
     changed = 0
     with transaction.atomic():
-        if _follows_calendly():
-            kept = gone.exclude(**{f"{SOURCE}__isnull": True}).filter(ends_at__gt=now)
-            changed += _empty(kept.exclude(people=[], place="", join_url="", more_people=0))
-            gone = gone.exclude(id__in=kept.values("id"))
+        # A booking that is still to come would be read again from Calendly (FR-33.19).
+        kept = gone.exclude(source_event=None).filter(ends_at__gt=now)
+        changed += _empty(kept.exclude(people=[], place="", join_url="", more_people=0))
+        gone = gone.exclude(id__in=kept.values("id"))
         changed += gone.delete()[1].get(Meeting._meta.label, 0)
     return changed
 
@@ -115,7 +115,3 @@ def _days(starts_at, ends_at, zone):
     """As `meetings.days`, with the zone read once for all rows."""
     last = ends_at - timedelta(microseconds=1)
     return starts_at.astimezone(zone).date(), last.astimezone(zone).date()
-
-
-def _follows_calendly():
-    return any(field.name == SOURCE for field in Meeting._meta.get_fields())
