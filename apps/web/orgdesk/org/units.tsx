@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
@@ -31,21 +31,30 @@ const NAME_CLASS =
 const matches = ({ name, code = "" }: TUnit, query: string) =>
   [name.en, name.ar, code].some((text) => text.toLowerCase().includes(query.trim().toLowerCase()));
 
-/** The table of all departments or all teams. A row opens its members. */
+/** The table of all departments or all teams. A row opens its page. */
 export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
   const { t, currentLocale } = useTranslation();
   const { workspaceSlug } = useParams();
+  const router = useRouter();
   const { can } = useAccess();
   const reloadTree = useReloadTree();
   const { data: units, error, mutate } = useSWR(["od-units", kind], () => unitService.list(kind));
   const [query, setQuery] = useState("");
-  // The sidebar leads to one department in this list.
+  // A team's panel opens when it cannot be deleted, to show where it is used. Older links opened a department's.
   const [openId, setOpenId] = useState(useSearchParams().get("open"));
   const [form, setForm] = useState<{ unit?: TUnit } | null>(null);
   const [deleting, setDeleting] = useState<TUnit | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const canManage = can(kind === "departments" ? "org.departments.manage" : "org.groups.manage");
+  // The list also holds the departments one belongs to. Only who runs one finds its settings page.
+  const opens = ({ id }: TUnit) =>
+    kind === "teams" ||
+    can("org.departments.manage") ||
+    can("dept.members.manage", { department: id }) ||
+    can("dept.settings.manage", { department: id });
+  const pageOf = (id: string) =>
+    `/${workspaceSlug?.toString()}/${kind === "teams" ? "teams" : "settings/departments"}/${id}`;
   const open = units?.find(({ id }) => id === openId);
   const found = units?.filter((unit) => matches(unit, query)) ?? [];
 
@@ -69,20 +78,16 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
     {
       key: "name",
       content: t("name"),
+      // A team has a page of its own (FR-03), a department its settings page (TK-427).
       tdRender: (unit) =>
-        // A team has a page of its own (FR-03), a department its panel here.
-        kind === "teams" ? (
-          <Link href={`/${workspaceSlug?.toString()}/teams/${unit.id}`} className={`block ${NAME_CLASS}`}>
+        opens(unit) ? (
+          <Link href={pageOf(unit.id)} className={`block ${NAME_CLASS}`}>
             <bdi>{unit.name.label}</bdi>
           </Link>
         ) : (
-          <button
-            type="button"
-            onClick={() => setOpenId(unit.id)}
-            className={`cursor-pointer text-start ${NAME_CLASS}`}
-          >
+          <span className="block max-w-md truncate text-body-xs-medium text-primary">
             <bdi>{unit.name.label}</bdi>
-          </button>
+          </span>
         ),
     },
     ...(kind === "teams"
@@ -243,8 +248,9 @@ export function Units({ kind, hasTab }: { kind: TUnitKind; hasTab: boolean }) {
               : await unitService.create(kind, values);
             await mutate();
             void reloadTree();
-            // A new one has nobody in it, so its members come next.
-            if (!form.unit) setOpenId(saved.id);
+            // A new department has nobody in it, so its page with its members comes next.
+            if (!form.unit && kind === "departments") router.push(pageOf(saved.id));
+            else if (!form.unit) setOpenId(saved.id);
           }}
         />
       )}

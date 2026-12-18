@@ -12,7 +12,7 @@ from orgdesk.org.views.departments import DepartmentName
 
 # A page in the settings -> the permissions of which one is enough to see it.
 SETTINGS_PAGES = {
-    "departments": {p.ORG_GROUPS_MANAGE, p.ORG_DEPARTMENTS_MANAGE, p.DEPT_MEMBERS_MANAGE},
+    "departments": {p.ORG_GROUPS_MANAGE, p.ORG_DEPARTMENTS_MANAGE, p.DEPT_MEMBERS_MANAGE, p.DEPT_SETTINGS_MANAGE},
     "roles": {p.ORG_ROLES_MANAGE, p.ORG_ACCESS_MANAGE},
     "sign-in": {p.ORG_SIGNIN_MANAGE},
     "email": {p.ORG_EMAIL_MANAGE},

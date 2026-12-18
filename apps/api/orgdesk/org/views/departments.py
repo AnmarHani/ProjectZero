@@ -7,11 +7,20 @@ from rest_framework.response import Response
 
 from orgdesk.core.errors import Refused
 from orgdesk.core.i18n import current_locale
-from orgdesk.core.permissions import DEPARTMENT, DEPT_MEMBERS_MANAGE, ORG_DEPARTMENTS_MANAGE, ORGANIZATION
+from orgdesk.core.permissions import (
+    DEPARTMENT,
+    DEPT_ACCESS_GRANT,
+    DEPT_MEMBERS_MANAGE,
+    DEPT_SETTINGS_MANAGE,
+    ORG_ACCESS_MANAGE,
+    ORG_DEPARTMENTS_MANAGE,
+    ORGANIZATION,
+)
 from orgdesk.core.views import OdAPIView
 from orgdesk.org import access, changes, departments
-from orgdesk.org.models import Department, DepartmentMember
+from orgdesk.org.models import Department, DepartmentMember, Folder
 from orgdesk.org.models.department import CODE
+from orgdesk.org.views.folders import FolderRow
 from orgdesk.org.views.members import MEMBER_COUNT, MembersView
 from orgdesk.org.views.names import Name
 from plane.utils.paginator import BasePaginator
@@ -46,7 +55,11 @@ class DepartmentsView(BasePaginator, OdAPIView):
     def get(self, request):
         rows = _rows()
         if not access.can(request.user.id, ORG_DEPARTMENTS_MANAGE, {ORGANIZATION: True}):
-            managed = [place[DEPARTMENT] for place in access.places_with(request.user.id, DEPT_MEMBERS_MANAGE)]
+            managed = [
+                place[DEPARTMENT]
+                for permission in (DEPT_MEMBERS_MANAGE, DEPT_SETTINGS_MANAGE)
+                for place in access.places_with(request.user.id, permission)
+            ]
             belongs_to = DepartmentMember.objects.filter(user=request.user).values("department")
             rows = rows.filter(Q(id__in=managed) | Q(id__in=belongs_to))
         return self.paginate(request, queryset=rows, on_results=lambda rows: DepartmentRow(rows, many=True).data)
@@ -59,10 +72,46 @@ class DepartmentsView(BasePaginator, OdAPIView):
         return _answer(department, status=201)
 
 
+def _may(user_id, department_id):
+    """What the person may do on the department's settings page, in the words of `can`. None: no page for them."""
+    org, here = {ORGANIZATION: True}, {DEPARTMENT: department_id}
+    runs_all = access.can(user_id, ORG_DEPARTMENTS_MANAGE, org)
+    words = {
+        "rename": runs_all,
+        "members": runs_all or access.can(user_id, DEPT_MEMBERS_MANAGE, here),
+        "roles": access.can(user_id, ORG_ACCESS_MANAGE, org) or access.can(user_id, DEPT_ACCESS_GRANT, here),
+        "folders": access.can(user_id, DEPT_SETTINGS_MANAGE, here),
+    }
+    # Giving roles alone opens the window "People and roles", not this page.
+    if not (runs_all or words["members"] or words["folders"]):
+        return None
+    return [word for word, may in words.items() if may]
+
+
 class DepartmentView(OdAPIView):
-    access_rule = ORG_DEPARTMENTS_MANAGE
+    # Who runs every department, or this one (TK-427). Any other caller is refused, also for one that does not exist.
+    access_rule = "custom"
+
+    def get(self, request, department_id):
+        """The department's settings page: its names and code, its folders, and what the caller may change there."""
+        can = _may(request.user.id, department_id)
+        if can is None:
+            raise Refused()
+        department = get_object_or_404(_rows(), id=department_id)
+        # As in the tree: only who runs the department finds its folders here, and not how full they are, because
+        # they may hold what this person may not open.
+        folders = Folder.objects.labelled(current_locale()).filter(department=department) if "folders" in can else []
+        return Response(
+            {
+                **DepartmentRow(department).data,
+                "can": can,
+                "folders": FolderRow(sorted(folders, key=lambda one: (one.sort_order, one.created_at)), many=True).data,
+            }
+        )
 
     def patch(self, request, department_id):
+        if not access.can(request.user.id, ORG_DEPARTMENTS_MANAGE, {ORGANIZATION: True}):
+            raise Refused()
         body = DepartmentName(data=request.data)
         body.is_valid(raise_exception=True)
         with changes.change(request.user) as ch:
