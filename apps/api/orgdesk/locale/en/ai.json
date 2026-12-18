@@ -21,5 +21,9 @@
   "assistant_ai_unreachable": "The AI server cannot be reached. Nothing was changed. Try again, or tell an org admin.",
   "assistant_ai_no_answer": "The AI server gave no complete answer. Nothing was changed. Try again in a minute, or tell an org admin.",
   "assistant_ai_unreadable": "The AI server's answer could not be read, so nothing was proposed.",
-  "assistant_cut_short": "The answer was cut short after 10 minutes. This is what was written."
+  "assistant_cut_short": "The answer was cut short after 10 minutes. This is what was written.",
+  "fill_ai_off": "AI help was switched off. What was filled in so far stays in the form.",
+  "fill_ai_unreachable": "The AI server cannot be reached. What was filled in so far stays in the form; nothing is saved until you save it.",
+  "fill_ai_no_answer": "The AI server gave no complete answer. What was filled in so far stays in the form. Try again in a minute.",
+  "fill_cut_short": "The AI server needed more than 10 minutes, so it was stopped. What was filled in so far stays in the form."
 }
