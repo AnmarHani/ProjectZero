@@ -151,6 +151,22 @@ QUERIES = {
     "api/od/audit/": _AUDIT,
     "api/od/audit/export/": _AUDIT,
 }
+_EXPORT_COLUMNS = [
+    "state",
+    "priority",
+    "assignee",
+    "labels",
+    "modules",
+    "cycle",
+    "start_date",
+    "due_date",
+    "estimate",
+    "created_on",
+    "updated_on",
+    "link",
+    "attachment_count",
+    "sub_issue_count",
+]
 # Method and end of an address -> bodies. `other` is one of `OTHERS`.
 BODIES = {
     "POST /issue-relation/": [{"relation_type": "blocking", "issues": ["{other.issue}"]}],
@@ -188,6 +204,26 @@ BODIES = {
     "POST api/od/items/values/read/": [{"ids": ["{issue}", "{other.issue}"]}],
     "PUT api/od/items/<uuid:issue_id>/values/": [{"{field}": "x"}, {"{limited_field}": "x"}, {}],
     "POST api/od/meetings/read/": [{"ids": ["{issue}", "{other.issue}"]}],
+    # CSV, so that the texts can be read: an Excel file is zipped.
+    "POST api/od/exports/work-items/": [
+        {
+            "project": "{project}",
+            "format": "csv",
+            "params": {"sub_issue": "true"},
+            "columns": [*_EXPORT_COLUMNS, "customproperty_{field}", "customproperty_{limited_field}"],
+        },
+        {"project": "{project}", "cycle": "{cycle}", "format": "csv", "columns": _EXPORT_COLUMNS},
+        {"project": "{project}", "module": "{module}", "format": "csv", "columns": _EXPORT_COLUMNS},
+        {"project": "{project}", "view": "{view}", "format": "csv"},
+        {"project": "{project}", "cycle": "{other.cycle}", "format": "csv"},
+        {"project": "{other.project}", "format": "csv"},
+        {
+            "view": "{workspace_view}",
+            "format": "csv",
+            "params": {"sub_issue": "true"},
+            "columns": [*_EXPORT_COLUMNS, "customproperty_{field}", "customproperty_{limited_field}"],
+        },
+    ],
     "POST api/od/approvals/<uuid:assignment_id>/decide/": [
         {"decision": "approve"},
         {"decision": "send_back", "comment": "x"},
