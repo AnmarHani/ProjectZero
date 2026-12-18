@@ -28,3 +28,14 @@
 - The table layout is left for a later ticket: a chip there needs a column of its own.
 - Patch WM4: `components/issues/issue-layouts/properties/all-properties.tsx` and `components/issues/issue-layouts/calendar/issue-block.tsx`.
 - Built as `orgdesk/meetings/row-chips.tsx` with the store `orgdesk/meetings/rows.store.ts` (tested in `rows.store.test.ts`). The time chip's tooltip gives both moments in full. A hidden time chip shows its range in the "+N" menu, and a hidden "Join" opens the link from there.
+
+## TK-446: a Meeting column in the table layout
+
+| Ticket | What | FR | Needs | Branch |
+|---|---|---|---|---|
+| TK-446 | A column "Meeting" in Plane's table layout, with the time and "Join" | FR-33.2 | TK-445 | `feat/tk-446-meeting-column` |
+
+- In the table each of Plane's chips is a column, so the chip of TK-445 becomes a column "Meeting" right after "Due date", with "10:00 to 10:30" in the reader's time zone and "Join" when the Meeting has a link. The cell of an item that is not a Meeting stays empty.
+- The column shows only when a project the reader can read has a Meeting (`meetings/meta/`), and only while "Due date" is shown: it goes and comes with the dates, so the column picker gets no row of its own.
+- The cell is only to be read, like "Created on". The time's tooltip gives both moments in full, and "Join" opens the link in a new tab without opening the row.
+- Patch WM5: `components/issues/issue-layouts/spreadsheet/spreadsheet-view.tsx` (the column in the list), `spreadsheet-header.tsx` (its head), `issue-column.tsx` (its cell) and `components/issues/spreadsheet-columns-toggle.tsx` (kept out of the picker).
