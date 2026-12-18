@@ -228,6 +228,7 @@
   "key.left_out": "Left out",
   "key.expires_at": "Valid until",
   "key.format": "Format",
+  "key.rows": "Rows",
   "key.keys": "Changed",
   "key.parts": "Changed",
   "key.settings": "Changed",
