@@ -73,6 +73,7 @@ def test_a_team_from_first_to_last(call, allow, sara):
         "name": {"en": "", "ar": "المعتمدون", "label": "المعتمدون"},
         "department": None,
         "member_count": 0,
+        "can_ask": False,
     }
     assert call("GET", f"teams/{team['id']}/").json() == team
 

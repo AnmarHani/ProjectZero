@@ -1,5 +1,13 @@
 {
   "team_in_use": "This team is in use, so it cannot be deleted. Remove it from the places that use it first.",
   "name_taken": "Another team already has the name {name}. Choose a different one.",
-  "code_taken": "Another department already has the code {code}. Choose a different one."
+  "code_taken": "Another department already has the code {code}. Choose a different one.",
+  "not_our_address": "This link works only for people of {organization}.",
+  "already_member": "You are already in this team.",
+  "already_decided": "Somebody has already decided about this request.",
+  "join_waiting_kind": "Requests to join a team",
+  "join_waiting_title": "{name} asks to join {team}",
+  "join_waiting_text": "Approve or decline the request on the team's page.",
+  "join_invited_title": "{email} was invited to join a team",
+  "join_invited_text": "{name} approved their request to join, so an invitation was sent to {email}."
 }

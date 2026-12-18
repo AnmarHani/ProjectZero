@@ -23,6 +23,7 @@ audit.register_action("team.member_added", "team", keys=("user_id",))
 audit.register_action("team.member_removed", "team", keys=("user_id",))
 audit.register_action("team.lead_added", "team", keys=("user_id",))
 audit.register_action("team.lead_removed", "team", keys=("user_id",))
+audit.register_action("team.asking_switched", "team", keys=("can_ask",))
 # What teams were called before. Nothing writes these any more, and the log still has entries with them.
 for was in ("created", "renamed", "deleted", "member_added", "member_removed"):
     audit.register_action(f"group.{was}", "group", keys=("user_id",))
@@ -66,8 +67,11 @@ def member_ids(team_id):
     return set(people.active().filter(id__in=inside).values_list("id", flat=True))
 
 
-def create(ch, *, name_en="", name_ar="", department=None):
-    team = Team(name_en=name_en, name_ar=name_ar, department=department)
+def create(ch, *, name_en="", name_ar="", department=None, can_ask=None):
+    """Asking to join is on for a new team of a department and off for one of the organization (FR-03.16), unless
+    `can_ask` says otherwise."""
+    can_ask = department is not None if can_ask is None else can_ask
+    team = Team(name_en=name_en, name_ar=name_ar, department=department, can_ask=can_ask)
     _check_name(team)
     team.save()
     _record(ch, "team.created", team)
@@ -75,8 +79,9 @@ def create(ch, *, name_en="", name_ar="", department=None):
 
 
 def update(ch, team, **values):
-    """Its `name_en` and `name_ar`, its `department`, or all of them. Its members and its roles stay."""
-    names, department_id = (team.name_en, team.name_ar), team.department_id
+    """Its `name_en` and `name_ar`, its `department`, whether one may ask to join it, or all of them. Its members and
+    its roles stay."""
+    names, department_id, can_ask = (team.name_en, team.name_ar), team.department_id, team.can_ask
     for column, value in values.items():
         setattr(team, column, value)
     _check_name(team)
@@ -85,6 +90,8 @@ def update(ch, team, **values):
         _record(ch, "team.renamed", team)
     if team.department_id != department_id:
         _record(ch, "team.moved", team, before={"department": department_id}, after={"department": team.department_id})
+    if team.can_ask != can_ask:
+        _record(ch, "team.asking_switched", team, before={"can_ask": can_ask}, after={"can_ask": team.can_ask})
 
 
 def delete(ch, team):

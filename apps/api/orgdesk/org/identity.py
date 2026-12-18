@@ -20,7 +20,7 @@ PASSWORD = "email"  # Plane's name for it
 GOOGLE = "google"
 
 # Beside Plane's. The sign-in page knows them by number (`apps/web/orgdesk/signin/refusal.tsx`).
-CODES = {**AUTHENTICATION_ERROR_CODES, "IDENTITY_REUSED": 5801, "DOMAIN_NOT_ALLOWED": 5802}
+CODES = {**AUTHENTICATION_ERROR_CODES, "IDENTITY_REUSED": 5801, "DOMAIN_NOT_ALLOWED": 5802, "JOIN_WAITING": 5803}
 
 NOTICE = "signin.identity_reused"
 notify.register_kind(NOTICE, about_item=False)
@@ -97,6 +97,10 @@ def _reused(provider, user):
             params={"email": user.email},
         )
     return _refusal("IDENTITY_REUSED", user.email)
+
+
+def refusal(name, email, **more):
+    return _refusal(name, email, **more)
 
 
 def _refusal(name, email, **more):

@@ -20,6 +20,9 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.db.models import Exists, OuterRef, Q, UUIDField
+from django.db.models.fields.json import KeyTextTransform
+from django.db.models.functions import Cast
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.utils.dateparse import parse_datetime
@@ -30,7 +33,7 @@ from orgdesk.core.models import OrgSettings
 from orgdesk.core.permissions import ORG_PEOPLE_MANAGE, ORGANIZATION
 from orgdesk.org import access, audience, changes, departments, grants, people, teams
 from orgdesk.org.access import limits, places
-from orgdesk.org.models import Department, Invitation, Role, Team
+from orgdesk.org.models import Department, Invitation, Role, Team, TeamJoin
 from orgdesk.org.projector import WORKSPACE_ROLE
 from orgdesk.org.workspace import the_workspace
 from plane.db.models import Profile, User, Workspace, WorkspaceMemberInvite
@@ -48,19 +51,24 @@ audit.register_action("invitation.accepted", KIND, keys=("user_id", "left_out"))
 
 
 def open_invitations():
-    """Those that somebody can still register with."""
-    return Invitation.objects.filter(
-        invite__accepted=False,
-        expires_at__gt=timezone.now(),
-        invited_by__in=access.holders(ORG_PEOPLE_MANAGE, {ORGANIZATION: True}),
-    ).select_related("invite", "invited_by")
+    """Those that somebody can still register with: from whoever manages people, or from the approval of a request to
+    join a team (FR-03.14), which lets that one person in."""
+    approved = TeamJoin.objects.filter(
+        id=Cast(KeyTextTransform("team_join", OuterRef("preset")), UUIDField()), state=TeamJoin.APPROVED, user=None
+    )
+    return (
+        Invitation.objects.filter(invite__accepted=False, expires_at__gt=timezone.now())
+        .filter(Q(invited_by__in=access.holders(ORG_PEOPLE_MANAGE, {ORGANIZATION: True})) | Exists(approved))
+        .select_related("invite", "invited_by")
+    )
 
 
 def invite(ch, email, preset):
     """Invite an address, or renew its invitation. Returns the invitation and its link.
 
-    `preset` may have `manager`, `teams`, `departments`, `grants` as {role, place}, and `locale`. What it leaves out
-    stays as it was. The person who invites needs the right to give each of them.
+    `preset` may have `manager`, `teams`, `departments`, `grants` as {role, place}, `locale`, and `team_join`, the ID
+    of the approved request to join a team that it comes from. What it leaves out stays as it was. The person who
+    invites needs the right to give each of them.
     """
     email = email.strip().lower()
     if User.objects.filter(email=email).exists():
@@ -194,6 +202,7 @@ def _ids(preset):
             for grant in preset.get("grants", ())
         ],
         "locale": preset.get("locale"),
+        "team_join": preset.get("team_join"),
     }
 
 
@@ -207,6 +216,7 @@ def _load(stored):
         "departments": list(Department.objects.filter(id__in=stored["departments"])),
         "grants": [{"role": role, "place": place} for role, place in given if role and places.exists(place)],
         "locale": stored["locale"],
+        "team_join": stored.get("team_join"),
     }
 
 

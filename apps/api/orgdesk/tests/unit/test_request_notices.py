@@ -294,6 +294,7 @@ class TestSwitches:
             "request.comment": False,
             "request.cancelled": False,
             "request.no_approver": True,
+            "team.join_waiting": True,
         }
 
 

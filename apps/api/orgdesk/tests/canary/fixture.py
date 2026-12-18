@@ -25,6 +25,7 @@ from orgdesk.org.models import (
     ProjectPlace,
     Role,
     Team,
+    TeamJoin,
     TeamMember,
 )
 from orgdesk.req import queues, service, types
@@ -593,6 +594,8 @@ def _own(canary, side, project, author, content):
         ProjectPlace.objects.create(project=project, department=department, folder=place_folder)
         team = Team.objects.create(name_en=canary.mark(f"team_{side}", "team"), department=department)
         TeamMember.objects.create(team=team, user=author)
+        # A request to join, from an address without an account. Its deciders may read it.
+        join = TeamJoin.objects.create(team=team, email=f"joiner-{side}@example.com", via=TeamJoin.ASK)
         # Everybody signed in may read the names of roles, so this one is not a marker.
         role = Role.objects.create(name_en="Reader", place_type="project", tier=5, permissions=["project.read"])
     grant = give([{"kind": "team", "id": team.id}], role, {"project": project.id})
@@ -605,6 +608,7 @@ def _own(canary, side, project, author, content):
         "personal_task": personal_task,
         "department": department,
         "team": team,
+        "team_join": join,
         "role": role,
         "grant": grant,
         "invitation": invite,

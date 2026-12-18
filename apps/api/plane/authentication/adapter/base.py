@@ -114,6 +114,11 @@ class Adapter:
             is_refused = not invitations.may_register(
                 email, secret=self.request.POST.get("invitation"), sso=self.token_data is not None
             )
+            if is_refused and self.token_data is not None:
+                from orgdesk.org import team_joins
+
+                # Came from a team's invite link: the request waits for the team's lead (FR-03.14).
+                team_joins.refuse_with_request(self.request, email, self.user_data)
         else:
             is_refused = ENABLE_SIGNUP == "0" and not WorkspaceMemberInvite.objects.filter(email=email).exists()
         if is_refused:
