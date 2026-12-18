@@ -8,6 +8,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from orgdesk.core import hooks  # ORGDESK-PATCH(P7)
+
 # The date from pattern
 pattern = re.compile(r"\d+_(weeks|months)$")
 
@@ -460,4 +462,8 @@ def issue_filters(query_params, method, prefix=""):
         if key in query_params:
             func = value
             func(query_params, issue_filter, method, prefix)
+    # ORGDESK-PATCH(P7) begin
+    # One group of a list grouped by a field, which the web asks for when it loads more of that group (FR-08.5).
+    issue_filter.update(hooks.call("field_group_filters", query_params, method, prefix, default={}))
+    # ORGDESK-PATCH(P7) end
     return issue_filter

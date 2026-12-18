@@ -17,6 +17,7 @@ import { useTranslation } from "@plane/i18n";
 import type { IIssueDisplayFilterOptions, TIssueGroupByOptions } from "@plane/types";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
+import { OrgdeskFieldChoiceName, OrgdeskFieldChoices } from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions;
@@ -46,8 +47,10 @@ export const FilterSubGroupBy = observer(function FilterSubGroupBy(props: Props)
       <MenuSubmenuTrigger
         label="Sub-group by"
         trailing={
-          selectedOption && (
+          selectedOption ? (
             <DisplayFilterCurrentValue>{t(selectedOption.titleTranslationKey)}</DisplayFilterCurrentValue>
+          ) : (
+            <OrgdeskFieldChoiceName value={selectedSubGroupBy} /> // ORGDESK-PATCH(WG1): or the custom field
           )
         }
       />
@@ -61,6 +64,16 @@ export const FilterSubGroupBy = observer(function FilterSubGroupBy(props: Props)
             />
           ))}
         </MenuRadioGroup>
+        {/* ORGDESK-PATCH(WG1) begin */}
+        {subGroupByOptions.length > 0 && (
+          <OrgdeskFieldChoices
+            use="group"
+            value={selectedSubGroupBy}
+            onChange={(key) => handleUpdate(key as TIssueGroupByOptions)}
+            except={selectedGroupBy}
+          />
+        )}
+        {/* ORGDESK-PATCH(WG1) end */}
       </MenuSubmenuContent>
     </MenuSubmenu>
   );

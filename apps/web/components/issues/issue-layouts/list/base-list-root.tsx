@@ -26,6 +26,7 @@ import { IssueLayoutHOC } from "../issue-layout-HOC";
 import { List } from "./default";
 // types
 import type { IQuickActionProps, TRenderQuickActions } from "./list-view-types";
+import { useSeenGroupBy } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
 
 type ListStoreType =
   | EIssuesStoreType.PROJECT
@@ -78,7 +79,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const displayProperties = issuesFilter?.issueFilters?.displayProperties;
   const orderBy = displayFilters?.order_by || undefined;
 
-  const group_by = (displayFilters?.group_by || null) as GroupByColumnTypes | null;
+  const group_by = useSeenGroupBy((displayFilters?.group_by || null) as GroupByColumnTypes | null); // ORGDESK-PATCH(WG1)
   const showEmptyGroup = displayFilters?.show_empty_groups ?? false;
 
   const { workspaceSlug, projectId } = useParams();

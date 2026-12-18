@@ -18,6 +18,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TIssueOrderByOptions } from "@plane/types";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
+import { OrgdeskFieldChoiceName, OrgdeskFieldChoices } from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1)
 
 type Props = {
   selectedOrderBy: TIssueOrderByOptions | undefined;
@@ -65,8 +66,10 @@ export const FilterOrderBy = observer(function FilterOrderBy(props: Props) {
       <MenuSubmenuTrigger
         label={t("common.order_by.label")}
         trailing={
-          selectedOption && (
+          selectedOption ? (
             <DisplayFilterCurrentValue>{t(selectedOption.titleTranslationKey)}</DisplayFilterCurrentValue>
+          ) : (
+            <OrgdeskFieldChoiceName value={activeField} /> // ORGDESK-PATCH(WG1): or the custom field
           )
         }
       />
@@ -80,6 +83,14 @@ export const FilterOrderBy = observer(function FilterOrderBy(props: Props) {
             />
           ))}
         </MenuRadioGroup>
+        {/* ORGDESK-PATCH(WG1) begin */}
+        {/* A field sorts from the lowest value first, as a date or a name would, unless the order was turned. */}
+        <OrgdeskFieldChoices
+          use="sort"
+          value={activeField}
+          onChange={(key) => handleUpdate((!isManual && isDescending ? `-${key}` : key) as TIssueOrderByOptions)}
+        />
+        {/* ORGDESK-PATCH(WG1) end */}
         {!isManual && (
           <>
             <MenuSeparator />

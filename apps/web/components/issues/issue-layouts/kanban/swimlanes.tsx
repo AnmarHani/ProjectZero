@@ -29,6 +29,7 @@ import { useWorkFlowFDragNDrop } from "@/components/workflow";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { GroupDropLocation } from "../utils";
 import { getGroupByColumns, isWorkspaceLevel } from "../utils";
+import { useFieldGroupColumns } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
 import {
   KANBAN_SWIMLANE_COLLAPSED_COLUMN_WIDTH,
   KANBAN_SWIMLANES_ATTRIBUTE,
@@ -387,18 +388,26 @@ export const KanBanSwimLanes = observer(function KanBanSwimLanes(props: IKanBanS
   // store hooks
   const storeType = useIssueStoreType();
   // derived values
-  const groupByList = getGroupByColumns({
-    groupBy: group_by as GroupByColumnTypes,
-    includeNone: true,
-    isWorkspaceLevel: isWorkspaceLevel(storeType),
-    isEpic: isEpic,
-  });
-  const subGroupByList = getGroupByColumns({
-    groupBy: sub_group_by as GroupByColumnTypes,
-    includeNone: true,
-    isWorkspaceLevel: isWorkspaceLevel(storeType),
-    isEpic: isEpic,
-  });
+  // ORGDESK-PATCH(WG1) begin
+  const fieldGroups = useFieldGroupColumns(group_by, groupedIssueIds);
+  const fieldSubGroups = useFieldGroupColumns(sub_group_by, groupedIssueIds, "sub");
+  // ORGDESK-PATCH(WG1) end
+  const groupByList =
+    fieldGroups ?? // ORGDESK-PATCH(WG1)
+    getGroupByColumns({
+      groupBy: group_by as GroupByColumnTypes,
+      includeNone: true,
+      isWorkspaceLevel: isWorkspaceLevel(storeType),
+      isEpic: isEpic,
+    });
+  const subGroupByList =
+    fieldSubGroups ?? // ORGDESK-PATCH(WG1)
+    getGroupByColumns({
+      groupBy: sub_group_by as GroupByColumnTypes,
+      includeNone: true,
+      isWorkspaceLevel: isWorkspaceLevel(storeType),
+      isEpic: isEpic,
+    });
 
   if (!groupByList || !subGroupByList) return null;
 

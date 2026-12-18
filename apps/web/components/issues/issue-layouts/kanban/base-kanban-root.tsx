@@ -30,6 +30,7 @@ import type { IQuickActionProps, TRenderQuickActions } from "../list/list-view-t
 import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
 import { KanBanSwimLanes } from "./swimlanes";
+import { useSeenGroupBy } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
 
 export type KanbanStoreType =
   | EIssuesStoreType.PROJECT
@@ -86,8 +87,12 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   const displayFilters = issuesFilter?.issueFilters?.displayFilters;
   const displayProperties = issuesFilter?.issueFilters?.displayProperties;
 
-  const sub_group_by = displayFilters?.sub_group_by;
-  const group_by = displayFilters?.group_by;
+  // ORGDESK-PATCH(WG1) begin
+  // A board grouped by a field that the reader may not see comes without its sub groups too, as the server sends it.
+  const group_by = useSeenGroupBy(displayFilters?.group_by);
+  const seenSubGroupBy = useSeenGroupBy(displayFilters?.sub_group_by);
+  const sub_group_by = displayFilters?.group_by && !group_by ? null : seenSubGroupBy;
+  // ORGDESK-PATCH(WG1) end
 
   const orderBy = displayFilters?.order_by;
 

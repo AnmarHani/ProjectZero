@@ -32,6 +32,10 @@ def issue_queryset_grouper(
     group_by: Optional[str],
     sub_group_by: Optional[str],
 ) -> QuerySet[Issue]:
+    # ORGDESK-PATCH(P7) begin
+    # Without a field that cannot group the list for this reader, as the paginator leaves it out (FR-08.5).
+    group_by, sub_group_by = hooks.call("kept_item_groups", group_by, sub_group_by, default=(group_by, sub_group_by))
+    # ORGDESK-PATCH(P7) end
     FIELD_MAPPER: Dict[str, str] = {
         "label_ids": "labels__id",
         "assignee_ids": "assignees__id",
@@ -101,6 +105,10 @@ def issue_on_results(
     group_by: Optional[str],
     sub_group_by: Optional[str],
 ) -> List[Dict[str, Any]]:
+    # ORGDESK-PATCH(P7) begin
+    # Without a field that cannot group the list for this reader, as the paginator leaves it out (FR-08.5).
+    group_by, sub_group_by = hooks.call("kept_item_groups", group_by, sub_group_by, default=(group_by, sub_group_by))
+    # ORGDESK-PATCH(P7) end
     FIELD_MAPPER: Dict[str, str] = {
         "labels__id": "label_ids",
         "assignees__id": "assignee_ids",

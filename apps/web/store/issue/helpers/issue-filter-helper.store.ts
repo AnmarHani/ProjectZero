@@ -30,6 +30,10 @@ import { EIssueLayoutTypes } from "@plane/types";
 import { getComputedDisplayFilters, getComputedDisplayProperties } from "@plane/utils";
 // lib
 import { storage } from "@/lib/local-storage";
+// ORGDESK-PATCH(WG1) begin
+import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import { groupParam } from "@/orgdesk/components/field-groups/groups";
+// ORGDESK-PATCH(WG1) end
 
 interface ILocalStoreIssueFilters {
   key: EIssuesStoreType;
@@ -95,10 +99,11 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
     acceptableParamsByLayout: TIssueParams[]
   ): Partial<Record<TIssueParams, string | boolean>> => {
     const computedDisplayFilters: Partial<Record<TIssueParams, undefined | string[] | boolean | string>> = {
-      group_by: displayFilters?.group_by ? EIssueGroupByToServerOptions[displayFilters.group_by] : undefined,
-      sub_group_by: displayFilters?.sub_group_by
-        ? EIssueGroupByToServerOptions[displayFilters.sub_group_by]
-        : undefined,
+      // ORGDESK-PATCH(WG1) begin
+      // A custom field goes to the server as it is named, `customproperty_<field ID>`.
+      group_by: displayFilters?.group_by ? toServerGroup(displayFilters.group_by) : undefined,
+      sub_group_by: displayFilters?.sub_group_by ? toServerGroup(displayFilters.sub_group_by) : undefined,
+      // ORGDESK-PATCH(WG1) end
       order_by: displayFilters?.order_by || undefined,
       sub_issue: displayFilters?.sub_issue ?? true,
     };
@@ -328,7 +333,14 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       const groupBy = paginationParams["group_by"] as EIssueGroupByToServerOptions | undefined;
       delete paginationParams["group_by"];
 
-      if (groupBy) {
+      // ORGDESK-PATCH(WG1) begin
+      // One group of a list grouped by a custom field, which the server reads as `field_group`.
+      const fieldGroup = groupParam(groupBy, groupId);
+      if (fieldGroup) paginationParams["field_group"] = fieldGroup;
+      // ORGDESK-PATCH(WG1) end
+
+      if (groupBy && !isFieldKey(groupBy)) {
+        // ORGDESK-PATCH(WG1): not for a custom field, which has no filter of Plane's
         const groupByFilterOption = EServerGroupByToFilterOptions[groupBy];
         paginationParams[groupByFilterOption] = groupId;
       }
@@ -339,7 +351,13 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       const subGroupBy = paginationParams["sub_group_by"] as EIssueGroupByToServerOptions | undefined;
       delete paginationParams["sub_group_by"];
 
-      if (subGroupBy) {
+      // ORGDESK-PATCH(WG1) begin
+      const fieldSubGroup = groupParam(subGroupBy, subGroupId);
+      if (fieldSubGroup) paginationParams["field_sub_group"] = fieldSubGroup;
+      // ORGDESK-PATCH(WG1) end
+
+      if (subGroupBy && !isFieldKey(subGroupBy)) {
+        // ORGDESK-PATCH(WG1): as for the group above
         const subGroupByFilterOption = EServerGroupByToFilterOptions[subGroupBy];
         paginationParams[subGroupByFilterOption] = subGroupId;
       }
@@ -348,3 +366,8 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
     return paginationParams;
   }
 }
+
+// ORGDESK-PATCH(WG1) begin
+const toServerGroup = (groupBy: NonNullable<IIssueDisplayFilterOptions["group_by"]>): string =>
+  isFieldKey(groupBy) ? groupBy : EIssueGroupByToServerOptions[groupBy as keyof typeof EIssueGroupByToServerOptions];
+// ORGDESK-PATCH(WG1) end

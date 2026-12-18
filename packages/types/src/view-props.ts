@@ -86,7 +86,12 @@ export type TIssueParams =
   | "issue_type"
   | "layout"
   | "expand"
-  | "filters";
+  | "filters"
+  // ORGDESK-PATCH(WG1) begin
+  // One group of a list grouped by a custom field, as `customproperty_<field ID>:<group>`.
+  | "field_group"
+  | "field_sub_group";
+// ORGDESK-PATCH(WG1) end
 
 export type TCalendarLayouts = "month" | "week";
 

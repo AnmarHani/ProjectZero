@@ -33,6 +33,7 @@ import { useWorkFlowFDragNDrop } from "@/components/workflow";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { GroupDropLocation } from "../utils";
 import { getGroupByColumns, isWorkspaceLevel, getApproximateCardHeight } from "../utils";
+import { useFieldGroupColumns } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
 // components
 import {
   KANBAN_COLLAPSED_COLUMN_WIDTH,
@@ -115,12 +116,15 @@ export const KanBan = observer(function KanBan(props: IKanBan) {
 
   const { getIsWorkflowWorkItemCreationDisabled } = useWorkFlowFDragNDrop(group_by, sub_group_by);
 
-  const list = getGroupByColumns({
-    groupBy: group_by as GroupByColumnTypes,
-    includeNone: true,
-    isWorkspaceLevel: isWorkspaceLevel(storeType),
-    isEpic: isEpic,
-  });
+  const fieldGroups = useFieldGroupColumns(group_by, groupedIssueIds); // ORGDESK-PATCH(WG1)
+  const list =
+    fieldGroups ?? // ORGDESK-PATCH(WG1)
+    getGroupByColumns({
+      groupBy: group_by as GroupByColumnTypes,
+      includeNone: true,
+      isWorkspaceLevel: isWorkspaceLevel(storeType),
+      isEpic: isEpic,
+    });
 
   if (!list) return null;
 

@@ -198,7 +198,7 @@ class TestGrouping:
         [state] = listed(web.sara, web, query).values()
         assert names(state["results"][small]["results"]) == ["Bravo", "Charlie", "Alpha"]
 
-    def test_a_field_hidden_from_the_reader_is_refused_like_an_unknown_key(self, web):
+    def test_a_field_hidden_from_the_reader_is_left_out_like_an_unknown_one(self, web):
         salary = field(web, "dropdown", view="project_manager", options=("High",))
         fill(web, salary, {"Alpha": str(salary.choices["High"].id)})
         assert groups(listed(web.huda, web, f"group_by={key(salary)}")) == {
@@ -206,19 +206,109 @@ class TestGrouping:
             "None": ["Bravo", "Charlie", "Delta"],
         }
         unknown = f"customproperty_{uuid.uuid4()}"
-        for query in ("group_by={}", "group_by=state_id&sub_group_by={}"):
+        state = str(State.objects.get(project=web.project).id)
+        for query in ("group_by={}&sub_group_by=priority", "group_by=state_id&sub_group_by={}"):
             hidden, missing = (
                 get(web.sara, f"{W}projects/{web.project.id}/issues/?{query.format(k)}") for k in (key(salary), unknown)
             )
-            assert hidden.status_code == missing.status_code == 400
-            assert hidden.content.decode().replace(key(salary), unknown) == missing.content.decode()
+            assert hidden.status_code == missing.status_code == 200
+            assert hidden.content == missing.content
+        flat = get(web.sara, f"{W}projects/{web.project.id}/issues/?group_by={key(salary)}&sub_group_by=priority")
+        assert (flat.json()["grouped_by"], flat.json()["sub_grouped_by"]) == (None, None)
+        assert sorted(names(flat.json()["results"])) == ["Alpha", "Bravo", "Charlie", "Delta"]
+        by_state = get(web.sara, f"{W}projects/{web.project.id}/issues/?group_by=state_id&sub_group_by={key(salary)}")
+        assert (by_state.json()["grouped_by"], by_state.json()["sub_grouped_by"]) == ("state_id", None)
+        assert groups(by_state.json()["results"]) == {state: ["Alpha", "Bravo", "Charlie", "Delta"]}
 
-    def test_a_text_is_not_grouped_by(self, web):
+    def test_a_text_does_not_group_the_list(self, web):
         code = field(web, "text")
         fill(web, code, {"Alpha": "secret plan"})
         response = get(web.sara, f"{W}projects/{web.project.id}/issues/?group_by={key(code)}")
-        assert response.status_code == 400
+        assert response.status_code == 200
+        assert response.json()["grouped_by"] is None
         assert b"secret plan" not in response.content
+
+    def test_any_other_key_is_still_refused(self, web):
+        response = get(web.sara, f"{W}projects/{web.project.id}/issues/?group_by=customproperty_x")
+        assert response.status_code == 400
+
+
+def one(user, web, query):
+    """The names and the count of the items in one group, as the web loads more of it."""
+    response = get(user, f"{W}projects/{web.project.id}/issues/?{query}")
+    assert response.status_code == 200, response.content
+    return sorted(names(response.json()["results"])), response.json()["total_count"]
+
+
+EVERY_ITEM = (["Alpha", "Bravo", "Charlie", "Delta"], 4)
+
+
+class TestOneGroup:
+    """The web loads more of one group of a list grouped by a field with `field_group`, and of a sub group with
+    `field_sub_group`, as `customproperty_<field ID>:<group>` (TK-210)."""
+
+    def test_an_option_and_the_items_without_one(self, web):
+        size = field(web, "dropdown", options=("Small", "Large"))
+        small = str(size.choices["Small"].id)
+        fill(web, size, {"Alpha": small, "Bravo": str(size.choices["Large"].id), "Charlie": small})
+        assert one(web.sara, web, f"field_group={key(size)}:{small}") == (["Alpha", "Charlie"], 2)
+        assert one(web.sara, web, f"field_group={key(size)}:None") == (["Delta"], 1)
+
+    def test_labels_and_a_box_that_is_not_ticked(self, web):
+        tags, done = field(web, "labels", options=("Red", "Blue")), field(web, "checkbox")
+        red, blue = (str(tags.choices[name].id) for name in ("Red", "Blue"))
+        fill(web, tags, {"Alpha": [red, blue], "Bravo": [blue]})
+        fill(web, done, {"Alpha": True, "Bravo": False})
+        assert one(web.sara, web, f"field_group={key(tags)}:{blue}") == (["Alpha", "Bravo"], 2)
+        assert one(web.sara, web, f"field_group={key(tags)}:None") == (["Charlie", "Delta"], 2)
+        assert one(web.sara, web, f"field_group={key(done)}:True") == (["Alpha"], 1)
+        assert one(web.sara, web, f"field_group={key(done)}:False") == (["Bravo", "Charlie", "Delta"], 3)
+
+    def test_dates_people_and_ratings(self, web):
+        due, owner, stars = field(web, "date"), field(web, "person"), field(web, "rating")
+        fill(web, due, {"Alpha": "2026-12-01", "Bravo": "2026-12-01", "Charlie": "2026-12-24"})
+        fill(web, owner, {"Alpha": str(web.huda.id), "Bravo": str(web.sara.id)})
+        fill(web, stars, {"Alpha": 5, "Bravo": 3, "Charlie": 5})
+        assert one(web.sara, web, f"field_group={key(due)}:2026-12-01") == (["Alpha", "Bravo"], 2)
+        assert one(web.sara, web, f"field_group={key(owner)}:{web.huda.id}") == (["Alpha"], 1)
+        assert one(web.sara, web, f"field_group={key(stars)}:5") == (["Alpha", "Charlie"], 2)
+        assert one(web.sara, web, f"field_group={key(stars)}:None") == (["Delta"], 1)
+
+    def test_a_group_and_a_sub_group_together(self, web):
+        size, done = field(web, "dropdown", options=("Small",)), field(web, "checkbox")
+        small = str(size.choices["Small"].id)
+        fill(web, size, {"Alpha": small, "Bravo": small})
+        fill(web, done, {"Alpha": True})
+        query = f"field_group={key(size)}:{small}&field_sub_group={key(done)}:False"
+        assert one(web.sara, web, query) == (["Bravo"], 1)
+        query = f"field_group=state_id:x&field_sub_group={key(done)}:True"
+        assert one(web.sara, web, query) == (["Alpha"], 1)
+
+    def test_a_group_that_no_value_can_be_matches_nothing(self, web):
+        size, due, stars, done = (field(web, kind) for kind in ("dropdown", "date", "rating", "checkbox"))
+        for group in (f"{key(size)}:small", f"{key(due)}:soon", f"{key(stars)}:many", f"{key(done)}:maybe"):
+            assert one(web.sara, web, f"field_group={group}") == ([], 0), group
+
+    def test_a_field_hidden_from_the_reader_or_unknown_is_ignored(self, web):
+        salary = field(web, "dropdown", view="project_manager", options=("High",))
+        high = str(salary.choices["High"].id)
+        fill(web, salary, {"Alpha": high})
+        assert one(web.huda, web, f"field_group={key(salary)}:{high}") == (["Alpha"], 1)
+        code = field(web, "text")
+        fill(web, code, {"Alpha": "secret plan"})
+        for group in (key(salary), f"customproperty_{uuid.uuid4()}", key(code), "priority"):
+            assert one(web.sara, web, f"field_group={group}:{high}") == EVERY_ITEM, group
+            assert one(web.sara, web, f"field_sub_group={group}:None") == EVERY_ITEM, group
+
+    def test_in_the_list_of_a_cycle(self, web):
+        size = field(web, "dropdown", options=("Small",))
+        small = str(size.choices["Small"].id)
+        fill(web, size, {"Alpha": small})
+        cycle = Cycle.objects.create(name="Sprint", project=web.project, owned_by=web.huda)
+        for name in ("Alpha", "Bravo"):
+            CycleIssue.objects.create(cycle=cycle, issue=web.items[name], project=web.project)
+        address = f"{W}projects/{web.project.id}/cycles/{cycle.id}/cycle-issues/?field_group={key(size)}:None"
+        assert names(listed(web.sara, web, None, address)) == ["Bravo"]
 
 
 class TestEveryList:

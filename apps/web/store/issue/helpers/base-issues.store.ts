@@ -45,6 +45,10 @@ import {
   getSubGroupIssueKeyActions,
 } from "./base-issues-utils";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
+// ORGDESK-PATCH(WG1) begin
+import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import { emptyGroupOfKey, fieldGroupKey, fieldGroupsHolding } from "@/orgdesk/components/field-groups/groups";
+// ORGDESK-PATCH(WG1) end
 
 export type TIssueDisplayFilterOptions = Exclude<TIssueGroupByOptions, null> | "target_date";
 
@@ -340,6 +344,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const groupBy = this.groupBy;
 
     if (!groupBy) return;
+    // A custom field is not a property of the item: `getArrayStringArray` reads its groups from the list.
+    if (isFieldKey(groupBy)) return fieldGroupKey(this.groupedIssueIds, "group"); // ORGDESK-PATCH(WG1)
 
     return ISSUE_GROUP_BY_KEY[groupBy];
   }
@@ -349,6 +355,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const subGroupBy = this.subGroupBy;
 
     if (!subGroupBy) return;
+    if (isFieldKey(subGroupBy)) return fieldGroupKey(this.groupedIssueIds, "sub"); // ORGDESK-PATCH(WG1)
 
     return ISSUE_GROUP_BY_KEY[subGroupBy];
   }
@@ -1607,7 +1614,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const issueGroupKey = issue?.[this.issueGroupKey] as string | string[] | null | undefined;
     // if they are grouped then identify the paths based on props on which group by is dependent on
     const issueKeyActions: { path: string[]; action: EIssueGroupedAction.REORDER }[] = [];
-    const groupByValues = this.getArrayStringArray(issue, issueGroupKey);
+    const groupByValues = this.getArrayStringArray(issue, issueGroupKey, this.groupBy); // ORGDESK-PATCH(WG1)
 
     // if issues are not subGrouped then, provide path from groupByValues
     if (!this.issueSubGroupKey) {
@@ -1620,7 +1627,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     const issueSubGroupKey = issue?.[this.issueSubGroupKey] as string | string[] | null | undefined;
     // if they are grouped then identify the paths based on props on which sub group by is dependent on
-    const subGroupByValues = this.getArrayStringArray(issue, issueSubGroupKey);
+    const subGroupByValues = this.getArrayStringArray(issue, issueSubGroupKey, this.subGroupBy); // ORGDESK-PATCH(WG1)
 
     // if issues are subGrouped then, provide path from subGroupByValues
     for (const groupKey of groupByValues) {
@@ -1646,6 +1653,16 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ): string[] => {
     // if issue object is undefined return empty array
     if (!issueObject) return [];
+    // ORGDESK-PATCH(WG1) begin
+    // Grouped by a custom field: the item keeps the groups that the server put it in (FR-08.5).
+    if (groupByKey && isFieldKey(groupByKey))
+      return fieldGroupsHolding(
+        this.groupedIssueIds,
+        issueObject.id,
+        groupByKey === this.groupBy ? "group" : "sub",
+        emptyGroupOfKey(groupByKey)
+      );
+    // ORGDESK-PATCH(WG1) end
     // if value is not defined, return None value in array
     if (!value || isEmpty(value)) return ["None"];
     // if array return the array

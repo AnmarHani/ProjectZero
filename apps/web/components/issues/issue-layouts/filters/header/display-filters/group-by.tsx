@@ -18,6 +18,7 @@ import type { IIssueDisplayFilterOptions, TIssueGroupByOptions } from "@plane/ty
 import { useGroupByOptions } from "../../../utils";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
+import { OrgdeskFieldChoiceName, OrgdeskFieldChoices } from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -47,8 +48,10 @@ export const FilterGroupBy = observer(function FilterGroupBy(props: Props) {
       <MenuSubmenuTrigger
         label={t("common.group_by")}
         trailing={
-          selectedOption && (
+          selectedOption ? (
             <DisplayFilterCurrentValue>{t(selectedOption.titleTranslationKey)}</DisplayFilterCurrentValue>
+          ) : (
+            <OrgdeskFieldChoiceName value={selectedGroupBy} /> // ORGDESK-PATCH(WG1): or the custom field
           )
         }
       />
@@ -58,6 +61,16 @@ export const FilterGroupBy = observer(function FilterGroupBy(props: Props) {
             <MenuRadioItem key={groupBy.key ?? "none"} value={groupBy.key} label={t(groupBy.titleTranslationKey)} />
           ))}
         </MenuRadioGroup>
+        {/* ORGDESK-PATCH(WG1) begin */}
+        {groupByOptions.length > 0 && (
+          <OrgdeskFieldChoices
+            use="group"
+            value={selectedGroupBy}
+            onChange={(key) => handleUpdate(key as TIssueGroupByOptions)}
+            except={displayFilters?.layout === "kanban" ? selectedSubGroupBy : null}
+          />
+        )}
+        {/* ORGDESK-PATCH(WG1) end */}
       </MenuSubmenuContent>
     </MenuSubmenu>
   );

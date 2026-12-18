@@ -704,6 +704,19 @@ class BasePaginator:
             raise ParseError(detail="Invalid cursor parameter.")
 
         if not paginator:
+            # ORGDESK-PATCH(P7) begin
+            # A field that cannot group the list for this reader gives the list without that grouping, as a list
+            # grouped by nothing, and without its sub groups too when it is the group (FR-08.5).
+            kept = hooks.call(
+                "kept_item_groups",
+                group_by_field_name,
+                sub_group_by_field_name,
+                default=(group_by_field_name, sub_group_by_field_name),
+            )
+            if kept != (group_by_field_name, sub_group_by_field_name):
+                group_by_field_name, sub_group_by_field_name = kept
+                paginator_cls = GroupedOffsetPaginator if group_by_field_name else OffsetPaginator
+            # ORGDESK-PATCH(P7) end
             if group_by_field_name:
                 # Validate against the allowlist before the field name reaches
                 # F()/.values()/.order_by()/Window partition_by in the grouped

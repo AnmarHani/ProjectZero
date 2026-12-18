@@ -710,7 +710,7 @@ A multi-value field has several rows per item. A filter on one is an `EXISTS`, a
 
 - the value serializer;
 - the filter backend: a condition on a hidden field is rejected like an unknown field;
-- the two P7 hooks: sorting by a hidden field would rank people by salary without showing it, and grouping by it would print the values as headings, so both are rejected the same way;
+- the P7 hooks: sorting by a hidden field would rank people by salary without showing it, and grouping by it would print the values as headings, so both treat it as a field that does not exist: Plane's default order, and the list without that grouping (TK-210). The filter for one group of such a field is ignored;
 - the exporter and the card compiler;
 - the formula checker, the PDF report model and automation conditions, each with the access of the person they run for: the caller, the report's creator and the rule's author.
 
@@ -2359,7 +2359,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | P4 | `apps/api/plane/license/api/serializers/configuration.py` | Lines 15-21: never return a decrypted value; return `is_set` | FR-30.4, FR-31.6 | M1 | 1 |
 | P5 | `apps/api/plane/license/api/views/configuration.py` | Lines 47-53: an empty value for an encrypted key keeps the stored one; a change of `LLM_BASE_URL` or of the email server deletes the stored key or password | FR-30.4, FR-31.12 | M1 | 1 |
 | P6 | `apps/api/plane/utils/filters/__init__.py` | Line 8: export our backend subclass | FR-08.5, FR-10.1 | M2 | 1 |
-| P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py`, `apps/api/plane/utils/paginator.py` | One hook call in each of four functions; the hooks check field visibility and take group values from the caller. Plane's paginator later got an allowlist for `group_by`, which also lets through a column that the grouping hook added (TK-208) | FR-08.3, FR-08.5, FR-13.4 | M2 | 3 |
+| P7 | `apps/api/plane/utils/order_queryset.py`, `apps/api/plane/utils/grouper.py`, `apps/api/plane/utils/paginator.py`, `apps/api/plane/utils/issue_filters.py` | One hook call in each of four functions; the hooks check field visibility and take group values from the caller. Plane's paginator later got an allowlist for `group_by`, which also lets through a column that the grouping hook added (TK-208). A field that cannot group the list for the reader leaves that grouping out, and the legacy filters take one group of a field, for loading more of it (TK-210) | FR-08.3, FR-08.5, FR-13.4 | M2 | 4 |
 | P8 | `apps/api/plane/app/views/issue/relation.py`, `views/search/issue.py`, `views/workspace/base.py`, `apps/api/plane/app/serializers/issue.py`, `draft.py`, `intake.py` | Related items pass through `access.visible_issue_ids()` in three places: the base queryset of the relations list (`relation.py:140`), the hand-built `?expand=issue_relation` entries (`serializers/issue.py:886-936`), and the two relation serializers; unknown targets answer 404 | FR-04.13, FR-22 edge | M1 | 6 |
 | P12 | `apps/api/plane/app/serializers/base.py` | `?expand=issue_attachments` without the files of fields that the reader may not see | FR-08.3 | M2 | 1 |
 | W1 | `apps/web/app/routes/extended.ts` | Our routes | Designed extension point | M1 | 1 |
@@ -2417,6 +2417,7 @@ Everything not listed is untouched. New files are not patches, and neither are P
 | WX2 | `apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(detail)/header.tsx` | "Export" for a module's work items, as W29 | FR-28.5 | Built now | 1 |
 | WX3 | `apps/web/app/(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/views/(detail)/[viewId]/header.tsx` | "Export" for a project view, as W29 | FR-28.5 | Built now | 1 |
 | WX4 | `apps/web/app/(all)/[workspaceSlug]/(projects)/workspace-views/header.tsx` | "Export" for a workspace view, as W29 | FR-28.5 | Built now | 1 |
+| WG1 | `packages/types/src/view-props.ts`, `C/issues/issue-layouts/filters/header/display-filters/` (group-by, sub-group-by, order-by), `C/issues/issue-layouts/list/` (default, base-list-root), `C/issues/issue-layouts/kanban/` (default, swimlanes, base-kanban-root), `apps/web/store/issue/helpers/` (base-issues, issue-filter-helper) | Custom fields in Display's sort and group choices, their headings in lists and boards, the next page of one of their groups, and a saved view grouped by a field the reader may not see drawn without that grouping (TK-210) | FR-08.5 | M2 | 11 |
 | L2 | `apps/live/src/hocuspocus.ts` | Register our extension that asks the API again every 60 seconds whether each connection may still read its page, and applies the `read_only` value in the answer | FR-02.6, FR-03.6 | M1 | 1 |
 | L3 | `apps/live/tsdown.config.ts` | Copy the Arabic fonts of the PDF renderer next to the bundle (11.17) | FR-20.12 | M4, built now | 1 |
 
