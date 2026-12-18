@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
+import Link from "next/link";
+import { useParams } from "react-router";
 import useSWR from "swr";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
@@ -21,6 +23,7 @@ import type { DataTableColumn } from "@/components/common/data-table";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { templateService } from "@/orgdesk/services/template.service";
 import type { TTemplate, TTemplateKind, TTemplateOrigin } from "@/orgdesk/services/template.service";
+import { NewTemplateDialog } from "./new-template-dialog";
 import { UseTemplateDialog } from "./use-dialog";
 
 const ORIGINS: TTemplateOrigin[] = ["", "mine", "shared", "examples", "repeating"];
@@ -29,6 +32,9 @@ const KINDS: TTemplateKind[] = ["work_item", "cycle", "project"];
 /** The templates one may use, in tabs by where they come from (FR-24.5). */
 export function TemplatesList() {
   const { t } = useTranslation();
+  const { workspaceSlug = "" } = useParams();
+  const pageOf = (template: TTemplate) => `/${String(workspaceSlug)}/templates/${template.id}`;
+  const [isNew, setIsNew] = useState(false);
   const [origin, setOrigin] = useState<TTemplateOrigin>("");
   const [kind, setKind] = useState<TTemplateKind | "">("");
   const [words, setWords] = useState("");
@@ -104,9 +110,9 @@ export function TemplatesList() {
       content: t("od-templates:column.name"),
       tdRender: (template) => (
         <div className="flex min-w-48 flex-col gap-0.5 py-2 whitespace-normal">
-          <span className="text-body-sm-medium text-primary" dir="auto">
+          <Link href={pageOf(template)} className="text-body-sm-medium text-primary hover:underline" dir="auto">
             {template.name.label}
-          </span>
+          </Link>
           {template.description.label && (
             <span className="line-clamp-2 text-body-xs-regular text-secondary" dir="auto">
               {template.description.label}
@@ -189,6 +195,7 @@ export function TemplatesList() {
               }
             />
             <MenuContent side="bottom" align="end">
+              <MenuItem label={t("od-templates:open")} render={<Link href={pageOf(template)} />} />
               {template.version && (
                 <MenuItem
                   icon={<Icon icon={CopyOutline} />}
@@ -290,8 +297,16 @@ export function TemplatesList() {
             ]}
           />
         </div>
+        <Button
+          variant="primary"
+          size="md"
+          stretch="auto"
+          label={t("od-templates:new.action")}
+          onClick={() => setIsNew(true)}
+        />
       </div>
       {body()}
+      {isNew && <NewTemplateDialog onClose={() => setIsNew(false)} />}
       {using && <UseTemplateDialog template={using} onClose={() => setUsing(null)} onUsed={() => void mutate()} />}
       <ConfirmDialog
         isOpen={!!deleting}

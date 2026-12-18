@@ -76,7 +76,7 @@ function SaveDialog({ source, onClose }: Props) {
         actionItems: [
           {
             label: t("od-templates:save.open"),
-            onClick: () => router.push(`/${String(workspaceSlug)}/templates/`),
+            onClick: () => router.push(`/${String(workspaceSlug)}/templates/${saved.id}`),
             primary: true,
           },
         ],

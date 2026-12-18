@@ -66,7 +66,7 @@ export type TPayload = {
   cycles?: unknown[];
   modules?: unknown[];
   links?: unknown[];
-  project?: { kind?: "project" | "list" } & Record<string, unknown>;
+  project?: ({ kind?: "project" | "list" } & Record<string, unknown>) | null;
 };
 /** With what its published version holds; a draft only for whoever may change it. */
 export type TTemplateDetail = TTemplate & { payload: TPayload | null; draft?: TPayload | null; draft_rev?: number };
@@ -131,6 +131,37 @@ export type TRun = {
 };
 export const isWorking = (run: TRun) => run.state === "queued" || run.state === "running";
 
+/** What the editor may change. A draft is saved only over the revision it was read at, else `409 stale_draft`. */
+export type TTemplateChange = {
+  name?: { en: string; ar: string };
+  description?: { en: string; ar: string };
+  draft?: TPayload | null;
+  draft_rev?: number;
+};
+export type TVersion = {
+  number: number;
+  published_at: string;
+  published_by: { id: string; display_name: string } | null;
+  counts: TTemplate["counts"];
+  current: boolean;
+};
+/** What a date rule says in words, and what it gives for the sample, or why it cannot be read. */
+export type TRuleCheck = {
+  ok: boolean;
+  sentence: string | null;
+  canonical: string | null;
+  result: string | null;
+  errors: { code: string; message: string }[];
+};
+export type TRuleAsk = {
+  rule: string;
+  variables: { key: string; type: TVariableType; name?: { en: string; ar: string } }[];
+  items: number[];
+  cycles: { n: number; name?: string }[];
+  sample: { start?: string; values?: Record<string, unknown> };
+  wants?: "date" | "any";
+};
+
 class TemplateService extends OdApiService {
   /** With `project`, those shared with it or its department come first, and those that cannot be used there are left out. */
   list = (params: {
@@ -164,6 +195,23 @@ class TemplateService extends OdApiService {
       { headers: { "Idempotency-Key": key } }
     );
   runOf = (id: string) => this.call<TRun>("get", `/template-runs/${id}/`);
+  create = (body: { kind: TTemplateKind; name: { en: string; ar: string } }) =>
+    this.call<TTemplateDetail>("post", "/templates/", body);
+  change = (id: string, body: TTemplateChange) => this.call<TTemplateDetail>("patch", `/templates/${id}/`, body);
+  /** `400 template_has_problems` lists each problem with where it is; `409 nothing_to_publish` without a draft. */
+  publish = (id: string) =>
+    this.call<{ version: { number: number; published_at: string } }>("post", `/templates/${id}/publish/`);
+  versions = (id: string) => this.call<{ results: TVersion[] }>("get", `/templates/${id}/versions/`);
+  readVersion = (id: string, number: number) =>
+    this.call<TTemplateDetail>("get", `/templates/${id}/?version=${number}`);
+  /** The version becomes the draft, over the draft of `draftRev` if one is given. */
+  restore = (id: string, number: number, draftRev?: number) =>
+    this.call<TTemplateDetail>(
+      "post",
+      `/templates/${id}/versions/${number}/restore/`,
+      draftRev === undefined ? {} : { draft_rev: draftRev }
+    );
+  checkRule = (body: TRuleAsk) => this.call<TRuleCheck>("post", "/templates/rules/check/", body);
   /** What a date rule gives for a start date, as `YYYY-MM-DD`, or null. */
   dateOf = (rule: string, start: string | null) =>
     this.call<{ result: string | null }>("post", "/templates/rules/check/", {
