@@ -1176,6 +1176,8 @@ A timeline is cut by Django into pages of N columns by M rows; each page repeats
 
 ### 11.5 Working time, scheduled work, automation, notifications
 
+**A person's day (FR-29.4, TK-405).** A person who never chose a time zone has the organization's: a new account gets it at its first sign-in, by any method, and changes it in the profile, which offers the device's zone when that is another one. "Today" on the server (time targets, overdue counts, summaries and their periods, `ai.dates.today()`) is the day in the person's own zone, through `core.zones`; a job about nobody uses the organization's. Plane's overdue marks on screen use the same day (patch W36). *As built:* the migration `od_core.0007` moves everybody still on UTC to the organization's zone, and a change of the organization's zone moves everybody who was on the old one. People who chose UTC, or the old zone, on purpose cannot be told apart from the others and move too; they set it back in the profile.
+
 **Working time.** `core.calendar.add_working_time(start, minutes, calendar)` and `working_minutes_between(a, b, calendar)` are the only two functions that know about hours, holidays and time zones. A department uses its own calendar or the organization's.
 
 **Time targets (FR-15).** When a request becomes Open, the engine creates the response and resolution targets from the type version and priority and computes `due_at` and `warn_at` (80%). Entering Waiting for requester stores the remaining minutes and clears `due_at`; leaving it recomputes from now. A priority change recomputes from the original start. Reopening continues the resolution target. Time in approval is read from the steps' `activated_at` and `completed_at`.
