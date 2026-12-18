@@ -65,6 +65,7 @@ PARAMETERS = {
     "card_id": "card",
     "template_id": "template",
     "version": "template_version",
+    "run_id": "template_run",
     "project_identifier": "identifier",
     "issue_identifier": "number",
 }

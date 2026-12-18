@@ -13,9 +13,12 @@ from orgdesk.org.access import usage
 from orgdesk.org.models import Folder, ProjectPlace
 from orgdesk.proj.template_models import Template, TemplateVersion
 from orgdesk.tests.desk import caller, refusal
-from orgdesk.tests.give import ORG, give
+from orgdesk.tests.give import ORG, give, take
 from orgdesk.core.permissions import PROJECT_READ
-from plane.db.models import Issue, Label, Profile, Project, State
+from orgdesk.core.job_models import Job
+from orgdesk.proj.template_models import MadeFrom, TemplateRun
+from orgdesk.proj.tpl import runs
+from plane.db.models import Cycle, CycleIssue, Issue, IssueAssignee, IssueRelation, Label, Profile, Project, State
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db, pytest.mark.fr("FR-24")]
 
@@ -780,3 +783,152 @@ def test_a_project_template_plans_the_new_project_and_who_joins_it(org):
         403,
         "cannot_create_here",
     )
+
+
+def used(org, template, rows, person="Sara", key="first", project=None, **more):
+    body = {"target": {"project": str((project or org.intranet).id)}, "rows": rows, **more}
+    return org.call[person]("POST", f"templates/{template['id']}/runs/", body, **{"Idempotency-Key": key})
+
+
+def test_using_a_template_makes_its_work_items_once(org):
+    template = published(org)
+    found = used(org, template, [maya(org)])
+    assert found.status_code == 201, found.json()
+    run = found.json()
+    assert (run["state"], run["total"], run["done"], run["failed"], run["can_undo"]) == ("done", 1, 1, 0, True)
+    assert run["template"] == {"id": template["id"], "label": "Onboarding"} and run["version"] == 1
+    [row] = run["instances"]
+    assert row["state"] == "done" and row["error"] is None and row["label"] == "Onboard Maya"
+    top = Issue.issue_objects.get(id=row["root"]["id"])
+    assert row["root"] == {
+        "kind": "work_item",
+        "id": str(top.id),
+        "ref": f"INTRA-{top.sequence_id}",
+        "name": "Onboard Maya",
+        "project_id": str(org.intranet.id),
+    }
+    items = {issue.name: issue for issue in Issue.issue_objects.filter(project=org.intranet)}
+    assert set(items) == {"Onboard Maya", "Order a laptop", "Walk Maya through"}
+    laptop, walk = items["Order a laptop"], items["Walk Maya through"]
+    assert laptop.parent_id == walk.parent_id == top.id
+    assert (str(top.start_date), str(top.target_date), str(laptop.target_date)) == (
+        "2027-01-12",
+        "2027-02-19",
+        "2027-01-12",
+    )
+    assert list(IssueAssignee.objects.filter(issue=walk).values_list("assignee_id", flat=True)) == [org.Lina.id]
+    assert top.created_by_id == org.Sara.id
+    # Finish-to-start: the walk-through is blocked by the laptop.
+    relation = IssueRelation.objects.get(project=org.intranet)
+    assert (relation.issue_id, relation.related_issue_id, relation.relation_type) == (walk.id, laptop.id, "blocked_by")
+    trace = MadeFrom.objects.filter(issue__in=items.values())
+    assert trace.count() == 3 and trace.get(top=True).issue_id == top.id
+    assert {(one.template_id, one.version_number, one.made_by_id) for one in trace} == {
+        (uuid.UUID(template["id"]), 1, org.Sara.id)
+    }
+    # The same key again answers with the same run and makes nothing more.
+    again = used(org, template, [maya(org, employee="Sami")])
+    assert again.status_code == 201 and again.json()["id"] == run["id"]
+    assert Issue.issue_objects.filter(project=org.intranet).count() == 3
+    entry = AuditEntry.objects.get(action="template.run")
+    assert entry.after == {"version": 1, "project_id": str(org.intranet.id), "count": 1}
+    assert Template.objects.get(id=template["id"]).uses == 1
+    # A run is its creator's alone.
+    assert [one["id"] for one in org.call["Sara"]("GET", "template-runs/").json()["results"]] == [run["id"]]
+    assert org.call["Sara"]("GET", f"template-runs/{run['id']}/").json() == run
+    assert org.call["Lina"]("GET", "template-runs/").json()["results"] == []
+    assert status(org, "Lina", "GET", f"template-runs/{run['id']}/") == 404
+
+
+def test_rows_with_problems_make_nothing(org):
+    template = published(org)
+    found = used(org, template, [maya(org), {"values": {"first_day": "soon"}}])
+    assert refusal(found) == (422, "rows_have_problems")
+    [row] = found.json()["details"]["rows"]
+    assert row["position"] == 1
+    assert {problem["code"] for problem in row["problems"]} == {"needs_answer", "wrong_answer"}
+    assert not TemplateRun.objects.exists() and not Issue.issue_objects.filter(project=org.intranet).exists()
+    # Only a published version is made, never the draft.
+    assert refusal(used(org, template, [maya(org)], key="draft", version="draft")) == (422, "invalid_template")
+
+
+def test_many_rows_are_made_by_a_job_and_a_row_that_fails_fails_alone(org):
+    template = published(org)
+    dana = give(org.Dana, "member", {"project": org.intranet.id})
+    rows = [maya(org, buddy=str(org.Dana.id)), maya(org, employee="Sami")]
+    found = used(org, template, rows)
+    assert found.status_code == 202, found.json()
+    run = found.json()
+    assert run["state"] == "queued" and [row["state"] for row in run["instances"]] == ["queued", "queued"]
+    assert Job.objects.filter(kind="templates.run", payload={"run_id": run["id"]}).exists()
+    # Dana leaves the project before the job makes the rows.
+    take(dana)
+    assert runs.execute(run["id"]) is True
+    run = org.call["Sara"]("GET", f"template-runs/{run['id']}/").json()
+    assert (run["state"], run["done"], run["failed"]) == ("partly", 1, 1)
+    first, second = run["instances"]
+    assert first["state"] == "failed" and first["root"] is None
+    assert (first["error"]["code"], first["error"]["at"]) == ("not_assignable", "var:buddy")
+    assert first["error"]["message"].startswith("The person chosen for Buddy is not a member of this project")
+    assert second["state"] == "done" and second["root"]["name"] == "Onboard Sami"
+    assert set(Issue.issue_objects.filter(project=org.intranet).values_list("name", flat=True)) == {
+        "Onboard Sami",
+        "Order a laptop",
+        "Walk Sami through",
+    }
+
+
+def test_two_runs_of_one_person_at_a_time(org):
+    template = published(org)
+    rows = [maya(org), maya(org)]
+    assert used(org, template, rows, key="one").status_code == 202
+    assert used(org, template, rows, key="two").status_code == 202
+    assert refusal(used(org, template, rows, key="three")) == (409, "run_in_progress")
+    # Somebody else may still use it.
+    assert used(org, template, [maya(org)], person="Lina", key="one").status_code == 201
+
+
+def test_a_cycle_template_makes_its_cycle_with_its_work_items_in_it(org):
+    template = made(org, "Omar", new("cycle", "Sprint"))
+    draft = template["draft"] | {
+        "variables": [{"key": "goal", "type": "text", "name": {"en": "Goal"}}],
+        "cycles": [{"n": 1, "name": "Sprint: {{goal}}", "start": "START", "end": "START + 13"}],
+        "items": [
+            {"n": 1, "title": "Plan {{goal}}", "cycle": 1, "due": "{{cycle1.start}} + 1", "labels": [{"name": "Plan"}]}
+        ],
+    }
+    template = drafted(org, "Omar", template, draft)
+    assert org.call["Omar"]("POST", f"templates/{template['id']}/publish/").status_code == 201
+    rows = [{"start": "2027-01-03", "values": {"goal": "Search"}}]
+    found = used(org, template, rows, person="Omar", create_labels=True)
+    assert found.status_code == 201, found.json()
+    [row] = found.json()["instances"]
+    assert row["state"] == "done", row
+    cycle = Cycle.objects.get(project=org.intranet)
+    assert row["root"] == {
+        "kind": "cycle",
+        "id": str(cycle.id),
+        "ref": None,
+        "name": "Sprint: Search",
+        "project_id": str(org.intranet.id),
+    }
+    assert (cycle.start_date.date().isoformat(), cycle.end_date.date().isoformat()) == ("2027-01-03", "2027-01-16")
+    item = Issue.issue_objects.get(project=org.intranet)
+    assert item.name == "Plan Search" and str(item.target_date) == "2027-01-04"
+    assert CycleIssue.objects.filter(cycle=cycle, issue=item).exists()
+    assert list(Label.objects.filter(project=org.intranet).values_list("name", flat=True)) == ["Plan"]
+    assert MadeFrom.objects.get(cycle=cycle).top is True
+    # A second sprint over the same days is a problem of its row.
+    again = used(org, template, rows, person="Omar", key="again")
+    assert refusal(again) == (422, "rows_have_problems")
+    assert again.json()["details"]["rows"][0]["problems"][0]["code"] == "cycle_overlaps"
+
+
+def test_projects_are_not_made_from_a_template_yet(org):
+    template = made(org, "Huda", new("project", "Office move"))
+    draft = template["draft"] | {"items": [{"n": 1, "title": "Pack"}]}
+    template = drafted(org, "Huda", template, draft)
+    org.call["Huda"]("POST", f"templates/{template['id']}/publish/")
+    body = {"target": {"folder": str(org.support.id)}, "rows": [{"project": {"identifier": "MOVE"}}]}
+    found = org.call["Huda"]("POST", f"templates/{template['id']}/runs/", body, **{"Idempotency-Key": "k"})
+    assert refusal(found) == (409, "not_available_yet")

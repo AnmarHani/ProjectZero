@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import partial
 from types import SimpleNamespace
 
@@ -27,7 +27,7 @@ from orgdesk.org.models import (
     Team,
     TeamMember,
 )
-from orgdesk.proj.template_models import Template, TemplatePlace, TemplateVersion
+from orgdesk.proj.template_models import Template, TemplateInstance, TemplatePlace, TemplateRun, TemplateVersion
 from orgdesk.req import queues, service, types
 from orgdesk.req.models import Assignment
 from orgdesk.req.service import comments, lifecycle
@@ -96,6 +96,7 @@ def build_canary():
     canary.ids["q"] = _queue(canary, owner)
     dashboards = _dashboards(canary)
     templates = _templates(canary)
+    template_run = _template_run(canary, templates[0])
     request_type = _request_type(canary)
     sent, draft, of_resolver = _requests(canary, request_type)
     waiting = _waiting(canary)
@@ -116,6 +117,7 @@ def build_canary():
         (ids.dashboard, ids.card), (ids.dashboard_shared, ids.card_shared) = dashboards
         ids.template, ids.template_shared, ids.template_in_project = templates
         ids.template_version = "1"
+        ids.template_run = template_run
     return canary
 
 
@@ -205,6 +207,32 @@ def _templates(canary):
             TemplatePlace.objects.create(template=template, place_type="project", project=project)
         made.append(str(template.id))
     return made
+
+
+def _template_run(canary, template_id):
+    """A run of the author of project A, with what was typed for its row and the row's label. It is theirs alone."""
+    author = canary.people["member"]
+    with changes.automatic():
+        run = TemplateRun.objects.create(
+            template_id=template_id,
+            template_name_en=canary.mark("template_run", "template name"),
+            kind="work_item",
+            created_by=author,
+            project=canary.project_a,
+            state=TemplateRun.State.FAILED,
+            total=1,
+            failed=1,
+        )
+        TemplateInstance.objects.create(
+            run=run,
+            position=0,
+            start_on=date(2027, 1, 4),
+            values={"who": canary.mark("template_run", "value")},
+            label=canary.mark("template_run", "row label"),
+            state=TemplateInstance.State.FAILED,
+            error={"code": "creator_cannot", "at": "", "message": canary.mark("template_run", "error")},
+        )
+    return str(run.id)
 
 
 def _fields(canary):

@@ -50,6 +50,8 @@ ALLOW = {
     "template_shared_draft": {"member"},
     "template_in_project": {"member", "viewer", "member_of_both_projects", "project_manager"},
     "template_in_project_draft": {"member", "project_manager"},
+    # A run and its rows are its creator's alone (FR-24.52).
+    "template_run": {"member"},
 }
 
 _ALL_TEAMS = {"department_a: department", "department_b: department", "team_a: team", "team_b: team"}
