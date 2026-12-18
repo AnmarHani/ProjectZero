@@ -1,6 +1,6 @@
 ---
 title: Create a team
-words: team, teams, group, groups, committee, members, member, people, set
+words: team, teams, group, groups, committee, approver, approvers, members, member, people, set, new
 page: /{workspace}/settings/departments
 permission: org.groups.manage
 ---

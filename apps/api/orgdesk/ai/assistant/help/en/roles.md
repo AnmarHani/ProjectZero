@@ -1,6 +1,6 @@
 ---
 title: Roles
-words: role, roles, permission, permissions, rights, allowed, allow, level, levels, admin, administrator, viewer, editor, custom
+words: role, roles, permission, permissions, rights, allowed, allow, level, levels, admin, administrator, viewer, editor, custom, create, new
 page: /{workspace}/settings/roles
 permission: org.roles.manage
 ---

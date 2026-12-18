@@ -1,6 +1,6 @@
 ---
 title: Invite people
-words: invite, invitation, invitations, people, person, user, users, member, members, colleague, colleagues, employee, employees, staff, account, accounts, join, onboard, csv, import
+words: invite, invitation, invitations, add, new, people, person, user, users, member, members, colleague, colleagues, employee, employees, staff, account, accounts, join, onboard, csv, import
 page: /{workspace}/settings/members
 permission: org.people.manage
 ---

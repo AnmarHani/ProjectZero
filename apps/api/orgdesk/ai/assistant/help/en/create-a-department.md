@@ -1,6 +1,6 @@
 ---
 title: Create a department
-words: department, departments, division, divisions, unit, units, section, organization, organisation, structure, chart, code, belong
+words: department, departments, add, new, division, divisions, unit, units, section, organization, organisation, structure, chart, code, belong
 page: /{workspace}/settings/departments
 permission: org.departments.manage
 ---

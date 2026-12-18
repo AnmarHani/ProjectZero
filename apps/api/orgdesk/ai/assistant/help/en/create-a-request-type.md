@@ -1,6 +1,6 @@
 ---
 title: Create a request type
-words: type, types, form, forms, builder, question, questions, step, steps, publish, design, service, catalog, catalogue
+words: type, types, form, forms, build, builder, approval, question, questions, step, steps, publish, design, service, catalog, catalogue
 ---
 
 1. In the sidebar, open the three dots of the department and choose **Request types**.
