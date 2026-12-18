@@ -12,7 +12,7 @@ from django.test import Client
 from django.utils import timezone
 
 from orgdesk.core.audit_models import AuditEntry
-from orgdesk.core.mail_models import Email
+from orgdesk.core.job_models import Job
 from orgdesk.org import changes, departments, invitations, team_joins, teams
 from orgdesk.org.models import Invitation, Provider, TeamJoin, TeamLink
 from orgdesk.tests.desk import caller, refusal
@@ -193,7 +193,8 @@ class TestJoiningByTheLink:
         invitation = Invitation.objects.get(invite__email="sara@example.org")
         assert invitation.preset["teams"] == [str(org.networks.id)]
         assert invitations.may_register("sara@example.org", sso=True)
-        assert Email.objects.filter(recipient="sara@example.org", kind="invitation").exists()
+        queued = Job.objects.filter(kind="core.email", payload__to="sara@example.org", payload__kind="invitation")
+        assert queued.exists(), "mailed to her"
         assert Notification.objects.filter(receiver=org.Adam, title="sara@example.org was invited to join a team")
 
         # Next time Google brings her in, and the invitation puts her in the team.
@@ -237,7 +238,7 @@ class TestAsking:
         assert set(Notification.objects.values_list("receiver__display_name", flat=True)) == {"Mona"}
         join = TeamJoin.objects.get()
         address = f"teams/{org.networks.id}/join-requests/{join.id}/"
-        assert caller(org.Omar)("POST", f"{address}approve/").status_code == 404
+        assert refusal(caller(org.Omar)("POST", f"{address}approve/")) == (403, "forbidden"), "a member, no lead"
         assert caller(org.Mona)("POST", f"{address}approve/").status_code == 200
         assert members(org.networks) == {"Omar", "Lina"}
 
