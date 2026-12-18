@@ -13,6 +13,8 @@
     "upload": "Upload",
     "replace": "Replace",
     "remove": "Remove: {image}",
+    "move_up": "Move link up: {title}",
+    "move_down": "Move link down: {title}",
     "about": "PNG, JPEG, WebP or SVG, 1 MB at most. Without a logo, the product name is shown."
   },
   "primary_color": "Main colour",

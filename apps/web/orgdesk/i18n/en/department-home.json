@@ -1,0 +1,45 @@
+{
+  "edit": "Edit page",
+  "save": "Save changes",
+  "saved": "The home page is saved.",
+  "not_saved": "The home page was not saved.",
+  "not_loaded": "The home page could not be loaded.",
+  "about": {
+    "title": "About",
+    "en": "About, in English",
+    "ar": "About, in Arabic",
+    "help": "Plain text, up to 1,000 characters in each language. People read the one in their language."
+  },
+  "links": {
+    "title": "Quick links",
+    "about": "Up to 12 links that start with https://. They open in a new tab."
+  },
+  "pins": {
+    "title": "Pinned docs",
+    "about": "Up to 12 pages of this department's projects and lists. Each person sees only the pages they may open.",
+    "add": "Pin a doc",
+    "search": "Search pages",
+    "nothing_found": "No page matches \"{query}\".",
+    "no_pages": "There is no page here that you can pin.",
+    "full": "A department has at most 12 pinned docs.",
+    "private": "Only you can open this page",
+    "changed": "Changed {date}",
+    "remove": "Unpin {name}",
+    "move_up": "Move up: {name}",
+    "move_down": "Move down: {name}",
+    "untitled": "Untitled"
+  },
+  "ask": {
+    "title": "What you can ask for"
+  },
+  "places": {
+    "title": "Projects and lists"
+  },
+  "empty": {
+    "manager": "Give people one place to start: add a short description, the links they need and the docs to read first.",
+    "add_about": "Add a description",
+    "add_links": "Add links",
+    "add_pins": "Pin docs",
+    "anyone": "Nothing here yet."
+  }
+}

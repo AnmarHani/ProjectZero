@@ -24,6 +24,7 @@
   "navigation": {
     "about": "Choose which of your own pages the sidebar shows, and drag to change the order. Only your own sidebar changes.",
     "nothing_here": "Nothing here yet",
+    "contents_of": "What is in {name}",
     "all_projects": "All projects",
     "all_work_items": "All work items",
     "more_projects": "More projects",

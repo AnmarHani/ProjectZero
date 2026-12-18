@@ -65,6 +65,6 @@ The three tables of 11.18 with their migration, `org/department_home.py` (read f
 
 ## TK-437: Department home, the page and the sidebar (after TK-436)
 
-`apps/web/orgdesk/departments/home/` with the route `/:slug/departments/:code` in `app/(orgdesk)/routes.ts`; the department row in our sidebar opens it by its name; the sections and editing of `design-ui.md` 8.35.
+`apps/web/orgdesk/departments/home/` with the route `/:slug/departments/:code` in `app/(orgdesk)/routes.ts`; the department row in our sidebar opens it by its name; the sections and editing of `design-ui.md` 8.35. The texts are in the `department-home` catalogue.
 
 - **Done when:** the type check passes; by hand: a member, a requester and a manager each see what 11.18 says; editing saves; Arabic mirrors; a phone width works.
