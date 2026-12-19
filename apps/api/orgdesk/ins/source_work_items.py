@@ -199,6 +199,25 @@ def _parse_uuids(raw, *, many):
         return None
 
 
+def format_rows(qs, _viewer_id):
+    """Drill-down row shape for work items (TK-303)."""
+    items = list(qs.select_related("project").prefetch_related("issue_assignee"))
+    return [
+        {
+            "id": item.id,
+            "name": item.name,
+            "sequence_id": item.sequence_id,
+            "project_id": item.project_id,
+            "project_identifier": item.project.identifier,
+            "state_id": item.state_id,
+            "priority": item.priority,
+            "assignee_ids": [row.assignee_id for row in item.issue_assignee.all() if row.deleted_at is None],
+            "target_date": item.target_date,
+        }
+        for item in items
+    ]
+
+
 sources.register(
     "work_items",
     groups=GROUPS,
@@ -210,4 +229,6 @@ sources.register(
     outer_ref="pk",
     custom_fields=True,
     count_label_key="dashboards.count.work_items",
+    format_rows=format_rows,
+    order_by=("-created_at", "pk"),
 )

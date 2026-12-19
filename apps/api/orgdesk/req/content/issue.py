@@ -8,6 +8,11 @@ import time
 from plane.db.models import Issue, IssueActivity
 
 
+def of(requests_qs):
+    """The work items of `requests_qs`, a queryset that already came through `visible_to`."""
+    return Issue.objects.filter(pk__in=requests_qs.order_by().values("pk"))
+
+
 def create(queue, item_type, title, actor):
     """A work item in the queue of a department, in the state of a draft. Plane gives it the next number."""
     item = Issue(project=queue, type=item_type.issue_type, name=title)

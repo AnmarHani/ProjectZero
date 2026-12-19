@@ -195,6 +195,13 @@ def filter_group(items_qs, plan, group):
 _BAD_GROUP = object()
 
 
+def filter_empty(items_qs, plan):
+    """Narrow `items_qs` to rows without a value for the first measure."""
+    if not plan.measures or plan.measures[0].fn == "count":
+        return items_qs.none()
+    return items_qs.annotate(_m0=plan.measures[0].expression).filter(_m0__isnull=True)
+
+
 def _parse_group_value(raw, key_type):
     try:
         if key_type == "uuid":
@@ -223,7 +230,8 @@ def _load_visible(checked_spec, source, viewer_id):
         return {}
     if not source.custom_fields:
         raise CardProblem("bad_spec")
-    return field_access.visible_everywhere(viewer_id)
+    loader = source.visible_fields or field_access.visible_everywhere
+    return loader(viewer_id)
 
 
 def _custom_field(key, visible):

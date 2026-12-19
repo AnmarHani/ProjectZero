@@ -192,3 +192,32 @@ def test_the_canary_dashboard_card_counts_only_what_each_person_may_open(calls, 
     for person in ("member", "member_of_another_project"):
         ok = [json.loads(answers[person, call].body) for call in card_calls if answers[person, call].status == 200]
         assert ok and all(body["error"] is None and body["total"]["count"] >= 0 for body in ok)
+
+
+@pytest.mark.fr("FR-20.7", "FR-20.10")
+def test_the_canary_request_card_counts_only_what_each_person_may_open(calls, answers):
+    """Every persona previews the canary request card; drafts are excluded and each sees only their own rows."""
+    preview_route = "POST api/od/dashboards/preview/"
+    req_calls = [
+        call for call in calls if call.name == preview_route and json.loads(call.body)["spec"]["source"] == "requests"
+    ]
+    assert req_calls
+    expected_counts = {
+        "requester": 2,
+        "resolver": 2,
+        "approver": 1,
+        "department_manager": 3,
+        "manager_who_approves": 3,
+    }
+    for person in {p for p, _ in answers}:
+        if person in ("anonymous", "deactivated_person"):
+            continue
+        want = expected_counts.get(person, 0)
+        for call in req_calls:
+            ans = answers[person, call]
+            assert ans.status == 200, (person, call.body)
+            body = json.loads(ans.body)
+            assert body["error"] is None, (person, body)
+            assert body["total"]["count"] == want, (person, call.body, body["total"])
+            if want == 0:
+                assert body["groups"] == [], (person, body["groups"])

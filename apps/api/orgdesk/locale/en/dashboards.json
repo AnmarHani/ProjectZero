@@ -32,11 +32,18 @@
   "state_group.completed": "Completed",
   "state_group.cancelled": "Cancelled",
   "count.work_items": "Number of work items",
+  "count.requests": "Number of requests",
   "fn.sum": "Total of {field}",
   "fn.avg": "Average of {field}",
   "fn.median": "Median of {field}",
   "fn.min": "Lowest {field}",
   "fn.max": "Highest {field}",
   "measure.time_to_complete_hours": "time to complete (hours)",
-  "measure.age_days": "age (days)"
+  "measure.age_days": "age (days)",
+  "measure.time_to_resolve_hours": "time to resolve (hours)",
+  "measure.time_to_open_hours": "time in approval (hours)",
+  "csv.group": "Group",
+  "csv.combined": "Combined",
+  "csv.empty": "Without a value",
+  "csv.total": "Total"
 }

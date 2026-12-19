@@ -32,11 +32,18 @@
   "state_group.completed": "مكتمل",
   "state_group.cancelled": "ملغى",
   "count.work_items": "عدد عناصر العمل",
+  "count.requests": "عدد الطلبات",
   "fn.sum": "مجموع {field}",
   "fn.avg": "متوسط {field}",
   "fn.median": "وسيط {field}",
   "fn.min": "أدنى {field}",
   "fn.max": "أعلى {field}",
   "measure.time_to_complete_hours": "مدة الإنجاز (بالساعات)",
-  "measure.age_days": "العمر (بالأيام)"
+  "measure.age_days": "العمر (بالأيام)",
+  "measure.time_to_resolve_hours": "مدة الحل (بالساعات)",
+  "measure.time_to_open_hours": "مدة الموافقة (بالساعات)",
+  "csv.group": "المجموعة",
+  "csv.combined": "الناتج المجمّع",
+  "csv.empty": "بلا قيمة",
+  "csv.total": "الإجمالي"
 }

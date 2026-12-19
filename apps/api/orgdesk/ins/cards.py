@@ -49,7 +49,7 @@ def compute(kind, card_spec, viewer_id, *filter_trees):
         return _error_result(now, kind, problem.code, locale, scope_notice=notice)
 
 
-def items_queryset(kind, card_spec, viewer_id, *trees, group=None):
+def items_queryset(kind, card_spec, viewer_id, *trees, group=None, empty=False):
     """The exact scoped rows behind a card (or one clicked group of it), for drill-down (TK-303)."""
     now = timezone.now()
     locale = _locale_for(viewer_id)
@@ -65,7 +65,8 @@ def items_queryset(kind, card_spec, viewer_id, *trees, group=None):
     except (KeyError, compile.CardProblem) as problem:
         code = problem.code if isinstance(problem, compile.CardProblem) else "bad_spec"
         raise Invalid(code, message_key=f"dashboards.card_error.{code}") from None
-    return compile.filter_group(items_qs, plan, group)
+    grouped = compile.filter_group(items_qs, plan, group)
+    return compile.filter_empty(grouped, plan) if empty else grouped
 
 
 def _check_spec(kind, card_spec):

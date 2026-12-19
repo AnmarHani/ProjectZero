@@ -71,6 +71,7 @@ def test_the_web_can_call_our_addresses():
         "api/od/branding/files/favicon",
         "api/od/branding/files/logo_dark",
         "api/od/branding/files/logo_light",
+        "api/od/dashboards/<uuid:dashboard_id>/cards/<uuid:card_id>/data.csv",
         "api/od/health/live",
         "api/od/health/ready",
     }

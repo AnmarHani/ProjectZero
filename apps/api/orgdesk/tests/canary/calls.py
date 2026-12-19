@@ -167,6 +167,7 @@ QUERIES = {
     "api/od/templates/from/": ["preview=1"],
     "api/od/template-schedules/": ["project={project}"],
     "api/od/audit/export/": _AUDIT,
+    "cards/<uuid:card_id>/data.csv": ['filters={{"customproperty_{limited_field}__icontains":"CANARY"}}'],
 }
 _EXPORT_COLUMNS = [
     "state",
@@ -283,6 +284,9 @@ BODIES = {
         {"filters": {}},
         {"filters": {"customproperty_{limited_field}__icontains": "CANARY"}},
     ],
+    "POST api/od/dashboards/<uuid:dashboard_id>/cards/<uuid:card_id>/items/": [
+        {"filters": {}, "group": None, "cursor": 0, "per_page": 50},
+    ],
     "POST api/od/dashboards/preview/": [
         {
             "kind": "bar",
@@ -309,6 +313,21 @@ BODIES = {
                 "source": "work_items",
                 "measures": [{"fn": "sum", "key": "customproperty_{limited_field}"}],
             },
+            "filters": {},
+        },
+        {
+            "kind": "bar",
+            "spec": {"source": "requests", "measures": [{"fn": "count"}], "group_by": {"key": "department"}},
+            "filters": {},
+        },
+        {
+            "kind": "bar",
+            "spec": {"source": "requests", "measures": [{"fn": "count"}], "group_by": {"key": "type"}},
+            "filters": {},
+        },
+        {
+            "kind": "number",
+            "spec": {"source": "requests", "measures": [{"fn": "avg", "key": "time_to_resolve_hours"}]},
             "filters": {},
         },
     ],
@@ -408,6 +427,10 @@ COUNT_ROUTES = {
     ("approver", "GET api/od/me/approvals/"): _IS_ASKED,
     ("approver", "GET api/od/me/work-tabs/"): _IS_ASKED,
     ("approver", "POST api/od/approvals/<uuid:assignment_id>/decide/"): _IS_ASKED,
+    **{
+        (person, "POST api/od/dashboards/preview/"): "Counts only requests this person may open (FR-20.10)"
+        for person in ("requester", "resolver", "department_manager", "approver", "manager_who_approves")
+    },
     ("*", "GET api/workspaces/<str:slug>/project-identifiers/"): "Two projects cannot have the same identifier",
     ("*", "GET api/assets/v2/static/<uuid:asset_id>/"): _FILE_ID,
     ("*", "GET api/assets/v2/workspaces/<str:slug>/<uuid:asset_id>/"): _FILE_ID,
