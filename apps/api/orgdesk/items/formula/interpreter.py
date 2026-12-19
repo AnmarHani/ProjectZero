@@ -10,7 +10,7 @@ result, so that a broken formula shows no value and says why rather than showing
 
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta, tzinfo
-from decimal import Context, Decimal, DivisionByZero, InvalidOperation, Overflow, localcontext
+from decimal import ROUND_HALF_UP, Context, Decimal, DivisionByZero, InvalidOperation, Overflow, localcontext
 
 from orgdesk.items import money
 from orgdesk.items.formula import kinds
@@ -110,7 +110,7 @@ def _finish(value, node_type, type_, env):
         places = money.decimals(type_.currency) if type_.kind == kinds.MONEY else NUMBER_PLACES
         if abs(value) >= MAX_NUMBER:
             return Blank(OUT_OF_RANGE)
-        return value.quantize(Decimal(1).scaleb(-places))
+        return value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
     if env.dialect == TEMPLATE and isinstance(value, date) and not FIRST_YEAR <= value.year <= LAST_YEAR:
         # A rule that lands decades away is almost always a slip, such as `+ 80 years` for `+ 80 days`.
         return Blank(OUTSIDE_YEARS)

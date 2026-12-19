@@ -10,7 +10,7 @@ it reads is empty, and a short error code otherwise. The code is stored beside t
 
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from orgdesk.items.formula import kinds
 
@@ -116,7 +116,7 @@ def as_text(value, type_, tz):
     if isinstance(value, Decimal):
         if type_.kind == kinds.MONEY:
             places = money.decimals(type_.currency)
-            return f"{value.quantize(Decimal(1).scaleb(-places)):f} {type_.currency}"
+            return f"{value.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP):f} {type_.currency}"
         return _plain(value)
     if isinstance(value, datetime):
         return value.astimezone(tz).strftime("%Y-%m-%d %H:%M")

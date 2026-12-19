@@ -8,6 +8,9 @@ from orgdesk.core.errors import NotFound
 from orgdesk.core.views import OdAPIView
 from orgdesk.items import field_access, fields, formulas
 from orgdesk.items.field_models import Field
+from orgdesk.items.formula import kinds
+from orgdesk.items.formula.functions import FUNCTIONS
+from orgdesk.items.formula.problems import FIELD
 from orgdesk.org.views.grants import Place
 
 
@@ -50,3 +53,35 @@ class CheckFormulaView(OdAPIView):
             if result is not None:
                 answer["sample_result"] = formulas.as_json(result, str(checked.type), locale)
         return Response(answer)
+
+
+class FormulaFunctionsView(OdAPIView):
+    """`GET /api/od/formulas/functions/`: the functions and built-in inputs the formula editor offers."""
+
+    access_rule = "signed_in"
+
+    def get(self, request):
+        locale = i18n.current_locale()
+        texts = i18n.catalogue(locale, "formulas")
+        return Response(
+            {
+                "functions": [
+                    {
+                        "name": name,
+                        "signature": texts[f"fn.{name}.signature"],
+                        "help": texts[f"fn.{name}.help"],
+                        "example": texts[f"fn.{name}.example"],
+                    }
+                    for name, spec in FUNCTIONS.items()
+                    if FIELD in spec.dialects
+                ],
+                "built_ins": [
+                    {
+                        "key": key,
+                        "name": texts[f"input.{key}"],
+                        "type": str(builtin.type),
+                    }
+                    for key, builtin in kinds.BUILTINS.items()
+                ],
+            }
+        )

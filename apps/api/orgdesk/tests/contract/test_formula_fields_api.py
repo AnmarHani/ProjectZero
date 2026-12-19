@@ -255,7 +255,7 @@ class TestCalculate:
         open_item, closed = item(web), item(web)
         Issue.objects.filter(id=open_item.id).update(start_date=date.today() - timedelta(days=4))
         Issue.objects.filter(id=closed.id).update(start_date=date.today() - timedelta(days=4), state=done)
-        Job.objects.filter(kind="items.formula_changed").delete()
+        Job.objects.filter(kind__in=("items.formula_changed", "items.changed")).delete()
         run_jobs()
         assert result(open_item, "Age") == (Decimal(4), "")
         assert result(closed, "Age") == (None, "")

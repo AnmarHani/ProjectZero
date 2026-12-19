@@ -14,6 +14,7 @@ class ItemsConfig(OdAppConfig):
         from celery.schedules import schedule
 
         from orgdesk.core import hooks
+        from orgdesk.items import formulas  # noqa: F401
         from orgdesk.items.query.backend import OdFilterBackend
         from plane.celery import app
 

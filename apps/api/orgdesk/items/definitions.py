@@ -113,7 +113,8 @@ def _purge_later(field):
 
 def _locked(field):
     """As it is now. Two changes of one field take turns."""
-    field = get_object_or_404(with_details(Field.objects.select_for_update(of=("self",))), id=field.id)
+    # `no_key=True` keeps the lock from deadlocking with FK checks when two formulas save concurrently.
+    field = get_object_or_404(with_details(Field.objects.select_for_update(of=("self",), no_key=True)), id=field.id)
     if field.scope_type == Field.Scope.TYPE:
         raise Conflict("field_of_a_form", message_key="field_defs.field_of_a_form")
     return field
