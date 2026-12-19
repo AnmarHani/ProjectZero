@@ -25,7 +25,9 @@
   "gains": {
     "organization": "More rights in the whole organization",
     "department": "Department: {name}",
+    "folder": "Folder: {name}",
     "project": "Project: {name}",
+    "type": "Request type: {name}",
     "team": "Team: {name}",
     "manages": "You become the manager of {name}",
     "stand_ins": "You stand in for {name}",

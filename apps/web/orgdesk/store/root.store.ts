@@ -4,6 +4,7 @@ import { registerToastTranslator } from "@plane/blocks/toast";
 import { onLanguage, registerCatalogueLoader, registerTextRewrite } from "@plane/i18n";
 import type { TLanguage } from "@plane/i18n";
 import { withProductName } from "@plane/utils";
+import { PeopleAndRolesStore } from "@/orgdesk/access/people-and-roles/people-and-roles.store";
 import { AssistantStore } from "@/orgdesk/assistant/assistant.store";
 import { FieldValuesStore } from "@/orgdesk/fields/values.store";
 import { setDateLanguage } from "@/orgdesk/i18n/dates";
@@ -21,6 +22,7 @@ export class OrgdeskRootStore {
   assistant: AssistantStore;
   fieldValues = new FieldValuesStore();
   meetingRows = new MeetingRowsStore();
+  peopleAndRoles = new PeopleAndRolesStore();
   saveAsTemplate = new SaveAsTemplateStore();
   stickies: FloatingStickies;
 
@@ -38,6 +40,7 @@ export class OrgdeskRootStore {
   resetOnSignOut() {
     this.fieldValues = new FieldValuesStore();
     this.meetingRows = new MeetingRowsStore();
+    this.peopleAndRoles.close();
     this.saveAsTemplate.close();
     this.stickies.reset();
   }

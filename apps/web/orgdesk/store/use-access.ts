@@ -4,7 +4,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { useUser } from "@/hooks/store/user";
 import { meService } from "@/orgdesk/services/me.service";
 
-type TPlace = "organization" | { department: string } | { project: string };
+type TPlace = "organization" | { department: string } | { folder: string } | { project: string } | { type: string };
 
 /** What the signed-in person may do, read once and again when they come back to the window. */
 export const useAccess = () => {
@@ -15,9 +15,16 @@ export const useAccess = () => {
 
   const can = (permission: string, place: TPlace = "organization"): boolean => {
     if (!me) return false;
-    const { organization, departments, projects } = me.permissions;
+    const { organization, departments, folders, projects, types } = me.permissions;
     if (place === "organization") return organization.includes(permission);
-    const held = "department" in place ? departments[place.department] : projects[place.project];
+    const held =
+      "department" in place
+        ? departments[place.department]
+        : "folder" in place
+          ? folders?.[place.folder]
+          : "type" in place
+            ? types?.[place.type]
+            : projects[place.project];
     return !!held?.includes(permission);
   };
 

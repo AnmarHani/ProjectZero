@@ -12,7 +12,9 @@ export type TMe = {
   permissions: {
     organization: string[];
     departments: Record<string, string[]>;
+    folders?: Record<string, string[]>;
     projects: Record<string, string[]>;
+    types?: Record<string, string[]>;
   };
   departments: { id: string; code: string; name: TName }[];
   settings_pages: TOrgdeskSettingsPage[];

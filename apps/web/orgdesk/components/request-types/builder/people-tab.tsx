@@ -1,59 +1,38 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import useSWR from "swr";
 import { TextButton } from "@makeplane/propel/components/text-button";
 import { useTranslation } from "@plane/i18n";
-import { accessService } from "@/orgdesk/services/access.service";
-import type { TGrantRow } from "@/orgdesk/services/access.service";
+import { PeopleAndRolesPanel } from "@/orgdesk/access/people-and-roles";
+import { label as inLanguage } from "@/orgdesk/i18n/label";
+import { useOrgdesk } from "@/orgdesk/store/use-orgdesk";
 import { StepSummary } from "./step-summary";
 import type { TBuilderTabProps } from "./tabs";
 
 /**
- * Who sends, reads and resolves the requests of the type: roles on it, its folder and its department. Read-only here;
- * the window "People and roles" changes them.
+ * Who sends, reads, resolves and approves requests of this type. Uses the shared "People and roles" view for live
+ * grants and published step approvers, alongside a summary of the draft approval steps.
  */
 export function PeopleTab({ type, language, problems, openTab }: TBuilderTabProps) {
   const { t } = useTranslation();
-  const { data, error } = useSWR(["od-grants", "type", type.id], () => accessService.peopleAndRoles({ type: type.id }));
+  const { peopleAndRoles } = useOrgdesk();
   const { steps } = type.draft.chain;
-  const rows = data?.results.filter(({ source }) => source.kind !== "step") ?? [];
-
-  const sourceOf = ({ source }: TGrantRow) =>
-    source.kind === "above" && source.place
-      ? t("od-request-types:people.from", { place: source.place.label ?? t(`od-roles:kind.${source.place.kind}`) })
-      : t("od-request-types:people.here");
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6 pb-10">
-      <p className="text-body-xs-regular text-secondary">{t("od-request-types:people.by_roles")}</p>
+    <div className="flex max-w-4xl flex-col gap-6 pb-10">
       {problems.some(({ code }) => code === "no_resolver") && (
         <p role="alert" className="text-body-xs-regular text-danger-primary">
           {t("od-request-types:people.needs_resolver")}
         </p>
       )}
-      {error && <p className="text-body-xs-regular text-tertiary">{t("od-request-types:people.not_yours")}</p>}
-      {rows.length > 0 && (
-        <ul className="flex flex-col divide-y divide-subtle rounded-lg border border-subtle">
-          {rows.map((row) => (
-            <li
-              key={row.id ?? `${row.source.kind}:${row.role.id}`}
-              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2"
-            >
-              <span className="min-w-0 text-body-xs-medium text-primary">
-                <bdi>{row.audience.map(({ label }) => label).join(", ")}</bdi>
-              </span>
-              <span className="text-body-xs-regular text-secondary">
-                <bdi>{row.role.name.label}</bdi> · {sourceOf(row)}
-                {!row.opens_requests && <> · {t("od-request-types:people.opens_no_requests")}</>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {data && rows.length === 0 && (
-        <p className="text-body-xs-regular text-primary">{t("od-request-types:people.nobody")}</p>
-      )}
-      <section aria-labelledby="od-who-approves" className="flex flex-col items-start gap-2">
+      <PeopleAndRolesPanel
+        target={{ kind: "type", id: type.id, label: inLanguage(type.name, language) }}
+        onOpenPlace={peopleAndRoles.open}
+        onOpenApprovalSteps={() => openTab("approval")}
+      />
+      <section
+        aria-labelledby="od-who-approves"
+        className="flex flex-col items-start gap-2 border-t border-subtle pt-5"
+      >
         <h2 id="od-who-approves" className="text-body-xs-medium text-secondary">
           {t("od-request-types:people.approvers")}
         </h2>

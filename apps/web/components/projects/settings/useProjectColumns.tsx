@@ -10,12 +10,11 @@ import type { IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 // components
 import { MemberHeaderColumn } from "@/components/project/member-header-column";
-import { NameColumn } from "@/components/project/settings/member-columns";
+import { AccountTypeColumn, NameColumn } from "@/components/project/settings/member-columns";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
-import { useUser } from "@/hooks/store/user";
-import { OrgdeskMemberRole } from "@/orgdesk/access/member-role";
-import { useProjectAccess } from "@/orgdesk/access/use-project-access";
+import { useUser, useUserPermissions } from "@/hooks/store/user";
+import { EUserPermissions } from "@plane/constants";
 import type { IMemberFilters } from "@/store/member/utils";
 
 export interface RowData extends Pick<TProjectMembership, "original_role"> {
@@ -35,14 +34,15 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
 
   // store hooks
   const { data: currentUser } = useUser();
+  const { getProjectRoleByWorkspaceSlugAndProjectId } = useUserPermissions();
   const {
     project: {
       filters: { getFilters, updateFilters },
     },
   } = useMember();
   // derived values
-  // ORGDESK-PATCH(W17): our permission decides, and the column shows our roles and the teams they come from
-  const { decides, isByName } = useProjectAccess(workspaceSlug, projectId);
+  const currentProjectRole = getProjectRoleByWorkspaceSlugAndProjectId(workspaceSlug, projectId);
+  const isAdmin = currentProjectRole === EUserPermissions.ADMIN;
 
   const displayFilters = getFilters(projectId);
 
@@ -67,10 +67,10 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         <NameColumn
           rowData={rowData}
           workspaceSlug={workspaceSlug}
-          isAdmin={decides && isByName(rowData.member.id)}
+          isAdmin={isAdmin}
           currentUser={currentUser}
           setRemoveMemberModal={setRemoveMemberModal}
-          onWhy={decides ? () => setWhyId(rowData.member.id) : undefined}
+          onWhy={isAdmin ? () => setWhyId(rowData.member.id) : undefined}
         />
       ),
     },
@@ -109,7 +109,12 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
         />
       ),
       tdRender: (rowData: RowData) => (
-        <OrgdeskMemberRole userId={rowData.member.id} projectId={projectId} workspaceSlug={workspaceSlug} />
+        <AccountTypeColumn
+          rowData={rowData}
+          currentProjectRole={currentProjectRole}
+          projectId={projectId}
+          workspaceSlug={workspaceSlug}
+        />
       ),
     },
     {

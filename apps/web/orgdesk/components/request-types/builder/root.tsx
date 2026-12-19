@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { InputField } from "@makeplane/propel/components/input-field";
@@ -51,7 +52,10 @@ export function RequestTypeBuilder({ workspaceSlug, code, typeId }: Props) {
   // The person's own language arrives a moment after the page.
   const [chosen, setLanguage] = useState<TBuilderLanguage>();
   const language = chosen ?? (currentLocale === "ar" ? "ar" : "en");
-  const [tab, setTab] = useState(BUILDER_TABS[0].key);
+  const askedTab = useSearchParams().get("tab");
+  const [tab, setTab] = useState(
+    askedTab && BUILDER_TABS.some(({ key }) => key === askedTab) ? askedTab : BUILDER_TABS[0].key
+  );
   const [dialog, setDialog] = useState<"preview" | "publish" | null>(null);
   const [notPublished, setNotPublished] = useState<TProblem[]>([]);
   // Every text on every tab, in both languages. What it fills in is saved with the draft, like what is typed.

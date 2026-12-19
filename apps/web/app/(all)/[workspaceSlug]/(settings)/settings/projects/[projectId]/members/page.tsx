@@ -18,6 +18,7 @@ import { SettingsHeading } from "@/components/settings/heading";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
+import { useAccess } from "@/orgdesk/store/use-access"; // ORGDESK-PATCH(WS6)
 // local imports
 import type { Route } from "./+types/page";
 import { MembersProjectSettingsHeader } from "./header";
@@ -30,6 +31,7 @@ function MembersSettingsPage({ params }: Route.ComponentProps) {
   // store hooks
   const { currentProjectDetails } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { can } = useAccess(); // ORGDESK-PATCH(WS6)
   // derived values
   const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - ${t("members")}` : undefined; // ORGDESK-PATCH(W20)
   const isProjectMemberOrAdmin = allowPermissions(
@@ -37,7 +39,8 @@ function MembersSettingsPage({ params }: Route.ComponentProps) {
     EUserPermissionsLevel.PROJECT
   );
   const isWorkspaceAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
-  const canPerformProjectMemberActions = isProjectMemberOrAdmin || isWorkspaceAdmin;
+  // ORGDESK-PATCH(WS6): org admins can also open a project's People and roles view
+  const canPerformProjectMemberActions = isProjectMemberOrAdmin || isWorkspaceAdmin || can("org.access.manage");
 
   if (workspaceUserInfo && !canPerformProjectMemberActions) {
     return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;

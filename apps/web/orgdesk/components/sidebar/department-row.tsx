@@ -6,6 +6,7 @@ import { Icon } from "@makeplane/propel/components/icon";
 import { MenuItem } from "@makeplane/propel/components/menu";
 import { HierarchyOutline, RequestOutline, SettingsOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
+import { PeopleAndRolesMenuItem, useCanOpenPeopleAndRoles } from "@/orgdesk/access/people-and-roles";
 import { holdsPage } from "@/orgdesk/places/tree";
 import type { TTreeDepartment } from "@/orgdesk/services/place.service";
 import { useAccess } from "@/orgdesk/store/use-access";
@@ -32,6 +33,8 @@ export function DepartmentRow({ department }: { department: TTreeDepartment }) {
 
   const buildsTypes = can.includes("add_type");
   const opensSettings = can.includes("settings") && !!me?.settings_pages.includes("departments");
+  const target = { kind: "department" as const, id, label };
+  const canAccess = useCanOpenPeopleAndRoles(target);
 
   return (
     <div>
@@ -46,8 +49,9 @@ export function DepartmentRow({ department }: { department: TTreeDepartment }) {
         sideAt={inside}
       >
         <AddMenu name={label} can={can} department={department} onAdd={() => setIsOpen(true)} />
-        {(buildsTypes || opensSettings) && (
+        {(buildsTypes || opensSettings || canAccess) && (
           <PlaceMenu name={label}>
+            <PeopleAndRolesMenuItem target={target} onOpen={closeOnPhone} />
             {buildsTypes && (
               <MenuItem
                 icon={<Icon icon={RequestOutline} />}

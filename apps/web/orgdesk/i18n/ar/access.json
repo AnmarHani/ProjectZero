@@ -25,7 +25,9 @@
   "gains": {
     "organization": "صلاحيات أوسع في المؤسسة كلها",
     "department": "القسم: {name}",
+    "folder": "المجلد: {name}",
     "project": "المشروع: {name}",
+    "type": "نوع الطلب: {name}",
     "team": "الفريق: {name}",
     "manages": "الإدارة المباشرة: {name}",
     "stand_ins": "النيابة عن: {name}",

@@ -9,6 +9,7 @@ import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { copyUrlToClipboard } from "@plane/utils";
 import { SidebarProjectsListItem } from "@/components/workspace/sidebar/projects-list-item";
+import { PeopleAndRolesMenuItem, useCanOpenPeopleAndRoles } from "@/orgdesk/access/people-and-roles";
 import { MoveItems } from "@/orgdesk/places/move-items";
 import { SaveProjectAsTemplate } from "@/orgdesk/templates/save-as-item";
 import { holdsPage, isMovable } from "@/orgdesk/places/tree";
@@ -19,6 +20,7 @@ import { AddMenu } from "./add-menu";
 import { FolderMenu } from "./folder-menu";
 import { PlaceMenu } from "./place-menu";
 import { PlaceContents, PlaceRow } from "./place-row";
+import { useCloseOnPhone } from "./use-close-on-phone";
 import { useOpenPlace } from "./use-open-place";
 
 type Props = { node: TNode; department: TTreeDepartment };
@@ -75,9 +77,12 @@ function FolderRow({ node, department }: Props) {
 function TypeRow({ node, department }: Props) {
   const { workspaceSlug } = useParams();
   const { tree } = useTree();
+  const closeOnPhone = useCloseOnPhone();
   const canMove = !!tree && isMovable(tree, node.id);
   const href = `/${workspaceSlug}/departments/${department.code}/request-types/${node.id}`;
   const isHere = usePathname().startsWith(href);
+  const target = { kind: "type" as const, id: node.id, label: node.label, approvalStepsHref: `${href}?tab=approval` };
+  const canAccess = useCanOpenPeopleAndRoles(target);
   return (
     <PlaceRow
       id={node.id}
@@ -93,9 +98,10 @@ function TypeRow({ node, department }: Props) {
       isDraggable={canMove}
       sideAt={halves}
     >
-      {canMove && (
+      {(canMove || canAccess) && (
         <PlaceMenu name={node.label}>
-          <MoveItems id={node.id} />
+          <PeopleAndRolesMenuItem target={target} onOpen={closeOnPhone} />
+          {canMove && <MoveItems id={node.id} />}
         </PlaceMenu>
       )}
     </PlaceRow>
@@ -107,7 +113,14 @@ function ProjectRow({ node }: Props) {
   const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   const { tree } = useTree();
+  const closeOnPhone = useCloseOnPhone();
   const { ref, side } = useDrop(node.id, halves);
+  const target = {
+    kind: "project" as const,
+    id: node.id,
+    label: node.label,
+    displayKind: node.kind === "list" ? ("list" as const) : undefined,
+  };
 
   const copyLink = async () => {
     await copyUrlToClipboard(`${workspaceSlug}/projects/${node.id}/issues`);
@@ -127,6 +140,7 @@ function ProjectRow({ node }: Props) {
         isLastChild={false}
         menuItems={
           <>
+            <PeopleAndRolesMenuItem target={target} onOpen={closeOnPhone} />
             <SaveProjectAsTemplate projectId={node.id} />
             <MoveItems id={node.id} />
           </>
