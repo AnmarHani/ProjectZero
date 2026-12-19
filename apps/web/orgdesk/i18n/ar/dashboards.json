@@ -64,6 +64,8 @@
     "menu": "المزيد لـ {name}",
     "as_table": "العرض كجدول",
     "as_chart": "العرض كمخطط",
+    "download_csv": "تنزيل CSV",
+    "chart_items": "قيم المخطط",
     "could_not_load": "تعذّر تحميل هذه الأداة.",
     "nothing": "لا شيء يطابق عوامل التصفية هذه.",
     "ignored": "أُهمل شرط في هذه الأداة لأن أحد الحقول غير متاح.",
@@ -93,5 +95,28 @@
       "line": "مخطط خطي، {count, plural, one {نقطة واحدة} two {نقطتان} few {# نقاط} many {# نقطة} other {# نقطة}}، الأعلى: {label}، {value}",
       "pie": "مخطط دائري، {count, plural, one {جزء واحد} two {جزءان} few {# أجزاء} many {# جزءًا} other {# جزء}}، الأكبر: {label}، {value}"
     }
+  },
+  "layout": {
+    "not_saved": "تعذّر حفظ الترتيب.",
+    "changed_elsewhere": "تغيّرت هذه اللوحة في مكان آخر، وجارٍ إعادة تحميلها الآن."
+  },
+  "share": {
+    "action": "مشاركة",
+    "title": "مشاركة {name}",
+    "who_can_view": "من يمكنه العرض",
+    "who_can_edit": "من يمكنه التعديل",
+    "privacy_note": "لا تمنح مشاركة اللوحة أي شخص صلاحية الوصول إلى العناصر، ويرى كل شخص مجاميع العناصر المتاحة له فقط.",
+    "save": "حفظ"
+  },
+  "export": {
+    "csv_failed": "تعذّر تنزيل ملف CSV."
+  },
+  "drill": {
+    "count": "{count, plural, =0 {بلا عناصر} one {عنصر واحد} two {عنصران} few {{formatted} عناصر} many {{formatted} عنصرًا} other {{formatted} عنصر}}",
+    "assignee_more": "{more, plural, one {{name} وشخص آخر} two {{name} وشخصان آخران} few {{name} و# أشخاص آخرين} many {{name} و# شخصًا آخر} other {{name} و# شخص آخر}}",
+    "request": "طلب",
+    "empty": "لا توجد عناصر تطابق هذا التحديد.",
+    "could_not_load": "تعذّر تحميل العناصر.",
+    "unavailable": "قائمة العناصر غير متاحة بعد."
   }
 }

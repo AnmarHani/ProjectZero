@@ -10,8 +10,13 @@ import { GlobeOutline, HierarchyOutline, MembersOutline, UserOutline } from "@ma
 import { useTranslation } from "@plane/i18n";
 import { getFileURL } from "@plane/utils";
 import { useMember } from "@/hooks/store/use-member";
+import { label } from "@/orgdesk/i18n/label";
 import { accessService } from "@/orgdesk/services/access.service";
 import type { TEntry, TEntryKind } from "@/orgdesk/services/access.service";
+import type { TMe } from "@/orgdesk/services/me.service";
+import { teamService } from "@/orgdesk/services/team.service";
+import { unitService } from "@/orgdesk/services/unit.service";
+import { useAccess } from "@/orgdesk/store/use-access";
 
 const ICONS: Partial<Record<TEntryKind, IconGlyph>> = {
   everyone: GlobeOutline,
@@ -20,8 +25,58 @@ const ICONS: Partial<Record<TEntryKind, IconGlyph>> = {
   role: UserOutline,
 };
 
-/** Every team and department with its members, for those who put people on lists. */
-export const useAudienceOptions = () => useSWR("od-audience-options", accessService.audienceOptions);
+const DECIDES = new Set(["org.access.manage", "dept.access.grant", "dept.types.manage", "project.access.grant"]);
+
+/** A team or department offered in the audience picker. Ordinary people get counts instead of member lists. */
+export type TAudienceChoice = TEntry & {
+  kind: "team" | "department";
+  id: string;
+  members?: string[];
+  memberCount?: number;
+};
+
+const mayListAll = (me: TMe): boolean =>
+  [
+    ...me.permissions.organization,
+    ...Object.values(me.permissions.departments).flat(),
+    ...Object.values(me.permissions.projects).flat(),
+  ].some((permission) => DECIDES.has(permission));
+
+async function ownAudienceOptions(locale: string): Promise<TAudienceChoice[]> {
+  const [teams, departments] = await Promise.all([teamService.own(), unitService.list("departments")]);
+  return [
+    ...teams.map(
+      (team): TAudienceChoice => ({
+        kind: "team",
+        id: team.id,
+        label: label(team.name, locale),
+        memberCount: team.member_count,
+      })
+    ),
+    ...departments.map(
+      (department): TAudienceChoice => ({
+        kind: "department",
+        id: department.id,
+        label: label(department.name, locale),
+        memberCount: department.member_count,
+      })
+    ),
+  ];
+}
+
+/**
+ * Teams and departments for the audience picker. People who manage access get all of them with member lists; everyone
+ * else gets the teams they are in and the departments they belong to.
+ */
+export function useAudienceOptions() {
+  const { currentLocale } = useTranslation();
+  const { me } = useAccess();
+  const all = !!me && mayListAll(me);
+  return useSWR<TAudienceChoice[]>(
+    me ? ["od-audience-options", me.id, all ? "all" : `own:${currentLocale}`] : null,
+    () => (all ? accessService.audienceOptions() : ownAudienceOptions(currentLocale))
+  );
+}
 
 /** The picture of a person, or the sign for what kind of audience it is. */
 export const AudiencePicture = observer(function AudiencePicture({ entry }: { entry: TEntry }) {

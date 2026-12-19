@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
+import type { KeyedMutator } from "swr";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -11,6 +12,7 @@ import {
   DeleteOutline,
   EditOutline,
   LockOutline,
+  MembersOutline,
   MoreHorizontalOutline,
   RefreshOutline,
 } from "@makeplane/propel/icons";
@@ -26,7 +28,6 @@ import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 import { PageHead } from "@/components/core/page-title";
 import { useAppRouter } from "@/hooks/use-app-router";
-import useSize from "@/hooks/use-window-size";
 import { CouldNotLoad } from "@/orgdesk/components/could-not-load";
 import { NotFound } from "@/orgdesk/components/not-found";
 import { label } from "@/orgdesk/i18n/label";
@@ -35,12 +36,17 @@ import type { TOdError } from "@/orgdesk/services/od-api.service";
 import "@/orgdesk/styles/charts.css";
 import { OrgdeskDashboardCard } from "./card";
 import { dashboardService } from "./dashboard.service";
+import { OrgdeskDrillDrawerHost } from "./drill-drawer";
 import { DASHBOARD_TOOLBAR } from "./extensions";
-import { compact, toColumn } from "./grid/layout";
+import { OrgdeskDashboardGrid } from "./grid/grid";
+import type { TGridWidget } from "./grid/layout";
 import { RenameDialog } from "./rename-dialog";
 import { useRefreshCards } from "./use-card-data";
 import { useDashboard } from "./use-dashboards";
-import type { TCardResult, TDashboard } from "./types";
+import type { TCardResult, TDashboard, TLayoutPlace } from "./types";
+
+const LAYOUT_SAVE_DELAY = 600;
+const MIN_CARD_SIZE = { w: 2, h: 2 };
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86400],
@@ -107,7 +113,20 @@ function DashboardHeader({ workspaceSlug, dashboard }: { workspaceSlug: string; 
                 />
               }
             />
-            <Breadcrumbs.Item component={<BreadcrumbLink label={name} isLast />} isLast />
+            <Breadcrumbs.Item
+              component={
+                <BreadcrumbLink
+                  label={name}
+                  icon={
+                    dashboard?.is_shared ? (
+                      <MembersOutline className="size-4 text-tertiary" aria-label={t("od-dashboards:list.shared")} />
+                    ) : undefined
+                  }
+                  isLast
+                />
+              }
+              isLast
+            />
           </Breadcrumbs>
         </Header.LeftItem>
         {dashboard && (
@@ -193,9 +212,8 @@ function DashboardHeader({ workspaceSlug, dashboard }: { workspaceSlug: string; 
   );
 }
 
-function Cards({ dashboard }: { dashboard: TDashboard }) {
+function Cards({ dashboard, onMutate }: { dashboard: TDashboard; onMutate: KeyedMutator<TDashboard> }) {
   const { t } = useTranslation();
-  const isWide = useSize()[0] >= 768;
   const [results, setResults] = useState<Record<string, TCardResult | undefined>>({});
   const onResult = useCallback(
     (id: string, result: TCardResult | undefined) =>
@@ -203,11 +221,104 @@ function Cards({ dashboard }: { dashboard: TDashboard }) {
     []
   );
 
-  // Stored places may overlap; the grid keeps them apart. On a phone one column, in reading order.
-  const placed = useMemo(() => {
-    const cells = dashboard.cards.map(({ id, layout }) => ({ id, ...layout }));
-    return isWide ? compact(cells) : toColumn(cells);
-  }, [dashboard.cards, isWide]);
+  // Track the last server-confirmed dashboard (cards + version) so failed saves roll back cleanly.
+  const savedRef = useRef<TDashboard>(dashboard);
+  const pendingRef = useRef<TLayoutPlace[] | null>(null);
+  const inFlightRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (dashboard.id !== savedRef.current.id || dashboard.version !== savedRef.current.version) {
+    savedRef.current = dashboard;
+  }
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = null;
+      pendingRef.current = null;
+    },
+    [dashboard.id]
+  );
+
+  const flush = useCallback(async () => {
+    if (inFlightRef.current || !pendingRef.current) return;
+    const places = pendingRef.current;
+    pendingRef.current = null;
+    inFlightRef.current = true;
+    const base = savedRef.current;
+    try {
+      const updated = await dashboardService.saveLayout(base.id, places, base.version);
+      savedRef.current = updated;
+      // Another move may have arrived while `saveLayout` was in flight.
+      const queued = pendingRef.current as TLayoutPlace[] | null;
+      if (queued) {
+        const newer = new Map(queued.map(({ card, x, y, w, h }) => [card, { x, y, w, h }]));
+        const merged: TDashboard = {
+          ...updated,
+          cards: updated.cards.map((card) => ({ ...card, layout: newer.get(card.id) ?? card.layout })),
+        };
+        void onMutate(merged, { revalidate: false });
+      } else {
+        void onMutate(updated, { revalidate: false });
+      }
+    } catch (refusal) {
+      const err = refusal as TOdError;
+      pendingRef.current = null;
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (err.code === "changed_elsewhere") {
+        setToast({ type: "error", title: err.message || t("od-dashboards:layout.changed_elsewhere") });
+        void onMutate();
+      } else {
+        void onMutate(base, { revalidate: false });
+        setToast({ type: "error", title: err.message || t("od-dashboards:layout.not_saved") });
+      }
+    } finally {
+      inFlightRef.current = false;
+      if (pendingRef.current && !timerRef.current) {
+        timerRef.current = setTimeout(() => {
+          timerRef.current = null;
+          void flush();
+        }, LAYOUT_SAVE_DELAY);
+      }
+    }
+  }, [onMutate, t]);
+
+  const onLayoutChange = useCallback(
+    (nextWidgets: TGridWidget[]) => {
+      const places: TLayoutPlace[] = nextWidgets.map(({ id, x, y, w, h }) => ({ card: id, x, y, w, h }));
+      const byId = new Map(places.map(({ card, x, y, w, h }) => [card, { x, y, w, h }]));
+      const optimistic: TDashboard = {
+        ...dashboard,
+        cards: dashboard.cards.map((card) => ({ ...card, layout: byId.get(card.id) ?? card.layout })),
+      };
+      // Hand the new places back immediately so widgets never jump back while saving.
+      void onMutate(optimistic, { revalidate: false });
+      pendingRef.current = places;
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        void flush();
+      }, LAYOUT_SAVE_DELAY);
+    },
+    [dashboard, flush, onMutate]
+  );
+
+  const widgets = useMemo<TGridWidget[]>(
+    () => dashboard.cards.map(({ id, layout }) => ({ id, ...layout, min: MIN_CARD_SIZE })),
+    [dashboard.cards]
+  );
+
+  const cardsById = useMemo(() => new Map(dashboard.cards.map((card) => [card.id, card])), [dashboard.cards]);
+  const renderWidget = useCallback(
+    (id: string) => {
+      const card = cardsById.get(id);
+      return card ? <OrgdeskDashboardCard dashboard={dashboard} card={card} onResult={onResult} /> : null;
+    },
+    [cardsById, dashboard, onResult]
+  );
 
   const shown = dashboard.cards.flatMap(({ id }) => results[id] ?? []);
   const hasNotice = shown.some(({ scope_notice }) => scope_notice);
@@ -242,22 +353,12 @@ function Cards({ dashboard }: { dashboard: TDashboard }) {
           )}
         </div>
       )}
-      <div className="od-dashboard-cards">
-        {placed.map(({ id, x, y, w, h }) => {
-          const card = dashboard.cards.find((each) => each.id === id);
-          return (
-            card && (
-              <div
-                key={id}
-                className="min-w-0"
-                style={{ gridColumn: `${x + 1} / span ${w}`, gridRow: `${y + 1} / span ${h}` }}
-              >
-                <OrgdeskDashboardCard dashboard={dashboard} card={card} onResult={onResult} />
-              </div>
-            )
-          );
-        })}
-      </div>
+      <OrgdeskDashboardGrid
+        widgets={widgets}
+        canEdit={dashboard.can_edit}
+        onChange={onLayoutChange}
+        renderWidget={renderWidget}
+      />
     </div>
   );
 }
@@ -270,7 +371,7 @@ export function OrgdeskDashboardPage({ workspaceSlug, dashboardId }: { workspace
   if (error?.code === "not_found") return <NotFound />;
 
   const body = () => {
-    if (dashboard) return <Cards dashboard={dashboard} />;
+    if (dashboard) return <Cards dashboard={dashboard} onMutate={mutate} />;
     if (error) return <CouldNotLoad title={t("od-dashboards:page.could_not_load")} retry={mutate} />;
     return (
       <Loader className="od-dashboard-cards px-page-x py-4">
@@ -289,6 +390,7 @@ export function OrgdeskDashboardPage({ workspaceSlug, dashboardId }: { workspace
       <PageHead title={dashboard ? label(dashboard.name, currentLocale) : t("od-dashboards:title")} />
       <AppHeader header={<DashboardHeader workspaceSlug={workspaceSlug} dashboard={dashboard} />} />
       <ContentWrapper className="bg-layer-1">{body()}</ContentWrapper>
+      <OrgdeskDrillDrawerHost workspaceSlug={workspaceSlug} dashboardId={dashboardId} />
     </>
   );
 }

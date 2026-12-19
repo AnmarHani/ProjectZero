@@ -65,8 +65,12 @@ export const OrgdeskDashboardCard = memo(function OrgdeskDashboardCard(props: Pr
   const hasNumbers = !!series && !!result && result.total.count > 0;
   const canSwap = CHARTS.has(card.kind) && hasNumbers;
   const pick = CARD_CLICK.length
-    ? (point?: TPoint) => {
-        CARD_CLICK.some((handle) => handle({ dashboard, card, result, point }));
+    ? (point?: TPoint, options?: { empty?: boolean }) => {
+        if (point?.isOther && canSwap) {
+          setAsTable(true);
+          return;
+        }
+        CARD_CLICK.some((handle) => handle({ dashboard, card, result, visitFilters, point, empty: options?.empty }));
       }
     : undefined;
 
@@ -76,13 +80,13 @@ export const OrgdeskDashboardCard = memo(function OrgdeskDashboardCard(props: Pr
       case "number":
         return <NumberBody series={shown} onPick={pick && (() => pick())} />;
       case "bar":
-        return <BarBody series={shown} />;
+        return <BarBody series={shown} onPick={pick} />;
       case "line":
-        return <LineBody series={shown} />;
+        return <LineBody series={shown} onPick={pick} />;
       case "pie":
-        return <PieBody series={shown} />;
+        return <PieBody series={shown} onPick={pick} />;
       case "progress":
-        return <ProgressBody series={shown} spec={card.spec} title={title} />;
+        return <ProgressBody series={shown} spec={card.spec} title={title} onPick={pick && (() => pick())} />;
       default:
         return <TableBody series={shown} onPick={pick} />;
     }
@@ -103,7 +107,9 @@ export const OrgdeskDashboardCard = memo(function OrgdeskDashboardCard(props: Pr
     return drawn(series);
   };
 
-  const hasMenu = canSwap || canArrange || CARD_MENU.length > 0;
+  const menuProps = { dashboard, card, result, visitFilters };
+  const visibleMenuItems = CARD_MENU.filter(({ show }) => !show || show(menuProps));
+  const hasMenu = canSwap || canArrange || visibleMenuItems.length > 0;
   return (
     <section
       aria-label={title}
@@ -131,8 +137,8 @@ export const OrgdeskDashboardCard = memo(function OrgdeskDashboardCard(props: Pr
                   onClick={() => setAsTable((before) => !before)}
                 />
               )}
-              {CARD_MENU.map(({ key, Item }) => (
-                <Item key={key} dashboard={dashboard} card={card} result={result} />
+              {visibleMenuItems.map(({ key, Item }) => (
+                <Item key={key} {...menuProps} />
               ))}
               <OrgdeskMoveItems />
             </MenuContent>

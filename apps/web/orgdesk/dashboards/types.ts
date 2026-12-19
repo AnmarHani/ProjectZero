@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { TIssuePriorities, TStateGroups } from "@plane/types";
+import type { TRequestStatus } from "@/orgdesk/components/requests/types";
 import type { TName } from "@/orgdesk/services/me.service";
 
 /** The filter tree of the filter bar. Only the server reads it. */
@@ -33,7 +35,11 @@ export type TCard = {
   version: number;
 };
 
-type TEntry = { kind: "person" | "team" | "department" | "everyone"; id: string | null; label: string };
+export type TDashboardEntry = {
+  kind: "person" | "team" | "department" | "everyone";
+  id?: string | null;
+  label: string;
+};
 
 /** A dashboard as the list has it. */
 export type TDashboardRow = {
@@ -41,7 +47,7 @@ export type TDashboardRow = {
   name: TName;
   owner: { id: string; display_name: string } | null;
   /** Filled only for who can change the dashboard. */
-  sharing: { view: TEntry[]; edit: TEntry[] };
+  sharing: { view: TDashboardEntry[]; edit: TDashboardEntry[] };
   is_mine: boolean;
   can_edit: boolean;
   is_shared: boolean;
@@ -83,4 +89,47 @@ export type TCardResult = {
   ignored: string[];
   /** A problem of the card, such as a field that is gone. Then there are no numbers. */
   error: null | { code: string; message: string };
+};
+
+/** One card's place sent to `PATCH /dashboards/{id}/`. */
+export type TLayoutPlace = TCardLayout & { card: string };
+
+export type TDrillState = { name: string; color: string; group: TStateGroups };
+
+export type TDrillPerson = { id: string; display_name: string; avatar_url?: string | null };
+
+/** One item returned by `…/cards/{card}/items/`, shaped like Plane's list row. */
+export type TDrillItem = {
+  id: string;
+  kind?: "work_item" | "request";
+  code?: string;
+  name: string;
+  project_id: string;
+  project_identifier?: string | null;
+  sequence_id?: number;
+  state_id?: string | null;
+  state?: TDrillState | null;
+  priority?: TIssuePriorities | null;
+  assignee_ids?: string[];
+  assignees?: TDrillPerson[];
+  target_date?: string | null;
+  od?: {
+    number: string;
+    status?: { standard: TRequestStatus; label: string; phrase?: string };
+  };
+};
+
+export type TCardItemsPage = {
+  results: TDrillItem[];
+  next_cursor: string | null;
+  total_count?: number;
+  count?: number;
+};
+
+export type TCardItemsQuery = {
+  filters: TFilterTree;
+  group?: string;
+  empty?: boolean;
+  cursor?: string;
+  per_page?: number;
 };

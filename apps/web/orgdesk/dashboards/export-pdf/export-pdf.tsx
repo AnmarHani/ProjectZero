@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import {
   Menu,
   MenuContent,
@@ -18,6 +19,7 @@ import { DownloadOutline, ExportOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import useLocalStorage from "@/hooks/use-local-storage";
+import useSize from "@/hooks/use-window-size";
 import type { TOdError } from "@/orgdesk/services/od-api.service";
 import { DEFAULT_PAGE, ORIENTATIONS, PAGE_SIZES, fileName, knownPage } from "./page";
 import type { TOrientation, TPageSize, TPdfPage } from "./page";
@@ -62,18 +64,31 @@ export function OrgdeskExportPdf({ dashboardId, name, filters, buttonSize = "sm"
     setIsPreparing(false);
   };
 
+  const isSm = useSize()[0] >= 640;
+  const labelText = t(isPreparing ? "od-dashboard-pdf:preparing" : "od-dashboard-pdf:export");
+
   return (
     <Menu>
       <MenuTrigger
         render={
-          <Button
-            variant="secondary"
-            size={buttonSize}
-            stretch="auto"
-            icon={<Icon icon={ExportOutline} />}
-            label={t(isPreparing ? "od-dashboard-pdf:preparing" : "od-dashboard-pdf:export")}
-            loading={isPreparing}
-          />
+          isSm ? (
+            <Button
+              variant="secondary"
+              size={buttonSize}
+              stretch="auto"
+              icon={<Icon icon={ExportOutline} />}
+              label={labelText}
+              loading={isPreparing}
+            />
+          ) : (
+            <IconButton
+              variant="secondary"
+              size={buttonSize}
+              aria-label={labelText}
+              icon={<Icon icon={ExportOutline} />}
+              loading={isPreparing}
+            />
+          )
         }
       />
       <MenuContent side="bottom" align="end">

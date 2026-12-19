@@ -51,6 +51,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
   const { data: options, error: loadError, mutate } = useAudienceOptions();
 
   const membersOf = new Map(options?.map((option) => [keyOf(option), option.members]));
+  const countOf = new Map(options?.map((option) => [keyOf(option), option.members?.length ?? option.memberCount]));
   const people = (workspaceMemberIds ?? [])
     .filter((id) => !isUserSuspended(id, workspaceSlug))
     .flatMap((id): TEntry[] => {
@@ -142,7 +143,7 @@ export const OrgdeskAudiencePicker = observer(function OrgdeskAudiencePicker(pro
                       value={entry}
                       label={entry.label}
                       icon={<AudiencePicture entry={entry} />}
-                      trailing={membersOf.get(keyOf(entry))?.length}
+                      trailing={countOf.get(keyOf(entry))}
                     />
                   )}
                 </ComboboxCollection>
