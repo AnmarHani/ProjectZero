@@ -34,6 +34,9 @@ import { storage } from "@/lib/local-storage";
 import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
 import { groupParam } from "@/orgdesk/components/field-groups/groups";
 // ORGDESK-PATCH(WG1) end
+// ORGDESK-PATCH(W12) begin
+import { getVisibleFieldKeys, withoutUnseenFieldFilters } from "@/orgdesk/filters/visible-fields";
+// ORGDESK-PATCH(W12) end
 
 interface ILocalStoreIssueFilters {
   key: EIssuesStoreType;
@@ -71,6 +74,9 @@ export interface IIssueFilterHelperStore {
 }
 
 export class IssueFilterHelperStore implements IIssueFilterHelperStore {
+  // ORGDESK-PATCH(W12) begin
+  protected rootIssueStore?: { currentUserId?: string; projectId?: string };
+  // ORGDESK-PATCH(W12) end
   // oxlint-disable-next-line no-useless-constructor
   constructor() {}
 
@@ -120,7 +126,12 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
     });
 
     // work item filters
-    if (richFilters) issueFiltersParams.filters = JSON.stringify(richFilters);
+    // ORGDESK-PATCH(W12) begin
+    if (richFilters) {
+      const visibleKeys = getVisibleFieldKeys(this.rootIssueStore?.currentUserId, this.rootIssueStore?.projectId);
+      issueFiltersParams.filters = JSON.stringify(withoutUnseenFieldFilters(richFilters, visibleKeys));
+    }
+    // ORGDESK-PATCH(W12) end
 
     if (displayFilters?.layout) issueFiltersParams.layout = displayFilters?.layout;
 

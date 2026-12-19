@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useLayoutEffect, useMemo } from "react";
 import {
   AtOutline,
   CalendarOutline,
@@ -63,6 +63,14 @@ import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // plane web imports
 import { useFiltersOperatorConfigs } from "@/hooks/rich-filters/use-filters-operator-configs";
+// ORGDESK-PATCH(W12) begin
+import { useUser } from "@/hooks/store/user";
+import { fieldKeyOf } from "@/orgdesk/components/field-columns/keys";
+import { useFieldList } from "@/orgdesk/fields/use-fields";
+import { fieldFilterConfigs } from "@/orgdesk/filters/field-configs";
+import { withMeOption } from "@/orgdesk/filters/me-option";
+import { hasVisibleFieldKeys, setVisibleFieldKeys } from "@/orgdesk/filters/visible-fields";
+// ORGDESK-PATCH(W12) end
 
 export type TWorkItemFiltersEntityProps = {
   workspaceSlug: string;
@@ -81,6 +89,7 @@ export type TUseWorkItemFiltersConfigProps = {
 
 export type TWorkItemFiltersConfig = {
   areAllConfigsInitialized: boolean;
+  areFieldsReady: boolean; // ORGDESK-PATCH(W12)
   configs: TFilterConfig<TWorkItemFilterProperty>[];
   configMap: {
     [key in TWorkItemFilterProperty]?: TFilterConfig<TWorkItemFilterProperty>;
@@ -99,8 +108,13 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   const { getModuleById } = useModule();
   const { getStateById } = useProjectState();
   const { getUserDetails } = useMember();
+  // ORGDESK-PATCH(W12) begin
+  const { data: currentUser } = useUser();
+  const fieldPlace = useMemo(() => (projectId ? { project: projectId } : { organization: true as const }), [projectId]);
+  const { data: fieldList, isLoading: isFieldsLoading, error: fieldsError } = useFieldList(fieldPlace);
+  // ORGDESK-PATCH(W12) end
   // plane hooks
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   // derived values
   const operatorConfigs = useFiltersOperatorConfigs({ workspaceSlug });
   const filtersToShow = useMemo(() => new Set(allowedFilters), [allowedFilters]);
@@ -138,7 +152,40 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       projectIds ? (projectIds.map((id) => getProjectById(id)).filter((projectItem) => projectItem) as IProject[]) : [],
     [projectIds, getProjectById]
   );
-  const areAllConfigsInitialized = useMemo(() => isLoaderReady(projectLoader), [projectLoader]);
+  // ORGDESK-PATCH(W12) begin
+  const fieldsPending = !currentUser || isFieldsLoading || (!fieldList && !fieldsError);
+  const customFieldKeys = useMemo(
+    () => (fieldsError ? [] : (fieldList?.results ?? []).map((field) => fieldKeyOf(field.id))),
+    [fieldList, fieldsError]
+  );
+  useLayoutEffect(() => {
+    if (currentUser && !fieldsPending) setVisibleFieldKeys(currentUser.id, projectId, customFieldKeys);
+  }, [currentUser, fieldsPending, projectId, customFieldKeys]);
+  const areFieldsReady = hasVisibleFieldKeys(currentUser?.id, projectId);
+  const areAllConfigsInitialized = useMemo(
+    () => isLoaderReady(projectLoader) && !fieldsPending,
+    [projectLoader, fieldsPending]
+  );
+  const meLabel = t("od-filters:me");
+  const membersWithMe = useMemo(
+    () => (members ? withMeOption(members, currentUser?.id, meLabel) : undefined),
+    [members, currentUser?.id, meLabel]
+  );
+  const renderMemberIcon = useCallback(
+    (memberDetails: IUserLite) => {
+      const displayName = memberDetails.id === currentUser?.id ? currentUser.display_name : memberDetails.display_name;
+      return (
+        <Avatar
+          alt={memberDetails.display_name}
+          fallback={displayName?.[0]?.toUpperCase()}
+          src={getFileURL(memberDetails.avatar_url)}
+          size="2xs"
+        />
+      );
+    },
+    [currentUser?.id, currentUser?.display_name]
+  );
+  // ORGDESK-PATCH(W12) end
 
   // translated filter labels; plain strings, so the configs below only rebuild when the language changes
   const filterLabels = {
@@ -243,20 +290,13 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     () =>
       getAssigneeFilterConfig<TWorkItemFilterProperty>("assignee_id")({
         label: filterLabels.assignee_id,
-        isEnabled: isFilterEnabled("assignee_id") && members !== undefined,
+        isEnabled: isFilterEnabled("assignee_id") && membersWithMe !== undefined, // ORGDESK-PATCH(W12)
         filterIcon: MembersOutline,
-        members: members ?? [],
-        getOptionIcon: (memberDetails) => (
-          <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
-            src={getFileURL(memberDetails.avatar_url)}
-            size="2xs"
-          />
-        ),
+        members: membersWithMe ?? [], // ORGDESK-PATCH(W12)
+        getOptionIcon: renderMemberIcon, // ORGDESK-PATCH(W12)
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs, filterLabels.assignee_id]
+    [isFilterEnabled, membersWithMe, renderMemberIcon, operatorConfigs, filterLabels.assignee_id] // ORGDESK-PATCH(W12)
   );
 
   // mention filter config
@@ -285,20 +325,13 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     () =>
       getCreatedByFilterConfig<TWorkItemFilterProperty>("created_by_id")({
         label: filterLabels.created_by_id,
-        isEnabled: isFilterEnabled("created_by_id") && members !== undefined,
+        isEnabled: isFilterEnabled("created_by_id") && membersWithMe !== undefined, // ORGDESK-PATCH(W12)
         filterIcon: UserOutline,
-        members: members ?? [],
-        getOptionIcon: (memberDetails) => (
-          <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
-            src={getFileURL(memberDetails.avatar_url)}
-            size="2xs"
-          />
-        ),
+        members: membersWithMe ?? [], // ORGDESK-PATCH(W12)
+        getOptionIcon: renderMemberIcon, // ORGDESK-PATCH(W12)
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs, filterLabels.created_by_id]
+    [isFilterEnabled, membersWithMe, renderMemberIcon, operatorConfigs, filterLabels.created_by_id] // ORGDESK-PATCH(W12)
   );
 
   // subscriber filter config
@@ -306,20 +339,13 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     () =>
       getSubscriberFilterConfig<TWorkItemFilterProperty>("subscriber_id")({
         label: filterLabels.subscriber_id,
-        isEnabled: isFilterEnabled("subscriber_id") && members !== undefined,
+        isEnabled: isFilterEnabled("subscriber_id") && membersWithMe !== undefined, // ORGDESK-PATCH(W12)
         filterIcon: MembersOutline,
-        members: members ?? [],
-        getOptionIcon: (memberDetails) => (
-          <Avatar
-            alt={memberDetails.display_name}
-            fallback={memberDetails.display_name?.[0]?.toUpperCase()}
-            src={getFileURL(memberDetails.avatar_url)}
-            size="2xs"
-          />
-        ),
+        members: membersWithMe ?? [], // ORGDESK-PATCH(W12)
+        getOptionIcon: renderMemberIcon, // ORGDESK-PATCH(W12)
         ...operatorConfigs,
       }),
-    [isFilterEnabled, members, operatorConfigs, filterLabels.subscriber_id]
+    [isFilterEnabled, membersWithMe, renderMemberIcon, operatorConfigs, filterLabels.subscriber_id] // ORGDESK-PATCH(W12)
   );
 
   // priority filter config
@@ -397,8 +423,41 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     [isFilterEnabled, projects, operatorConfigs, filterLabels.project_id]
   );
 
+  // ORGDESK-PATCH(W12) begin
+  const customFieldConfigs = useMemo(
+    () =>
+      fieldsError
+        ? []
+        : fieldFilterConfigs(fieldList?.results ?? [], membersWithMe ?? [], currentLocale, {
+            allowedOperators: operatorConfigs.allowedOperators,
+            getMemberIcon: renderMemberIcon,
+          }),
+    [fieldsError, fieldList, membersWithMe, currentLocale, operatorConfigs.allowedOperators, renderMemberIcon]
+  );
+
+  const configMap: TWorkItemFiltersConfig["configMap"] = {
+    project_id: projectFilterConfig,
+    state_group: stateGroupFilterConfig,
+    state_id: stateFilterConfig,
+    label_id: labelFilterConfig,
+    cycle_id: cycleFilterConfig,
+    module_id: moduleFilterConfig,
+    assignee_id: assigneeFilterConfig,
+    mention_id: mentionFilterConfig,
+    created_by_id: createdByFilterConfig,
+    subscriber_id: subscriberFilterConfig,
+    priority: priorityFilterConfig,
+    start_date: startDateFilterConfig,
+    target_date: targetDateFilterConfig,
+    created_at: createdAtFilterConfig,
+    updated_at: updatedAtFilterConfig,
+  };
+  for (const config of customFieldConfigs) configMap[config.id] = config;
+  // ORGDESK-PATCH(W12) end
+
   return {
     areAllConfigsInitialized,
+    areFieldsReady, // ORGDESK-PATCH(W12)
     configs: [
       stateFilterConfig,
       stateGroupFilterConfig,
@@ -415,24 +474,9 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       updatedAtFilterConfig,
       createdByFilterConfig,
       subscriberFilterConfig,
+      ...customFieldConfigs, // ORGDESK-PATCH(W12)
     ],
-    configMap: {
-      project_id: projectFilterConfig,
-      state_group: stateGroupFilterConfig,
-      state_id: stateFilterConfig,
-      label_id: labelFilterConfig,
-      cycle_id: cycleFilterConfig,
-      module_id: moduleFilterConfig,
-      assignee_id: assigneeFilterConfig,
-      mention_id: mentionFilterConfig,
-      created_by_id: createdByFilterConfig,
-      subscriber_id: subscriberFilterConfig,
-      priority: priorityFilterConfig,
-      start_date: startDateFilterConfig,
-      target_date: targetDateFilterConfig,
-      created_at: createdAtFilterConfig,
-      updated_at: updatedAtFilterConfig,
-    },
+    configMap, // ORGDESK-PATCH(W12)
     isFilterEnabled,
     members: members ?? [],
   };

@@ -23,6 +23,7 @@ import { AddFilterButton } from "./add-filters/button";
 import { FilterItem } from "./filter-item/root";
 import { ElementTransition, RowTransition } from "./transition-components";
 import { RichFiltersViewControls } from "./view-controls";
+import { isHiddenFieldCondition } from "@/orgdesk/filters/field-configs"; // ORGDESK-PATCH(W12)
 
 export type TFiltersRowProps<K extends TFilterProperty, E extends TExternalFilter> = {
   buttonConfig?: TAddFilterButtonProps<K, E>["buttonConfig"];
@@ -41,10 +42,20 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
   const { t } = useTranslation();
   // derived values
   const disabledAllOperations = disabledAllOperationsProp || !filter.configManager.areConfigsReady;
-  const hasAnyConditions = filter.allConditionsForDisplay.length > 0;
+  // ORGDESK-PATCH(W12) begin
+  const visibleConditions = filter.allConditionsForDisplay.filter(
+    (condition) =>
+      !isHiddenFieldCondition(condition.property, (property) => filter.configManager.getConfigByProperty(property as K))
+  );
+  const hasAnyConditions = visibleConditions.length > 0;
+  // ORGDESK-PATCH(W12) end
   const showMinimize = !disabledAllOperations && variant === "header";
   const hasAvailableOperations =
-    !disabledAllOperations && (filter.canClearFilters || filter.canSaveView || filter.canUpdateView || showMinimize);
+    !disabledAllOperations &&
+    ((filter.canClearFilters && hasAnyConditions) ||
+      (filter.canSaveView && hasAnyConditions) ||
+      filter.canUpdateView ||
+      showMinimize); // ORGDESK-PATCH(W12)
 
   const headerButtonConfig: Partial<TAddFilterButtonProps<K, E>["buttonConfig"]> = {
     label: null,
@@ -65,7 +76,8 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
 
   const leftContent = (
     <>
-      {filter.allConditionsForDisplay.map((condition) => (
+      {visibleConditions.map((condition) => (
+        // ORGDESK-PATCH(W12)
         <FilterItem key={condition.id} filter={filter} condition={condition} isDisabled={disabledAllOperations} />
       ))}
       <AddFilterButton
@@ -87,7 +99,9 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
 
   const rightContent = !disabledAllOperations && (
     <>
-      <ElementTransition show={filter.canClearFilters}>
+      <ElementTransition show={filter.canClearFilters && hasAnyConditions}>
+        {" "}
+        {/* ORGDESK-PATCH(W12) */}
         <Button
           variant="ghost"
           size="md"
@@ -97,7 +111,11 @@ export const FiltersRow = observer(function FiltersRow<K extends TFilterProperty
         />
       </ElementTransition>
       <RichFiltersViewControls
-        save={{ enabled: filter.canSaveView, label: filter.saveViewOptions?.label, onClick: filter.saveView }}
+        save={{
+          enabled: filter.canSaveView && hasAnyConditions, // ORGDESK-PATCH(W12)
+          label: filter.saveViewOptions?.label,
+          onClick: filter.saveView,
+        }}
         update={{
           enabled: filter.canUpdateView,
           isUpdating,

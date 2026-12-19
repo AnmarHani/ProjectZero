@@ -26,6 +26,7 @@ import { FilterItemContainer } from "./container";
 import { InvalidFilterItem } from "./invalid";
 import { FilterItemLoader } from "./loader";
 import { FilterItemProperty } from "./property";
+import { isHiddenFieldCondition } from "@/orgdesk/filters/field-configs"; // ORGDESK-PATCH(W12)
 
 export interface IFilterItemProps<P extends TFilterProperty, E extends TExternalFilter> {
   condition: TFilterConditionNodeForDisplay<P, TFilterValue>;
@@ -72,6 +73,14 @@ export const FilterItem = observer(function FilterItem<P extends TFilterProperty
   if (!filter.configManager.areConfigsReady) {
     return <FilterItemLoader />;
   }
+
+  // ORGDESK-PATCH(W12) begin
+  if (
+    isHiddenFieldCondition(condition.property, (property) => filter.configManager.getConfigByProperty(property as P))
+  ) {
+    return null;
+  }
+  // ORGDESK-PATCH(W12) end
 
   if (!filterConfig) {
     return (

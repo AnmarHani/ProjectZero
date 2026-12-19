@@ -18,6 +18,10 @@ import type { TWorkItemFiltersEntityProps } from "@/hooks/work-item-filters/use-
 import { useWorkItemFiltersConfig } from "@/hooks/work-item-filters/use-work-item-filters-config";
 // local imports
 import type { TSharedWorkItemFiltersHOCProps, TSharedWorkItemFiltersProps } from "./shared";
+// ORGDESK-PATCH(W12) begin
+import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import { hasFieldCondition } from "@/orgdesk/filters/visible-fields";
+// ORGDESK-PATCH(W12) end
 
 type TAdditionalWorkItemFiltersProps = {
   saveViewOptions?: TSaveViewOptions<TWorkItemFilterExpression>;
@@ -102,11 +106,26 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
   useEffect(() => {
     workItemLayoutFilter.configManager.setAreConfigsReady(workItemFiltersConfig.areAllConfigsInitialized);
     workItemLayoutFilter.configManager.registerAll(workItemFiltersConfig.configs);
+    // ORGDESK-PATCH(W12) begin
+    if (workItemFiltersConfig.areFieldsReady) {
+      const activeIds = new Set(workItemFiltersConfig.configs.map((config) => config.id));
+      for (const [id, config] of workItemLayoutFilter.configManager.filterConfigs) {
+        if (isFieldKey(id) && !activeIds.has(id) && config.isEnabled) {
+          workItemLayoutFilter.configManager.updateConfigByProperty(id, { isEnabled: false });
+        }
+      }
+    }
+    // ORGDESK-PATCH(W12) end
   }, [
     workItemFiltersConfig.areAllConfigsInitialized,
+    workItemFiltersConfig.areFieldsReady, // ORGDESK-PATCH(W12)
     workItemFiltersConfig.configs,
     workItemLayoutFilter.configManager,
   ]);
+
+  // ORGDESK-PATCH(W12) begin
+  if (hasFieldCondition(initialUserFilters) && !workItemFiltersConfig.areFieldsReady) return null;
+  // ORGDESK-PATCH(W12) end
 
   return <>{typeof children === "function" ? children({ filter: workItemLayoutFilter }) : children}</>;
 });
