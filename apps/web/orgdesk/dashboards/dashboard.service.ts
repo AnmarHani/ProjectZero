@@ -51,13 +51,18 @@ class DashboardService extends OdApiService {
     if (params.per_page) query.set("per_page", String(params.per_page));
     const suffix = query.toString() ? `?${query.toString()}` : "";
     try {
+      const hasGroup = params.group !== undefined || !!params.empty;
       const response = await this.request({
         method: "post",
         url: `/api/od/dashboards/${id}/cards/${cardId}/items/${suffix}`,
         data: {
           filters: params.filters,
-          ...(params.group !== undefined && { group: params.group }),
-          ...(params.empty && { empty: true }),
+          ...(hasGroup && {
+            group: {
+              key: params.group ?? null,
+              empty: !!params.empty,
+            },
+          }),
           ...(params.cursor && { cursor: params.cursor }),
           ...(params.per_page && { per_page: params.per_page }),
         },
