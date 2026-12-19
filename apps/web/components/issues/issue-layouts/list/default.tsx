@@ -14,6 +14,7 @@ import { ALL_ISSUES } from "@plane/constants";
 import type {
   GroupByColumnTypes,
   TGroupedIssues,
+  TSubGroupedIssues, // ORGDESK-PATCH(WG2)
   TIssue,
   IIssueDisplayProperties,
   TIssueMap,
@@ -38,9 +39,10 @@ import { ListGroup } from "./list-group";
 import type { TRenderQuickActions } from "./list-view-types";
 
 export interface IList {
-  groupedIssueIds: TGroupedIssues;
+  groupedIssueIds: TGroupedIssues | TSubGroupedIssues; // ORGDESK-PATCH(WG2)
   issuesMap: TIssueMap;
   group_by: TIssueGroupByOptions | null;
+  sub_group_by?: TIssueGroupByOptions | null; // ORGDESK-PATCH(WG2)
   orderBy: TIssueOrderByOptions | undefined;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
   quickActions: TRenderQuickActions;
@@ -53,8 +55,9 @@ export interface IList {
   handleOnDrop: (source: GroupDropLocation, destination: GroupDropLocation) => Promise<void>;
   addIssuesToView?: (issueIds: string[]) => Promise<TIssue>;
   isCompletedCycle?: boolean;
-  loadMoreIssues: (groupId?: string) => void;
+  loadMoreIssues: (groupId?: string, subGroupId?: string) => void; // ORGDESK-PATCH(WG2)
   handleCollapsedGroups: (value: string) => void;
+  handleCollapsedSubGroups?: (groupId: string, subGroupId: string) => void; // ORGDESK-PATCH(WG2)
   collapsedGroups: TIssueKanbanFilters;
   isEpic?: boolean;
 }
@@ -64,6 +67,7 @@ export const List = observer(function List(props: IList) {
     groupedIssueIds,
     issuesMap,
     group_by,
+    sub_group_by = null, // ORGDESK-PATCH(WG2)
     orderBy,
     updateIssue,
     quickActions,
@@ -78,6 +82,7 @@ export const List = observer(function List(props: IList) {
     isCompletedCycle = false,
     loadMoreIssues,
     handleCollapsedGroups,
+    handleCollapsedSubGroups, // ORGDESK-PATCH(WG2)
     collapsedGroups,
     isEpic = false,
   } = props;
@@ -97,6 +102,18 @@ export const List = observer(function List(props: IList) {
       isWorkspaceLevel: isWorkspaceLevel(storeType),
       isEpic: isEpic,
     });
+  // ORGDESK-PATCH(WG2) begin
+  const fieldSubGroups = useFieldGroupColumns(sub_group_by, groupedIssueIds, "sub");
+  const subGroups = sub_group_by
+    ? (fieldSubGroups ??
+      getGroupByColumns({
+        groupBy: sub_group_by as GroupByColumnTypes,
+        includeNone: true,
+        isWorkspaceLevel: isWorkspaceLevel(storeType),
+        isEpic: isEpic,
+      }))
+    : undefined;
+  // ORGDESK-PATCH(WG2) end
 
   // Enable Auto Scroll for Main Kanban
   useEffect(() => {
@@ -115,7 +132,9 @@ export const List = observer(function List(props: IList) {
 
   const getGroupIndex = (groupId: string | undefined) => groups.findIndex(({ id }) => id === groupId);
 
-  const is_list = group_by === null ? true : false;
+  // ORGDESK-PATCH(WG2) begin
+  const is_list = group_by === null;
+  // ORGDESK-PATCH(WG2) end
 
   // create groupIds array and entities object for bulk ops
   const groupIds = groups.map((g) => g.id);
@@ -126,9 +145,11 @@ export const List = observer(function List(props: IList) {
   let entities: Record<string, string[]> = {};
 
   if (is_list) {
-    entities = Object.assign(orderedGroups, { [groupIds[0]]: groupedIssueIds[ALL_ISSUES] ?? [] });
-  } else if (!isSubGrouped(groupedIssueIds)) {
-    entities = Object.assign(orderedGroups, { ...groupedIssueIds });
+    entities = Object.assign(orderedGroups, {
+      [groupIds[0]]: (groupedIssueIds as TGroupedIssues)[ALL_ISSUES] ?? [], // ORGDESK-PATCH(WG2)
+    });
+  } else if (!isSubGrouped(groupedIssueIds as TGroupedIssues)) {
+    entities = Object.assign(orderedGroups, { ...(groupedIssueIds as TGroupedIssues) }); // ORGDESK-PATCH(WG2)
   } else {
     entities = orderedGroups;
   }
@@ -146,34 +167,47 @@ export const List = observer(function List(props: IList) {
                 ref={containerRef}
                 className="vertical-scrollbar relative scrollbar-lg size-full overflow-auto bg-surface-1"
               >
-                {groups.map((group: IGroupByColumn) => (
-                  <ListGroup
-                    key={group.id}
-                    groupIssueIds={groupedIssueIds?.[group.id]}
-                    issuesMap={issuesMap}
-                    group_by={group_by}
-                    group={group}
-                    updateIssue={updateIssue}
-                    quickActions={quickActions}
-                    orderBy={orderBy}
-                    getGroupIndex={getGroupIndex}
-                    handleOnDrop={handleOnDrop}
-                    displayProperties={displayProperties}
-                    enableIssueQuickAdd={enableIssueQuickAdd}
-                    showEmptyGroup={showEmptyGroup}
-                    canEditProperties={canEditProperties}
-                    quickAddCallback={quickAddCallback}
-                    disableIssueCreation={disableIssueCreation}
-                    addIssuesToView={addIssuesToView}
-                    isCompletedCycle={isCompletedCycle}
-                    loadMoreIssues={loadMoreIssues}
-                    containerRef={containerRef}
-                    selectionHelpers={helpers}
-                    handleCollapsedGroups={handleCollapsedGroups}
-                    collapsedGroups={collapsedGroups}
-                    isEpic={isEpic}
-                  />
-                ))}
+                {groups.map((group: IGroupByColumn) => {
+                  // ORGDESK-PATCH(WG2) begin
+                  const rawGroupIssues = groupedIssueIds?.[group.id];
+                  const isNested = Boolean(sub_group_by && subGroups);
+                  const flatGroupIssueIds = !isNested && Array.isArray(rawGroupIssues) ? rawGroupIssues : undefined;
+                  const subGroupedIssueIds =
+                    isNested && rawGroupIssues && !Array.isArray(rawGroupIssues) ? rawGroupIssues : undefined;
+                  // ORGDESK-PATCH(WG2) end
+                  return (
+                    <ListGroup
+                      key={group.id}
+                      groupIssueIds={flatGroupIssueIds} // ORGDESK-PATCH(WG2)
+                      subGroupedIssueIds={subGroupedIssueIds} // ORGDESK-PATCH(WG2)
+                      issuesMap={issuesMap}
+                      group_by={group_by}
+                      sub_group_by={sub_group_by} // ORGDESK-PATCH(WG2)
+                      subGroups={subGroups} // ORGDESK-PATCH(WG2)
+                      group={group}
+                      updateIssue={updateIssue}
+                      quickActions={quickActions}
+                      orderBy={orderBy}
+                      getGroupIndex={getGroupIndex}
+                      handleOnDrop={handleOnDrop}
+                      displayProperties={displayProperties}
+                      enableIssueQuickAdd={enableIssueQuickAdd}
+                      showEmptyGroup={showEmptyGroup}
+                      canEditProperties={canEditProperties}
+                      quickAddCallback={quickAddCallback}
+                      disableIssueCreation={disableIssueCreation}
+                      addIssuesToView={addIssuesToView}
+                      isCompletedCycle={isCompletedCycle}
+                      loadMoreIssues={loadMoreIssues}
+                      containerRef={containerRef}
+                      selectionHelpers={helpers}
+                      handleCollapsedGroups={handleCollapsedGroups}
+                      handleCollapsedSubGroups={handleCollapsedSubGroups} // ORGDESK-PATCH(WG2)
+                      collapsedGroups={collapsedGroups}
+                      isEpic={isEpic}
+                    />
+                  );
+                })}
               </div>
 
               <IssueBulkOperationsRoot selectionHelpers={helpers} />

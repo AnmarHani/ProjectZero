@@ -46,12 +46,19 @@ import {
 import { IssueBlocksList } from "./blocks-list";
 import { HeaderGroupByCard } from "./headers/group-by-card";
 import type { TRenderQuickActions } from "./list-view-types";
+// ORGDESK-PATCH(WG2) begin
+import { isServerGroupKey, nestedSubGroupKey } from "@/orgdesk/components/field-groups/due-date";
+import { NestedListSubGroup } from "@/orgdesk/components/field-groups/nested-list-subgroup";
+// ORGDESK-PATCH(WG2) end
 
 interface Props {
   groupIssueIds: string[] | undefined;
+  subGroupedIssueIds?: Record<string, string[]>; // ORGDESK-PATCH(WG2)
   group: IGroupByColumn;
   issuesMap: TIssueMap;
   group_by: TIssueGroupByOptions | null;
+  sub_group_by?: TIssueGroupByOptions | null; // ORGDESK-PATCH(WG2)
+  subGroups?: IGroupByColumn[]; // ORGDESK-PATCH(WG2)
   orderBy: TIssueOrderByOptions | undefined;
   getGroupIndex: (groupId: string | undefined) => number;
   updateIssue: ((projectId: string | null, issueId: string, data: Partial<TIssue>) => Promise<void>) | undefined;
@@ -66,9 +73,10 @@ interface Props {
   addIssuesToView?: (issueIds: string[]) => Promise<TIssue>;
   isCompletedCycle?: boolean;
   showEmptyGroup?: boolean;
-  loadMoreIssues: (groupId?: string) => void;
+  loadMoreIssues: (groupId?: string, subGroupId?: string) => void; // ORGDESK-PATCH(WG2)
   selectionHelpers: TSelectionHelper;
   handleCollapsedGroups: (value: string) => void;
+  handleCollapsedSubGroups?: (groupId: string, subGroupId: string) => void; // ORGDESK-PATCH(WG2)
   collapsedGroups: TIssueKanbanFilters;
   isEpic?: boolean;
 }
@@ -76,9 +84,12 @@ interface Props {
 export const ListGroup = observer(function ListGroup(props: Props) {
   const {
     groupIssueIds = [],
+    subGroupedIssueIds, // ORGDESK-PATCH(WG2)
     group,
     issuesMap,
     group_by,
+    sub_group_by = null, // ORGDESK-PATCH(WG2)
+    subGroups, // ORGDESK-PATCH(WG2)
     orderBy,
     getGroupIndex,
     updateIssue,
@@ -96,6 +107,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
     loadMoreIssues,
     selectionHelpers,
     handleCollapsedGroups,
+    handleCollapsedSubGroups, // ORGDESK-PATCH(WG2)
     collapsedGroups,
     isEpic = false,
   } = props;
@@ -166,7 +178,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
         preloadedData = { ...preloadedData, cycle_id: value };
       } else if (groupByKey === "module" && value != "None") {
         preloadedData = { ...preloadedData, module_ids: [value] };
-      } else if (groupByKey === "created_by") {
+      } else if (groupByKey === "created_by" || isServerGroupKey(groupByKey)) {
+        // ORGDESK-PATCH(WG2): custom fields and due-date buckets are not raw item fields
         preloadedData = { ...preloadedData };
       } else {
         preloadedData = { ...preloadedData, [groupByKey]: value };
@@ -248,7 +261,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
     isWorkflowDropDisabled,
   ]);
 
-  const isDragAllowed = group_by ? DRAG_ALLOWED_GROUPS.includes(group_by) : true;
+  const isSubGroupedView = Boolean(sub_group_by && subGroups); // ORGDESK-PATCH(WG2)
+  const isDragAllowed = isSubGroupedView ? false : group_by ? DRAG_ALLOWED_GROUPS.includes(group_by) : true; // ORGDESK-PATCH(WG2)
   const canOverlayBeVisible = isWorkflowDropDisabled || orderBy !== "sort_order" || !!group.isDropDisabled;
   const isDropDisabled = isWorkflowDropDisabled || !!group.isDropDisabled;
 
@@ -298,52 +312,79 @@ export const ListGroup = observer(function ListGroup(props: Props) {
             isDraggingOverColumn={isDraggingOverColumn}
             isEpic={isEpic}
           />
-          {groupIssueIds && (
-            <IssueBlocksList
-              issueIds={groupIssueIds}
-              groupId={group.id}
-              issuesMap={issuesMap}
-              updateIssue={updateIssue}
-              quickActions={quickActions}
-              displayProperties={displayProperties}
-              canEditProperties={canEditProperties}
-              containerRef={containerRef}
-              isDragAllowed={isDragAllowed}
-              canDropOverIssue={!canOverlayBeVisible}
-              selectionHelpers={selectionHelpers}
-              isEpic={isEpic}
-            />
-          )}
-
-          {shouldLoadMore &&
-            (group_by ? (
-              <>{loadMore}</>
-            ) : (
-              <>
-                {Array.from({ length: 2 }).map((_, index) => (
-                  // oxlint-disable-next-line react/no-array-index-key
-                  <ListLoaderItemRow key={index} />
-                ))}
-                <ListLoaderItemRow ref={setIntersectionElement} />
-              </>
-            ))}
-
-          {enableIssueQuickAdd &&
-            !disableIssueCreation &&
-            !isGroupByCreatedBy &&
-            !isCompletedCycle &&
-            !isWorkflowIssueCreationDisabled && (
-              <div className="sticky bottom-0 z-[1] w-full flex-shrink-0">
-                <QuickAddIssueRoot
-                  layout={EIssueLayoutTypes.LIST}
-                  QuickAddButton={ListQuickAddIssueButton}
-                  prePopulatedData={prePopulateQuickAddData(group_by, group.id)}
-                  containerClassName="border-b border-t border-subtle bg-surface-1 "
-                  quickAddCallback={quickAddCallback}
+          {/* ORGDESK-PATCH(WG2) begin */}
+          {isSubGroupedView && subGroups ? (
+            subGroups.map((subGroup) => (
+              <NestedListSubGroup
+                key={subGroup.id}
+                group={group}
+                subGroup={subGroup}
+                issueIds={subGroupedIssueIds?.[subGroup.id] ?? []}
+                issuesMap={issuesMap}
+                updateIssue={updateIssue}
+                quickActions={quickActions}
+                displayProperties={displayProperties}
+                canEditProperties={canEditProperties}
+                containerRef={containerRef}
+                selectionHelpers={selectionHelpers}
+                showEmptyGroup={showEmptyGroup}
+                isExpanded={!collapsedGroups?.sub_group_by.includes(nestedSubGroupKey(group.id, subGroup.id))}
+                onToggleExpand={() => handleCollapsedSubGroups?.(group.id, subGroup.id)}
+                loadMoreIssues={loadMoreIssues}
+                isEpic={isEpic}
+              />
+            ))
+          ) : (
+            <>
+              {groupIssueIds && (
+                <IssueBlocksList
+                  issueIds={groupIssueIds}
+                  groupId={group.id}
+                  issuesMap={issuesMap}
+                  updateIssue={updateIssue}
+                  quickActions={quickActions}
+                  displayProperties={displayProperties}
+                  canEditProperties={canEditProperties}
+                  containerRef={containerRef}
+                  isDragAllowed={isDragAllowed}
+                  canDropOverIssue={!canOverlayBeVisible}
+                  selectionHelpers={selectionHelpers}
                   isEpic={isEpic}
                 />
-              </div>
-            )}
+              )}
+
+              {shouldLoadMore &&
+                (group_by ? (
+                  <>{loadMore}</>
+                ) : (
+                  <>
+                    {Array.from({ length: 2 }).map((_, index) => (
+                      // oxlint-disable-next-line react/no-array-index-key
+                      <ListLoaderItemRow key={index} />
+                    ))}
+                    <ListLoaderItemRow ref={setIntersectionElement} />
+                  </>
+                ))}
+
+              {enableIssueQuickAdd &&
+                !disableIssueCreation &&
+                !isGroupByCreatedBy &&
+                !isCompletedCycle &&
+                !isWorkflowIssueCreationDisabled && (
+                  <div className="sticky bottom-0 z-[1] w-full flex-shrink-0">
+                    <QuickAddIssueRoot
+                      layout={EIssueLayoutTypes.LIST}
+                      QuickAddButton={ListQuickAddIssueButton}
+                      prePopulatedData={prePopulateQuickAddData(group_by, group.id)}
+                      containerClassName="border-b border-t border-subtle bg-surface-1 "
+                      quickAddCallback={quickAddCallback}
+                      isEpic={isEpic}
+                    />
+                  </div>
+                )}
+            </>
+          )}
+          {/* ORGDESK-PATCH(WG2) end */}
         </div>
       )}
     </div>

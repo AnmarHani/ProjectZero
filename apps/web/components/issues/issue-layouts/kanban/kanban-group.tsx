@@ -46,6 +46,7 @@ import { GroupDragOverlay } from "../group-drag-overlay";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import { KanbanQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
 import { KanbanIssueBlocksList } from "./blocks-list";
+import { isServerGroupKey } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 
 interface IKanbanGroup {
   groupId: string;
@@ -218,7 +219,8 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
         preloadedData = { ...preloadedData, label_ids: [groupValue] };
       } else if (groupByKey === "assignees" && groupValue != "None") {
         preloadedData = { ...preloadedData, assignee_ids: [groupValue] };
-      } else if (groupByKey === "created_by") {
+      } else if (groupByKey === "created_by" || isServerGroupKey(groupByKey)) {
+        // ORGDESK-PATCH(WG2): custom fields and due-date buckets are not raw item fields
         preloadedData = { ...preloadedData };
       } else {
         preloadedData = { ...preloadedData, [groupByKey]: groupValue };
@@ -238,7 +240,8 @@ export const KanbanGroup = observer(function KanbanGroup(props: IKanbanGroup) {
         preloadedData = { ...preloadedData, label_ids: [subGroupValue] };
       } else if (subGroupByKey === "assignees" && subGroupValue != "None") {
         preloadedData = { ...preloadedData, assignee_ids: [subGroupValue] };
-      } else if (subGroupByKey === "created_by") {
+      } else if (subGroupByKey === "created_by" || isServerGroupKey(subGroupByKey)) {
+        // ORGDESK-PATCH(WG2): custom fields and due-date buckets are not raw item fields
         preloadedData = { ...preloadedData };
       } else {
         preloadedData = { ...preloadedData, [subGroupByKey]: subGroupValue };

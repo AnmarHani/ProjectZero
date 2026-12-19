@@ -25,6 +25,7 @@ import { EIssuesStoreType } from "@plane/types";
 import { handleIssueQueryParamsByLayout } from "@plane/utils";
 // services
 import { ViewService } from "@/services/view.service";
+import { areSameGroupFamily } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 import type { IBaseIssueFilterStore } from "../helpers/issue-filter-helper.store";
 import { IssueFilterHelperStore } from "../helpers/issue-filter-helper.store";
 // helpers
@@ -238,14 +239,16 @@ export class ProjectViewIssuesFilter extends IssueFilterHelperStore implements I
             _filters.displayFilters.sub_group_by = null;
             updatedDisplayFilters.sub_group_by = null;
           }
-          // set sub_group_by to null if layout is switched to kanban group_by and sub_group_by are same
+          // set sub_group_by to null if layout is switched to kanban or list and group_by and sub_group_by collide
+          // ORGDESK-PATCH(WG2) begin
           if (
-            _filters.displayFilters.layout === "kanban" &&
-            _filters.displayFilters.group_by === _filters.displayFilters.sub_group_by
+            (_filters.displayFilters.layout === "kanban" || _filters.displayFilters.layout === "list") &&
+            areSameGroupFamily(_filters.displayFilters.group_by, _filters.displayFilters.sub_group_by)
           ) {
             _filters.displayFilters.sub_group_by = null;
             updatedDisplayFilters.sub_group_by = null;
           }
+          // ORGDESK-PATCH(WG2) end
           // set group_by to state if layout is switched to kanban and group_by is null
           if (_filters.displayFilters.layout === "kanban" && _filters.displayFilters.group_by === null) {
             _filters.displayFilters.group_by = "state";

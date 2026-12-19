@@ -89,5 +89,15 @@
     "medium": "Medium",
     "low": "Low",
     "none": "None"
+  },
+  "sub_group_by": "Sub-group by",
+  "due_date": "Due date",
+  "due_date_none": "No due date",
+  "due_date_current": "Due date ({bucket})",
+  "due_date_bucket": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year"
   }
 }

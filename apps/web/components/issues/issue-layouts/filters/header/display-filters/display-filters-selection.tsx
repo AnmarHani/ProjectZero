@@ -22,6 +22,7 @@ import {
   FilterSubGroupBy,
 } from "@/components/issues/issue-layouts/filters";
 import { OrgdeskFieldToggles } from "@/orgdesk/components/field-columns/display-toggles"; // ORGDESK-PATCH(W12)
+import { nextGroupUpdate } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -63,8 +64,12 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
   const showDisplayProperties =
     !!layoutDisplayFiltersOptions?.display_properties && layoutDisplayFiltersOptions.display_properties.length > 0;
   const showGroupBy = isDisplayFilterEnabled("group_by");
+  // ORGDESK-PATCH(WG2) begin
   const showSubGroupBy =
-    isDisplayFilterEnabled("sub_group_by") && displayFilters?.group_by !== null && displayFilters?.layout === "kanban";
+    isDisplayFilterEnabled("sub_group_by") &&
+    displayFilters?.group_by !== null &&
+    (displayFilters?.layout === "kanban" || displayFilters?.layout === "list");
+  // ORGDESK-PATCH(WG2) end
   const showOrderBy =
     isDisplayFilterEnabled("order_by") && !isEmpty(layoutDisplayFiltersOptions?.display_filters?.order_by);
   const showDisplayFilters = showGroupBy || showSubGroupBy || showOrderBy;
@@ -101,9 +106,9 @@ export const DisplayFiltersSelection = observer(function DisplayFiltersSelection
           displayFilters={displayFilters}
           groupByOptions={layoutDisplayFiltersOptions?.display_filters.group_by ?? []}
           handleUpdate={(val) =>
-            handleDisplayFiltersUpdate({
-              group_by: val,
-            })
+            handleDisplayFiltersUpdate(
+              nextGroupUpdate(val, displayFilters?.sub_group_by) // ORGDESK-PATCH(WG2)
+            )
           }
           ignoreGroupedFilters={[...ignoreGroupedFilters, ...computedIgnoreGroupedFilters]}
         />

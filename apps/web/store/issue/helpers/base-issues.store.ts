@@ -46,7 +46,7 @@ import {
 } from "./base-issues-utils";
 import type { IBaseIssueFilterStore } from "./issue-filter-helper.store";
 // ORGDESK-PATCH(WG1) begin
-import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import { areSameGroupFamily, isServerGroupKey } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 import { emptyGroupOfKey, fieldGroupKey, fieldGroupsHolding } from "@/orgdesk/components/field-groups/groups";
 // ORGDESK-PATCH(WG1) end
 
@@ -304,9 +304,18 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   // current Sub group by value
   get subGroupBy() {
     const displayFilters = this.issueFilterStore?.issueFilters?.displayFilters;
-    if (!displayFilters || displayFilters.group_by === displayFilters.sub_group_by) return;
+    // ORGDESK-PATCH(WG2) begin
+    if (
+      !displayFilters ||
+      !displayFilters.group_by ||
+      areSameGroupFamily(displayFilters.group_by, displayFilters.sub_group_by)
+    )
+      return;
 
-    return displayFilters?.layout === "kanban" ? displayFilters?.sub_group_by : undefined;
+    return displayFilters?.layout === "kanban" || displayFilters?.layout === "list"
+      ? displayFilters?.sub_group_by
+      : undefined;
+    // ORGDESK-PATCH(WG2) end
   }
 
   getIssueIds = (groupId?: string, subGroupId?: string) => {
@@ -345,7 +354,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     if (!groupBy) return;
     // A custom field is not a property of the item: `getArrayStringArray` reads its groups from the list.
-    if (isFieldKey(groupBy)) return fieldGroupKey(this.groupedIssueIds, "group"); // ORGDESK-PATCH(WG1)
+    if (isServerGroupKey(groupBy)) return fieldGroupKey(this.groupedIssueIds, "group"); // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2)
 
     return ISSUE_GROUP_BY_KEY[groupBy];
   }
@@ -355,7 +364,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const subGroupBy = this.subGroupBy;
 
     if (!subGroupBy) return;
-    if (isFieldKey(subGroupBy)) return fieldGroupKey(this.groupedIssueIds, "sub"); // ORGDESK-PATCH(WG1)
+    if (isServerGroupKey(subGroupBy)) return fieldGroupKey(this.groupedIssueIds, "sub"); // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2)
 
     return ISSUE_GROUP_BY_KEY[subGroupBy];
   }
@@ -1655,7 +1664,8 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     if (!issueObject) return [];
     // ORGDESK-PATCH(WG1) begin
     // Grouped by a custom field: the item keeps the groups that the server put it in (FR-08.5).
-    if (groupByKey && isFieldKey(groupByKey))
+    if (groupByKey && isServerGroupKey(groupByKey))
+      // ORGDESK-PATCH(WG2)
       return fieldGroupsHolding(
         this.groupedIssueIds,
         issueObject.id,

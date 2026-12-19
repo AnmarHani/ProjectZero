@@ -89,5 +89,15 @@
     "medium": "متوسطة",
     "low": "منخفضة",
     "none": "بلا أولوية"
+  },
+  "sub_group_by": "تجميع فرعي حسب",
+  "due_date": "تاريخ الاستحقاق",
+  "due_date_none": "بلا تاريخ استحقاق",
+  "due_date_current": "تاريخ الاستحقاق ({bucket})",
+  "due_date_bucket": {
+    "day": "يوم",
+    "week": "أسبوع",
+    "month": "شهر",
+    "year": "سنة"
   }
 }

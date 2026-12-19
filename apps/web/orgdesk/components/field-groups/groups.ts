@@ -2,7 +2,7 @@
 
 import { ALL_ISSUES } from "@plane/constants";
 import type { TFieldType } from "@/orgdesk/fields/types";
-import { isFieldKey } from "../field-columns/keys";
+import { isServerGroupKey } from "./due-date";
 
 /**
  * The types that a list may group by, as the server groups them (FR-08.5). A file or a related item is never a group,
@@ -69,9 +69,9 @@ const emptyGroups = new Map<string, string>();
 export const keepEmptyGroup = (key: string, type: TFieldType) => emptyGroups.set(key, emptyGroupOf(type));
 export const emptyGroupOfKey = (key: string) => emptyGroups.get(key) ?? NONE;
 
-/** What the server reads for the next page of one group: `customproperty_<field ID>:<group>`. */
+/** What the server reads for the next page of one group: `<groupBy>:<group>`. */
 export const groupParam = (groupBy: string | null | undefined, groupId: string): string | undefined =>
-  groupBy && isFieldKey(groupBy) && groupId !== ALL_ISSUES ? `${groupBy}:${groupId}` : undefined;
+  groupBy && isServerGroupKey(groupBy) && groupId !== ALL_ISSUES ? `${groupBy}:${groupId}` : undefined;
 
 /**
  * The groups that the server returned, in the order in which a list shows them: values that have an order by that

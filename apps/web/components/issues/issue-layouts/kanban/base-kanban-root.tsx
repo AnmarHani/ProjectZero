@@ -31,6 +31,7 @@ import { KanBan } from "./default";
 import { KanbanDeleteDropZone } from "./kanban-delete-drop-zone";
 import { KanBanSwimLanes } from "./swimlanes";
 import { useSeenGroupBy } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
+import { areSameGroupFamily } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 
 export type KanbanStoreType =
   | EIssuesStoreType.PROJECT
@@ -91,7 +92,7 @@ export const BaseKanBanRoot = observer(function BaseKanBanRoot(props: IBaseKanBa
   // A board grouped by a field that the reader may not see comes without its sub groups too, as the server sends it.
   const group_by = useSeenGroupBy(displayFilters?.group_by);
   const seenSubGroupBy = useSeenGroupBy(displayFilters?.sub_group_by);
-  const sub_group_by = displayFilters?.group_by && !group_by ? null : seenSubGroupBy;
+  const sub_group_by = !group_by || areSameGroupFamily(group_by, seenSubGroupBy) ? null : seenSubGroupBy; // ORGDESK-PATCH(WG2)
   // ORGDESK-PATCH(WG1) end
 
   const orderBy = displayFilters?.order_by;

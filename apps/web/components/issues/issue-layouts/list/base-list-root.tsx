@@ -27,6 +27,7 @@ import { List } from "./default";
 // types
 import type { IQuickActionProps, TRenderQuickActions } from "./list-view-types";
 import { useSeenGroupBy } from "@/orgdesk/components/field-groups/columns"; // ORGDESK-PATCH(WG1)
+import { areSameGroupFamily, nestedSubGroupKey } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 
 type ListStoreType =
   | EIssuesStoreType.PROJECT
@@ -80,6 +81,10 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const orderBy = displayFilters?.order_by || undefined;
 
   const group_by = useSeenGroupBy((displayFilters?.group_by || null) as GroupByColumnTypes | null); // ORGDESK-PATCH(WG1)
+  // ORGDESK-PATCH(WG2) begin
+  const seenSubGroupBy = useSeenGroupBy((displayFilters?.sub_group_by || null) as GroupByColumnTypes | null);
+  const sub_group_by = !group_by || areSameGroupFamily(group_by, seenSubGroupBy) ? null : seenSubGroupBy;
+  // ORGDESK-PATCH(WG2) end
   const showEmptyGroup = displayFilters?.show_empty_groups ?? false;
 
   const { workspaceSlug, projectId } = useParams();
@@ -87,9 +92,11 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const collapsedGroups =
     issuesFilter?.issueFilters?.kanbanFilters || ({ group_by: [], sub_group_by: [] } as TIssueKanbanFilters);
 
+  // ORGDESK-PATCH(WG2) begin
   useEffect(() => {
-    fetchIssues("init-loader", { canGroup: true, perPageCount: group_by ? 50 : 100 }, viewId);
-  }, [fetchIssues, storeType, group_by, viewId]);
+    fetchIssues("init-loader", { canGroup: true, perPageCount: sub_group_by ? 10 : group_by ? 50 : 100 }, viewId);
+  }, [fetchIssues, storeType, group_by, sub_group_by, viewId]);
+  // ORGDESK-PATCH(WG2) end
 
   const groupedIssueIds = issues?.groupedIssueIds as TGroupedIssues | undefined;
   // auth
@@ -99,15 +106,19 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   );
   const { enableInlineEditing, enableQuickAdd, enableIssueCreation } = issues?.viewFlags || {};
 
+  // ORGDESK-PATCH(WG2) begin
   const canEditProperties = useCallback(
-    (projectId: string | undefined) => {
+    (targetProjectId: string | undefined) => {
       const isEditingAllowedBasedOnProject =
-        canEditPropertiesBasedOnProject && projectId ? canEditPropertiesBasedOnProject(projectId) : isEditingAllowed;
+        canEditPropertiesBasedOnProject && targetProjectId
+          ? canEditPropertiesBasedOnProject(targetProjectId)
+          : isEditingAllowed;
 
       return !!enableInlineEditing && isEditingAllowedBasedOnProject;
     },
     [canEditPropertiesBasedOnProject, enableInlineEditing, isEditingAllowed]
   );
+  // ORGDESK-PATCH(WG2) end
 
   const handleOnDrop = useGroupIssuesDragNDrop(storeType, orderBy, group_by);
 
@@ -128,30 +139,54 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
     [isCompletedCycle, canEditProperties, removeIssue, updateIssue, removeIssueFromView, archiveIssue, restoreIssue]
   );
 
+  // ORGDESK-PATCH(WG2) begin
   const loadMoreIssues = useCallback(
-    (groupId?: string) => {
-      fetchNextIssues(groupId);
+    (groupId?: string, subGroupId?: string) => {
+      fetchNextIssues(groupId, subGroupId);
     },
     [fetchNextIssues]
   );
+  // ORGDESK-PATCH(WG2) end
 
   // kanbanFilters and EIssueFilterType.KANBAN_FILTERS are used because the state is shared between kanban view and list view
   const handleCollapsedGroups = useCallback(
     (value: string) => {
       if (workspaceSlug) {
-        let collapsedGroups = issuesFilter?.issueFilters?.kanbanFilters?.group_by || [];
-        if (collapsedGroups.includes(value)) {
-          collapsedGroups = collapsedGroups.filter((_value) => _value != value);
+        // ORGDESK-PATCH(WG2) begin
+        let nextCollapsedGroups = issuesFilter?.issueFilters?.kanbanFilters?.group_by || [];
+        if (nextCollapsedGroups.includes(value)) {
+          nextCollapsedGroups = nextCollapsedGroups.filter((_value) => _value != value);
         } else {
-          collapsedGroups.push(value);
+          nextCollapsedGroups.push(value);
         }
         updateFilters(projectId?.toString() ?? "", EIssueFilterType.KANBAN_FILTERS, {
-          group_by: collapsedGroups,
+          group_by: nextCollapsedGroups,
+        } as TIssueKanbanFilters);
+        // ORGDESK-PATCH(WG2) end
+      }
+    },
+    [workspaceSlug, issuesFilter, projectId, updateFilters]
+  );
+
+  // ORGDESK-PATCH(WG2) begin
+  const handleCollapsedSubGroups = useCallback(
+    (groupId: string, subGroupId: string) => {
+      if (workspaceSlug) {
+        const key = nestedSubGroupKey(groupId, subGroupId);
+        let collapsedSubGroups = issuesFilter?.issueFilters?.kanbanFilters?.sub_group_by || [];
+        if (collapsedSubGroups.includes(key)) {
+          collapsedSubGroups = collapsedSubGroups.filter((_value) => _value !== key);
+        } else {
+          collapsedSubGroups = [...collapsedSubGroups, key];
+        }
+        updateFilters(projectId?.toString() ?? "", EIssueFilterType.KANBAN_FILTERS, {
+          sub_group_by: collapsedSubGroups,
         } as TIssueKanbanFilters);
       }
     },
     [workspaceSlug, issuesFilter, projectId, updateFilters]
   );
+  // ORGDESK-PATCH(WG2) end
 
   return (
     <IssueLayoutHOC layout={EIssueLayoutTypes.LIST}>
@@ -160,6 +195,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
           issuesMap={issueMap}
           displayProperties={displayProperties}
           group_by={group_by}
+          sub_group_by={sub_group_by} // ORGDESK-PATCH(WG2)
           orderBy={orderBy}
           updateIssue={updateIssue}
           quickActions={renderQuickActions}
@@ -174,6 +210,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
           isCompletedCycle={isCompletedCycle}
           handleOnDrop={handleOnDrop}
           handleCollapsedGroups={handleCollapsedGroups}
+          handleCollapsedSubGroups={handleCollapsedSubGroups} // ORGDESK-PATCH(WG2)
           collapsedGroups={collapsedGroups}
           isEpic={isEpic}
         />

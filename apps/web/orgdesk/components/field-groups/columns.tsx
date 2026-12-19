@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Swatch } from "@makeplane/propel/elements/swatch";
+import { DueDateOutline } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { IGroupByColumn, TGroupedIssues, TSubGroupedIssues } from "@plane/types";
 import { getFileURL } from "@plane/utils";
@@ -15,6 +16,7 @@ import { label } from "@/orgdesk/i18n/label";
 import { translateLiteral } from "@/orgdesk/i18n/literal";
 import { fieldIdOf, isFieldKey } from "../field-columns/keys";
 import { usePageFields } from "../field-columns/use-page-fields";
+import { dueDateBucketOf, formatDueDateBucket, isDueDateGroupKey, orderedDueDateGroups } from "./due-date";
 import { GROUPED_TYPES, NONE, keepEmptyGroup, orderedGroups } from "./groups";
 
 type TGrouped = TGroupedIssues | TSubGroupedIssues | undefined;
@@ -44,10 +46,17 @@ export function useFieldGroupColumns(
   grouped: TGrouped,
   level: "group" | "sub" = "group"
 ): IGroupByColumn[] | undefined {
-  const { currentLocale } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   const { data: currentUser } = useUser();
   const { getUserDetails } = useMember();
   const { byId } = usePageFields();
+  if (groupBy && isDueDateGroupKey(groupBy)) {
+    const bucket = dueDateBucketOf(groupBy)!;
+    const icon = <DueDateOutline className="size-3.5 shrink-0 text-tertiary" />;
+    return orderedDueDateGroups(keysOf(grouped, level)).map((id) =>
+      column(id, id === NONE ? t("od-filters:due_date_none") : formatDueDateBucket(bucket, id, currentLocale), icon)
+    );
+  }
   const field = groupBy && isFieldKey(groupBy) ? byId[fieldIdOf(groupBy)] : undefined;
   if (!groupBy || !field || !GROUPED_TYPES.includes(field.type)) return undefined;
   keepEmptyGroup(groupBy, field.type);

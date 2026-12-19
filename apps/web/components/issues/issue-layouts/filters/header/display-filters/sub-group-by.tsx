@@ -17,7 +17,12 @@ import { useTranslation } from "@plane/i18n";
 import type { IIssueDisplayFilterOptions, TIssueGroupByOptions } from "@plane/types";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
-import { OrgdeskFieldChoiceName, OrgdeskFieldChoices } from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1)
+import {
+  OrgdeskDueDateChoice,
+  OrgdeskFieldChoiceName,
+  OrgdeskFieldChoices,
+} from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2)
+import { isDueDateGroupKey } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions;
@@ -45,7 +50,7 @@ export const FilterSubGroupBy = observer(function FilterSubGroupBy(props: Props)
   return (
     <MenuSubmenu>
       <MenuSubmenuTrigger
-        label="Sub-group by"
+        label={t("od-filters:sub_group_by")} // ORGDESK-PATCH(WG2)
         trailing={
           selectedOption ? (
             <DisplayFilterCurrentValue>{t(selectedOption.titleTranslationKey)}</DisplayFilterCurrentValue>
@@ -64,6 +69,15 @@ export const FilterSubGroupBy = observer(function FilterSubGroupBy(props: Props)
             />
           ))}
         </MenuRadioGroup>
+        {/* ORGDESK-PATCH(WG2) begin */}
+        {subGroupByOptions.length > 0 && (
+          <OrgdeskDueDateChoice
+            value={selectedSubGroupBy}
+            onChange={(key) => handleUpdate(key as TIssueGroupByOptions)}
+            hidden={isDueDateGroupKey(selectedGroupBy)}
+          />
+        )}
+        {/* ORGDESK-PATCH(WG2) end */}
         {/* ORGDESK-PATCH(WG1) begin */}
         {subGroupByOptions.length > 0 && (
           <OrgdeskFieldChoices

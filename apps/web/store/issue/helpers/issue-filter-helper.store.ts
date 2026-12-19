@@ -31,7 +31,7 @@ import { getComputedDisplayFilters, getComputedDisplayProperties } from "@plane/
 // lib
 import { storage } from "@/lib/local-storage";
 // ORGDESK-PATCH(WG1) begin
-import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import { isServerGroupKey } from "@/orgdesk/components/field-groups/due-date"; // ORGDESK-PATCH(WG2)
 import { groupParam } from "@/orgdesk/components/field-groups/groups";
 // ORGDESK-PATCH(WG1) end
 // ORGDESK-PATCH(W12) begin
@@ -350,8 +350,8 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       if (fieldGroup) paginationParams["field_group"] = fieldGroup;
       // ORGDESK-PATCH(WG1) end
 
-      if (groupBy && !isFieldKey(groupBy)) {
-        // ORGDESK-PATCH(WG1): not for a custom field, which has no filter of Plane's
+      if (groupBy && !isServerGroupKey(groupBy)) {
+        // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2): not for a custom field or due-date bucket, which has no filter of Plane's
         const groupByFilterOption = EServerGroupByToFilterOptions[groupBy];
         paginationParams[groupByFilterOption] = groupId;
       }
@@ -367,8 +367,8 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
       if (fieldSubGroup) paginationParams["field_sub_group"] = fieldSubGroup;
       // ORGDESK-PATCH(WG1) end
 
-      if (subGroupBy && !isFieldKey(subGroupBy)) {
-        // ORGDESK-PATCH(WG1): as for the group above
+      if (subGroupBy && !isServerGroupKey(subGroupBy)) {
+        // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2): as for the group above
         const subGroupByFilterOption = EServerGroupByToFilterOptions[subGroupBy];
         paginationParams[subGroupByFilterOption] = subGroupId;
       }
@@ -380,5 +380,7 @@ export class IssueFilterHelperStore implements IIssueFilterHelperStore {
 
 // ORGDESK-PATCH(WG1) begin
 const toServerGroup = (groupBy: NonNullable<IIssueDisplayFilterOptions["group_by"]>): string =>
-  isFieldKey(groupBy) ? groupBy : EIssueGroupByToServerOptions[groupBy as keyof typeof EIssueGroupByToServerOptions];
+  isServerGroupKey(groupBy) // ORGDESK-PATCH(WG2)
+    ? groupBy
+    : EIssueGroupByToServerOptions[groupBy as keyof typeof EIssueGroupByToServerOptions];
 // ORGDESK-PATCH(WG1) end

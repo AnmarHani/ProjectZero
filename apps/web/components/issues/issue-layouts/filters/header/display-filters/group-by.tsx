@@ -18,7 +18,11 @@ import type { IIssueDisplayFilterOptions, TIssueGroupByOptions } from "@plane/ty
 import { useGroupByOptions } from "../../../utils";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
-import { OrgdeskFieldChoiceName, OrgdeskFieldChoices } from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1)
+import {
+  OrgdeskDueDateChoice,
+  OrgdeskFieldChoiceName,
+  OrgdeskFieldChoices,
+} from "@/orgdesk/components/field-groups/display-options"; // ORGDESK-PATCH(WG1) ORGDESK-PATCH(WG2)
 
 type Props = {
   displayFilters: IIssueDisplayFilterOptions | undefined;
@@ -36,9 +40,15 @@ export const FilterGroupBy = observer(function FilterGroupBy(props: Props) {
   const selectedSubGroupBy = displayFilters?.sub_group_by ?? null;
 
   const options = useGroupByOptions(groupByOptions).filter((groupBy) => {
-    // a board can't group and sub-group by the same property
-    if (displayFilters?.layout === "kanban" && selectedSubGroupBy !== null && groupBy.key === selectedSubGroupBy)
+    // a board or list can't group and sub-group by the same property
+    // ORGDESK-PATCH(WG2) begin
+    if (
+      (displayFilters?.layout === "kanban" || displayFilters?.layout === "list") &&
+      selectedSubGroupBy !== null &&
+      groupBy.key === selectedSubGroupBy
+    )
       return false;
+    // ORGDESK-PATCH(WG2) end
     return !ignoreGroupedFilters.includes(groupBy?.key);
   });
   const selectedOption = options.find((option) => option.key === selectedGroupBy);
@@ -61,13 +71,20 @@ export const FilterGroupBy = observer(function FilterGroupBy(props: Props) {
             <MenuRadioItem key={groupBy.key ?? "none"} value={groupBy.key} label={t(groupBy.titleTranslationKey)} />
           ))}
         </MenuRadioGroup>
+        {/* ORGDESK-PATCH(WG2) begin */}
+        {groupByOptions.length > 0 && (
+          <OrgdeskDueDateChoice value={selectedGroupBy} onChange={(key) => handleUpdate(key as TIssueGroupByOptions)} />
+        )}
+        {/* ORGDESK-PATCH(WG2) end */}
         {/* ORGDESK-PATCH(WG1) begin */}
         {groupByOptions.length > 0 && (
           <OrgdeskFieldChoices
             use="group"
             value={selectedGroupBy}
             onChange={(key) => handleUpdate(key as TIssueGroupByOptions)}
-            except={displayFilters?.layout === "kanban" ? selectedSubGroupBy : null}
+            except={
+              displayFilters?.layout === "kanban" || displayFilters?.layout === "list" ? selectedSubGroupBy : null // ORGDESK-PATCH(WG2)
+            }
           />
         )}
         {/* ORGDESK-PATCH(WG1) end */}
