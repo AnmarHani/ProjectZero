@@ -1,167 +1,119 @@
-<br /><br />
+# ProjectZero
 
-<p align="center">
-<a href="https://plane.so">
-  <img src="https://media.docs.plane.so/logo/plane_github_readme.png" alt="Plane Logo" width="400">
-</a>
-</p>
-<p align="center"><b>Modern project management for all teams</b></p>
+One internal platform that combines **Project Management** and **Internal Requests & Approvals** for a single organization — built by extending **[Plane Community Edition v1.5.2](https://github.com/makeplane/plane)** (AGPL-3.0).
 
-<p align="center">
-    <a href="https://plane.so/"><b>Website</b></a> •
-    <a href="https://forum.plane.so"><b>Forum</b></a> •
-    <a href="https://x.com/planepowers"><b>X</b></a> •
-    <a href="https://docs.plane.so/"><b>Documentation</b></a>
-</p>
+Zero vendor telemetry. Zero promotions. Full English and Arabic (RTL) support. Local AI built in.
 
-<p>
-    <a href="https://app.plane.so/#gh-light-mode-only" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-top.webp"
-        alt="Plane Screens"
-        width="100%"
-      />
-    </a>
-</p>
+---
 
-Meet [Plane](https://plane.so/), an open-source project management tool to track issues, run ~sprints~ cycles, and manage product roadmaps without the chaos of managing the tool itself. 🧘‍♀️
+## Why ProjectZero Exists
 
-> Plane is evolving every day. Your suggestions, ideas, and reported bugs help us immensely. Do not hesitate to join in the conversation on [Forum](https://forum.plane.so) or raise a GitHub issue. We read everything and respond to most.
+Teams normally split work between a project tracker, a separate ticketing/request portal, spreadsheets, and ad-hoc dashboards. ProjectZero unifies both halves on top of Plane CE with shared people, teams, roles, custom fields, audit logs, local AI, and viewer-scoped reporting.
 
-## 🚀 Installation
+---
 
-Getting started with Plane is simple. Choose the setup that works best for you:
+## What We Added & Modified on Top of Plane
 
-- **Plane Cloud**
-  Sign up for a free account on [Plane Cloud](https://app.plane.so)—it's the fastest way to get up and running without worrying about infrastructure.
+All custom code lives in isolated `orgdesk` modules (`apps/api/orgdesk/`, `apps/web/orgdesk/`, `apps/web/app/(orgdesk)/`, `apps/live/src/orgdesk/`). Every change to an upstream Plane file carries an `ORGDESK-PATCH(<id>)` marker and is tracked in [`docs/PATCHES.md`](docs/PATCHES.md).
 
-- **Self-host Plane**
-  Prefer full control over your data and infrastructure? Install and run Plane on your own servers. Follow our detailed [deployment guides](https://developers.plane.so/self-hosting/overview) to get started.
+### 1. Organization Tree & Unified Access (`FR-03`, `FR-04`, `FR-36`)
 
-| Installation methods | Docs link                                                                                                                                                                               |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Docker               | [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)](https://developers.plane.so/self-hosting/methods/docker-compose)         |
-| Kubernetes           | [![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://developers.plane.so/self-hosting/methods/kubernetes) |
-| All-in-one Docker    | [deployments/aio/community](./deployments/aio/community/README.md) · [docs](https://developers.plane.so/self-hosting/methods/docker-aio)                                                |
+- **Replaces "Workspaces"** with a single intuitive tree: **Organization → Departments → Folders → Projects / Lists / Request Types**.
+- **Teams with leads & invite links**: Teams replace flat groups and sub-departments, with team leads, join requests, and expiring company-email invite links.
+- **One Access Rule**: Seven built-in roles (`Requester`, `Reader`, `Editor`, `Resolver`, `Maintainer`, `Manager`, `Admin`) plus custom roles flow downward through the tree. Redundant Public/Private project toggles are removed.
+- **Defense in depth**: PostgreSQL database guards, canary leak-sweep tests across endpoints, and audited break-glass emergency access (org admins see counts, not private content, by default).
 
-`Instance admins` can configure instance settings with [God mode](https://developers.plane.so/self-hosting/govern/instance-admin).
+### 2. Internal Request Portal & Approval Engine (`FR-09`, `FR-11`–`FR-16`)
 
-## 🌟 Features
+- **Request types & custom forms**: Department managers build forms without developers (versioned drafts and published forms).
+- **Multi-step approval chains**: Sequential/all-must-approve steps, alternative approvers, stand-ins for absences, SLA time targets, and separate handover switches (never auto-approves).
+- **Department queues & notifications**: Dedicated department request queues, private resolver notes, unified approvals inbox, and configurable email/in-app notices.
 
-- **Work Items**
-  Efficiently create and manage tasks with a robust rich text editor that supports file uploads. Enhance organization and tracking by adding sub-properties and referencing related issues.
+### 3. Custom Fields, Formulas & Advanced Filter Engine (`FR-08`, `FR-10`, `FR-19`)
 
-- **Cycles**
-  Maintain your team’s momentum with Cycles. Track progress effortlessly using burn-down charts and other insightful tools.
+- **15+ custom field types**: Text, long text, link, number, money (multi-currency decimals), rating, progress, date, datetime, dropdown, labels, checkbox, person, relation, and file — with per-role view/edit restrictions.
+- **Formula fields**: Calculated fields backed by a safe expression language (errors stay empty, never coerce to zero).
+- **Lists & sorting/grouping**: Custom fields appear as columns, chips, sort keys, and grouping axes directly inside Plane's existing list and board views.
+- **Filter engine**: Nested `AND` / `OR` / `NOT` filter trees across built-in and custom fields with relative dates in the organization's time zone, `@me`, and `@my_department`. Hidden/restricted fields are dropped silently so there is no existence oracle.
 
-- **Modules**
-  Simplify complex projects by dividing them into smaller, manageable modules.
+### 4. Self-Service Dashboards & Exports (`FR-20`, `FR-28`)
 
-- **Views**
-  Customize your workflow by creating filters to display only the most relevant issues. Save and share these views with ease.
+- **Dashboards page**: `Mine`, `Shared with me`, and `Ready-made` tabs in the sidebar (replacing the old Analytics placement).
+- **Drag-and-drop resizable grid**: 12-column pointer-driven grid with keyboard Move/Resize alternatives, RTL mirroring, and mobile single-column stacking.
+- **7 widget types**: Number, Bar, Line, Pie, Table, Progress, and Text built on Plane's chart blocks, each with a keyboard-accessible "Show as a table" toggle.
+- **Strictly viewer-scoped**: Every card computes live totals only from items the signed-in viewer can open (enforced by a private-token `Scoped` wrapper in `org.access`).
+- **Sharing & exports**: Share dashboards with people, teams, departments, or everyone (view or edit); drill down into the underlying items; export CSV, Excel, and branded English/Arabic **PDF** reports rendered by `apps/live`.
 
-- **Pages**
-  Capture and organize ideas using Plane Pages, complete with AI capabilities and a rich text editor. Format text, insert images, add hyperlinks, or convert your notes into actionable items.
+### 5. Templates, Recurring Work, Time Tracking & Department Homes (`FR-24`, `FR-25`, `FR-39`)
 
-- **Analytics**
-  Access real-time insights across all your Plane data. Visualize trends, remove blockers, and keep your projects moving forward.
+- **Templates & schedules**: Reusable templates for work items, cycles, and projects with variables, working-calendar date math, batch runs from a table, 24-hour undo, sharing/versioning, and recurring schedules.
+- **Time tracking**: Per-project feature toggle, live timer in the top bar (with 12-hour stale-timer prompt), manual entries, weekly `Your work → Time` view, and past-period locking.
+- **Department homes**: Dedicated landing pages for each department with About info, quick links, pinned documents, and request entry points.
 
-## 🛠️ Local development
+### 6. Local AI Integration (`FR-31`, `FR-32`, `FR-34`)
 
-See [CONTRIBUTING](./CONTRIBUTING.md)
+- **Self-hosted & private**: Connects to any OpenAI-compatible server (`llama.cpp`, Ollama, vLLM, LM Studio) with encrypted API keys and zero data leaving your network.
+- **Writing & translation help**: Inline drafting/editing in descriptions and pages plus one-click bilingual **Translate** buttons per form.
+- **Action-confirming Assistant**: A single bottom-corner panel that reads strictly as the signed-in user, answers how-to questions, finds work, turns stickies/notes into tasks, and always shows a signed, checkbox-confirmed plan before executing anything.
 
-## ⚙️ Built with
+### 7. Meetings & Calendly Integration (`FR-33`)
 
-[![React Router](https://img.shields.io/badge/-React%20Router-CA4245?logo=react-router&style=for-the-badge&logoColor=white)](https://reactrouter.com/)
-[![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=green)](https://www.djangoproject.com/)
-[![Node JS](https://img.shields.io/badge/node.js-339933?style=for-the-badge&logo=Node.js&logoColor=white)](https://nodejs.org/en)
+- **Meetings as work items**: Manual meetings and automatic sync from Calendly bookings into linked projects.
+- **Everywhere in Plane**: Meeting properties section, list/board chips, calendar start times, dedicated table column, and post-meeting completion prompts.
 
-## 📸 Screenshots
+### 8. Branding, Arabic RTL & Personal Productivity (`FR-01`, `FR-06`, `FR-07`, `FR-29`, `FR-35`, `FR-37`)
 
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-work-items.webp"
-        alt="Plane Views"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-cycles.webp"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-modules.webp"
-        alt="Plane Cycles and Modules"
-        width="100%"
-      />
-    </a>
-  </p>
-  <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-views.webp"
-        alt="Plane Analytics"
-        width="100%"
-      />
-    </a>
-  </p>
-   <p>
-    <a href="https://plane.so" target="_blank">
-      <img
-        src="https://media.docs.plane.so/GitHub-readme/github-analytics.webp"
-        alt="Plane Pages"
-        width="100%"
-      />
-    </a>
-  </p>
-</p>
+- **White-label & clean**: Admin-controlled branding; upstream Plane promotions, outside links, and registration telemetry removed.
+- **English & Arabic (RTL)**: Full UI localization with logical CSS classes (`ms-`, `pe-`, `start-`), bilingual names on shared definitions, and RTL-verified charts/layouts.
+- **Audit log**: Every significant change recorded with actor, timestamp, target, reason, and before/after values (secrets and private content excluded).
+- **Personal workspace**: Unified `Your work` start page (combining Home and Drafts), private personal tasks, floating pinned **Stickies** draggable across every page, and a `Blocked` status group alongside Plane's standard groups.
 
-## 📝 Documentation
+---
 
-Explore Plane's [product documentation](https://docs.plane.so/) and [developer documentation](https://developers.plane.so/) to learn about features, setup, and usage.
+## Architecture & Upstream Hygiene
 
-## ❤️ Community
+| Path                      | Responsibility                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api/orgdesk/`       | Django apps (`core`, `org`, `req`, `items`, `ins`, `proj`, `ai`) — access rules, DB guards, requests, fields, filter engine, dashboards, templates, time tracking, AI, Calendly |
+| `apps/web/orgdesk/`       | React UI modules mirroring Plane's design system (`@makeplane/propel`, `@plane/blocks`)                                                                                         |
+| `apps/web/app/(orgdesk)/` | Route definitions and thin page wrappers                                                                                                                                        |
+| `apps/live/src/orgdesk/`  | Live-access re-validation extension and branded EN/AR PDF renderer                                                                                                              |
+| `docs/PATCHES.md`         | Central register of every `ORGDESK-PATCH(<id>)` touching upstream Plane files                                                                                                   |
+| `scripts/orgdesk/`        | Automated checks for patch registration, logical CSS classes, promotions, and i18n parity                                                                                       |
 
-Join the Plane community on our [Forum](https://forum.plane.so), and use [GitHub issues](https://github.com/makeplane/plane/issues) for bug reports and feature requests. We follow a [Code of conduct](./CODE_OF_CONDUCT.md) in all our community channels.
+---
 
-Feel free to ask questions, report bugs, participate in discussions, share ideas, request features, or showcase your projects. We’d love to hear from you!
+## Planned / In Progress
 
-## 🛡️ Security
+- **Automation Playbooks (`FR-17`, SRS v2.3)**: Triggered by internal events, schedules (cron), or signed incoming webhooks; built in a vertical step-list builder with `{{variable}}` passing and five block types — **Prebuilt actions**, **External HTTP/API calls** (encrypted saved credentials + response mapping), **AI actions** (plain text, structured JSON schema output, and classification/probability routing), **Flow control** (`If/Else`, `Switch`, `For-Each`), and **Sandboxed JS Script** blocks — governed by admin **Unrestricted** or **Controlled** (allowlist/blocklist + approval) policies.
+- **Multi-AI Connections & Per-Purpose Routing (`FR-31`, SRS v2.3)**: Store multiple named OpenAI-compatible AI connections and assign independent defaults for **Chat Assistant**, **Writing & Translations**, and **Automation Actions** (with per-block overrides in playbooks).
+- **Project Planning & Financials**: Gantt planning (`FR-22`), Clients (`FR-21`), Workload view (`FR-26`), Budgets & project health (`FR-27`), and branded client PDF reports (`FR-23`).
+- **Additional SSO**: OpenID Connect and SAML (`FR-05`, M7).
 
-If you discover a security vulnerability in Plane, please report it responsibly instead of opening a public issue. We take all legitimate reports seriously and will investigate them promptly. See [Security policy](./SECURITY.md) for more info.
+---
 
-To disclose any security issues, please [report them privately on GitHub](https://github.com/makeplane/plane/security/advisories/new) or email us at security@plane.so.
+## Documentation
 
-## 🤝 Contributing
+- [`docs/SRS.md`](docs/SRS.md) — Software requirements specification (v2.3)
+- [`docs/specs/`](docs/specs/) — Feature specs (`FR-01` through `FR-39`)
+- [`docs/PATCHES.md`](docs/PATCHES.md) — Upstream Plane patch register
+- [`docs/design.md`](docs/design.md) & [`docs/design-ui.md`](docs/design-ui.md) — System and UI design
+- [`GLOSSARY.md`](GLOSSARY.md) — Shared terminology
 
-There are many ways you can contribute to Plane:
+---
 
-- Report [bugs](https://github.com/makeplane/plane/issues/new?template=--bug-report.yaml) or submit [feature requests](https://github.com/makeplane/plane/issues/new?template=--feature-request.yaml).
-- Review the [documentation](https://docs.plane.so/) and tell us on the [Forum](https://forum.plane.so) or in a GitHub issue where it is wrong or incomplete.
-- Add or update [translations](./CONTRIBUTING.md#contributing-to-language-support).
-- Talk or write about Plane or any other ecosystem integration and [let us know](https://forum.plane.so)!
-- Show your support by upvoting [popular feature requests](https://github.com/makeplane/plane/issues).
+## Running Locally
 
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on the process for submitting pull requests to us.
+ProjectZero runs entirely via Docker Compose (local proxy on `http://127.0.0.1:8080`, admin console at `/god-mode`):
 
-### Repo activity
+```bash
+docker compose up -d
+```
 
-![Plane Repo Activity](https://repobeats.axiom.co/api/embed/2523c6ed2f77c082b7908c33e2ab208981d76c39.svg "Repobeats analytics image")
+See `deployments/orgdesk/` and `AGENTS.md` for local environment setup, backend test commands (`docker-compose-test.yml`), and development checks.
 
-### We couldn't have done this without you.
+---
 
-<a href="https://github.com/makeplane/plane/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=makeplane/plane" />
-</a>
+## License & Attribution
 
-## License
-
-This project is licensed under the [GNU Affero General Public License v3.0](./LICENSE.txt).
+ProjectZero extends **[Plane Community Edition v1.5.2](https://github.com/makeplane/plane)** and is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** (see [`LICENSE`](LICENSE)). Upstream Plane components remain the property of Plane Software, Inc. and contributors; custom commercial Plane features are never copied — everything added here is independently designed and built inside `orgdesk`.

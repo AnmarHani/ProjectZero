@@ -1,6 +1,6 @@
 ---
 name: fr-31-ai-server
-description: "Use our own AI server, such as llama.cpp, for AI writing help"
+description: "Multiple saved OpenAI-compatible AI connections with per-purpose default routing"
 project: ClickUp
 type: spec
 status: validated
@@ -8,9 +8,9 @@ priority: should
 requires: [FR-02, FR-06]
 ---
 
-# FR-31: Our own AI server
+# FR-31: Our own AI servers & routing
 
-**Story:** As an org admin, I want to enter the address of our own AI server in the admin page, so that people get AI writing help without our text leaving our network.
+**Story:** As an org admin, I want to configure one or more OpenAI-compatible AI servers (such as llama.cpp, Ollama, vLLM, or LM Studio) and choose which model handles chat, writing/translation, and automation actions, so that every AI feature uses the right model without text leaving our network unless we explicitly choose an external endpoint.
 
 ## Acceptance criteria
 
@@ -29,6 +29,17 @@ requires: [FR-02, FR-06]
 - **FR-31.13** IF the address is on the public internet, THEN the system shall warn the admin that text will leave the organization, before saving.
 - **FR-31.14** The system shall show the answer as it is being written and let the person stop it.
 
+### Multiple AI connections & per-purpose routing (v2.3)
+
+- **FR-31.15** The system shall let org admins save multiple named OpenAI-compatible **AI Connections** (each with its own base URL, encrypted API key, model name, connection test button, and public-internet warning). Saved connections do not have to be assigned to a purpose.
+- **FR-31.16** The system shall let org admins independently assign a default AI connection for each purpose:
+  - **Chat Assistant** (`FR-34`)
+  - **Writing & Translations** (`FR-31`, `FR-07.9`)
+  - **Automation Actions** (`FR-17`)
+- **FR-31.17** WHERE a specific purpose has no dedicated connection assigned, the system shall fall back to the primary default AI connection.
+- **FR-31.18** An AI Action block inside an automation playbook (`FR-17.13`) may override the **Automation Actions** default by selecting any saved AI connection.
+- **FR-31.19** Deleting a saved AI connection that is assigned to a purpose or referenced by an automation playbook shall warn the admin and show where it is used before allowing removal (or switching the assignment first).
+
 ## Edge cases
 
 - The server is off, slow or still loading its model: the person sees a plain message, can try again, and keeps their text.
@@ -37,3 +48,4 @@ requires: [FR-02, FR-06]
 - The answer contains HTML or links to images: it is cleaned before it is shown, so opening it loads nothing from outside.
 - The server redirects to another address: the redirect is refused.
 - A model writes out its reasoning before the answer: only the answer is shown.
+- One purpose's dedicated connection goes offline while another connection is healthy: only the affected feature reports the outage; other AI purposes keep working.
