@@ -31,8 +31,9 @@ requires: [FR-10, FR-19]
 - **FR-20.15** A project or list shall be able to show dashboards as a tab of its own, to everybody who may read it.
 - **FR-20.16** Everything that can be done by dragging shall also be possible from the keyboard and from a menu.
 - **FR-20.17** WHILE the window is narrower than 768 px, the widgets shall stand in one column in reading order, and arranging shall not be offered.
-- **FR-20.18** The PDF of a dashboard (FR-20.12) shall show its widgets in their order and with their widths, with the person's own numbers (FR-20.10), the dashboard's filters, the time the data was read, and "Shows only items you can open" where the screen says it. Charts shall be drawn as shapes, not pictures, so they stay sharp when printed. *(Added in SRS 2.2.)*
-- **FR-20.19** The person shall choose A4 or Letter, portrait or landscape; A4 landscape is first. The PDF shall be in the person's language and direction, with the organization's name, colour and logo from Branding, and a page number on each page. *(Added in SRS 2.2.)*
+- **FR-20.18** The PDF of a dashboard (FR-20.12) shall show its widgets in their order and with their widths, with the person's own numbers (FR-20.10), the dashboard's filters, the time the data was read, and "Shows only items you can open" where the screen says it. Charts shall be drawn as shapes, not pictures, so they stay sharp when printed. _(Added in SRS 2.2.)_
+- **FR-20.19** The person shall choose A4 or Letter, portrait or landscape; A4 landscape is first. The PDF shall be in the person's language and direction, with the organization's name, colour and logo from Branding, and a page number on each page. _(Added in SRS 2.2.)_
+- **FR-20.20** **AI Dashboard & Widget Builder:** WHILE the `dashboards` AI type is assigned (`FR-31.16`), a person shall be able to describe a dashboard or single widget in English or Arabic and review a live, editable preview of server-validated widget specs before saving. The AI shall receive **only** the person's prompt and schema metadata for places and custom fields the caller is allowed to see (`FR-04.13`) — never private work-item titles, request text, or hidden field names — and every previewed and saved widget shall obey `FR-20.10`. _(Added in SRS 2.5.)_
 
 ## Edge cases
 

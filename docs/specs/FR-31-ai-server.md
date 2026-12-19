@@ -1,6 +1,6 @@
 ---
 name: fr-31-ai-server
-description: "Multiple saved OpenAI-compatible AI connections with per-purpose default routing"
+description: "Two-view multi-provider AI settings with saved connections and per-type routing"
 project: ClickUp
 type: spec
 status: validated
@@ -29,16 +29,20 @@ requires: [FR-02, FR-06]
 - **FR-31.13** IF the address is on the public internet, THEN the system shall warn the admin that text will leave the organization, before saving.
 - **FR-31.14** The system shall show the answer as it is being written and let the person stop it.
 
-### Multiple AI connections & per-purpose routing (v2.3)
+### Two-view multi-provider AI settings & routing (v2.5)
 
-- **FR-31.15** The system shall let org admins save multiple named OpenAI-compatible **AI Connections** (each with its own base URL, encrypted API key, model name, connection test button, and public-internet warning). Saved connections do not have to be assigned to a purpose.
-- **FR-31.16** The system shall let org admins independently assign a default AI connection for each purpose:
-  - **Chat Assistant** (`FR-34`)
-  - **Writing & Translations** (`FR-31`, `FR-07.9`)
-  - **Automation Actions** (`FR-17`)
-- **FR-31.17** WHERE a specific purpose has no dedicated connection assigned, the system shall fall back to the primary default AI connection.
-- **FR-31.18** An AI Action block inside an automation playbook (`FR-17.13`) may override the **Automation Actions** default by selecting any saved AI connection.
-- **FR-31.19** Deleting a saved AI connection that is assigned to a purpose or referenced by an automation playbook shall warn the admin and show where it is used before allowing removal (or switching the assignment first).
+- **FR-31.15** **View 1 — AI Connections:** The system shall let org admins save multiple named AI connections across provider types (**OpenAI-compatible / llama.cpp / Ollama / vLLM / LM Studio**, **OpenAI**, **Anthropic**, and **Google Gemini**). Each connection stores its provider type, base URL, optional encrypted API key (never displayed again or sent back to a browser), model selector or name, live Test button, and public-internet warning when traffic leaves the local network. Saved connections do not have to be assigned to an AI type.
+- **FR-31.16** **View 2 — AI Types & Assignment:** The system shall let org admins independently assign a saved connection (or **Off**) to each of four AI capability types, each shown with a plain English and Arabic title and description of what it is and does, and backed by its own role-specific built-in system prompt (plus optional organization extra instructions):
+  - **Chat & Assistant (`chat`)** — Q&A, work search/filtering, and optional actions (`FR-34`), with an **`Allow agentic actions`** toggle (ON = can propose and run user-confirmed actions; OFF = read-only chat/Q&A only).
+  - **Text & Translations (`text`)** — Rewriting, summarizing, and English ↔ Arabic form translation (`FR-31`, `FR-07.9`).
+  - **Automation Playbooks (`actions`)** — Plain text, structured JSON, and classification AI steps inside playbooks (`FR-17`).
+  - **Dashboards Builder (`dashboards`)** — Natural-language dashboard and widget generation (`FR-20.20`).
+- **FR-31.17** The AI Types & Assignment view shall offer a one-click **"Assign one model to all"** control so organizations with a single local model can assign all four types at once, while organizations with multiple models can route specialized models per type.
+- **FR-31.18** An AI Action block inside an automation playbook (`FR-17.13`) may override the **Automation Playbooks** default by selecting any saved AI connection.
+- **FR-31.19** Deleting a saved AI connection that is assigned to an AI type or referenced by an automation playbook shall warn the admin and show where it is used before allowing removal (or switching the assignment first).
+- **FR-31.20** WHILE the **`chat`** AI type has **`Allow agentic actions`** turned off, the assistant shall operate in read-only Q&A/search mode and shall not propose or execute write actions.
+- **FR-31.21** Each AI type's provider adapter shall normalize streaming, structured output, reasoning stripping, timeouts, and error messages so swapping providers requires no changes in calling features.
+- **FR-31.22** Changing connections, assignments, extra instructions, or the `Allow agentic actions` toggle shall be recorded in the audit log without logging prompts, keys, or AI answers.
 
 ## Edge cases
 

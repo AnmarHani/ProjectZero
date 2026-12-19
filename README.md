@@ -20,7 +20,7 @@ All custom code lives in isolated `orgdesk` modules (`apps/api/orgdesk/`, `apps/
 
 - **Replaces "Workspaces"** with a single intuitive tree: **Organization → Departments → Folders → Projects / Lists / Request Types**.
 - **Teams with leads & invite links**: Teams replace flat groups and sub-departments, with team leads, join requests, and expiring company-email invite links.
-- **One Access Rule**: Seven built-in roles (`Requester`, `Reader`, `Editor`, `Resolver`, `Maintainer`, `Manager`, `Admin`) plus custom roles flow downward through the tree. Redundant Public/Private project toggles are removed.
+- **One Access Rule**: Built-in roles (`Requester`, `Reader`, `Editor`, `Resolver`, `Maintainer`, `Manager`, `Admin`, plus a single **`Owner`** who manages Admins and can transfer ownership atomically while `Admin` keeps the privacy wall) and custom roles flow downward through the tree. Redundant Public/Private project toggles are removed.
 - **Defense in depth**: PostgreSQL database guards, canary leak-sweep tests across endpoints, and audited break-glass emergency access (org admins see counts, not private content, by default).
 
 ### 2. Internal Request Portal & Approval Engine (`FR-09`, `FR-11`–`FR-16`)
@@ -85,8 +85,11 @@ All custom code lives in isolated `orgdesk` modules (`apps/api/orgdesk/`, `apps/
 
 ## Planned / In Progress
 
+- **Nested & Due-date Grouping (`FR-10.6`, `FR-10.7`, SRS v2.4)**: Two-level nested grouping in List views and due-date grouping by Day, Week (respecting `OrgSettings.week_starts`), Month, or Year with `"No due date"` last.
+- **Single `Owner` & Ownership Transfer (`FR-04.23`, SRS v2.5)**: Exactly one active `Owner` manages `Admin`s and transfers ownership atomically (outgoing Owner becomes `Admin`); `Admin` keeps the default privacy wall over private requests and project tasks.
+- **Two-View Multi-Provider AI Settings (`FR-31`, SRS v2.5)**: View 1 saves multiple named connections (**OpenAI-compatible / llama.cpp / Ollama / vLLM / LM Studio**, **OpenAI**, **Anthropic**, **Google Gemini**) with encrypted keys and connection testing; View 2 assigns connections (or a single model to all) across 4 AI types — **Chat & Assistant** (with an **`Allow agentic actions`** toggle), **Text & Translations**, **Automation Playbooks** (with per-block override), and **Dashboards Builder**.
+- **AI Dashboard & Widget Builder (`FR-20.20`, SRS v2.5)**: Describe a dashboard or widget in English or Arabic and get a live editable preview built strictly from caller-visible schema metadata (never private item or request content).
 - **Automation Playbooks (`FR-17`, SRS v2.3)**: Triggered by internal events, schedules (cron), or signed incoming webhooks; built in a vertical step-list builder with `{{variable}}` passing and five block types — **Prebuilt actions**, **External HTTP/API calls** (encrypted saved credentials + response mapping), **AI actions** (plain text, structured JSON schema output, and classification/probability routing), **Flow control** (`If/Else`, `Switch`, `For-Each`), and **Sandboxed JS Script** blocks — governed by admin **Unrestricted** or **Controlled** (allowlist/blocklist + approval) policies.
-- **Multi-AI Connections & Per-Purpose Routing (`FR-31`, SRS v2.3)**: Store multiple named OpenAI-compatible AI connections and assign independent defaults for **Chat Assistant**, **Writing & Translations**, and **Automation Actions** (with per-block overrides in playbooks).
 - **Project Planning & Financials**: Gantt planning (`FR-22`), Clients (`FR-21`), Workload view (`FR-26`), Budgets & project health (`FR-27`), and branded client PDF reports (`FR-23`).
 - **Additional SSO**: OpenID Connect and SAML (`FR-05`, M7).
 
@@ -94,7 +97,7 @@ All custom code lives in isolated `orgdesk` modules (`apps/api/orgdesk/`, `apps/
 
 ## Documentation
 
-- [`docs/SRS.md`](docs/SRS.md) — Software requirements specification (v2.3)
+- [`docs/SRS.md`](docs/SRS.md) — Software requirements specification (v2.5)
 - [`docs/specs/`](docs/specs/) — Feature specs (`FR-01` through `FR-39`)
 - [`docs/PATCHES.md`](docs/PATCHES.md) — Upstream Plane patch register
 - [`docs/design.md`](docs/design.md) & [`docs/design-ui.md`](docs/design-ui.md) — System and UI design
