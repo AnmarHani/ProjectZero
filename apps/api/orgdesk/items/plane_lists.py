@@ -2,26 +2,43 @@
 
 """Plane's lists of work items sorted and grouped by fields (FR-08.5, design 8.1, patch P7).
 
-A list names a field as `customproperty_<field ID>`, as filters and exports do. Plane's four list functions ask here,
-and so does its paginator before it groups. A field that the reader may not see is treated like one that does not
-exist: Plane sorts by its default, and the list comes without that grouping. Sorting by such a field would rank the
-items by values that nobody shows, and grouping by it would print the values as headings.
+A list names a field as `customproperty_<field ID>`, as filters and exports do, and may group by due date bucket as
+`target_date:day|week|month|year` (FR-10.7). Plane's four list functions ask here, and so does its paginator before it
+groups. A field that the reader may not see is treated like one that does not exist: Plane sorts by its default, and the
+list comes without that grouping. Sorting by such a field would rank the items by values that nobody shows, and
+grouping by it would print the values as headings.
 
-The web loads more of one group with `field_group=customproperty_<field ID>:<group>` (and `field_sub_group`), which
-Plane's legacy filters ask here for (FR-08.5, TK-210).
+The web loads more of one group with `field_group=<group key>:<group>` (and `field_sub_group`), which Plane's legacy
+filters ask here for (FR-08.5, TK-210; FR-10.7, TK-463).
 """
 
 import re
+from datetime import date
 
 from crum import get_current_request, get_current_user
 from django.core.exceptions import ValidationError
-from django.db.models import F
+from django.db.models import CharField, F, Func, Value
 
 from orgdesk.core import hooks
+from orgdesk.ins import buckets
 from orgdesk.items import field_access, fields, values
 from plane.db.models import Issue
 
 KEY = re.compile(r"^customproperty_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$")
+DUE_KEY = re.compile(r"target_date:(day|week|month|year)")
+DUE_GROUP = re.compile(r"target_date:(day|week|month|year):(.+)", re.DOTALL)
+DUE_FORMATS = {
+    "day": "YYYY-MM-DD",
+    "week": "YYYY-MM-DD",
+    "month": "YYYY-MM",
+    "year": "YYYY",
+}
+DUE_VALUE_PATTERNS = {
+    "day": re.compile(r"\d{4}-\d{2}-\d{2}"),
+    "week": re.compile(r"\d{4}-\d{2}-\d{2}"),
+    "month": re.compile(r"\d{4}-\d{2}"),
+    "year": re.compile(r"\d{4}"),
+}
 # By the stored type, so a formula sorts and groups as its result. Files and related items do neither, because the
 # order of names that a reader may not open would tell something of them.
 SORTED = frozenset(values.COLUMNS) - {"file", "relation"}
@@ -45,7 +62,9 @@ def ordered(queryset, order_by):
 def grouped(queryset, group_by, sub_group_by):
     """The queryset with a column for each field that it is grouped by, named as the list names the field."""
     for key in {group_by, sub_group_by}:
-        if found := _field(key, GROUPED):
+        if bucket := _due_bucket(key):
+            queryset = queryset.annotate(**{key: _due_expression(bucket)})
+        elif found := _field(key, GROUPED):
             queryset = values.group_key(queryset, *found, key)
     return queryset
 
@@ -58,6 +77,8 @@ def with_group_columns(columns, issues, group_by, sub_group_by):
 
 def group_values(field, issues):
     """The groups of a list grouped by a field, or None for Plane."""
+    if bucket := _due_bucket(field):
+        return _due_group_values(bucket, issues)
     found = _field(field, GROUPED)
     return None if found is None else values.group_values(*found, issues=issues)
 
@@ -80,13 +101,74 @@ def group_filters(query_params, method, prefix=""):
         return {}
     rows = None
     for param in GROUP_PARAMS:
-        key, _, group = str(query_params.get(param, "")).partition(":")
-        found = _field(key, GROUPED)
-        if found is None or not group:
-            continue
-        held = _holding(found, group, f"od_{param}_{str(found[0]).replace('-', '')}")
+        raw = str(query_params.get(param, ""))
+        if due := DUE_GROUP.fullmatch(raw):
+            held = _holding_due(due[1], due[2], f"od_{param}_due")
+        else:
+            key, _, group = raw.partition(":")
+            found = _field(key, GROUPED)
+            if found is None or not group:
+                continue
+            held = _holding(found, group, f"od_{param}_{str(found[0]).replace('-', '')}")
         rows = held if rows is None else rows.filter(id__in=held)
     return {} if rows is None else {f"{prefix}id__in": rows.values("id")}
+
+
+def _due_bucket(key):
+    match = DUE_KEY.fullmatch(str(key))
+    return match[1] if match else None
+
+
+def _due_expression(bucket):
+    truncated = buckets.truncate(F("target_date"), bucket, instants=False)
+    return Func(truncated, Value(DUE_FORMATS[bucket]), function="TO_CHAR", output_field=CharField())
+
+
+def _due_queryset(issues):
+    """The issues that supply due-date buckets. Cycle and archive views do not pass `queryset` to
+    `issue_group_values`, so fall back to the routed project/cycle/archive scope and never widen across projects."""
+    if issues is not None:
+        return issues
+    request = get_current_request()
+    match = getattr(request, "resolver_match", None)
+    kwargs = getattr(match, "kwargs", None) or {}
+    project_id = kwargs.get("project_id")
+    if not project_id:
+        return Issue.objects.none()
+    if match.url_name == "project-issue-archive":
+        rows = Issue.objects.filter(archived_at__isnull=False, project_id=project_id)
+    else:
+        rows = Issue.issue_objects.filter(project_id=project_id)
+    if slug := kwargs.get("slug"):
+        rows = rows.filter(workspace__slug=slug)
+    if cycle_id := kwargs.get("cycle_id"):
+        rows = rows.filter(issue_cycle__cycle_id=cycle_id, issue_cycle__deleted_at__isnull=True)
+    return rows
+
+
+def _due_group_values(bucket, issues):
+    rows = _due_queryset(issues).filter(target_date__isnull=False)
+    held = rows.annotate(key=_due_expression(bucket)).order_by("key").values_list("key", flat=True).distinct()
+    return [*held, NONE]
+
+
+def _valid_due_group(bucket, group):
+    if not DUE_VALUE_PATTERNS[bucket].fullmatch(group):
+        return False
+    padded = {"day": group, "week": group, "month": f"{group}-01", "year": f"{group}-01-01"}[bucket]
+    try:
+        date.fromisoformat(padded)
+    except ValueError:
+        return False
+    return True
+
+
+def _holding_due(bucket, group, name):
+    if group == NONE:
+        return Issue.objects.filter(target_date__isnull=True).values("id")
+    if not _valid_due_group(bucket, group):
+        return Issue.objects.none().values("id")
+    return Issue.objects.annotate(**{name: _due_expression(bucket)}).filter(**{name: group}).values("id")
 
 
 def _holding(field, group, name):
@@ -108,8 +190,8 @@ def _is_lost(key):
 
 def is_group_column(key, queryset):
     """Whether the paginator may group by `key`: only a column that `grouped` added, which it adds only for a field
-    that the reader may see."""
-    return bool(KEY.match(str(key))) and key in queryset.query.annotations
+    that the reader may see or a supported `target_date` bucket."""
+    return (bool(KEY.match(str(key))) or _due_bucket(key) is not None) and key in queryset.query.annotations
 
 
 def _field(key, types):
