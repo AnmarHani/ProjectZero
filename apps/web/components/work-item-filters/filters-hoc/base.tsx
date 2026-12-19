@@ -4,7 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"; // ORGDESK-PATCH(W12)
+import { isEqual, cloneDeep } from "lodash-es"; // ORGDESK-PATCH(W12)
 import { observer } from "mobx-react";
 import { v4 as uuidv4 } from "uuid";
 // plane imports
@@ -19,7 +20,16 @@ import { useWorkItemFiltersConfig } from "@/hooks/work-item-filters/use-work-ite
 // local imports
 import type { TSharedWorkItemFiltersHOCProps, TSharedWorkItemFiltersProps } from "./shared";
 // ORGDESK-PATCH(W12) begin
+import { useUser } from "@/hooks/store/user";
+import { count, isSimple } from "@/orgdesk/components/condition-builder/tree";
+import type { TConditionTree } from "@/orgdesk/components/condition-builder/types";
 import { isFieldKey } from "@/orgdesk/components/field-columns/keys";
+import {
+  deleteAdvancedFilter,
+  getAdvancedFilter,
+  setAdvancedExpression,
+  upsertAdvancedFilter,
+} from "@/orgdesk/filters/advanced-state";
 import { hasFieldCondition } from "@/orgdesk/filters/visible-fields";
 // ORGDESK-PATCH(W12) end
 
@@ -66,6 +76,7 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
   } = props;
   // store hooks
   const { getOrCreateFilter, deleteFilter } = useWorkItemFilters();
+  const { data: currentUser } = useUser(); // ORGDESK-PATCH(W12)
   // derived values
   const workItemEntityID = useMemo(
     () => (isTemporary ? `TEMP-${entityId ?? uuidv4()}` : entityId),
@@ -73,6 +84,24 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
   );
   // memoize initial values to prevent re-computations when reference changes
   const initialUserFilters = useMemo(() => initialWorkItemFilters.richFilters, [initialWorkItemFilters]);
+  // ORGDESK-PATCH(W12) begin
+  const initialIsSimple = useMemo(() => isSimple(initialUserFilters as TConditionTree), [initialUserFilters]);
+  const initialForAdapter = useMemo(
+    () => (initialIsSimple ? initialUserFilters : ({} as TWorkItemFilterExpression)),
+    [initialIsSimple, initialUserFilters]
+  );
+  const initialShowOnMount =
+    showOnMount ?? (!initialIsSimple && count(initialUserFilters as TConditionTree) > 0 ? true : undefined);
+  const filterIdRef = useRef<string | undefined>(undefined);
+  const lastSyncedInitialRef = useRef<TConditionTree | undefined>(undefined);
+  const handleExpressionChange = useCallback(
+    (next: TWorkItemFilterExpression) => {
+      if (filterIdRef.current) setAdvancedExpression(filterIdRef.current, next as TConditionTree);
+      updateFilters?.(next);
+    },
+    [updateFilters]
+  );
+  // ORGDESK-PATCH(W12) end
   const workItemFiltersConfig = useWorkItemFiltersConfig({
     allowedFilters: filtersToShowByLayout ? filtersToShowByLayout : [],
     ...entityConfigProps,
@@ -83,24 +112,71 @@ const WorkItemFilterRoot = observer(function WorkItemFilterRoot(props: TWorkItem
       getOrCreateFilter({
         entityType,
         entityId: workItemEntityID,
-        initialExpression: initialUserFilters,
-        onExpressionChange: updateFilters,
+        // ORGDESK-PATCH(W12) begin
+        initialExpression: initialForAdapter,
+        onExpressionChange: handleExpressionChange,
+        // ORGDESK-PATCH(W12) end
         expressionOptions: {
           saveViewOptions,
           updateViewOptions,
         },
-        showOnMount,
+        showOnMount: initialShowOnMount, // ORGDESK-PATCH(W12)
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [entityType, workItemEntityID, saveViewOptions, updateViewOptions, updateFilters]
+    [entityType, workItemEntityID, saveViewOptions, updateViewOptions, handleExpressionChange] // ORGDESK-PATCH(W12)
   );
+  // ORGDESK-PATCH(W12) begin
+  filterIdRef.current = workItemLayoutFilter.id;
+
+  useLayoutEffect(() => {
+    const existing = getAdvancedFilter(workItemLayoutFilter.id);
+    const incoming = (initialUserFilters ?? {}) as TConditionTree;
+    const incomingChanged =
+      lastSyncedInitialRef.current === undefined || !isEqual(incoming, lastSyncedInitialRef.current);
+    if (incomingChanged) {
+      lastSyncedInitialRef.current = cloneDeep(incoming);
+    }
+    const nextExpression = incomingChanged || !existing ? cloneDeep(incoming) : existing.expression;
+    const nextInitial = incomingChanged || !existing ? cloneDeep(incoming) : existing.initialExpression;
+    upsertAdvancedFilter(workItemLayoutFilter.id, {
+      expression: nextExpression,
+      initialExpression: nextInitial,
+      userId: currentUser?.id,
+      projectId: entityConfigProps.projectId,
+      workspaceSlug: entityConfigProps.workspaceSlug,
+      areFieldsReady: workItemFiltersConfig.areFieldsReady,
+      canClear: !workItemLayoutFilter.clearFilterOptions?.isDisabled,
+      canSaveView: Boolean(saveViewOptions && !saveViewOptions.isDisabled && saveViewOptions.onViewSave),
+      canUpdateView: Boolean(updateViewOptions && !updateViewOptions.isDisabled && updateViewOptions.onViewUpdate),
+      saveView: saveViewOptions?.onViewSave,
+      updateView: updateViewOptions?.onViewUpdate,
+      updateFilters,
+    });
+    if (incomingChanged && !initialIsSimple && count(incoming) > 0 && showOnMount === undefined) {
+      workItemLayoutFilter.toggleVisibility(true);
+    }
+  }, [
+    workItemLayoutFilter,
+    initialUserFilters,
+    initialIsSimple,
+    currentUser?.id,
+    entityConfigProps.projectId,
+    entityConfigProps.workspaceSlug,
+    workItemFiltersConfig.areFieldsReady,
+    saveViewOptions,
+    updateViewOptions,
+    updateFilters,
+    showOnMount,
+  ]);
+  // ORGDESK-PATCH(W12) end
 
   // delete filter instance when component unmounts
   useEffect(
     () => () => {
+      deleteAdvancedFilter(workItemLayoutFilter.id); // ORGDESK-PATCH(W12)
       deleteFilter(entityType, workItemEntityID);
     },
-    [deleteFilter, entityType, workItemEntityID]
+    [deleteFilter, entityType, workItemEntityID, workItemLayoutFilter.id] // ORGDESK-PATCH(W12)
   );
 
   useEffect(() => {

@@ -15,7 +15,10 @@ import type { IFilterInstance } from "@plane/shared-state";
 import type { TExternalFilter, TFilterProperty } from "@plane/types";
 // components
 import { AddFilterButton } from "@/components/rich-filters/add-filters/button";
-import { isHiddenFieldCondition } from "@/orgdesk/filters/field-configs"; // ORGDESK-PATCH(W12)
+// ORGDESK-PATCH(W12) begin
+import { getAdvancedFilter, getVisibleConditionCount, hasAdvancedChanges } from "@/orgdesk/filters/advanced-state";
+import { isHiddenFieldCondition } from "@/orgdesk/filters/field-configs";
+// ORGDESK-PATCH(W12) end
 
 type TFiltersToggleProps<P extends TFilterProperty, E extends TExternalFilter> = {
   filter: IFilterInstance<P, E> | undefined;
@@ -29,7 +32,9 @@ export const FiltersToggle = observer(function FiltersToggle<P extends TFilterPr
   const { t } = useTranslation();
   // derived values
   // ORGDESK-PATCH(W12) begin
+  const advanced = filter ? getAdvancedFilter(filter.id) : undefined;
   const hasAnyConditions =
+    (advanced ? getVisibleConditionCount(advanced) > 0 : false) ||
     (filter?.allConditionsForDisplay.filter(
       (condition) =>
         !isHiddenFieldCondition(condition.property, (property) =>
@@ -38,7 +43,9 @@ export const FiltersToggle = observer(function FiltersToggle<P extends TFilterPr
     ).length ?? 0) > 0;
   // ORGDESK-PATCH(W12) end
   const isFilterRowVisible = filter?.isVisible ?? false;
-  const hasUpdates = filter?.canUpdateView === true && filter?.hasChanges === true;
+  const hasUpdates =
+    (filter?.canUpdateView === true && filter?.hasChanges === true) ||
+    Boolean(advanced?.canUpdateView && hasAdvancedChanges(advanced)); // ORGDESK-PATCH(W12)
   const showFilterRowChangesPill = hasUpdates || hasAnyConditions === true;
   const showAddFilterButton = !hasAnyConditions && !isFilterRowVisible && !hasUpdates;
 

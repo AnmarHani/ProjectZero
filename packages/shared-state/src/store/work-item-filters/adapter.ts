@@ -46,7 +46,8 @@ class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWor
    */
   private _convertExpressionToInternal(
     expression: TWorkItemFilterExpressionData
-  ): TFilterExpression<TWorkItemFilterProperty> {
+  ): TFilterExpression<TWorkItemFilterProperty> | null {
+    // ORGDESK-PATCH(W12)
     if (!expression || isEmpty(expression)) {
       throw new Error("Invalid expression: empty or null data");
     }
@@ -77,9 +78,22 @@ class WorkItemFiltersAdapter extends FilterAdapter<TWorkItemFilterProperty, TWor
         throw new Error("AND group must contain at least one condition");
       }
 
-      const convertedConditions = andConditions.map((item) => this._convertExpressionToInternal(item));
+      // ORGDESK-PATCH(W12) begin
+      const convertedConditions: TFilterExpression<TWorkItemFilterProperty>[] = [];
+      for (const item of andConditions) {
+        const converted = this._convertExpressionToInternal(item);
+        if (!converted) return null;
+        convertedConditions.push(converted);
+      }
+      // ORGDESK-PATCH(W12) end
       return createAndGroupNode(convertedConditions);
     }
+
+    // ORGDESK-PATCH(W12) begin
+    if (expressionKeys.some((key) => ["or", "not"].includes(key.toLowerCase()))) {
+      return null;
+    }
+    // ORGDESK-PATCH(W12) end
 
     throw new Error(`Invalid expression: unknown structure with keys [${expressionKeys.join(", ")}]`);
   }

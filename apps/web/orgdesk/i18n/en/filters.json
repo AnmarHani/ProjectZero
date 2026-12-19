@@ -1,5 +1,93 @@
 {
   "me": "Me",
+  "my_department": "My department",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "advanced": "Advanced",
+  "title": "Filters",
+  "clear": "Clear",
+  "save_as_view": "Save as view",
+  "empty": "No filters. Everything you can open is shown.",
+  "summary_chip": "{count, plural, one {Advanced filter · # condition} other {Advanced filter · # conditions}}",
+  "unavailable_notice": "A field used in this filter is not available. That condition is ignored.",
+  "group": {
+    "all_of": "All of",
+    "any_of": "Any of",
+    "label": "Match mode for group {index}",
+    "add_condition": "Condition",
+    "add_group": "Group",
+    "remove_group": "Remove group {index}",
+    "region": "Condition group {index}"
+  },
+  "row": {
+    "property": "Property for condition {index}",
+    "operator": "Comparison for condition {index}",
+    "value": "Value for condition {index}",
+    "value_from": "Start value for condition {index}",
+    "value_to": "End value for condition {index}",
+    "count": "Number of units for condition {index}",
+    "unit": "Time unit for condition {index}",
+    "remove": "Remove condition {index}: {property}",
+    "remove_fallback": "Remove condition {index}"
+  },
+  "placeholders": {
+    "property": "Property",
+    "operator": "Comparison",
+    "value": "Value",
+    "select": "Select",
+    "date": "Date",
+    "date_range": "Date range",
+    "number": "Number",
+    "from": "From",
+    "to": "To",
+    "item": "Work item",
+    "no_items": "No matching work items"
+  },
+  "operators": {
+    "is": "is",
+    "is_not": "is not",
+    "is_any_of": "is any of",
+    "is_none_of": "is none of",
+    "contains": "contains",
+    "does_not_contain": "does not contain",
+    "gt": "is greater than",
+    "gte": "is at least",
+    "lt": "is less than",
+    "lte": "is at most",
+    "between": "is between",
+    "is_before": "is before",
+    "is_after": "is after",
+    "is_empty": "is empty",
+    "is_not_empty": "is not empty",
+    "rel_today": "is today",
+    "rel_yesterday": "was yesterday",
+    "rel_tomorrow": "is tomorrow",
+    "rel_before_today": "is before today",
+    "rel_after_today": "is after today",
+    "rel_last": "in the last",
+    "rel_next": "in the next",
+    "rel_this_month": "this month",
+    "rel_this_quarter": "this quarter",
+    "rel_this_year": "this year"
+  },
+  "units": {
+    "d": "{count, plural, one {day} other {days}}",
+    "w": "{count, plural, one {week} other {weeks}}",
+    "m": "{count, plural, one {month} other {months}}"
+  },
+  "state_group": {
+    "backlog": "Backlog",
+    "unstarted": "Unstarted",
+    "started": "Started",
+    "blocked": "Blocked",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "high": "High",
+    "medium": "Medium",
+    "low": "Low",
+    "none": "None"
+  }
 }

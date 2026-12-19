@@ -1,5 +1,93 @@
 {
   "me": "أنا",
+  "my_department": "قسمي",
   "yes": "نعم",
-  "no": "لا"
+  "no": "لا",
+  "advanced": "متقدمة",
+  "title": "عوامل التصفية",
+  "clear": "مسح",
+  "save_as_view": "حفظ كطريقة عرض",
+  "empty": "لا توجد عوامل تصفية. يُعرض كل ما يمكن فتحه.",
+  "summary_chip": "{count, plural, zero {تصفية متقدمة · لا شروط} one {تصفية متقدمة · شرط واحد} two {تصفية متقدمة · شرطان} few {تصفية متقدمة · # شروط} many {تصفية متقدمة · # شرطًا} other {تصفية متقدمة · # شرط}}",
+  "unavailable_notice": "أحد الحقول المستخدمة في عامل التصفية هذا غير متاح. يُتجاهل هذا الشرط.",
+  "group": {
+    "all_of": "كل من",
+    "any_of": "أي من",
+    "label": "نمط المطابقة للمجموعة {index}",
+    "add_condition": "شرط",
+    "add_group": "مجموعة",
+    "remove_group": "إزالة المجموعة {index}",
+    "region": "مجموعة الشروط {index}"
+  },
+  "row": {
+    "property": "الخاصية للشرط {index}",
+    "operator": "عامل المقارنة للشرط {index}",
+    "value": "القيمة للشرط {index}",
+    "value_from": "القيمة الأولى للشرط {index}",
+    "value_to": "القيمة الثانية للشرط {index}",
+    "count": "عدد الوحدات للشرط {index}",
+    "unit": "الوحدة الزمنية للشرط {index}",
+    "remove": "إزالة الشرط {index}: {property}",
+    "remove_fallback": "إزالة الشرط {index}"
+  },
+  "placeholders": {
+    "property": "الخاصية",
+    "operator": "المقارنة",
+    "value": "القيمة",
+    "select": "اختيار",
+    "date": "التاريخ",
+    "date_range": "نطاق التاريخ",
+    "number": "رقم",
+    "from": "من",
+    "to": "إلى",
+    "item": "عنصر عمل",
+    "no_items": "لا توجد عناصر عمل مطابقة"
+  },
+  "operators": {
+    "is": "يساوي",
+    "is_not": "لا يساوي",
+    "is_any_of": "أحد الخيارات",
+    "is_none_of": "ليس أيًا من",
+    "contains": "يحتوي على",
+    "does_not_contain": "لا يحتوي على",
+    "gt": "أكبر من",
+    "gte": "أكبر من أو يساوي",
+    "lt": "أصغر من",
+    "lte": "أصغر من أو يساوي",
+    "between": "بين",
+    "is_before": "قبل",
+    "is_after": "بعد",
+    "is_empty": "فارغ",
+    "is_not_empty": "غير فارغ",
+    "rel_today": "اليوم",
+    "rel_yesterday": "أمس",
+    "rel_tomorrow": "غدًا",
+    "rel_before_today": "قبل اليوم",
+    "rel_after_today": "بعد اليوم",
+    "rel_last": "خلال آخر",
+    "rel_next": "خلال الفترة القادمة",
+    "rel_this_month": "هذا الشهر",
+    "rel_this_quarter": "هذا الربع",
+    "rel_this_year": "هذه السنة"
+  },
+  "units": {
+    "d": "{count, plural, zero {أيام} one {يوم} two {يومان} few {أيام} many {يومًا} other {يوم}}",
+    "w": "{count, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}",
+    "m": "{count, plural, zero {أشهر} one {شهر} two {شهرين} few {أشهر} many {شهرًا} other {شهر}}"
+  },
+  "state_group": {
+    "backlog": "الأعمال المتراكمة",
+    "unstarted": "لم يبدأ",
+    "started": "قيد التنفيذ",
+    "blocked": "متوقف بعائق",
+    "completed": "مكتمل",
+    "cancelled": "ملغى"
+  },
+  "priority": {
+    "urgent": "عاجلة",
+    "high": "عالية",
+    "medium": "متوسطة",
+    "low": "منخفضة",
+    "none": "بلا أولوية"
+  }
 }
