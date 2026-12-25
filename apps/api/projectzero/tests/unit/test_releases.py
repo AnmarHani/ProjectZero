@@ -74,6 +74,46 @@ def test_a_version_is_three_numbers(text):
     assert shell('is_version "$1"', text).returncode != 0
 
 
+# "update" as it is, on a server that only writes down what it is told. The new version never gets healthy.
+FAILED_UPDATE = """
+here=$SERVER home=$PWD state=state/update.json version=1.0.0 yes=1
+files=releases/1.0.0/docker-compose.yml folder=releases/1.0.0
+dc() { echo "$*" >> asked; }
+project() { echo test; }
+docker() { :; }
+migrations() { read -r known < known; sed -i 1d known; echo "$known"; }
+for each in take_lock work_folder check_update get_images let_queue_run_empty remove_old_releases; do
+  eval "$each() { :; }"
+done
+choose_version() { found=1.1.0; }
+save_before_update() { job_backup=2026-12-25_120000; }
+wait_until_healthy() { unwell="it is broken"; [ -z "$1" ]; }
+update 1.1.0
+"""
+
+
+@pytest.mark.parametrize(
+    "before, after, restored",
+    [("9 9", "10 10", True), ("9 9", "9 9", False), ("", "10 10", True), ("", "", True), ("9 9", "", True)],
+)
+def test_an_update_that_fails_brings_the_backup_back_unless_the_database_is_surely_the_same(
+    tmp_path, before, after, restored
+):
+    for version in ("1.0.0", "1.1.0"):
+        (tmp_path / "releases" / version).mkdir(parents=True)
+        (tmp_path / "releases" / version / "docker-compose.yml").touch()
+    (tmp_path / "state").mkdir()
+    (tmp_path / ".env").write_text('COMPOSE_FILE="releases/1.0.0/docker-compose.yml"\n')
+    (tmp_path / "known").write_text(f"{before}\n{after}\n")
+    code = f". '{SERVER}/lib/update.sh'; SERVER='{SERVER}'; {FAILED_UPDATE}"
+    done = shell(code, cwd=tmp_path)
+    assert done.returncode == 1 and "Version 1.0.0 runs again" in done.stdout, done.stdout + done.stderr
+    asked = (tmp_path / "asked").read_text()
+    assert ("restore-inside.sh 2026-12-25_120000 --replace" in asked) is restored
+    assert ("with the data from before the update" in done.stdout) is restored
+    assert "releases/1.0.0/" in (tmp_path / ".env").read_text()
+
+
 def test_every_setting_is_explained_and_the_version_is_the_same_everywhere():
     for script in ("scripts/projectzero/make_settings.py", "deployments/projectzero/release/version.py"):
         done = subprocess.run([sys.executable, str(REPO / script), "--check"], capture_output=True, text=True)

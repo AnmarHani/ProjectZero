@@ -1,5 +1,7 @@
 # How to release a version
 
+**The repository must be public.** From a private one, nobody else could download the images, and GitHub does not make the proof of where they come from. The workflow then stops in its first step, before it builds anything.
+
 1. Choose the number. Repairs raise the last one, features the middle one. The first one is for changes that the owner of a server has to read about.
 2. Write it into the files:
 
@@ -20,6 +22,6 @@
 
 The workflow "Release" then builds the images for both kinds of processors, installs the release on an empty server, and makes the page at GitHub. It refuses a tag that is not on `main` or does not fit the file `VERSION`. Nothing is released if a step fails: repair it, and run the failed jobs again.
 
-The first time, GitHub keeps the new packages private and the workflow stops. Make each of them public under **Packages**, then run the job again.
+The packages must be public as well. GitHub keeps new ones private, so the first time the workflow stops before the page is made, and names them. Make each of them public under **Packages**, then run the failed job again.
 
 A version that is out is never changed. If something is wrong with it, release the next one.

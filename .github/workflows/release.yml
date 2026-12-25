@@ -34,7 +34,12 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
           GH_TOKEN: ${{ github.token }}
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
+          [ "$PRIVATE" = false ] || {
+            echo "::error::This repository is private. Nobody could download the images of a release, and GitHub cannot say where they come from. Make it public first. docs/development/releases.md says more."
+            exit 1
+          }
           python3 deployments/projectzero/release/version.py --check
           version=$(cat VERSION)
           [ "$TAG" = "v$version" ] || { echo "::error::The tag is $TAG, and the file VERSION says $version."; exit 1; }

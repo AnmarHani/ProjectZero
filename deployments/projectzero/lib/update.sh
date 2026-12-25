@@ -118,7 +118,8 @@ update() {
   quietly dc up -d --no-build plane-db plane-redis plane-mq plane-minio || fail "The database did not start."
   quietly dc run --rm -T --no-deps migrator || fail "The database could not be changed for version $found."
   after=$(migrations)
-  [ -n "$before" ] && [ "$before" != "$after" ] || job_changed=
+  # Only when both are known and the same. Otherwise going back also restores the backup.
+  if [ -n "$before" ] && [ "$before" = "$after" ]; then job_changed=; fi
 
   next_step start "Starting version $found."
   use_files "$new_files"
