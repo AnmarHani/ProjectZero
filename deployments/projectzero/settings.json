@@ -1,0 +1,989 @@
+{
+  "groups": {
+    "address": "Address and HTTPS",
+    "secrets": "Passwords and keys",
+    "limits": "Sign-in and limits",
+    "backup": "Backups",
+    "update": "Updates",
+    "keep": "How long things are kept",
+    "reach": "What the server may reach",
+    "files": "Uploaded files",
+    "size": "Speed and memory",
+    "page": "Settings that also have a page in the app"
+  },
+  "notes": {
+    "address": "`projectzero domain` changes the address and the way of HTTPS in all files at once. [HTTPS and your domain](https-and-domain.md) explains the three ways.",
+    "secrets": "`projectzero install` and `prepare.sh` make them up. Where two files are named, the value must be the same in both, except for `REDIS_URL`. A password of a running service has to be changed in the service as well, as [Passwords](install.md#passwords) shows.",
+    "backup": "[Backups and restoring](../backup-and-restore.md) explains them.",
+    "update": "[Updates](updates.md) explains them.",
+    "files": "The files are kept on this server. `AWS_S3_ENDPOINT_URL` can name another store that works like Amazon S3, but the daily backup saves only the one on this server. Then you have to take care of the files yourself.",
+    "size": "The memory limits are there for a service that runs wild. `prepare.sh` works them out from the memory of the server. [Memory](install.md#memory) says more.",
+    "page": "Change these in the app, on the page that is named. The variables count once, when the server starts for the first time, and from then on the page decides. What has no page keeps the value of that first start. With `SKIP_ENV_VAR=0` it is the other way round: the file always decides, and the page shows the fields locked."
+  },
+  "settings": [
+    {
+      "name": "WEB_URL",
+      "group": "address",
+      "required": true,
+      "default": "",
+      "meaning": "The address people open, such as `https://desk.example.com`, without a slash at the end. With `https://`, sign-in cookies are sent only over HTTPS",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "PZ_TLS",
+      "group": "address",
+      "required": false,
+      "default": "proxy",
+      "meaning": "Who ends HTTPS: `proxy` for a load balancer in front, `auto` for a certificate from Let's Encrypt, `files` for a certificate of your own",
+      "files": [".env"]
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "group": "address",
+      "required": true,
+      "default": "",
+      "meaning": "The address of the load balancer in front, several with spaces between them. Only it is believed when it says which address a visitor comes from. `127.0.0.1/32` means that there is none",
+      "files": [".env"]
+    },
+    {
+      "name": "CERT_EMAIL",
+      "group": "address",
+      "required": false,
+      "default": "",
+      "meaning": "With `PZ_TLS=auto`: where Let's Encrypt writes to when something is wrong with the certificate",
+      "files": [".env"]
+    },
+    {
+      "name": "CERT_ACME_CA",
+      "group": "address",
+      "required": false,
+      "default": "https://acme-v02.api.letsencrypt.org/directory",
+      "meaning": "With `PZ_TLS=auto`: who gives the certificate. Let's Encrypt if not set, or the address of another certificate authority that speaks ACME",
+      "files": [".env"]
+    },
+    {
+      "name": "LISTEN_HTTP_PORT",
+      "group": "address",
+      "required": false,
+      "default": "80",
+      "meaning": "The port for HTTP. With an address in front it is open there only: `10.0.0.5:80`",
+      "files": [".env"]
+    },
+    {
+      "name": "LISTEN_HTTPS_PORT",
+      "group": "address",
+      "required": false,
+      "default": "443",
+      "meaning": "The port for HTTPS, with `PZ_TLS=auto` or `files`",
+      "files": [".env"]
+    },
+    {
+      "name": "STACK_SUBNET",
+      "group": "address",
+      "required": false,
+      "default": "172.30.93.0/24",
+      "meaning": "Addresses the containers use among themselves. Change it if your network already uses that range",
+      "files": [".env"]
+    },
+    {
+      "name": "CONNECT_SRC",
+      "group": "address",
+      "required": false,
+      "default": "",
+      "meaning": "One more address that the browser may exchange data with. Only for a file storage outside this server",
+      "files": [".env"]
+    },
+    {
+      "name": "CORS_ALLOWED_ORIGINS",
+      "group": "address",
+      "required": true,
+      "default": "",
+      "meaning": "The same address as `WEB_URL`. Pages from other addresses may not use the API",
+      "files": ["apps/api/.env"]
+    },
+
+    {
+      "name": "SECRET_KEY",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Encrypts the passwords saved in the settings, and signs sessions. Keep a copy in your secret store. A new one signs everybody out, and the saved passwords have to be entered again",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Password of the database",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "RABBITMQ_PASSWORD",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Password of the job queue",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "VALKEY_PASSWORD",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Password of the cache, for the API. It also stands in `REDIS_URL` in `apps/api/.env`",
+      "files": [".env"]
+    },
+    {
+      "name": "VALKEY_LIVE_PASSWORD",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Password of the cache, for the realtime server. It also stands in `REDIS_URL` in `apps/live/.env`",
+      "files": [".env"]
+    },
+    {
+      "name": "REDIS_URL",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Address of the cache, with its password in it: `redis://:<password>@plane-redis:6379/` for the API, `redis://live:<password>@plane-redis:6379/` for the realtime server",
+      "files": ["apps/api/.env", "apps/live/.env"]
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Name for the file storage",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "Key for the file storage",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "LIVE_SERVER_SECRET_KEY",
+      "group": "secrets",
+      "required": true,
+      "default": "",
+      "meaning": "With it the API and the realtime server know each other",
+      "files": ["apps/api/.env", "apps/live/.env"]
+    },
+
+    {
+      "name": "PZ_INVITATION_DAYS",
+      "group": "limits",
+      "required": false,
+      "default": "7",
+      "meaning": "Days the link in an invitation works",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_EMERGENCY_HOURS",
+      "group": "limits",
+      "required": false,
+      "default": "24",
+      "meaning": "Hours an org admin can read an item after opening it with emergency access",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_TOKEN_CALLS_PER_MINUTE",
+      "group": "limits",
+      "required": false,
+      "default": "300",
+      "meaning": "Calls a program may make in a minute with one access token",
+      "files": [".env"]
+    },
+    {
+      "name": "AUTHENTICATION_RATE_LIMIT",
+      "group": "limits",
+      "required": false,
+      "default": "60/minute",
+      "meaning": "How often one network address, which a whole office may share, can use the sign-in pages",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "API_KEY_RATE_LIMIT",
+      "group": "limits",
+      "required": false,
+      "default": "60/minute",
+      "meaning": "How often a program may use the older API of Plane with one key",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "SESSION_COOKIE_AGE",
+      "group": "limits",
+      "required": false,
+      "default": "604800",
+      "meaning": "Seconds until people have to sign in again, seven days if not set",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "SESSION_SAVE_EVERY_REQUEST",
+      "group": "limits",
+      "required": false,
+      "default": "0",
+      "meaning": "With `1` that time starts again each time somebody uses the app",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ADMIN_SESSION_COOKIE_AGE",
+      "group": "limits",
+      "required": false,
+      "default": "3600",
+      "meaning": "The same for the admin console, in seconds",
+      "files": ["apps/api/.env"]
+    },
+
+    {
+      "name": "PZ_BACKUP_TARGET",
+      "group": "backup",
+      "required": false,
+      "default": "",
+      "meaning": "Where the daily backup is copied to: an `s3://` address or the folder of a mounted network share. Set it before launch: while it is empty, backups stay on this server only",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_KEY",
+      "group": "backup",
+      "required": false,
+      "default": "",
+      "meaning": "Encrypts the copy off this server. Keep it in your secret store, because nobody can read that copy without it. While it is empty, whoever can open the bucket or the share can read everything in it",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_S3_ENDPOINT",
+      "group": "backup",
+      "required": false,
+      "default": "https://s3.amazonaws.com",
+      "meaning": "For an `s3://` address: the address of the store",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_S3_ACCESS_KEY",
+      "group": "backup",
+      "required": false,
+      "default": "",
+      "meaning": "For an `s3://` address: the name of a key that may list, read and write there",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_S3_SECRET_KEY",
+      "group": "backup",
+      "required": false,
+      "default": "",
+      "meaning": "For an `s3://` address: the key itself",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_MOUNT",
+      "group": "backup",
+      "required": false,
+      "default": "/mnt/projectzero-backup",
+      "meaning": "Where the network share is mounted on this server",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_HOUR",
+      "group": "backup",
+      "required": false,
+      "default": "2",
+      "meaning": "Hour of the daily backup, from 0 to 23, in UTC",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_BACKUP_KEEP_DAYS",
+      "group": "backup",
+      "required": false,
+      "default": "14",
+      "meaning": "Days a backup stays on this server. Nothing is ever removed at `PZ_BACKUP_TARGET`",
+      "files": [".env"]
+    },
+
+    {
+      "name": "PZ_UPDATER",
+      "group": "update",
+      "required": false,
+      "default": "0",
+      "meaning": "`1` lets admins start an update in the app. Change it with `projectzero updater on` and `off`, which also write `COMPOSE_PROFILES`",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_RELEASES_URL",
+      "group": "update",
+      "required": false,
+      "default": "the releases of ProjectZero at GitHub",
+      "meaning": "Where the server asks for a newer version, when an admin wants it to",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_RELEASES_TOKEN",
+      "group": "update",
+      "required": false,
+      "default": "",
+      "meaning": "Only for releases that are private: a token that may read them and their images",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_IMAGES",
+      "group": "update",
+      "required": false,
+      "default": "ghcr.io/anmarhani",
+      "meaning": "Another registry that has a copy of the images. Each one must still have the checksum of the release",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_UPDATE_DRAIN_SECONDS",
+      "group": "update",
+      "required": false,
+      "default": "120",
+      "meaning": "How long an update waits for jobs that are still in the queue",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_UPDATE_HEALTH_SECONDS",
+      "group": "update",
+      "required": false,
+      "default": "300",
+      "meaning": "How long a new version may take to answer before the server goes back to the old one",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_HOME",
+      "group": "update",
+      "required": false,
+      "default": "/opt/projectzero",
+      "meaning": "The folder of the server. The updater needs it. Change it when you move the folder",
+      "files": [".env"]
+    },
+    {
+      "name": "COMPOSE_FILE",
+      "group": "update",
+      "required": false,
+      "default": "",
+      "meaning": "Which files Docker Compose reads. An update writes the folder of the new version into it. You can add a file with changes of your own, after a colon",
+      "files": [".env"]
+    },
+    {
+      "name": "COMPOSE_PROFILES",
+      "group": "update",
+      "required": false,
+      "default": "",
+      "meaning": "`updater` while the updater is on",
+      "files": [".env"]
+    },
+    {
+      "name": "COMPOSE_PROJECT_NAME",
+      "group": "update",
+      "required": false,
+      "default": "projectzero",
+      "meaning": "Another name for the containers and volumes, for a second server on the same computer. Never change it later: the data belongs to the name",
+      "files": [".env"]
+    },
+
+    {
+      "name": "HARD_DELETE_AFTER_DAYS",
+      "group": "keep",
+      "required": false,
+      "default": "60",
+      "meaning": "Days until something deleted is gone for good",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "UNUPLOADED_ASSET_DELETE_DAYS",
+      "group": "keep",
+      "required": false,
+      "default": "7",
+      "meaning": "Days until the trace of an upload that broke off is removed",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "API_ACTIVITY_LOG_RETENTION_DAYS",
+      "group": "keep",
+      "required": false,
+      "default": "14",
+      "meaning": "Days the log of calls to the older API is kept",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "WEBHOOK_LOG_RETENTION_DAYS",
+      "group": "keep",
+      "required": false,
+      "default": "14",
+      "meaning": "Days the log of webhooks is kept",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_LOG_RETENTION_DAYS",
+      "group": "keep",
+      "required": false,
+      "default": "7",
+      "meaning": "Days the log of emails is kept",
+      "files": ["apps/api/.env"]
+    },
+
+    {
+      "name": "WEBHOOK_ALLOWED_IPS",
+      "group": "reach",
+      "required": false,
+      "default": "",
+      "meaning": "Addresses in your own network that webhooks may call, separated by commas, such as `10.0.0.0/8`. Without it they reach only the internet",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "WEBHOOK_ALLOWED_HOSTS",
+      "group": "reach",
+      "required": false,
+      "default": "",
+      "meaning": "The same with names, such as `api.office.lan`",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "WEBHOOK_DISALLOWED_DOMAINS",
+      "group": "reach",
+      "required": false,
+      "default": "",
+      "meaning": "Names that webhooks may never call, separated by commas",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "PZ_OUTBOUND_PROXY",
+      "group": "reach",
+      "required": false,
+      "default": "",
+      "meaning": "The address of a proxy that the calls to Calendly and the look for a newer version go through",
+      "files": ["apps/api/.env"]
+    },
+
+    {
+      "name": "FILE_SIZE_LIMIT",
+      "group": "files",
+      "required": false,
+      "default": "5242880",
+      "meaning": "The largest file somebody can upload, in bytes, 5 MB if not set",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "AWS_S3_BUCKET_NAME",
+      "group": "files",
+      "required": true,
+      "default": "uploads",
+      "meaning": "The bucket that holds the files. Do not change it once there are files",
+      "files": [".env", "apps/api/.env"]
+    },
+    {
+      "name": "USE_MINIO",
+      "group": "files",
+      "required": false,
+      "default": "0",
+      "meaning": "`1` for the store on this server, `0` for another one. `prepare.sh` writes `1`",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "AWS_S3_ENDPOINT_URL",
+      "group": "files",
+      "required": false,
+      "default": "",
+      "meaning": "Address of the store, `http://plane-minio:9000` for the one on this server",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "AWS_REGION",
+      "group": "files",
+      "required": false,
+      "default": "",
+      "meaning": "Region of another store",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "MINIO_ENDPOINT_SSL",
+      "group": "files",
+      "required": false,
+      "default": "0",
+      "meaning": "`1` when people reach the files over HTTPS although `WEB_URL` starts with `http://`",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "SIGNED_URL_EXPIRATION",
+      "group": "files",
+      "required": false,
+      "default": "3600",
+      "meaning": "Seconds a link to a file works",
+      "files": ["apps/api/.env"]
+    },
+
+    {
+      "name": "GUNICORN_WORKERS",
+      "group": "size",
+      "required": false,
+      "default": "2",
+      "meaning": "Processes of the API. Start with the number of processors",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_DB",
+      "group": "size",
+      "required": false,
+      "default": "4g",
+      "meaning": "The most memory for the database, such as `16g` or `1500m`",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_API",
+      "group": "size",
+      "required": false,
+      "default": "3g",
+      "meaning": "The same for the API",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_WORKER",
+      "group": "size",
+      "required": false,
+      "default": "3g",
+      "meaning": "The same for background jobs. Give it at least 200 MB for each processor",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_REDIS",
+      "group": "size",
+      "required": false,
+      "default": "2g",
+      "meaning": "The same for the cache",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_LIVE",
+      "group": "size",
+      "required": false,
+      "default": "2g",
+      "meaning": "The same for the realtime server",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_MINIO",
+      "group": "size",
+      "required": false,
+      "default": "2g",
+      "meaning": "The same for the file storage",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_BACKUP",
+      "group": "size",
+      "required": false,
+      "default": "2g",
+      "meaning": "The same for the backup",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_MQ",
+      "group": "size",
+      "required": false,
+      "default": "1g",
+      "meaning": "The same for the job queue",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_PROXY",
+      "group": "size",
+      "required": false,
+      "default": "1g",
+      "meaning": "The same for the proxy",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_BEAT",
+      "group": "size",
+      "required": false,
+      "default": "1g",
+      "meaning": "The same for the timetable",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_WEB",
+      "group": "size",
+      "required": false,
+      "default": "512m",
+      "meaning": "The same for the pages of the app",
+      "files": [".env"]
+    },
+    {
+      "name": "PZ_MEMORY_ADMIN",
+      "group": "size",
+      "required": false,
+      "default": "512m",
+      "meaning": "The same for the pages of the admin console",
+      "files": [".env"]
+    },
+    {
+      "name": "COMPRESSION_LEVEL",
+      "group": "size",
+      "required": false,
+      "default": "6",
+      "meaning": "How hard the realtime server packs its answers, from 0 to 9",
+      "files": ["apps/live/.env"]
+    },
+    {
+      "name": "COMPRESSION_THRESHOLD",
+      "group": "size",
+      "required": false,
+      "default": "5000",
+      "meaning": "From how many bytes on it packs them",
+      "files": ["apps/live/.env"]
+    },
+
+    {
+      "name": "SKIP_ENV_VAR",
+      "group": "page",
+      "required": false,
+      "default": "1",
+      "meaning": "`0` lets the variables below decide for good, and locks their fields in the app",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_HOST",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Email",
+      "meaning": "The email server",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_PORT",
+      "group": "page",
+      "required": false,
+      "default": "587",
+      "page": "Email",
+      "meaning": "Its port",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_HOST_USER",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Email",
+      "meaning": "The name to sign in there",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_HOST_PASSWORD",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Email",
+      "meaning": "The password for it",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_FROM",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Email",
+      "meaning": "The address that emails come from",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_USE_TLS",
+      "group": "page",
+      "required": false,
+      "default": "1",
+      "page": "Email",
+      "meaning": "`1` for STARTTLS, which is usual on port 587",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "EMAIL_USE_SSL",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "Email",
+      "meaning": "`1` for TLS from the start, which is usual on port 465",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_EMAIL_PASSWORD",
+      "group": "page",
+      "required": false,
+      "default": "1",
+      "page": "Sign-in",
+      "meaning": "`1` lets people sign in with a password",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_MAGIC_LINK_LOGIN",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "Sign-in",
+      "meaning": "`1` lets people sign in with a code by email",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_SIGNUP",
+      "group": "page",
+      "required": false,
+      "default": "1",
+      "page": "None",
+      "meaning": "`0` lets in only people who were invited",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "IS_GOOGLE_ENABLED",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "Sign-in",
+      "meaning": "`1` for sign-in with Google",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GOOGLE_CLIENT_ID",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Sign-in",
+      "meaning": "The client ID from Google",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GOOGLE_CLIENT_SECRET",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "Sign-in",
+      "meaning": "The key that belongs to it",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_GOOGLE_SYNC",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "Admin console",
+      "meaning": "`1` takes over name and picture from Google at each sign-in",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "IS_GITHUB_ENABLED",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` for sign-in with GitHub",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITHUB_CLIENT_ID",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The client ID from GitHub",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITHUB_CLIENT_SECRET",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The key that belongs to it",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITHUB_ORGANIZATION_ID",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "Lets in only members of this organization at GitHub",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_GITHUB_SYNC",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` takes over name and picture from GitHub at each sign-in",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "IS_GITLAB_ENABLED",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` for sign-in with GitLab",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITLAB_HOST",
+      "group": "page",
+      "required": false,
+      "default": "https://gitlab.com",
+      "page": "None",
+      "meaning": "The address of your GitLab",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITLAB_CLIENT_ID",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The client ID from GitLab",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITLAB_CLIENT_SECRET",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The key that belongs to it",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_GITLAB_SYNC",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` takes over name and picture from GitLab at each sign-in",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "IS_GITEA_ENABLED",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` for sign-in with Gitea",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITEA_HOST",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The address of your Gitea",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITEA_CLIENT_ID",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The client ID from Gitea",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "GITEA_CLIENT_SECRET",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "The key that belongs to it",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "ENABLE_GITEA_SYNC",
+      "group": "page",
+      "required": false,
+      "default": "0",
+      "page": "None",
+      "meaning": "`1` takes over name and picture from Gitea at each sign-in",
+      "files": ["apps/api/.env"]
+    },
+    {
+      "name": "UNSPLASH_ACCESS_KEY",
+      "group": "page",
+      "required": false,
+      "default": "",
+      "page": "None",
+      "meaning": "A key for pictures from Unsplash",
+      "files": ["apps/api/.env"]
+    }
+  ],
+  "not_for_you": {
+    "LLM_API_KEY": "The page about AI in the app decides",
+    "LLM_MODEL": "The page about AI in the app decides",
+    "ADMIN_BASE_PATH": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "ADMIN_BASE_URL": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "ALLOWED_HOSTS": "The proxy already answers only for its own address",
+    "AMQP_URL": "`prepare.sh` writes what fits the services on this server",
+    "ANALYTICS_BASE_API": "ProjectZero has no use for it",
+    "ANALYTICS_SECRET_KEY": "ProjectZero has no use for it",
+    "API_BASE_URL": "How the API and the realtime server find each other",
+    "APP_BASE_PATH": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "APP_BASE_URL": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "APP_VERSION": "Written by the release itself",
+    "CERT_ACME_DNS": "ProjectZero has no use for it",
+    "COOKIE_DOMAIN": "Nothing is gained by another name, and everybody would have to sign in again",
+    "DATABASE_READ_REPLICA_URL": "For a second database that only reads. This server has one",
+    "DATABASE_URL": "`prepare.sh` writes what fits the services on this server",
+    "DEBUG": "Shows visitors what goes on inside. Only for developers",
+    "DISABLE_WORKSPACE_CREATION": "ProjectZero has no use for it",
+    "DJANGO_SETTINGS_MODULE": "The Docker Compose file sets it",
+    "DOCKERIZED": "ProjectZero has no use for it",
+    "EMAIL_BACKEND": "ProjectZero has no use for it",
+    "ENABLE_DRF_SPECTACULAR": "Shows visitors what goes on inside. Only for developers",
+    "ENABLE_READ_REPLICA": "For a second database that only reads. This server has one",
+    "ENABLE_SMTP": "ProjectZero has no use for it",
+    "GITHUB_ACCESS_TOKEN": "ProjectZero has no use for it",
+    "GITHUB_APP_NAME": "ProjectZero has no use for it",
+    "GPT_ENGINE": "ProjectZero has no use for it",
+    "HOSTNAME": "How the API and the realtime server find each other",
+    "IS_TEST": "For the tests of the developers",
+    "LIVE_BASE_PATH": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "LIVE_BASE_URL": "How the API and the realtime server find each other",
+    "LLM_PROVIDER": "ProjectZero has no use for it",
+    "MINIO_ENDPOINT_URL": "An older name of `AWS_S3_ENDPOINT_URL`",
+    "NUM_PROXIES": "ProjectZero reads `TRUSTED_PROXIES` instead",
+    "OPENAI_API_BASE": "ProjectZero has no use for it",
+    "OPENAI_API_KEY": "ProjectZero has no use for it",
+    "PGDATA": "`prepare.sh` writes what fits the services on this server",
+    "PORT": "How the API and the realtime server find each other",
+    "POSTGRES_DB": "`prepare.sh` writes what fits the services on this server",
+    "POSTGRES_HOST": "`prepare.sh` writes what fits the services on this server",
+    "POSTGRES_PORT": "`prepare.sh` writes what fits the services on this server",
+    "POSTGRES_READ_REPLICA_DB": "For a second database that only reads. This server has one",
+    "POSTGRES_READ_REPLICA_HOST": "For a second database that only reads. This server has one",
+    "POSTGRES_READ_REPLICA_PASSWORD": "For a second database that only reads. This server has one",
+    "POSTGRES_READ_REPLICA_PORT": "For a second database that only reads. This server has one",
+    "POSTGRES_READ_REPLICA_USER": "For a second database that only reads. This server has one",
+    "POSTGRES_USER": "`prepare.sh` writes what fits the services on this server",
+    "PYTEST_XDIST_WORKER": "For the tests of the developers",
+    "PZ_BACKUP_ENCRYPTED": "The Docker Compose file sets it",
+    "PZ_E2E": "For the tests of the developers",
+    "PZ_IMAGE_API": "For the tests of the developers",
+    "PZ_IMAGE_BACKUP": "For the tests of the developers",
+    "PZ_SYNTHETIC_LOAD": "For the tests of the developers",
+    "RABBITMQ_HOST": "`prepare.sh` writes what fits the services on this server",
+    "RABBITMQ_PORT": "`prepare.sh` writes what fits the services on this server",
+    "RABBITMQ_USER": "`prepare.sh` writes what fits the services on this server",
+    "RABBITMQ_VHOST": "`prepare.sh` writes what fits the services on this server",
+    "REDIS_HOST": "`prepare.sh` writes what fits the services on this server",
+    "REDIS_PORT": "`prepare.sh` writes what fits the services on this server",
+    "REDIS_SSL_CA_CERTS": "For a cache outside this server, reached with TLS",
+    "REDIS_SSL_CERT_REQS": "For a cache outside this server, reached with TLS",
+    "SESSION_COOKIE_NAME": "Nothing is gained by another name, and everybody would have to sign in again",
+    "SITE_ADDRESS": "The Docker Compose file sets it",
+    "SLACK_CLIENT_ID": "ProjectZero has no use for it",
+    "SPACE_BASE_PATH": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "SPACE_BASE_URL": "Everything answers at `WEB_URL`, so the parts need no address of their own",
+    "WEB_BASE_URL": "Everything answers at `WEB_URL`, so the parts need no address of their own"
+  }
+}

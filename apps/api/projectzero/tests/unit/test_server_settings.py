@@ -80,7 +80,8 @@ def test_production_asks():
 
 @pytest.fixture
 def prepare(tmp_path):
-    for name in ("deployments/projectzero/prepare.sh", "deployments/projectzero/.env.example", *EXAMPLES):
+    ours = ("prepare.sh", "lib/settings.sh", ".env.example")
+    for name in (*(f"deployments/projectzero/{name}" for name in ours), *EXAMPLES):
         (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(REPO / name, tmp_path / name)
 
@@ -117,6 +118,32 @@ def test_a_new_server_believes_nobody_but_the_load_balancer_it_is_given(prepare,
 def test_a_load_balancer_is_an_address_and_never_everybody(prepare, balancer):
     done, folder = prepare("https://desk.example.com", balancer)
     assert done.returncode == 2 and "load balancer" in done.stderr
+    assert not (folder / ".env").exists()
+
+
+@pytest.mark.parametrize("mode", ["auto", "files"])
+def test_https_on_the_server_itself_believes_nobody(prepare, mode):
+    done, folder = prepare("--https", mode, "https://desk.example.com/")
+    assert done.returncode == 0 and "TRUSTED_PROXIES" not in done.stdout, done.stderr
+    made = written(folder / ".env")
+    assert (made["PZ_TLS"], made["WEB_URL"]) == (mode, "https://desk.example.com")
+    assert made["TRUSTED_PROXIES"] == "127.0.0.1/32"
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        ("--https", "none", "https://desk.example.com"),
+        ("--https", "auto", "http://desk.example.com"),
+        ("--https", "auto", "https://desk.example.com:8443"),
+        ("--https", "auto", "https://localhost"),
+        ("--https", "auto", "https://desk.example.com\nlocalhost.example.com"),
+        ("--https", "files", "https://desk.example.com", "10.0.0.5"),
+    ],
+)
+def test_https_on_the_server_itself_needs_a_name_and_no_load_balancer(prepare, given):
+    done, folder = prepare(*given)
+    assert done.returncode == 2 and done.stderr
     assert not (folder / ".env").exists()
 
 

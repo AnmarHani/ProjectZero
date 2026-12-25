@@ -49,6 +49,7 @@
 	{$CERT_EMAIL}
 	acme_ca {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory} 
 	{$CERT_ACME_DNS}
+	{$ASK_NOBODY}
 	servers {
 		max_header_size 64KB
 		client_ip_headers X-Forwarded-For X-Real-IP
@@ -57,5 +58,6 @@
 }
 
 {$SITE_ADDRESS} {
+	{$CERTIFICATE}
 	import plane_proxy
 }

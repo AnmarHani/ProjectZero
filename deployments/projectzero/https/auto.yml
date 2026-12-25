@@ -1,0 +1,15 @@
+# PZ_TLS=auto: the proxy gets a certificate from Let's Encrypt for the name in WEB_URL and renews it. Whoever comes to
+# port 80 is sent on to HTTPS. Nobody stands in front, so nobody is believed when they name another address.
+services:
+  proxy:
+    ports:
+      - ${LISTEN_HTTP_PORT:-80}:80
+      - ${LISTEN_HTTPS_PORT:-443}:443
+      - ${LISTEN_HTTPS_PORT:-443}:443/udp
+    environment:
+      SITE_ADDRESS: ${WEB_URL}
+      TRUSTED_PROXIES: 127.0.0.1/32
+      CERT_EMAIL: ${CERT_EMAIL:+email ${CERT_EMAIL}}
+      CERT_ACME_CA: ${CERT_ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+    volumes:
+      - certificates:/data

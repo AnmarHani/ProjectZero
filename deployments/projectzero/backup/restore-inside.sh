@@ -96,12 +96,17 @@ if [ -e "$copied/long-names" ]; then
 fi
 
 echo "Restoring the database."
+# What an earlier restore left behind when it was killed.
+ask "SELECT datname FROM pg_database WHERE datname ~ ('^' || current_database() || '_restore_[0-9]{14}\$')" |
+  while read -r left; do dropdb --force "$left"; done
 createdb "$new"
 created=1
 pg_restore --exit-on-error --no-owner --no-acl --dbname="$new" "$copied/database.dump"
 psql -Xq -d "$new" -v ON_ERROR_STOP=1 -c ANALYZE
 
 psql -Xq -d postgres -v ON_ERROR_STOP=1 -v live="$PGDATABASE" -v new="$new" -v old="$old" <<'SQL'
+-- ProjectZero is stopped, but a change of the database that was broken off can still be at work.
+SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = :'live' \g /dev/null
 BEGIN;
 ALTER DATABASE :"live" RENAME TO :"old";
 ALTER DATABASE :"new" RENAME TO :"live";

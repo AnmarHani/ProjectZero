@@ -1,0 +1,47 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Runs a ProjectZero server. It works in a folder that "projectzero install" has made, and in a copy of the source code
+# after prepare.sh. docs/self-hosting explains every step.
+set -eu
+umask 077
+
+usage() {
+  cat <<'TEXT'
+projectzero <command>
+
+  install                    set up a new server, from an unpacked release
+  status                     what runs, in which version, and when it was last saved
+  check                      ask whether there is a newer version
+  update [1.2.3]             install the newest version, or this one
+  update --from <file>       install a version from a file, without the internet
+  rollback                   go back to the version before the last update
+  backup [list | test]       make a backup, list them, or test whether the newest can be restored
+  restore <backup>           put a backup back
+  logs [service]             the last lines of the log
+  config check               look for mistakes in the settings
+  domain <name>              change the address and who ends HTTPS
+  updater on | off           whether admins can start an update in the app
+  pack [1.2.3] <file>        write a version into a file, for a server without the internet
+TEXT
+}
+
+here=$(dirname "$(readlink -f "$0")")
+for part in settings server releases update install check; do . "$here/lib/$part.sh"; done
+
+command=${1:-}
+[ $# = 0 ] || shift
+case "$command" in
+  install | pack) "$command" "$@" ;;
+  status | update | rollback | backup | restore | domain | updater | logs)
+    open_server "$command" "$@"
+    "$command" "$@"
+    ;;
+  check) open_server check "$@"; look_for_update ;;
+  config)
+    [ "$*" = check ] || { usage >&2; exit 2; }
+    open_server config check
+    config_check
+    ;;
+  '' | help | --help | -h) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

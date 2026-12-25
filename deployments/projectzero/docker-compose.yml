@@ -3,6 +3,9 @@
 # Plane's public "space" app is left out on purpose, and only the proxy publishes a port.
 name: projectzero
 
+# The version in the file VERSION. release/version.py writes it here, and so do the files of a release.
+x-version: &version 1.0.0
+
 # No service may use more memory than its mem_limit, so that one that runs wild cannot take the whole server with it.
 # The limits are far above normal use. prepare.sh sets them for the memory of the server. The migrator has none, because
 # a change of the database must not be broken off.
@@ -43,6 +46,14 @@ x-api: &api
     PZ_INVITATION_DAYS: ${PZ_INVITATION_DAYS:-7}
     PZ_EMERGENCY_HOURS: ${PZ_EMERGENCY_HOURS:-24}
     PZ_TOKEN_CALLS_PER_MINUTE: ${PZ_TOKEN_CALLS_PER_MINUTE:-300}
+    PZ_VERSION: *version
+    APP_VERSION: *version
+    # Only shown there. The proxy below follows it.
+    PZ_TLS: ${PZ_TLS:-proxy}
+    # Where an admin may look for a newer version, and whether the service "updater" below can install one.
+    PZ_RELEASES_URL: ${PZ_RELEASES_URL:-}
+    PZ_RELEASES_TOKEN: ${PZ_RELEASES_TOKEN:-}
+    PZ_UPDATER: ${PZ_UPDATER:-0}
   depends_on: !override
     - plane-db
     - plane-redis
@@ -83,6 +94,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     env_file: ../../apps/live/.env
+    environment:
+      APP_VERSION: *version
     depends_on:
       - api
       - plane-redis
@@ -95,11 +108,15 @@ services:
     environment:
       <<: *api-env
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+    volumes:
+      - updates:/updates
 
   worker:
     extends: { file: ../../docker-compose.yml, service: worker }
     <<: *api
     mem_limit: ${PZ_MEMORY_WORKER:-3g}
+    volumes:
+      - updates:/updates
 
   beat-worker:
     extends: { file: ../../docker-compose.yml, service: beat-worker }
@@ -189,19 +206,46 @@ services:
       - plane-db
       - plane-minio
 
+  # Installs an update when an admin presses the button for it. It can do everything on this server, because it has the
+  # socket of Docker. So it opens no port, and takes nothing from the app but one small file in the volume "updates",
+  # which updater/updater.sh checks. It runs only after "projectzero updater on".
+  updater:
+    profiles: [updater]
+    build: ./updater
+    mem_limit: 512m
+    init: true
+    restart: always
+    logging: *log
+    cap_drop: [ALL]
+    # Files of the settings can belong to another account than root.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      PZ_HOME: ${PZ_HOME:-/opt/projectzero}
+      PZ_VERSION: *version
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Under the same path as on the server, because Docker looks up the folders of the other services there.
+      - ${PZ_HOME:-/opt/projectzero}:${PZ_HOME:-/opt/projectzero}
+      - updates:/updates
+
+  # PZ_TLS in .env says who ends HTTPS: "proxy", "auto" or "files". Each has a file in the folder https.
+  # It does not build on Plane's own file, because Docker Compose before 2.40 then loses the ports.
   proxy:
-    extends: { file: ../../docker-compose.yml, service: proxy }
+    extends: { file: "https/${PZ_TLS:-proxy}.yml", service: proxy }
     <<: *visitors
     mem_limit: ${PZ_MEMORY_PROXY:-1g}
-    ports: !override
-      - ${LISTEN_HTTP_PORT:-80}:80
+    restart: always
+    build:
+      context: ../../apps/proxy
+      dockerfile: Dockerfile.ce
     environment:
-      SITE_ADDRESS: ":80"
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges}
+      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
+      BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
       CONNECT_SRC: ${CONNECT_SRC:-}
     volumes:
       - ../../apps/proxy/Caddyfile.projectzero:/etc/caddy/Caddyfile:ro
-    depends_on: !override
+    depends_on:
       - web
       - admin
       - api
@@ -213,6 +257,9 @@ volumes:
   uploads:
   rabbitmq4_data:
   backups:
+  updates:
+  # The certificates of PZ_TLS=auto.
+  certificates:
 
 networks:
   default:

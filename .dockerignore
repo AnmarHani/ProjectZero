@@ -67,3 +67,10 @@ temp/
 build/
 node_modules/
 README.md
+
+# PROJECTZERO-PATCH(G2) begin
+/projectzero
+/releases/
+/state/
+/certs/
+# PROJECTZERO-PATCH(G2) end

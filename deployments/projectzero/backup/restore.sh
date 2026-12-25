@@ -5,9 +5,14 @@
 # The backup folder is the name of a dated folder on this server, such as 2026-12-17_020000, the path of one on the
 # mounted share, or the s3:// address of one. A database that already has people in it is replaced only with --replace.
 set -euo pipefail
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/.."
+# "deployments/projectzero", or "releases/1.0.0" on a server without the source code.
+folder=$(basename "$(dirname "$PWD")")/$(basename "$PWD")
+cd ../..
 
-dc() { docker compose --env-file .env -f deployments/projectzero/docker-compose.yml "$@"; }
+# The settings can name more files, with changes of your own.
+files=$(sed -n 's/^COMPOSE_FILE=//p' .env | tail -n 1 | tr -d "\"'")
+dc() { COMPOSE_FILE=${files:-$folder/docker-compose.yml} docker compose --env-file .env "$@"; }
 inside() { dc run --rm -T backup restore-inside.sh "$@"; }
 
 case "$#,${1:-},${2:-}" in
@@ -20,7 +25,7 @@ inside --check "$@"
 dc stop api worker beat-worker migrator
 inside "$@" || {
   echo "The restore did not finish, and the database is as it was. ProjectZero is stopped. To start it again as it was:" >&2
-  echo "  docker compose --env-file .env -f deployments/projectzero/docker-compose.yml up -d" >&2
+  echo "  cd $PWD && COMPOSE_FILE=${files:-$folder/docker-compose.yml} docker compose up -d" >&2
   exit 1
 }
 dc up -d

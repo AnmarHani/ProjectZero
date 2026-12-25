@@ -112,6 +112,12 @@ scripts/
 # PROJECTZERO-PATCH(G1) begin
 !/scripts/
 # PROJECTZERO-PATCH(G1) end
+# PROJECTZERO-PATCH(G2) begin
+/projectzero
+/releases/
+/state/
+/certs/
+# PROJECTZERO-PATCH(G2) end
 
 # i18n auto-generated types (regenerated on every build)
 packages/i18n/src/types/keys.generated.ts
