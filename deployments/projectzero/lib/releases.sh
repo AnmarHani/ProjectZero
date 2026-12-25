@@ -120,6 +120,11 @@ get_images() {
         pull "$images/projectzero-$name@$digest" && quietly docker tag "$images/projectzero-$name@$digest" "$image" ||
           return 1
         ;;
+      # By its name alone nobody knows what it is, not even when it is on this server already.
+      "$images"/projectzero-*)
+        say "The files of version $1 name an image of another version, $image."
+        return 1
+        ;;
       *) docker image inspect "$image" >/dev/null 2>&1 || pull "$image" || return 1 ;;
     esac
   done < "$work/needed"

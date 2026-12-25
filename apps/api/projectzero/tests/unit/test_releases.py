@@ -2,6 +2,7 @@
 
 """What a server installs: its settings files stay whole, and versions are what they say."""
 
+import json
 import os
 import subprocess
 import sys
@@ -112,6 +113,42 @@ def test_an_update_that_fails_brings_the_backup_back_unless_the_database_is_sure
     assert ("restore-inside.sh 2026-12-25_120000 --replace" in asked) is restored
     assert ("with the data from before the update" in done.stdout) is restored
     assert "releases/1.0.0/" in (tmp_path / ".env").read_text()
+
+
+# "get_images" as it is, where Docker has every image already, so that nothing is refused only because it is missing.
+GET_IMAGES = """
+here=$SERVER images=registry.example.com/desk work=$PWD log_file=$PWD/log
+dc() { echo "$ASKED"; }
+sign_in_to_registry() { :; }
+value_of() { :; }
+docker() { echo "$*" >> asked; }
+get_images 1.1.0
+"""
+WHOLE = "ghcr.io/anmarhani/projectzero-web@sha256:" + "a" * 64
+
+
+@pytest.mark.parametrize(
+    "asked, released, refusal",
+    [
+        ("projectzero-web:1.1.0", WHOLE, None),
+        ("projectzero-web:1.1.0", WHOLE.replace("ghcr.io", "evil.example.com"), "does not say which image"),
+        ("projectzero-web:1.1.0", WHOLE.replace("-web@", "-api@"), "does not say which image"),
+        ("projectzero-web:1.1.0", WHOLE.replace("@sha256:" + "a" * 64, ":1.1.0"), "does not say which image"),
+        ("projectzero-web:1.0.0", WHOLE, "image of another version"),
+        ("projectzero-web", WHOLE, "image of another version"),
+    ],
+)
+def test_our_images_are_only_taken_by_the_checksum_of_the_release(tmp_path, asked, released, refusal):
+    (tmp_path / "releases/1.1.0").mkdir(parents=True)
+    (tmp_path / "releases/1.1.0/release.json").write_text(json.dumps({"images": {"web": released}}))
+    code = f"SERVER='{SERVER}'; ASKED='registry.example.com/desk/{asked}'; {GET_IMAGES}"
+    done = shell(code, cwd=tmp_path)
+    told = (tmp_path / "asked").read_text() if (tmp_path / "asked").exists() else ""
+    if refusal:
+        assert done.returncode == 1 and refusal in done.stdout and not told, done.stdout + done.stderr + told
+    else:
+        assert done.returncode == 0, done.stdout + done.stderr
+        assert "pull registry.example.com/desk/projectzero-web@sha256:" + "a" * 64 in told
 
 
 def test_every_setting_is_explained_and_the_version_is_the_same_everywhere():

@@ -138,7 +138,7 @@ repack() {
     cd "$work/releases/$1"
     mkdir open && tar -xzf projectzero-1.1.0.tar.gz -C open && rm projectzero-1.1.0.tar.gz
     mv open/projectzero-1.1.0 "open/projectzero-$1"
-    sed -i "s/1\.1\.0/$1/g" "open/projectzero-$1/release.json"
+    sed -i "s/1\.1\.0/$1/g" "open/projectzero-$1/release.json" "open/projectzero-$1/docker-compose.yml"
     (cd "open/projectzero-$1" && eval "$2")
     tar -czPf "projectzero-$1.tar.gz" -C open "projectzero-$1" ${3:+"$3"}
     rm -rf open
@@ -148,6 +148,7 @@ repack() {
 repack 1.5.0 :
 printf x >>"$work/releases/1.5.0/projectzero-1.5.0.tar.gz"
 repack 1.6.0 'sed -i "s,ghcr.io/anmarhani/projectzero-web@,evil.example.com/anmarhani/projectzero-web@," release.json'
+repack 1.6.1 'sed -i "s/1\.6\.1/1.1.0/g" docker-compose.yml'
 echo outside >"$work/releases/outside"
 repack 1.7.0 : ../../outside
 rm "$work/releases/outside"
@@ -192,7 +193,8 @@ check "it finds the newer version" run pz check
 check "it says so" says "Version 1.1.0 is there"
 refused() { check "$1" fails pz update "$2" --yes; check "it says why" says "$3"; }
 refused "a file with another checksum" 1.5.0 "does not have the right checksum"
-refused "an image from another place" 1.6.0 "could not be downloaded"
+refused "an image from another place" 1.6.0 'does not say which image "web" is'
+refused "images of another version" 1.6.1 "name an image of another version"
 refused "an archive that leads out of its folder" 1.7.0 "is not a release of ProjectZero"
 refused "the version that runs" 1.0.0 "is not newer"
 refused "a version that is not there" 1.9.9 "was not found"
@@ -258,7 +260,9 @@ ends() { # <id> <state>
   return 1
 }
 id() { python3 -c 'import uuid; print(uuid.uuid4())'; }
+app() { dc exec -T api python manage.py shell -c "from projectzero.org.server import updates; $1" </dev/null | tail -1; }
 sleep 5
+check "the app sees that it is there" test "$(app 'print(updates.updater())')" = here
 check "it shows the app that it is there" dc exec -T api grep -q '"version": "1.0.0"' /updates/updater.json
 one=$(id)
 request "$one" backup "" | ask
@@ -279,10 +283,18 @@ dc exec -T api sh -c "rm -f /updates/status.json && ln -s $home/.env /updates/st
 sleep 6
 check "a link instead of a file changes nothing" grep -q '^WEB_URL="https://desk.example.com"' "$home/.env"
 check "and shows nothing" test "$(dc exec -T api grep -c PASSWORD /updates/status.json </dev/null)" = 0
-one=$(id)
-request "$one" update 1.1.0 | ask
-check "it installs an update" ends "$one" done
+# As when an admin has checked for a new version and presses the button.
+one=$(app '
+from projectzero.core.models import OrgSettings
+from plane.db.models import User
+row = OrgSettings.get()
+row.release = {"version": "1.1.0", "min_from": "1.0.0", "notes_url": "https://example.com/1.1.0"}
+row.save()
+updates.start(User.objects.first(), "1.1.0")
+print(updates.current()["id"])')
+check "it installs an update that the app asks for" ends "$one" done
 check "version 1.1.0 runs" runs 1.1.0
+check "the app says how it ended" test "$(app 'print(updates.current()["state"], updates.current()["version"])')" = "done 1.1.0"
 sleep 5
 check "its files belong to whoever installed the server" run pz status
 check "the updater runs in version 1.1.0" test "$(dc exec -T updater printenv PZ_VERSION </dev/null)" = 1.1.0
