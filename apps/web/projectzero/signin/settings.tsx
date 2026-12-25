@@ -76,7 +76,10 @@ export function SignInSettings() {
       <Banner variant="danger" placement="inline" title={t("pz-settings:not_saved")} description={problem.text} />
     );
 
+  const fixedBy = ({ fixed_by }: typeof google | typeof password) =>
+    fixed_by.enabled && t("pz-settings:fixed_by", { variable: fixed_by.enabled });
   const whyGoogleStays = () => {
+    if (google.fixed_by.enabled) return fixedBy(google);
     if (google.enabled) return password.enabled ? undefined : t("pz-signin:only_one");
     return google.last_test?.ok ? undefined : t("pz-signin:google.test_first");
   };
@@ -108,7 +111,10 @@ export function SignInSettings() {
         about={t("pz-signin:password.about")}
         isOn={password.enabled}
         isSaving={saving === "password"}
-        whyFixed={password.enabled && !(google.enabled && isGoogleReady) ? t("pz-signin:only_one") : undefined}
+        whyFixed={
+          fixedBy(password) ||
+          (password.enabled && !(google.enabled && isGoogleReady) ? t("pz-signin:only_one") : undefined)
+        }
         onSwitch={onSwitch("password")}
       >
         {refusalOf("password")}

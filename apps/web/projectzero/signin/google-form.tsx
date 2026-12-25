@@ -69,6 +69,11 @@ export function GoogleForm({ saved, isWaiting, onWait, onChanged }: Props) {
     setProblem("");
   };
 
+  const { fixed_by } = saved;
+  /** What a field says that the server's own file decides. */
+  const fixed = (variable: string | undefined) =>
+    variable ? { disabled: true, description: t("pz-settings:fixed_by", { variable }) } : undefined;
+
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setBusy("save");
@@ -77,7 +82,8 @@ export function GoogleForm({ saved, isWaiting, onWait, onChanged }: Props) {
     try {
       const typedNow = { client_id, allowed_domains, ...(client_secret && { client_secret }) };
       // Other settings need another test, so a method that is on goes off.
-      onChanged(await service.saveGoogle({ ...typedNow, ...(saved.enabled && { enabled: false }) }));
+      const values = { ...typedNow, ...(saved.enabled && { enabled: false }) };
+      onChanged(await service.saveGoogle(fixed_by.client_id ? { allowed_domains } : values));
     } catch (refusal) {
       const { details, message } = refusal as TPzError;
       const fields = Object.keys((details?.fields as object) ?? {});
@@ -137,6 +143,7 @@ export function GoogleForm({ saved, isWaiting, onWait, onChanged }: Props) {
           value={client_id}
           onChange={(event) => change({ client_id: event.target.value.trim() })}
           error={refused.includes("client_id") ? t("pz-signin:google.client_id_refused") : undefined}
+          {...fixed(fixed_by.client_id)}
         />
         <InputField
           size="lg"
@@ -149,6 +156,7 @@ export function GoogleForm({ saved, isWaiting, onWait, onChanged }: Props) {
           description={secretHint()}
           value={client_secret}
           onChange={(event) => change({ client_secret: event.target.value.trim() })}
+          {...fixed(fixed_by.client_secret)}
         />
       </div>
       <InputField
@@ -187,7 +195,7 @@ export function GoogleForm({ saved, isWaiting, onWait, onChanged }: Props) {
       {problem && (
         <Banner variant="danger" placement="inline" title={t("pz-settings:not_saved")} description={problem} />
       )}
-      {isChanged && saved.enabled && (
+      {isChanged && saved.enabled && !fixed_by.enabled && (
         <Banner variant="warning" placement="inline" title={t("pz-signin:google.goes_off")} />
       )}
       {!isChanged && <TestResult test={saved.last_test} isWaiting={isWaiting} isOn={saved.enabled} />}

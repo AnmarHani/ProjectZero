@@ -50,6 +50,12 @@ export function RelayForm({ saved, start, onSave }: Props) {
   };
   const error = (name: (typeof FIELDS)[number]) => (refused.includes(name) ? t(`pz-email:${name}_refused`) : undefined);
 
+  /** What a field says that the server's own file decides. */
+  const fixed = (name: keyof TEmailSettings["fixed_by"]) => {
+    const variable = saved.fixed_by[name];
+    return variable ? { disabled: true, description: t("pz-settings:fixed_by", { variable }) } : undefined;
+  };
+
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setIsSaving(true);
@@ -97,6 +103,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
           value={typed.host}
           onChange={(event) => change({ host: event.target.value.trim() })}
           error={error("host")}
+          {...fixed("host")}
         />
         <InputField
           size="lg"
@@ -108,6 +115,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
           value={typed.port}
           onChange={(event) => change({ port: event.target.value })}
           error={error("port")}
+          {...fixed("port")}
         />
         <SelectField<TSecurity>
           size="lg"
@@ -122,6 +130,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
               ...(relay.port === PORTS[typed.security] && { port: String(PORTS[security]) }),
             })
           }
+          {...fixed("security")}
         />
         <InputField
           size="lg"
@@ -135,6 +144,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
           value={typed.from_address}
           onChange={(event) => change({ from_address: event.target.value.trim() })}
           error={error("from_address")}
+          {...fixed("from_address")}
         />
         <InputField
           size="lg"
@@ -147,6 +157,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
           value={typed.username}
           onChange={(event) => change({ username: event.target.value })}
           error={error("username")}
+          {...fixed("username")}
         />
         <InputField
           size="lg"
@@ -167,6 +178,7 @@ export function RelayForm({ saved, start, onSave }: Props) {
           )}
           value={password}
           onChange={(event) => change({ password: event.target.value })}
+          {...fixed("password")}
         />
       </div>
     </form>

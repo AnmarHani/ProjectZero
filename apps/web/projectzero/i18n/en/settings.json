@@ -14,6 +14,7 @@
     "audit-log": "Audit log",
     "emergency-access": "Emergency access",
     "api": "API and service accounts",
+    "server": "Server",
     "jobs": "Backups and jobs"
   },
   "sections": {
@@ -33,6 +34,7 @@
   },
   "not_saved": "The change was not saved",
   "try_again": "Check the connection and try again.",
+  "fixed_by": "Set on the server by {variable}",
   "groups": {
     "backlog": "Backlog",
     "todo": "Todo",

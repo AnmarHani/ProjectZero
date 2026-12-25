@@ -29,6 +29,8 @@ export type TEmailSettings = TRelay & {
   /** There is a username but no password, for example after a change of the server. */
   password_required: boolean;
   last_test: TEmailReport | null;
+  /** The variable of the server that decides a field, which is locked then. Usually empty. */
+  fixed_by: Partial<Record<keyof TRelay | "password", string>>;
 };
 
 export type TFailedEmail = {

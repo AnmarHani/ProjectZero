@@ -73,6 +73,7 @@ def test_the_settings_are_saved_and_the_password_is_never_shown(call):
         "password_set": True,
         "password_required": False,
         "last_test": None,
+        "fixed_by": {},
     }
     assert call("GET") == saved
     assert secrets.get_value("EMAIL_HOST_PASSWORD") == "MARKER 1"
@@ -112,6 +113,22 @@ def test_without_a_host_email_is_off(call):
 def test_what_is_not_accepted(call, field, value, code):
     assert call("PUT", body={**SETTINGS, field: value}, status=422)["details"]["fields"] == {field: [code]}
     assert call("GET")["enabled"] is False
+
+
+def test_what_the_file_on_the_server_decides_is_shown_and_locked(call, settings, monkeypatch):
+    call("PUT", body={**SETTINGS, "password": "MARKER 1"})
+    monkeypatch.setenv("EMAIL_HOST", "file.example.com")
+    monkeypatch.setenv("EMAIL_FROM", "file@example.com")
+    assert call("GET")["host"] == SETTINGS["host"], "the page decides, whatever the file says"
+    settings.SKIP_ENV_VAR = False
+    shown = call("GET")
+    assert (shown["host"], shown["from_address"], shown["password_set"]) == (
+        "file.example.com",
+        "file@example.com",
+        False,
+    )
+    assert shown["fixed_by"]["host"] == "EMAIL_HOST" and set(shown["fixed_by"]) == {*SETTINGS, "password"}
+    assert call("PUT", body=SETTINGS, status=409)["code"] == "fixed_by_file"
 
 
 # The test email

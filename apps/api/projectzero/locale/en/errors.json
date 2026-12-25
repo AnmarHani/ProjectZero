@@ -8,5 +8,6 @@
   "read_only_role": "You can view this project, but not change it. Ask a project manager for access.",
   "reason_required": "Say why. The reason is kept in the audit log.",
   "ai_header_not_allowed": "This change cannot be marked as made with AI help.",
-  "invalid_filter": "A condition of this filter cannot be used, because its field, comparison and value do not fit together. Change the condition or remove it."
+  "invalid_filter": "A condition of this filter cannot be used, because its field, comparison and value do not fit together. Change the condition or remove it.",
+  "fixed_by_file": "This is set in the file on the server, so it cannot be changed here."
 }

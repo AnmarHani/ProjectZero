@@ -8,12 +8,14 @@
 Plane's console calls `represent` and `apply` (patches P4 and P5).
 """
 
+from django.conf import settings
 from django.db import transaction
 
 from plane.license.models import InstanceConfiguration
 from plane.license.utils.encryption import decrypt_data, encrypt_data
 from plane.utils.cache import invalidate_cache_directly
 from plane.utils.instance_config_variables import instance_config_variables
+from projectzero.core.errors import Conflict
 
 # Secret -> the keys that say whom it is for. When one of them changes, the stored secret is deleted, so that it is
 # never sent to somebody else. A new secret that Plane does not know needs a line here to be stored encrypted.
@@ -111,6 +113,19 @@ def write(values):
 def _clear_planes_cache():
     for path in ("/api/instances/configurations/", "/api/instances/"):
         invalidate_cache_directly(path=path, user=False)
+
+
+def fixed_by(**fields):
+    """`{field: variable}` of the settings that the file on the server decides, so that a page can lock them.
+
+    Usually there are none: the variables fill the table when the server starts for the first time, and from then on the
+    page decides. With `SKIP_ENV_VAR=0` Plane reads its settings from the variables alone and never from the table."""
+    return {} if settings.SKIP_ENV_VAR else fields
+
+
+def refuse_fixed():
+    if not settings.SKIP_ENV_VAR:
+        raise Conflict("fixed_by_file")
 
 
 def get_value(key):

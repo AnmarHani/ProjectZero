@@ -9,6 +9,8 @@ type TMethod = {
   enabled: boolean;
   /** Null when the settings have changed since. */
   last_test: TSignInTest | null;
+  /** The variable of the server that decides a setting, which is locked then. Usually empty. */
+  fixed_by: Partial<Record<"enabled" | "client_id" | "client_secret", string>>;
 };
 export type TPasswordMethod = TMethod & { provider: "password" };
 export type TGoogleMethod = TMethod & {

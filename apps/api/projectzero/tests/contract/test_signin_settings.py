@@ -150,15 +150,33 @@ def test_the_settings_are_saved_and_the_secret_is_never_shown(call):
         "allowed_domains": ["example.com", "example.org"],
         "callback_address": "http://testserver/auth/google/callback/",
         "last_test": None,
+        "fixed_by": {},
     }
     both = call("GET")
-    assert both == {"results": [saved, {"provider": "password", "enabled": True, "last_test": None}]}
+    password = {"provider": "password", "enabled": True, "last_test": None, "fixed_by": {}}
+    assert both == {"results": [saved, password]}
     assert secrets.get_value("GOOGLE_CLIENT_SECRET") == "MARKER-1"
 
     assert call("PUT", "google/", {"client_secret": "", "allowed_domains": ["example.org"]})["secret_set"]
     assert secrets.get_value("GOOGLE_CLIENT_SECRET") == "MARKER-1", "an empty one keeps the stored one"
     changed = call("PUT", "google/", {"client_id": "client-2"})
     assert (changed["client_id"], changed["secret_set"]) == ("client-2", False), "it belonged to the old client"
+
+
+def test_what_the_file_on_the_server_decides_is_shown_and_locked(call, settings, monkeypatch):
+    monkeypatch.setenv("IS_GOOGLE_ENABLED", "1")
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "from-the-file")
+    settings.SKIP_ENV_VAR = False
+    shown = call("GET", "google/")
+    assert (shown["enabled"], shown["client_id"]) == (True, "from-the-file")
+    assert shown["fixed_by"] == {
+        "enabled": "IS_GOOGLE_ENABLED",
+        "client_id": "GOOGLE_CLIENT_ID",
+        "client_secret": "GOOGLE_CLIENT_SECRET",
+    }
+    for change in ({"enabled": False}, {"client_id": "client-2"}):
+        assert call("PUT", "google/", change, status=409)["code"] == "fixed_by_file"
+    assert call("PUT", "google/", {"allowed_domains": ["example.org"]})["allowed_domains"] == ["example.org"]
 
 
 @pytest.mark.parametrize("domain", ["", "@example.org", "example", "example.org/x", "*.example.org", "a b.org", 5])

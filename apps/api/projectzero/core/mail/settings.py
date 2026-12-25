@@ -27,6 +27,15 @@ SHOWN = (
     "EMAIL_FROM",
     "ENABLE_SMTP",
 )
+# Field of the page -> the variable that decides it, where the file on the server does.
+VARIABLES = {
+    "host": "EMAIL_HOST",
+    "port": "EMAIL_PORT",
+    "security": "EMAIL_USE_TLS, EMAIL_USE_SSL",
+    "username": "EMAIL_HOST_USER",
+    "password": PASSWORD,
+    "from_address": "EMAIL_FROM",
+}
 TEST = "test"
 TEST_SECONDS = 20
 
@@ -34,8 +43,9 @@ audit.register_action("email.settings_changed", "instance", keys=("keys", *SHOWN
 
 
 def shown(locale):
-    host, username, _, port, tls, ssl, _ = get_email_configuration()
-    password_set = secrets.is_set(PASSWORD)
+    host, username, password, port, tls, ssl, sender = get_email_configuration()
+    fixed_by = secrets.fixed_by(**VARIABLES)
+    password_set = bool(password) if fixed_by else secrets.is_set(PASSWORD)
     return {
         "enabled": bool(host),
         "host": host or "",
@@ -43,15 +53,17 @@ def shown(locale):
         "security": "ssl" if ssl == "1" else "tls" if tls == "1" else "none",
         "username": username or "",
         # Not from the configuration: without a sender address, that one answers with Plane's.
-        "from_address": secrets.get_value("EMAIL_FROM"),
+        "from_address": sender if fixed_by else secrets.get_value("EMAIL_FROM"),
         "password_set": password_set,
         "password_required": bool(host and username) and not password_set,
         "last_test": _last_test(locale),
+        "fixed_by": fixed_by,
     }
 
 
 def save(actor, *, host, port, security, username, from_address, password=""):
     """Without a `password` the stored one stays, unless it was for another server. Without a `host`, email is off."""
+    secrets.refuse_fixed()
     before = {key: secrets.get_value(key) for key in SHOWN}
     values = {
         "EMAIL_HOST": host,

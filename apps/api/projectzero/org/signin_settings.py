@@ -42,10 +42,12 @@ def google_client():
 
 def shown(row, locale):
     answer = {"provider": row.provider, "enabled": row.enabled, "last_test": _last_test(row, locale)}
+    fixed = {"enabled": SWITCHES[row.provider][0]}
     if row.provider == GOOGLE:
         client_id, secret = google_client()
         answer |= {"client_id": client_id, "secret_set": bool(secret), "allowed_domains": row.allowed_domains}
-    return answer
+        fixed |= {"client_id": CLIENT_ID, "client_secret": CLIENT_SECRET}
+    return answer | {"fixed_by": secrets.fixed_by(**fixed)}
 
 
 def save(actor, name, values):
@@ -54,6 +56,8 @@ def save(actor, name, values):
     keys = {CLIENT_ID: values.get("client_id"), CLIENT_SECRET: values.get("client_secret")}
     if "enabled" in values:
         keys[switch] = "1" if values["enabled"] else "0"
+    if any(value is not None for value in keys.values()):
+        secrets.refuse_fixed()
     with transaction.atomic():
         # Two people who save at once take turns, also when one of them uses the console.
         list(InstanceConfiguration.objects.select_for_update().values_list("id"))
@@ -70,7 +74,9 @@ def save(actor, name, values):
         after = get(name)
 
         is_new = not before.enabled or fingerprint(after) != settings_before
-        if after.enabled and is_new and not _has_passed(after):
+        # What the file on the server switches on is on already, tested or not.
+        is_fixed = secrets.fixed_by(enabled=switch)
+        if after.enabled and is_new and not is_fixed and not _has_passed(after):
             raise Conflict("untested", message_key="signin.untested")
         if before.enabled and not after.enabled and not any(_works(other) for other in SWITCHES if other != name):
             raise Conflict("last_method", message_key="signin.last_method")
