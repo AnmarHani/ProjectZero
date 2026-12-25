@@ -184,8 +184,8 @@ domain() {
     [ -e state/settings-before/.env ] || die "There is no change of the address to take back."
     take_lock
     settings_before
+    dc up -d --no-build && wait_until_healthy "" || die "The old settings are back, but the app does not answer yet. Look at: projectzero logs"
     say "The address is $(value_of .env WEB_URL) again."
-    dc up -d --no-build
     return
   fi
   if [ -z "$name$mode$balancer$email" ]; then
@@ -239,7 +239,7 @@ domain() {
   # Our own proxy answers, or everything is as it was.
   dc up -d --no-build && wait_until_healthy "" && stays_up || {
     settings_before
-    dc up -d --no-build || :
+    dc up -d --no-build && wait_until_healthy "" || :
     die "It did not work with the new address, so the old one is back. Look at: projectzero logs proxy"
   }
   say "The address is $address now. Sign-in with Google and others needs the new address in their settings, too."
