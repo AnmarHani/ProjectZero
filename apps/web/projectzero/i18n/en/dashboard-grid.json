@@ -1,0 +1,33 @@
+{
+  "widget": "widget",
+  "drop_here": "Drop here",
+  "hint": "Arrow keys move, Shift and arrow keys resize. Enter keeps, Escape gives up.",
+  "place": "Row {row}, column {column}, {width} wide, {height} high",
+  "kept": "Kept. {place}",
+  "step": {
+    "up": "Move up",
+    "down": "Move down",
+    "wider": "Wider",
+    "narrower": "Narrower",
+    "taller": "Taller",
+    "shorter": "Shorter"
+  },
+  "example": {
+    "title": "Widget grid",
+    "about": "Made-up widgets for trying out the grid. Nothing is saved.",
+    "arrange": "Arrange",
+    "add": "Add a widget",
+    "many": "30 widgets",
+    "changes": "{count, plural, =0 {No change yet} one {# change} other {# changes}}",
+    "more": "More for {name}",
+    "open": "Open requests",
+    "late": "Late",
+    "resolved": "Resolved this month",
+    "time": "Average time to resolve",
+    "types": "Requests by type",
+    "weeks": "Resolved per week",
+    "notes": "Notes",
+    "notes_text": "The network is replaced on the second floor this week. Requests about it go to the Service desk.",
+    "one": "Widget {number}"
+  }
+}

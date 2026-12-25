@@ -1,0 +1,8 @@
+{
+  "errors.no_working_days": "A week needs at least one working day, or templates cannot count working days. Choose the days your organization works.",
+  "errors.too_many_holidays": "More than {limit} holidays cannot be saved. Remove the holidays of years that are over.",
+  "errors.holiday_outside_years": "The holiday on {date} lies outside the years 2000 to 2100. Check the year of the date.",
+  "errors.holiday_twice": "{date} is in the list twice. Keep one of the two holidays.",
+  "errors.holiday_needs_name": "The holiday on {date} has no name. Write a name in English, in Arabic or in both.",
+  "errors.name_too_long": "The name of the holiday on {date} is longer than {limit} characters. Shorten it."
+}

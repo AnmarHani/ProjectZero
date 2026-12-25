@@ -1,0 +1,11 @@
+{
+  "tools.find": "بحث",
+  "tools.read": "قراءة",
+  "tools.create": "إنشاء",
+  "tools.change": "تعديل",
+  "tools.comment": "تعليق",
+  "tools.report": "تقرير",
+  "tools.look_up_api": "بحث عن عنوان",
+  "tools.call_api": "استدعاء عنوان",
+  "message_too_large": "الرسالة أكبر من المسموح به. الحد {limit} كيلوبايت."
+}

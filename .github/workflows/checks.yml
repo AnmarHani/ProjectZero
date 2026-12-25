@@ -1,0 +1,184 @@
+name: Checks
+
+on:
+  push:
+    # Work that is not finished is tried in a branch such as try/reports.
+    branches: [main, "try/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Every change on main is checked to the end. In a branch only its newest state counts.
+  group: checks-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DO_NOT_TRACK: 1
+  TURBO_TELEMETRY_DISABLED: 1
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  rules:
+    name: Our own rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Every change in a file of Plane is registered
+        run: python3 scripts/projectzero/check_patches.py
+      - name: No promotions and no unexplained links
+        run: python3 scripts/projectzero/check_promotions.py
+      - name: Pages mirror in Arabic
+        run: python3 scripts/projectzero/check_logical_classes.py
+      # A stolen release of it carried a trojan in March 2026. packages/services/src/http.ts does its work.
+      - name: No axios
+        run: '! grep -nE "^  axios@" pnpm-lock.yaml'
+      - name: The guides say what Help says
+        run: python3 scripts/projectzero/make_guides.py --check
+
+  web:
+    name: Web apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the shared packages
+        run: pnpm turbo run build --filter="web^..." --filter="admin^..." --filter="space^..." --filter="live^..." --output-logs=errors-only
+      - name: Every text is there in English and Arabic
+        run: node_modules/.bin/tsx ../../apps/web/projectzero/i18n/check.ts
+        working-directory: packages/i18n
+      - name: Tests without a browser
+        run: |
+          shopt -s globstar
+          node_modules/.bin/tsx --tsconfig ../../apps/web/tsconfig.json --test ../../apps/web/projectzero/**/*.test.ts src/projectzero/**/*.test.ts
+        shell: bash
+        working-directory: packages/i18n
+      - name: Our client for requests
+        run: pnpm --filter @plane/services run test
+      - name: Realtime and PDF server
+        run: pnpm --filter live run test
+      - name: Types
+        run: for app in web admin space live; do pnpm --filter "$app" run check:types; done
+
+  server:
+    name: Server, part ${{ matrix.part }} of 8
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Settings for the tests
+        run: |
+          cp apps/api/.env.example apps/api/.env
+          echo "SECRET_KEY=$(openssl rand -hex 32)" >> apps/api/.env
+      - name: Build the test image
+        # Three tries here and below: a download that breaks off says nothing about our code.
+        run: |
+          build() { docker compose -f docker-compose-test.yml -p projectzero-test build api-tests; }
+          build || { sleep 20; build; } || { sleep 60; build; }
+      - name: Our tests
+        shell: bash
+        run: |
+          files=$(cd apps/api && find projectzero/tests -name 'test_*.py' | sort | awk 'NR % 8 == ${{ matrix.part }} % 8')
+          deployments/projectzero/test-api.sh ours --create-db -n 4 $files 2>&1 | tee result.txt
+      - name: Name the tests that failed
+        if: failure()
+        shell: bash
+        run: |
+          failed=$(grep -E '^(FAILED|ERROR) projectzero|^=+ .*(failed|error)' result.txt | cut -c1-200 | tail -40; grep -E '^E  ' result.txt | cut -c1-200 | sort | uniq -c | sort -rn | head -20)
+          echo "::error title=Server tests::${failed//$'\n'/%0A}"
+      - name: Stop the containers
+        if: always()
+        run: deployments/projectzero/test-api.sh down
+
+  app:
+    name: Web app for the browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build it for one address
+        env:
+          VITE_API_BASE_URL: ""
+          VITE_WEB_BASE_URL: ""
+          VITE_WEB_BASE_PATH: ""
+          VITE_ADMIN_BASE_URL: ""
+          VITE_ADMIN_BASE_PATH: /admin
+          VITE_SPACE_BASE_URL: ""
+          VITE_SPACE_BASE_PATH: /spaces
+          VITE_LIVE_BASE_URL: ""
+          VITE_LIVE_BASE_PATH: /live
+        run: pnpm turbo run build --filter=web --output-logs=errors-only
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web
+          path: apps/web/build/client
+          retention-days: 1
+
+  browser:
+    name: Browser, ${{ matrix.screen }}
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [chromium-desktop, chromium-desktop-ar, chromium-phone, chromium-phone-ar]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: web
+          path: apps/web/build/client
+      - name: Start a made-up company
+        run: |
+          cp apps/api/.env.example apps/api/.env
+          build() { docker compose -p projectzero-test -f docker-compose-test.yml build api-tests; }
+          build || { sleep 20; build; } || { sleep 60; build; }
+          mkdir -p apps/api/plane/logs apps/api/plane/static-assets/collected-static
+          start() { docker compose -p projectzero-e2e -f packages/projectzero-e2e/compose.yaml "$@"; }
+          start pull --ignore-buildable --quiet || { sleep 20; start pull --ignore-buildable --quiet; } || true
+          start up -d --wait || { start logs --tail 40 | tee result.txt; exit 1; }
+      - run: pnpm --filter=projectzero-e2e exec playwright install --with-deps chromium
+      - name: Our tests
+        shell: bash
+        run: pnpm --filter=projectzero-e2e exec playwright test --project=${{ matrix.screen }} 2>&1 | tee result.txt
+      - name: Name the tests that failed
+        if: failure()
+        shell: bash
+        run: |
+          docker compose -p projectzero-e2e -f packages/projectzero-e2e/compose.yaml ps
+          # GitHub cuts each message off after 4,096 characters, so the reasons come before what the pages showed.
+          tell() { local text; text=$(cut -c1-300 | head -c 3900); echo "::error title=$1::${text//$'\n'/%0A}"; }
+          grep -aE '^ +✘|Error|error|^ +[0-9]+ (failed|passed)|Locator:|Expected|Received|^ +at .*spec.ts' result.txt | grep -avE '^SEEN|WebSocket' | tell "Browser tests"
+          grep -aE '^SEEN' result.txt | grep -avE 'WebSocket|status of 401|users/me/: 401' | tell "What the pages showed"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: browser-${{ matrix.screen }}
+          path: packages/projectzero-e2e/test-results
+          retention-days: 3

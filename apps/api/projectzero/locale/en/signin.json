@@ -1,0 +1,18 @@
+{
+  "untested": "These settings have not passed a test. Save them with the method switched off, run the test, and then switch it on.",
+  "last_method": "This is the only way to sign in that works, so it stays on. Switch on another method first.",
+  "incomplete": "Save a client ID, a client secret and at least one approved domain first. Then run the test.",
+  "client_not_found": "Google does not know this client ID. Copy it again from the Google Cloud console.",
+  "secret_refused": "Google refused the client secret. Copy it again from the Google Cloud console, or create a new one there.",
+  "callback_refused": "Google does not accept the callback address. Add the address shown in the sign-in settings to the authorized redirect URIs of the client.",
+  "domain_not_allowed": "This Google account does not belong to an approved domain. Test with a work account, or add its domain to the settings.",
+  "email_not_verified": "Google has not verified the email address of this account. Test with another account.",
+  "not_finished": "Google did not confirm the sign-in. Run the test again and finish it in the window that opens.",
+  "not_reachable": "Google did not answer. Check that this server may open connections to googleapis.com.",
+  "no_password": "Your own account has no password yet, so you could not sign in this way. Set one under Security in your profile, then test again.",
+  "test_over": "This test has ended, or it was started in another browser. Start a new one in the sign-in settings.",
+  "test_passed": "The test passed",
+  "test_passed_text": "Google sign-in works with these settings, and you can switch it on. The test signed nobody in and created no account.",
+  "test_failed": "The test did not pass",
+  "test_close": "You can close this window."
+}

@@ -1,0 +1,57 @@
+# Known faults in libraries that cannot reach us, each with the reason. The check in .github/workflows/security.yml
+# fails for every other one, and for these too once the date is over. Then look again whether a repaired version fits.
+
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-07-01
+reason = "css-what 6 comes with react-pdf-html, which makes the PDF of a page in the reader's own browser. At worst that one export is slow. No repair in version 6."
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-07-01
+reason = "css-what 6, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-07-01
+reason = "css-what 6, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+ignoreUntil = 2027-07-01
+reason = "domutils 3 comes with react-pdf-html, which makes the PDF of a page in the reader's own browser. No repair in version 3."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+ignoreUntil = 2027-07-01
+reason = "domutils 3, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+ignoreUntil = 2027-07-01
+reason = "domutils 3, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+ignoreUntil = 2027-07-01
+reason = "domutils 3, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+ignoreUntil = 2027-07-01
+reason = "domutils 3, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+ignoreUntil = 2027-07-01
+reason = "domutils 3, as above."
+
+[[IgnoredVulns]]
+id = "GHSA-6jcc-5g8w-32mx"
+ignoreUntil = 2027-07-01
+reason = "i18next 25: the fault is in adding texts at run time, and we add only our own. Repaired in version 26, which changes more than that."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+ignoreUntil = 2027-07-01
+reason = "parse5 7 reads a text of the person who copies it as Markdown, in their own browser. At worst that copy fails. rehype-parse does not accept version 8 yet."

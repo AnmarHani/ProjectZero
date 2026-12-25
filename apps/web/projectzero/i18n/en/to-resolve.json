@@ -1,0 +1,32 @@
+{
+  "empty": "Nothing to resolve.",
+  "empty_text": "Requests that you can take or that are assigned to you appear here.",
+  "assignment": "Assignment",
+  "group": {
+    "mine": "Assigned to you",
+    "unassigned": "Unassigned in {department}"
+  },
+  "take": "Take",
+  "take_one": "Take {number}",
+  "resolve": "Resolve",
+  "release": "Hand back",
+  "nobody": "Nobody",
+  "status": {
+    "open": "Nobody has it then.",
+    "needs_resolver": "Assign it first."
+  },
+  "fixed": {
+    "title": "Is it fixed?",
+    "by_itself": "It closes by itself in a few days if you do not answer.",
+    "confirm": "Yes, close it",
+    "confirm_one": "Yes, close it: {number}",
+    "reopen": "Reopen",
+    "reopen_one": "Reopen {number}",
+    "done": {
+      "confirm": "{number} is closed.",
+      "reopen": "{number} is open again."
+    },
+    "with": "{name} has it again.",
+    "with_nobody": "It waits for someone in {department} to take it."
+  }
+}

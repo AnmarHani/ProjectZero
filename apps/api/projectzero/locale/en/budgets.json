@@ -1,0 +1,13 @@
+{
+  "budget_required": "Set a budget and currency first.",
+  "currency_locked": "This project already has rates or expenses. Keep its current currency.",
+  "currency_mismatch": "Use the project’s budget currency for all rates and expenses.",
+  "rate_history": "Choose a later start date. A new rate cannot change the cost of time already logged.",
+  "unknown_member": "Choose a current project member.",
+  "future_expense": "Choose today or an earlier date for this expense.",
+  "invalid_amount": "Check the amount and the number of decimal places. Expenses must be greater than zero.",
+  "budget_near_title": "80% of a budget is spent",
+  "budget_near_text": "{project} has spent {spent} of its {budget}.",
+  "budget_spent_title": "A budget is used up",
+  "budget_spent_text": "{project} has spent {spent} of its {budget}."
+}

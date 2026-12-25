@@ -1,0 +1,114 @@
+{
+  "order": 3,
+  "group": "projects",
+  "name": {
+    "en": "Leadership overview",
+    "ar": "نظرة الإدارة"
+  },
+  "question": {
+    "en": "How is the organization doing?",
+    "ar": "كيف حال المؤسسة؟"
+  },
+  "line": {
+    "en": "Projects, tasks and requests of the last months on one page",
+    "ar": "المشاريع والمهام والطلبات خلال الأشهر الأخيرة في صفحة واحدة"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "finished",
+      "kind": "number",
+      "title": { "en": "Finished tasks", "ar": "المهام المنجزة" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "completed" },
+        "compare": { "date_key": "completed_at", "days": 30 }
+      }
+    },
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Late tasks", "ar": "المهام المتأخرة" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        }
+      }
+    },
+    {
+      "key": "resolved",
+      "kind": "number",
+      "title": { "en": "Resolved requests", "ar": "الطلبات المنجزة" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "compare": { "date_key": "resolved_at", "days": 30 }
+      }
+    },
+    {
+      "key": "open-requests",
+      "kind": "number",
+      "title": { "en": "Open requests", "ar": "الطلبات المفتوحة" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "filters": { "status__in": "open,in_progress,waiting_for_requester" }
+      }
+    },
+    {
+      "key": "timeline",
+      "kind": "timeline",
+      "title": { "en": "Projects over the weeks", "ar": "المشاريع على مدى الأسابيع" },
+      "at": [0, 1, 8, 3],
+      "spec": { "source": "work_items", "show": "projects", "weeks": 26, "limit": 12 }
+    },
+    {
+      "key": "status",
+      "kind": "pie",
+      "title": { "en": "Tasks by status", "ar": "المهام حسب الحالة" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "group_by": { "key": "state__group" },
+        "display": "battery"
+      }
+    },
+    {
+      "key": "finished-monthly",
+      "kind": "bar",
+      "title": { "en": "Finished each month", "ar": "المنجز كل شهر" },
+      "at": [0, 4, 6, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "and": [{ "state_group__in": "completed" }, { "completed_at__relative": "past:6:m" }] },
+        "group_by": { "key": "completed_at", "bucket": "month" },
+        "sort": "label"
+      }
+    },
+    {
+      "key": "departments",
+      "kind": "bar",
+      "title": { "en": "Open requests by department", "ar": "الطلبات المفتوحة حسب القسم" },
+      "at": [6, 4, 6, 3],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "filters": { "status__in": "open,in_progress,waiting_for_requester" },
+        "group_by": { "key": "department" },
+        "display": "ranked"
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": {
+    "en": "Name in English",
+    "ar": "Name in Arabic",
+    "needed": "Enter a name in at least one language."
+  },
+  "try_again": "Check the connection and try again.",
+  "not_found": {
+    "title": "Page not found",
+    "text": "This page does not exist, or you do not have access to it.",
+    "home": "Go to Your work"
+  },
+  "support": "Need help?",
+  "sign_in": "Sign in to {product}",
+  "sign_up": "Create your {product} account"
+}

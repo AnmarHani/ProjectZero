@@ -1,0 +1,21 @@
+{
+  "connect": "Connect",
+  "connect_app": "Connect {app}",
+  "manage": "Manage",
+  "manage_app": "Manage {app}",
+  "connected": "Connected as {name}",
+  "connected_plain": "Connected",
+  "attention": "Needs attention",
+  "off": "Not connected",
+  "could_not_load": "The status of this connection could not be loaded.",
+  "organization": {
+    "about": "Other apps that {product} works with for the whole organization.",
+    "calendly": "Turns bookings into meetings in the projects you choose.",
+    "own": "This page is for the organization’s accounts.",
+    "open_own": "Connect your own accounts"
+  },
+  "personal": {
+    "about": "Your own accounts in other apps. Only you can manage them here.",
+    "calendly": "Shows your bookings on your Meetings page."
+  }
+}

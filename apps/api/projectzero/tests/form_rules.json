@@ -1,0 +1,144 @@
+[
+  {
+    "about": "a question without a rule is shown",
+    "items": [{ "id": "one1", "type": "short_text" }],
+    "values": {},
+    "shown": ["one1"]
+  },
+  {
+    "about": "an option that was chosen shows the next question",
+    "items": [
+      { "id": "one1", "type": "choice" },
+      { "id": "two2", "type": "short_text", "show_if": [["one1", "is", ["blue1"]]] },
+      { "id": "three", "type": "short_text", "show_if": [["one1", "is_not", ["blue1"]]] }
+    ],
+    "values": { "one1": "blue1" },
+    "shown": ["one1", "two2"]
+  },
+  {
+    "about": "before an answer, only what asks for something else is shown",
+    "items": [
+      { "id": "one1", "type": "choice" },
+      { "id": "two2", "type": "short_text", "show_if": [["one1", "is", ["blue1"]]] },
+      { "id": "three", "type": "short_text", "show_if": [["one1", "is_not", ["blue1"]]] },
+      { "id": "four", "type": "short_text", "show_if": [["one1", "answered", null]] },
+      { "id": "five", "type": "short_text", "show_if": [["one1", "empty", null]] }
+    ],
+    "values": {},
+    "shown": ["one1", "three", "five"]
+  },
+  {
+    "about": "one of several options is enough, and so is one's own text",
+    "items": [
+      { "id": "one1", "type": "choices" },
+      { "id": "two2", "type": "short_text", "show_if": [["one1", "is", ["blue1", "gold1"]]] },
+      { "id": "three", "type": "short_text", "show_if": [["one1", "is", ["other"]]] }
+    ],
+    "values": { "one1": ["green1", "gold1", { "other": "pink" }] },
+    "shown": ["one1", "two2", "three"]
+  },
+  {
+    "about": "the answer to a hidden question counts for nothing",
+    "items": [
+      { "id": "one1", "type": "yes_no" },
+      { "id": "two2", "type": "number", "show_if": [["one1", "is", true]] },
+      { "id": "three", "type": "short_text", "show_if": [["two2", "at_least", 3]] }
+    ],
+    "values": { "one1": false, "two2": 9 },
+    "shown": ["one1"]
+  },
+  {
+    "about": "false and 0 are answers",
+    "items": [
+      { "id": "one1", "type": "yes_no" },
+      { "id": "two2", "type": "number" },
+      {
+        "id": "three",
+        "type": "short_text",
+        "show_if": [
+          ["one1", "answered", null],
+          ["two2", "answered", null]
+        ]
+      }
+    ],
+    "values": { "one1": false, "two2": 0 },
+    "shown": ["one1", "two2", "three"]
+  },
+  {
+    "about": "a hidden section hides its questions, up to the next section",
+    "items": [
+      { "id": "one1", "type": "yes_no" },
+      { "id": "part", "type": "section", "show_if": [["one1", "is", true]] },
+      { "id": "two2", "type": "short_text" },
+      { "id": "rest", "type": "section" },
+      { "id": "three", "type": "short_text" }
+    ],
+    "values": { "one1": false },
+    "shown": ["one1", "rest", "three"]
+  },
+  {
+    "about": "the form ends after an answer",
+    "items": [
+      { "id": "one1", "type": "yes_no", "end_if": [["one1", "is", false]] },
+      { "id": "two2", "type": "short_text" }
+    ],
+    "values": { "one1": false },
+    "shown": ["one1"]
+  },
+  {
+    "about": "a hidden question does not end the form",
+    "items": [
+      { "id": "one1", "type": "yes_no" },
+      { "id": "two2", "type": "yes_no", "show_if": [["one1", "is", true]], "end_if": [["one1", "is", false]] },
+      { "id": "three", "type": "short_text" }
+    ],
+    "values": { "one1": false },
+    "shown": ["one1", "three"]
+  },
+  {
+    "about": "any of the conditions is enough",
+    "items": [
+      { "id": "one1", "type": "number" },
+      { "id": "two2", "type": "short_text" },
+      {
+        "id": "three",
+        "type": "short_text",
+        "match": "any",
+        "show_if": [
+          ["one1", "at_most", 2],
+          ["two2", "contains", "LATE"]
+        ]
+      },
+      {
+        "id": "four",
+        "type": "short_text",
+        "show_if": [
+          ["one1", "at_most", 2],
+          ["two2", "contains", "LATE"]
+        ]
+      }
+    ],
+    "values": { "one1": 5, "two2": "Too late " },
+    "shown": ["one1", "two2", "three"]
+  },
+  {
+    "about": "texts are the same in capitals and with spaces around them",
+    "items": [
+      { "id": "one1", "type": "short_text" },
+      { "id": "two2", "type": "short_text", "show_if": [["one1", "is", "berlin"]] }
+    ],
+    "values": { "one1": " Berlin " },
+    "shown": ["one1", "two2"]
+  },
+  {
+    "about": "days and times are compared as such",
+    "items": [
+      { "id": "one1", "type": "date" },
+      { "id": "two2", "type": "time" },
+      { "id": "three", "type": "short_text", "show_if": [["one1", "at_least", "2027-01-10"]] },
+      { "id": "four", "type": "short_text", "show_if": [["two2", "at_most", "08:59"]] }
+    ],
+    "values": { "one1": "2027-01-09", "two2": "08:30" },
+    "shown": ["one1", "two2", "four"]
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "kindChange": {
+    "project": "Project",
+    "list": "List",
+    "about_project": "Turning this project into a list switches off cycles and modules. Work items and access stay the same.",
+    "about_list": "A list has no cycles or modules. Turning it into a project enables both.",
+    "to_list": "Turn into a list",
+    "to_project": "Turn into a project",
+    "now_list": "Changed to a list",
+    "now_project": "Changed to a project",
+    "refresh": "The change was saved. Refresh the page to see it."
+  },
+  "tree": "Departments & projects",
+  "departments": "Departments",
+  "projects": "Projects",
+  "add_to": "Add to {name}",
+  "add": {
+    "department": {
+      "label": "Department",
+      "about": "Has its own people, managers and Requests page."
+    },
+    "shared": {
+      "label": "Shared project",
+      "about": "Belongs to no department. Only the people you add can open it."
+    },
+    "folder": {
+      "label": "Folder",
+      "about": "Holds projects, lists and types."
+    },
+    "project": {
+      "label": "Project",
+      "about": "Work with a start and an end. Has cycles, modules and docs."
+    },
+    "list": {
+      "label": "List",
+      "about": "Routine, repeating or shared tasks. No cycles or modules."
+    },
+    "type": {
+      "label": "Request type",
+      "about": "A form people send here, with its approval steps."
+    },
+    "shared_folder": {
+      "label": "Shared folder",
+      "about": "Share access to projects and lists in one folder."
+    },
+    "shared_list": {
+      "label": "Shared list",
+      "about": "Choose who can open this list outside departments."
+    }
+  },
+  "more": "More actions for {name}",
+  "rename": "Rename",
+  "move": {
+    "labels": {
+      "stay": "Labels in use that stay with the project",
+      "go": "Unused labels that will be removed",
+      "arrive": "Labels from the new department"
+    },
+    "statuses": "Statuses in {name}",
+    "items": "{count, plural, one {# work item} other {# work items}}",
+    "status_for": "New status for {name}",
+    "chooseStatus": "Choose a new status",
+    "title": "Move {name}",
+    "about": "Roles from the new place will apply here. Roles granted directly will stay.",
+    "choose": "Choose a destination",
+    "loading": "Checking who will have access…",
+    "gain": "Gain access",
+    "lose": "Lose access",
+    "keep": "Keep access",
+    "none": "Nobody",
+    "private": "Names are private.",
+    "from": "From {name}",
+    "team": "Team · {count} members",
+    "department": "Department · {count} members",
+    "everyone": "{count} people",
+    "unchanged": "Nobody gains or loses access.",
+    "changed": "Something changed while you were reading. Look again.",
+    "rights": "Your roles let you move this item out of its current place and into the new one.",
+    "types": "You can manage request types in both places.",
+    "notify": "Managers of both places will be notified.",
+    "confirm": {
+      "project": "Move project",
+      "list": "Move list",
+      "folder": "Move folder",
+      "type": "Move request type"
+    },
+    "done": "Moved to {name}. {gain} gained access and {lose} lost it."
+  },
+  "move_to": "Move to",
+  "move_up": "Move up",
+  "move_down": "Move down",
+  "no_department": "No department (shared)",
+  "not_moved": "It was not moved",
+  "could_not_load": "The departments and projects could not be loaded.",
+  "folder": {
+    "new": "New folder",
+    "create": "Create folder",
+    "rename": "Rename folder",
+    "could_not_open": "The folder could not be opened",
+    "delete": "Delete folder",
+    "delete_text": "“{name}” will be deleted. This cannot be undone.",
+    "only_empty": "Only an empty folder can be deleted.",
+    "not_deleted": "The folder was not deleted"
+  },
+  "list": {
+    "create": "Create list",
+    "name": "List name",
+    "id": "List ID",
+    "id_about": "Every work item number in the list starts with it, as in CHECKS-12."
+  },
+  "will_be_in": "Will be in",
+  "edit_project_icon": "Change project icon"
+}

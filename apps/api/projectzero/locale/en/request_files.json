@@ -1,0 +1,8 @@
+{
+  "not_sent": "Files can be added here once the request is sent.",
+  "not_taken": "This kind of file cannot be added, because opening it could run a program. Try a PDF, a picture or a document.",
+  "too_big": "This file is too big. A file can have {size} MB.",
+  "too_many": "There is no room for another file. A request can have {most}.",
+  "not_arrived": "The file did not arrive. Add it again.",
+  "too_late": "A file can be removed only in the first 15 minutes."
+}

@@ -1,0 +1,109 @@
+{
+  "order": 8,
+  "group": "time_and_money",
+  "name": {
+    "en": "Budget",
+    "ar": "الميزانية"
+  },
+  "question": {
+    "en": "Are we within the budget?",
+    "ar": "هل نحن ضمن الميزانية؟"
+  },
+  "line": {
+    "en": "What each project may spend, what it spent, and what is left",
+    "ar": "ميزانية كل مشروع، وما أُنفق منها، وما تبقى"
+  },
+  "filters": {},
+  "needs": "project.money.read",
+  "cards": [
+    {
+      "key": "budget",
+      "kind": "number",
+      "title": { "en": "Budget", "ar": "الميزانية" },
+      "at": [0, 0, 3, 1],
+      "spec": { "source": "project_budgets", "measures": [{ "fn": "sum", "key": "budget_amount" }] }
+    },
+    {
+      "key": "spent",
+      "kind": "number",
+      "title": { "en": "Spent", "ar": "المصروف" },
+      "at": [3, 0, 3, 1],
+      "spec": { "source": "project_budgets", "measures": [{ "fn": "sum", "key": "spent_amount" }] }
+    },
+    {
+      "key": "left",
+      "kind": "number",
+      "title": { "en": "Left", "ar": "المتبقي" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "project_budgets",
+        "measures": [
+          { "fn": "sum", "key": "budget_amount" },
+          { "fn": "sum", "key": "spent_amount" }
+        ],
+        "combine": "subtract"
+      }
+    },
+    {
+      "key": "expenses",
+      "kind": "number",
+      "title": { "en": "Expenses", "ar": "النفقات" },
+      "at": [9, 0, 3, 1],
+      "spec": { "source": "project_budgets", "measures": [{ "fn": "sum", "key": "expense_amount" }] }
+    },
+    {
+      "key": "projects",
+      "kind": "bar",
+      "title": { "en": "Budget and spending by project", "ar": "الميزانية والمصروف حسب المشروع" },
+      "at": [0, 1, 8, 3],
+      "spec": {
+        "source": "project_budgets",
+        "measures": [
+          { "fn": "sum", "key": "budget_amount" },
+          { "fn": "sum", "key": "spent_amount" }
+        ],
+        "group_by": { "key": "project_id" }
+      }
+    },
+    {
+      "key": "share",
+      "kind": "progress",
+      "title": { "en": "Spent of the budget", "ar": "المصروف من الميزانية" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "project_budgets",
+        "measures": [
+          { "fn": "sum", "key": "spent_amount" },
+          { "fn": "sum", "key": "budget_amount" }
+        ],
+        "combine": "divide"
+      }
+    },
+    {
+      "key": "table",
+      "kind": "table",
+      "title": { "en": "Spending by project", "ar": "المصروف حسب المشروع" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "project_budgets",
+        "measures": [
+          { "fn": "sum", "key": "spent_amount" },
+          { "fn": "sum", "key": "expense_amount" }
+        ],
+        "group_by": { "key": "project_id" }
+      }
+    },
+    {
+      "key": "hours",
+      "kind": "bar",
+      "title": { "en": "Hours by project", "ar": "الساعات حسب المشروع" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "sum", "key": "logged_hours" }],
+        "group_by": { "key": "project_id" },
+        "display": "ranked"
+      }
+    }
+  ]
+}

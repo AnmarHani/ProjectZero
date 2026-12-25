@@ -1,0 +1,19 @@
+{
+  "open_item": "Open the work item",
+  "open_request": "Open the request",
+  "open_inbox": "Open your inbox",
+  "needs_action": "This notice asks you to act, so it cannot be switched off.",
+  "open_task": "Open your personal tasks",
+  "open_form": "Open the form",
+  "open_form_answers": "Read the answers",
+  "auto_rule_title": "Automation update",
+  "auto_rule_text": "{text}",
+  "auto_message_title": "{title}",
+  "auto_approval_title": "{title}",
+  "auto_approval_text": "{name} asks for your approval through an automation. Open the notification to answer.",
+  "auto_approval_asked": "An automation asks for your approval. Open the notification to answer.",
+  "auto_rule_stopped": "“{rule}” stopped after 10 failed runs. {reason}",
+  "auto_rule_needs_owner": "“{rule}” needs a new owner. Review the rule and save it to take ownership.",
+  "auto_rule_waits": "“{rule}” is paused, because the service account it runs for is paused. It goes on when the account does.",
+  "auto_chain_stopped": "“{rule}” stopped because automations started each other too many times. Check for rules that trigger each other."
+}

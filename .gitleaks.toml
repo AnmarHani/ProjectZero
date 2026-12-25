@@ -1,0 +1,10 @@
+# What the check for secrets on GitHub may pass over. See .github/workflows/security.yml.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up values in tests, which open nothing"
+paths = [
+  '''tests/contract/test_deactivation\.py$''',
+  '''emergency/picture\.test\.ts$''',
+]

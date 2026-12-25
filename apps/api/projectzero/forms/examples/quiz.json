@@ -1,0 +1,161 @@
+{
+  "order": 3,
+  "icon": "trophy",
+  "name": {
+    "en": "Quiz",
+    "ar": "اختبار"
+  },
+  "about": {
+    "en": "Questions with points and a result at the end",
+    "ar": "أسئلة بنقاط ونتيجة في النهاية"
+  },
+  "settings": {
+    "who": "signed_in",
+    "once": true
+  },
+  "form": {
+    "title": {
+      "en": "Password quiz",
+      "ar": "اختبار كلمات المرور"
+    },
+    "description": {
+      "en": "Five questions about keeping accounts safe.",
+      "ar": "خمسة أسئلة عن حماية الحسابات."
+    },
+    "paging": "one",
+    "quiz": "at_once",
+    "end": {
+      "text": {
+        "en": "Done. The right answers are below.",
+        "ar": "انتهى الاختبار. الإجابات الصحيحة أدناه."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "longer",
+        "type": "choice",
+        "title": {
+          "en": "Which password is the safest?",
+          "ar": "أي كلمة مرور هي الأكثر أمانًا؟"
+        },
+        "options": [
+          {
+            "id": "short",
+            "label": {
+              "en": "P@ss1!",
+              "ar": "P@ss1!"
+            }
+          },
+          {
+            "id": "birth",
+            "label": {
+              "en": "Your date of birth",
+              "ar": "تاريخ الميلاد"
+            }
+          },
+          {
+            "id": "words",
+            "label": {
+              "en": "Four random words",
+              "ar": "أربع كلمات عشوائية"
+            }
+          }
+        ],
+        "right": ["words"],
+        "points": 2,
+        "required": true
+      },
+      {
+        "id": "share",
+        "type": "yes_no",
+        "title": {
+          "en": "May you give your password to a colleague you trust?",
+          "ar": "هل يجوز إعطاء كلمة المرور لزميل موثوق؟"
+        },
+        "right": false,
+        "required": true
+      },
+      {
+        "id": "second",
+        "type": "choices",
+        "title": {
+          "en": "What counts as a second factor?",
+          "ar": "ما الذي يُعد عاملًا ثانيًا؟"
+        },
+        "options": [
+          {
+            "id": "code",
+            "label": {
+              "en": "A code from an app",
+              "ar": "رمز من تطبيق"
+            }
+          },
+          {
+            "id": "security",
+            "label": {
+              "en": "A security key",
+              "ar": "مفتاح أمان"
+            }
+          },
+          {
+            "id": "name",
+            "label": {
+              "en": "Your user name",
+              "ar": "اسم المستخدم"
+            }
+          }
+        ],
+        "right": ["code", "security"],
+        "points": 2,
+        "required": true
+      },
+      {
+        "id": "phish",
+        "type": "choice",
+        "title": {
+          "en": "An email asks for your password. What do you do?",
+          "ar": "رسالة تطلب كلمة المرور. ما التصرف الصحيح؟"
+        },
+        "options": [
+          {
+            "id": "reply",
+            "label": {
+              "en": "Reply with it",
+              "ar": "الرد بها"
+            }
+          },
+          {
+            "id": "report",
+            "label": {
+              "en": "Report the email",
+              "ar": "الإبلاغ عن الرسالة"
+            }
+          },
+          {
+            "id": "link",
+            "label": {
+              "en": "Open its link to check",
+              "ar": "فتح الرابط للتحقق"
+            }
+          }
+        ],
+        "right": ["report"],
+        "required": true
+      },
+      {
+        "id": "reuse",
+        "type": "number",
+        "title": {
+          "en": "On how many websites may you use the same password?",
+          "ar": "في كم موقع يجوز استخدام كلمة المرور نفسها؟"
+        },
+        "whole": true,
+        "low": 0,
+        "high": 100,
+        "right": 1,
+        "required": true
+      }
+    ]
+  }
+}

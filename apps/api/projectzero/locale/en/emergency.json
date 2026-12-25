@@ -1,0 +1,9 @@
+{
+  "no_manager_title": "Emergency access in a project without a manager",
+  "no_manager_text": "{name} opened a work item with emergency access. The project has no active manager, so the other organization admins with emergency access are notified.",
+  "already_open": "You can already read {number}, so it needs no emergency access.",
+  "granted_title": "{name} opened {number} with emergency access",
+  "granted_text": "{name} can read {number} until {until}, and cannot change it. The reason given: {reason}",
+  "department_without_manager_title": "Emergency access in a department without a manager",
+  "department_without_manager_text": "{name} opened a request with emergency access. The department has no active manager, so the other organization admins with emergency access are notified."
+}

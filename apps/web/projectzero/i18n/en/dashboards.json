@@ -1,0 +1,858 @@
+{
+  "title": "Dashboards",
+  "tabs": {
+    "label": "Which dashboards",
+    "mine": "Mine",
+    "shared": "Shared with me",
+    "ready_made": "Ready-made",
+    "all": "All"
+  },
+  "new": "New dashboard",
+  "list": {
+    "widgets": "{count, plural, =0 {No widgets} one {# widget} other {# widgets}}",
+    "only_you": "Only you",
+    "shared": "Shared",
+    "can_edit": "You can edit",
+    "can_view": "You can view",
+    "owner_gone": "The owner's account is deactivated",
+    "could_not_load": "The dashboards could not be loaded."
+  },
+  "empty": {
+    "mine": "You have no dashboard yet.",
+    "mine_text": "Start with a question to see how work is going.",
+    "shared": "Nobody has shared a dashboard with you yet.",
+    "shared_text": "Dashboards that others share with you appear here."
+  },
+  "ready": {
+    "copy": "Use this dashboard",
+    "copy_short": "Use",
+    "overview": "Overview",
+    "overview_text": "Projects, people and tasks in numbers",
+    "work_items": "Tasks",
+    "work_items_text": "Created and finished, by project"
+  },
+  "ai": {
+    "build": "Build with AI",
+    "add": "Add widget with AI",
+    "prompt": "What would you like to see?",
+    "example": "Show open tasks by priority and how many we finish each week.",
+    "widget_example": "Show finished tasks each week as a line chart.",
+    "privacy": "AI receives your prompt and the names and types of places and fields you can see. Keep private details out of your prompt.",
+    "scope": "Scope",
+    "everywhere": "All accessible places",
+    "projects": "Projects",
+    "departments": "Departments",
+    "generate": "Generate",
+    "regenerate": "Regenerate",
+    "preview": "Live preview",
+    "name": "Dashboard name",
+    "title": "Widget title",
+    "remove": "Remove widget",
+    "save": "Save dashboard",
+    "append": "Add to dashboard",
+    "none": "No widgets to preview. Try a different description or scope.",
+    "changed": "Regenerate to apply your changes.",
+    "partial": "The dashboard was created. Retry to finish adding the widgets.",
+    "uncertain": "We couldn’t confirm whether your dashboard was created. Check your dashboards before trying again.",
+    "directory": "View dashboards",
+    "saved": "Saved",
+    "generate_failed": "Couldn’t generate a preview. Try again.",
+    "describe": "Describe it"
+  },
+  "sections": {
+    "add": "Add group",
+    "edit": "Edit group",
+    "name": "Group name",
+    "members": "Widgets",
+    "hint": "Select widgets to place under this heading. Each widget can belong to one group.",
+    "none": "Add a widget or remove one from another group to make it available here.",
+    "empty": "Select widgets for this group",
+    "change": "Edit {name}",
+    "remove": "Remove {name}",
+    "keep": "The widgets will stay on the dashboard."
+  },
+  "page": {
+    "edit": "Edit",
+    "done": "Done",
+    "refresh": "Refresh",
+    "more": "More for this dashboard",
+    "rename": "Name and description",
+    "delete": "Delete",
+    "updated": "Updated {time}",
+    "scope": "Counts only what you can open.",
+    "empty": "This dashboard has no widgets yet.",
+    "could_not_load": "This dashboard could not be loaded.",
+    "duplicate": "Duplicate",
+    "full_screen": "Full screen",
+    "leave_full_screen": "Leave full screen",
+    "undo": "Undo",
+    "undo_failed": "The change could not be undone."
+  },
+  "rename": {
+    "title": "Name and description",
+    "save": "Save",
+    "description": "Description",
+    "description_hint": "What does this dashboard answer?"
+  },
+  "delete": {
+    "title": "Delete {name}?",
+    "text": "Its widgets go with it, also for the people it is shared with. This cannot be undone.",
+    "done": "{name} was deleted."
+  },
+  "presets": {
+    "search": "Search questions",
+    "none": "No question matches. Try other words.",
+    "caption": "Add a live caption",
+    "value": "Current value",
+    "doc": "Link a doc",
+    "paste": "Top-level project doc link",
+    "invalid_doc": "Use a top-level project doc link from this organization.",
+    "insert_doc": "Insert doc link",
+    "no_doc": "This doc is unavailable.",
+    "unassigned": {
+      "question": "Which tasks have no assignee?",
+      "scope": "Unfinished tasks without a person, including those assigned only to a team."
+    },
+    "deadlines": {
+      "question": "What is due in the next seven days?",
+      "scope": "Unfinished work with deadlines today or in the following six days, earliest first."
+    },
+    "portfolio": {
+      "question": "How much work is complete in each project?",
+      "scope": "Tasks and finished tasks by project, without cancelled ones. Projects without matching tasks are left out."
+    },
+    "workload": {
+      "question": "Who has open or overdue work?",
+      "scope": "Open and late tasks by assignee. A shared task counts once for each assignee and once in the total."
+    },
+    "due_week": {
+      "question": "How much work is due each week?",
+      "scope": "Open tasks by the week they are due, blocked ones included."
+    },
+    "cycle_history": {
+      "question": "How did cycle scope and completion change?",
+      "scope": "Tasks in cycles on each day, and how many were finished, in the past 30 days."
+    },
+    "status_history": {
+      "question": "How long did work spend in each status?",
+      "scope": "Recorded hours in each status, including time still in progress."
+    },
+    "weekly": {
+      "question": "How much work did we deliver each week?",
+      "scope": "Finished tasks by the week they were finished."
+    },
+    "resolution": {
+      "question": "What is our typical resolution time?",
+      "scope": "Median hours from opening to resolution for resolved and closed requests with both dates."
+    },
+    "priority": {
+      "question": "Which priorities need attention?",
+      "scope": "Open and in-progress requests by priority, with each group’s share."
+    },
+    "my_approvals": {
+      "question": "Which requests need my approval?",
+      "scope": "Select the count to see requests waiting for your decision, oldest first."
+    },
+    "approvals": {
+      "question": "Where are approvals taking longest?",
+      "scope": "Average hours waiting in active approval steps, by department."
+    },
+    "approval_queue": {
+      "question": "Which approval steps need a decision?",
+      "scope": "Active approval steps, earliest deadlines first."
+    },
+    "approval_deadlines": {
+      "question": "Which approval deadlines need attention?",
+      "scope": "Active steps with a working-time reminder or deadline due."
+    },
+    "approval_outcomes": {
+      "question": "How often did decisions meet approval deadlines?",
+      "scope": "Decisions grouped by whether they met the deadline. The total counts decisions with a recorded deadline."
+    },
+    "completed_approvals": {
+      "question": "How long did completed approvals take?",
+      "scope": "Median hours per request across completed approval steps, by request type."
+    },
+    "waiting": {
+      "question": "Which requests are waiting for a reply?",
+      "scope": "Waiting for the requester, oldest submissions first."
+    },
+    "logged": {
+      "question": "Which projects have the most logged hours?",
+      "scope": "All recorded hours of each project. Running timers are left out."
+    },
+    "mine": {
+      "question": "What is still assigned to me?",
+      "scope": "Unfinished tasks assigned to whoever views this dashboard, by due date."
+    },
+    "incoming": {
+      "question": "How many requests came in each week?",
+      "scope": "Submissions in the last three months by week."
+    },
+    "work_by_state": {
+      "question": "How is work split across statuses?",
+      "scope": "All matching tasks by kind of status, finished ones included."
+    },
+    "project_budgets": {
+      "question": "How much of each project budget have we spent?",
+      "scope": "Budget and spending by project in a single currency. Includes projects where you can see financial details."
+    },
+    "availability": {
+      "question": "Who has time between meetings this week?",
+      "scope": "Working hours free of meetings this week alongside current open task counts. Includes your own and shared calendars."
+    },
+    "service_deadlines": {
+      "question": "Which service deadlines need attention?",
+      "scope": "Overdue targets and those that have used 80% of their working time. Paused targets are excluded."
+    },
+    "on_time": {
+      "question": "How often do we meet our service targets?",
+      "scope": "Targets met out of all completed response and resolution targets."
+    },
+    "response_rate": {
+      "question": "How many resolved requests received a rating?",
+      "scope": "Rated requests as a share of resolved and closed requests. Managers need at least five ratings to see results."
+    },
+    "satisfaction": {
+      "question": "How satisfied are requesters?",
+      "scope": "Average rating out of five. Only managers can see results, starting with the fifth rating."
+    },
+    "examples": "More questions"
+  },
+  "display": {
+    "label": "How it looks",
+    "less_than": "Under {amount}",
+    "shares": "Share of the values shown",
+    "unavailable": "Percentages need a positive total and no missing or negative values.",
+    "incomplete": "Some groups are missing. Narrow the filters to see percentages.",
+    "refresh": "Refresh widget",
+    "look": {
+      "bar": "Columns",
+      "ranked": "Bars",
+      "pie": "Ring",
+      "battery": "Segments",
+      "table": "Table",
+      "line": "Line",
+      "task_list": "List",
+      "calendar": "Calendar",
+      "goal": "A number to reach",
+      "progress": "Part of all"
+    },
+    "turns": {
+      "bar": "Long names, or more than {most} of them, lie down as bars.",
+      "pie": "More than {most} parts are shown as bars."
+    }
+  },
+  "widgets": {
+    "calendar_title": "Calendar by {date}",
+    "date": "Date field",
+    "sort": "Sort by",
+    "columns": "Columns",
+    "column": {
+      "ref": "ID",
+      "name": "Name",
+      "place": "Place",
+      "status": "Status",
+      "assignees": "Assignees",
+      "due": "Due date"
+    },
+    "order": {
+      "due": "Due date",
+      "newest": "Newest first",
+      "oldest": "Oldest first"
+    },
+    "limit": "Rows to show (5–50)",
+    "previous": "Previous month",
+    "next": "Next month",
+    "day": "{date}, {total, plural, one {# task} other {# tasks}}",
+    "all": "{count, plural, one {See # task} other {See all #}}",
+    "forbidden": "You cannot see the data of this widget.",
+    "no_history": "{date} · No recorded history",
+    "cycle_day": "{date} · Cycle memberships {total}",
+    "status_day": "{date} · Status periods started {total}",
+    "entry_day": "{date} · {total} time entries",
+    "approval_step_day": "{date} · {total, plural, one {# approval step} other {# approval steps}}",
+    "approval_day": "{date} · {total, plural, one {# pending approval} other {# pending approvals}}",
+    "meeting_day": "{date} · {total} meetings"
+  },
+  "card": {
+    "menu": "More for {name}",
+    "as_table": "Show as a table",
+    "as_chart": "Show as a chart",
+    "download_csv": "Download CSV",
+    "chart_items": "Chart values",
+    "could_not_load": "This widget could not be loaded.",
+    "nothing": "Nothing matches these filters.",
+    "ignored": "A condition of this widget is ignored, because a field is not available.",
+    "more": "{count, plural, other {and # more}}",
+    "other": "Other",
+    "group": "Group",
+    "all": "All",
+    "without_value": "Without a value",
+    "progress": "{value} of {target}",
+    "kind": {
+      "number": "Number",
+      "bar": "Bar chart",
+      "line": "Line chart",
+      "pie": "Pie chart",
+      "table": "Table",
+      "progress": "Progress",
+      "text": "Text",
+      "task_list": "Task list",
+      "calendar": "Calendar",
+      "goal": "Goal",
+      "timeline": "Timeline",
+      "workload": "Workload"
+    },
+    "combined": {
+      "divide": "Ratio",
+      "subtract": "Difference",
+      "add": "Sum",
+      "multiply": "Product"
+    },
+    "summary": {
+      "bar": "Bar chart, {count, plural, one {# group} other {# groups}}, largest: {label}, {value}",
+      "line": "Line chart, {count, plural, one {# point} other {# points}}, highest: {label}, {value}",
+      "pie": "Pie chart, {count, plural, one {# part} other {# parts}}, largest: {label}, {value}"
+    },
+    "skipped": "Does not follow: {what}",
+    "skips": {
+      "period": "period",
+      "project": "project",
+      "person": "person"
+    }
+  },
+  "layout": {
+    "not_saved": "The layout could not be saved.",
+    "changed_elsewhere": "This dashboard was changed elsewhere. Reloading it now."
+  },
+  "share": {
+    "withdraw": "Stop sharing",
+    "withdraw_hint": "You need dashboard editor permission in every selected project to change this report. You can still make it private. Everyone else will lose access.",
+    "action": "Share",
+    "title": "Share {name}",
+    "who_can_view": "Who can view",
+    "who_can_edit": "Who can edit",
+    "privacy_note": "Sharing a dashboard does not give anyone access to tasks. Each person sees numbers of what they can open.",
+    "save": "Save"
+  },
+  "export": {
+    "csv_failed": "The CSV file could not be downloaded."
+  },
+  "drill": {
+    "count": "{count, plural, =0 {No items} one {{formatted} item} other {{formatted} items}}",
+    "assignee_more": "{more, plural, one {{name} and # more} other {{name} and # more}}",
+    "request": "Request",
+    "empty": "No items match this selection.",
+    "could_not_load": "The items could not be loaded.",
+    "unavailable": "The item list is not available yet.",
+    "approval_steps": "{count, plural, one {# approval step} other {# approval steps}}",
+    "pending_approvals": "{count, plural, one {# approval waiting for you} other {# approvals waiting for you}}",
+    "cycle_history": "{count, plural, one {# daily membership} other {# daily memberships}}",
+    "status_history": "{count, plural, one {# status period} other {# status periods}}",
+    "now": "Now",
+    "completed": "Completed",
+    "incomplete": "Not completed",
+    "unknown_status": "Status unavailable",
+    "approval_wait": "Waiting for {duration}",
+    "meetings": "{count, plural, one {# meeting} other {# meetings}}",
+    "project_budgets": "{count, plural, one {# project budget} other {# project budgets}}",
+    "availability": "{count, plural, one {# calendar} other {# calendars}}",
+    "service_targets": "{count, plural, one {# service target} other {# service targets}}",
+    "request_ratings": "{count, plural, one {# eligible request} other {# eligible requests}}",
+    "form_answers": "{count, plural, one {# answer} other {# answers}}"
+  },
+  "editor": {
+    "add_widget": "Add widget",
+    "edit_widget": "Edit widget",
+    "duplicate_widget": "Duplicate",
+    "delete_widget": "Delete widget",
+    "delete_title": "Delete {name}?",
+    "delete_text": "This widget is removed from the dashboard for everyone it is shared with. This cannot be undone.",
+    "title": "Title",
+    "source": "Kind",
+    "sources": {
+      "work_items": "Tasks",
+      "requests": "Requests",
+      "approval_steps": "Approval steps",
+      "pending_approvals": "My approvals",
+      "cycle_history": "Cycle history",
+      "status_history": "Time in status",
+      "time_entries": "Time entries",
+      "meetings": "Meetings",
+      "project_budgets": "Project budgets",
+      "availability": "Weekly availability",
+      "service_targets": "Service targets",
+      "request_ratings": "Request ratings",
+      "form_answers": "Answers to forms"
+    },
+    "locations": {
+      "work_items": "Projects",
+      "requests": "Departments",
+      "approval_steps": "Departments",
+      "pending_approvals": "Departments",
+      "cycle_history": "Projects",
+      "status_history": "Projects",
+      "time_entries": "Projects",
+      "meetings": "Calendars",
+      "project_budgets": "Projects",
+      "availability": "Calendars",
+      "service_targets": "Departments",
+      "request_ratings": "Departments",
+      "form_answers": "Forms"
+    },
+    "all_locations": "All I can access",
+    "unavailable_location": "Unavailable location",
+    "calculate": "Measure",
+    "of": "of",
+    "field": "Field",
+    "second_calculation": "Add a second measure",
+    "remove_second": "Remove",
+    "combine_label": "How to combine the two",
+    "combine": {
+      "divide": "Divide",
+      "subtract": "Subtract",
+      "add": "Add",
+      "multiply": "Multiply"
+    },
+    "group_by": "Split by",
+    "bucket": "One point for each",
+    "buckets": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year"
+    },
+    "target": "Target",
+    "more_filters": "Only those that …",
+    "text": "Text",
+    "text_placeholder": "Write plain text or notes for this dashboard",
+    "save": "Save",
+    "save_failed": "The widget was not saved.",
+    "duplicate_failed": "The widget could not be duplicated.",
+    "delete_failed": "The widget could not be deleted.",
+    "preview_loading": "Updating preview…",
+    "preview_badge": "Preview",
+    "fn": {
+      "count": "How many",
+      "sum": "Sum",
+      "avg": "Average",
+      "median": "Median",
+      "min": "Smallest",
+      "max": "Largest"
+    },
+    "keys": {
+      "state_id": "Status",
+      "state__group": "Kind of status",
+      "priority": "Priority",
+      "project_id": "Project",
+      "assignees__id": "Assignee",
+      "labels__id": "Label",
+      "created_by": "Created by",
+      "cycle_id": "Cycle",
+      "issue_module__module_id": "Module",
+      "type_id": "Task type",
+      "department": "Department",
+      "type": "Request type",
+      "status": "Status",
+      "requester": "Requester",
+      "created_at": "Created date",
+      "completed_at": "Completed date",
+      "start_date": "Start date",
+      "target_date": "Due date",
+      "submitted_at": "Submitted date",
+      "opened_at": "Opened date",
+      "resolved_at": "Resolved date",
+      "closed_at": "Closed date",
+      "time_to_complete_hours": "Time to finish (hours)",
+      "estimated_hours": "Time estimate (hours)",
+      "logged_hours": "Logged time (hours)",
+      "time_entries": "Time entries",
+      "waiting_since": "Waiting since",
+      "approval_elapsed_hours": "Elapsed time per approval step (hours)",
+      "approval_decided_at": "Approval decision time",
+      "approval_due_at": "Approval deadline",
+      "approval_state": "Step status",
+      "approval_target_state": "Approval deadline status",
+      "waiting_hours": "Waiting time (hours)",
+      "approval_wait_hours": "Current approval wait (hours)",
+      "approved_hours": "Completed approval steps (hours)",
+      "completed_items": "Finished tasks",
+      "overdue_items": "Late tasks",
+      "age_days": "Age (days)",
+      "time_to_resolve_hours": "Time to resolve (hours)",
+      "time_to_open_hours": "Time in approval (hours)",
+      "snapshot_day": "Snapshot date",
+      "entered_at": "Start of recorded period",
+      "completed_days": "Completed daily memberships",
+      "status_hours": "Time in status (hours)",
+      "entry_date": "Entry date",
+      "user_id": "Logged by",
+      "meeting_hours": "Scheduled meeting hours",
+      "starts_at": "Meeting start",
+      "meeting_origin": "Booking source",
+      "budget_amount": "Budget",
+      "spent_amount": "Spending",
+      "expense_amount": "Expenses",
+      "unpriced_entries": "Time entries without a rate",
+      "budget_updated_at": "Budget last changed",
+      "free_hours": "Meeting-free hours",
+      "booked_hours": "Hours in meetings",
+      "open_assignments": "Open tasks",
+      "calendar_id": "Calendar",
+      "target_kind": "Target",
+      "target_state": "Target status",
+      "target_start": "Target start",
+      "target_due": "Target deadline",
+      "target_completed": "Target completion",
+      "target_minutes": "Target in working minutes",
+      "met_targets": "Targets met",
+      "rating_score": "Rating out of 5",
+      "rated_requests": "Rated requests",
+      "approval_outcome": "Latest approval outcome",
+      "approver_department": "Approver’s department",
+      "approver": "Approver",
+      "approval_step_name": "Step name",
+      "rating": "Stars",
+      "hours_over_target": "Working hours past target at completion",
+      "approval_hours": "First step to final decision (hours)",
+      "late_steps": "Overdue or late steps",
+      "team": "Assigned team",
+      "step_late": "Late approval steps per request",
+      "estimate_points": "Estimate",
+      "client": "Client",
+      "form": "Form",
+      "answered_on": "Day of the answer",
+      "answer_score": "Quiz points",
+      "fill_minutes": "Minutes to fill it in"
+    },
+    "problems": {
+      "required": "Choose a value.",
+      "choose_another_field": "Choose another field.",
+      "invalid_choice": "Choose one of the listed options.",
+      "invalid": "Enter a valid value.",
+      "max_length": "This text is too long.",
+      "unknown_field": "Choose another field.",
+      "unknown_key": "This setting is not supported.",
+      "measure_count": "Add one or two calculations.",
+      "combine_needs_two": "Add a second calculation to combine them.",
+      "not_for_kind": "This setting is not used for this widget type.",
+      "bucket_required": "Choose how to group dates.",
+      "not_a_date": "This field is not a date.",
+      "progress_needs_target": "Enter a target number, or compare with a second calculation.",
+      "list_limit": "Choose a whole number from 5 to 50.",
+      "list_columns": "Choose at least one column.",
+      "goal_target": "Enter a target greater than zero."
+    },
+    "cycle_history_hint": "Each day counts the tasks in each cycle at the end of that day. Today shows the latest count. Totals add the daily counts.",
+    "status_history_hint": "Hours include ongoing periods, nights and weekends. Dates refer to the start of each recorded period. Other filters use the item’s current details.",
+    "approval_steps_hint": "Includes approval steps that have started. Deadline risk begins at the working-time reminder. Elapsed hours include nights and weekends.",
+    "approval_state": {
+      "active": "Active",
+      "complete": "Approved",
+      "sent_back": "Sent back",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "upcoming": "Upcoming",
+      "skipped": "Skipped"
+    },
+    "approval_target_state": {
+      "scheduled": "Before reminder",
+      "at_risk": "Reminder due",
+      "late": "Overdue",
+      "met": "Met deadline",
+      "missed": "Missed deadline",
+      "unavailable": "Unavailable"
+    },
+    "approval_hint": "Each person sees only approvals waiting for their decision. Waiting time starts when the step begins.",
+    "time_hint": "Each entry counts once. Running timers are excluded.",
+    "meeting_hint": "A meeting on several calendars counts once. Canceled meetings are excluded.",
+    "budget_hint": "Choose one currency. Spending includes expenses and logged time at the rate in effect on each entry date. Each reader sees only projects where they can view amounts.",
+    "availability_hint": "See your calendar and calendars shared with you. Overlapping meetings take the same time only once. Open tasks include all visible assignments regardless of due date.",
+    "target_kind": {
+      "response": "First response",
+      "resolution": "Resolution"
+    },
+    "target_state": {
+      "scheduled": "On track",
+      "at_risk": "At risk",
+      "late": "Overdue",
+      "paused": "Paused",
+      "met": "Met",
+      "missed": "Missed"
+    },
+    "service_targets_hint": "Each request can have a first response target and a resolution target. Waiting for the requester pauses the resolution clock.",
+    "request_ratings_hint": "Managers see feedback on resolved and closed requests. Each group needs five ratings. The average uses only replies.",
+    "steps": {
+      "what": "What do you want to see?",
+      "of_what": "Of what?",
+      "how": "How?"
+    },
+    "change": "Change",
+    "questions": {
+      "how_many": "How many there are",
+      "splits": "How it splits",
+      "changes": "How it changes",
+      "most": "Who has the most",
+      "late": "What is late",
+      "list": "A list",
+      "timeline": "A timeline",
+      "workload": "A workload",
+      "goal": "How close a goal is",
+      "text": "A text"
+    },
+    "second": "Second measure",
+    "by_date": "By date",
+    "sort": "Order",
+    "sorts": {
+      "value_desc": "Largest first",
+      "value_asc": "Smallest first",
+      "label": "By name"
+    },
+    "show": "Bars for",
+    "shows": {
+      "projects": "Projects",
+      "tasks": "Tasks"
+    },
+    "weeks": "Weeks to show",
+    "load": "What adds up",
+    "load_count": "Number of tasks",
+    "per_day": "Tasks one person can do in a day",
+    "more": "More",
+    "period": "Date that the period uses",
+    "period_auto": "Chosen automatically",
+    "period_never": "Never follow the period",
+    "period_hint": "The period in the bar above the widgets shows only what has this date in it.",
+    "good": "Good news is",
+    "goods": {
+      "up": "More",
+      "down": "Less",
+      "neither": "Neither"
+    },
+    "form_answers_hint": "Your own forms and those shared with you. An anonymous form counts from its fifth answer on."
+  },
+  "comparison": {
+    "label": "Always compare with the days before",
+    "off": "No comparison",
+    "7": "Last 7 days",
+    "30": "Last 30 days",
+    "90": "Last 90 days",
+    "date": "Date field",
+    "hint": "Includes today in your organization’s time zone. Compares with the preceding period of the same length.",
+    "change": "Change",
+    "current": "Current period",
+    "previous": "Previous period"
+  },
+  "filters": {
+    "add": "Add filter",
+    "save_for_everyone": "Save for everyone",
+    "save_failed": "The filters could not be saved.",
+    "clear": "Clear",
+    "filtered": "Filtered",
+    "saved_hint": "Saved on this dashboard",
+    "remove_chip": "Remove filter: {label}",
+    "unavailable_field": "Unavailable field",
+    "not_prefix": "not {condition}",
+    "or_join": " or ",
+    "and_join": " and ",
+    "list_join": ", ",
+    "range": "{from} to {to}",
+    "label": "Dashboard filters",
+    "status": {
+      "draft": "Draft",
+      "waiting_for_approval": "Waiting for approval",
+      "changes_requested": "Changes requested",
+      "open": "Open",
+      "in_progress": "In progress",
+      "waiting_for_requester": "Waiting for requester",
+      "resolved": "Resolved",
+      "closed": "Closed",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    }
+  },
+  "variables": {
+    "insert": "Insert variable",
+    "dashboard": "Dashboard name",
+    "viewer": "Viewer’s name",
+    "today": "Today’s date",
+    "totals": "Widget totals",
+    "first": "Uses the first calculation",
+    "no_room": "Shorten the text to fit this variable."
+  },
+  "directory": {
+    "search": "Search dashboards",
+    "all_projects": "All projects and lists",
+    "group": "Group by project",
+    "unassigned": "No specific project",
+    "no_match": "No matching dashboards",
+    "clear": "Clear filters",
+    "legacy": "Project report"
+  },
+  "titles": {
+    "count": {
+      "open_tasks": "Open tasks",
+      "finished_tasks": "Finished tasks",
+      "blocked_tasks": "Blocked tasks",
+      "late_tasks": "Late tasks",
+      "due_tasks": "Tasks due",
+      "new_tasks": "New tasks",
+      "work_items": "Tasks",
+      "open_requests": "Open requests",
+      "resolved_requests": "Resolved requests",
+      "new_requests": "New requests",
+      "requests": "Requests",
+      "pending_approvals": "Approvals waiting for you",
+      "approval_steps": "Approval steps",
+      "service_targets": "Service targets",
+      "request_ratings": "Resolved or closed requests",
+      "time_entries": "Time entries",
+      "project_budgets": "Budgets",
+      "availability": "Calendars",
+      "cycle_history": "Daily cycle memberships",
+      "status_history": "Periods in a status",
+      "meetings": "Meetings",
+      "form_answers": "Answers to forms"
+    },
+    "fn": {
+      "avg": "Average {field}",
+      "median": "Median {field}",
+      "min": "Smallest {field}",
+      "max": "Largest {field}"
+    },
+    "combine": {
+      "divide": "{first} divided by {second}",
+      "subtract": "{first} minus {second}",
+      "add": "{first} plus {second}",
+      "multiply": "{first} times {second}"
+    },
+    "pair": "{first} and {second}",
+    "by": "{value} by {group}",
+    "each": {
+      "day": "{value} each day",
+      "week": "{value} each week",
+      "month": "{value} each month",
+      "quarter": "{value} each quarter",
+      "year": "{value} each year"
+    },
+    "group": {
+      "state_id": "status",
+      "state__group": "status",
+      "assignees__id": "person",
+      "user_id": "person"
+    },
+    "projects": "Projects over the weeks",
+    "tasks": "Tasks over the weeks",
+    "workload": "Workload by week",
+    "logged": "Hours logged by week"
+  },
+  "nothing": {
+    "finished_tasks": "No task was finished{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "new_tasks": "No task was created{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "open_tasks": "No open task{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "late_tasks": "No task is late{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "due_tasks": "No task is due{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "blocked_tasks": "No task is blocked{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "work_items": "No task to show{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "new_requests": "No request was submitted{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "open_requests": "No open request{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "resolved_requests": "No request was resolved{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "requests": "No request to show{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "pending_approvals": "No approval waits for you{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "approval_steps": "No approval step to show{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "time_entries": "No time was logged{period, select, this_week { this week} this_month { this month} this_quarter { this quarter} last_30_days { in the last 30 days} own { in these days} other {}}.",
+    "project_budgets": "No project budget to show.",
+    "service_targets": "No service target to show.",
+    "request_ratings": "No request was rated yet.",
+    "meetings": "No meeting to show.",
+    "availability": "No calendar to show.",
+    "form_answers": "Nobody has answered yet."
+  },
+  "quick": {
+    "period": "Period",
+    "periods": {
+      "any": "Any time",
+      "this_week": "This week",
+      "this_month": "This month",
+      "this_quarter": "This quarter",
+      "last_30_days": "Last 30 days",
+      "own": "Own dates"
+    },
+    "from": "From",
+    "to": "To",
+    "compare": "Compare with the period before",
+    "compare_hint": "Choose a period first.",
+    "compared": "{period}, compared",
+    "project": "Project",
+    "person": "Person",
+    "projects": "{count, plural, one {# project} other {# projects}}",
+    "persons": "{count, plural, one {# person} other {# people}}",
+    "unknown": "Not available",
+    "more": "More filters",
+    "clear": "Clear all",
+    "filters": "Filters",
+    "filters_count": "Filters ({count})",
+    "show": "Show dashboard"
+  },
+  "change": {
+    "unknown": "No value to compare with",
+    "more": "{amount} more than {before} in {period}",
+    "less": "{amount} less than {before} in {period}",
+    "same": "Same as in {period}",
+    "none": "No change",
+    "trend": "Last periods: {values}"
+  },
+  "timeline": {
+    "today": "Today, {date}",
+    "more": "More bars match than fit here.",
+    "undated": "{count, plural, one {# task has no dates} other {# tasks have no dates}}",
+    "undated_projects": "{count, plural, one {# project has no dates} other {# projects have no dates}}",
+    "late": "Late",
+    "late_tasks": "{count, plural, one {# late} other {# late}}",
+    "done": "{done} of {total} finished",
+    "empty": "Nothing with dates in these weeks."
+  },
+  "workload": {
+    "hours": "Hours",
+    "tasks": "Tasks",
+    "week": "Week of {date}",
+    "more": "More people match than fit here.",
+    "unestimated": "{count, plural, one {# task has no estimate} other {# tasks have no estimate}}",
+    "over": "Over",
+    "empty": "Nobody has work with dates in these weeks."
+  },
+  "pin": {
+    "add": "Pin",
+    "remove": "Unpin",
+    "named": "Pin {name}"
+  },
+  "library": {
+    "pinned": "Pinned",
+    "mine": "Yours",
+    "shared": "Shared with you",
+    "ready_made": "Ready-made",
+    "analytics": "Analytics",
+    "view": "View",
+    "views": {
+      "cards": "Cards",
+      "list": "List"
+    },
+    "start": "You have no dashboard of your own yet. Start with a question, and the right widgets come with it.",
+    "start_action": "Choose a question"
+  },
+  "start": {
+    "title": "What do you want to know?",
+    "groups": {
+      "my_work": "My work",
+      "projects": "Projects",
+      "team": "Team",
+      "requests": "Requests",
+      "time_and_money": "Time and money"
+    },
+    "making": "Creating…",
+    "empty": "Start empty",
+    "untitled": "New dashboard",
+    "could_not_load": "The questions could not be loaded."
+  }
+}

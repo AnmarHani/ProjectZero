@@ -1,0 +1,25 @@
+{
+  "extends": "@plane/typescript-config/react-router.json",
+  "compilerOptions": {
+    "noImplicitOverride": false,
+    "exactOptionalPropertyTypes": false,
+    "noUnusedParameters": false,
+    "noUnusedLocals": false,
+    "rootDirs": [".", "./.react-router/types"],
+    "types": ["vite/client"],
+    "paths": {
+      "package.json": ["./package.json"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": [
+    "**/*",
+    "**/.server/**/*",
+    "**/.client/**/*",
+    ".react-router/types/**/*",
+    "../../packages/i18n/src/projectzero/literals/plugin.ts",
+    "../../packages/i18n/src/projectzero/literals/scripts-to-files.ts", // PROJECTZERO-PATCH(A8)
+    "../../packages/i18n/src/projectzero/literals/scan.ts" // PROJECTZERO-PATCH(A8)
+  ],
+  "exclude": ["node_modules"]
+}

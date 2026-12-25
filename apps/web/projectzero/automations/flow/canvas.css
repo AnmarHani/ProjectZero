@@ -1,0 +1,47 @@
+/* The canvas of an automation takes the colours of the app. */
+
+.pz-flow {
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: var(--border-color-strong);
+  --xy-minimap-background-color: var(--background-color-surface-1);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--background-color-canvas) 70%, transparent);
+  --xy-minimap-node-background-color: var(--border-color-strong);
+  --xy-selection-background-color: color-mix(in srgb, var(--border-color-accent-strong) 8%, transparent);
+  --xy-selection-border: 1px solid var(--border-color-accent-strong);
+  --xy-connectionline-stroke-default: var(--border-color-accent-strong);
+  --xy-connectionline-stroke-width-default: 2;
+}
+
+/* A text with values looks like every other field, not like a document. */
+.pz-text.ProseMirror {
+  font-size: 14px;
+}
+
+.pz-text.ProseMirror:focus {
+  outline: 2px solid var(--border-color-accent-strong) !important;
+}
+
+/* The editor puts these beside a chip at the end of a line, and the base styles would make them rows of their own. */
+.pz-text img.ProseMirror-separator {
+  display: inline;
+  width: 0;
+  height: 0;
+}
+
+.pz-flow .react-flow__node {
+  outline: none;
+}
+
+.pz-flow .react-flow__node:focus-visible > div {
+  outline: 2px solid var(--border-color-accent-strong);
+  outline-offset: 3px;
+}
+
+.pz-flow .react-flow__handle.connectingto {
+  background: var(--border-color-danger-strong) !important;
+}
+
+.pz-flow .react-flow__handle.valid {
+  background: var(--border-color-accent-strong) !important;
+  scale: 1.6;
+}

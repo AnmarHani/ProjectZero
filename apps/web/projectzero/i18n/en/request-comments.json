@@ -1,0 +1,22 @@
+{
+  "commented": "commented",
+  "private_note": "Private note",
+  "waiting_for_you": "{department} is waiting for your answer.",
+  "who": "Who can read this",
+  "comment_or_note": "Comment or private note",
+  "choose": "Choose who can read this.",
+  "read_by_all": "The requester and everyone else who can open this request can read this.",
+  "read_by_resolvers": "Only resolvers and managers of {department} can read this. The requester and approvers cannot.",
+  "add_note": "Add private note",
+  "not_sent": "Not sent. Try again.",
+  "sent": "Sent.",
+  "edited": "edited",
+  "not_saved": "Not saved. Try again.",
+  "not_deleted": "Not deleted",
+  "delete": {
+    "comment": "Delete this comment?",
+    "note": "Delete this private note?",
+    "text": "This cannot be undone.",
+    "text_files": "Its files are deleted too. This cannot be undone."
+  }
+}

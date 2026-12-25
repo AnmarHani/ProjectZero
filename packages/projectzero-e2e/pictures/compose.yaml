@@ -1,0 +1,53 @@
+# The disposable stack of the browser tests with the made-up company in it, to take the pictures and clips from.
+# Language: PZ_LANGUAGE=ar docker compose -p projectzero-pictures -f compose.yaml -f pictures/compose.yaml up -d --wait
+name: projectzero-pictures
+
+services:
+  api:
+    environment: &addresses
+      SECRET_KEY: disposable-key-of-the-made-up-company
+      WEB_URL: http://127.0.0.1:18090
+      APP_BASE_URL: http://127.0.0.1:18090
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:18090
+      ALLOWED_HOSTS: 127.0.0.1,api
+      LIVE_BASE_URL: http://live:3000
+      LIVE_BASE_PATH: /live
+      LIVE_SERVER_SECRET_KEY: disposable-live
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py register_instance local
+        python manage.py configure_instance
+        python manage.py pz_sample_organization --language "${PZ_LANGUAGE:-en}" --password Sample-Harbour-38
+        python manage.py shell < /pictures/ai_on.py
+        exec uvicorn plane.asgi:application --host 0.0.0.0 --port 8000 --lifespan off --no-access-log
+    volumes: ["./pictures/ai_on.py:/pictures/ai_on.py:ro"]
+    healthcheck:
+      retries: 200
+  automation-worker:
+    environment: *addresses
+  jobs-worker:
+    environment: { <<: *addresses, PZ_NO_MAIL: "1" }
+  fake-ai:
+    networks: { default: { aliases: [ai.marsa.example] } }
+  # Draws the PDF reports and keeps the docs.
+  live:
+    image: projectzero-live
+    environment:
+      PORT: "3000"
+      API_BASE_URL: http://api:8000
+      LIVE_BASE_URL: http://127.0.0.1:18090
+      LIVE_BASE_PATH: /live
+      LIVE_SERVER_SECRET_KEY: disposable-live
+      WEB_BASE_URL: http://127.0.0.1:18090
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:18090
+      REDIS_URL: redis://cache:6379/0
+    depends_on:
+      cache: { condition: service_started }
+  web:
+    volumes:
+      - ${PZ_WEB_BUILD:-../../apps/web/build/client}:/srv:ro
+      - ./pictures/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports: !override ["127.0.0.1:18090:80"]

@@ -1,0 +1,212 @@
+{
+  "title": "Request types",
+  "new": "New request type",
+  "create": "Create request type",
+  "icon": "Icon",
+  "last_change": "Last change",
+  "more": "More actions for {name}",
+  "could_not_load": "The request types could not be loaded",
+  "state": {
+    "title": "Status",
+    "draft": "Draft",
+    "published": "Published, version {version}",
+    "retired": "Retired",
+    "unpublished_changes": "Unpublished changes",
+    "next_draft": "Draft of version {version}"
+  },
+  "empty": {
+    "title": "No request types yet",
+    "text": "A request type is a form people fill in to ask this department for something, such as a new laptop."
+  },
+  "retire": {
+    "action": "Retire",
+    "title": "Retire request type",
+    "text": "People can no longer send “{name}”. Requests already sent go on.",
+    "failed": "The request type was not retired"
+  },
+  "delete": {
+    "action": "Delete",
+    "title": "Delete request type",
+    "text": "“{name}” was never published, so no request uses it. This cannot be undone.",
+    "failed": "The request type was not deleted"
+  },
+  "copy": {
+    "action": "Copy",
+    "title": "Copy {name}",
+    "text": "The copy starts as a draft with the same form, approval steps and settings. Roles are not copied: choose the people of the new request type yourself.",
+    "place": "Department or folder",
+    "suffix_en": "(copy)",
+    "suffix_ar": "(نسخة)"
+  },
+  "could_not_load_one": "The request type could not be loaded",
+  "tab": {
+    "form": "Form",
+    "approval": "Approval",
+    "people": "People",
+    "targets": "Time targets",
+    "help_links": "Help links",
+    "settings": "Settings"
+  },
+  "targets": {
+    "priority": "Priority",
+    "response": "First response",
+    "resolution": "Resolution",
+    "about": "Set targets in working minutes for new requests. Leave a box blank for no target. Requests already sent keep their original targets.",
+    "clock": "Time starts when the request opens. Only department working hours count. The resolution clock pauses while you wait for the requester.",
+    "invalid": "Not saved. Enter a whole number from 1 to 525600, or clear the box.",
+    "minutes": "{goal} in working minutes · {priority}",
+    "unset": "No target"
+  },
+  "type": {
+    "text": "Short text",
+    "long_text": "Long text",
+    "number": "Number",
+    "money": "Amount of money",
+    "date": "Date",
+    "datetime": "Date and time",
+    "checkbox": "Yes or no",
+    "dropdown": "One choice",
+    "labels": "Several choices",
+    "rating": "Rating",
+    "person": "Person",
+    "people": "Several people",
+    "department": "Department",
+    "email": "Email",
+    "phone": "Phone",
+    "link": "Link",
+    "file": "File",
+    "files": "Several files"
+  },
+  "form": {
+    "language": "Language of the form",
+    "add_question": "Add a question",
+    "add_section": "Add section",
+    "empty": "Add your first question from the list.",
+    "nothing_selected": "Select a question or a section to change it.",
+    "details": "Selected question",
+    "question": "Question",
+    "question_without_text": "Question without text",
+    "help": "Help text",
+    "help_hint": "Shown under the question.",
+    "required": "Required",
+    "required_answer": "The request cannot be sent without an answer.",
+    "required_tick": "The request cannot be sent until the box is ticked.",
+    "options": "Options",
+    "option": "Option {number}",
+    "add_option": "Add option",
+    "remove_option": "Remove option",
+    "section_title": "Title of the section",
+    "section_hint": "Shown above its questions. It can stay empty.",
+    "section_without_title": "Section without a title",
+    "remove_section": "Remove section, keep its questions",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "full": "A form has room for {count} questions.",
+    "larger_screen": "Open this on a larger screen to edit.",
+    "delete_question": {
+      "title": "Delete question",
+      "text": "New requests will not ask it once this draft is published. Requests already sent keep their answers."
+    }
+  },
+  "approval": {
+    "empty": "No approval steps",
+    "empty_text": "Requests of this type go straight to the queue.",
+    "add": "Add a step",
+    "about": "The steps run in this order. After the last approval the request goes to the queue.",
+    "step": "Step {number}",
+    "name": "Name of the step",
+    "name_hint": "Everyone who can open a request sees this name while the request waits, such as IT budget.",
+    "no_name": "Step without a name",
+    "who": "Who decides",
+    "rule": "Rule",
+    "all": "Everyone must approve",
+    "any": "Any one decides",
+    "by_all": "Everyone must approve: {names}",
+    "by_any": "Any one decides: {names}",
+    "nobody": "Nobody yet",
+    "remove": "Remove step",
+    "alternative": {
+      "label": "Alternative",
+      "about": "The people or teams asked if no approver is available or the step is handed over.",
+      "summary": "Alternative: {audience}"
+    },
+    "target": {
+      "label": "Time target",
+      "unit": "Time unit",
+      "hours": "Working hours",
+      "days": "Working days",
+      "optional": "Optional. One working day counts as 8 working hours.",
+      "invalid": "Enter a time from 1 minute to 1,095 working days.",
+      "summary": "Time target: {duration}",
+      "about": "The approver is reminded after {reminder}. After {late} the step shows as late."
+    },
+    "handover": {
+      "label": "Hand over when late",
+      "needs_target": "Set a time target first.",
+      "department_managers": "the managers of {department}",
+      "managers": "the department managers",
+      "about": "After {duration}, {audience} can also decide. Nobody is approved automatically.",
+      "off": "Turn this on to ask {audience} as well when the step is late."
+    }
+  },
+  "save": {
+    "saving": "Saving",
+    "saved": "Saved",
+    "failed": "Not saved.",
+    "again": "Try again"
+  },
+  "preview": {
+    "open": "Preview",
+    "title": "What people will see"
+  },
+  "not_changed": "The change was not saved",
+  "people": {
+    "approvers": "Who approves",
+    "approvers_hint": "Set with the draft, and used by requests sent after the next publishing.",
+    "open_approval": "Open the Approval tab",
+    "by_roles": "Who sends, reads and resolves these requests is set by roles on this request type, its folder and its department.",
+    "here": "Given here",
+    "from": "From {place}",
+    "opens_no_requests": "Opens no requests",
+    "nobody": "Nobody has a role here yet.",
+    "not_yours": "Who has a role here is shown to those who give roles here.",
+    "needs_resolver": "Nobody resolves these requests yet. Someone needs the Resolver role on this request type, its folder or its department."
+  },
+  "settings": {
+    "admins_can_read": "Org admins can read these requests",
+    "admins_can_read_text": "Org admins see only counts unless this is on. Turning it on affects requests sent from then on."
+  },
+  "problem": {
+    "no_name": "The request type needs a name.",
+    "no_resolver": "Nobody can resolve these requests yet. Add someone who has the Resolver role in this department.",
+    "empty_label": "Some questions or options have no text.",
+    "dropdown_without_options": "A choice needs at least one option.",
+    "empty_form": "The form needs at least one question.",
+    "step_without_name": "A step needs a name.",
+    "step_without_approver": "A step needs at least one person, team or manager who decides.",
+    "approver_gone": "Someone in this step is deactivated, or the team was deleted. Remove them here.",
+    "hand_over_needs_target": "Set a time target before turning on Hand over when late."
+  },
+  "publish": {
+    "button": "Publish",
+    "again": "Publish again",
+    "title": "Publish version {version}",
+    "text": "People can use this version as soon as you publish it.",
+    "kept": "Requests already sent keep version {version}.",
+    "first": "Before publishing",
+    "show": "Show",
+    "one_language": "Only in one language",
+    "no_en": "No English",
+    "no_ar": "No Arabic",
+    "done": "Published as version {version}",
+    "failed": "The request type was not published"
+  },
+  "help_links": {
+    "title": "Help links",
+    "about": "Articles that may answer the question before anybody asks. They show above the form, and a change applies at once.",
+    "save": "Save links",
+    "saved": "Help links saved",
+    "not_saved": "The help links were not saved",
+    "none": "No help links."
+  }
+}

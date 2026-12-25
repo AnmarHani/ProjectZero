@@ -1,0 +1,20 @@
+{
+  "not_http": "The address must start with http:// or https://, for example http://10.0.0.5:8080.",
+  "not_https": "This server is on the public internet, so the address must start with https://. Otherwise others can read the key and the texts on the way.",
+  "with_password": "The address contains a user name. Enter it without one, and put the key in its own field.",
+  "not_found": "No server has this name. Check the address. From inside Docker, use the name of the AI server's container or the address of its machine.",
+  "this_server": "This address is the server this app runs on, as seen from inside its container. Use the address of the machine in your network, or the name of the AI server's container.",
+  "not_allowed": "This address is reserved for the network itself and cannot be an AI server.",
+  "public_address": "{host} is on the public internet. Text people send will leave your network.",
+  "ai_incomplete": "Set an address and a model first. Then AI help can be switched on.",
+  "nobody_listens": "Nothing answers at {host}. Check the address and that the AI server is running, then test again.",
+  "key_refused": "{host} refused the key. Enter the key again, or ask whoever runs the AI server.",
+  "not_an_ai_server": "{host} answered, but not as an AI server that uses the OpenAI format. Check the address and the port.",
+  "not_a_speech_server": "{host} answered, but did not turn a recording into text. Check the address and the name of the model.",
+  "model_missing": "{host} does not have the model {model}. Choose one from the list.",
+  "no_words": "{host} took the question and wrote nothing in time. The model may still be loading. Wait a minute and test again, or allow more seconds.",
+  "too_slow": "{host} needed more than 10 minutes for three short lines. Writing help will be cut short. A smaller model or a faster machine helps.",
+  "unreadable": "The server works, and help with writing can be used. The model did not keep to the form we asked for, so turning notes into work items may fail. A larger model helps.",
+  "connection_in_use": "This connection is currently assigned. Reassign or confirm deletion to turn affected AI types off.",
+  "connection_not_found": "The selected AI connection does not exist."
+}

@@ -1,0 +1,13 @@
+{
+  "status.draft": "Draft",
+  "status.waiting_for_approval": "Waiting for approval",
+  "status.changes_requested": "Changes requested",
+  "status.open": "Open",
+  "status.in_progress": "In progress",
+  "status.waiting_for_requester": "Waiting for requester",
+  "status.resolved": "Resolved",
+  "status.closed": "Closed",
+  "status.rejected": "Rejected",
+  "status.cancelled": "Cancelled",
+  "code_taken": "The code {code} is already in use. Choose a different one."
+}

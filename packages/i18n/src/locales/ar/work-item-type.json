@@ -1,0 +1,477 @@
+{
+  "work_item_types": {
+    "label": "أنواع عناصر العمل",
+    "label_lowercase": "أنواع عناصر العمل",
+    "settings": {
+      "description": "يمكنك تخصيص النوع وإضافة خصائصك لتناسب احتياجات فريقك.",
+      "cant_delete_default_message": "لا يمكن حذف نوع عنصر العمل هذا لأنه النوع الافتراضي لهذا المشروع",
+      "set_as_default": "تعيين كافتراضي",
+      "cant_set_default_inactive_message": "يمكنك تفعيل هذا النوع قبل تعيينه افتراضيًا",
+      "set_default_confirmation": {
+        "title": "تعيين كنوع عنصر العمل الافتراضي",
+        "description": "سيؤدي تعيين {name} كنوع افتراضي إلى استيراده إلى كل المشاريع في مساحة العمل هذه. وستستخدم كل عناصر العمل الجديدة هذا النوع افتراضيًا.",
+        "confirm_button": "تعيين كافتراضي"
+      },
+      "properties": {
+        "title": "الخصائص",
+        "description": "إنشاء الخصائص وتخصيصها.",
+        "tooltip": "يأتي كل نوع عنصر عمل بمجموعة خصائص افتراضية، مثل العنوان والوصف والمكلَّف والحالة والأولوية وتاريخ البدء وتاريخ الاستحقاق والوحدة والدورة وغيرها. ويمكنك أيضًا تخصيص النوع وإضافة خصائصك لتناسب احتياجات فريقك.",
+        "add_button": "إضافة خاصية جديدة",
+        "project": {
+          "add_button": {
+            "import_from_workspace": "استيراد من مساحة العمل"
+          }
+        },
+        "dropdown": {
+          "label": "نوع الخاصية",
+          "placeholder": "تحديد النوع"
+        },
+        "property_type": {
+          "text": {
+            "label": "نص"
+          },
+          "number": {
+            "label": "رقم"
+          },
+          "dropdown": {
+            "label": "قائمة منسدلة"
+          },
+          "boolean": {
+            "label": "منطقي"
+          },
+          "date": {
+            "label": "تاريخ"
+          },
+          "member_picker": {
+            "label": "محدد الأعضاء"
+          },
+          "formula": {
+            "label": "صيغة"
+          }
+        },
+        "attributes": {
+          "label": "السمات",
+          "text": {
+            "single_line": {
+              "label": "سطر واحد"
+            },
+            "multi_line": {
+              "label": "فقرة"
+            },
+            "readonly": {
+              "label": "للقراءة فقط",
+              "header": "بيانات للقراءة فقط"
+            },
+            "invalid_text_format": {
+              "label": "تنسيق النص غير صالح"
+            }
+          },
+          "number": {
+            "default": {
+              "placeholder": "إضافة رقم"
+            }
+          },
+          "relation": {
+            "single_select": {
+              "label": "تحديد واحد"
+            },
+            "multi_select": {
+              "label": "تحديد متعدد"
+            },
+            "no_default_value": {
+              "label": "بلا قيمة افتراضية"
+            }
+          },
+          "boolean": {
+            "label": "نعم | لا",
+            "no_default": "بلا قيمة افتراضية"
+          },
+          "option": {
+            "create_update": {
+              "label": "الخيارات",
+              "form": {
+                "placeholder": "إضافة خيار",
+                "errors": {
+                  "name": {
+                    "required": "اسم الخيار مطلوب.",
+                    "integrity": "يوجد خيار بالاسم نفسه."
+                  }
+                }
+              }
+            },
+            "select": {
+              "placeholder": {
+                "single": "تحديد خيار",
+                "multi": {
+                  "default": "تحديد خيارات",
+                  "variable": "تم تحديد {count} من الخيارات"
+                }
+              }
+            }
+          }
+        },
+        "toast": {
+          "create": {
+            "success": {
+              "title": "تم",
+              "message": "تم إنشاء الخاصية {name}."
+            },
+            "error": {
+              "title": "خطأ",
+              "message": "تعذّر إنشاء الخاصية. يمكنك المحاولة مرة أخرى."
+            }
+          },
+          "update": {
+            "success": {
+              "title": "تم",
+              "message": "تم تحديث الخاصية {name}."
+            },
+            "error": {
+              "title": "خطأ",
+              "message": "تعذّر تحديث الخاصية. يمكنك المحاولة مرة أخرى."
+            }
+          },
+          "delete": {
+            "success": {
+              "title": "تم",
+              "message": "تم حذف الخاصية {name}."
+            },
+            "error": {
+              "title": "خطأ",
+              "message": "تعذّر حذف الخاصية. يمكنك المحاولة مرة أخرى."
+            }
+          },
+          "enable_disable": {
+            "loading": "{action} الخاصية {name}",
+            "success": {
+              "title": "تم",
+              "message": "الخاصية {name}: {action}."
+            },
+            "error": {
+              "title": "خطأ",
+              "message": "تعذّر {action} الخاصية. يمكنك المحاولة مرة أخرى."
+            }
+          }
+        },
+        "create_update": {
+          "title": {
+            "create": "إنشاء خاصية مخصصة جديدة",
+            "update": "تحديث الخاصية المخصصة"
+          },
+          "form": {
+            "display_name": {
+              "placeholder": "العنوان"
+            },
+            "description": {
+              "placeholder": "الوصف"
+            }
+          },
+          "errors": {
+            "name": {
+              "required": "يجب تسمية الخاصية.",
+              "max_length": "يجب ألا يتجاوز اسم الخاصية 255 حرفًا."
+            },
+            "property_type": {
+              "required": "يجب تحديد نوع الخاصية."
+            },
+            "options": {
+              "required": "يجب إضافة خيار واحد على الأقل."
+            },
+            "formula": {
+              "required": "تعبير الصيغة مطلوب.",
+              "invalid": "صيغة غير صالحة: {error}",
+              "circular_reference": "تم رصد إشارة دائرية. لا يمكن أن تشير الصيغة إلى نفسها مباشرة أو بشكل غير مباشر.",
+              "invalid_reference": "تشير الصيغة إلى خاصية غير موجودة."
+            }
+          }
+        },
+        "formula": {
+          "field_label": "حقل الصيغة",
+          "tooltip": "يمكنك كتابة صيغة بتركيب '{'اسم الحقل'}'. تُدعم العوامل + ، - ، * ، / ، &.",
+          "placeholder": "كتابة الصيغة",
+          "test_button": "اختبار",
+          "validating": "جارٍ التحقق",
+          "validation_success": "الصيغة صالحة. ناتجها {resultType}",
+          "validation_success_with_refs": "الصيغة صالحة. ناتجها {resultType} (عدد الحقول المشار إليها: {count})",
+          "error": {
+            "empty": "يجب إدخال صيغة",
+            "missing_context": "سياق مساحة العمل أو المشروع أو نوع عنصر العمل مفقود",
+            "validation_failed": "تعذّر التحقق"
+          },
+          "picker": {
+            "no_match": "لا توجد خصائص مطابقة",
+            "no_available": "لا توجد خصائص متاحة"
+          }
+        },
+        "enable_disable": {
+          "label": "نشطة",
+          "tooltip": {
+            "disabled": "النقر للتعطيل",
+            "enabled": "النقر للتفعيل"
+          }
+        },
+        "delete_confirmation": {
+          "title": "حذف هذه الخاصية",
+          "description": "قد يؤدي حذف الخصائص إلى فقدان البيانات الحالية.",
+          "secondary_description": "هل تريد تعطيل الخاصية بدلًا من ذلك؟",
+          "primary_button": "{action}، حذفها",
+          "secondary_button": "نعم، تعطيلها"
+        },
+        "mandate_confirmation": {
+          "label": "خاصية إلزامية",
+          "content": "يبدو أن لهذه الخاصية خيارًا افتراضيًا. جعل الخاصية إلزامية سيزيل القيمة الافتراضية، وسيضطر المستخدمون إلى إدخال قيمة من اختيارهم.",
+          "tooltip": {
+            "disabled": "لا يمكن جعل هذا النوع من الخصائص إلزاميًا",
+            "enabled": "إلغاء التحديد لجعل الحقل اختياريًا",
+            "checked": "التحديد لجعل الحقل إلزاميًا"
+          }
+        },
+        "empty_state": {
+          "title": "إضافة خصائص مخصصة",
+          "description": "تظهر هنا الخصائص الجديدة التي تضيفها لنوع عنصر العمل هذا."
+        }
+      },
+      "types": {
+        "title": "الأنواع",
+        "description": "يمكنك إنشاء أنواع عناصر العمل وتخصيصها بالخصائص.",
+        "sort_options": {
+          "project_count": "عدد المشاريع التي يندرج فيها"
+        },
+        "filter_options": {
+          "show_active": "عرض النشطة",
+          "show_inactive": "عرض غير النشطة"
+        },
+        "project": {
+          "add_button": {
+            "create_new": "إنشاء جديد",
+            "import_from_workspace": "استيراد من مساحة العمل"
+          },
+          "banner": {
+            "with_access": "يمكنك تفعيل أنواع عناصر العمل لاستيراد الأنواع من مستوى مساحة العمل",
+            "without_access": "أنواع عناصر العمل معطلة. يمكنك التواصل مع مسؤول مساحة العمل لتفعيلها من إعدادات مساحة العمل."
+          }
+        }
+      },
+      "linked_properties": {
+        "title": "الخصائص المخصصة",
+        "add_button": "إضافة خصائص",
+        "modal": {
+          "title": "إضافة خصائص",
+          "empty": {
+            "title": "لا توجد خصائص متاحة",
+            "description": "كل الخصائص مرتبطة بهذا النوع بالفعل."
+          }
+        },
+        "unlink_confirmation": {
+          "title": "إلغاء ربط الخاصية",
+          "description": "إلغاء ربط هذه الخاصية سيحذف نهائيًا كل قيمها في كل عناصر العمل التي تستخدم هذا النوع. لا يمكن التراجع عن ذلك.",
+          "input_label": "كتابة",
+          "input_label_suffix": "للمتابعة:",
+          "confirm": "إلغاء ربط الخاصية",
+          "loading": "جارٍ إلغاء الربط"
+        }
+      },
+      "item_delete_confirmation": {
+        "title": "حذف هذا النوع",
+        "description": "قد يؤدي حذف الأنواع إلى فقدان البيانات الحالية.",
+        "can_disable_warning": "هل تريد تعطيل النوع بدلًا من ذلك؟",
+        "primary_button": "نعم، حذفه",
+        "toast": {
+          "success": {
+            "title": "تم",
+            "message": "تم حذف نوع عنصر العمل."
+          },
+          "error": {
+            "title": "خطأ",
+            "message": "تعذّر حذف نوع عنصر العمل. يمكنك المحاولة مرة أخرى."
+          }
+        },
+        "errors": {
+          "cannot_delete_default_work_item_type": "لا يمكن حذف نوع عنصر العمل الافتراضي",
+          "cannot_delete_work_item_type_with_associated_work_items": "لا يمكن حذف نوع عنصر عمل مرتبط بعناصر عمل"
+        }
+      }
+    },
+    "create": {
+      "title": "إنشاء نوع عنصر عمل",
+      "button": "إضافة نوع عنصر عمل",
+      "toast": {
+        "success": {
+          "title": "تم",
+          "message": "تم إنشاء نوع عنصر العمل."
+        },
+        "error": {
+          "title": "خطأ",
+          "message": {
+            "default": "تعذّر إنشاء نوع عنصر العمل. يمكنك المحاولة مرة أخرى.",
+            "conflict": "النوع {name} موجود بالفعل. يمكنك اختيار اسم مختلف."
+          }
+        }
+      }
+    },
+    "update": {
+      "title": "تحديث نوع عنصر العمل",
+      "button": "تحديث نوع عنصر العمل",
+      "toast": {
+        "success": {
+          "title": "تم",
+          "message": "تم تحديث نوع عنصر العمل {name}."
+        },
+        "error": {
+          "title": "خطأ",
+          "message": {
+            "default": "تعذّر تحديث نوع عنصر العمل. يمكنك المحاولة مرة أخرى.",
+            "conflict": "النوع {name} موجود بالفعل. يمكنك اختيار اسم مختلف."
+          }
+        }
+      }
+    },
+    "create_update": {
+      "form": {
+        "name": {
+          "placeholder": "اسم فريد لنوع عنصر العمل هذا"
+        },
+        "description": {
+          "placeholder": "وصف الغرض من نوع عنصر العمل هذا ومتى يُستخدم."
+        }
+      }
+    },
+    "enable_disable": {
+      "toast": {
+        "loading": "{action} نوع عنصر العمل {name}",
+        "success": {
+          "title": "تم",
+          "message": "نوع عنصر العمل {name}: {action}."
+        },
+        "error": {
+          "title": "خطأ",
+          "message": "تعذّر {action} نوع عنصر العمل. يمكنك المحاولة مرة أخرى."
+        }
+      },
+      "tooltip": "النقر لـ{action}"
+    },
+    "change_confirmation": {
+      "title": "تغيير نوع عنصر العمل؟",
+      "description": "قد يؤدي تغيير نوع عنصر العمل إلى فقدان قيم الخصائص المخصصة الخاصة بالنوع الحالي. لا يمكن التراجع عن ذلك.",
+      "button": {
+        "loading": "جارٍ التغيير",
+        "default": "تغيير النوع"
+      }
+    },
+    "empty_state": {
+      "enable": {
+        "title": "تفعيل أنواع عناصر العمل",
+        "description": "يمكنك تشكيل عناصر العمل لتناسب عملك بأنواع عناصر العمل: تخصيص الأيقونات والخلفيات والخصائص وضبطها لهذا المشروع.",
+        "primary_button": {
+          "text": "تفعيل"
+        },
+        "confirmation": {
+          "title": "بعد التفعيل، لا يمكن تعطيل أنواع عناصر العمل.",
+          "description": "سيصبح عنصر العمل الأساسي في Plane نوع عنصر العمل الافتراضي لهذا المشروع، وسيظهر بأيقونته وخلفيته فيه.",
+          "button": {
+            "default": "تفعيل",
+            "loading": "جارٍ الإعداد"
+          }
+        }
+      },
+      "get_pro": {
+        "title": "الحصول على Pro لتفعيل أنواع عناصر العمل.",
+        "description": "يمكنك تشكيل عناصر العمل لتناسب عملك بأنواع عناصر العمل: تخصيص الأيقونات والخلفيات والخصائص وضبطها لهذا المشروع.",
+        "primary_button": {
+          "text": "الحصول على Pro"
+        }
+      },
+      "upgrade": {
+        "title": "الترقية لتفعيل أنواع عناصر العمل.",
+        "description": "يمكنك تشكيل عناصر العمل لتناسب عملك بأنواع عناصر العمل: تخصيص الأيقونات والخلفيات والخصائص وضبطها لهذا المشروع.",
+        "primary_button": {
+          "text": "ترقية"
+        }
+      }
+    }
+  },
+  "work_item_type_hierarchy": {
+    "settings": {
+      "title": "التسلسل الهرمي",
+      "tab_label": "التسلسل الهرمي",
+      "description": "يمكنك إعداد مستويات هرمية لتنظيم عملك. يحدد كل مستوى علاقة أصل مع العنصر الذي فوقه مباشرة وعلاقة فرع مع العنصر الذي تحته مباشرة.",
+      "sidebar_label": "التسلسل الهرمي",
+      "enable_control": {
+        "title": "تفعيل التسلسل الهرمي",
+        "description": "إنشاء علاقات أصل وفرع بين أنواع عناصر العمل المختلفة.",
+        "tooltip": "لا يمكن تعطيل التسلسل الهرمي بعد تفعيله."
+      },
+      "workspace_work_item_types_disabled_banner": {
+        "content": "يلزم تعريف أنواع عناصر العمل أولًا لإنشاء تسلسل هرمي جديد.",
+        "cta": "إعدادات أنواع عناصر العمل"
+      }
+    },
+    "levels": {
+      "max_level_placeholder": "سحب النوع وإفلاته لإضافة مستوى هرمي جديد",
+      "empty_level_placeholder": "سحب نوع عنصر العمل وإفلاته في المستوى {level}",
+      "drag_tooltip": "السحب لتغيير المستوى",
+      "quick_actions": {
+        "set_as_default": {
+          "label": "تعيين كافتراضي",
+          "toast": {
+            "loading": "جارٍ التعيين كافتراضي…",
+            "success": {
+              "title": "تم",
+              "message": "تم تعيين المستوى الهرمي {level} كافتراضي."
+            },
+            "error": {
+              "title": "خطأ",
+              "message": "تعذّر تعيين المستوى الهرمي {level} كافتراضي. يمكنك المحاولة مرة أخرى."
+            }
+          }
+        }
+      },
+      "update_level_toast": {
+        "loading": "جارٍ نقل {workItemTypeName} إلى المستوى {level}…",
+        "success": {
+          "title": "تم",
+          "message": "تم نقل {workItemTypeName} إلى المستوى {level}."
+        }
+      }
+    },
+    "break_hierarchy_modal": {
+      "title": "خطأ في التحقق",
+      "content": {
+        "intro": "يحتوي نوع عنصر العمل {workItemTypeName} على:",
+        "parent_items": "{count, plural, zero {عناصر عمل أصلية} one {عنصر عمل أصل} two {عنصري عمل أصل} few {عناصر عمل أصلية} many {عنصر عمل أصل} other {عنصر عمل أصل}}",
+        "child_items": "{count, plural, zero {عناصر عمل فرعية} one {عنصر عمل فرعي} two {عنصري عمل فرعيين} few {عناصر عمل فرعية} many {عنصر عمل فرعي} other {عنصر عمل فرعي}}",
+        "parent_line_suffix_when_also_children": "، و",
+        "footer": "سيؤدي هذا التغيير إلى إزالة علاقات الأصل والفرع من عناصر العمل الحالية من نوع {workItemTypeName}."
+      },
+      "confirm_input": {
+        "label": "كتابة «Confirm» للمتابعة.",
+        "placeholder": "Confirm"
+      },
+      "error_toast": {
+        "title": "خطأ",
+        "message": "تعذّر كسر التسلسل الهرمي. يمكنك المحاولة مرة أخرى."
+      },
+      "confirm_button": {
+        "loading": "جارٍ التطبيق",
+        "default": "تطبيق وإلغاء الربط"
+      }
+    },
+    "work_item_modal": {
+      "invalid_work_item_type_create_toast": {
+        "title": "خطأ",
+        "message": "لا يمكن استخدام نوع عنصر العمل المحدد لإنشاء عنصر عمل جديد لأنه يخالف قواعد التسلسل الهرمي."
+      },
+      "invalid_work_item_type_update_toast": {
+        "title": "خطأ",
+        "message": "لا يمكن تحديث نوع عنصر العمل لأنه يخالف قواعد التسلسل الهرمي."
+      }
+    },
+    "work_item_type_modal": {
+      "level": "المستوى الهرمي",
+      "invalid_level_toast": {
+        "title": "خطأ",
+        "message": "لا يمكن تحديث نوع عنصر العمل لأنه يخالف قواعد التسلسل الهرمي."
+      }
+    }
+  }
+}

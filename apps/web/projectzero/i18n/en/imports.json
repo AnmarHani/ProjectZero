@@ -1,0 +1,120 @@
+{
+  "import": "Import",
+  "title": "Import work items into {project}",
+  "close": "Close",
+  "to_check": "Check rows",
+  "start": "{count, plural, =0 {Import work items} one {Import # work item} other {Import # work items}}",
+  "step": {
+    "file": "File",
+    "columns": "Columns",
+    "check": "Check",
+    "done": "Done"
+  },
+  "file": {
+    "choose": "Choose a file",
+    "about": "CSV or Excel (.xlsx), up to {size} MB, 5,000 rows and 100 columns. The first row holds the names of the columns. Dropping a file here works too.",
+    "too_large": "The file is larger than {size} MB.",
+    "other_kind": "This kind of file cannot be imported. Save the table as CSV or Excel (.xlsx)."
+  },
+  "recent": {
+    "title": "Your imports of the last 24 hours",
+    "open": "Open",
+    "open_file": "Open the import of {file}",
+    "not_loaded": "Your last imports could not be loaded."
+  },
+  "state": {
+    "draft": "Not imported,",
+    "queued": "Waiting to start,",
+    "running": "Running,",
+    "done": "{count, plural, one {# work item,} other {# work items,}}",
+    "undoing": "Being taken back,",
+    "undone": "Taken back,"
+  },
+  "reading": {
+    "sheet": "Sheet",
+    "separator": "Between the columns",
+    "encoding": "Encoding",
+    "encoding_about": "If letters look wrong below, choose another encoding.",
+    "separators": {
+      "comma": "Comma",
+      "semicolon": "Semicolon",
+      "tab": "Tab",
+      "bar": "Vertical bar"
+    },
+    "encodings": {
+      "utf-8": "Unicode (UTF-8)",
+      "utf-16": "Unicode (UTF-16)",
+      "windows-1256": "Arabic (Windows-1256)",
+      "windows-1252": "Western European (Windows-1252)"
+    }
+  },
+  "columns": {
+    "title": "What each column is",
+    "about": "Columns that are left out are not imported.",
+    "leave_out": "Leave out",
+    "fields": "Fields",
+    "custom_fields": "Custom fields",
+    "needed": "{label} (needed)",
+    "field_of": "Field for the column {column}",
+    "empty": "No values",
+    "order_of": "Order of the dates in {column}",
+    "order": "Day or month first?",
+    "order_needed": "The dates can be read in two ways.",
+    "orders": {
+      "dmy": "Day first (31/12/2026)",
+      "mdy": "Month first (12/31/2026)"
+    },
+    "no_title": "Choose the column that holds the titles."
+  },
+  "names": {
+    "title": "{count, plural, one {# name in {column} is not in the project} other {# names in {column} are not in the project}}",
+    "people": "People are found by their email address. Nobody is invited by an import.",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "choose": "Choose what it means",
+    "means": "What {name} means",
+    "leave_empty": "Leave the field empty",
+    "new": {
+      "state": "New status in {group}",
+      "labels": "New label",
+      "option": "New option"
+    },
+    "make_all": "Make all of them",
+    "leave_all_empty": "Leave all empty"
+  },
+  "check": {
+    "ready": "{ready} of {all, plural, one {# row} other {# rows}} can be imported.",
+    "preview": "{count, plural, one {The first row as it will look} other {The first # rows as they will look}}",
+    "wrong": "(has a problem)",
+    "leave_out": "{count, plural, one {Leave out # row with problems} other {Leave out # rows with problems}}",
+    "leave_out_about": "Go back to correct the columns, or import only the other rows.",
+    "automations": "Run automations for these work items",
+    "automations_about": "Without this, automations stay still for what the file brings in."
+  },
+  "problems": {
+    "title": "{count, plural, one {# thing to look at} other {# things to look at}}",
+    "download": "Download problems",
+    "row": "Row",
+    "column": "Column",
+    "value": "In the file",
+    "problem": "Problem",
+    "warning": "Only a note: {message}",
+    "more": "The first {shown} of {count} are shown. The download holds all of them."
+  },
+  "run": {
+    "not_loaded": "The import could not be loaded.",
+    "running": "Importing",
+    "undoing": "Taking the import back",
+    "progress": "{done} of {total} rows.",
+    "may_close": "You can close this window. A notice tells you when it has finished.",
+    "done": "{count, plural, =0 {No work items were made.} one {# work item was made.} other {# work items were made.}}",
+    "without": "{count, plural, one {# row was not imported.} other {# rows were not imported.}}",
+    "undone": "{count, plural, =0 {No work items were deleted.} one {# work item was deleted.} other {# work items were deleted.}}",
+    "kept": "{count, plural, one {# work item stayed, because it was changed since or other work needs it} other {# work items stayed, because they were changed since or other work needs them}}"
+  },
+  "undo": {
+    "action": "Take back",
+    "until": "Possible until {time}.",
+    "title": "Take this import back?",
+    "about": "{count, plural, one {The work item it made is deleted, unless somebody changed it since.} other {The # work items it made are deleted, except those that somebody changed since.}} New labels, statuses and options stay."
+  }
+}

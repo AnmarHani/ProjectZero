@@ -1,0 +1,13 @@
+{
+  "description": "Choose what you hear about, and where.",
+  "in_app": "In the app",
+  "email": "Email",
+  "none": "No notices about requests.",
+  "not_saved": "The change was not saved",
+  "could_not_load": "Your choices could not be loaded",
+  "places": "Where notices arrive",
+  "about_email": "Switch off what you do not want in your mailbox. It stays in your inbox here.",
+  "about_in_app": "Mentions and changes to work items you follow are always in your inbox.",
+  "required": "Required by your organization",
+  "always_in_app": "Always on, because it waits for you"
+}

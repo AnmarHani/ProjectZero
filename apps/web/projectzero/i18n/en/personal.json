@@ -1,0 +1,76 @@
+{
+  "private_tab": "Personal",
+  "tab": "Personal tasks",
+  "only_you": "Only you can see your personal tasks. Managers and org admins cannot.",
+  "groups": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "next_7_days": "Next 7 days",
+    "later": "Later",
+    "no_date": "No date",
+    "done": "Done",
+    "all": "All personal tasks"
+  },
+  "show_done": "Show done tasks",
+  "add": "Add personal task",
+  "title": "Task title",
+  "press_enter": "Press Enter to add it and type the next one",
+  "mark_done": "Mark “{title}” as done",
+  "more": "More actions for “{title}”",
+  "checklist": "Checklist",
+  "checklist_progress": "{done} of {total} checklist items done",
+  "checklist_entry": "Checklist item",
+  "add_entry": "Add a checklist item",
+  "remove_entry": "Remove “{title}”",
+  "notes": "Notes",
+  "empty": {
+    "title": "Nothing here yet",
+    "text": "Add a task only you can see."
+  },
+  "delete": {
+    "title": "Delete personal task",
+    "text": "“{title}” will be deleted. It cannot be undone."
+  },
+  "could_not_load": "Your personal tasks could not be loaded",
+  "not_saved": "The change was not saved",
+  "try_again": "Check your connection and try again.",
+  "new": "New personal task",
+  "reminder": {
+    "title": "Reminder",
+    "none": "No reminder",
+    "time": "Time of the reminder",
+    "at": "Reminder on {date}, {time}"
+  },
+  "repeat": {
+    "title": "Repeat",
+    "never": "Does not repeat",
+    "day": "Daily",
+    "week": "Weekly",
+    "month": "Monthly",
+    "year": "Yearly",
+    "interval": "Every",
+    "less": "Less often",
+    "more": "More often",
+    "days": "Days of the week",
+    "hint": "When you finish it, the next one is added to your list.",
+    "every_day": "{n, plural, one {Every day} other {Every # days}}",
+    "every_week": "{n, plural, one {Every week} other {Every # weeks}}",
+    "every_month": "{n, plural, one {Every month} other {Every # months}}",
+    "every_year": "{n, plural, one {Every year} other {Every # years}}",
+    "on": "{often} on {days}",
+    "unit_day": "{n, plural, one {day} other {days}}",
+    "unit_week": "{n, plural, one {week} other {weeks}}",
+    "unit_month": "{n, plural, one {month} other {months}}",
+    "unit_year": "{n, plural, one {year} other {years}}"
+  },
+  "move": {
+    "title": "Move to a project",
+    "choose": "Choose a project",
+    "who": "Everyone in {project} will see this task",
+    "who_members": "Everyone in the project will see this task",
+    "for_good": "This includes its notes and checklist. It cannot be made personal again.",
+    "for_good_schedule": "This includes its notes and checklist. The reminder and the repeat are left behind. It cannot be made personal again.",
+    "action": "Move",
+    "moved": "“{title}” is now in {project}"
+  }
+}

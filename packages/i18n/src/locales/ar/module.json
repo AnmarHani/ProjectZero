@@ -1,0 +1,14 @@
+{
+  "module": {
+    "label": "{count, plural, zero {وحدات} one {وحدة} two {وحدتان} few {وحدات} many {وحدات} other {وحدات}}",
+    "no_module": "بلا وحدة",
+    "select": "إضافة وحدات",
+    "details_drawer": {
+      "progress": {
+        "done": "تم إنجاز {completed} من {scope, plural, zero {لا شيء} one {عنصر عمل واحد} two {عنصري عمل} few {# عناصر عمل} many {# عنصر عمل} other {# عنصر عمل}}",
+        "points_done": "تم إنجاز {completed} من {scope, plural, zero {لا شيء} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}}",
+        "empty": "لتتبع التقدم، يمكنك إضافة عناصر عمل إلى الوحدة."
+      }
+    }
+  }
+}

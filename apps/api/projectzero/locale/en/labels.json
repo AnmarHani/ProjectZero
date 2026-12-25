@@ -1,0 +1,5 @@
+{
+  "label_comes_from_above": "Change this label in the organization or department that shares it.",
+  "label_in_use": "This label is on work items. Confirm to remove it from them and delete it.",
+  "duplicate_label": "A label already has this name. Choose another name."
+}

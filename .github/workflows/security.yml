@@ -1,0 +1,48 @@
+name: Security
+
+# Looks for secrets that were committed by mistake and for libraries with known faults. Once a week as well, because new
+# faults become known without a change here. GitHub writes an email when it fails.
+on:
+  push:
+    branches: [main, "try/**"]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: No secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Also what was deleted later: it can still be read in an older commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - run: >
+          docker run --rm --network none -v "$PWD:/repo:ro" --user "$(id -u)"
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --no-banner --verbose
+
+  libraries:
+    name: No library with a known fault
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: >
+          docker run --rm -v "$PWD:/repo:ro"
+          ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
+          scan source --config /repo/osv-scanner.toml
+          --lockfile /repo/pnpm-lock.yaml --lockfile /repo/apps/api/uv.lock

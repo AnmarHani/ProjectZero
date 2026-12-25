@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from projectzero.core.routing import pz_path
+from projectzero.org.views.audience_options import AudienceOptionsView
+
+pz_urlpatterns = [pz_path("audience-options/", AudienceOptionsView.as_view(), "audience-options")]

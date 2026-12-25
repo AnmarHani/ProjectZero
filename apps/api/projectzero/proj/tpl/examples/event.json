@@ -1,0 +1,506 @@
+{
+  "kind": "project",
+  "name": {
+    "en": "Event",
+    "ar": "فعالية"
+  },
+  "description": {
+    "en": "Organizing an event, with every step counted back from the day of the event.",
+    "ar": "تنظيم فعالية، مع حساب كل خطوة رجوعًا من يوم الفعالية."
+  },
+  "payload": {
+    "format": 1,
+    "kind": "project",
+    "variables": [
+      {
+        "key": "event_name",
+        "type": "text",
+        "name": {
+          "en": "Event name",
+          "ar": "اسم الفعالية"
+        },
+        "required": true,
+        "default": null
+      },
+      {
+        "key": "event_date",
+        "type": "date",
+        "name": {
+          "en": "Event date",
+          "ar": "تاريخ الفعالية"
+        },
+        "required": true,
+        "default": {
+          "rule": "TODAY + 3 months"
+        }
+      },
+      {
+        "key": "city",
+        "type": "text",
+        "name": {
+          "en": "City",
+          "ar": "المدينة"
+        },
+        "required": true,
+        "default": null
+      },
+      {
+        "key": "guests",
+        "type": "number",
+        "name": {
+          "en": "Guests",
+          "ar": "عدد الضيوف"
+        },
+        "required": true,
+        "default": 100
+      },
+      {
+        "key": "budget",
+        "type": "money",
+        "currency": "SAR",
+        "name": {
+          "en": "Budget",
+          "ar": "الميزانية"
+        },
+        "required": false,
+        "default": null
+      }
+    ],
+    "items": [
+      {
+        "n": 1,
+        "parent": null,
+        "title": {
+          "en": "Set the goals of {{event_name}}",
+          "ar": "تحديد أهداف {{event_name}}"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 12 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 2,
+        "parent": null,
+        "title": {
+          "en": "Form the organizing team",
+          "ar": "تشكيل فريق التنظيم"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 11 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 3,
+        "parent": null,
+        "title": {
+          "en": "Agree on how to spend the budget of {{budget}}",
+          "ar": "الاتفاق على أوجه صرف الميزانية البالغة {{budget}}"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 11 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 4,
+        "parent": null,
+        "title": {
+          "en": "Agree on the program and the format",
+          "ar": "الاتفاق على البرنامج وشكل الفعالية"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 10 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 5,
+        "parent": null,
+        "title": {
+          "en": "Make the plan and the timeline",
+          "ar": "إعداد الخطة والجدول الزمني"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 10 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 6,
+        "parent": null,
+        "title": {
+          "en": "List the risks and what to do about each",
+          "ar": "حصر المخاطر وطريقة التعامل مع كل منها"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 9 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 7,
+        "parent": null,
+        "title": {
+          "en": "Get the plan approved",
+          "ar": "اعتماد الخطة"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 8 weeks",
+        "modules": [1]
+      },
+      {
+        "n": 8,
+        "parent": null,
+        "title": {
+          "en": "Shortlist venues in {{city}} for {{guests}} guests",
+          "ar": "اختيار قائمة قصيرة من المواقع في {{city}} تتسع لـ {{guests}} ضيف"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 10 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 9,
+        "parent": null,
+        "title": {
+          "en": "Visit the venues on the shortlist",
+          "ar": "زيارة المواقع المختارة"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 9 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 10,
+        "parent": null,
+        "title": {
+          "en": "Book the venue",
+          "ar": "حجز الموقع"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 8 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 11,
+        "parent": null,
+        "title": {
+          "en": "Choose the caterer",
+          "ar": "اختيار مزوّد الضيافة"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 7 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 12,
+        "parent": null,
+        "title": {
+          "en": "Book the sound, lighting and screens",
+          "ar": "حجز الصوتيات والإضاءة والشاشات"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 6 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 13,
+        "parent": null,
+        "title": {
+          "en": "Arrange the photography and video",
+          "ar": "ترتيب التصوير الفوتوغرافي والمرئي"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 5 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 14,
+        "parent": null,
+        "title": {
+          "en": "Order the printed material and signs",
+          "ar": "طلب المطبوعات واللوحات الإرشادية"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 3 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 15,
+        "parent": null,
+        "title": {
+          "en": "Arrange the transport and parking",
+          "ar": "ترتيب النقل ومواقف السيارات"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 3 weeks",
+        "modules": [2]
+      },
+      {
+        "n": 16,
+        "parent": null,
+        "title": {
+          "en": "Confirm the final numbers with every supplier",
+          "ar": "تأكيد الأعداد النهائية مع كل مزوّد"
+        },
+        "priority": "high",
+        "due": "ONWORKDAY({{event_date}} - 1 week, \"previous\")",
+        "modules": [2]
+      },
+      {
+        "n": 17,
+        "parent": null,
+        "title": {
+          "en": "Make the guest list",
+          "ar": "إعداد قائمة الضيوف"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 8 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 18,
+        "parent": null,
+        "title": {
+          "en": "Confirm the speakers",
+          "ar": "تأكيد المتحدثين"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 7 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 19,
+        "parent": null,
+        "title": {
+          "en": "Tell guests to save the date",
+          "ar": "إبلاغ الضيوف بحفظ الموعد"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 7 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 20,
+        "parent": null,
+        "title": {
+          "en": "Send the invitations",
+          "ar": "إرسال الدعوات"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 6 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 21,
+        "parent": null,
+        "title": {
+          "en": "Open the registration",
+          "ar": "فتح باب التسجيل"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 6 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 22,
+        "parent": null,
+        "title": {
+          "en": "Announce {{event_name}}",
+          "ar": "الإعلان عن {{event_name}}"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 5 weeks",
+        "modules": [3]
+      },
+      {
+        "n": 23,
+        "parent": null,
+        "title": {
+          "en": "Remind the registered guests",
+          "ar": "تذكير الضيوف المسجلين"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 1 week",
+        "modules": [3]
+      },
+      {
+        "n": 24,
+        "parent": null,
+        "title": {
+          "en": "Send the final details to guests and speakers",
+          "ar": "إرسال التفاصيل النهائية إلى الضيوف والمتحدثين"
+        },
+        "priority": "medium",
+        "due": "ONWORKDAY({{event_date}} - 2 days, \"previous\")",
+        "modules": [3]
+      },
+      {
+        "n": 25,
+        "parent": null,
+        "title": {
+          "en": "Rehearse the program",
+          "ar": "إجراء بروفة البرنامج"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} - 1 day",
+        "modules": [4]
+      },
+      {
+        "n": 26,
+        "parent": null,
+        "title": {
+          "en": "Set up the venue",
+          "ar": "تجهيز الموقع"
+        },
+        "priority": "high",
+        "due": "{{event_date}} - 1 day",
+        "modules": [4]
+      },
+      {
+        "n": 27,
+        "parent": null,
+        "title": {
+          "en": "Run {{event_name}}",
+          "ar": "إقامة {{event_name}}"
+        },
+        "priority": "urgent",
+        "start": "{{event_date}}",
+        "due": "{{event_date}}",
+        "modules": [4]
+      },
+      {
+        "n": 28,
+        "parent": null,
+        "title": {
+          "en": "Thank the guests, speakers and sponsors",
+          "ar": "شكر الضيوف والمتحدثين والرعاة"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} + 2 working days",
+        "modules": [4]
+      },
+      {
+        "n": 29,
+        "parent": null,
+        "title": {
+          "en": "Pay the suppliers",
+          "ar": "سداد مستحقات المزوّدين"
+        },
+        "priority": "high",
+        "due": "{{event_date}} + 2 weeks",
+        "modules": [4]
+      },
+      {
+        "n": 30,
+        "parent": null,
+        "title": {
+          "en": "Write the report on {{event_name}}",
+          "ar": "كتابة تقرير {{event_name}}"
+        },
+        "priority": "medium",
+        "due": "{{event_date}} + 2 weeks",
+        "modules": [4]
+      }
+    ],
+    "links": [
+      {
+        "from": 7,
+        "to": 10,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 10,
+        "to": 20,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "type": "FS",
+        "lag_days": 0
+      },
+      {
+        "from": 26,
+        "to": 27,
+        "type": "FS",
+        "lag_days": 0
+      }
+    ],
+    "cycles": [],
+    "modules": [
+      {
+        "n": 1,
+        "name": {
+          "en": "Planning",
+          "ar": "التخطيط"
+        },
+        "description": null,
+        "start": "{{event_date}} - 12 weeks",
+        "due": "{{event_date}} - 8 weeks",
+        "status": "planned",
+        "lead": {
+          "role": "creator"
+        }
+      },
+      {
+        "n": 2,
+        "name": {
+          "en": "Venue and suppliers",
+          "ar": "الموقع والمزوّدون"
+        },
+        "description": null,
+        "start": "{{event_date}} - 10 weeks",
+        "due": "{{event_date}} - 1 week",
+        "status": "planned",
+        "lead": null
+      },
+      {
+        "n": 3,
+        "name": {
+          "en": "Guests and invitations",
+          "ar": "الضيوف والدعوات"
+        },
+        "description": null,
+        "start": "{{event_date}} - 8 weeks",
+        "due": "{{event_date}} - 2 days",
+        "status": "planned",
+        "lead": null
+      },
+      {
+        "n": 4,
+        "name": {
+          "en": "The day and after",
+          "ar": "يوم الفعالية وما بعده"
+        },
+        "description": null,
+        "start": "{{event_date}} - 1 week",
+        "due": "{{event_date}} + 2 weeks",
+        "status": "planned",
+        "lead": null
+      }
+    ],
+    "project": {
+      "name": "{{event_name}}",
+      "description": {
+        "en": "{{event_name}} in {{city}} on {{event_date}}, for {{guests}} guests. Budget: {{budget}}.",
+        "ar": "{{event_name}} في {{city}} بتاريخ {{event_date}}، لعدد {{guests}} ضيف. الميزانية: {{budget}}."
+      },
+      "lead": {
+        "role": "creator"
+      },
+      "kind": "project",
+      "status_set": null,
+      "features": {
+        "cycles": false,
+        "modules": true,
+        "views": true,
+        "pages": true,
+        "intake": false,
+        "time_tracking": false
+      },
+      "states": [],
+      "labels": [],
+      "views": [],
+      "dashboards": []
+    }
+  }
+}

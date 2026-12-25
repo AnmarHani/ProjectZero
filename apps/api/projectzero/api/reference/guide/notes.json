@@ -1,0 +1,1174 @@
+{
+ "GET projects": {
+  "en": "Archived projects are in the list too, with `archived_at` set. `member_role` is 20 for a manager, 15 for an editor and 5 for a reader.",
+  "ar": "المشاريع المؤرشفة موجودة في القائمة أيضًا، وفيها `archived_at`. ومعنى `member_role`: ‏20 مدير، و15 محرّر، و5 قارئ."
+ },
+ "GET projects/details": {
+  "en": "Archived projects are in the list too, with `archived_at` set. `member_role` is 20 for a manager, 15 for an editor and 5 for a reader.",
+  "ar": "المشاريع المؤرشفة موجودة في القائمة أيضًا، وفيها `archived_at`. ومعنى `member_role`: ‏20 مدير، و15 محرّر، و5 قارئ."
+ },
+ "GET projects/{project_id}": {
+  "en": "An archived project answers `404` here, although the list shows it.",
+  "ar": "إجابة المشروع المؤرشف هنا `404`، مع أنه يظهر في القائمة."
+ },
+ "POST projects": {
+  "en": "Without `department` it stands outside the departments. `kind` is `project` or `list`, and a list has no cycles and modules. The `project_lead` becomes a manager too.",
+  "ar": "من دون `department` يكون المشروع خارج الأقسام. وقيمة `kind` هي `project` أو `list`، والقائمة ليست فيها دورات ولا وحدات. ويصبح `project_lead` مديرًا أيضًا."
+ },
+ "PATCH projects/{project_id}": {
+  "en": "`inbox_view: true` turns the intake on, and `estimate` chooses the estimate scale. An archived project cannot be changed.",
+  "ar": "`inbox_view: true` يشغّل الاستقبال، و`estimate` يحدد مقياس التقدير. ولا يمكن تعديل مشروع مؤرشف."
+ },
+ "GET project-identifiers": {
+  "en": "`exists` is a number, and 0 means that the identifier is free.",
+  "ar": "`exists` رقم، و0 يعني أن المعرّف متاح."
+ },
+ "GET project-stats": {
+  "en": "`completed_issues` counts cancelled work items too.",
+  "ar": "`completed_issues` يشمل عناصر العمل الملغاة أيضًا."
+ },
+ "GET tree": {
+  "en": "What belongs to no department stands in `projects`, folders too. Archived projects are left out, and types of requests come only with a token for the area `requests` that is not limited to places.",
+  "ar": "ما لا ينتمي إلى قسم موجود في `projects`، ومنه المجلدات. المشاريع المؤرشفة غير موجودة، ولا تظهر أنواع الطلبات إلا مع رمز لمجال `requests` غير محدود بأماكن."
+ },
+ "POST folders": {
+  "en": "Send `{\"name\": {\"en\": \"...\", \"ar\": \"...\"}}`; one language is enough. A name that is taken beside it answers `409` with `name_taken`.",
+  "ar": "يُرسل `{\"name\": {\"en\": \"...\", \"ar\": \"...\"}}`، وتكفي لغة واحدة. إذا كان الاسم مستخدمًا بجانبه فالإجابة `409` مع `name_taken`."
+ },
+ "POST departments/{department_id}/folders": {
+  "en": "Send `{\"name\": {\"en\": \"...\", \"ar\": \"...\"}}`; one language is enough. A name that is taken beside it answers `409` with `name_taken`.",
+  "ar": "يُرسل `{\"name\": {\"en\": \"...\", \"ar\": \"...\"}}`، وتكفي لغة واحدة. إذا كان الاسم مستخدمًا بجانبه فالإجابة `409` مع `name_taken`."
+ },
+ "PATCH folders/{folder_id}": {
+  "en": "Send both languages in `name`: one that is left out becomes empty.",
+  "ar": "يلزم إرسال اللغتين في `name`: اللغة المتروكة تصبح فارغة."
+ },
+ "DELETE folders/{folder_id}": {
+  "en": "Only an empty folder can be deleted, otherwise the answer is `409` with `folder_not_empty`. It may hold things that you cannot see.",
+  "ar": "لا يمكن حذف إلا مجلد فارغ، وإلا فالإجابة `409` مع `folder_not_empty`. وقد يكون فيه ما لا يظهر لك."
+ },
+ "PUT projects/{project_id}/kind": {
+  "en": "`kind` is `project` or `list`. A project with cycles or modules, archived ones too, cannot become a list: `409` with `has_cycles_or_modules`.",
+  "ar": "قيمة `kind` هي `project` أو `list`. المشروع الذي فيه دورات أو وحدات، ولو مؤرشفة، لا يصبح قائمة: `409` مع `has_cycles_or_modules`."
+ },
+ "PUT projects/{project_id}/health": {
+  "en": "`status` is `on_track`, `at_risk` or `late`, with a `reason` of up to 500 letters. `null` takes it back, so that the suggested status counts again.",
+  "ar": "قيمة `status` هي `on_track` أو `at_risk` أو `late`، مع سبب في `reason` لا يزيد على 500 حرف. و`null` يلغيها، فتعود الحالة المقترحة."
+ },
+ "GET projects/overview": {
+  "en": "Lists and archived projects are not in it. `money` comes only with a token for the area `time`, and `clients` only with the area `clients`. Cancelled work items count neither in `done` nor in `total`. Your saved views stand in `views`.",
+  "ar": "القوائم والمشاريع المؤرشفة غير موجودة هنا. لا يظهر `money` إلا مع رمز لمجال `time`، ولا `clients` إلا مع مجال `clients`. عناصر العمل الملغاة لا تُحسب في `done` ولا في `total`. وطرق العرض المحفوظة لك في `views`."
+ },
+ "POST projects/overview/export": {
+  "en": "`projects` holds the IDs in the order of the rows, up to 5,000. `format` is `xlsx` (when left out) or `csv`. The answer is the file itself.",
+  "ar": "في `projects` المعرّفات بترتيب الصفوف، حتى 5,000. وقيمة `format` هي `xlsx` (عند تركها) أو `csv`. والإجابة هي الملف نفسه."
+ },
+ "POST projects/overview/views": {
+  "en": "`query` is what stands after the `?` in the address of the page, for example `health=late,at_risk&sort=-ends`. Up to 30 views, each with its own name.",
+  "ar": "`query` هو ما يأتي بعد `?` في عنوان الصفحة، مثل `health=late,at_risk&sort=-ends`. الحد 30 طريقة عرض، لكل منها اسم مختلف."
+ },
+ "GET projects/{project_id}/members": {
+  "en": "`role` is 20 for a manager, 15 for an editor and 5 for a reader. Service accounts are not in the list.",
+  "ar": "معنى `role`: ‏20 مدير، و15 محرّر، و5 قارئ. حسابات الخدمة غير موجودة في القائمة."
+ },
+ "GET projects/{project_id}/members/me": {
+  "en": "`role` is 20 for a manager, 15 for an editor and 5 for a reader.",
+  "ar": "معنى `role`: ‏20 مدير، و15 محرّر، و5 قارئ."
+ },
+ "GET projects/{project_id}/members/{membership_id}": {
+  "en": "`role` is 20 for a manager, 15 for an editor and 5 for a reader.",
+  "ar": "معنى `role`: ‏20 مدير، و15 محرّر، و5 قارئ."
+ },
+ "GET views": {
+  "en": "`project_id` is null for a view of the whole organization.",
+  "ar": "قيمة `project_id` هي `null` لطريقة عرض في المؤسسة كلها."
+ },
+ "POST organization-views": {
+  "en": "A new view is private. `pz: {\"sharing\": \"everyone\"}` shares it, or `pz: {\"sharing\": \"audience\", \"audience\": [...]}` with chosen people, teams and departments.",
+  "ar": "طريقة العرض الجديدة خاصة. تتم مشاركتها بإرسال `pz: {\"sharing\": \"everyone\"}`، أو `pz: {\"sharing\": \"audience\", \"audience\": [...]}` مع أشخاص وفرق وأقسام محددة."
+ },
+ "POST projects/{project_id}/views": {
+  "en": "A new view is private. `pz: {\"sharing\": \"everyone\"}` shares it, or `pz: {\"sharing\": \"audience\", \"audience\": [...]}` with chosen people, teams and departments.",
+  "ar": "طريقة العرض الجديدة خاصة. تتم مشاركتها بإرسال `pz: {\"sharing\": \"everyone\"}`، أو `pz: {\"sharing\": \"audience\", \"audience\": [...]}` مع أشخاص وفرق وأقسام محددة."
+ },
+ "PATCH organization-views/{view_id}": {
+  "en": "Only the owner can change whom it is shared with. A locked view cannot be changed.",
+  "ar": "لا يغيّر المشاركة إلا المالك. ولا يمكن تعديل طريقة عرض مقفلة."
+ },
+ "PATCH projects/{project_id}/views/{view_id}": {
+  "en": "Only the owner can change whom it is shared with. A locked view cannot be changed.",
+  "ar": "لا يغيّر المشاركة إلا المالك. ولا يمكن تعديل طريقة عرض مقفلة."
+ },
+ "PUT organization-views/{view_id}": {
+  "en": "Only `name` is required. What is left out stays as it is.",
+  "ar": "الحقل `name` وحده مطلوب. وما يُترك يبقى كما هو."
+ },
+ "PUT projects/{project_id}/views/{view_id}": {
+  "en": "Only `name` is required. What is left out stays as it is.",
+  "ar": "الحقل `name` وحده مطلوب. وما يُترك يبقى كما هو."
+ },
+ "GET states": {
+  "en": "`group` can also be `blocked`, for work that has started and is stuck.",
+  "ar": "قد تكون `group` أيضًا `blocked`، لعمل بدأ وتعطّل."
+ },
+ "GET projects/{project_id}/states": {
+  "en": "`group` can also be `blocked`, for work that has started and is stuck.",
+  "ar": "قد تكون `group` أيضًا `blocked`، لعمل بدأ وتعطّل."
+ },
+ "POST projects/{project_id}/states": {
+  "en": "Projects usually share a set of statuses. If you may change the set, the change reaches every project that uses it, otherwise the answer is `409` with `statuses_come_from_a_set`.",
+  "ar": "تشترك المشاريع عادةً في مجموعة حالات. إذا كان لك تعديل المجموعة وصل التغيير إلى كل مشروع يستخدمها، وإلا فالإجابة `409` مع `statuses_come_from_a_set`."
+ },
+ "PATCH projects/{project_id}/states/{state_id}": {
+  "en": "Projects usually share a set of statuses. If you may change the set, the change reaches every project that uses it, otherwise the answer is `409` with `statuses_come_from_a_set`.",
+  "ar": "تشترك المشاريع عادةً في مجموعة حالات. إذا كان لك تعديل المجموعة وصل التغيير إلى كل مشروع يستخدمها، وإلا فالإجابة `409` مع `statuses_come_from_a_set`."
+ },
+ "DELETE projects/{project_id}/states/{state_id}": {
+  "en": "`409` with `status_in_use` comes also when a work item of another project with the same set has it. The last state of the groups `unstarted` and `completed` cannot be deleted.",
+  "ar": "تكون الإجابة `409` مع `status_in_use` أيضًا إذا كانت الحالة لعنصر عمل في مشروع آخر له المجموعة نفسها. ولا يمكن حذف آخر حالة في المجموعتين `unstarted` و`completed`."
+ },
+ "GET status-sets": {
+  "en": "The IDs of statuses here are not the `state_id` of work items: each project has its own, see `GET /projects/{project_id}/states`.",
+  "ar": "معرّفات الحالات هنا ليست `state_id` لعناصر العمل: لكل مشروع معرّفاته في `GET /projects/{project_id}/states`."
+ },
+ "GET projects/{project_id}/status-set/preview": {
+  "en": "The answer has the `token` and the `map` for the change. Where `to` is null, choose the new status.",
+  "ar": "في الإجابة `token` و`map` لإجراء التغيير. وحيث تكون `to` هي `null` يلزم اختيار الحالة الجديدة."
+ },
+ "PUT projects/{project_id}/status-set": {
+  "en": "Send `set`, the `token` of the preview and a `map` from every old status ID to a new one. `409` with `preview_changed` brings a new preview. Afterwards all states of the project have new IDs.",
+  "ar": "يُرسل `set` و`token` من المعاينة و`map` من كل معرّف قديم إلى جديد. ومع `409` و`preview_changed` تأتي معاينة جديدة. وبعد ذلك تصبح لكل حالات المشروع معرّفات جديدة."
+ },
+ "PATCH status-sets/{set_id}": {
+  "en": "`name` replaces both names: send `en` and `ar`. The change reaches every project that uses the set.",
+  "ar": "`name` يستبدل الاسمين معًا: يلزم إرسال `en` و`ar`. ويصل التغيير إلى كل مشروع يستخدم المجموعة."
+ },
+ "PATCH status-sets/{set_id}/statuses/{status_id}": {
+  "en": "`name` replaces both names: send `en` and `ar`. The change reaches every project that uses the set.",
+  "ar": "`name` يستبدل الاسمين معًا: يلزم إرسال `en` و`ar`. ويصل التغيير إلى كل مشروع يستخدم المجموعة."
+ },
+ "POST status-sets": {
+  "en": "`place` is `{\"organization\": true}` or `{\"department\": \"<ID>\"}`. The set begins with one status for each group, or with those of `copy_of`.",
+  "ar": "قيمة `place` هي `{\"organization\": true}` أو `{\"department\": \"<ID>\"}`. تبدأ المجموعة بحالة واحدة لكل `group`، أو بحالات `copy_of`."
+ },
+ "DELETE status-sets/{set_id}": {
+  "en": "A set that is the standard of its place cannot be deleted.",
+  "ar": "لا يمكن حذف المجموعة المعتمدة في مكانها."
+ },
+ "PUT status-sets/{set_id}/order": {
+  "en": "`statuses` needs the IDs of all statuses of the set.",
+  "ar": "يلزم أن تكون في `statuses` معرّفات كل حالات المجموعة."
+ },
+ "DELETE status-sets/{set_id}/statuses/{status_id}": {
+  "en": "If work items have the status, the answer is `409` with `status_in_use` and their number in `items`. Call again with `move_to`. The last status of the groups `unstarted` and `completed` cannot be deleted.",
+  "ar": "إذا كانت الحالة لعناصر عمل فالإجابة `409` مع `status_in_use` وعددها في `items`، ثم يُعاد الاستدعاء مع `move_to`. ولا يمكن حذف آخر حالة في المجموعتين `unstarted` و`completed`."
+ },
+ "GET projects/{project_id}/labels": {
+  "en": "`from` is set for labels that come from the organization or a department. Such a label cannot be changed or deleted here: `409` with `label_comes_from_above`.",
+  "ar": "تظهر `from` في الوسوم القادمة من المؤسسة أو من قسم. ولا يمكن تعديل وسم منها أو حذفه هنا: `409` مع `label_comes_from_above`."
+ },
+ "GET labels": {
+  "en": "These IDs do not work in `label_ids`: every project has its own copy, see `GET /projects/{project_id}/labels`.",
+  "ar": "هذه المعرّفات لا تصلح في `label_ids`: لكل مشروع نسخته في `GET /projects/{project_id}/labels`."
+ },
+ "POST labels": {
+  "en": "`place` is `{\"organization\": true}` or `{\"department\": \"<ID>\"}`. Every project there gets the label.",
+  "ar": "قيمة `place` هي `{\"organization\": true}` أو `{\"department\": \"<ID>\"}`. ويحصل كل مشروع هناك على الوسم."
+ },
+ "PATCH labels/{label_id}": {
+  "en": "`name` replaces both names: send `en` and `ar`. The change reaches every project that has the label.",
+  "ar": "`name` يستبدل الاسمين معًا: يلزم إرسال `en` و`ar`. ويصل التغيير إلى كل مشروع فيه الوسم."
+ },
+ "DELETE labels/{label_id}": {
+  "en": "A label that is in use answers `409` with `label_in_use`. With `force=1` it is taken off the work items too.",
+  "ar": "إذا كان الوسم مستخدمًا فالإجابة `409` مع `label_in_use`. ومع `force=1` يُزال عن عناصر العمل أيضًا."
+ },
+ "GET projects/{project_id}/task-types": {
+  "en": "Types that were switched off are in it with `is_active: false`. The plain “Task” is not in it: such work items have the type null.",
+  "ar": "الأنواع الموقوفة موجودة أيضًا مع `is_active: false`. أما «مهمة» العادية فغير موجودة: نوع هذه العناصر `null`."
+ },
+ "POST projects/{project_id}/task-types": {
+  "en": "`name_en`, `name_ar` and `is_milestone` have to be sent, and one of the names may be empty text. `color` looks like `#3366FF`.",
+  "ar": "يلزم إرسال `name_en` و`name_ar` و`is_milestone`، ويمكن أن يكون أحد الاسمين نصًا فارغًا. ويكون `color` مثل `#3366FF`."
+ },
+ "PUT projects/{project_id}/task-types": {
+  "en": "`order` holds the IDs of all types of the project, also of those that are switched off. Otherwise the answer is `409` with `order_changed`.",
+  "ar": "في `order` معرّفات كل أنواع المشروع، ومنها الموقوفة. وإلا فالإجابة `409` مع `order_changed`."
+ },
+ "PUT projects/{project_id}/task-types/{task_type_id}": {
+  "en": "Always send `name_en`, `name_ar` and `is_milestone`. `color` and `is_active` stay when left out. A type is not deleted but switched off with `is_active: false`.",
+  "ar": "يلزم دائمًا إرسال `name_en` و`name_ar` و`is_milestone`. ويبقى `color` و`is_active` عند تركهما. لا يُحذف النوع بل يوقف مع `is_active: false`."
+ },
+ "PUT projects/{project_id}/work-items/{work_item_id}/task-type": {
+  "en": "`type_id: null` is the plain task. A type that is switched off cannot be given, and a meeting has no type.",
+  "ar": "`type_id: null` هي المهمة العادية. لا يمكن إعطاء نوع موقوف، وليس للاجتماع نوع."
+ },
+ "GET fields": {
+  "en": "A project also shows the fields of the organization. A department needs a token for the area `requests` too. Options with `archived: true` cannot be chosen any more.",
+  "ar": "يعرض المشروع حقول المؤسسة أيضًا. ويلزم للقسم رمز لمجال `requests` كذلك. والخيارات التي فيها `archived: true` لم يعد اختيارها ممكنًا."
+ },
+ "POST fields": {
+  "en": "The place stands in `scope`, for example `{\"project\": \"<ID>\"}` or `{\"organization\": true}`. `name`, `help` and the `label` of an option need `en` and `ar`, one of which may be empty.",
+  "ar": "المكان في `scope`، مثل `{\"project\": \"<ID>\"}` أو `{\"organization\": true}`. ويلزم في `name` و`help` و`label` لكل خيار `en` و`ar`، ويمكن أن يكون أحدهما فارغًا."
+ },
+ "PATCH fields/{field_id}": {
+  "en": "`options` replaces the whole list: send the `id` of each one that stays. One that is left out goes to the archive and cannot come back.",
+  "ar": "`options` يستبدل القائمة كلها: يلزم إرسال `id` لكل خيار باقٍ. والخيار المتروك يُؤرشف ولا يعود."
+ },
+ "DELETE fields/{field_id}": {
+  "en": "A field with values answers `409` with `field_has_values`. Call again with `confirm=1`. It can be restored until `purge_at`, 30 days later.",
+  "ar": "إذا كانت للحقل قيم فالإجابة `409` مع `field_has_values`، ثم يُعاد الاستدعاء مع `confirm=1`. وتمكن استعادته حتى `purge_at` بعد 30 يومًا."
+ },
+ "POST work-items/values/read": {
+  "en": "Values of the types `relation`, `department` and `file` come back as objects with `id` and `name`. A related work item that you cannot open is `{\"private\": true}`, and a formula that failed has `error` and `message`.",
+  "ar": "قيم الأنواع `relation` و`department` و`file` تعود كائنات فيها `id` و`name`. عنصر العمل المرتبط غير المتاح لك هو `{\"private\": true}`، والصيغة التي فشلت فيها `error` و`message`."
+ },
+ "PUT work-items/{work_item_id}/values": {
+  "en": "All values are saved or none: `invalid_answers` names what is wrong for each field. A field that is `required` cannot be emptied. Lists of labels, people and files are replaced as a whole.",
+  "ar": "تُحفظ كل القيم أو لا شيء: `invalid_answers` يوضح الخطأ في كل حقل. لا يمكن إفراغ حقل فيه `required`. وتُستبدل قوائم الوسوم والأشخاص والملفات كاملة."
+ },
+ "POST formulas/check": {
+  "en": "Send the formula as `source` and the place as `scope`, for example `{\"project\": \"<ID>\"}`. A wrong formula also answers `200`, with `ok: false` and `errors`.",
+  "ar": "تُرسل الصيغة في `source` والمكان في `scope`، مثل `{\"project\": \"<ID>\"}`. والصيغة الخاطئة إجابتها `200` أيضًا، مع `ok: false` و`errors`."
+ },
+ "POST work-items/effort/read": {
+  "en": "Up to 500 `ids`. `estimate` and `logged` are minutes, though the filter `effort` counts in hours.",
+  "ar": "حتى 500 معرّف في `ids`. ‏`estimate` و`logged` بالدقائق، مع أن عامل التصفية `effort` بالساعات."
+ },
+ "PUT work-items/{work_item_id}/effort": {
+  "en": "`minutes` is 1 to 600,000, and null takes the effort away. This is not the `estimate_point` of a scale.",
+  "ar": "قيمة `minutes` من 1 إلى 600,000، و`null` يزيل الجهد. وهذا غير `estimate_point` في مقياس التقدير."
+ },
+ "GET work-items/team-options": {
+  "en": "Send either `project` or `type`, not both.",
+  "ar": "يُرسل إما `project` أو `type`، وليس كلاهما."
+ },
+ "PUT work-items/{work_item_id}/team": {
+  "en": "`team` is an ID from `GET /work-items/team-options`, or null to take it away. The assigned people stay as they are.",
+  "ar": "قيمة `team` معرّف من `GET /work-items/team-options`، أو `null` لإزالته. ويبقى الأشخاص المسند إليهم كما هم."
+ },
+ "POST work-items/{work_item_id}/team/join": {
+  "en": "Somebody has to be assigned already, otherwise the answer is `409` with `assignment_changed`. If the work item was given to a team, you have to be in it.",
+  "ar": "يلزم أن يكون عنصر العمل مسندًا إلى أحد، وإلا فالإجابة `409` مع `assignment_changed`. وإذا كان مسندًا إلى فريق تلزم العضوية فيه."
+ },
+ "POST work-items/{work_item_id}/team/take": {
+  "en": "If somebody has it by now, the answer is `409` with `already_taken`. If the work item was given to a team, you have to be in it.",
+  "ar": "إذا أصبح مسندًا إلى أحد فالإجابة `409` مع `already_taken`. وإذا كان مسندًا إلى فريق تلزم العضوية فيه."
+ },
+ "POST timeline": {
+  "en": "`read` takes up to 1,000 `ids` and gives `edges`, `writable` and `milestones`. `link` and `unlink` take `from`, `to`, `type` (`FS`, `SS`, `FF` or `SF`) and `delay` in days. `preview` and `move` take `id`, `start_date`, `target_date` and in `previous` both dates as they are now, otherwise the answer is `409` with `stale`. To move the work items that follow too, send the `cascade` of the preview with `move`. A token that may only read uses `GET /projects/{project_id}/work-items/{work_item_id}/relations`.",
+  "ar": "مع `read` حتى 1,000 معرّف في `ids`، وفي الإجابة `edges` و`writable` و`milestones`. ومع `link` و`unlink`: ‏`from` و`to` و`type` (`FS` أو `SS` أو `FF` أو `SF`) و`delay` بالأيام. ومع `preview` و`move`: ‏`id` و`start_date` و`target_date`، وفي `previous` التاريخان كما هما الآن، وإلا فالإجابة `409` مع `stale`. ولنقل عناصر العمل التالية أيضًا يُرسل `cascade` من المعاينة مع `move`. والرمز الذي للقراءة فقط يستخدم `GET /projects/{project_id}/work-items/{work_item_id}/relations`."
+ },
+ "GET projects/{project_id}/work-items": {
+  "en": "Archived work items and those that wait in the intake are not in the list.",
+  "ar": "عناصر العمل المؤرشفة والمنتظرة في الاستقبال غير موجودة في القائمة."
+ },
+ "GET work-items": {
+  "en": "Archived work items and those that wait in the intake are not in the list. `updated_at__gt` works only in the list of one project.",
+  "ar": "عناصر العمل المؤرشفة والمنتظرة في الاستقبال غير موجودة في القائمة. ولا يعمل `updated_at__gt` إلا في قائمة مشروع واحد."
+ },
+ "GET projects/{project_id}/work-items/detailed": {
+  "en": "`expand=issue_relation,issue_related` adds the relations: those written at this work item, and those written at the other one.",
+  "ar": "`expand=issue_relation,issue_related` يضيف العلاقات: المسجلة في هذا العنصر، والمسجلة في العنصر الآخر."
+ },
+ "POST projects/{project_id}/work-items": {
+  "en": "People who cannot edit in the project and labels of other projects are left out without an error, so compare the answer. Without `assignee_ids`, the usual assignee of the project gets it. Cycles and modules have their own addresses.",
+  "ar": "الأشخاص الذين لا يمكنهم التعديل في المشروع ووسوم المشاريع الأخرى تُترك دون خطأ، ولذلك تلزم مقارنة الإجابة. ومن دون `assignee_ids` يُسند إلى المسؤول المعتاد في المشروع. وللدورات والوحدات عناوينها."
+ },
+ "PATCH projects/{project_id}/work-items/{work_item_id}": {
+  "en": "People who cannot edit in the project and labels of other projects are left out without an error. A work item in the archive or in the intake answers `404`.",
+  "ar": "الأشخاص الذين لا يمكنهم التعديل في المشروع ووسوم المشاريع الأخرى تُترك دون خطأ. وعنصر العمل الموجود في الأرشيف أو في الاستقبال إجابته `404`."
+ },
+ "DELETE projects/{project_id}/work-items/{work_item_id}": {
+  "en": "Its sub-items are deleted with it, a little later.",
+  "ar": "تُحذف معه عناصره الفرعية بعد قليل."
+ },
+ "DELETE projects/{project_id}/work-items/delete-several": {
+  "en": "IDs that are not found or archived are skipped, and only `message` says how many were deleted. Sub-items stay.",
+  "ar": "المعرّفات غير الموجودة أو المؤرشفة تُتجاوز، و`message` وحدها توضح عدد ما حُذف. وتبقى العناصر الفرعية."
+ },
+ "GET projects/{project_id}/deleted-work-items": {
+  "en": "The list holds IDs. Deleted ones leave it after about 60 days. `updated_at__gt` misses those that `delete-several` deleted, so ask without it to be sure.",
+  "ar": "في القائمة معرّفات. ويخرج منها المحذوف بعد نحو 60 يومًا. ولا يشمل `updated_at__gt` ما حذفه `delete-several`، فالاستدعاء من دونه أدق."
+ },
+ "POST projects/{project_id}/work-items/archive-several": {
+  "en": "Every one has to be completed or cancelled, otherwise none is archived.",
+  "ar": "يلزم أن تكون كلها مكتملة أو ملغاة، وإلا فلا يُؤرشف شيء منها."
+ },
+ "POST projects/{project_id}/work-items/dates": {
+  "en": "`null` does not empty a date: use `PATCH` for that. IDs that are not in the project are skipped. If one start is after its due date, nothing is saved.",
+  "ar": "لا يُفرغ `null` التاريخ: لذلك يُستخدم `PATCH`. المعرّفات غير الموجودة في المشروع تُتجاوز. وإذا كان تاريخ بدء بعد تاريخ استحقاقه فلا يُحفظ شيء."
+ },
+ "GET projects/{project_id}/work-items/search": {
+  "en": "At most 100 work items.",
+  "ar": "100 عنصر عمل على الأكثر."
+ },
+ "GET projects/{project_id}/work-items/{work_item_id}/description-versions": {
+  "en": "The newest version is the text as it is now. Changes by the same person within 10 minutes are one version.",
+  "ar": "أحدث إصدار هو النص الحالي. وتغييرات الشخص نفسه خلال 10 دقائق إصدار واحد."
+ },
+ "GET projects/{project_id}/intake/{work_item_id}/description-versions": {
+  "en": "The newest version is the text as it is now. Changes by the same person within 10 minutes are one version.",
+  "ar": "أحدث إصدار هو النص الحالي. وتغييرات الشخص نفسه خلال 10 دقائق إصدار واحد."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/links": {
+  "en": "The same `url` twice on one work item is refused.",
+  "ar": "لا يُقبل `url` نفسه مرتين في عنصر عمل واحد."
+ },
+ "GET projects/{project_id}/work-items/{work_item_id}/relations": {
+  "en": "The answer has one list for each kind. `blocked_by` holds those that this work item waits for.",
+  "ar": "في الإجابة قائمة لكل نوع. وفي `blocked_by` ما ينتظره هذا العنصر."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/relations": {
+  "en": "`relation_type` is seen from the work item in the address: `blocked_by` means that it waits for those in `issues`. They may be in other projects. If two work items are related in this direction already, the new relation is skipped without an error, also when its kind differs.",
+  "ar": "تُفهم `relation_type` من جهة العنصر الموجود في العنوان: `blocked_by` تعني أنه ينتظر ما في `issues`. ويمكن أن تكون في مشاريع أخرى. إذا كانت بين العنصرين علاقة في هذا الاتجاه فتُتجاوز الجديدة دون خطأ، ولو اختلف نوعها."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/relations/remove": {
+  "en": "`related_issue` is the ID of the other work item, not of the relation.",
+  "ar": "قيمة `related_issue` معرّف عنصر العمل الآخر، وليس معرّف العلاقة."
+ },
+ "GET projects/{project_id}/work-items/{work_item_id}/sub-items": {
+  "en": "All of them stand in `sub_issues`, without pages, and their IDs by group of state in `state_distribution`. Sub-items in other projects are left out.",
+  "ar": "كلها في `sub_issues` من دون صفحات، ومعرّفاتها حسب مجموعة الحالة في `state_distribution`. والعناصر الفرعية في مشاريع أخرى غير موجودة."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/sub-items": {
+  "en": "Adds to those that are there, and takes each one from the parent it had. IDs of other projects are skipped without an error. To take one out, `PATCH` it with `parent_id: null`.",
+  "ar": "تُضاف إلى الموجود، ويُنقل كل عنصر من عنصره الأصل السابق. معرّفات المشاريع الأخرى تُتجاوز دون خطأ. ولإخراج عنصر يُستخدم `PATCH` عليه مع `parent_id: null`."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/modules": {
+  "en": "`modules` only adds, and what should go stands in `removed_modules`. Modules in neither list stay.",
+  "ar": "`modules` للإضافة فقط، وما يُزال يكون في `removed_modules`. والوحدات غير المذكورة تبقى."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/reactions": {
+  "en": "`reaction` is the emoji as a decimal number, such as `128077` for thumbs up, with `-` between several. The same reaction twice is refused.",
+  "ar": "قيمة `reaction` هي الرمز التعبيري كرقم عشري، مثل `128077` للإبهام المرفوع، مع `-` بين عدة أرقام. ولا يُقبل التفاعل نفسه مرتين."
+ },
+ "POST projects/{project_id}/comments/{comment_id}/reactions": {
+  "en": "`reaction` is the emoji as a decimal number, such as `128077` for thumbs up, with `-` between several. The same reaction twice is refused.",
+  "ar": "قيمة `reaction` هي الرمز التعبيري كرقم عشري، مثل `128077` للإبهام المرفوع، مع `-` بين عدة أرقام. ولا يُقبل التفاعل نفسه مرتين."
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/subscribe": {
+  "en": "Answers `400` when you follow it already.",
+  "ar": "الإجابة `400` إذا كانت المتابعة قائمة بالفعل."
+ },
+ "DELETE projects/{project_id}/work-items/{work_item_id}/subscribe": {
+  "en": "Answers `404` when you do not follow it.",
+  "ar": "الإجابة `404` إذا لم تكن هناك متابعة."
+ },
+ "POST me/drafts/{draft_id}/publish": {
+  "en": "The work item is made from the body and not from the draft, so send all fields again, at least `name`. The draft needs a project and is deleted afterwards.",
+  "ar": "يُنشأ عنصر العمل من المحتوى المرسل لا من المسودة، فيلزم إرسال كل الحقول من جديد، وعلى الأقل `name`. يلزم أن يكون للمسودة مشروع، وتُحذف بعد ذلك."
+ },
+ "PATCH me/drafts/{draft_id}": {
+  "en": "`project_id` cannot be changed later.",
+  "ar": "لا يمكن تغيير `project_id` لاحقًا."
+ },
+ "GET search": {
+  "en": "`results` holds one list for each kind, without pages, with at most 100 work items. The words have to stand in the name as one piece.",
+  "ar": "في `results` قائمة لكل نوع من دون صفحات، وفيها 100 عنصر عمل على الأكثر. ويلزم أن تكون الكلمات متتالية في الاسم."
+ },
+ "GET analytics/stats": {
+  "en": "`date_filter` has no effect here.",
+  "ar": "لا أثر لـ `date_filter` هنا."
+ },
+ "GET analytics/charts": {
+  "en": "`type` is `projects` (when left out), `work-items` for each month, or `custom-work-items` with `x_axis` and `group_by`.",
+  "ar": "قيمة `type` هي `projects` (عند تركها)، أو `work-items` لكل شهر، أو `custom-work-items` مع `x_axis` و`group_by`."
+ },
+ "GET projects/{project_id}/analytics/charts": {
+  "en": "`type` is required. `cycle_id` or `module_id` narrows it and counts by day.",
+  "ar": "يلزم إرسال `type`. ومع `cycle_id` أو `module_id` يضيق النطاق ويكون العد باليوم."
+ },
+ "GET projects/{project_id}/analytics/stats": {
+  "en": "A work item with several people counts for each of them, and `assignee_id: null` is work without a person.",
+  "ar": "عنصر العمل المسند إلى عدة أشخاص يُحسب لكل منهم، و`assignee_id: null` عمل بلا شخص."
+ },
+ "GET people/{user_id}/work-items": {
+  "en": "Work items that were assigned to the person earlier are in it too.",
+  "ar": "عناصر العمل التي كانت مسندة إلى الشخص سابقًا موجودة أيضًا."
+ },
+ "POST projects/{project_id}/estimates": {
+  "en": "The project uses the scale only after `PATCH /projects/{project_id}` with `estimate`. With the type `points`, every `value` has to be a number. `value` has up to 20 letters, and `key` is the order.",
+  "ar": "لا يستخدم المشروع المقياس إلا بعد `PATCH /projects/{project_id}` مع `estimate`. ومع النوع `points` يلزم أن تكون كل `value` رقمًا. طول `value` حتى 20 حرفًا، و`key` هو الترتيب."
+ },
+ "PATCH projects/{project_id}/estimates/{estimate_id}": {
+  "en": "`estimate_points` changes points that exist, found by `id`. It neither adds nor deletes any.",
+  "ar": "`estimate_points` يعدّل النقاط الموجودة حسب `id`. ولا يضيف نقاطًا ولا يحذفها."
+ },
+ "DELETE projects/{project_id}/estimates/{estimate_id}/points/{point_id}": {
+  "en": "`new_estimate_id` is the ID of another point, not of a scale. Without it the work items lose their estimate.",
+  "ar": "قيمة `new_estimate_id` معرّف نقطة أخرى، وليس معرّف مقياس. ومن دونه تفقد عناصر العمل تقديرها."
+ },
+ "GET projects/{project_id}/cycles": {
+  "en": "`status` is `CURRENT`, `UPCOMING`, `COMPLETED`, or `DRAFT` for one without dates.",
+  "ar": "قيمة `status` هي `CURRENT` أو `UPCOMING` أو `COMPLETED`، أو `DRAFT` لدورة بلا تواريخ."
+ },
+ "POST projects/{project_id}/cycles": {
+  "en": "Send both `start_date` and `end_date` or neither. Dates that overlap another cycle are not refused, so ask `date-check` first. A list has no cycles: `409` with `list_has_no_cycles_or_modules`.",
+  "ar": "يُرسل `start_date` و`end_date` معًا أو لا يُرسلان. التواريخ المتداخلة مع دورة أخرى لا تُرفض، فيلزم سؤال `date-check` أولًا. والقائمة ليست فيها دورات: `409` مع `list_has_no_cycles_or_modules`."
+ },
+ "POST projects/{project_id}/cycles/date-check": {
+  "en": "`status` is true when the dates are free. Send `cycle_id` to leave out the cycle that you change.",
+  "ar": "تكون `status` هي `true` إذا كانت التواريخ متاحة. ويُرسل `cycle_id` لاستثناء الدورة التي يجري تعديلها."
+ },
+ "PATCH projects/{project_id}/cycles/{cycle_id}": {
+  "en": "Of a cycle that has ended, only `sort_order` can be changed. Send both dates together.",
+  "ar": "لا يمكن في دورة منتهية إلا تعديل `sort_order`. ويُرسل التاريخان معًا."
+ },
+ "GET projects/{project_id}/cycles/{cycle_id}/analytics": {
+  "en": "The cycle needs both dates. `type=points` counts estimate points and needs a scale of the type `points`.",
+  "ar": "يلزم أن يكون للدورة تاريخان. و`type=points` يحسب نقاط التقدير ويلزمه مقياس من النوع `points`."
+ },
+ "POST projects/{project_id}/cycles/{cycle_id}/work-items": {
+  "en": "A work item is in one cycle at a time, so one from another cycle is moved. A cycle that has ended takes none. If one of `issues` is in this cycle already, the whole call answers `400`.",
+  "ar": "عنصر العمل في دورة واحدة فقط، فيُنقل من دورته السابقة. والدورة المنتهية لا تقبل عناصر. وإذا كان أحد `issues` في هذه الدورة بالفعل فالإجابة `400` للاستدعاء كله."
+ },
+ "POST projects/{project_id}/cycles/{cycle_id}/transfer": {
+  "en": "`new_cycle_id` is the target. The numbers of the old cycle stay as they were at that moment.",
+  "ar": "قيمة `new_cycle_id` هي الدورة المقصودة. وتبقى أرقام الدورة القديمة كما كانت في تلك اللحظة."
+ },
+ "POST projects/{project_id}/modules": {
+  "en": "The name has to be the only one of its kind in the project. A list has no modules: `409` with `list_has_no_cycles_or_modules`.",
+  "ar": "يلزم ألا يتكرر الاسم في المشروع. والقائمة ليست فيها وحدات: `409` مع `list_has_no_cycles_or_modules`."
+ },
+ "PATCH projects/{project_id}/modules/{module_id}": {
+  "en": "`member_ids` replaces the whole list.",
+  "ar": "`member_ids` يستبدل القائمة كلها."
+ },
+ "PATCH projects/{project_id}/modules/{module_id}/links/{link_id}": {
+  "en": "Always send `url`, also when only `title` changes.",
+  "ar": "يلزم دائمًا إرسال `url`، حتى إذا تغيّر `title` وحده."
+ },
+ "GET projects/{project_id}/intake": {
+  "en": "A project without an intake answers `404`. `PATCH /projects/{project_id}` with `inbox_view: true` turns it on.",
+  "ar": "المشروع الذي ليس فيه استقبال إجابته `404`. ويُشغَّل بـ `PATCH /projects/{project_id}` مع `inbox_view: true`."
+ },
+ "POST projects/{project_id}/intake": {
+  "en": "The fields of the work item go inside `issue`. The project needs `inbox_view: true`.",
+  "ar": "حقول عنصر العمل داخل `issue`. ويلزم أن تكون في المشروع `inbox_view: true`."
+ },
+ "PATCH projects/{project_id}/intake/{work_item_id}": {
+  "en": "`status` 1 accepts, -1 declines, 0 snoozes until `snoozed_till`, 2 marks a duplicate of `duplicate_to`. Only a manager decides: from others, `status` is ignored without an error. Changes of the work item go inside `issue`.",
+  "ar": "في `status`: ‏1 للقبول، و-1 للرفض، و0 للتأجيل حتى `snoozed_till`، و2 لتحديده مكررًا من `duplicate_to`. والقرار للمدير وحده: من غيره تُهمل `status` دون خطأ. وتعديلات عنصر العمل داخل `issue`."
+ },
+ "DELETE projects/{project_id}/intake/{work_item_id}": {
+  "en": "The work item is deleted too, except an accepted one, which stays in the project.",
+  "ar": "يُحذف عنصر العمل أيضًا، إلا المقبول فيبقى في المشروع."
+ },
+ "GET projects/{project_id}/docs": {
+  "en": "Archived docs are in it too, with `archived_at` set.",
+  "ar": "المستندات المؤرشفة موجودة أيضًا، وفيها `archived_at`."
+ },
+ "PATCH projects/{project_id}/docs/{doc_id}": {
+  "en": "The text is changed with `PATCH /projects/{project_id}/docs/{doc_id}/content` and not here. `labels` replaces all labels. While somebody has the doc open, a new `name` is refused with `409` and `doc_is_open`.",
+  "ar": "يُعدّل النص بـ `PATCH /projects/{project_id}/docs/{doc_id}/content` وليس هنا. و`labels` يستبدل كل الوسوم. وما دام المستند مفتوحًا لدى أحدهم يُرفض `name` الجديد بـ `409` مع `doc_is_open`."
+ },
+ "DELETE projects/{project_id}/docs/{doc_id}": {
+  "en": "Archive the doc first, otherwise the answer is `400`.",
+  "ar": "تلزم أرشفة المستند أولًا، وإلا فالإجابة `400`."
+ },
+ "POST projects/{project_id}/docs/{doc_id}/access": {
+  "en": "`access` is 0 for open to the project and 1 for private. Only the owner can change it, and it ends sharing with chosen people.",
+  "ar": "قيمة `access` هي 0 للمتاح في المشروع و1 للخاص. ولا يغيّرها إلا المالك، وتنهي المشاركة مع أشخاص محددين."
+ },
+ "GET docs": {
+  "en": "Docs in the archive are left out.",
+  "ar": "المستندات المؤرشفة غير موجودة."
+ },
+ "GET docs/{doc_id}/sharing": {
+  "en": "`audience` is empty unless the doc is yours.",
+  "ar": "تكون `audience` فارغة ما لم يكن المستند لك."
+ },
+ "PUT docs/{doc_id}/sharing": {
+  "en": "Only the owner can. `audience` replaces the whole list and is sent only with `sharing: \"audience\"`.",
+  "ar": "للمالك وحده. و`audience` يستبدل القائمة كلها ولا يُرسل إلا مع `sharing: \"audience\"`."
+ },
+ "GET portal/types/{type_id}": {
+  "en": "A section, a question or a step with `only_when` counts only while the condition is met. It names the `key` of an earlier question and of its options, such as `{\"q2__in\": \"o1\"}`, joined with `and`, `or` and `not`. `{\"and\": []}` is always met and `{\"or\": []}` never.",
+  "ar": "القسم أو السؤال أو الخطوة مع `only_when` لا يسري إلا عند تحقق الشرط. ويُكتب الشرط بـ `key` سؤال سابق و`key` خياراته، مثل `{\"q2__in\": \"o1\"}`، مع الربط بـ `and` و`or` و`not`. و`{\"and\": []}` متحقق دائمًا، و`{\"or\": []}` لا يتحقق أبدًا."
+ },
+ "PATCH requests/{ref}": {
+  "en": "Answers that are not sent stay as they are, and so do `title` and `requester`.",
+  "ar": "الإجابات التي لا تُرسل تبقى كما هي، وكذلك `title` و`requester`."
+ },
+ "POST requests/{ref}/ask-to-delete": {
+  "en": "`ref` has to be the number, such as `IT-142`, and not the ID. `reason` has to be sent. Nothing is deleted until another manager agrees with `POST /requests/{request_id}/deletion`.",
+  "ar": "يلزم أن تكون `ref` هي الرقم، مثل `IT-142`، وليس المعرّف. ويلزم إرسال `reason`. ولا يُحذف شيء حتى يوافق مدير آخر بـ `POST /requests/{request_id}/deletion`."
+ },
+ "POST requests/{request_id}/deletion": {
+  "en": "Deletes the request, its files, comments and decisions at once. Whoever asked for it cannot agree.",
+  "ar": "يُحذف الطلب وملفاته وتعليقاته وقراراته فورًا. ولا تصح الموافقة ممن طلب الحذف."
+ },
+ "POST requests/{request_id}/ask-again": {
+  "en": "Called again, it answers with the draft that is there already.",
+  "ar": "عند تكرار الاستدعاء تكون الإجابة هي المسودة الموجودة."
+ },
+ "POST requests/{request_id}/assign": {
+  "en": "`resolver` replaces everybody who works on it, and `null` puts it back into the queue.",
+  "ar": "`resolver` يستبدل كل من يعمل على الطلب، و`null` يعيده إلى قائمة الانتظار."
+ },
+ "POST requests/{request_id}/give-to-team": {
+  "en": "`team: null` takes it away from the team. Whoever works on it stays.",
+  "ar": "`team: null` يزيل الإسناد إلى الفريق. ويبقى من يعمل على الطلب."
+ },
+ "POST requests/{request_id}/comments": {
+  "en": "`body` is HTML, and `private` always has to be sent. `files` holds IDs of files that were sent before with `comment: true`. A comment of the requester moves a request that waits for them back to in progress. `<mention-component entity_name=\"user_mention\" entity_identifier=\"<ID>\"></mention-component>` mentions somebody.",
+  "ar": "`body` بصيغة HTML، ويلزم دائمًا إرسال `private`. في `files` معرّفات ملفات أُرسلت من قبل مع `comment: true`. وتعليق صاحب الطلب يعيد الطلب الذي ينتظر رده إلى قيد التنفيذ. وتكون الإشارة إلى شخص بـ `<mention-component entity_name=\"user_mention\" entity_identifier=\"<ID>\"></mention-component>`."
+ },
+ "PATCH requests/{request_id}/comments/{comment_id}": {
+  "en": "Possible for 15 minutes. `files` is the whole list: files that are left out are deleted, also when `files` is not sent at all.",
+  "ar": "ممكن خلال 15 دقيقة. و`files` هي القائمة كلها: الملفات المتروكة تُحذف، حتى إذا لم تُرسل `files` أصلًا."
+ },
+ "DELETE requests/{request_id}/comments/{comment_id}": {
+  "en": "Possible for 15 minutes, then the answer is `409` with `too_late`.",
+  "ar": "ممكن خلال 15 دقيقة، وبعدها تكون الإجابة `409` مع `too_late`."
+ },
+ "GET requests/{request_id}/mentions": {
+  "en": "At most 20 people.",
+  "ar": "20 شخصًا على الأكثر."
+ },
+ "POST requests/{request_id}/files": {
+  "en": "With `field_id` the file is for a question (then put its ID into `answers`), with `comment: true` for a comment. Without both it is for the request itself, which has to be sent already. At most 25 MB for a file and 20 files.",
+  "ar": "مع `field_id` يكون الملف لسؤال (ثم يوضع معرّفه في `answers`)، ومع `comment: true` لتعليق. ومن دونهما يكون للطلب نفسه، ويلزم أن يكون مرسلًا. الحد 25 ميغابايت للملف و20 ملفًا."
+ },
+ "POST requests/{request_id}/status": {
+  "en": "`status` is `open`, `in_progress`, `waiting_for_requester` or `resolved`. `id` chooses a status of the department that means the same.",
+  "ar": "قيمة `status` هي `open` أو `in_progress` أو `waiting_for_requester` أو `resolved`. و`id` يحدد حالة من حالات القسم لها المعنى نفسه."
+ },
+ "POST requests/{request_id}/resolve": {
+  "en": "The request closes by itself after 7 days if the requester says nothing.",
+  "ar": "يُغلق الطلب تلقائيًا بعد 7 أيام إذا لم يرد صاحبه."
+ },
+ "POST requests/{request_id}/rating": {
+  "en": "Can be sent again within 7 days to change it.",
+  "ar": "يمكن إرساله مرة أخرى خلال 7 أيام لتغييره."
+ },
+ "POST requests/{request_id}/submit": {
+  "en": "Use another `Idempotency-Key` for each draft: a key that was used answers with the first request and sends nothing.",
+  "ar": "يلزم `Idempotency-Key` مختلف لكل مسودة: المفتاح المستخدم من قبل إجابته الطلب الأول ولا يُرسل شيء."
+ },
+ "GET me/approvals": {
+  "en": "The ID for `POST /approvals/{assignment_id}/decide` is `pz.assignment.id`, not `id`.",
+  "ar": "المعرّف اللازم لـ `POST /approvals/{assignment_id}/decide` هو `pz.assignment.id`، وليس `id`."
+ },
+ "POST approvals/{assignment_id}/decide": {
+  "en": "`comment` has to be sent to reject or to send back. A decision is final.",
+  "ar": "يلزم إرسال `comment` عند الرفض أو الإعادة. والقرار نهائي."
+ },
+ "PUT departments/{department_id}/request-statuses": {
+  "en": "`statuses` is the whole list in order: one that is left out is deleted, and `id: null` makes a new one. `move` says `{\"<deleted ID>\": \"<kept ID>\"}` for its requests. Those with `is_system` have to stay. At most 30.",
+  "ar": "`statuses` هي القائمة كلها بالترتيب: الحالة المتروكة تُحذف، و`id: null` ينشئ حالة جديدة. ولطلبات الحالة المحذوفة يُرسل `move` بصيغة `{\"<deleted ID>\": \"<kept ID>\"}`. ويلزم بقاء ما فيه `is_system`. الحد 30."
+ },
+ "PATCH request-types/{type_id}": {
+  "en": "`draft` is replaced as a whole and counts only after publishing. New questions have `field_id: null` and a `key` of your own. All else applies at once.",
+  "ar": "يُستبدل `draft` كاملًا ولا يسري إلا بعد النشر. وللأسئلة الجديدة `field_id: null` و`key` من اختيارك. وما عدا ذلك يسري فورًا."
+ },
+ "POST request-types/{type_id}/publish": {
+  "en": "Also opens a retired type again. When something is missing, `details.problems` says what.",
+  "ar": "يعيد أيضًا فتح نوع متوقف. وإذا نقص شيء توضحه `details.problems`."
+ },
+ "POST automation/approvals/{approval_id}": {
+  "en": "Send `approve` as `true` or `false`, and a `note` if you want. One no ends it; `need` says whether everybody has to say yes. An answer cannot be changed.",
+  "ar": "يُرسل `approve` بقيمة `true` أو `false`، ومعه `note` عند الحاجة. إجابة واحدة بلا تنهيه، و`need` توضح هل تلزم موافقة الجميع. ولا يمكن تغيير الإجابة."
+ },
+ "PATCH forms/{form_id}": {
+  "en": "`is_open` opens or closes the form. With `draft`, send the `revision` that you read, otherwise the answer is `409` with `changed_elsewhere`; the draft counts only after publishing. `audience` and `sharing` replace whole lists.",
+  "ar": "`is_open` يفتح النموذج أو يغلقه. ومع `draft` يُرسل `revision` كما قُرئ، وإلا فالإجابة `409` مع `changed_elsewhere`، ولا تسري المسودة إلا بعد النشر. و`audience` و`sharing` يستبدلان القائمتين كاملتين."
+ },
+ "GET forms/{form_id}/answers": {
+  "en": "An anonymous form shows no answers until there are 5 (`hidden` is `true`), and new ones appear 5 at a time.",
+  "ar": "النموذج المجهول لا يعرض الإجابات حتى تبلغ 5 (تكون `hidden` هي `true`)، وتظهر الجديدة خمسًا خمسًا."
+ },
+ "GET forms/{form_id}/summary": {
+  "en": "An anonymous form shows no answers until there are 5 (`hidden` is `true`), and new ones appear 5 at a time.",
+  "ar": "النموذج المجهول لا يعرض الإجابات حتى تبلغ 5 (تكون `hidden` هي `true`)، وتظهر الجديدة خمسًا خمسًا."
+ },
+ "POST forms/{form_id}/answers/export": {
+  "en": "`format` has to be sent: `csv` or `xlsx`, the latter with at most 20,000 rows. The answer is the file itself.",
+  "ar": "يلزم إرسال `format`: ‏`csv` أو `xlsx`، والأخير حتى 20,000 صف. والإجابة هي الملف نفسه."
+ },
+ "POST forms/{form_id}/invite": {
+  "en": "The form has to be open. `to` can be left out only when chosen people answer the form; then all of them are asked.",
+  "ar": "يلزم أن يكون النموذج مفتوحًا. ولا يمكن ترك `to` إلا إذا كانت الإجابة لأشخاص محددين، فيُدعى الجميع."
+ },
+ "POST forms/{form_id}/remind": {
+  "en": "Once a day, and only for an open form that is not anonymous.",
+  "ar": "مرة في اليوم، ولنموذج مفتوح غير مجهول فقط."
+ },
+ "POST forms/{form_id}/pictures": {
+  "en": "Then put the `id` as `picture` of a question into `draft`.",
+  "ar": "بعد ذلك يوضع `id` في `picture` لسؤال داخل `draft`."
+ },
+ "POST forms/import": {
+  "en": "A CSV or .xlsx file of at most 10 MB, 5,000 rows and 100 columns. `columns` is JSON as text: `[{\"at\": 0, \"type\": \"...\"}]`. `answers: true` keeps the rows as answers.",
+  "ar": "ملف CSV أو ‎.xlsx حتى 10 ميغابايت و5,000 صف و100 عمود. و`columns` نص بصيغة JSON: ‏`[{\"at\": 0, \"type\": \"...\"}]`. ومع `answers: true` تُحفظ الصفوف كإجابات."
+ },
+ "POST forms/import/look": {
+  "en": "A CSV or .xlsx file of at most 10 MB, 5,000 rows and 100 columns. Nothing is kept.",
+  "ar": "ملف CSV أو ‎.xlsx حتى 10 ميغابايت و5,000 صف و100 عمود. ولا يُحفظ شيء."
+ },
+ "GET dashboards": {
+  "en": "Ready-made ones come only with `tab=ready_made`.",
+  "ar": "لا تظهر اللوحات الجاهزة إلا مع `tab=ready_made`."
+ },
+ "PATCH dashboards/{dashboard_id}": {
+  "en": "`filters` and `sharing` are replaced as a whole, and only the owner can share. With the `version` that you read, the answer is `409` with `changed_elsewhere` when somebody changed the dashboard meanwhile.",
+  "ar": "يُستبدل `filters` و`sharing` كاملين، والمشاركة للمالك وحده. ومع `version` كما قُرئ تكون الإجابة `409` مع `changed_elsewhere` إذا عدّل أحد اللوحة في الأثناء."
+ },
+ "POST dashboards/{dashboard_id}/cards": {
+  "en": "`spec` depends on `kind`: read a card that exists to see its form, and `details.path` names what is wrong. `layout` is a place in 12 columns. At most 30 cards.",
+  "ar": "`spec` حسب `kind`: قراءة بطاقة موجودة توضح شكله، و`details.path` تحدد موضع الخطأ. و`layout` مكان في 12 عمودًا. الحد 30 بطاقة."
+ },
+ "PATCH dashboards/{dashboard_id}/cards/{card_id}": {
+  "en": "`spec` and `layout` are replaced as a whole.",
+  "ar": "يُستبدل `spec` و`layout` كاملين."
+ },
+ "POST dashboards/preview": {
+  "en": "Send `kind`, `spec` and `filters` as for a card. A card that cannot be worked out answers `200` with `error`.",
+  "ar": "يُرسل `kind` و`spec` و`filters` كما للبطاقة. والبطاقة التي لا يمكن حسابها إجابتها `200` مع `error`."
+ },
+ "POST dashboards/{dashboard_id}/cards/{card_id}/data": {
+  "en": "`filters` are added to those of the dashboard and the card. A card that cannot be worked out answers `200` with `error`.",
+  "ar": "تُضاف `filters` إلى عوامل تصفية اللوحة والبطاقة. والبطاقة التي لا يمكن حسابها إجابتها `200` مع `error`."
+ },
+ "POST dashboards/{dashboard_id}/cards/{card_id}/work-items": {
+  "en": "`group` is `{\"key\": ...}` with the key of a group from the data. Without it you get everything behind the card.",
+  "ar": "`group` بصيغة `{\"key\": ...}` مع مفتاح مجموعة من البيانات. ومن دونه يأتي كل ما وراء البطاقة."
+ },
+ "GET work-items/{work_item_id}/time": {
+  "en": "`entries` has at most the 200 newest, and `total_minutes` counts all.",
+  "ar": "في `entries` أحدث 200 سجل على الأكثر، و`total_minutes` يشمل الكل."
+ },
+ "POST work-items/{work_item_id}/time": {
+  "en": "`entry_date` cannot be in the future, and `minutes` is 1 to 1440. The time is always yours.",
+  "ar": "لا يمكن أن يكون `entry_date` في المستقبل، و`minutes` من 1 إلى 1440. والوقت يُسجل لك دائمًا."
+ },
+ "PATCH time/entries/{entry_id}": {
+  "en": "A timer that is still open answers `409` with `running`.",
+  "ar": "المؤقت المفتوح إجابته `409` مع `running`."
+ },
+ "POST work-items/{work_item_id}/time/timer": {
+  "en": "Timers on other work items go on. Each stops by itself after 12 hours.",
+  "ar": "تستمر المؤقتات على عناصر العمل الأخرى. ويتوقف كل منها تلقائيًا بعد 12 ساعة."
+ },
+ "POST time/timer/stop": {
+  "en": "Send `entry_id`; without it the answer is `409` with `choose_timer` when more than one is open.",
+  "ar": "يُرسل `entry_id`، ومن دونه تكون الإجابة `409` مع `choose_timer` إذا كان المفتوح أكثر من واحد."
+ },
+ "PUT projects/{project_id}/time/lock": {
+  "en": "`locked_until` is the last locked day, today or earlier, and `null` unlocks. The answer is `409` with `open_timers` while a timer from those days is open.",
+  "ar": "`locked_until` آخر يوم مقفل، اليوم أو قبله، و`null` يلغي القفل. وتكون الإجابة `409` مع `open_timers` ما دام مؤقت من تلك الأيام مفتوحًا."
+ },
+ "PUT projects/{project_id}/budget": {
+  "en": "`amount` is text such as `\"1250.50\"`. `currency` cannot change once there are expenses or rates.",
+  "ar": "`amount` نص مثل `\"1250.50\"`. ولا تتغير `currency` بعد وجود مصروفات أو أسعار."
+ },
+ "POST projects/{project_id}/budget/expenses": {
+  "en": "There has to be a budget first, in the same `currency`. `spent_on` cannot be in the future. The answer is the whole budget.",
+  "ar": "تلزم ميزانية أولًا بالعملة نفسها في `currency`. ولا يكون `spent_on` في المستقبل. والإجابة هي الميزانية كلها."
+ },
+ "PUT projects/{project_id}/budget/expenses/{expense_id}": {
+  "en": "`spent_on` cannot be in the future. The answer is the whole budget.",
+  "ar": "لا يكون `spent_on` في المستقبل. والإجابة هي الميزانية كلها."
+ },
+ "POST projects/{project_id}/budget/rates": {
+  "en": "There has to be a budget first, in the same `currency`. After the first rate of a person, a new one has to begin today or later and after all earlier ones. The answer is the whole budget.",
+  "ar": "تلزم ميزانية أولًا بالعملة نفسها في `currency`. وبعد السعر الأول لشخص يلزم أن يبدأ السعر الجديد اليوم أو بعده، وبعد كل ما سبقه. والإجابة هي الميزانية كلها."
+ },
+ "PUT projects/{project_id}/budget/rates/{rate_id}": {
+  "en": "`user_id` and `starts_on` have to be the ones it has. The answer is the whole budget.",
+  "ar": "يلزم أن يبقى `user_id` و`starts_on` كما هما. والإجابة هي الميزانية كلها."
+ },
+ "PUT departments/{department_id}/rate": {
+  "en": "`amount: null` takes the rate away.",
+  "ar": "`amount: null` يزيل السعر."
+ },
+ "GET workload": {
+  "en": "Numbers in `cells` are minutes. It goes on with `page` and `next`, not with `cursor`.",
+  "ar": "الأرقام في `cells` بالدقائق. وتتم المتابعة بـ `page` و`next`، وليس بـ `cursor`."
+ },
+ "GET workload/without-dates": {
+  "en": "It goes on with `page` and `next`, not with `cursor`.",
+  "ar": "تتم المتابعة بـ `page` و`next`، وليس بـ `cursor`."
+ },
+ "GET workload/without-estimate": {
+  "en": "It goes on with `page` and `next`, not with `cursor`.",
+  "ar": "تتم المتابعة بـ `page` و`next`، وليس بـ `cursor`."
+ },
+ "PUT workload/work-items/{work_item_id}": {
+  "en": "`previous` holds the `assignee_ids`, `start_date` and `target_date` that you read, otherwise the answer is `409` with `stale`. `assignee_ids` replaces everybody.",
+  "ar": "في `previous` ما قُرئ من `assignee_ids` و`start_date` و`target_date`، وإلا فالإجابة `409` مع `stale`. و`assignee_ids` يستبدل الجميع."
+ },
+ "GET meetings/assigned": {
+  "en": "It goes on with `page` while `has_more` is `true`, not with `cursor`.",
+  "ar": "تتم المتابعة بـ `page` ما دامت `has_more` هي `true`، وليس بـ `cursor`."
+ },
+ "POST meetings/calendar": {
+  "en": "Make the `id` (a UUID) yourself: sent again with the same one, it makes nothing new and answers `200`.",
+  "ar": "يُنشأ `id` (وهو UUID) من جهتك: عند الإرسال مرة أخرى بالمعرّف نفسه لا يُنشأ شيء وتكون الإجابة `200`."
+ },
+ "GET meetings/people": {
+  "en": "At most 250 people.",
+  "ar": "250 شخصًا على الأكثر."
+ },
+ "POST meetings/read": {
+  "en": "`ids` are IDs of work items, at most 200. Those that are no meetings are left out.",
+  "ar": "في `ids` معرّفات عناصر عمل، حتى 200. وما ليس اجتماعًا غير موجود في الإجابة."
+ },
+ "PUT work-items/{work_item_id}/meeting": {
+  "en": "`starts_at` and `ends_at` have to be sent the first time, at most 7 days apart. Later, what is left out stays. `people` is the whole list, at most 50. `start_date` and `target_date` of the work item follow. A meeting from Calendly answers `409` with `set_in_calendly`.",
+  "ar": "يلزم في المرة الأولى إرسال `starts_at` و`ends_at`، وبينهما 7 أيام على الأكثر. وبعد ذلك يبقى ما يُترك. و`people` هي القائمة كلها، حتى 50. ويتبعهما `start_date` و`target_date` لعنصر العمل. والاجتماع القادم من Calendly إجابته `409` مع `set_in_calendly`."
+ },
+ "PUT meetings/{meeting_id}/notes": {
+  "en": "Send the `revision` that you read, otherwise the answer is `409`. All texts and `actions` are replaced; make the `id` of a new action yourself. Only the host can.",
+  "ar": "يُرسل `revision` كما قُرئ، وإلا فالإجابة `409`. وتُستبدل كل النصوص و`actions`، ويُنشأ `id` لكل عمل جديد من جهتك. وهذا لمنظّم الاجتماع وحده."
+ },
+ "POST meetings/{meeting_id}/notes/actions/{action_id}/task": {
+  "en": "Works once for each follow-up. Called again, it answers `200` and makes nothing.",
+  "ar": "يعمل مرة واحدة لكل عمل تابع. وعند التكرار تكون الإجابة `200` ولا يُنشأ شيء."
+ },
+ "GET meetings/ended": {
+  "en": "At most 10, newest first. `more` counts the others.",
+  "ar": "10 على الأكثر، الأحدث أولًا. و`more` عدد الباقي."
+ },
+ "POST meetings/ended/{work_item_id}": {
+  "en": "`later` asks again after a day, `keep_open` never. To close it, change the state of the work item.",
+  "ar": "مع `later` يتكرر السؤال بعد يوم، ومع `keep_open` لا يتكرر. وللإغلاق تُعدّل حالة عنصر العمل."
+ },
+ "POST settings/meetings/calendly/read-now": {
+  "en": "A job reads soon after, and `GET /settings/meetings` shows it in `calendly.status`. Within a minute of the last reading the answer is `429` with `too_soon`.",
+  "ar": "تقرأ مهمة خلفية بعد قليل، ويظهر ذلك في `calendly.status` من `GET /settings/meetings`. وخلال دقيقة من القراءة السابقة تكون الإجابة `429` مع `too_soon`."
+ },
+ "GET settings/meetings/calendly/event-types": {
+  "en": "When `problem` is not null, Calendly could not be read, and only the saved links are listed.",
+  "ar": "إذا لم تكن `problem` هي `null` فقد تعذرت قراءة Calendly، ولا تظهر إلا الروابط المحفوظة."
+ },
+ "PUT settings/meetings/calendly/links": {
+  "en": "`event_type` is the `uri` from the list, and `project: null` removes the link.",
+  "ar": "قيمة `event_type` هي `uri` من القائمة، و`project: null` يزيل الربط."
+ },
+ "POST templates": {
+  "en": "The template is empty. Fill it with `PATCH /templates/{template_id}` and publish it before use.",
+  "ar": "يكون القالب فارغًا. ويُملأ بـ `PATCH /templates/{template_id}` ويُنشر قبل استخدامه."
+ },
+ "GET templates": {
+  "en": "One that was never published cannot be used: see `can.use`.",
+  "ar": "القالب الذي لم يُنشر قط لا يمكن استخدامه: توضح ذلك `can.use`."
+ },
+ "GET templates/{template_id}": {
+  "en": "`payload` is the published version. `draft` and `draft_rev` come only to those who may change it.",
+  "ar": "`payload` هو الإصدار المنشور. ولا يظهر `draft` و`draft_rev` إلا لمن يمكنه التعديل."
+ },
+ "PATCH templates/{template_id}": {
+  "en": "With `draft`, send the `draft_rev` that you read, otherwise the answer is `409` with `stale_draft`. `draft` is replaced as a whole and counts only after publishing.",
+  "ar": "مع `draft` يُرسل `draft_rev` كما قُرئ، وإلا فالإجابة `409` مع `stale_draft`. ويُستبدل `draft` كاملًا ولا يسري إلا بعد النشر."
+ },
+ "DELETE templates/{template_id}": {
+  "en": "When repeating work uses it, the answer is `409` with `used_by_schedule`.",
+  "ar": "إذا كان عمل متكرر يستخدمه فالإجابة `409` مع `used_by_schedule`."
+ },
+ "PUT templates/{template_id}/sharing": {
+  "en": "`audience` and `places` are whole lists. Empty ones end the sharing.",
+  "ar": "`audience` و`places` قائمتان كاملتان. والفارغتان تنهيان المشاركة."
+ },
+ "POST templates/{template_id}/versions/{number}/restore": {
+  "en": "Replaces the present draft, which counts only after publishing.",
+  "ar": "يستبدل المسودة الحالية، ولا تسري إلا بعد النشر."
+ },
+ "POST templates/from": {
+  "en": "The template is private and published at once.",
+  "ar": "يكون القالب خاصًا ومنشورًا على الفور."
+ },
+ "POST templates/{template_id}/preview": {
+  "en": "`target.project` has to be sent unless the template makes a project. `detail` is the number of the row, from 0, to show whole.",
+  "ar": "يلزم إرسال `target.project` ما لم يكن القالب ينشئ مشروعًا. و`detail` رقم الصف، من 0، المطلوب عرضه كاملًا."
+ },
+ "POST templates/{template_id}/runs": {
+  "en": "`201` means done. `202` means that a job makes it: read `GET /template-runs/{run_id}` until `state` is no longer `queued` or `running`. `target.project` has to be sent unless the template makes a project. At most 100 rows for work items, 50 for cycles, 20 for projects, and 5,000 work items in all.",
+  "ar": "الإجابة `201` تعني الاكتمال. و`202` تعني أن مهمة خلفية تنشئه: يُقرأ `GET /template-runs/{run_id}` حتى لا تكون `state` هي `queued` أو `running`. ويلزم إرسال `target.project` ما لم يكن القالب ينشئ مشروعًا. الحد 100 صف لعناصر العمل، و50 للدورات، و20 للمشاريع، و5,000 عنصر عمل إجمالًا."
+ },
+ "POST template-runs/{run_id}/retry": {
+  "en": "`rows` names failed rows by `position`, each with all its `values` again. `202` means the same as for a new run.",
+  "ar": "في `rows` الصفوف التي فشلت حسب `position`، ومع كل صف قيمه كلها في `values`. ومعنى `202` كما في التشغيل الجديد."
+ },
+ "POST template-runs/{run_id}/undo": {
+  "en": "Possible until `undo_until`, 24 hours after the end, then the answer is `409` with `undo_closed`.",
+  "ar": "ممكن حتى `undo_until`، أي 24 ساعة بعد الانتهاء، ثم تكون الإجابة `409` مع `undo_closed`."
+ },
+ "POST template-schedules": {
+  "en": "Send either `template` or `work_item`, and either `repeat` or `after_done_days`. In `repeat.days`, 0 is Monday. `start_on` cannot be in the past.",
+  "ar": "يُرسل إما `template` أو `work_item`، وإما `repeat` أو `after_done_days`. وفي `repeat.days` يكون 0 يوم الاثنين. ولا يكون `start_on` في الماضي."
+ },
+ "PATCH template-schedules/{schedule_id}": {
+  "en": "`state` is `on` or `paused`. A new `repeat` ends `after_done_days`, and the other way round.",
+  "ar": "قيمة `state` هي `on` أو `paused`. وقيمة `repeat` الجديدة تنهي `after_done_days`، والعكس."
+ },
+ "POST template-schedules/{schedule_id}/run-now": {
+  "en": "The round is not made again at its planned time.",
+  "ar": "لا تُنشأ الجولة مرة أخرى في موعدها."
+ },
+ "POST made-from/read": {
+  "en": "At most 200 IDs in all three lists together.",
+  "ar": "200 معرّف على الأكثر في القوائم الثلاث معًا."
+ },
+ "POST projects/{project_id}/imports": {
+  "en": "The file has at most 10 MB, 5,000 rows and 100 columns. No work items are made yet, and the file is kept for 24 hours.",
+  "ar": "حد الملف 10 ميغابايت و5,000 صف و100 عمود. لا تُنشأ عناصر عمل بعد، ويُحفظ الملف 24 ساعة."
+ },
+ "POST projects/{project_id}/imports/{import_id}/review": {
+  "en": "`columns` is `{\"0\": \"<key from fields>\"}` by the place of the column. Send all choices each time. `409` with `import_started` once it began.",
+  "ar": "يكون `columns` بصيغة `{\"0\": \"<key from fields>\"}` حسب موضع العمود. وتُرسل كل الاختيارات في كل مرة. وبعد البدء تكون الإجابة `409` مع `import_started`."
+ },
+ "POST projects/{project_id}/imports/{import_id}/start": {
+  "en": "Send `columns`, `dates` and `values` again as in the last review. If rows have problems, `leave_out: true` is needed. The work goes on in the background: read the import until `state` is `done`. One import at a time for each person.",
+  "ar": "تُرسل `columns` و`dates` و`values` من جديد كما في آخر مراجعة. وإذا كانت في الصفوف مشكلات يلزم `leave_out: true`. ويستمر العمل في الخلفية: يُقرأ الاستيراد حتى تصبح `state` هي `done`. استيراد واحد لكل شخص في الوقت نفسه."
+ },
+ "POST projects/{project_id}/imports/{import_id}/undo": {
+  "en": "Works only until `undo_until`, 24 hours after the end. It goes on in the background: read the import until `state` is `undone`. `kept` lists what stayed.",
+  "ar": "ممكن حتى `undo_until` فقط، أي 24 ساعة بعد الانتهاء. ويستمر العمل في الخلفية: يُقرأ الاستيراد حتى تصبح `state` هي `undone`. وفي `kept` ما بقي."
+ },
+ "GET automation/rules": {
+  "en": "Rows with `flow: true` belong to `/automation/flows/{flow_id}`, the others are short ones and are changed at `/automation/rules/{rule_id}`.",
+  "ar": "الصفوف التي فيها `flow: true` تخص `/automation/flows/{flow_id}`، وغيرها أتمتة قصيرة تُعدّل في `/automation/rules/{rule_id}`."
+ },
+ "GET automation/catalogue": {
+  "en": "Without a place it is the whole organization.",
+  "ar": "من دون مكان يكون للمؤسسة كلها."
+ },
+ "GET automation/options": {
+  "en": "Without a place it only lists the projects and departments whose automations you manage. With one it has their `triggers`, `actions`, `states`, `people` and `fields`.",
+  "ar": "من دون مكان تظهر فقط المشاريع والأقسام التي تدير أتمتتها. ومع مكان تظهر `triggers` و`actions` و`states` و`people` و`fields` الخاصة به."
+ },
+ "GET automation/flows/{flow_id}/examples": {
+  "en": "At most 10, and none for a trigger that is about no work item or request.",
+  "ar": "10 على الأكثر، ولا شيء لمشغّل لا يخص عنصر عمل أو طلبًا."
+ },
+ "GET automation/flows/{flow_id}/runs": {
+  "en": "Tests are in the list too, with `source: \"test\"`. Runs are kept for 90 days.",
+  "ar": "التجارب موجودة أيضًا مع `source: \"test\"`. وتُحفظ عمليات التشغيل 90 يومًا."
+ },
+ "GET automation/runs/{run_id}": {
+  "en": "`private: true` means that the run had the rights of somebody else, so `input` and `output` are empty.",
+  "ar": "`private: true` يعني أن التشغيل كان بصلاحيات شخص آخر، فيكون `input` و`output` فارغين."
+ },
+ "POST automation/rules": {
+  "en": "`place` is `{\"project\": \"<ID>\"}` or `{\"department\": \"<ID>\"}`, with 1 to 10 `actions`. It is off unless `state` is `on`, and it runs with your rights.",
+  "ar": "قيمة `place` هي `{\"project\": \"<ID>\"}` أو `{\"department\": \"<ID>\"}`، مع 1 إلى 10 في `actions`. تكون متوقفة ما لم تكن `state` هي `on`، وتعمل بصلاحياتك."
+ },
+ "PATCH automation/rules/{rule_id}": {
+  "en": "From then on it runs with your rights, and `conditions` and `actions` replace what was there. Without `state`, one that was stopped after failures is switched on again.",
+  "ar": "تعمل بعد ذلك بصلاحياتك، و`conditions` و`actions` يستبدلان ما كان. ومن دون `state` تعود للعمل إذا كانت متوقفة بسبب الفشل."
+ },
+ "POST automation/flows": {
+  "en": "Without `place` it belongs to the whole organization. `example` takes a `key` from `GET /automation/examples`. It runs only after publishing.",
+  "ar": "من دون `place` تكون للمؤسسة كلها. و`example` قيمة `key` من `GET /automation/examples`. ولا تعمل إلا بعد النشر."
+ },
+ "PATCH automation/flows/{flow_id}": {
+  "en": "Send `updated_at` as you last read it, otherwise the answer is `409` with `changed_meanwhile`. `graph` replaces the whole draft. What runs stays the same until publishing.",
+  "ar": "يُرسل `updated_at` كما قُرئ آخر مرة، وإلا فالإجابة `409` مع `changed_meanwhile`. و`graph` يستبدل المسودة كلها. ويبقى العامل كما هو حتى النشر."
+ },
+ "POST automation/flows/{flow_id}/publish": {
+  "en": "Needs `updated_at` as you last read it. The automation is on afterwards unless `state` is `off`, and it runs with your rights. When something is missing, `has_problems` comes with `problems`.",
+  "ar": "يلزم `updated_at` كما قُرئ آخر مرة. وتعمل الأتمتة بعد ذلك ما لم تكن `state` هي `off`، وتكون بصلاحياتك. وإذا نقص شيء تأتي `has_problems` مع `problems`."
+ },
+ "POST automation/flows/{flow_id}/run": {
+  "en": "Works only while the automation is on and has a trigger `manual`, otherwise the answer is `409` with `not_by_hand`. `input` has the values for the `inputs` of that trigger. Follow it with `GET /automation/runs/{run_id}`.",
+  "ar": "ممكن فقط ما دامت الأتمتة تعمل ولها مشغّل `manual`، وإلا فالإجابة `409` مع `not_by_hand`. وفي `input` قيم `inputs` لذلك المشغّل. وتتم المتابعة بـ `GET /automation/runs/{run_id}`."
+ },
+ "POST automation/flows/{flow_id}/state": {
+  "en": "`state` is `on`, `paused` or `off`. Only a published automation can be switched on.",
+  "ar": "قيمة `state` هي `on` أو `paused` أو `off`. ولا يمكن تشغيل أتمتة غير منشورة."
+ },
+ "POST automation/flows/{flow_id}/test": {
+  "en": "Needs `updated_at` as you last read it, and `item` from `GET /automation/flows/{flow_id}/examples` when the trigger is about a work item or a request. With `preview: false` it really changes things. The result is in `GET /automation/runs/{run_id}`.",
+  "ar": "يلزم `updated_at` كما قُرئ آخر مرة، و`item` من `GET /automation/flows/{flow_id}/examples` إذا كان المشغّل يخص عنصر عمل أو طلبًا. ومع `preview: false` تتغير الأشياء فعلًا. والنتيجة في `GET /automation/runs/{run_id}`."
+ },
+ "POST automation/flows/{flow_id}/versions/{number}/restore": {
+  "en": "Needs `updated_at` as you last read it. The restored version runs only after publishing.",
+  "ar": "يلزم `updated_at` كما قُرئ آخر مرة. ولا يعمل الإصدار المستعاد إلا بعد النشر."
+ },
+ "POST automation/runs/{run_id}/again": {
+  "en": "Makes a new run with its own `id`, with the version that is published now. Only for runs that had your rights.",
+  "ar": "ينشئ تشغيلًا جديدًا له `id` خاص، بالإصدار المنشور الآن. فقط لعمليات التشغيل التي كانت بصلاحياتك."
+ },
+ "PATCH clients/{client_id}": {
+  "en": "`contacts` replaces the whole list.",
+  "ar": "`contacts` يستبدل القائمة كلها."
+ },
+ "PUT clients/{client_id}/logo": {
+  "en": "A photo or an SVG of at most 1 MB.",
+  "ar": "صورة أو SVG حتى 1 ميغابايت."
+ },
+ "PUT projects/{project_id}/clients": {
+  "en": "`clients` replaces the whole list. An archived client cannot be added.",
+  "ar": "`clients` يستبدل القائمة كلها. ولا يمكن إضافة عميل مؤرشف."
+ },
+ "DELETE clients/{client_id}": {
+  "en": "Otherwise the answer is `409` with `client_has_projects`.",
+  "ar": "وإلا فالإجابة `409` مع `client_has_projects`."
+ },
+ "POST projects/{project_id}/reports": {
+  "en": "Made in the background: read `GET /reports/{report_id}` until `state` is `ready` or `failed`. `sections` of the kind `plan`: `summary`, `milestones`, `timeline`, `tasks`; of the kind `progress`: `status`, `done`, `next`, `risks`, `milestones`, `cards`, `budget`. `client` has to be a client of the project.",
+  "ar": "يُنشأ في الخلفية: يُقرأ `GET /reports/{report_id}` حتى تصبح `state` هي `ready` أو `failed`. قيم `sections` للنوع `plan`: ‏`summary` و`milestones` و`timeline` و`tasks`، وللنوع `progress`: ‏`status` و`done` و`next` و`risks` و`milestones` و`cards` و`budget`. ويلزم أن يكون `client` من عملاء المشروع."
+ },
+ "POST projects/{project_id}/reports/preview": {
+  "en": "The answer is the PDF itself, with at most 40 work items.",
+  "ar": "الإجابة هي ملف PDF نفسه، وفيه 40 عنصر عمل على الأكثر."
+ },
+ "GET projects/{project_id}/reports/widgets": {
+  "en": "Their `id` goes into `cards` of a report with the section `cards`. The list is empty when the token does not have the area `dashboards`.",
+  "ar": "يوضع `id` لكل منها في `cards` لتقرير فيه القسم `cards`. وتكون القائمة فارغة إذا لم يكن للرمز مجال `dashboards`."
+ },
+ "POST reports/{report_id}/again": {
+  "en": "Makes a new report with its own `id`, and the old one stays.",
+  "ar": "ينشئ تقريرًا جديدًا له `id` خاص، ويبقى القديم."
+ },
+ "GET reports/{report_id}/file": {
+  "en": "Answers `404` until `state` is `ready`.",
+  "ar": "الإجابة `404` حتى تصبح `state` هي `ready`."
+ },
+ "GET members": {
+  "en": "`id` is the ID of the membership and `member.id` that of the person, which the other addresses take.",
+  "ar": "`id` معرّف العضوية، و`member.id` معرّف الشخص الذي تستخدمه العناوين الأخرى."
+ },
+ "PATCH members/{membership_id}": {
+  "en": "Send `{\"pz\": {\"manager\": \"<ID of the person>\"}}`, or null for nobody. `POST /people/{user_id}/deactivate` ends the access of a person.",
+  "ar": "يُرسل `{\"pz\": {\"manager\": \"<ID of the person>\"}}`، أو `null` لعدم وجود مدير. ولإنهاء وصول شخص يُستخدم `POST /people/{user_id}/deactivate`."
+ },
+ "GET invitations": {
+  "en": "Expired ones are in the list too, with `pz.expired`.",
+  "ar": "الدعوات المنتهية موجودة أيضًا، وفيها `pz.expired`."
+ },
+ "GET me/project-roles": {
+  "en": "The answer is `{\"<ID of the project>\": number}`: 20 is manager, 15 editor, 5 reader.",
+  "ar": "الإجابة بصيغة `{\"<ID of the project>\": number}`: ‏20 مدير، و15 محرّر، و5 قارئ."
+ },
+ "GET people/{user_id}": {
+  "en": "`departments` and `teams` are only there if you manage people.",
+  "ar": "لا يظهر `departments` و`teams` إلا إذا كانت لك إدارة الأشخاص."
+ },
+ "PATCH people/{user_id}": {
+  "en": "`departments` and `teams` replace the whole lists.",
+  "ar": "`departments` و`teams` يستبدلان القائمتين كاملتين."
+ },
+ "POST people/{user_id}/deactivate": {
+  "en": "Without `confirm: true` it changes nothing and answers `200` with `open_requests` and `pending_approvals`. With it the answer is `204`.",
+  "ar": "من دون `confirm: true` لا يتغير شيء وتكون الإجابة `200` مع `open_requests` و`pending_approvals`. ومعه تكون الإجابة `204`."
+ },
+ "GET people/{user_id}/hours": {
+  "en": "`rows` has the newest first, each valid from `starts_on`. `hours_per_week: null`, or no row, means the hours of the organization.",
+  "ar": "في `rows` الأحدث أولًا، وكل صف يسري من `starts_on`. و`hours_per_week: null` أو عدم وجود صف يعني ساعات المؤسسة."
+ },
+ "PUT people/{user_id}/hours": {
+  "en": "Valid from `starts_on` on; what was planned for later days is deleted. `null` stands for the hours of the organization.",
+  "ar": "يسري من `starts_on`، ويُحذف المخطط لما بعده. و`null` يعني ساعات المؤسسة."
+ },
+ "PUT people/{user_id}/leave": {
+  "en": "There is only one leave that is not over: a new one takes the place of the current or next one. Without `stand_in` nobody decides meanwhile.",
+  "ar": "توجد إجازة واحدة فقط لم تنته: الجديدة تحل محل الحالية أو القادمة. ومن دون `stand_in` لا يتخذ أحد القرارات خلالها."
+ },
+ "PUT me/leave": {
+  "en": "There is only one leave that is not over: a new one takes the place of the current or next one. Without `stand_in` nobody decides meanwhile.",
+  "ar": "توجد إجازة واحدة فقط لم تنته: الجديدة تحل محل الحالية أو القادمة. ومن دون `stand_in` لا يتخذ أحد القرارات خلالها."
+ },
+ "DELETE people/{user_id}/leave": {
+  "en": "Also takes back a leave that has not begun.",
+  "ar": "يلغي أيضًا إجازة لم تبدأ."
+ },
+ "DELETE me/leave": {
+  "en": "Also takes back a leave that has not begun.",
+  "ar": "يلغي أيضًا إجازة لم تبدأ."
+ },
+ "POST departments": {
+  "en": "`code` cannot be changed later. Members of the department get the role to read its projects.",
+  "ar": "لا يمكن تغيير `code` لاحقًا. ويحصل أعضاء القسم على دور قراءة مشاريعه."
+ },
+ "PATCH departments/{department_id}": {
+  "en": "`name` replaces both names: send `en` and `ar`.",
+  "ar": "`name` يستبدل الاسمين معًا: يلزم إرسال `en` و`ar`."
+ },
+ "PATCH teams/{team_id}": {
+  "en": "`name` replaces both names: send `en` and `ar`.",
+  "ar": "`name` يستبدل الاسمين معًا: يلزم إرسال `en` و`ar`."
+ },
+ "POST teams": {
+  "en": "Without `department` it is a team of the organization. `can_ask` says whether people can ask to join: usually yes for a team of a department and no for one of the organization.",
+  "ar": "من دون `department` يكون الفريق للمؤسسة. و`can_ask` توضح إمكان طلب الانضمام: نعم عادةً لفريق قسم، ولا لفريق المؤسسة."
+ },
+ "GET teams/{team_id}": {
+  "en": "`can_ask` says whether people can ask to join. `waiting`, for those who decide, is how many ask.",
+  "ar": "`can_ask` توضح إمكان طلب الانضمام. و`waiting`، لمن يقرر، عدد طلبات الانضمام."
+ },
+ "DELETE departments/{department_id}/members": {
+  "en": "The `person` stands in the body here too.",
+  "ar": "يكون `person` في المحتوى المرسل هنا أيضًا."
+ },
+ "DELETE teams/{team_id}/members": {
+  "en": "The `person` stands in the body here too.",
+  "ar": "يكون `person` في المحتوى المرسل هنا أيضًا."
+ },
+ "POST teams/{team_id}/join-requests/{join_id}/approve": {
+  "en": "A person without an account gets an invitation instead.",
+  "ar": "من ليس له حساب تصله دعوة بدلًا من ذلك."
+ },
+ "POST roles": {
+  "en": "`permissions` takes keys from `meta.permissions` of `GET /roles`.",
+  "ar": "في `permissions` مفاتيح من `meta.permissions` في `GET /roles`."
+ },
+ "PATCH roles/{role_id}": {
+  "en": "`permissions` replaces the whole list. Built-in roles (`is_builtin`) answer `409` with `builtin_role`.",
+  "ar": "`permissions` يستبدل القائمة كلها. والأدوار المدمجة (`is_builtin`) إجابتها `409` مع `builtin_role`."
+ },
+ "GET grants": {
+  "en": "`roles` has those that you can give there.",
+  "ar": "في `roles` الأدوار التي يمكنك منحها هناك."
+ },
+ "POST grants": {
+  "en": "`place` is written as in `GET /grants`. `audience` is a list of `{\"kind\", \"id\"}` with the kind `person`, `team` or `department`, or `{\"kind\": \"everyone\"}`.",
+  "ar": "يُكتب `place` كما في `GET /grants`. و`audience` قائمة من `{\"kind\", \"id\"}` والنوع `person` أو `team` أو `department`، أو `{\"kind\": \"everyone\"}`."
+ },
+ "DELETE grants/{grant_id}": {
+  "en": "Everybody in its `audience` loses the role.",
+  "ar": "يفقد كل من في `audience` هذا الدور."
+ },
+ "GET access/explain": {
+  "en": "Send either `place` or `item`. Empty `reasons` mean no access.",
+  "ar": "يُرسل إما `place` أو `item`. و`reasons` الفارغة تعني عدم الوصول."
+ },
+ "POST projects/{project_id}/members": {
+  "en": "Send either `members`, each with `member_id` and `role`, or for a team or a department `audience` (`kind`, `id`) with `role` beside it. `role` cannot be left out. It is the ID of a role, or 5, 15 or 20 for reader, editor and manager.",
+  "ar": "يُرسل إما `members` ولكل عضو `member_id` و`role`، أو `audience` (‏`kind` و`id`) وإلى جانبها `role` لفريق أو قسم. ولا يمكن ترك `role`، وهو معرّف دور، أو 5 أو 15 أو 20 للقارئ والمحرّر والمدير."
+ },
+ "PATCH projects/{project_id}/members/{membership_id}": {
+  "en": "`role` replaces all roles that the person has here by name; those through a team or a department stay. It is the ID of a role, or 5, 15 or 20.",
+  "ar": "`role` يستبدل كل أدوار الشخص هنا باسمه، وتبقى أدواره من فريق أو قسم. وهو معرّف دور، أو 5 أو 15 أو 20."
+ },
+ "DELETE projects/{project_id}/members/{membership_id}": {
+  "en": "Access through a team or a department stays. If there is nothing else, the answer is `409` with `access_through_team`.",
+  "ar": "يبقى الوصول الآتي من فريق أو قسم. وإذا لم يكن هناك غيره فالإجابة `409` مع `access_through_team`."
+ },
+ "PUT places": {
+  "en": "`department` has to be sent, and `null` takes it out of every department. If access, statuses or labels change, the `token` of `GET /places/preview` is needed, otherwise the answer is `409` with `preview_changed` and the preview in `details`.",
+  "ar": "يلزم إرسال `department`، و`null` يخرجه من كل الأقسام. وإذا تغيّر الوصول أو الحالات أو الوسوم يلزم `token` من `GET /places/preview`، وإلا فالإجابة `409` مع `preview_changed` والمعاينة في `details`."
+ },
+ "GET places/preview": {
+  "en": "Without `department` it shows the move out of every department. Send its `token` with `PUT /places`.",
+  "ar": "من دون `department` يُعرض الإخراج من كل الأقسام. ويُرسل `token` مع `PUT /places`."
+ },
+ "PUT departments/{department_id}/home": {
+  "en": "`about`, `links` and `pins` all replace what was there. `pins` are IDs of docs in projects of the department.",
+  "ar": "`about` و`links` و`pins` تستبدل ما كان. وفي `pins` معرّفات مستندات في مشاريع القسم."
+ },
+ "GET me/personal-tasks": {
+  "en": "Of the finished ones only the last 100.",
+  "ar": "من المنجزة آخر 100 فقط."
+ },
+ "POST me/personal-tasks": {
+  "en": "In `repeat.days`, 0 is Monday and 6 is Sunday.",
+  "ar": "في `repeat.days` يكون 0 يوم الاثنين و6 يوم الأحد."
+ },
+ "PATCH me/personal-tasks/{task_id}": {
+  "en": "`done: true` marks it as done, and a task with `repeat` then makes the next one. `checklist` replaces the whole list.",
+  "ar": "`done: true` يضع علامة الإنجاز، والمهمة التي فيها `repeat` تنشئ التالية. و`checklist` يستبدل القائمة كلها."
+ },
+ "POST me/personal-tasks/{task_id}/move": {
+  "en": "The personal task is gone afterwards and cannot come back. One that is done is refused.",
+  "ar": "تختفي المهمة الشخصية بعد ذلك ولا تعود. ولا تُقبل المهمة المنجزة."
+ },
+ "PUT me/notification-preferences": {
+  "en": "`results` needs only the kinds that change; the others stay. Where `in_app` is null it cannot be changed, and `email` only where `email_state` is `optional`.",
+  "ar": "يكفي في `results` ما يتغير من الأنواع، ويبقى الباقي. وحيث تكون `in_app` هي `null` لا يمكن تغييرها، ولا `email` إلا حيث `email_state` هي `optional`."
+ },
+ "GET me/notifications/unread": {
+  "en": "`total_unread_notifications_count` leaves out mentions, which are in `mention_unread_notifications_count`.",
+  "ar": "لا يشمل `total_unread_notifications_count` الإشارات، فعددها في `mention_unread_notifications_count`."
+ },
+ "POST me/notifications/mark-all-read": {
+  "en": "`type` (`assigned`, `created`, `watching` or `requests`) marks only these. The archived ones need `archived: true`.",
+  "ar": "مع `type` (‏`assigned` أو `created` أو `watching` أو `requests`) تُعلَّم هذه فقط. ويلزم للمؤرشفة `archived: true`."
+ },
+ "PATCH me/notifications/{notification_id}": {
+  "en": "`snoozed_till: null` ends the snooze.",
+  "ar": "`snoozed_till: null` ينهي التأجيل."
+ },
+ "GET me/recent": {
+  "en": "At most 20, sorted by when they were first opened: sort by `visited_at` for the last ones.",
+  "ar": "20 على الأكثر، مرتبة حسب أول فتح: للأحدث يلزم الترتيب حسب `visited_at`."
+ },
+ "POST me/favorites": {
+  "en": "`entity_type` is `project`, `cycle`, `module`, `view`, `page` (a doc) or `issue` (a work item), with `entity_identifier` and `project_id`. A folder has `entity_type: \"folder\"`, `is_folder: true` and a `name`.",
+  "ar": "قيمة `entity_type` هي `project` أو `cycle` أو `module` أو `view` أو `page` (مستند) أو `issue` (عنصر عمل)، مع `entity_identifier` و`project_id`. وللمجلد `entity_type: \"folder\"` و`is_folder: true` و`name`."
+ },
+ "DELETE me/favorites/{favorite_id}": {
+  "en": "With a folder goes everything that is in it.",
+  "ar": "يُزال مع المجلد كل ما فيه."
+ },
+ "GET me/profile": {
+  "en": "In `start_of_the_week`, 0 is Sunday and 6 is Saturday.",
+  "ar": "في `start_of_the_week` يكون 0 يوم الأحد و6 يوم السبت."
+ },
+ "PATCH me/profile": {
+  "en": "In `start_of_the_week`, 0 is Sunday and 6 is Saturday.",
+  "ar": "في `start_of_the_week` يكون 0 يوم الأحد و6 يوم السبت."
+ },
+ "POST projects/{project_id}/files": {
+  "en": "`entity_identifier` is the ID of the work item, comment or doc. JPEG, PNG, WebP and GIF are taken.",
+  "ar": "قيمة `entity_identifier` معرّف عنصر العمل أو التعليق أو المستند. والأنواع المقبولة JPEG وPNG وWebP وGIF."
+ },
+ "POST files": {
+  "en": "`entity_type` is `WORKSPACE_LOGO` for the logo, or `PROJECT_COVER` with the ID of the project in `entity_identifier`. The picture is used after `PATCH /files/{file_id}`.",
+  "ar": "قيمة `entity_type` هي `WORKSPACE_LOGO` للشعار، أو `PROJECT_COVER` مع معرّف المشروع في `entity_identifier`. وتُستخدم الصورة بعد `PATCH /files/{file_id}`."
+ },
+ "GET files/check/{file_id}": {
+  "en": "`exists` is also `true` before the file has arrived.",
+  "ar": "تكون `exists` هي `true` حتى قبل وصول الملف."
+ },
+ "PATCH organization": {
+  "en": "The logo is changed with `POST /files` and the `entity_type` `WORKSPACE_LOGO`.",
+  "ar": "يُغيَّر الشعار بـ `POST /files` مع `entity_type` بقيمة `WORKSPACE_LOGO`."
+ },
+ "PUT settings/organization": {
+  "en": "What is left out stays as it is.",
+  "ar": "ما يُترك يبقى كما هو."
+ },
+ "GET settings/working-days": {
+  "en": "In `working_days` and `week_starts`, 0 is Monday and 6 is Sunday.",
+  "ar": "في `working_days` و`week_starts` يكون 0 يوم الاثنين و6 يوم الأحد."
+ },
+ "PUT settings/working-days": {
+  "en": "`holidays` replaces the whole list, and without it all holidays are deleted. In `working_days` and `week_starts`, 0 is Monday and 6 is Sunday.",
+  "ar": "`holidays` يستبدل القائمة كلها، ومن دونه تُحذف كل العطل. وفي `working_days` و`week_starts` يكون 0 يوم الاثنين و6 يوم الأحد."
+ },
+ "GET settings/email/failures": {
+  "en": "Only the newest 100, and `total` counts all.",
+  "ar": "أحدث 100 فقط، و`total` يشمل الكل."
+ },
+ "PUT settings/email/kinds": {
+  "en": "`state` is `off`, `optional` (people choose) or `required`. Kinds that are left out stay, and those with `state: null` cannot be changed.",
+  "ar": "قيمة `state` هي `off` أو `optional` (الاختيار للأشخاص) أو `required`. الأنواع المتروكة تبقى، ولا يمكن تغيير ما فيه `state: null`."
+ },
+ "GET jobs/failed": {
+  "en": "Only the newest 100, and `total` counts all.",
+  "ar": "أحدث 100 فقط، و`total` يشمل الكل."
+ },
+ "POST jobs/failed/{job_id}/retry": {
+  "en": "Only for rows with `can_retry: true` whose `source` is `job`. Others answer `404`.",
+  "ar": "فقط للصفوف التي فيها `can_retry: true` و`source` بقيمة `job`. وغيرها إجابته `404`."
+ },
+ "GET audit": {
+  "en": "Entries about things that you cannot open are left out when `actor`, `ip` or a `target` by its ID is asked for.",
+  "ar": "عند السؤال بـ `actor` أو `ip` أو `target` بمعرّفه لا تظهر السجلات الخاصة بما لا يمكنك فتحه."
+ },
+ "PUT departments/{department_id}/working-days": {
+  "en": "`own: false` puts the department back on the organization's days and deletes its own. With `own: true`, `holidays` replaces the whole list. In `working_days`, 0 is Monday and 6 is Sunday.",
+  "ar": "`own: false` يعيد القسم إلى أيام المؤسسة ويحذف أيامه الخاصة. ومع `own: true` يستبدل `holidays` القائمة كلها. وفي `working_days` يكون 0 يوم الاثنين و6 يوم الأحد."
+ },
+ "GET departments/{department_id}/working-days": {
+  "en": "`own` is false while the department works on the organization's days, and then these are in the answer. In `working_days` and `week_starts`, 0 is Monday and 6 is Sunday.",
+  "ar": "تكون `own` خطأ ما دام القسم يعمل بأيام المؤسسة، وعندها تكون أيامها في الإجابة. وفي `working_days` و`week_starts` يكون 0 يوم الاثنين و6 يوم الأحد."
+ },
+ "POST requests/{request_id}/share": {
+  "en": "`reason` has to be sent. It is kept in the history of the request and in the audit log.",
+  "ar": "يلزم إرسال `reason`، ويُحفظ في سجل الطلب وفي سجل التدقيق."
+ }
+}

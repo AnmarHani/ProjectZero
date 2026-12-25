@@ -1,0 +1,88 @@
+{
+  "title": "Clients",
+  "about": "The organizations your projects are done for. You see a client when you can open one of its projects, and only those projects.",
+  "new": "New client",
+  "search": "Find a client",
+  "show_archived": "Show archived",
+  "archived": "Archived",
+  "could_not_load": "The clients could not be loaded",
+  "could_not_load_one": "This client could not be loaded.",
+  "nothing_found": "No client has that name.",
+  "empty": {
+    "title": "No clients yet",
+    "manager": "Add the organizations you do projects for, with their contacts and logo.",
+    "reader": "None of the projects you can open is done for a client."
+  },
+  "column": {
+    "name": "Client",
+    "projects": "Projects",
+    "contacts": "Contacts"
+  },
+  "change": "Edit",
+  "archive": "Archive",
+  "restore": "Restore",
+  "delete": "Delete",
+  "archive_not_delete": "This client has projects, so it can be archived but not deleted.",
+  "not_changed": "The client was not changed",
+  "saved": "Client saved",
+  "deleted": "{name} was deleted",
+  "restored": "{name} was restored",
+  "archived_done": "{name} was archived",
+  "archive_ask": {
+    "title": "Archive {name}?",
+    "text": "It stays on its projects and keeps its contacts, but it is left out of the list and cannot be added to more projects. You can restore it at any time."
+  },
+  "delete_ask": {
+    "title": "Delete {name}?",
+    "text": "Its contacts and notes are deleted with it. This cannot be undone."
+  },
+  "projects": {
+    "title": "Projects",
+    "none": "No project is done for this client yet.",
+    "none_open": "This client's projects are not open to you.",
+    "progress": "{done} of {total} done",
+    "no_work": "No tasks yet"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "add": "Add contact",
+    "none": "No contacts yet.",
+    "name": "Name",
+    "role": "Role",
+    "email": "Email",
+    "phone": "Phone",
+    "note": "Note",
+    "name_needed": "Add a name, or clear the row.",
+    "email_wrong": "This is not an email address.",
+    "phone_wrong": "Use digits, spaces and + ( ) - only.",
+    "move_up": "Move {name} up",
+    "move_down": "Move {name} down",
+    "remove": "Remove {name}"
+  },
+  "form": {
+    "new_title": "New client",
+    "change_title": "Edit client",
+    "name": "Name",
+    "name_needed": "A client needs a name.",
+    "logo": "Logo",
+    "logo_remove": "Remove logo",
+    "logo_help": "PNG, JPEG, WebP or SVG, up to 1 MB.",
+    "notes": "Notes",
+    "create": "Create client",
+    "logo_choose": "Choose a file",
+    "logo_change": "Choose another"
+  },
+  "project": {
+    "title": "Clients",
+    "about": "The clients this project is done for. Everybody who can open the project sees them.",
+    "about_reader": "The clients this project is done for.",
+    "none": "This project is not done for a client.",
+    "add": "Add a client",
+    "choose": "Choose a client",
+    "no_more": "No other client to add",
+    "remove": "Remove {name} from this project",
+    "not_saved": "The clients of the project were not saved",
+    "clients": "Clients",
+    "set_failed": "The project is there, but its clients were not saved. Add them in its settings."
+  }
+}

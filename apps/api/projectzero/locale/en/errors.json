@@ -1,0 +1,12 @@
+{
+  "task_type_name_taken": "This name is already in use. Choose another name for the task type.",
+  "task_type_order_changed": "Someone changed the list in the meantime. Reload the page and try again.",
+  "not_found": "This page does not exist, or you do not have access to it.",
+  "forbidden": "You do not have access to do this. Ask an org admin if you need it.",
+  "conflict": "Someone else changed this first. Reload the page to see the latest version.",
+  "invalid": "Some answers need a correction before this can be saved.",
+  "read_only_role": "You can view this project, but not change it. Ask a project manager for access.",
+  "reason_required": "Say why. The reason is kept in the audit log.",
+  "ai_header_not_allowed": "This change cannot be marked as made with AI help.",
+  "invalid_filter": "A condition of this filter cannot be used, because its field, comparison and value do not fit together. Change the condition or remove it."
+}

@@ -1,0 +1,11 @@
+{
+  "tools.find": "Find",
+  "tools.read": "Read",
+  "tools.create": "Create",
+  "tools.change": "Change",
+  "tools.comment": "Comment",
+  "tools.report": "Report",
+  "tools.look_up_api": "Look up addresses",
+  "tools.call_api": "Call an address",
+  "message_too_large": "The message is too large. The limit is {limit} KB."
+}

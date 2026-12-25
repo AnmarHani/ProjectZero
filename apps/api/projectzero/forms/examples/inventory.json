@@ -1,0 +1,166 @@
+{
+  "order": 7,
+  "icon": "laptop",
+  "name": {
+    "en": "IT inventory",
+    "ar": "جرد الأجهزة"
+  },
+  "about": {
+    "en": "Which devices are where, with a photo",
+    "ar": "أين توجد الأجهزة، مع صورة"
+  },
+  "settings": {
+    "who": "signed_in"
+  },
+  "form": {
+    "title": {
+      "en": "IT inventory",
+      "ar": "جرد أجهزة تقنية المعلومات"
+    },
+    "description": {
+      "en": "One answer for each device.",
+      "ar": "إجابة واحدة لكل جهاز."
+    },
+    "end": {
+      "text": {
+        "en": "Saved. Send another answer for the next device.",
+        "ar": "تم الحفظ. يمكن إرسال إجابة أخرى للجهاز التالي."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "device",
+        "type": "dropdown",
+        "title": {
+          "en": "What kind of device is it?",
+          "ar": "ما نوع الجهاز؟"
+        },
+        "options": [
+          {
+            "id": "laptop",
+            "label": {
+              "en": "Laptop",
+              "ar": "حاسوب محمول"
+            }
+          },
+          {
+            "id": "screen",
+            "label": {
+              "en": "Screen",
+              "ar": "شاشة"
+            }
+          },
+          {
+            "id": "phone",
+            "label": {
+              "en": "Phone",
+              "ar": "هاتف"
+            }
+          },
+          {
+            "id": "printer",
+            "label": {
+              "en": "Printer",
+              "ar": "طابعة"
+            }
+          }
+        ],
+        "other": true,
+        "required": true
+      },
+      {
+        "id": "serial",
+        "type": "short_text",
+        "title": {
+          "en": "Serial number",
+          "ar": "الرقم التسلسلي"
+        },
+        "help": {
+          "en": "On the label on the back",
+          "ar": "على الملصق في الخلف"
+        },
+        "pattern": "letters_digits",
+        "required": true
+      },
+      {
+        "id": "state",
+        "type": "choice",
+        "title": {
+          "en": "What condition is it in?",
+          "ar": "ما حالته؟"
+        },
+        "options": [
+          {
+            "id": "good",
+            "label": {
+              "en": "Good",
+              "ar": "جيدة"
+            }
+          },
+          {
+            "id": "worn",
+            "label": {
+              "en": "Worn",
+              "ar": "مستهلك"
+            }
+          },
+          {
+            "id": "broken",
+            "label": {
+              "en": "Broken",
+              "ar": "معطل"
+            }
+          }
+        ],
+        "required": true
+      },
+      {
+        "id": "fault",
+        "type": "long_text",
+        "title": {
+          "en": "What is broken?",
+          "ar": "ما العطل؟"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "state",
+              "op": "is",
+              "value": ["broken"]
+            }
+          ]
+        },
+        "required": true
+      },
+      {
+        "id": "photo",
+        "type": "file",
+        "title": {
+          "en": "Photo",
+          "ar": "صورة"
+        },
+        "kinds": "images",
+        "most": 3
+      },
+      {
+        "id": "keeper",
+        "type": "person",
+        "title": {
+          "en": "Who uses it?",
+          "ar": "من يستخدمه؟"
+        }
+      },
+      {
+        "id": "room",
+        "type": "short_text",
+        "title": {
+          "en": "Where is it?",
+          "ar": "أين يوجد؟"
+        },
+        "required": true
+      }
+    ]
+  }
+}

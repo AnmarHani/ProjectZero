@@ -1,0 +1,19 @@
+{
+  "identity_reused": "The account with this address belongs to a different Google account, so it was not opened. The org admins were told. Ask {contact} how you can sign in.",
+  "domain_not_allowed": "This Google account is not on {domain}. Use your work account.",
+  "account_not_allowed": "This Google account does not belong to the organization. Use your work account.",
+  "join_waiting": "Your request to join the team waits for its lead. Once it is approved, you are invited to the organization.",
+  "wrong_password": "The email address or the password is wrong. If you have no account yet, ask {contact} for an invitation.",
+  "too_many": "Too many attempts. Wait 15 minutes, then try again.",
+  "busy_network": "Too many people are signing in from this network. Try again in a minute.",
+  "unreachable": "The server cannot be reached. Try again in a moment.",
+  "org_admin": "an org admin",
+  "registered": {
+    "text": "Your account is already registered. {link} now.",
+    "link": "Sign in"
+  },
+  "no_account": {
+    "text": "No account found. {link} to get started.",
+    "link": "Create one"
+  }
+}

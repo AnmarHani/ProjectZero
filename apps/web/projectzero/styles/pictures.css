@@ -1,0 +1,204 @@
+/* Drawings that explain something. Each has one amber piece, the one of the logo, and it leads the eye. They move only
+   while somebody can see them. Stopped, or with "reduce motion", a drawing stands in its finished state, which is what
+   every element has outside its animation. */
+
+/* A drawing is mirrored in Arabic, a check mark in it is not. */
+.pz-mirror-inline .pz-check {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: var(--pz-inline-mirror);
+}
+.pz-picture {
+  --pz-amber: #f6bc52;
+}
+
+.pz-picture [data-motion] {
+  animation: 7s ease-in-out var(--pz-wait, 0s) infinite both;
+  animation-play-state: paused;
+  transform-box: fill-box;
+}
+.pz-picture[data-moving="true"] [data-motion] {
+  animation-play-state: running;
+}
+.pz-picture[data-still="true"] [data-motion] {
+  animation: none;
+}
+.pz-picture:not([data-still="true"]) [data-motion="show"] {
+  animation-name: pz-picture-show;
+}
+.pz-picture:not([data-still="true"]) [data-motion="grow"] {
+  animation-name: pz-picture-grow;
+  transform-origin: bottom;
+}
+.pz-picture:not([data-still="true"]) [data-motion="write"] {
+  animation-name: pz-picture-write;
+  transform-origin: left;
+}
+.pz-picture:not([data-still="true"]) [data-motion="draw"] {
+  animation-name: pz-picture-draw;
+  stroke-dasharray: 1;
+}
+.pz-picture:not([data-still="true"]) [data-motion="travel"] {
+  animation-name: pz-picture-travel;
+}
+.pz-picture [data-motion="travel"] {
+  translate: var(--pz-c, 0 0);
+}
+
+@keyframes pz-picture-show {
+  0%,
+  2% {
+    opacity: 0;
+    translate: var(--pz-from, 0 8px);
+  }
+  10%,
+  88% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  96%,
+  100% {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+@keyframes pz-picture-grow {
+  0%,
+  2% {
+    scale: 1 0;
+  }
+  14%,
+  88% {
+    scale: 1 1;
+  }
+  98%,
+  100% {
+    scale: 1 0;
+  }
+}
+@keyframes pz-picture-write {
+  0%,
+  2% {
+    scale: 0 1;
+  }
+  12%,
+  88% {
+    scale: 1 1;
+  }
+  96%,
+  100% {
+    scale: 0 1;
+  }
+}
+@keyframes pz-picture-draw {
+  0%,
+  2% {
+    stroke-dashoffset: 1;
+  }
+  16%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  98%,
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+/* The amber piece visits three places, rests at each, and goes home. */
+@keyframes pz-picture-travel {
+  0%,
+  10% {
+    translate: var(--pz-a, 0 0);
+  }
+  26%,
+  42% {
+    translate: var(--pz-b, 0 0);
+  }
+  58%,
+  86% {
+    translate: var(--pz-c, 0 0);
+  }
+  100% {
+    translate: var(--pz-a, 0 0);
+  }
+}
+
+/* What answers a choice comes in once. */
+.pz-arrive {
+  animation: pz-arrive 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+}
+@keyframes pz-arrive {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+/* The next screen of the first setup comes from where the reading goes on. */
+.pz-next {
+  animation: pz-next 0.3s ease-out both;
+}
+@keyframes pz-next {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+[dir="rtl"] .pz-next {
+  animation-name: pz-next-rtl;
+}
+@keyframes pz-next-rtl {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+
+/* The last piece of the logo falls into its place. */
+.pz-drop {
+  animation: pz-drop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes pz-drop {
+  from {
+    opacity: 0;
+    translate: 0 -30px;
+  }
+}
+
+/* A few pieces of paper for the end of the setup. */
+.pz-confetti {
+  position: absolute;
+  top: -5%;
+  inset-inline-start: var(--pz-x);
+  width: 9px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--pz-colour);
+  animation: pz-confetti 2.6s cubic-bezier(0.2, 0.6, 0.6, 1) var(--pz-wait) both;
+}
+@keyframes pz-confetti {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(75vh) rotate(var(--pz-turn));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-confetti {
+    display: none;
+  }
+  .pz-picture:not([data-still="true"]) [data-motion][data-motion],
+  .pz-arrive,
+  .pz-drop,
+  .pz-next,
+  [dir="rtl"] .pz-next {
+    animation: none;
+  }
+}

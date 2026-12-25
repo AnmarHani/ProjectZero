@@ -1,0 +1,19 @@
+.next/
+.react-router/
+.turbo/
+.vite/
+build/
+dist/
+node_modules/
+out/
+pnpm-lock.yaml
+storybook-static/
+
+# Data of emojibase, copied as it is
+apps/web/public/emoji/
+
+# Written by manage.py pz_api_reference and by tests with --learn, and compared as they are written
+apps/api/projectzero/api/reference/*.json
+apps/api/projectzero/api/reference/reference*.md
+# Written by hand, in the layout of json.dumps with an indent of one
+apps/api/projectzero/api/reference/guide/*.json

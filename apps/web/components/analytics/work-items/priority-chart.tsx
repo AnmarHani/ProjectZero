@@ -1,0 +1,276 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { useCallback, useMemo } from "react"; // PROJECTZERO-PATCH(W20)
+import type { ColumnDef, Row, RowData, Table } from "@tanstack/react-table";
+import { observer } from "mobx-react";
+import { useParams } from "next/navigation";
+import { useTheme } from "next-themes";
+import useSWR from "swr";
+// plane package imports
+import { ExportOutline } from "@makeplane/propel/icons";
+import type { ChartXAxisDateGrouping } from "@plane/constants";
+import { ANALYTICS_X_AXIS_VALUES, ANALYTICS_Y_AXIS_VALUES, CHART_COLOR_PALETTES, EChartModels } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
+import { Button } from "@makeplane/propel/components/button";
+import { Icon } from "@makeplane/propel/components/icon";
+import { BarChart } from "@plane/blocks/charts/bar-chart";
+import { EmptyStateCompact } from "@plane/blocks/empty-state";
+import { ChartXAxisProperty } from "@plane/types"; // PROJECTZERO-PATCH(W20)
+import type { TBarItem, TChart, TChartDatum, ChartYAxisMetric } from "@plane/types"; // PROJECTZERO-PATCH(W20)
+// plane web components
+import { generateExtendedColors, parseChartData } from "@/components/chart/utils";
+// hooks
+import { useAnalytics } from "@/hooks/store/use-analytics";
+import { useProjectState } from "@/hooks/store/use-project-state";
+import { useKeptNames } from "@/projectzero/components/kept-name"; // PROJECTZERO-PATCH(W20)
+import { translateLiteral } from "@/projectzero/i18n/literal"; // PROJECTZERO-PATCH(W20)
+import { stateName } from "@/projectzero/i18n/state-name"; // PROJECTZERO-PATCH(W20)
+import { AnalyticsService } from "@/services/analytics.service";
+import { exportCSV } from "../export";
+import { DataTable } from "../insight-table/data-table";
+import { ChartLoader } from "../loaders";
+import { generateBarColor } from "./utils";
+
+declare module "@tanstack/react-table" {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    export: {
+      key: string;
+      value: (row: Row<TData>) => string | number;
+      label?: string;
+    };
+  }
+}
+
+interface Props {
+  x_axis: ChartXAxisProperty;
+  y_axis: ChartYAxisMetric;
+  group_by?: ChartXAxisProperty;
+  x_axis_date_grouping?: ChartXAxisDateGrouping;
+}
+
+const analyticsService = new AnalyticsService();
+const PriorityChart = observer(function PriorityChart(props: Props) {
+  const { x_axis, y_axis, group_by } = props;
+  const { t } = useTranslation();
+  // store hooks
+  const { selectedDuration, selectedProjects, selectedCycle, selectedModule, isPeekView, isEpic } = useAnalytics();
+  const { workspaceStates } = useProjectState();
+  const { resolvedTheme } = useTheme();
+  // router
+  const params = useParams();
+  const workspaceSlug = params.workspaceSlug.toString();
+
+  const { data: priorityChartData, isLoading: priorityChartLoading } = useSWR(
+    `customized-insights-chart-${workspaceSlug}-${selectedDuration}-
+    ${selectedProjects}-${selectedCycle}-${selectedModule}-${props.x_axis}-${props.y_axis}-${props.group_by}-${isPeekView}-${isEpic}`,
+    () =>
+      analyticsService.getAdvanceAnalyticsCharts<TChart>(
+        workspaceSlug,
+        "custom-work-items",
+        {
+          // date_filter: selectedDuration,
+          ...(selectedProjects?.length > 0 && { project_ids: selectedProjects?.join(",") }),
+          ...(selectedCycle ? { cycle_id: selectedCycle } : {}),
+          ...(selectedModule ? { module_id: selectedModule } : {}),
+          ...(isEpic ? { epic: true } : {}),
+          ...props,
+        },
+        isPeekView
+      )
+  );
+  const parsedData = useMemo(
+    () =>
+      priorityChartData && parseChartData(priorityChartData, props.x_axis, props.group_by, props.x_axis_date_grouping),
+    [priorityChartData, props.x_axis, props.group_by, props.x_axis_date_grouping]
+  );
+  // PROJECTZERO-PATCH(W20) begin: the chart and the table show the reader's words, the CSV file keeps the stored names
+  const keptName = useKeptNames(x_axis === ChartXAxisProperty.LABELS || group_by === ChartXAxisProperty.LABELS);
+  const shownName = useCallback(
+    (property: ChartXAxisProperty | undefined, id: string, name: string) => {
+      if (property === ChartXAxisProperty.STATES) return keptName({ kind: "state", id, name });
+      if (property === ChartXAxisProperty.LABELS) return keptName({ kind: "label", id, name });
+      if (property === ChartXAxisProperty.STATE_GROUPS) return translateLiteral(stateName({ name }));
+      return property === ChartXAxisProperty.PRIORITY ? translateLiteral(name) : name;
+    },
+    [keptName]
+  );
+  const shownData = useMemo(
+    () =>
+      parsedData?.data.map((datum) => Object.assign({}, datum, { name: shownName(x_axis, datum.key, datum.name) })) ??
+      [],
+    [parsedData, shownName, x_axis]
+  );
+  // PROJECTZERO-PATCH(W20) end
+  const chart_model = props.group_by ? EChartModels.STACKED : EChartModels.BASIC;
+
+  const bars: TBarItem<string>[] = useMemo(() => {
+    if (!parsedData) return [];
+    let parsedBars: TBarItem<string>[];
+    const schemaKeys = Object.keys(parsedData.schema);
+    const baseColors = CHART_COLOR_PALETTES[0]?.[resolvedTheme === "dark" ? "dark" : "light"];
+    const extendedColors = generateExtendedColors(baseColors ?? [], schemaKeys.length);
+    if (chart_model === EChartModels.BASIC) {
+      parsedBars = [
+        {
+          key: "count",
+          label: "Count",
+          stackId: "bar-one",
+          fill: (payload) => generateBarColor(payload.key, { x_axis, y_axis, group_by }, baseColors, workspaceStates),
+          textClassName: "",
+          showPercentage: false,
+          showTopBorderRadius: () => true,
+          showBottomBorderRadius: () => true,
+        },
+      ];
+    } else if (chart_model === EChartModels.STACKED && parsedData.schema) {
+      const parsedExtremes: {
+        [key: string]: {
+          top: string | null;
+          bottom: string | null;
+        };
+      } = {};
+      parsedData.data.forEach((datum) => {
+        let top = null;
+        let bottom = null;
+        for (let i = 0; i < schemaKeys.length; i++) {
+          const key = schemaKeys[i];
+          if (datum[key] === 0) continue;
+          if (!bottom) bottom = key;
+          top = key;
+        }
+        parsedExtremes[datum.key] = { top, bottom };
+      });
+
+      parsedBars = schemaKeys.map((key, index) => ({
+        key: key,
+        label: shownName(group_by, key, parsedData.schema[key]), // PROJECTZERO-PATCH(W20)
+        stackId: "bar-one",
+        fill: extendedColors[index],
+        textClassName: "",
+        showPercentage: false,
+        showTopBorderRadius: (value, payload: TChartDatum) => parsedExtremes[payload.key].top === value,
+        showBottomBorderRadius: (value, payload: TChartDatum) => parsedExtremes[payload.key].bottom === value,
+      }));
+    } else {
+      parsedBars = [];
+    }
+    return parsedBars;
+  }, [chart_model, group_by, parsedData, resolvedTheme, shownName, workspaceStates, x_axis, y_axis]); // PROJECTZERO-PATCH(W20)
+
+  const yAxisLabel = useMemo(
+    () => ANALYTICS_Y_AXIS_VALUES.find((item) => item.value === props.y_axis)?.label ?? props.y_axis,
+    [props.y_axis]
+  );
+  const xAxisLabel = useMemo(
+    () => ANALYTICS_X_AXIS_VALUES.find((item) => item.value === props.x_axis)?.label ?? props.x_axis,
+    [props.x_axis]
+  );
+
+  const defaultColumns: ColumnDef<TChartDatum>[] = useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: () => xAxisLabel,
+        meta: {
+          export: {
+            key: xAxisLabel,
+            value: (row) => parsedData?.data.find(({ key }) => key === row.original.key)?.name ?? row.original.name, // PROJECTZERO-PATCH(W20)
+            label: xAxisLabel,
+          },
+        },
+      },
+      {
+        accessorKey: "count",
+        header: () => <div className="text-right">Count</div>,
+        cell: ({ row }) => <div className="text-right">{row.original.count}</div>,
+        meta: {
+          export: {
+            key: "Count",
+            value: (row) => row.original.count,
+            label: "Count",
+          },
+        },
+      },
+    ],
+    [xAxisLabel, parsedData] // PROJECTZERO-PATCH(W20)
+  );
+
+  const columns: ColumnDef<TChartDatum>[] = useMemo(
+    () =>
+      parsedData
+        ? Object.keys(parsedData?.schema ?? {}).map((key) => ({
+            accessorKey: key,
+            header: () => <div className="text-right">{shownName(group_by, key, parsedData.schema[key])}</div>,
+            cell: ({ row }) => <div className="text-right">{row.original[key]}</div>,
+            meta: {
+              export: {
+                key,
+                value: (row) => row.original[key],
+                label: parsedData.schema[key],
+              },
+            },
+          }))
+        : [],
+    [parsedData, group_by, shownName] // PROJECTZERO-PATCH(W20)
+  );
+
+  return (
+    <div className="flex flex-col gap-12">
+      {priorityChartLoading ? (
+        <ChartLoader />
+      ) : parsedData?.data && parsedData.data.length > 0 ? (
+        <>
+          <BarChart
+            className="h-[370px] w-full"
+            data={shownData} // PROJECTZERO-PATCH(W20)
+            bars={bars}
+            margin={{
+              bottom: 30,
+            }}
+            xAxis={{
+              key: "name",
+              label: xAxisLabel.replace("_", " "),
+              dy: 30,
+            }}
+            yAxis={{
+              key: "count",
+              label: t("common.no_of", { entity: yAxisLabel.replace("_", " ") }),
+              offset: -60,
+              dx: -26,
+            }}
+          />
+          <DataTable
+            data={shownData} // PROJECTZERO-PATCH(W20)
+            columns={[...defaultColumns, ...columns]}
+            searchPlaceholder={`${parsedData.data.length} ${xAxisLabel}`}
+            actions={(table: Table<TChartDatum>) => (
+              <Button
+                variant="secondary"
+                size="md"
+                stretch="auto"
+                label={t("exporter.csv.short_description")}
+                icon={<Icon icon={ExportOutline} />}
+                iconPosition="start"
+                onClick={() => exportCSV(table.getRowModel().rows, [...defaultColumns, ...columns], workspaceSlug)}
+              />
+            )}
+          />
+        </>
+      ) : (
+        <EmptyStateCompact
+          assetKey="unknown"
+          assetClassName="size-20"
+          rootClassName="border border-subtle px-5 py-10 md:py-20 md:px-20"
+          title={t("workspace_empty_state.analytics_work_items.title")}
+        />
+      )}
+    </div>
+  );
+});
+
+export default PriorityChart;

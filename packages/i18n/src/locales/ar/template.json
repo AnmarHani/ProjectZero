@@ -1,0 +1,333 @@
+{
+  "templates": {
+    "settings": {
+      "title": "القوالب",
+      "description": "توفير 80% من الوقت المستغرق في إنشاء المشاريع وعناصر العمل والصفحات باستخدام القوالب.",
+      "new_project_template": "قالب مشروع جديد",
+      "new_work_item_template": "قالب عنصر عمل جديد",
+      "new_page_template": "قالب صفحة جديد",
+      "options": {
+        "project": {
+          "label": "قوالب المشاريع"
+        },
+        "work_item": {
+          "label": "قوالب عناصر العمل"
+        },
+        "page": {
+          "label": "قوالب الصفحات"
+        }
+      },
+      "create_template": {
+        "label": "إنشاء قالب",
+        "no_permission": {
+          "project": "يمكنك التواصل مع مسؤول المشروع لإنشاء القوالب",
+          "workspace": "يمكنك التواصل مع مسؤول مساحة العمل لإنشاء القوالب"
+        }
+      },
+      "use_template": {
+        "button": {
+          "default": "استخدام القالب",
+          "loading": "جارٍ التطبيق"
+        }
+      },
+      "template_source": {
+        "workspace": {
+          "info": "مشتق من مساحة العمل"
+        },
+        "project": {
+          "info": "مشتق من المشروع"
+        }
+      },
+      "form": {
+        "project": {
+          "template": {
+            "name": {
+              "placeholder": "اسم قالب المشروع",
+              "validation": {
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
+              }
+            },
+            "description": {
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
+            }
+          },
+          "name": {
+            "placeholder": "اسم المشروع",
+            "validation": {
+              "required": "عنوان المشروع مطلوب",
+              "maxLength": "يجب ألا يتجاوز عنوان المشروع 255 حرفًا"
+            }
+          },
+          "description": {
+            "placeholder": "وصف الغرض من هذا المشروع وأهدافه."
+          },
+          "button": {
+            "create": "إنشاء قالب مشروع",
+            "update": "تحديث قالب المشروع"
+          }
+        },
+        "work_item": {
+          "template": {
+            "name": {
+              "placeholder": "اسم قالب عنصر العمل",
+              "validation": {
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
+              }
+            },
+            "description": {
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
+            }
+          },
+          "name": {
+            "placeholder": "عنوان عنصر العمل",
+            "validation": {
+              "required": "عنوان عنصر العمل مطلوب",
+              "maxLength": "يجب ألا يتجاوز عنوان عنصر العمل 255 حرفًا"
+            }
+          },
+          "description": {
+            "placeholder": "وصف عنصر العمل بما يوضح ما سيُنجز عند إكماله."
+          },
+          "button": {
+            "create": "إنشاء قالب عنصر عمل",
+            "update": "تحديث قالب عنصر العمل"
+          }
+        },
+        "page": {
+          "template": {
+            "name": {
+              "placeholder": "اسم قالب الصفحة",
+              "validation": {
+                "required": "اسم القالب مطلوب",
+                "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
+              }
+            },
+            "description": {
+              "placeholder": "وصف وقت استخدام هذا القالب وطريقته."
+            }
+          },
+          "name": {
+            "placeholder": "صفحة بلا عنوان",
+            "validation": {
+              "maxLength": "يجب ألا يتجاوز اسم الصفحة 255 حرفًا"
+            }
+          },
+          "button": {
+            "create": "إنشاء قالب صفحة",
+            "update": "تحديث قالب الصفحة"
+          }
+        },
+        "publish": {
+          "action": "{isPublished, select, true {إعدادات النشر} other {النشر في السوق}}",
+          "unpublish_action": "إلغاء النشر من السوق",
+          "title": "تسهيل اكتشاف قالبك والتعرّف عليه.",
+          "name": {
+            "label": "اسم القالب",
+            "placeholder": "اسم القالب",
+            "validation": {
+              "required": "اسم القالب مطلوب",
+              "maxLength": "يجب ألا يتجاوز اسم القالب 255 حرفًا"
+            }
+          },
+          "short_description": {
+            "label": "وصف مختصر",
+            "placeholder": "هذا القالب مناسب لمديري المشاريع الذين يديرون عدة مشاريع في الوقت نفسه.",
+            "validation": {
+              "required": "الوصف المختصر مطلوب"
+            }
+          },
+          "description": {
+            "label": "الوصف",
+            "placeholder": "تعزيز الإنتاجية وتبسيط التواصل مع تكامل تحويل الكلام إلى نص.\n• نسخ فوري: تحويل الكلام المنطوق إلى نص دقيق في لحظته.\n• إنشاء المهام والتعليقات: إضافة المهام والأوصاف والتعليقات بالأوامر الصوتية.",
+            "validation": {
+              "required": "الوصف مطلوب"
+            }
+          },
+          "category": {
+            "label": "الفئة",
+            "placeholder": "اختيار الموضع الأنسب لهذا القالب في رأيك. يمكن اختيار أكثر من تصنيف.",
+            "validation": {
+              "required": "يلزم اختيار تصنيف واحد على الأقل"
+            }
+          },
+          "keywords": {
+            "label": "الكلمات المفتاحية",
+            "placeholder": "عبارات يُتوقع أن يبحث عنها المستخدمون عند البحث عن هذا القالب.",
+            "helperText": "إدخال كلمات مفتاحية مفصولة بفواصل، بما يساعد الآخرين على العثور على هذا القالب عند البحث.",
+            "validation": {
+              "required": "يلزم إدخال كلمة مفتاحية واحدة على الأقل"
+            }
+          },
+          "website": {
+            "label": "عنوان URL للموقع",
+            "placeholder": "https://example.com",
+            "validation": {
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
+            }
+          },
+          "company_name": {
+            "label": "اسم الشركة",
+            "placeholder": "Plane",
+            "validation": {
+              "required": "اسم الشركة مطلوب",
+              "maxLength": "يجب ألا يتجاوز اسم الشركة 255 حرفًا"
+            }
+          },
+          "contact_email": {
+            "label": "البريد الإلكتروني للتواصل",
+            "placeholder": "help@example.com",
+            "validation": {
+              "invalid": "عنوان البريد الإلكتروني غير صالح",
+              "maxLength": "يجب ألا يتجاوز البريد الإلكتروني للتواصل 255 حرفًا"
+            }
+          },
+          "privacy_policy_url": {
+            "label": "رابط سياسة الخصوصية",
+            "placeholder": "https://example.com/privacy-policy",
+            "validation": {
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
+            }
+          },
+          "terms_of_service_url": {
+            "label": "رابط شروط الاستخدام",
+            "placeholder": "https://example.com/terms-of-use",
+            "validation": {
+              "invalid": "عنوان URL غير صالح",
+              "maxLength": "يجب ألا يتجاوز عنوان URL 800 حرف"
+            }
+          },
+          "cover_image": {
+            "label": "إضافة صورة غلاف تُعرض في السوق",
+            "upload_title": "رفع صورة الغلاف",
+            "upload_placeholder": "يمكنك النقر للرفع أو سحب صورة الغلاف وإفلاتها هنا",
+            "drop_here": "إفلات هنا",
+            "click_to_upload": "النقر للرفع",
+            "invalid_file_or_exceeds_size_limit": "الملف غير صالح أو يتجاوز الحد الأقصى للحجم. يمكنك المحاولة مرة أخرى.",
+            "upload_and_save": "رفع وحفظ",
+            "uploading": "جارٍ الرفع",
+            "remove": "إزالة",
+            "removing": "جارٍ الإزالة",
+            "validation": {
+              "required": "صورة الغلاف مطلوبة"
+            }
+          },
+          "attach_screenshots": {
+            "label": "إضافة صور يُتوقع أن تساعد من يطّلعون على هذا القالب.",
+            "validation": {
+              "required": "يلزم إضافة لقطة شاشة واحدة على الأقل"
+            }
+          }
+        }
+      }
+    },
+    "empty_state": {
+      "upgrade": {
+        "title": "القوالب",
+        "description": "مع قوالب المشاريع وعناصر العمل والصفحات في Plane، لا حاجة إلى إنشاء مشروع من الصفر أو ضبط خصائص عناصر العمل يدويًا.",
+        "sub_description": "استرجاع 80% من وقتك الإداري باستخدام القوالب."
+      },
+      "no_templates": {
+        "button": "إنشاء أول قالب"
+      },
+      "no_labels": {
+        "description": "لا توجد وسوم حتى الآن. يمكنك إنشاء وسوم للمساعدة في تنظيم عناصر العمل وتصفيتها في مشروعك."
+      },
+      "no_modules": {
+        "description": "لا توجد وحدات حتى الآن. يمكنك تنظيم العمل في مشاريع فرعية لكل منها قادة ومكلَّفون."
+      },
+      "no_work_items": {
+        "description": "لا توجد عناصر عمل حتى الآن. يمكنك إضافة عنصر لتنظيم عملك بشكل أفضل."
+      },
+      "no_sub_work_items": {
+        "description": "لا توجد عناصر عمل فرعية حتى الآن. يمكنك إضافة عنصر لتنظيم عملك بشكل أفضل."
+      },
+      "page": {
+        "no_templates": {
+          "title": "لا توجد قوالب متاحة لك.",
+          "description": "يمكنك إنشاء قالب"
+        },
+        "no_results": {
+          "title": "لا يوجد قالب مطابق.",
+          "description": "يمكنك البحث بعبارات أخرى."
+        }
+      }
+    },
+    "toasts": {
+      "create": {
+        "success": {
+          "title": "تم إنشاء القالب",
+          "message": "أصبح القالب {templateName} ({templateType}) متاحًا في مساحة عملك."
+        },
+        "error": {
+          "title": "تعذّر إنشاء هذا القالب هذه المرة.",
+          "message": "يمكنك إعادة محاولة الحفظ أو نسخ البيانات إلى قالب جديد، ويفضَّل في تبويب آخر."
+        }
+      },
+      "update": {
+        "success": {
+          "title": "تم تغيير القالب",
+          "message": "تم تغيير القالب {templateName} ({templateType})."
+        },
+        "error": {
+          "title": "تعذّر حفظ التغييرات على هذا القالب.",
+          "message": "يمكنك إعادة محاولة الحفظ أو العودة إلى هذا القالب لاحقًا. وإن استمرت المشكلة، يمكنك التواصل معنا."
+        }
+      },
+      "delete": {
+        "success": {
+          "title": "تم حذف القالب",
+          "message": "تم حذف القالب {templateName} ({templateType}) من مساحة عملك."
+        },
+        "error": {
+          "title": "تعذّر حذف هذا القالب.",
+          "message": "يمكنك إعادة محاولة الحذف أو العودة إليه لاحقًا. وإن تعذّر الحذف أيضًا، يمكنك التواصل معنا."
+        }
+      },
+      "unpublish": {
+        "success": {
+          "title": "تم إلغاء نشر القالب",
+          "message": "تم إلغاء نشر القالب {templateName} ({templateType})."
+        },
+        "error": {
+          "title": "تعذّر إلغاء نشر هذا القالب.",
+          "message": "يمكنك إعادة محاولة إلغاء النشر أو العودة إليه لاحقًا. وإن تعذّر ذلك أيضًا، يمكنك التواصل معنا."
+        }
+      }
+    },
+    "delete_confirmation": {
+      "title": "حذف القالب",
+      "description": {
+        "prefix": "هل تريد حذف القالب «",
+        "suffix": "»؟ ستُزال جميع البيانات المتعلقة بالقالب نهائيًا. لا يمكن التراجع عن ذلك."
+      }
+    },
+    "unpublish_confirmation": {
+      "title": "إلغاء نشر القالب",
+      "description": {
+        "prefix": "هل تريد إلغاء نشر القالب «",
+        "suffix": "»؟ لن يكون هذا القالب متاحًا بعد ذلك للمستخدمين في السوق."
+      }
+    },
+    "dropdown": {
+      "add": {
+        "work_item": "إضافة قالب جديد",
+        "project": "إضافة قالب جديد"
+      },
+      "label": {
+        "project": "اختيار قالب مشروع",
+        "page": "اختيار من القوالب"
+      },
+      "tooltip": {
+        "work_item": "اختيار قالب عنصر عمل"
+      },
+      "no_results": {
+        "work_item": "لم يتم العثور على قوالب.",
+        "project": "لم يتم العثور على قوالب."
+      }
+    }
+  }
+}

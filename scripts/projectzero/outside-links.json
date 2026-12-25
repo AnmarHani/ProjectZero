@@ -1,0 +1,461 @@
+[
+  {
+    "file": "SECURITY.md",
+    "match": {
+      "github.com": "any"
+    },
+    "reason": "Where to report a problem, to us and to the makers of Plane."
+  },
+  {
+    "file": "README.md",
+    "match": {
+      "github.com": "any",
+      "anmarhani.github.io": "any",
+      "docs.docker.com": "any"
+    },
+    "reason": "The code, the pages about it and what has to be installed first."
+  },
+  {
+    "file": "apps/*/app/compat/next/helper.ts",
+    "match": {
+      "dummy.com": "any"
+    },
+    "reason": "A made-up address used to take a path apart. Never opened."
+  },
+  {
+    "file": "apps/admin/app/(all)/(dashboard)/authentication/google/form.tsx",
+    "match": {
+      "console.cloud.google.com": 2,
+      "developers.google.com": 2
+    },
+    "reason": "The organization's sign-in provider: where an admin creates the client ID."
+  },
+  {
+    "file": "apps/web/app/(all)/layout.preload.tsx",
+    "match": {
+      "nextjs.org": "any"
+    },
+    "reason": "A comment for developers."
+  },
+  {
+    "file": "apps/web/components/estimates/create/stage-one.tsx",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Our comment on what was removed."
+  },
+  {
+    "file": "apps/web/components/icons/*",
+    "match": {
+      "www.w3.org": "any"
+    },
+    "reason": "Name of an XML standard (SVG). Nothing is loaded from it."
+  },
+  {
+    "file": "apps/web/components/issues/bulk-operations/root.tsx",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Our comment on what was removed."
+  },
+  {
+    "file": "apps/web/components/project/settings/features-list.tsx",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Our comment on what was removed."
+  },
+  {
+    "file": "apps/web/components/web-hooks/form/input.tsx",
+    "match": {
+      "example.com": 1
+    },
+    "reason": "An example in an input field."
+  },
+  {
+    "file": "apps/web/components/workspace/sidebar/extended-sidebar-item.tsx",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Our comment on what was removed."
+  },
+  {
+    "file": "apps/web/components/workspace/sidebar/workspace-menu-item.tsx",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Our comment on what was removed."
+  },
+  {
+    "file": "apps/web/hooks/use-integration-popup.tsx",
+    "match": {
+      "github.com": 1,
+      "slack.com": 2
+    },
+    "reason": "Opens the sign-in of GitHub or Slack from the integrations, which have no page in this edition."
+  },
+  {
+    "file": "apps/web/projectzero/ai/voice-view.tsx",
+    "match": {
+      "10.0.0.5": 1
+    },
+    "reason": "An example in an input field: an address inside the organization's network."
+  },
+  {
+    "file": "apps/web/projectzero/i18n/ar/ai-settings.json",
+    "match": {
+      "10.0.0.5": 1
+    },
+    "reason": "The Arabic copy of the example address inside the organization's network."
+  },
+  {
+    "file": "apps/web/projectzero/i18n/en/ai-settings.json",
+    "match": {
+      "10.0.0.5": 1
+    },
+    "reason": "An example in an input field: an address inside the organization's network."
+  },
+  {
+    "file": "apps/web/projectzero/services/ai-settings.service.ts",
+    "match": {
+      "api.openai.com": 1,
+      "api.anthropic.com": 1,
+      "generativelanguage.googleapis.com": 1
+    },
+    "reason": "Default API base URLs shown as placeholders when an admin picks a cloud AI provider. Only called by the server after explicit confirmation."
+  },
+  {
+    "file": "apps/web/public/*",
+    "match": {
+      "bugs.webkit.org": "any",
+      "developer.chrome.com": "any",
+      "developer.mozilla.org": "any",
+      "developers.google.com": "any",
+      "enable-cors.org": "any",
+      "github.com": "any",
+      "opensource.org": "any",
+      "w3c.github.io": "any",
+      "www.apache.org": "any"
+    },
+    "reason": "Comments and licence texts inside the service worker library."
+  },
+  {
+    "file": "deployments/projectzero/README.md",
+    "match": {
+      "desk.example.com": "any"
+    },
+    "reason": "A made-up address of a server."
+  },
+  {
+    "file": "docs/*",
+    "match": {
+      "github.com": "any",
+      "desk.example.com": "any"
+    },
+    "reason": "Where the code is, and a made-up address of a server."
+  },
+  {
+    "file": "docs/backup-and-restore.md",
+    "match": {
+      "s3.amazonaws.com": "any",
+      "rclone.org": "any"
+    },
+    "reason": "An example of an address for backups, and what the encryption is."
+  },
+  {
+    "file": "docs/development/*",
+    "match": {
+      "127.0.0.1": "any",
+      "docs.astral.sh": "any",
+      "oxc.rs": "any",
+      "marketplace.visualstudio.com": "any"
+    },
+    "reason": "Where the tools for developers are explained."
+  },
+  {
+    "file": "packages/*",
+    "match": {
+      "www.w3.org": "any"
+    },
+    "reason": "Name of an XML standard (SVG). Nothing is loaded from it."
+  },
+  {
+    "file": "packages/constants/src/workspace.ts",
+    "match": {
+      "business": 1,
+      "upgrade": 1
+    },
+    "reason": "Words nobody may use as a workspace address, and a kind of company."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/automation.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/common.json",
+    "match": {
+      "business": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/editor.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/home.json",
+    "match": {
+      "business": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/integration.json",
+    "match": {
+      "enterprise": "any",
+      "github.example.com": "any",
+      "gitlab.example.com": "any",
+      "login.microsoftonline.com": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/navigation.json",
+    "match": {
+      "business": "any",
+      "pro": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/template.json",
+    "match": {
+      "example.com": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/wiki.json",
+    "match": {
+      "pro": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/work-item-type.json",
+    "match": {
+      "pro": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/work-item.json",
+    "match": {
+      "business": "any",
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/workflow.json",
+    "match": {
+      "upgrade": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/ar/workspace-settings.json",
+    "match": {
+      "example.com": "any"
+    },
+    "reason": "The Arabic of the same texts. The English entry holds the count."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/automation.json",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/common.json",
+    "match": {
+      "business": 2,
+      "contact sales": 1,
+      "talk to sales": 1,
+      "upgrade": 6,
+      "what's new": 1
+    },
+    "reason": "Texts of the help menu, upgrade and billing components, which are never shown, and a job title."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/editor.json",
+    "match": {
+      "upgrade": 2
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/home.json",
+    "match": {
+      "business": 3,
+      "star us": 1
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them. \"Star us on GitHub\" belongs to a component that is never shown."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/integration.json",
+    "match": {
+      "enterprise": 19,
+      "github.example.com": 1,
+      "gitlab.example.com": 1,
+      "login.microsoftonline.com": 2
+    },
+    "reason": "Product names and example addresses in integrations, which have no page in this edition."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/navigation.json",
+    "match": {
+      "business": 1,
+      "pro": 2,
+      "upgrade": 3
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/template.json",
+    "match": {
+      "example.com": 3,
+      "upgrade": 1
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/wiki.json",
+    "match": {
+      "pro": 1,
+      "upgrade": 3
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/work-item-type.json",
+    "match": {
+      "pro": 2,
+      "upgrade": 3
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/work-item.json",
+    "match": {
+      "business": 1,
+      "upgrade": 3
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/workflow.json",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/workspace-settings.json",
+    "match": {
+      "example.com": 7,
+      "upgrade": 1
+    },
+    "reason": "Examples in input fields, and the text of the billing page, which is not in the route list."
+  },
+  {
+    "file": "packages/i18n/src/locales/en/workspace.json",
+    "match": {
+      "upgrade": 1
+    },
+    "reason": "Texts for a paid edition of Plane. No screen in this edition uses them."
+  },
+  {
+    "file": "packages/projectzero-e2e/pictures/studio.ts",
+    "match": {
+      "127.0.0.1": 1
+    },
+    "reason": "The made-up company on the developer's own computer."
+  },
+  {
+    "file": "packages/projectzero-e2e/playwright.config.ts",
+    "match": {
+      "127.0.0.1": 1
+    },
+    "reason": "Playwright connects to the disposable browser test workspace on the local machine."
+  },
+  {
+    "file": "packages/services/src/cycle/cycle-analytics.service.ts",
+    "match": {
+      "pro": 1
+    },
+    "reason": "A comment for developers."
+  },
+  {
+    "file": "packages/typescript-config/*",
+    "match": {
+      "json.schemastore.org": "any"
+    },
+    "reason": "Names the format of a build file. Only editors read it."
+  },
+  {
+    "file": "packages/utils/src/string.ts",
+    "match": {
+      "developer.mozilla.org": "any",
+      "example.com": "any"
+    },
+    "reason": "Examples and a reference in comments for developers."
+  },
+  {
+    "file": "packages/utils/src/url.ts",
+    "match": {
+      "blog.example.com": "any",
+      "malicious.com": "any"
+    },
+    "reason": "Examples in comments for developers."
+  },
+  {
+    "file": "apps/web/projectzero/forms/import/google.tsx",
+    "match": {
+      "docs.google.com": 1
+    },
+    "reason": "What the address of a form at Google looks like, shown in an empty field."
+  },
+  {
+    "file": "packages/projectzero-e2e/pictures/clips.ts",
+    "match": {
+      "shop.example.com": 1
+    },
+    "reason": "A made-up address that a picture for the help shows."
+  },
+  {
+    "file": "apps/web/projectzero/api-reference/schema.ts",
+    "match": {
+      "example.com": 1
+    },
+    "reason": "A made-up link in an example. Never opened."
+  },
+  {
+    "file": "apps/web/projectzero/api-reference/api-reference.tsx",
+    "match": {
+      "projects.example.com": 1
+    },
+    "reason": "The made-up address in the guide, which this server's own takes the place of. Never opened."
+  }
+]

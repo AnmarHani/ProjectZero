@@ -1,0 +1,22 @@
+:80 {
+	header X-ProjectZero-Test "disposable"
+	# That of apps/proxy/Caddyfile.projectzero, so that a page it would break fails here.
+	header Content-Security-Policy "default-src 'self'; connect-src 'self' data: blob: {$CONNECT_SRC}; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src * data: blob:; media-src 'self' data: blob: {$CONNECT_SRC}; frame-src 'self' blob: {$CONNECT_SRC}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	handle /cedar-files* {
+		reverse_proxy e2e-files:9000
+	}
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /auth/* {
+		reverse_proxy api:8000
+	}
+	handle /.well-known/oauth-* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

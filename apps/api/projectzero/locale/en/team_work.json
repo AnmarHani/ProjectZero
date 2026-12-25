@@ -1,0 +1,8 @@
+{
+  "already_taken": "Someone already took this item. You can join them.",
+  "assignment_changed": "The assignees changed. Check who has this item and try again.",
+  "invalid_team": "Choose a team that can do the work here.",
+  "notice_kind": "New work for your teams",
+  "notice_title": "Your team has new work",
+  "notice_text": "{name} is waiting for someone to take it."
+}

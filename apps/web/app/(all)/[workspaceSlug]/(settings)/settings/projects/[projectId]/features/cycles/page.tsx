@@ -1,0 +1,72 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import { observer } from "mobx-react";
+// plane imports
+import { useTranslation } from "@plane/i18n";
+// components
+import { EUserPermissions, EUserPermissionsLevel, SETTINGS_DOCS_URLS } from "@plane/constants";
+import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
+import { PageHead } from "@/components/core/page-title";
+import { ProjectSettingsFeatureControlItem } from "@/components/settings/project/content/feature-control-item";
+import { SettingsContentWrapper } from "@/components/settings/content-wrapper";
+// hooks
+import { useProject } from "@/hooks/store/use-project";
+import { useUserPermissions } from "@/hooks/store/user";
+// local imports
+import type { Route } from "./+types/page";
+import { FeaturesCyclesProjectSettingsHeader } from "./header";
+import { SettingsHeading } from "@/components/settings/heading";
+
+function FeaturesCyclesSettingsPage({ params }: Route.ComponentProps) {
+  const { workspaceSlug, projectId } = params;
+  // store hooks
+  const { workspaceUserInfo, allowPermissions } = useUserPermissions();
+  const { getProjectById } = useProject();
+  // translation
+  const { t } = useTranslation();
+  // derived values
+  // PROJECTZERO-PATCH(W11): direct settings visits use the project in the route.
+  const project = getProjectById(projectId);
+  const featureTitle = t("project_settings.features.cycles.short_title");
+  const pageTitle = project?.name
+    ? t("pz-screens:settings.feature_tab", {
+        // PROJECTZERO-PATCH(W20)
+        project: project.name,
+        page: featureTitle,
+      })
+    : featureTitle;
+  const canPerformProjectAdminActions = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+
+  if (workspaceUserInfo && !canPerformProjectAdminActions) {
+    return <NotAuthorizedView section="settings" isProjectView className="h-auto" />;
+  }
+
+  return (
+    <SettingsContentWrapper header={<FeaturesCyclesProjectSettingsHeader />}>
+      <PageHead title={pageTitle} />
+      <section className="w-full">
+        <SettingsHeading
+          title={t("project_settings.features.cycles.title")}
+          description={t("project_settings.features.cycles.description")}
+          docHref={SETTINGS_DOCS_URLS.cycles}
+        />
+        <div className="mt-7">
+          <ProjectSettingsFeatureControlItem
+            title={t("project_settings.features.cycles.toggle_title")}
+            description={t("project_settings.features.cycles.toggle_description")}
+            featureProperty="cycle_view"
+            projectId={projectId}
+            value={!!project?.cycle_view}
+            workspaceSlug={workspaceSlug}
+          />
+        </div>
+      </section>
+    </SettingsContentWrapper>
+  );
+}
+
+export default observer(FeaturesCyclesSettingsPage);

@@ -1,0 +1,156 @@
+{
+  "tabs": {
+    "access": "Who has access",
+    "roles": "Roles"
+  },
+  "place": "Place",
+  "organization": "The whole organization",
+  "kind": {
+    "organization": "Organization",
+    "department": "Department",
+    "project": "Project",
+    "folder": "Folder",
+    "type": "Request type"
+  },
+  "about_access": "Choose a place to see who has a role in it. A role in the organization counts everywhere.",
+  "about_roles": "A role is a list of things a person can do. Given on a place, it holds there and in everything inside it.",
+  "add": "New role",
+  "edit": "Edit role",
+  "built_in": "Built in",
+  "can": "People with this role can",
+  "open": "Open the role {name}",
+  "search_empty": "No roles match the search",
+  "could_not_load": "The roles could not be loaded",
+  "save": "Save",
+  "permission": {
+    "org": {
+      "admins": {
+        "manage": "Appoint and remove Admins and transfer ownership"
+      },
+      "people": {
+        "manage": "Invite, edit and deactivate people, and choose their managers"
+      },
+      "groups": {
+        "manage": "Create teams and choose who is in them"
+      },
+      "departments": {
+        "manage": "Create departments and choose who is in them"
+      },
+      "roles": {
+        "manage": "Create and edit roles"
+      },
+      "access": {
+        "manage": "Give or take away any role, in every department and project"
+      },
+      "settings": {
+        "manage": "Change the name, logo, color, language and other general settings"
+      },
+      "signin": {
+        "manage": "Choose how people sign in"
+      },
+      "email": {
+        "manage": "Set up email"
+      },
+      "ai": {
+        "manage": "Set up the AI server"
+      },
+      "audit": {
+        "read": "Read the audit log"
+      },
+      "overview": {
+        "read": "See how many requests and tasks there are, without opening them"
+      },
+      "requests": {
+        "read_shared": "Read requests that a department shares with organization admins"
+      },
+      "emergency": {
+        "use": "Open one item in an emergency, for 24 hours and with a reason"
+      },
+      "jobs": {
+        "read": "See background jobs and backups"
+      },
+      "project": {
+        "create": "Create projects"
+      },
+      "meetings": {
+        "manage": "Connect Calendly and choose the projects that booked meetings go to"
+      },
+      "tokens": {
+        "manage": "See everybody's access tokens, revoke them and say how long one may last"
+      },
+      "service_accounts": {
+        "manage": "Make service accounts for programs and give them access tokens and roles, never more than you have yourself"
+      }
+    },
+    "dept": {
+      "settings": {
+        "manage": "Change statuses, working hours, time targets and automation"
+      },
+      "members": {
+        "manage": "Choose who is in the department"
+      },
+      "types": {
+        "manage": "Create request types, with their forms and approval steps"
+      },
+      "access": {
+        "grant": "Give roles in the department, its folders and request types"
+      },
+      "requests": {
+        "read_all": "Read every request",
+        "assign": "Assign requests and change their priority",
+        "resolve": "Take and resolve requests once they are open",
+        "submit_for": "Send a request for somebody else",
+        "share": "Share a request with organization admins"
+      },
+      "structure": {
+        "manage": "Create, rename, move and delete folders, projects and lists"
+      }
+    },
+    "project": {
+      "read": "Read the project and its work items",
+      "items": {
+        "write": "Create and edit work items, comments and files"
+      },
+      "views": {
+        "manage": "Publish and edit shared views"
+      },
+      "reports": {
+        "create": "Publish and edit shared dashboards"
+      },
+      "manage": "Change the project’s settings, statuses and labels",
+      "money": {
+        "read": "See budgets, expenses and hourly rates",
+        "manage": "Set budgets and manage expenses and hourly rates"
+      },
+      "access": {
+        "grant": "Add members and give roles in the project"
+      },
+      "delete": "Delete the project"
+    },
+    "type": {
+      "request": "Send requests and follow one’s own",
+      "requests": {
+        "read": "Read and comment on every request of the request type where it is given"
+      }
+    }
+  },
+  "flows_down": "A role is the same everywhere. Where it is given, each permission holds on the kinds of place it is made for, and in everything inside.",
+  "can_in": {
+    "organization": "In the whole organization",
+    "department": "In departments and folders",
+    "type": "In request types",
+    "project": "In projects and lists"
+  },
+  "about": {
+    "title": "What it allows",
+    "owner": "Has every permission, and decides who else is an owner.",
+    "admin": "Runs the organization: people, departments, roles and settings.",
+    "manager": "Runs a department, folder, project or request type, and decides who has access.",
+    "maintainer": "Edits work items, sets up projects and lists, and adds new ones.",
+    "editor": "Reads and edits work items.",
+    "reader": "Reads projects and lists.",
+    "resolver": "Takes and resolves requests.",
+    "requester": "Sends requests."
+  },
+  "permissions": "{count, plural, one {# permission} other {# permissions}}"
+}

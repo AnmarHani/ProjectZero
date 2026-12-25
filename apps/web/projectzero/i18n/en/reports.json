@@ -1,0 +1,171 @@
+{
+  "title": "Reports",
+  "about": "PDF reports to hand over: a project plan, or how far the work is. Everybody who can open this project can open its reports.",
+  "new": "New report",
+  "make": "Make report",
+  "open": "Open",
+  "download": "Download",
+  "download_named": "Download {name}",
+  "more": "More for {name}",
+  "again": "Make again with today's numbers",
+  "delete": "Delete",
+  "being_made": "Your report is being made",
+  "being_made_about": "You get a notification when it is ready.",
+  "not_made": "The report was not made",
+  "not_changed": "Nothing was changed",
+  "deleted": "Report deleted",
+  "could_not_load": "The reports could not be loaded",
+  "no_client": "No client",
+  "delete_ask": {
+    "title": "Delete {name}?",
+    "text": "The PDF is deleted for everybody. This cannot be undone."
+  },
+  "state": {
+    "waiting": "Being made",
+    "failed": "Not made"
+  },
+  "column": {
+    "report": "Report",
+    "client": "Client",
+    "project": "Project",
+    "made": "Made"
+  },
+  "empty": {
+    "title": "Hand over a clear picture of your project",
+    "maker": "Pick what you need. You see the PDF while you put it together, and names, money and time stay out until you switch them on.",
+    "reader": "This project has no reports yet. Whoever manages it can make one."
+  },
+  "kind": {
+    "label": "Kind of report",
+    "plan": {
+      "name": "Project plan",
+      "about": "What will be done and when: milestones, timeline and tasks.",
+      "title": "{project}: project plan"
+    },
+    "progress": {
+      "name": "Progress report",
+      "about": "Where the work is: what was finished, what comes next and what is at risk.",
+      "title": "{project}: progress report"
+    }
+  },
+  "part": {
+    "about": "About the report",
+    "period": "Period",
+    "contents": "Contents",
+    "contents_about": "Pick what goes in. Drag a section, or use its menu, to change the order.",
+    "private": "Left out until you switch it on",
+    "private_about": "Think of who will read this report.",
+    "paper": "Paper"
+  },
+  "title_field": "Title",
+  "client": {
+    "label": "Prepared for",
+    "about": "The client's name and logo go on the cover.",
+    "none": "No client"
+  },
+  "language": {
+    "label": "Language of the report",
+    "en": "English",
+    "ar": "Arabic"
+  },
+  "period": {
+    "plan": "The days the timeline shows. Leave both empty for the whole project.",
+    "progress": "What was finished in these days goes in.",
+    "from": "First day",
+    "to": "Last day",
+    "two_weeks": "Last 2 weeks",
+    "this_month": "This month",
+    "last_month": "Last month"
+  },
+  "section": {
+    "move": "Move “{name}”",
+    "summary": {
+      "name": "At a glance",
+      "about": "Start, end and number of tasks"
+    },
+    "milestones": {
+      "name": "Milestones",
+      "about": "The days everything leads to"
+    },
+    "timeline": {
+      "name": "Timeline",
+      "about": "Tasks with dates, as bars over the months"
+    },
+    "tasks": {
+      "name": "Tasks",
+      "about": "All tasks, in phases"
+    },
+    "status": {
+      "name": "Where we are",
+      "about": "Health, progress and your words"
+    },
+    "done": {
+      "name": "Finished",
+      "about": "Tasks finished in the period"
+    },
+    "next": {
+      "name": "Coming next",
+      "about": "What starts or is due soon"
+    },
+    "risks": {
+      "name": "Risks and open points",
+      "about": "Late and blocked tasks, and your words"
+    },
+    "cards": {
+      "name": "In numbers",
+      "about": "Widgets from your dashboards"
+    },
+    "budget": {
+      "name": "Budget",
+      "about": "Budget, spent and left"
+    }
+  },
+  "words": {
+    "status": "What do you want to say about it?",
+    "risks": "What should the reader know?"
+  },
+  "group": {
+    "label": "Phases by",
+    "module": "Module",
+    "cycle": "Cycle",
+    "status": "Status",
+    "none": "No phases"
+  },
+  "columns": {
+    "title": "Columns",
+    "status": "Status",
+    "priority": "Priority",
+    "start": "Start date",
+    "due": "Due date"
+  },
+  "widgets": {
+    "none": "You have no dashboards with widgets yet.",
+    "untitled": "Widget without a title",
+    "full": "{most} widgets are the most one report can hold.",
+    "could_not_load": "The widgets could not be loaded"
+  },
+  "private": {
+    "people": "Names",
+    "people_about": "Who works on what, and who manages the project",
+    "money": "Money",
+    "money_about": "Budget, costs and fields with money",
+    "estimates": "Time",
+    "estimates_about": "Estimates and logged hours",
+    "never": "Comments, notes and descriptions are never part of a report."
+  },
+  "problem": {
+    "title": "Give the report a title.",
+    "sections": "Pick at least one section.",
+    "days": "The first day is after the last day.",
+    "cards": "Pick a widget, or another section."
+  },
+  "preview": {
+    "title": "Preview of the report",
+    "first": "Drawing the report…",
+    "updating": "Updating…",
+    "failed": "The preview could not be drawn.",
+    "about": "The preview shows the first tasks only. The report has them all.",
+    "make": "Preview",
+    "open": "Open the preview"
+  }
+}

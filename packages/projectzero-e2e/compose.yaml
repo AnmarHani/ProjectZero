@@ -1,0 +1,128 @@
+name: projectzero-e2e
+
+# No .env, mailer, scheduled jobs or connection to the development network.
+services:
+  e2e-db:
+    image: postgres:15.20-alpine
+    environment:
+      POSTGRES_DB: projectzero_e2e
+      POSTGRES_PASSWORD: disposable
+    tmpfs: ["/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "projectzero_e2e"]
+      interval: 2s
+      retries: 15
+  cache:
+    image: valkey/valkey:7.2.17-alpine
+    tmpfs: ["/data"]
+  # The same S3-compatible image as the API test stack. The bucket disappears with this container.
+  e2e-files:
+    image: docker.io/pgsty/silo:RELEASE.2026-12-16T00-00-00Z
+    tmpfs: ["/export"]
+    environment:
+      MINIO_ROOT_USER: cedar-browser
+      MINIO_ROOT_PASSWORD: disposable-browser-store
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        silo server /export --console-address ':9090' &
+        server=$$!
+        until mc alias set local http://localhost:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"; do sleep 1; done
+        mc mb --ignore-existing local/cedar-files
+        wait "$$server"
+    healthcheck:
+      test: ["CMD", "mc", "stat", "local/cedar-files"]
+      interval: 2s
+      retries: 30
+  fake-ai:
+    image: projectzero-test-api-tests
+    working_dir: /code
+    volumes: ["../../apps/api:/code:ro"]
+    command:
+      [
+        "uvicorn",
+        "projectzero.tests.fake_ai.server:FakeAi",
+        "--factory",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001",
+        "--lifespan",
+        "off",
+      ]
+  api:
+    image: projectzero-test-api-tests
+    working_dir: /code
+    volumes: ["../../apps/api:/code:ro"]
+    tmpfs: ["/code/plane/logs", "/code/plane/static-assets/collected-static"]
+    environment: &api-environment
+      DJANGO_SETTINGS_MODULE: projectzero.settings.local
+      DEBUG: "0"
+      PZ_E2E: "1"
+      # All synthetic roles share a single loopback browser and a single test IP.
+      AUTHENTICATION_RATE_LIMIT: "60/minute"
+      DATABASE_URL: postgresql://postgres:disposable@e2e-db:5432/projectzero_e2e
+      REDIS_URL: redis://cache:6379/0
+      AMQP_URL: redis://cache:6379/1
+      WEB_URL: http://127.0.0.1:18074
+      APP_BASE_URL: http://127.0.0.1:18074
+      CORS_ALLOWED_ORIGINS: http://127.0.0.1:18074
+      ALLOWED_HOSTS: 127.0.0.1
+      ENABLE_SIGNUP: "1"
+      USE_MINIO: "1"
+      AWS_S3_ENDPOINT_URL: http://e2e-files:9000
+      AWS_S3_BUCKET_NAME: cedar-files
+      AWS_ACCESS_KEY_ID: cedar-browser
+      AWS_SECRET_ACCESS_KEY: disposable-browser-store
+      AWS_REGION: us-east-1
+      PYTHONDONTWRITEBYTECODE: "1"
+    depends_on:
+      e2e-db: { condition: service_healthy }
+      e2e-files: { condition: service_healthy }
+      cache: { condition: service_started }
+      fake-ai: { condition: service_started }
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py pz_e2e_seed
+        exec uvicorn plane.asgi:application --host 0.0.0.0 --port 8000 --lifespan off --no-access-log
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 4s
+      retries: 100
+  automation-worker:
+    image: projectzero-test-api-tests
+    working_dir: /code
+    volumes: ["../../apps/api:/code:ro"]
+    tmpfs: ["/code/plane/logs", "/code/plane/static-assets/collected-static"]
+    environment: *api-environment
+    depends_on:
+      api: { condition: service_healthy }
+    command: ["python", "manage.py", "pz_formula_worker", "--automations"]
+    restart: on-failure
+  jobs-worker:
+    image: projectzero-test-api-tests
+    working_dir: /code
+    volumes: ["../../apps/api:/code:ro"]
+    tmpfs: ["/code/plane/logs", "/code/plane/static-assets/collected-static"]
+    environment: *api-environment
+    depends_on:
+      api: { condition: service_healthy }
+    command: ["python", "-m", "projectzero.tests.e2e_worker"]
+    restart: on-failure
+  web:
+    image: caddy:2.11.9-alpine
+    volumes:
+      - ../../apps/web/build/client:/srv:ro
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    ports: ["127.0.0.1:18074:80"]
+    networks: [default, browser]
+    depends_on:
+      api: { condition: service_healthy }
+networks:
+  default:
+    internal: true
+  browser: {}

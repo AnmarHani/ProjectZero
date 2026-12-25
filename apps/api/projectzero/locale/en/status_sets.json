@@ -1,0 +1,10 @@
+{
+  "set_in_use": "Choose another set for the projects and lists using this one before deleting it.",
+  "standard_set": "Choose another standard set first.",
+  "duplicate_name": "This name is already in use. Choose another one.",
+  "set_needs_todo_and_done": "Keep at least one status in Todo and one in Done.",
+  "status_in_use": "Choose where to move the work items with this status.",
+  "statuses_come_from_a_set": "These statuses belong to a shared set. Ask the person who manages it to change them.",
+  "preview_changed": "The statuses or work items changed. Check the mapping again.",
+  "missing_mapping": "Choose a destination for each status."
+}

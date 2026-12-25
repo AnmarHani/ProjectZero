@@ -1,0 +1,606 @@
+{
+ "POST projects": {
+  "name": "Website relaunch",
+  "identifier": "WEB",
+  "kind": "project",
+  "department": "<ID>"
+ },
+ "PATCH projects/{project_id}": {
+  "name": "Website",
+  "inbox_view": true
+ },
+ "POST folders": {
+  "name": {
+   "en": "Campaigns",
+   "ar": "الحملات"
+  }
+ },
+ "PUT projects/{project_id}/health": {
+  "status": "at_risk",
+  "reason": "The pictures are late."
+ },
+ "POST projects/{project_id}/work-items": {
+  "name": "Order laptops",
+  "description_html": "<p>Three for the new team.</p>",
+  "state_id": "<ID>",
+  "priority": "high",
+  "assignee_ids": [
+   "<ID>"
+  ],
+  "label_ids": [],
+  "start_date": "2026-05-18",
+  "target_date": "2026-05-31"
+ },
+ "PATCH projects/{project_id}/work-items/{work_item_id}": {
+  "state_id": "<ID>",
+  "target_date": "2026-06-07"
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/comments": {
+  "comment_html": "<p>Ordered.</p>"
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/links": {
+  "url": "https://example.com/offer",
+  "title": "The offer"
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/relations": {
+  "relation_type": "blocked_by",
+  "issues": [
+   "<ID>"
+  ]
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/sub-items": {
+  "sub_issue_ids": [
+   "<ID>"
+  ]
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/reactions": {
+  "reaction": "128077"
+ },
+ "POST projects/{project_id}/work-items/{work_item_id}/attachments": {
+  "name": "plan.pdf",
+  "type": "application/pdf",
+  "size": 48213
+ },
+ "POST projects/{project_id}/work-items/dates": {
+  "updates": [
+   {
+    "id": "<ID>",
+    "start_date": "2026-05-18",
+    "target_date": "2026-05-31"
+   }
+  ]
+ },
+ "POST projects/{project_id}/states": {
+  "name": "In review",
+  "group": "started",
+  "color": "#3366FF"
+ },
+ "POST projects/{project_id}/labels": {
+  "name": "Print",
+  "color": "#3366FF"
+ },
+ "POST projects/{project_id}/cycles": {
+  "name": "Sprint 12",
+  "start_date": "2026-05-04",
+  "end_date": "2026-05-15"
+ },
+ "POST projects/{project_id}/cycles/{cycle_id}/work-items": {
+  "issues": [
+   "<ID>"
+  ]
+ },
+ "POST projects/{project_id}/modules": {
+  "name": "Print",
+  "start_date": "2026-05-04",
+  "target_date": "2026-06-30",
+  "member_ids": [
+   "<ID>"
+  ]
+ },
+ "POST projects/{project_id}/modules/{module_id}/work-items": {
+  "issues": [
+   "<ID>"
+  ]
+ },
+ "POST projects/{project_id}/estimates": {
+  "estimate": {
+   "name": "Points",
+   "type": "points"
+  },
+  "estimate_points": [
+   {
+    "key": 1,
+    "value": "1"
+   },
+   {
+    "key": 2,
+    "value": "3"
+   }
+  ]
+ },
+ "POST projects/{project_id}/views": {
+  "name": "Urgent work",
+  "rich_filters": {
+   "priority__in": "urgent,high"
+  }
+ },
+ "POST projects/{project_id}/intake": {
+  "issue": {
+   "name": "New logo",
+   "description_html": "<p>For the fair.</p>",
+   "priority": "low"
+  }
+ },
+ "PATCH projects/{project_id}/intake/{work_item_id}": {
+  "status": 1
+ },
+ "POST projects/{project_id}/docs": {
+  "name": "Handbook",
+  "description_html": "<h2>Welcome</h2>"
+ },
+ "PATCH projects/{project_id}/docs/{doc_id}/content": {
+  "description_html": "<h2>Welcome</h2><p>Start here.</p>"
+ },
+ "PUT docs/{doc_id}/sharing": {
+  "sharing": "audience",
+  "audience": [
+   {
+    "kind": "team",
+    "id": "<ID>"
+   }
+  ]
+ },
+ "POST timeline": {
+  "action": "move",
+  "id": "<ID>",
+  "start_date": "2026-05-18",
+  "target_date": "2026-05-31",
+  "previous": {
+   "start_date": "2026-05-11",
+   "target_date": "2026-05-24"
+  }
+ },
+ "PUT work-items/{work_item_id}/values": {
+  "<ID of the field>": "PO-2041"
+ },
+ "POST work-items/values/read": {
+  "ids": [
+   "<ID>"
+  ]
+ },
+ "PUT work-items/{work_item_id}/effort": {
+  "minutes": 90
+ },
+ "PUT work-items/{work_item_id}/team": {
+  "team": "<ID>"
+ },
+ "POST fields": {
+  "scope": {
+   "project": "<ID>"
+  },
+  "type": "dropdown",
+  "name": {
+   "en": "Supplier",
+   "ar": "المورّد"
+  },
+  "options": [
+   {
+    "label": {
+     "en": "North",
+     "ar": "الشمال"
+    }
+   },
+   {
+    "label": {
+     "en": "South",
+     "ar": "الجنوب"
+    }
+   }
+  ]
+ },
+ "POST labels": {
+  "place": {
+   "organization": true
+  },
+  "name": {
+   "en": "Print",
+   "ar": "طباعة"
+  },
+  "color": "#3366FF"
+ },
+ "POST status-sets": {
+  "place": {
+   "department": "<ID>"
+  },
+  "name": {
+   "en": "Design work",
+   "ar": "أعمال التصميم"
+  }
+ },
+ "POST projects/{project_id}/task-types": {
+  "name_en": "Order",
+  "name_ar": "طلب شراء",
+  "is_milestone": false,
+  "color": "#3366FF"
+ },
+ "POST requests": {
+  "type": "<ID>",
+  "title": "Laptop for a new colleague",
+  "answers": {
+   "<field_id of a text>": "For Omar, from June",
+   "<field_id of a dropdown>": "<ID of the option>"
+  }
+ },
+ "POST requests/{request_id}/comments": {
+  "body": "<p>It arrives on Monday.</p>",
+  "private": false
+ },
+ "POST requests/{request_id}/files": {
+  "name": "offer.pdf",
+  "size": 48213,
+  "comment": false
+ },
+ "POST requests/{request_id}/status": {
+  "status": "in_progress"
+ },
+ "POST requests/{request_id}/assign": {
+  "resolver": "<ID>"
+ },
+ "POST requests/{request_id}/rating": {
+  "score": 5,
+  "comment": "Fast."
+ },
+ "POST approvals/{assignment_id}/decide": {
+  "decision": "approve"
+ },
+ "POST departments/{department_id}/request-types": {
+  "name": {
+   "en": "New laptop",
+   "ar": "حاسوب جديد"
+  },
+  "icon": {
+   "in_use": "icon",
+   "icon": {
+    "name": "laptop",
+    "color": "#6d7b8a"
+   }
+  }
+ },
+ "POST forms": {
+  "example": "event"
+ },
+ "PATCH forms/{form_id}": {
+  "is_open": false
+ },
+ "POST forms/{form_id}/answers/export": {
+  "format": "xlsx"
+ },
+ "POST dashboards/{dashboard_id}/cards": {
+  "kind": "bar",
+  "title": "Open work by person",
+  "layout": {
+   "x": 0,
+   "y": 0,
+   "w": 6,
+   "h": 4
+  },
+  "spec": {
+   "source": "work_items",
+   "measures": [
+    {
+     "fn": "count"
+    }
+   ],
+   "group_by": {
+    "key": "assignees__id"
+   },
+   "filters": {
+    "state_group__in": "unstarted,started"
+   }
+  }
+ },
+ "POST dashboards/preview": {
+  "kind": "number",
+  "spec": {
+   "source": "requests",
+   "measures": [
+    {
+     "fn": "avg",
+     "key": "time_to_resolve_hours"
+    }
+   ]
+  },
+  "filters": {}
+ },
+ "POST work-items/{work_item_id}/time": {
+  "entry_date": "2026-05-25",
+  "minutes": 90,
+  "note": "Compared the offers"
+ },
+ "PUT projects/{project_id}/budget": {
+  "amount": "12500.00",
+  "currency": "SAR"
+ },
+ "POST projects/{project_id}/budget/expenses": {
+  "amount": "450.00",
+  "currency": "SAR",
+  "spent_on": "2026-05-25",
+  "note": "Samples"
+ },
+ "POST projects/{project_id}/budget/rates": {
+  "user_id": "<ID>",
+  "amount": "180.00",
+  "currency": "SAR",
+  "starts_on": "2026-05-01"
+ },
+ "PUT projects/{project_id}/time/lock": {
+  "locked_until": "2026-04-30"
+ },
+ "PUT people/{user_id}/hours": {
+  "hours_per_week": 30,
+  "starts_on": "2026-06-01"
+ },
+ "PUT me/leave": {
+  "starts_on": "2026-07-05",
+  "ends_on": "2026-07-16",
+  "stand_in": "<ID>"
+ },
+ "PUT work-items/{work_item_id}/meeting": {
+  "starts_at": "2026-05-25T09:00:00+03:00",
+  "ends_at": "2026-05-25T09:30:00+03:00",
+  "place": "Room 2",
+  "people": [
+   {
+    "name": "Sara",
+    "email": "sara@example.com"
+   }
+  ]
+ },
+ "POST meetings/calendar": {
+  "id": "5f0c3a52-6d1e-4c1e-9a53-0d2f6f8f7a11",
+  "title": "Weekly",
+  "starts_at": "2026-05-25T09:00:00+03:00",
+  "ends_at": "2026-05-25T09:30:00+03:00"
+ },
+ "POST departments": {
+  "name": {
+   "en": "Marketing",
+   "ar": "التسويق"
+  },
+  "code": "MKT"
+ },
+ "POST departments/{department_id}/members": {
+  "person": "<ID>"
+ },
+ "POST teams": {
+  "name": {
+   "en": "Design",
+   "ar": "التصميم"
+  },
+  "department": "<ID>"
+ },
+ "POST teams/{team_id}/members": {
+  "person": "<ID>"
+ },
+ "POST roles": {
+  "name": {
+   "en": "Reviewer",
+   "ar": "مراجع"
+  },
+  "permissions": [
+   "<key>"
+  ]
+ },
+ "POST grants": {
+  "role": "<ID>",
+  "place": {
+   "project": "<ID>"
+  },
+  "audience": [
+   {
+    "kind": "team",
+    "id": "<ID>"
+   }
+  ]
+ },
+ "POST projects/{project_id}/members": {
+  "members": [
+   {
+    "member_id": "<ID>",
+    "role": 15
+   }
+  ]
+ },
+ "PUT places": {
+  "kind": "project",
+  "id": "<ID>",
+  "department": "<ID>",
+  "folder": null
+ },
+ "POST templates/from": {
+  "source": {
+   "kind": "project",
+   "id": "<ID>"
+  },
+  "name": {
+   "en": "Client project",
+   "ar": "مشروع عميل"
+  },
+  "people_as_variables": true
+ },
+ "POST templates/{template_id}/runs": {
+  "target": {
+   "project": "<ID>"
+  },
+  "rows": [
+   {
+    "values": {
+     "client": {
+      "value": "North Trading"
+     }
+    }
+   }
+  ]
+ },
+ "POST template-schedules": {
+  "template": "<ID>",
+  "project": "<ID>",
+  "repeat": {
+   "unit": "week"
+  },
+  "values": {
+   "client": {
+    "value": "North Trading"
+   }
+  }
+ },
+ "POST automation/rules": {
+  "place": {
+   "project": "<ID>"
+  },
+  "name": "Urgent work",
+  "trigger": {
+   "kind": "created"
+  },
+  "conditions": {
+   "priority": "urgent"
+  },
+  "actions": [
+   {
+    "kind": "notify",
+    "to": [
+     "assignees"
+    ],
+    "text": "Urgent"
+   }
+  ],
+  "state": "on"
+ },
+ "POST automation/flows": {
+  "place": {
+   "project": "<ID>"
+  },
+  "name": "Write when done",
+  "graph": {
+   "nodes": [
+    {
+     "id": "n1",
+     "kind": "task_status_changed",
+     "x": 0,
+     "y": 0,
+     "params": {
+      "from": [],
+      "to": [
+       "group:completed"
+      ]
+     }
+    },
+    {
+     "id": "n2",
+     "kind": "send_email",
+     "x": 260,
+     "y": 0,
+     "params": {
+      "to": [
+       "creator",
+       {
+        "person": "<ID>"
+       },
+       "client@example.com"
+      ],
+      "subject": "Done: {{ trigger.task.title }}",
+      "text": "It was finished on {{ today }}."
+     }
+    }
+   ],
+   "edges": [
+    {
+     "from": "n1",
+     "port": "next",
+     "to": "n2"
+    }
+   ]
+  }
+ },
+ "POST automation/flows/{flow_id}/publish": {
+  "updated_at": "2026-05-25T09:00:00.123456Z"
+ },
+ "POST automation/flows/{flow_id}/run": {
+  "input": {
+   "name": "Omar",
+   "first_day": "2026-06-01"
+  }
+ },
+ "POST automation/flows/{flow_id}/state": {
+  "state": "paused"
+ },
+ "POST clients": {
+  "name": "North Trading",
+  "contacts": [
+   {
+    "name": "Omar",
+    "email": "omar@example.com"
+   }
+  ]
+ },
+ "POST projects/{project_id}/reports": {
+  "kind": "progress",
+  "title": "May",
+  "locale": "en",
+  "sections": [
+   "status",
+   "done",
+   "next"
+  ]
+ },
+ "POST me/favorites": {
+  "entity_type": "project",
+  "entity_identifier": "<ID>",
+  "project_id": "<ID>"
+ },
+ "POST me/personal-tasks": {
+  "title": "Call the print shop",
+  "due_on": "2026-05-31"
+ },
+ "POST me/stickies": {
+  "description_html": "<p>Banner sizes</p>"
+ },
+ "PUT settings/working-days": {
+  "working_days": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "week_starts": 6,
+  "holidays": [
+   {
+    "on": "2026-09-23",
+    "name": {
+     "en": "National Day",
+     "ar": "اليوم الوطني"
+    }
+   }
+  ]
+ },
+ "PUT departments/{department_id}/working-days": {
+  "own": true,
+  "working_days": [
+   6,
+   0,
+   1,
+   2,
+   3
+  ],
+  "holidays": [
+   {
+    "on": "2026-09-23",
+    "name": {
+     "en": "National Day",
+     "ar": "اليوم الوطني"
+    }
+   }
+  ]
+ }
+}

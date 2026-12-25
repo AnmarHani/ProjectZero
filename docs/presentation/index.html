@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ProjectZero in 14 pictures</title>
+    <link rel="icon" href="../images/icon.svg" />
+    <style>
+      @font-face { font-family: Plex; font-weight: 400; src: url(../assets/plex-400.woff2) format("woff2"); }
+      @font-face { font-family: Plex; font-weight: 600; src: url(../assets/plex-600.woff2) format("woff2"); }
+      @font-face { font-family: Plex; font-weight: 400; src: url(../assets/plex-arabic-400.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+      @font-face { font-family: Plex; font-weight: 600; src: url(../assets/plex-arabic-600.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+      :root { --ink: #12302f; --soft: #4a6564; --teal: #0b6b6b; --deep: #0a3b3b; --mist: #e3efed; --page: #f7fbfa; --amber: #f0a92e; }
+      * { box-sizing: border-box; margin: 0; }
+      body { background: #061f1f; color: var(--ink); font: 400 1rem/1.5 Plex, system-ui, sans-serif; overflow: hidden; }
+      main { height: 100dvh; display: grid; place-items: center; }
+      /* A slide is 16 to 9, and everything on it grows with it. */
+      .slide { container-type: size; display: none; width: min(100vw, 177.78dvh); aspect-ratio: 16 / 9; background: var(--page); position: relative; overflow: hidden; }
+      .slide.now { display: block; }
+      .slide > div { position: absolute; inset: 0; padding: 7cqh 5cqw; display: grid; align-content: center; gap: 3cqh; }
+      h2 { font-size: 7.4cqh; line-height: 1.08; letter-spacing: -0.025em; font-weight: 600; text-wrap: balance; }
+      :lang(ar) h2 { letter-spacing: 0; line-height: 1.35; }
+      p { font-size: 3.4cqh; color: var(--soft); max-width: 40em; }
+      .beside > div { grid-template-columns: 27cqw 1fr; column-gap: 4cqw; padding-inline-end: 0; align-items: center; }
+      .beside h2 { font-size: 6cqh; margin-bottom: 3cqh; }
+      .beside p { font-size: 3cqh; }
+      .beside img { height: 80cqh; width: 100%; object-fit: cover; object-position: left top; border-start-start-radius: 1.6cqh; border-end-start-radius: 1.6cqh; border: 0.2cqh solid #c9dcd9; border-inline-end: 0; }
+      [dir="rtl"] .beside img { object-position: right top; }
+      .beside img.far { object-position: right top; }
+      [dir="rtl"] .beside img.far { object-position: left top; }
+      .beside img.moves { height: auto; aspect-ratio: 16 / 9; }
+      .dark { background: var(--deep); }
+      .dark h2 { color: #fff; font-size: 9cqh; max-width: 18em; }
+      .dark p { color: #b9d3cf; }
+      .title img { height: 16cqh; justify-self: start; }
+      .title h2 { font-size: 9cqh; max-width: 13em; }
+      .five { display: flex; gap: 0; list-style: none; padding: 0; margin-top: 6cqh; }
+      .five li { flex: 1; font-size: 2.9cqh; padding-top: 4.4cqh; position: relative; color: var(--soft); }
+      .five li::before { content: ""; position: absolute; top: 0; inset-inline: 0 0.8cqw; height: 2cqh; border-radius: 2cqh; background: #c9dcd9; }
+      .five li:last-child::before { background: var(--amber); }
+      .one .five li::before { inset-inline-end: 0; border-radius: 0; background: var(--teal); }
+      .one .five li:first-child::before { border-start-start-radius: 2cqh; border-end-start-radius: 2cqh; }
+      .one .five li:last-child::before { border-start-end-radius: 2cqh; border-end-end-radius: 2cqh; background: var(--amber); }
+      code { display: block; direction: ltr; text-align: left; background: var(--ink); color: #e8f3f1; border-radius: 1.6cqh; padding: 4cqh; font-size: 2.6cqh; line-height: 2; white-space: pre; margin-top: 2cqh; }
+      .bar { position: fixed; inset-inline: 0; bottom: 0; display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1rem; color: #b9d3cf; opacity: 0; transition: opacity 0.2s; background: rgb(6 31 31 / 0.85); }
+      body:hover .bar, .bar:focus-within { opacity: 1; }
+      .bar button, .bar a { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0.4rem 0.7rem; border-radius: 0.4rem; }
+      .bar button:hover, .bar a:hover { background: var(--teal); color: #fff; }
+      :focus-visible { outline: 3px solid var(--amber); }
+      .bar output { margin-inline-start: auto; }
+      .notes { position: fixed; inset-inline: 0; bottom: 3.4rem; background: #fff; padding: 1rem 1.5rem; font-size: 1.125rem; color: var(--ink); max-width: none; }
+      @media print {
+        @page { size: 1280px 720px; margin: 0; }
+        body { overflow: visible; background: none; }
+        main { display: block; height: auto; }
+        .slide { display: block; width: 1280px; height: 720px; break-after: page; print-color-adjust: exact; }
+        .bar, .notes { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="slides"></main>
+    <p class="notes" id="notes" hidden></p>
+    <nav class="bar">
+      <button type="button" id="back"></button>
+      <button type="button" id="next"></button>
+      <button type="button" id="say"></button>
+      <button type="button" id="tongue"></button>
+      <a href="../index.html" id="all"></a>
+      <a href="ProjectZero-en.pdf" id="paper">PDF</a>
+      <output id="where"></output>
+    </nav>
+    <script src="slides.js"></script>
+  </body>
+</html>

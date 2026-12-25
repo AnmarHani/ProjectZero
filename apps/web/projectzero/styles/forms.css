@@ -1,0 +1,42 @@
+/* The page of a form. Its shapes fill up as the questions are answered, and move once at the end. */
+
+@keyframes pz-form-pop {
+  0% {
+    scale: 0.5;
+  }
+  60% {
+    scale: 1.18;
+  }
+}
+
+@keyframes pz-form-hop {
+  40% {
+    translate: 0 -35%;
+    rotate: 8deg;
+  }
+}
+
+@keyframes pz-form-in {
+  from {
+    opacity: 0;
+    translate: var(--pz-form-from, 0) 0;
+  }
+}
+
+.pz-form-pop {
+  animation: pz-form-pop 0.35s ease-out;
+}
+.pz-form-hop {
+  animation: pz-form-hop 0.6s ease-in-out calc(var(--at) * 45ms) 2;
+}
+.pz-form-in {
+  animation: pz-form-in 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-form-pop,
+  .pz-form-hop,
+  .pz-form-in {
+    animation: none;
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "title": "API reference",
+  "about": "What people can do here, programs can do too, through {count, plural, one {# call} other {# calls}}. Read how each one works, try it with your own token, or give the whole reference to an assistant that writes the program for you.",
+  "guide": "Guide",
+  "example": "Example",
+  "back": "Back to access tokens",
+  "fill": "Fill in {name}",
+  "copy_address": "Copy address",
+  "for_assistant": "Copy for an AI agent",
+  "could_not_load": "The API reference could not be loaded",
+  "closed": {
+    "title": "Your organization has switched off personal access tokens",
+    "about": "The API reference is for people who can make a token. An admin can switch personal access tokens on again."
+  },
+  "unknown": {
+    "title": "This call does not exist",
+    "about": "The link may be old. The search finds a call by its address or by what it does.",
+    "guide": "Go to the guide"
+  },
+  "list": {
+    "label": "All calls",
+    "open": "All calls",
+    "close": "Close",
+    "search": "Search by address, word or area",
+    "found": "{count, plural, =0 {Nothing found} one {# call found} other {# calls found}}",
+    "nothing": "Nothing found",
+    "nothing_about": "Try a word for the thing itself, such as “comment”, or a part of the address, such as “/projects”.",
+    "all": "Show all {count}",
+    "every_token": "For every token",
+    "others": "Other addresses"
+  },
+  "download": {
+    "text": "Text for AI agents",
+    "text_about": "Everything in one text that an AI agent reads to write a program for you.",
+    "openapi": "OpenAPI",
+    "openapi_about": "The same as OpenAPI 3.1, for tools such as Postman and for generating code.",
+    "do": "Download",
+    "one": "Download {name}"
+  },
+  "needs": {
+    "read": "{area} (read)",
+    "write": "{area} (change)",
+    "these": "The token needs: {areas}.",
+    "none": "Every token can do this.",
+    "limited": "A token that is limited to chosen departments and projects works here too.",
+    "not_limited": "A token that is limited to chosen departments and projects does not work here."
+  },
+  "mode": {
+    "label": "Read or try",
+    "read": "Read",
+    "try": "Try it"
+  },
+  "parameters": "Parameters",
+  "body": {
+    "title": "Body",
+    "form": "Sent as a form with files",
+    "optional": "Can be left out"
+  },
+  "answer": {
+    "title": "Answer",
+    "example": "Example answer",
+    "page": "A list in parts: “results” holds the rows, “next_cursor” leads to the next part. Each row has:",
+    "list": "A list. Each row has:",
+    "file": "A file of the type {type}.",
+    "200": "It worked",
+    "201": "It was made",
+    "202": "It has started and goes on in the background",
+    "204": "It worked, and there is nothing to read",
+    "302": "Leads to the file"
+  },
+  "refusal": {
+    "title": "What can go wrong",
+    "about": "Every refusal has a “code” for the program and a “message” for people.",
+    "wrong": "Something in the call is not right. The details name the fields.",
+    "area_not_given": "The token lacks an area, or its account may not do this.",
+    "closed_to_limited": "The token is limited to chosen departments and projects.",
+    "not_found": "There is nothing with this ID, or the account may not see it.",
+    "conflict": "It does not fit what is there now. Read it again first.",
+    "too_large": "The file is too large.",
+    "token": "The token does not work: it is mistyped, ended, revoked or paused.",
+    "too_many": "Too many calls. Wait as many seconds as the header Retry-After says.",
+    "not_allowed": "The token or its account may not do this. The code in the answer says why.",
+    "server": "The server could not finish this. Try again later."
+  },
+  "field": {
+    "required": "Required",
+    "sometimes": "Not always there",
+    "header": "Sent as a header",
+    "longest": "At most {count, plural, one {# character} other {# characters}}.",
+    "between": "From {low} to {high}.",
+    "least": "At least {low}.",
+    "most": "At most {high}.",
+    "usual": "When left out:",
+    "from": "Find it with",
+    "each": "Fields of each row",
+    "inside": "Fields inside",
+    "inside_of": "Fields inside {name}"
+  },
+  "kind": {
+    "or_null": "{kind} or null",
+    "one": {
+      "string": "text",
+      "option": "one of these",
+      "uuid": "ID",
+      "date": "date",
+      "date-time": "date and time",
+      "email": "email address",
+      "binary": "file",
+      "integer": "whole number",
+      "number": "number",
+      "boolean": "true or false",
+      "object": "object",
+      "array": "list",
+      "any": "any value"
+    },
+    "many": {
+      "string": "list of texts",
+      "option": "list of any of these",
+      "uuid": "list of IDs",
+      "date": "list of dates",
+      "date-time": "list of dates and times",
+      "email": "list of email addresses",
+      "binary": "list of files",
+      "integer": "list of whole numbers",
+      "number": "list of numbers",
+      "boolean": "list of true or false",
+      "object": "list of objects",
+      "array": "list of lists",
+      "any": "list of any values"
+    }
+  },
+  "code": {
+    "title": "The call as code",
+    "copy": "Copy code",
+    "token": "The token is read from the environment variable {name}, so that it does not stand in the code."
+  },
+  "try": {
+    "real": "This changes real data",
+    "deletes": "This deletes real data",
+    "real_about": "What you send from here takes effect at once, with the rights of the token. There is no test copy.",
+    "token": "Access token",
+    "token_about": "It stays in this page until you leave it, and goes only to {server}. {link}",
+    "make_token": "Make a token",
+    "token_needed": "A token is needed. Its secret starts with pz_.",
+    "no_token": "This is not a whole secret. It starts with pz_ and has only letters, digits, - and _.",
+    "needed": "This has to be filled in.",
+    "not_sent": "Leave out",
+    "file": "Choose a file",
+    "other_file": "Choose another file",
+    "body": "Change what you need. The code beside it changes with it.",
+    "body_optional": "Change what you need, or leave it empty to send none. The code beside it changes with it.",
+    "not_json": "This is not JSON yet. Look for a missing comma, quotation mark or bracket.",
+    "placeholder": "Put a real value in the place of {name}.",
+    "reset": "Back to the example",
+    "send": "Send",
+    "delete": "Delete…",
+    "delete_now": "Delete",
+    "sure": "Delete this for real?",
+    "sure_about": "This cannot be taken back from here. The call is:"
+  },
+  "said": {
+    "title": "The answer",
+    "took": "{milliseconds} ms, {size}",
+    "bytes": "{count, plural, one {# byte} other {# bytes}}",
+    "kilobytes": "{size} kB",
+    "megabytes": "{size} MB",
+    "copy": "Copy the answer",
+    "save": "Save",
+    "file": "The answer is a file: {name}. Save it to open it.",
+    "empty": "The answer is empty. There is nothing more to read.",
+    "long": "This is only the beginning of a long answer.",
+    "too_long": "This is only the beginning. The whole answer is too long to show here. Save it to read it.",
+    "whole": "Show everything",
+    "unreachable": "No answer came",
+    "unreachable_about": "The server could not be reached. Check the connection. If the call changes something, look first whether it already did.",
+    "link": "The answer leads to a file",
+    "link_about": "A browser does not let this page follow it. Use the code beside it to get the file."
+  }
+}

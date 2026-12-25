@@ -1,0 +1,33 @@
+{
+  "export": "Export",
+  "format": {
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV"
+  },
+  "what": "{count, plural, =0 {No work items are shown, so the file will have only the column names.} one {Exports the work item shown, with the columns that are switched on.} other {Exports the # work items shown, with the columns that are switched on.}}",
+  "preparing": "Preparing your file…",
+  "not_made": "The file could not be made",
+  "try_again": "Try again in a minute.",
+  "file_name": "Work items",
+  "page": {
+    "about": "Take work items out as files. Only you see your exports here.",
+    "projects": {
+      "title": "Whole projects",
+      "about": "All work items of the projects you choose, as CSV, Excel or JSON. The file is made in the background and stays below for 7 days.",
+      "action": "Export projects"
+    },
+    "list": {
+      "title": "One list as you see it",
+      "about": "Open a list, set its filters and columns, and choose Export at the top. The file holds the same rows and columns.",
+      "action": "Open all work items"
+    },
+    "what": "What",
+    "row": {
+      "projects": "{count, plural, one {# whole project} other {# whole projects}}",
+      "projects_in": "Whole project: {name}",
+      "list": "One list",
+      "list_in": "One list in {name}",
+      "saved": "Saved on your device"
+    }
+  }
+}

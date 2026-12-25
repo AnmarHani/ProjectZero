@@ -1,0 +1,9 @@
+{
+  "off": "Your organization has switched off connecting AI agents by signing in. An org admin can switch it on.",
+  "unknown": "This app is not known here. Remove the connection in the app, and add it again there.",
+  "unreadable": "{host} does not say in a readable way who this app is, so it cannot be connected. Try again later, or ask who offers the app.",
+  "wrong_return": "“{name}” wants to send you to an address that it has not named as its own. Somebody else may be behind this. Start again in the app itself, and not from a link.",
+  "unclear": "The link to this page is not clear about who is asking. Start again in the app.",
+  "not_safe": "“{name}” did not ask in the way that is needed for a safe connection. An update of the app may help.",
+  "too_many": "Too many tries from here. Wait a while, and try again."
+}

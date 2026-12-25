@@ -1,0 +1,195 @@
+{
+  "calendar": { "today": "2026-03-15", "timezone": "Asia/Riyadh", "week_starts": 6 },
+  "questions": {
+    "name": { "type": "text" },
+    "notes": { "type": "long_text" },
+    "amount": { "type": "number" },
+    "price": { "type": "money", "config": { "currency": "USD" } },
+    "stars": { "type": "rating" },
+    "day": { "type": "date" },
+    "moment": { "type": "datetime" },
+    "ticked": { "type": "checkbox" },
+    "kind": { "type": "dropdown", "options": ["laptop", "phone", "other"] },
+    "extras": { "type": "labels", "options": ["mouse", "bag", "stand"] },
+    "manager": { "type": "person" },
+    "helpers": { "type": "people" },
+    "place": { "type": "department" },
+    "plan": { "type": "file" },
+    "photos": { "type": "files" }
+  },
+  "holds": [
+    ["no condition", null, {}, true],
+    ["an empty tree", {}, {}, true],
+
+    ["the same text", { "name__exact": "Riyadh" }, { "name": "Riyadh" }, true],
+    ["spaces around an answer", { "name__exact": "Riyadh" }, { "name": "  Riyadh " }, true],
+    ["another case is another text", { "name__exact": "Riyadh" }, { "name": "riyadh" }, false],
+    ["part of a text", { "name__icontains": "YAD" }, { "name": "Riyadh" }, true],
+    ["part of an Arabic text", { "notes__icontains": "رياض" }, { "notes": "مكتب الرياض" }, true],
+    ["not part of a text", { "not": { "name__icontains": "yad" } }, { "name": "Amman" }, true],
+    ["a text without an answer", { "name__exact": "Riyadh" }, {}, false],
+    ["not a text, without an answer", { "not": { "name__exact": "Riyadh" } }, {}, true],
+    ["only spaces are no answer", { "name__isnull": true }, { "name": "   " }, true],
+
+    ["an amount above", { "price__gt": "1500" }, { "price": "1500.01" }, true],
+    ["the same amount is not above", { "price__gt": "1500" }, { "price": "1500.00" }, false],
+    ["at least the same amount", { "price__gte": "1500" }, { "price": "1500.00" }, true],
+    ["below, by value and not by letters", { "price__lt": "1500" }, { "price": "900" }, true],
+    ["at most", { "price__lte": "1500" }, { "price": "1500.5" }, false],
+    ["below zero", { "amount__lt": "0" }, { "amount": "-0.5" }, true],
+    ["the same number, written longer", { "amount__exact": "10" }, { "amount": "10.000000" }, true],
+    ["a number without a leading zero", { "amount__exact": "0.5" }, { "amount": ".5" }, true],
+    ["between, both ends count", { "amount__range": "5,10" }, { "amount": "10" }, true],
+    ["outside", { "amount__range": "5,10" }, { "amount": "10.01" }, false],
+    [
+      "the last digit of a long number",
+      { "amount__gt": "99999999999999.999998" },
+      { "amount": "99999999999999.999999" },
+      true
+    ],
+    ["three stars", { "stars__gte": "3" }, { "stars": 3 }, true],
+    ["an answer that is no number", { "amount__isnull": true }, { "amount": "many" }, true],
+    ["no amount is not above", { "price__gt": "1500" }, {}, false],
+    ["no amount is not below", { "price__lt": "1500" }, {}, false],
+
+    ["the same day", { "day__exact": "2026-03-20" }, { "day": "2026-03-20" }, true],
+    ["before a day", { "day__lte": "2026-03-19" }, { "day": "2026-03-20" }, false],
+    ["after a day", { "day__gte": "2026-03-20" }, { "day": "2026-10-01" }, true],
+    ["between two days", { "day__range": "2026-03-01,2026-03-31" }, { "day": "2026-03-31" }, true],
+    ["today", { "day__relative": "today" }, { "day": "2026-03-15" }, true],
+    ["yesterday", { "day__relative": "yesterday" }, { "day": "2026-03-14" }, true],
+    ["tomorrow", { "day__relative": "tomorrow" }, { "day": "2026-03-15" }, false],
+    ["before today", { "day__relative": "before_today" }, { "day": "2020-01-01" }, true],
+    ["today is not after today", { "day__relative": "after_today" }, { "day": "2026-03-15" }, false],
+    ["the last 7 days", { "day__relative": "past:7:d" }, { "day": "2026-03-08" }, true],
+    ["longer ago than 7 days", { "day__relative": "past:7:d" }, { "day": "2026-03-07" }, false],
+    ["the next 2 weeks", { "day__relative": "next:2:w" }, { "day": "2026-03-29" }, true],
+    ["a month ago", { "day__relative": "past:1:m" }, { "day": "2026-02-15" }, true],
+    ["the next 11 months", { "day__relative": "next:11:m" }, { "day": "2027-02-16" }, false],
+    ["the first day of this week", { "day__relative": "this:w" }, { "day": "2026-03-15" }, true],
+    ["the last day of the week before", { "day__relative": "this:w" }, { "day": "2026-03-14" }, false],
+    ["the last day of this month", { "day__relative": "this:m" }, { "day": "2026-03-31" }, true],
+    ["the first day of this quarter", { "day__relative": "this:q" }, { "day": "2026-01-01" }, true],
+    ["the day after this quarter", { "day__relative": "this:q" }, { "day": "2026-04-01" }, false],
+    ["the last day of this year", { "day__relative": "this:y" }, { "day": "2026-12-31" }, true],
+    ["no day is not before today", { "day__relative": "before_today" }, {}, false],
+    [
+      "a moment counts on its day here",
+      { "moment__exact": "2026-03-16" },
+      { "moment": "2026-03-15T22:30:00+00:00" },
+      true
+    ],
+    ["a moment that is still today", { "moment__relative": "today" }, { "moment": "2026-03-15T20:59:59Z" }, true],
+
+    ["ticked", { "ticked__exact": true }, { "ticked": true }, true],
+    ["not ticked", { "ticked__exact": false }, { "ticked": false }, true],
+    ["never ticked", { "ticked__exact": false }, {}, true],
+    ["never ticked is not ticked", { "ticked__exact": true }, {}, false],
+
+    ["one of these", { "kind__in": "laptop,phone" }, { "kind": "phone" }, true],
+    ["none of these", { "not": { "kind__in": "laptop,phone" } }, { "kind": "other" }, true],
+    ["none of these, without an answer", { "not": { "kind__in": "laptop,phone" } }, {}, true],
+    ["has one of several", { "extras__in": "bag,stand" }, { "extras": ["mouse", "bag"] }, true],
+    ["has none of several", { "extras__in": "stand" }, { "extras": ["mouse", "bag"] }, false],
+    ["an option that is gone is no answer", { "kind__isnull": true }, { "kind": "tablet" }, true],
+    [
+      "a person",
+      { "manager__in": "5d6f3c0a-0000-4000-8000-000000000001" },
+      { "manager": "5d6f3c0a-0000-4000-8000-000000000001" },
+      true
+    ],
+    [
+      "one of several people",
+      { "helpers__in": "5d6f3c0a-0000-4000-8000-000000000002" },
+      { "helpers": ["5d6f3c0a-0000-4000-8000-000000000001", "5d6f3c0a-0000-4000-8000-000000000002"] },
+      true
+    ],
+    [
+      "a department",
+      { "place__in": "5d6f3c0a-0000-4000-8000-000000000003" },
+      { "place": "5d6f3c0a-0000-4000-8000-000000000004" },
+      false
+    ],
+    ["a file is there", { "plan__isnull": false }, { "plan": "5d6f3c0a-0000-4000-8000-000000000005" }, true],
+    ["no files", { "photos__isnull": true }, { "photos": [] }, true],
+
+    ["has an answer", { "price__isnull": false }, { "price": "0" }, true],
+    ["has no answer", { "price__isnull": true }, { "price": null }, true],
+
+    [
+      "all of them",
+      { "and": [{ "price__gt": "1500" }, { "kind__in": "laptop" }] },
+      { "price": "2000", "kind": "laptop" },
+      true
+    ],
+    [
+      "all of them but one",
+      { "and": [{ "price__gt": "1500" }, { "kind__in": "laptop" }] },
+      { "price": "2000", "kind": "phone" },
+      false
+    ],
+    ["any of them", { "or": [{ "price__gt": "1500" }, { "kind__in": "laptop" }] }, { "kind": "laptop" }, true],
+    ["none of any", { "or": [{ "price__gt": "1500" }, { "kind__in": "laptop" }] }, {}, false],
+    [
+      "three levels",
+      {
+        "and": [
+          { "or": [{ "price__gt": "1500" }, { "and": [{ "kind__in": "laptop" }, { "ticked__exact": true }] }] },
+          { "not": { "name__exact": "no" } }
+        ]
+      },
+      { "kind": "laptop", "ticked": true },
+      true
+    ],
+    ["what the server found to be met", { "and": [] }, {}, true],
+    ["what the server found not to be met", { "or": [] }, {}, false],
+
+    ["the department of the requester", { "@department__in": "it,hr" }, { "@department": ["hr", "sales"] }, true],
+    ["a requester without a department", { "@department__isnull": true }, {}, true]
+  ],
+  "asked": [
+    [
+      "a question depends on one above it",
+      [{ "key": "first", "questions": [["price"], ["name", { "price__gt": "1500" }], ["notes"]] }],
+      { "price": "100", "name": "Riyadh", "notes": "x" },
+      ["price", "notes"]
+    ],
+    [
+      "a section takes its questions along",
+      [
+        { "key": "first", "questions": [["kind"]] },
+        { "key": "second", "only_when": { "kind__in": "laptop" }, "questions": [["extras"], ["notes"]] }
+      ],
+      { "kind": "phone", "extras": ["bag"] },
+      ["kind"]
+    ],
+    [
+      "an answer to a hidden question is no answer",
+      [
+        {
+          "key": "first",
+          "questions": [["ticked"], ["price", { "ticked__exact": true }], ["name", { "price__gt": "1500" }]]
+        }
+      ],
+      { "price": "2000", "name": "Riyadh" },
+      ["ticked"]
+    ],
+    [
+      "without an answer to a hidden question",
+      [
+        {
+          "key": "first",
+          "questions": [["ticked"], ["price", { "ticked__exact": true }], ["name", { "price__isnull": true }]]
+        }
+      ],
+      { "price": "2000" },
+      ["ticked", "name"]
+    ],
+    [
+      "a question cannot look ahead",
+      [{ "key": "first", "questions": [["name", { "price__gt": "1500" }], ["price"]] }],
+      { "price": "2000" },
+      ["price"]
+    ]
+  ]
+}

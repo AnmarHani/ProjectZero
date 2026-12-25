@@ -1,0 +1,9 @@
+{
+  "title": "Files",
+  "who_reads": "Everyone who can open this request can open them.",
+  "by": "{name},",
+  "sending": "Sending {name}",
+  "not_sent": "“{name}” was not sent. Check your connection and add it again.",
+  "removed": "“{name}” removed",
+  "lost": "The page was loaded again. Add the files again that were not sent yet."
+}

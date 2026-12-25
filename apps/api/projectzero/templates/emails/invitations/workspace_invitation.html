@@ -1,0 +1,4 @@
+{% extends "emails/base.html" %}{% load pz %}
+{% block title %}{% pz_t "emails.invitation_title" %}{% endblock %}
+{% block body %}<p style="margin:0;">{% pz_t "emails.invitation_body" name=first_name place=workspace_name %}</p>{% endblock %}
+{% block action %}{% pz_t "emails.invitation_action" as label %}{% include "emails/_button.html" with url=abs_url %}{% endblock %}

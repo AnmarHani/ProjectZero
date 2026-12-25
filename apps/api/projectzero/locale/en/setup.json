@@ -1,0 +1,9 @@
+{
+  "code_wrong": "This is not the setup code. The newest one is in the log of the server.",
+  "locked": "Too many wrong codes. The setup opens again in {minutes} minutes, or at once with a new code.",
+  "has_account": "{email} has an account on this server already. Use another address.",
+  "account_exists": "The admin console has its account already. There can be only one.",
+  "department_exists": "There is a department called {name} already. Choose another name.",
+  "departments_reason": "Made in the setup guide.",
+  "example_exists": "The example is there already."
+}

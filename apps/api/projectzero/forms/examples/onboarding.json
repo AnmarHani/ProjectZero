@@ -1,0 +1,146 @@
+{
+  "order": 6,
+  "icon": "rocket",
+  "name": {
+    "en": "First weeks check",
+    "ar": "متابعة الأسابيع الأولى"
+  },
+  "about": {
+    "en": "How a new colleague is settling in",
+    "ar": "كيف تسير بداية زميل جديد"
+  },
+  "settings": {
+    "who": "chosen",
+    "once": true
+  },
+  "form": {
+    "title": {
+      "en": "Your first weeks",
+      "ar": "أسابيعك الأولى"
+    },
+    "description": {
+      "en": "How did you settle in, and what is still missing?",
+      "ar": "كيف كانت البداية، وما الذي ما زال ينقصك؟"
+    },
+    "paging": "one",
+    "end": {
+      "text": {
+        "en": "Thank you. Your manager will talk with you about it.",
+        "ar": "شكرًا. سيتحدث معك مديرك عن ذلك."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "welcome",
+        "type": "stars",
+        "title": {
+          "en": "How welcome did you feel?",
+          "ar": "كيف كان الترحيب بك؟"
+        },
+        "high": 5,
+        "required": true
+      },
+      {
+        "id": "ready",
+        "type": "choices",
+        "title": {
+          "en": "What was ready on your first day?",
+          "ar": "ما الذي كان جاهزًا في يومك الأول؟"
+        },
+        "options": [
+          {
+            "id": "desk",
+            "label": {
+              "en": "Desk",
+              "ar": "المكتب"
+            }
+          },
+          {
+            "id": "laptop",
+            "label": {
+              "en": "Laptop",
+              "ar": "الحاسوب"
+            }
+          },
+          {
+            "id": "access",
+            "label": {
+              "en": "Accounts",
+              "ar": "الحسابات"
+            }
+          },
+          {
+            "id": "badge",
+            "label": {
+              "en": "Badge",
+              "ar": "البطاقة"
+            }
+          }
+        ]
+      },
+      {
+        "id": "missing",
+        "type": "yes_no",
+        "title": {
+          "en": "Is anything still missing?",
+          "ar": "هل ما زال ينقصك شيء؟"
+        },
+        "required": true
+      },
+      {
+        "id": "what",
+        "type": "long_text",
+        "title": {
+          "en": "What is missing?",
+          "ar": "ما الذي ينقصك؟"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "missing",
+              "op": "is",
+              "value": true
+            }
+          ]
+        },
+        "required": true
+      },
+      {
+        "id": "tasks",
+        "type": "scale",
+        "title": {
+          "en": "How clear are your tasks?",
+          "ar": "ما مدى وضوح مهامك؟"
+        },
+        "low": 1,
+        "high": 5,
+        "low_label": {
+          "en": "Unclear",
+          "ar": "غير واضحة"
+        },
+        "high_label": {
+          "en": "Very clear",
+          "ar": "واضحة جدًا"
+        }
+      },
+      {
+        "id": "buddy",
+        "type": "person",
+        "title": {
+          "en": "Who helped you most?",
+          "ar": "من ساعدك أكثر؟"
+        }
+      },
+      {
+        "id": "tips",
+        "type": "long_text",
+        "title": {
+          "en": "What should we do differently next time?",
+          "ar": "ما الذي يجب تغييره في المرة القادمة؟"
+        }
+      }
+    ]
+  }
+}

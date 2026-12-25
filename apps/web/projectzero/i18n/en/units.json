@@ -1,0 +1,58 @@
+{
+  "departments": {
+    "title": "Departments",
+    "about": "The parts of the organization and who belongs to them.",
+    "add": "New department",
+    "rename": "Rename department",
+    "empty": "No departments yet"
+  },
+  "teams": {
+    "title": "Teams",
+    "about": "Any set of people, such as the ones who approve budgets.",
+    "add": "New team",
+    "rename": "Rename team",
+    "empty": "No teams yet"
+  },
+  "code": "Code",
+  "code_hint": "2 to 6 letters or digits. Every request number starts with it, as in IT-142. It cannot be changed later.",
+  "code_fixed": "The code cannot be changed.",
+  "department": "Department",
+  "leads": "Leads",
+  "no_lead": "No lead",
+  "code_wrong": "Use 2 to 6 letters or digits.",
+  "rename": "Rename",
+  "more": "More actions for {name}",
+  "add_person": "Add person",
+  "remove_person": "Remove {name}",
+  "nobody": "Nobody is in it yet.",
+  "no_match": "Nothing matches the search",
+  "delete": {
+    "title": "Delete team",
+    "text": "“{name}” will be deleted. Its members keep their accounts. This cannot be undone."
+  },
+  "could_not_load": "The list could not be loaded",
+  "not_saved": "The change was not saved",
+  "not_deleted": "The team was not deleted",
+  "usage": {
+    "title": "Used in",
+    "nowhere": "It is not used anywhere yet.",
+    "hidden": {
+      "organization": "{count, plural, one {# more place in the organization} other {# more places in the organization}}",
+      "department": "{count, plural, one {# department whose name you cannot see} other {# departments whose names you cannot see}}",
+      "project": "{count, plural, one {# project whose name you cannot see} other {# projects whose names you cannot see}}"
+    }
+  },
+  "settings": {
+    "title": "Department settings",
+    "could_not_load": "The department could not be loaded",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "tabs": {
+      "general": "General",
+      "folders": "Folders"
+    },
+    "names": "Name",
+    "members_about": "Who belongs to the department.",
+    "folders_about": "Folders group the department's projects and lists in the sidebar. Only an empty folder can be deleted.",
+    "no_folders": "No folders yet"
+  }
+}

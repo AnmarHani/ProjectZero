@@ -1,0 +1,10 @@
+{
+  "no_name": "A request type needs a name in at least one language.",
+  "invalid_draft": "The draft was not saved, because it goes over a limit or has a part that a form cannot use. A form has room for 20 sections and 100 questions, a question for 50 options, a request type for 10 approval steps, and each text for 255 characters.",
+  "cannot_publish": "Something is missing before this request type can be published. Add it, then publish again.",
+  "type_not_published": "This request type was never published, so there is nothing to retire. Delete it instead.",
+  "type_was_published": "This request type was published, so it can only be retired.",
+  "team_is_for.requesters": "Can send requests",
+  "team_is_for.resolvers": "Resolves requests",
+  "team_is_for.viewers": "Can view requests"
+}

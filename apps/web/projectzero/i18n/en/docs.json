@@ -1,0 +1,54 @@
+{
+  "title": "Docs",
+  "tabs": {
+    "label": "Which docs",
+    "all": "All",
+    "mine": "Mine",
+    "shared": "From others",
+    "favorites": "Favorites"
+  },
+  "search": "Search docs by title",
+  "favorite": "Favorite",
+  "private": "Private",
+  "owned_by_you": "Owned by you",
+  "owner": "Owned by {name}",
+  "updated": "Updated {date}",
+  "empty": {
+    "all": "No docs are available yet.",
+    "mine": "You have no docs yet.",
+    "shared": "No docs from others are available yet.",
+    "favorites": "Star a doc to find it here.",
+    "filtered": "No docs match these filters.",
+    "page": "This page has no docs."
+  },
+  "first": "Go to the first page",
+  "clear": "Clear search and filters",
+  "all_projects": "Show all projects",
+  "failed": "The docs could not be loaded.",
+  "unavailable": "This project or list does not exist, or you cannot open it.",
+  "doc_unavailable": "Doc unavailable",
+  "doc_unavailable_detail": "The doc may have been removed or you may no longer have access.",
+  "pagination": "Doc list pages",
+  "previous": "Previous",
+  "page": "Page {page}",
+  "next": "Next",
+  "new": "New doc",
+  "library": "Open library",
+  "share": {
+    "title": "Share doc",
+    "selected": "Selected people, teams or departments",
+    "recipients": "Who can read this doc?",
+    "hint": "Selected recipients can read this doc if they already have access to its project or list.",
+    "failed": "Couldn’t load or save who can open this doc.",
+    "shared": "Shared with selected readers"
+  },
+  "create": {
+    "title": "Title",
+    "choose": "Choose a project or list",
+    "visibility": "Who can open this doc?",
+    "private": "Only you",
+    "shared": "People with access to this project or list",
+    "action": "Create doc",
+    "failed": "The doc could not be created. Check the project or list and try again."
+  }
+}

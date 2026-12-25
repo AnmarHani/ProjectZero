@@ -1,0 +1,74 @@
+{
+  "title": "Workload",
+  "not_loaded": "The workload didn't load.",
+  "nobody": "Nobody to show here. Choose another team, department or project.",
+  "only_you": "This is your own work. Whoever manages a project, team or department sees its people here too.",
+  "earlier": "Earlier period",
+  "later": "Later period",
+  "columns": "Columns",
+  "days": "Days",
+  "weeks": "Weeks",
+  "caption": "Planned hours of each person, {period}",
+  "person": "Person",
+  "week_of": "Week of {day}",
+  "hours": "{hours} h",
+  "a_week": "{hours} h a week",
+  "unestimated": "{count} without estimate",
+  "undated": "{count} without dates",
+  "other": "Other work",
+  "cell": {
+    "of": "{planned} of {available} hours planned",
+    "over": "{hours} h over",
+    "other": "{hours} hours of other work",
+    "off": "Off"
+  },
+  "legend": {
+    "planned": "Planned",
+    "other": "Other work, in projects you can't open",
+    "how": "Each cell shows planned hours / available hours. Open one to see its work items."
+  },
+  "filter": {
+    "department": "All departments",
+    "team": "All teams",
+    "project": "All projects",
+    "department_name": "Department: {chosen}",
+    "team_name": "Team: {chosen}",
+    "project_name": "Project: {chosen}"
+  },
+  "task": {
+    "from_to": "{start} to {due}",
+    "due": "Due {due}",
+    "no_date": "No due date"
+  },
+  "missing": {
+    "estimate": "Without estimate",
+    "estimate_about": "Add a time estimate and the work counts in the table above.",
+    "dates": "Without dates",
+    "dates_about": "Work without a due date is not planned on any day."
+  },
+  "move": {
+    "open": "Move",
+    "open_named": "Move {name}",
+    "title": "Move work item",
+    "dates": "Set dates",
+    "dates_named": "Set dates of {name}",
+    "person": "Assignee",
+    "done": "{name} was moved.",
+    "undone": "{name} is back where it was.",
+    "undo": "Undo"
+  },
+  "own_hours": {
+    "title": "Hours of {name}",
+    "about": "How much time this person has for work in a normal week.",
+    "hours": "Hours a week",
+    "hint": "Leave it empty for the organization's {hours} hours.",
+    "wrong": "Enter a number from 0 to 168.",
+    "from": "From",
+    "since": "From {day}",
+    "usual": "The organization's hours"
+  },
+  "pages": {
+    "previous": "Previous",
+    "next": "Next"
+  }
+}

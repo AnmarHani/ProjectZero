@@ -1,0 +1,86 @@
+{
+  "everyone": "الجميع",
+  "type_a_name": "كتابة اسم",
+  "no_match": "لا يوجد شخص أو فريق أو قسم بهذا الاسم.",
+  "nobody": "لا يوجد أعضاء بعد.",
+  "could_not_load": "تعذّر تحميل الفِرق والأقسام.",
+  "remove": "إزالة {name}",
+  "members_of": "أعضاء {name}",
+  "gone": "لم يعد موجودًا",
+  "by_role": {
+    "requester_manager": "المدير المباشر لمقدّم الطلب",
+    "department_manager": "مدير القسم"
+  },
+  "kind": {
+    "role": "المديرون",
+    "person": "الأشخاص",
+    "team": "الفِرق",
+    "department": "الأقسام"
+  },
+  "reason": {
+    "title": "يلزم ذكر السبب",
+    "label": "السبب",
+    "save": "الحفظ مع هذا السبب"
+  },
+  "gains": {
+    "organization": "صلاحيات أوسع في المؤسسة كلها",
+    "department": "القسم: {name}",
+    "folder": "المجلد: {name}",
+    "project": "المشروع: {name}",
+    "type": "نوع الطلب: {name}",
+    "team": "الفريق: {name}",
+    "manages": "الإدارة المباشرة: {name}",
+    "stand_ins": "النيابة عن: {name}",
+    "looks_after": "الاطلاع على ما أرسله: {name}",
+    "looks_after_other": "{gainer}: الاطلاع على ما أرسله «{name}»",
+    "resolves": "تنفيذ طلبات القسم: {name}",
+    "views": "الاطلاع على طلبات القسم: {name}",
+    "approves": "الموافقة على طلبات القسم: {name}",
+    "form_answers": "قراءة إجابات النموذج: {name}",
+    "unknown": "اسم غير متاح لك بعد"
+  },
+  "project": {
+    "through": "عن طريق {names}",
+    "same_through": "وأيضًا عن طريق {names}",
+    "also_through": "وأيضًا {role} عن طريق {names}",
+    "add": "إضافة إلى المشروع",
+    "role_not_changed": "لم يتم تغيير الدور",
+    "teams": "الفِرق والأقسام",
+    "teams_about": "يحصل كل من ينتمي إليها على الدور ما دام عضوًا فيها."
+  },
+  "grants": {
+    "add": "منح دور",
+    "added_by": "أضافه",
+    "nobody": "لم يُمنح أي دور هنا بعد",
+    "could_not_load": "تعذّر تحميل القائمة",
+    "roles": "الأدوار",
+    "remove": {
+      "title": "سحب الدور",
+      "text": "سيُسحب دور «{role}» هنا من «{name}». ويبقى أي وصول آخر كما هو.",
+      "button": "سحب"
+    },
+    "since": "منذ",
+    "not_removed": "لم يُسحب الدور",
+    "role": "الدور",
+    "choose_role": "اختيار الدور",
+    "add_button": "إضافة",
+    "who": "الأشخاص أو الفِرق أو الأقسام"
+  },
+  "why": {
+    "ask": "ما سبب هذا الوصول؟",
+    "title": "ما سبب وصول {name}؟",
+    "by_name": "ممنوح بالاسم",
+    "through": {
+      "team": "عن طريق الفريق «{name}»",
+      "department": "عن طريق القسم «{name}»",
+      "everyone": "هذا الدور ممنوح للجميع"
+    },
+    "added": "الإضافة من {name} بتاريخ {date}",
+    "added_on": "تاريخ الإضافة: {date}",
+    "emergency": "وصول طارئ حتى {time}",
+    "hidden": "مشروع لا يظهر لك اسمه",
+    "nothing": "لا يوجد وصول هنا لدى {name}.",
+    "could_not_load": "تعذّر تحميل الأسباب",
+    "tab": "الوصول"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Connect an app",
+  "wants": "{host} wants to work with your account",
+  "wants_local": "A program on your computer wants to work with your account",
+  "calls_itself": "It calls itself “{name}”. Every app chooses its own name, so go by the address.",
+  "calls_itself_local": "It calls itself “{name}”. Every program chooses its own name.",
+  "described_by": "It says that it comes from {home}.",
+  "signed_in": "You are signed in as {name} ({email}).",
+  "doubt": {
+    "local": "Nobody can check which program this is",
+    "local_about": "Any program on this computer could ask under this name. Allow it only if you have started this yourself just now.",
+    "unproven": "Nobody has confirmed what this app is",
+    "unproven_about": "Allow it only if you know {host} and have started this yourself just now."
+  },
+  "areas": "What it may do",
+  "areas_about": "Never more than you may do yourself.",
+  "later": "In your settings, under “Access tokens”, you can change what it may do or end the connection at any time.",
+  "given": {
+    "open": "Something above is still to be chosen.",
+    "line": "{what}, {where}, {until}.",
+    "read": "Reads {areas}",
+    "write": "Reads and changes {areas}",
+    "both": "Reads {areas}, changes {changed}",
+    "everything": "everything",
+    "areas": "{count, plural, one {# area} other {# areas}}",
+    "everywhere": "everywhere",
+    "places": "in {count, plural, one {# chosen place} other {# chosen places}}",
+    "until": "until {date}",
+    "never": "without an end"
+  },
+  "allow": "Allow",
+  "not_possible": "This app cannot be connected",
+  "could_not_load": "The page could not be loaded. Check your connection and try again.",
+  "back": "Back to {name}"
+}

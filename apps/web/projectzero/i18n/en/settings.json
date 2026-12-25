@@ -1,0 +1,44 @@
+{
+  "title": "Settings",
+  "pages": {
+    "setup-guide": "Setup guide",
+    "departments": "Departments and teams",
+    "roles": "Roles",
+    "statuses": "Statuses",
+    "labels": "Labels",
+    "email": "Email",
+    "ai": "AI",
+    "connected-apps": "Connected apps",
+    "automations": "Automations",
+    "sign-in": "Sign-in",
+    "audit-log": "Audit log",
+    "emergency-access": "Emergency access",
+    "api": "API and service accounts",
+    "jobs": "Backups and jobs"
+  },
+  "sections": {
+    "organization": "Organization",
+    "project": "Project",
+    "work_items": "Work items",
+    "services": "Services",
+    "security": "Security",
+    "data": "Data"
+  },
+  "organization": {
+    "title": "Language and region",
+    "language": "For the sign-in page, and for people who have not chosen a language.",
+    "timezone": "For dates in exports and reports.",
+    "currency": "Currency",
+    "currency_about": "For prices and budgets."
+  },
+  "not_saved": "The change was not saved",
+  "try_again": "Check the connection and try again.",
+  "groups": {
+    "backlog": "Backlog",
+    "todo": "Todo",
+    "in_progress": "In progress",
+    "blocked": "Blocked",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  }
+}

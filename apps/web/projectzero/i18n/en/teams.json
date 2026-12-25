@@ -1,0 +1,87 @@
+{
+  "title": "Teams",
+  "about": "The teams you are in, and the ones that take requests to join.",
+  "organization": "Organization",
+  "members": "{count, plural, one {# member} other {# members}}",
+  "lead": "Lead",
+  "open": "Open {name}",
+  "could_not_load": "The teams could not be loaded",
+  "own": {
+    "title": "Your teams",
+    "empty": "You are in no team yet."
+  },
+  "waiting": {
+    "title": "Waiting for a lead",
+    "since": "Asked {time}"
+  },
+  "joinable": {
+    "title": "Teams you can ask to join",
+    "empty": "No other team takes requests to join right now.",
+    "ask": "Ask to join",
+    "ask_for": "Ask to join {name}",
+    "asked": "Asked",
+    "sent": "Your request to join {team} waits for its lead.",
+    "not_sent": "The request was not sent"
+  },
+  "page": {
+    "could_not_load": "The team could not be loaded",
+    "no_lead_department": "No lead. The managers of {department} decide.",
+    "no_lead_organization": "No lead. The organization’s admins decide.",
+    "add_people": "Add people",
+    "nobody": "Nobody is in it yet.",
+    "more": "More actions for {name}",
+    "make_lead": "Make lead",
+    "not_lead": "No longer lead",
+    "remove": "Remove from the team",
+    "not_saved": "The change was not saved"
+  },
+  "asking": {
+    "title": "People may ask to join",
+    "about": "They find the team under Teams in their profile menu. You approve each one."
+  },
+  "link": {
+    "title": "Invite link",
+    "works_for": "Works only for addresses that end in {domains}. Nobody gets in before a lead approves them. Teams are not listed on the sign-in page.",
+    "no_domains": "The link does not work yet, because no email domain of the organization is known. Whoever manages sign-in can add it under Settings, Sign-in.",
+    "none": "There is no link that works.",
+    "until": "A link works until {date}.",
+    "shown_once": "Copy it now. You’ll only see it once. It ends on {date}, 7 days after it was made.",
+    "address": "The address of the link",
+    "copy": "Copy",
+    "copied": "Copied",
+    "create": "Create a link",
+    "create_new": "Make a new link",
+    "new_ends_old": "A new link ends the one that works now.",
+    "end": "Switch off",
+    "not_saved": "The link was not changed",
+    "copy_manually": "Select the address and copy it manually."
+  },
+  "requests": {
+    "title": "Asked to join",
+    "empty": "Nobody waits to join.",
+    "by_link": "Used the link {time}",
+    "by_asking": "Asked {time}",
+    "no_account": "No account yet. Approving sends an invitation to the organization.",
+    "approve": "Approve",
+    "decline": "Decline",
+    "approve_for": "Approve {name}",
+    "decline_for": "Decline {name}",
+    "approved": "{name} is now in the team.",
+    "invited": "{name} gets an invitation to the organization, with the team in it.",
+    "declined": "The request of {name} was declined.",
+    "not_decided": "The request was not decided"
+  },
+  "join": {
+    "sign_in": "Sign in to ask to join a team.",
+    "waits": "Your request to join {team} waits for its lead.",
+    "other_address": "This link works only for people of {organization}.",
+    "gone": "This link does not work any more. Ask the team's lead for a new one.",
+    "failed": "The link could not be opened. Try again.",
+    "home": "Go to Home"
+  },
+  "owner": "Team belongs to",
+  "shared": "Teams of the organization",
+  "roles": "Where this team has a role",
+  "no_roles": "No roles to show.",
+  "pending": "{count} waiting"
+}

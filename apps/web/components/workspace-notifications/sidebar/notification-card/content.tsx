@@ -1,0 +1,257 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
+import type { ReactNode } from "react";
+// plane imports
+import { useTranslation } from "@plane/i18n"; // PROJECTZERO-PATCH(W20)
+import type { TNotification } from "@plane/types";
+import {
+  cn,
+  convertMinutesToHoursMinutesString,
+  renderFormattedDate,
+  sanitizeCommentForNotification,
+  stripAndTruncateHTML,
+} from "@plane/utils";
+// components
+import { LiteTextEditor } from "@/components/editor/lite-text";
+import { KeptName } from "@/projectzero/components/kept-name"; // PROJECTZERO-PATCH(W20)
+import { ItemSentence } from "@/projectzero/notices/item-sentence"; // PROJECTZERO-PATCH(W20)
+import {
+  ADDITIONAL_NOTIFICATION_CONTENT_MAP,
+  renderAdditionalAction,
+  renderAdditionalValue,
+} from "../../notification-card/content";
+
+// Types
+export type TNotificationFieldData = {
+  field: string | undefined;
+  newValue: string | undefined;
+  oldValue: string | undefined;
+  verb: string | undefined;
+};
+
+export type TNotificationContentDetails = {
+  action?: ReactNode;
+  value?: ReactNode;
+  showConnector?: boolean;
+};
+
+export type TNotificationContentHandler = (data: TNotificationFieldData) => TNotificationContentDetails | null;
+
+export type TNotificationContentMap = {
+  [key: string]: TNotificationContentHandler;
+};
+
+// Base notification content map for core fields
+export const BASE_NOTIFICATION_CONTENT_MAP: TNotificationContentMap = {
+  duplicate: ({ verb }) => ({
+    action:
+      verb === "created"
+        ? "marked that this work item is a duplicate of"
+        : "marked that this work item is not a duplicate",
+    value: null,
+    showConnector: false,
+  }),
+  assignees: ({ newValue, oldValue }) => ({
+    action: newValue !== "" ? "added assignee" : "removed assignee",
+    value: newValue !== "" ? newValue : oldValue,
+    showConnector: false,
+  }),
+  start_date: ({ newValue }) => ({
+    action: newValue !== "" ? "set start date" : "removed the start date",
+    value: renderFormattedDate(newValue),
+    showConnector: false,
+  }),
+  target_date: ({ newValue }) => ({
+    action: newValue !== "" ? "set due date" : "removed the due date",
+    value: renderFormattedDate(newValue),
+    showConnector: false,
+  }),
+  labels: ({ newValue, oldValue }) => ({
+    action: newValue !== "" ? "added label" : "removed label",
+    value: newValue !== "" ? newValue : oldValue,
+    showConnector: false,
+  }),
+  parent: ({ newValue, oldValue }) => ({
+    action: newValue !== "" ? "added parent" : "removed parent",
+    value: newValue !== "" ? newValue : oldValue,
+    showConnector: false,
+  }),
+  relates_to: () => ({
+    action: "marked that this work item is related to",
+    value: null,
+    showConnector: true,
+  }),
+  comment: ({ newValue }, renderCommentBox?: boolean) => ({
+    action: "commented",
+    value: renderCommentBox ? null : sanitizeCommentForNotification(newValue),
+    showConnector: false,
+  }),
+  archived_at: ({ newValue }) => ({
+    action: newValue === "restore" ? "restored the work item" : "archived the work item",
+    value: null,
+    showConnector: false,
+  }),
+  None: () => ({
+    action: null,
+    value: "the work item and assigned it to you.",
+    showConnector: false,
+  }),
+  // Fields below only define value - action falls through to default handler
+  attachment: () => ({
+    action: null,
+    value: "the work item",
+    showConnector: true,
+  }),
+  description: ({ newValue }) => ({
+    value: stripAndTruncateHTML(newValue || "", 55),
+    showConnector: true,
+  }),
+  estimate_time: ({ newValue, oldValue }) => ({
+    value:
+      newValue !== ""
+        ? convertMinutesToHoursMinutesString(Number(newValue))
+        : convertMinutesToHoursMinutesString(Number(oldValue)),
+    showConnector: true,
+  }),
+};
+
+// Helper to get content details from maps
+const getNotificationContentDetails = (
+  fieldData: TNotificationFieldData,
+  renderCommentBox?: boolean
+): TNotificationContentDetails | null => {
+  const { field } = fieldData;
+  if (!field) return null;
+
+  // Check base map first
+  const baseHandler = BASE_NOTIFICATION_CONTENT_MAP[field];
+  if (baseHandler) {
+    // Special case for comment field that needs renderCommentBox
+    if (field === "comment") {
+      return (baseHandler as (data: TNotificationFieldData, renderCommentBox?: boolean) => TNotificationContentDetails)(
+        fieldData,
+        renderCommentBox
+      );
+    }
+    return baseHandler(fieldData);
+  }
+
+  // Check additional map from plane-web (EE extensions)
+  const additionalHandler = ADDITIONAL_NOTIFICATION_CONTENT_MAP[field];
+  if (additionalHandler) {
+    return additionalHandler(fieldData);
+  }
+
+  return null;
+};
+
+export function NotificationContent({
+  notification,
+  workspaceId,
+  workspaceSlug,
+  projectId,
+  renderCommentBox = false,
+  isUnread = false,
+}: {
+  notification: TNotification;
+  workspaceId: string;
+  workspaceSlug: string;
+  projectId: string;
+  renderCommentBox?: boolean;
+  isUnread?: boolean;
+}) {
+  const { data, triggered_by_details: triggeredBy } = notification;
+  const { t } = useTranslation(); // PROJECTZERO-PATCH(W20)
+  const emphasisClassName = isUnread ? "font-semibold" : "font-medium";
+  const notificationField = data?.issue_activity.field;
+  const activity = data?.issue_activity; // PROJECTZERO-PATCH(W20)
+  const newValue = data?.issue_activity.new_value;
+  const oldValue = data?.issue_activity.old_value;
+  const verb = data?.issue_activity.verb;
+
+  const fieldData: TNotificationFieldData = {
+    field: notificationField,
+    newValue,
+    oldValue,
+    verb,
+  };
+
+  const renderTriggerName = () => (
+    <span className={cn("text-primary", emphasisClassName)}>
+      {/* PROJECTZERO-PATCH(W20): the sentence has the space */}
+      {triggeredBy?.is_bot ? triggeredBy.first_name : triggeredBy?.display_name}
+    </span>
+  );
+
+  // Get content details from map
+  const contentDetails = getNotificationContentDetails(fieldData, renderCommentBox);
+
+  // Render action - use map value if defined, otherwise fall through to default handler
+  // Note: undefined = fall through to default, null = explicitly no action text
+  const renderAction = (): ReactNode => {
+    if (!notificationField) return "";
+    // Check if action is explicitly defined in map (including null)
+    if (contentDetails && "action" in contentDetails) return contentDetails.action;
+    // Fallback to default action handler for fields not in map or without action defined
+    return renderAdditionalAction(notificationField, verb);
+  };
+
+  // Render value - use map value if defined, otherwise fall through to default handler
+  const renderValue = (): ReactNode => {
+    // PROJECTZERO-PATCH(W20) begin
+    if (notificationField === "labels")
+      return (
+        <KeptName
+          kind="label"
+          id={newValue ? activity?.new_identifier : activity?.old_identifier}
+          name={newValue || oldValue || ""}
+        />
+      );
+    // PROJECTZERO-PATCH(W20) end
+    // Check if value is explicitly defined in map
+    if (contentDetails && "value" in contentDetails) return contentDetails.value;
+    if (notificationField === "priority" && newValue) return t(`pz-shell:priority.${newValue.toLowerCase()}`); // PROJECTZERO-PATCH(W20)
+    if (notificationField === "state" && newValue)
+      return <KeptName kind="state" id={activity?.new_identifier} name={newValue} />; // PROJECTZERO-PATCH(W20)
+    // Fallback to default value handler for fields not in map or without value defined
+    return renderAdditionalValue(notificationField, newValue, oldValue);
+  };
+
+  return (
+    <>
+      {/* PROJECTZERO-PATCH(W20) begin: one sentence per language. It sets the direction of the line, which spans do not. */}
+      <span className="text-tertiary [unicode-bidi:normal]">
+        <ItemSentence
+          {...fieldData}
+          action={renderAction()}
+          person={renderTriggerName()}
+          value={<span className={cn("text-primary", emphasisClassName)}>{renderValue()}</span>}
+        />
+      </span>
+      {/* PROJECTZERO-PATCH(W20) end */}
+      {verb !== "deleted" && (
+        <>
+          {notificationField === "comment" && renderCommentBox && (
+            <div className="origin-left scale-75">
+              <LiteTextEditor
+                editable={false}
+                id=""
+                initialValue={newValue ?? ""}
+                workspaceId={workspaceId}
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                displayConfig={{
+                  fontSize: "small-font",
+                }}
+              />
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+}

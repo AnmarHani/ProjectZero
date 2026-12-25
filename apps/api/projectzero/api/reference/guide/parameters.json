@@ -1,0 +1,1557 @@
+{
+ "filters": {
+  "en": "Conditions as JSON, as the guide describes under “Finding work items”.",
+  "ar": "شروط بصيغة JSON، كما يصفها الدليل تحت «البحث عن عناصر العمل».",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "order_by": {
+  "en": "The field to sort by, with `-` before it for the other direction.",
+  "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "updated_at__gt": {
+  "en": "Only what changed after this moment.",
+  "ar": "ما تغيّر بعد هذه اللحظة فقط.",
+  "schema": {
+   "type": "string",
+   "format": "date-time"
+  }
+ },
+ "created_at__gt": {
+  "en": "Only what was made after this moment.",
+  "ar": "ما أُنشئ بعد هذه اللحظة فقط.",
+  "schema": {
+   "type": "string",
+   "format": "date-time"
+  }
+ },
+ "fields": {
+  "en": "Only these fields, with commas between them.",
+  "ar": "هذه الحقول فقط، تفصل بينها فواصل.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "q": {
+  "en": "Words that the name has.",
+  "ar": "كلمات موجودة في الاسم.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "search": {
+  "en": "The words to look for.",
+  "ar": "الكلمات المطلوب البحث عنها.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "project_ids": {
+  "en": "Only these projects: IDs with commas between them.",
+  "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "project": {
+  "en": "Only this project.",
+  "ar": "هذا المشروع فقط.",
+  "schema": {
+   "type": "string",
+   "format": "uuid"
+  }
+ },
+ "Idempotency-Key": {
+  "en": "Any text that is new for each thing to do. A second call with the same text changes nothing and gives the answer of the first.",
+  "ar": "أي نص جديد لكل عمل مطلوب. الاستدعاء الثاني بالنص نفسه لا يغيّر شيئًا ويعطي إجابة الأول."
+ },
+ "place": {
+  "en": "The place, as JSON: `{\"organization\": true}`, `{\"department\": \"<ID>\"}`, `{\"folder\": \"<ID>\"}`, `{\"project\": \"<ID>\"}` or `{\"type\": \"<ID>\"}`.",
+  "ar": "المكان بصيغة JSON: ‏`{\"organization\": true}` أو `{\"department\": \"<ID>\"}` أو `{\"folder\": \"<ID>\"}` أو `{\"project\": \"<ID>\"}` أو `{\"type\": \"<ID>\"}`.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "lang": {
+  "en": "The language of the text. Left out, it is the one of the account.",
+  "ar": "لغة النص. عند تركها تكون لغة الحساب."
+ },
+ "month": {
+  "en": "The month that a card with a calendar shows, such as `2026-05`.",
+  "ar": "الشهر الذي تعرضه بطاقة فيها تقويم، مثل `2026-05`.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "period": {
+  "en": "The days to count instead of those of the card: `this_week`, `this_month`, `this_quarter`, `last_30_days`, or two dates such as `2026-05-01..2026-05-31`.",
+  "ar": "الأيام المحسوبة بدلًا من أيام البطاقة: `this_week` أو `this_month` أو `this_quarter` أو `last_30_days`، أو تاريخان مثل `2026-05-01..2026-05-31`.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "compare": {
+  "en": "With `1`, also the numbers of the period before. Only together with `period`.",
+  "ar": "مع `1` تُضاف أرقام الفترة السابقة. فقط مع `period`.",
+  "schema": {
+   "type": "string",
+   "enum": [
+    "0",
+    "1"
+   ]
+  }
+ },
+ "person": {
+  "en": "Only these people: IDs with commas between them, or `@me`.",
+  "ar": "هؤلاء الأشخاص فقط: معرّفات تفصل بينها فواصل، أو `@me`.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "date_filter": {
+  "en": "The period, such as `yesterday`, `last_7_days` or `last_30_days`.",
+  "ar": "الفترة، مثل `yesterday` أو `last_7_days` أو `last_30_days`.",
+  "schema": {
+   "type": "string"
+  }
+ },
+ "cycle_id": {
+  "en": "Only the work items of this cycle.",
+  "ar": "عناصر العمل في هذه الدورة فقط.",
+  "schema": {
+   "type": "string",
+   "format": "uuid"
+  }
+ },
+ "module_id": {
+  "en": "Only the work items of this module.",
+  "ar": "عناصر العمل في هذه الوحدة فقط.",
+  "schema": {
+   "type": "string",
+   "format": "uuid"
+  }
+ },
+ "no_due_date": {
+  "en": "With `1`, only work items without a due date.",
+  "ar": "مع `1` عناصر العمل التي ليس لها تاريخ استحقاق فقط.",
+  "schema": {
+   "type": "string",
+   "enum": [
+    "1"
+   ]
+  }
+ },
+ "exclude_meetings": {
+  "en": "With `1`, without meetings.",
+  "ar": "مع `1` من دون الاجتماعات.",
+  "schema": {
+   "type": "string",
+   "enum": [
+    "1"
+   ]
+  }
+ },
+ "GET work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET people/{user_id}/work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET projects/{project_id}/work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET projects/{project_id}/work-items/several": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "issues": {
+   "en": "The IDs of the work items, with commas between them.",
+   "ar": "معرّفات عناصر العمل، تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET projects/{project_id}/work-items/detailed": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "description": {
+   "en": "With `true`, also the text of each work item.",
+   "ar": "مع `true` يُضاف نص كل عنصر عمل.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/archived-work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "show_sub_issues": {
+   "en": "With `false`, only work items that are not below another one.",
+   "ar": "مع `false` عناصر العمل التي ليست تحت غيرها فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/cycles/{cycle_id}/work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET projects/{project_id}/modules/{module_id}/work-items": {
+  "order_by": {
+   "en": "The field to sort by, with `-` before it for the other direction. Also `customproperty_<ID of the field>`.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مع `-` قبله للاتجاه الآخر. ويمكن أيضًا `customproperty_<ID of the field>`.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET project-identifiers": {
+  "name": {
+   "en": "The identifier to look for, such as `WEB`.",
+   "ar": "معرّف المشروع المطلوب، مثل `WEB`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET search": {
+  "search": {
+   "en": "The words to look for in names, and in numbers such as `WEB-12`.",
+   "ar": "الكلمات المطلوب البحث عنها في الأسماء وفي أرقام مثل `WEB-12`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  },
+  "entities": {
+   "en": "Only these kinds, with commas between them: `project`, `issue` (work items), `cycle`, `module`, `issue_view` (views), `page` (docs), `intake`.",
+   "ar": "هذه الأنواع فقط، تفصل بينها فواصل: `project` و`issue` (عناصر العمل) و`cycle` و`module` و`issue_view` (طرق العرض) و`page` (المستندات) و`intake`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "workspace_search": {
+   "en": "With `true`, in all projects.",
+   "ar": "مع `true` في كل المشاريع.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "project_id": {
+   "en": "The project to search in, when not in all of them.",
+   "ar": "المشروع الذي يكون البحث فيه، إذا لم يكن في كلها.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET search/suggestions": {
+  "query": {
+   "en": "The first letters or words.",
+   "ar": "الحروف أو الكلمات الأولى.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "query_type": {
+   "en": "What to find, with commas between them: `user_mention` (people), `project`, `issue` (work items), `cycle`, `module`, `page` (docs).",
+   "ar": "المطلوب، تفصل بينه فواصل: `user_mention` (الأشخاص) و`project` و`issue` (عناصر العمل) و`cycle` و`module` و`page` (المستندات).",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "count": {
+   "en": "How many of each kind, usually 5.",
+   "ar": "العدد من كل نوع، وهو عادةً 5.",
+   "schema": {
+    "type": "integer",
+    "minimum": 1,
+    "default": 5
+   }
+  },
+  "project_id": {
+   "en": "Only in this project.",
+   "ar": "في هذا المشروع فقط.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET analytics": {
+  "tab": {
+   "en": "What to count.",
+   "ar": "ما يُحسب.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "overview",
+     "work-items"
+    ]
+   }
+  }
+ },
+ "GET analytics/stats": {
+  "type": {
+   "en": "Which numbers.",
+   "ar": "أي أرقام.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "work-items"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/analytics/stats": {
+  "type": {
+   "en": "Which numbers.",
+   "ar": "أي أرقام.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "work-items"
+    ]
+   }
+  }
+ },
+ "GET analytics/charts": {
+  "type": {
+   "en": "Which numbers.",
+   "ar": "أي أرقام.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "projects",
+     "work-items",
+     "custom-work-items"
+    ]
+   }
+  },
+  "x_axis": {
+   "en": "With the type `custom-work-items`, what the points of the chart stand for.",
+   "ar": "مع النوع `custom-work-items`، ما تمثله نقاط المخطط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "STATES",
+     "STATE_GROUPS",
+     "LABELS",
+     "ASSIGNEES",
+     "ESTIMATE_POINTS",
+     "CYCLES",
+     "MODULES",
+     "PRIORITY",
+     "START_DATE",
+     "TARGET_DATE",
+     "CREATED_AT",
+     "COMPLETED_AT",
+     "CREATED_BY"
+    ]
+   }
+  },
+  "group_by": {
+   "en": "With the type `custom-work-items`, how each point is split.",
+   "ar": "مع النوع `custom-work-items`، كيف تُقسم كل نقطة.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "STATES",
+     "STATE_GROUPS",
+     "LABELS",
+     "ASSIGNEES",
+     "ESTIMATE_POINTS",
+     "CYCLES",
+     "MODULES",
+     "PRIORITY",
+     "START_DATE",
+     "TARGET_DATE",
+     "CREATED_AT",
+     "COMPLETED_AT",
+     "CREATED_BY"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/analytics/charts": {
+  "type": {
+   "en": "Which numbers.",
+   "ar": "أي أرقام.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "work-items",
+     "custom-work-items"
+    ]
+   }
+  },
+  "x_axis": {
+   "en": "With the type `custom-work-items`, what the points of the chart stand for.",
+   "ar": "مع النوع `custom-work-items`، ما تمثله نقاط المخطط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "STATES",
+     "STATE_GROUPS",
+     "LABELS",
+     "ASSIGNEES",
+     "ESTIMATE_POINTS",
+     "CYCLES",
+     "MODULES",
+     "PRIORITY",
+     "START_DATE",
+     "TARGET_DATE",
+     "CREATED_AT",
+     "COMPLETED_AT",
+     "CREATED_BY"
+    ]
+   }
+  },
+  "group_by": {
+   "en": "With the type `custom-work-items`, how each point is split.",
+   "ar": "مع النوع `custom-work-items`، كيف تُقسم كل نقطة.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "STATES",
+     "STATE_GROUPS",
+     "LABELS",
+     "ASSIGNEES",
+     "ESTIMATE_POINTS",
+     "CYCLES",
+     "MODULES",
+     "PRIORITY",
+     "START_DATE",
+     "TARGET_DATE",
+     "CREATED_AT",
+     "COMPLETED_AT",
+     "CREATED_BY"
+    ]
+   }
+  }
+ },
+ "GET people/{user_id}/activity": {
+  "project": {
+   "en": "Only these projects. The parameter may be there several times.",
+   "ar": "هذه المشاريع فقط. يمكن تكرار المعامل.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET projects/{project_id}/work-items/search": {
+  "workspace_search": {
+   "en": "With `true`, in all projects.",
+   "ar": "مع `true` في كل المشاريع.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "issue_id": {
+   "en": "The work item that is to be linked. `parent`, `sub_issue` and `issue_relation` need it.",
+   "ar": "عنصر العمل المطلوب ربطه. يلزم مع `parent` و`sub_issue` و`issue_relation`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "parent": {
+   "en": "With `true`, only what can become the parent of `issue_id`.",
+   "ar": "مع `true` ما يصلح أن يكون العنصر الأصل لـ `issue_id` فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "sub_issue": {
+   "en": "With `true`, only what can be put below `issue_id`.",
+   "ar": "مع `true` ما يمكن وضعه تحت `issue_id` فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "issue_relation": {
+   "en": "With `true`, only what has no relation to `issue_id` yet.",
+   "ar": "مع `true` ما ليست له علاقة بـ `issue_id` بعد فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "cycle": {
+   "en": "With `true`, only what is in no cycle.",
+   "ar": "مع `true` ما ليس في أي دورة فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "module": {
+   "en": "Only what is not in this module.",
+   "ar": "ما ليس في هذه الوحدة فقط.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "target_date": {
+   "en": "With `none`, only what has no due date.",
+   "ar": "مع `none` ما ليس له تاريخ استحقاق فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "none"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/cycles": {
+  "cycle_view": {
+   "en": "With `current`, only the cycle that is running.",
+   "ar": "مع `current` الدورة الجارية فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "all",
+     "current"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/cycles/{cycle_id}/analytics": {
+  "type": {
+   "en": "What to count.",
+   "ar": "ما يُحسب.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "issues",
+     "points"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/intake": {
+  "status": {
+   "en": "Only these: `-2` waits, `-1` declined, `0` snoozed, `1` accepted, `2` a duplicate, with commas between them. Without it, only what waits.",
+   "ar": "هذه فقط: `-2` بالانتظار، و`-1` مرفوض، و`0` مؤجل، و`1` مقبول، و`2` مكرر، تفصل بينها فواصل. ومن دونه ما هو بالانتظار فقط.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "order_by": {
+   "en": "The field to sort by, such as `issue__created_at`, with `-` before it for the other direction.",
+   "ar": "الحقل الذي يكون الترتيب حسبه، مثل `issue__created_at`، مع `-` قبله للاتجاه الآخر.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET projects/{project_id}/work-items/{work_item_id}/history": {
+  "activity_type": {
+   "en": "Only changes or only comments.",
+   "ar": "التغييرات فقط أو التعليقات فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "issue-property",
+     "issue-comment"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/docs/{doc_id}": {
+  "track_visit": {
+   "en": "With `false`, the doc does not appear among the ones opened last.",
+   "ar": "مع `false` لا يظهر المستند بين ما فُتح أخيرًا.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/docs": {
+  "search": {
+   "en": "Words that the title has.",
+   "ar": "كلمات موجودة في العنوان.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET docs": {
+  "tab": {
+   "en": "Which ones.",
+   "ar": "أي منها."
+  }
+ },
+ "GET views": {
+  "tab": {
+   "en": "Which ones.",
+   "ar": "أي منها."
+  }
+ },
+ "GET dashboards": {
+  "tab": {
+   "en": "Which ones.",
+   "ar": "أي منها."
+  }
+ },
+ "GET docs/{doc_id}/sharing": {
+  "project": {
+   "en": "The project through which the doc is opened, when it is in several.",
+   "ar": "المشروع الذي يُفتح منه المستند، إذا كان في عدة مشاريع.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "PUT docs/{doc_id}/sharing": {
+  "project": {
+   "en": "The project through which the doc is opened, when it is in several.",
+   "ar": "المشروع الذي يُفتح منه المستند، إذا كان في عدة مشاريع.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET projects/{project_id}/status-set/preview": {
+  "set": {
+   "en": "The set of statuses to look at.",
+   "ar": "مجموعة الحالات المطلوب النظر فيها."
+  }
+ },
+ "GET projects/{project_id}/task-types": {
+  "template": {
+   "en": "With `1`, the types that a template for this project can use.",
+   "ar": "مع `1` الأنواع التي يمكن لقالب لهذا المشروع استخدامها.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET fields": {
+  "manage": {
+   "en": "With `1`, the fields that you may change there.",
+   "ar": "مع `1` الحقول التي يمكنك تغييرها هناك.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  },
+  "place": {
+   "en": "The place, as JSON: `{\"organization\": true}`, `{\"department\": \"<ID>\"}`, `{\"folder\": \"<ID>\"}`, `{\"project\": \"<ID>\"}` or `{\"type\": \"<ID>\"}`.",
+   "ar": "المكان بصيغة JSON: ‏`{\"organization\": true}` أو `{\"department\": \"<ID>\"}` أو `{\"folder\": \"<ID>\"}` أو `{\"project\": \"<ID>\"}` أو `{\"type\": \"<ID>\"}`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET labels": {
+  "place": {
+   "en": "The place, as JSON: `{\"organization\": true}`, `{\"department\": \"<ID>\"}`, `{\"folder\": \"<ID>\"}`, `{\"project\": \"<ID>\"}` or `{\"type\": \"<ID>\"}`.",
+   "ar": "المكان بصيغة JSON: ‏`{\"organization\": true}` أو `{\"department\": \"<ID>\"}` أو `{\"folder\": \"<ID>\"}` أو `{\"project\": \"<ID>\"}` أو `{\"type\": \"<ID>\"}`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET status-sets": {
+  "place": {
+   "en": "The place, as JSON: `{\"organization\": true}`, `{\"department\": \"<ID>\"}`, `{\"folder\": \"<ID>\"}`, `{\"project\": \"<ID>\"}` or `{\"type\": \"<ID>\"}`.",
+   "ar": "المكان بصيغة JSON: ‏`{\"organization\": true}` أو `{\"department\": \"<ID>\"}` أو `{\"folder\": \"<ID>\"}` أو `{\"project\": \"<ID>\"}` أو `{\"type\": \"<ID>\"}`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET grants": {
+  "place": {
+   "en": "The place, as JSON: `{\"organization\": true}`, `{\"department\": \"<ID>\"}`, `{\"folder\": \"<ID>\"}`, `{\"project\": \"<ID>\"}` or `{\"type\": \"<ID>\"}`.",
+   "ar": "المكان بصيغة JSON: ‏`{\"organization\": true}` أو `{\"department\": \"<ID>\"}` أو `{\"folder\": \"<ID>\"}` أو `{\"project\": \"<ID>\"}` أو `{\"type\": \"<ID>\"}`.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  },
+  "for": {
+   "en": "With `service_account`, `roles` has only the roles that a service account can get.",
+   "ar": "مع `service_account` لا تكون في `roles` إلا الأدوار التي يمكن منحها لحساب خدمة.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "service_account"
+    ]
+   }
+  }
+ },
+ "GET work-items/team-options": {
+  "project": {
+   "en": "The project of the work item. Either this or `type`.",
+   "ar": "مشروع عنصر العمل. إما هذا أو `type`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "type": {
+   "en": "The type of request. Either this or `project`.",
+   "ar": "نوع الطلب. إما هذا أو `project`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "DELETE fields/{field_id}": {
+  "confirm": {
+   "en": "With `1`, the field is deleted. Without it, a field with values answers `409` and says how many there are.",
+   "ar": "مع `1` يُحذف الحقل. ومن دونه تكون الإجابة `409` مع عدد القيم إذا كانت للحقل قيم.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "DELETE labels/{label_id}": {
+  "force": {
+   "en": "With `1`, also a label that work items have.",
+   "ar": "مع `1` يُحذف الوسم حتى إذا كان على عناصر عمل.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "DELETE status-sets/{set_id}/statuses/{status_id}": {
+  "move_to": {
+   "en": "The status that the work items of the deleted one get.",
+   "ar": "الحالة التي تنتقل إليها عناصر العمل من الحالة المحذوفة.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET portal/types/{type_id}": {
+  "for": {
+   "en": "The ID of the person for whom the request will be sent, if not for you.",
+   "ar": "معرّف الشخص الذي سيُرسل الطلب من أجله، إن لم يكن لك.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET me/approvals": {
+  "decided": {
+   "en": "With `true`, those that you have decided.",
+   "ar": "مع `true` ما اتخذت قرارًا فيه."
+  }
+ },
+ "GET departments/{department_id}/requests": {
+  "filter": {
+   "en": "Which ones.",
+   "ar": "أي منها."
+  },
+  "type": {
+   "en": "Only this type of request.",
+   "ar": "هذا النوع من الطلبات فقط.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "team": {
+   "en": "Only what this team has.",
+   "ar": "ما لدى هذا الفريق فقط.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET departments/{department_id}/purge": {
+  "before": {
+   "en": "A day such as `2025-01-31`: the answer counts the closed requests that ended before it.",
+   "ar": "يوم مثل `2025-01-31`، فيشمل العدد الطلبات المغلقة التي انتهت قبله.",
+   "required": false
+  }
+ },
+ "GET requests/{request_id}/mentions": {
+  "q": {
+   "en": "Letters that the name has.",
+   "ar": "حروف موجودة في الاسم.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "private": {
+   "en": "With `true`, only people who may read notes of the department.",
+   "ar": "مع `true` من يمكنهم قراءة ملاحظات القسم فقط."
+  }
+ },
+ "GET forms/{form_id}/answers": {
+  "q": {
+   "en": "Words that an answer has.",
+   "ar": "كلمات موجودة في إجابة."
+  },
+  "question": {
+   "en": "The ID of a question. Together with `value`.",
+   "ar": "معرّف سؤال. مع `value`."
+  },
+  "value": {
+   "en": "Only answers that have this at the question: the ID of an option, a number, or `true` or `false`.",
+   "ar": "الإجابات التي فيها هذا للسؤال فقط: معرّف خيار أو رقم أو `true` أو `false`."
+  },
+  "to": {
+   "en": "Only until this day.",
+   "ar": "حتى هذا اليوم فقط.",
+   "schema": {
+    "type": "string",
+    "format": "date"
+   }
+  },
+  "from": {
+   "en": "Only from this day on.",
+   "ar": "من هذا اليوم فقط.",
+   "schema": {
+    "type": "string",
+    "format": "date"
+   }
+  }
+ },
+ "GET dashboards/{dashboard_id}/pdf": {
+  "size": {
+   "en": "The size of the paper.",
+   "ar": "قياس الورق."
+  },
+  "orientation": {
+   "en": "How the paper lies.",
+   "ar": "اتجاه الورق."
+  },
+  "months": {
+   "en": "For cards with a calendar, the month of each as JSON: `{\"<ID of the card>\": \"2026-05\"}`.",
+   "ar": "للبطاقات التي فيها تقويم، شهر كل منها بصيغة JSON: ‏`{\"<ID of the card>\": \"2026-05\"}`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "project": {
+   "en": "Only these projects: IDs with commas between them.",
+   "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "POST dashboards/{dashboard_id}/cards/{card_id}/data": {
+  "project": {
+   "en": "Only these projects: IDs with commas between them.",
+   "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET dashboards/{dashboard_id}/cards/{card_id}/data.csv": {
+  "project": {
+   "en": "Only these projects: IDs with commas between them.",
+   "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "POST dashboards/{dashboard_id}/cards/{card_id}/work-items": {
+  "project": {
+   "en": "Only these projects: IDs with commas between them.",
+   "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "POST dashboards/preview": {
+  "project": {
+   "en": "Only these projects: IDs with commas between them.",
+   "ar": "هذه المشاريع فقط: معرّفات تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET time/week": {
+  "start": {
+   "en": "The first day of the week. Without it, this week.",
+   "ar": "أول أيام الأسبوع. ومن دونه هذا الأسبوع.",
+   "schema": {
+    "type": "string",
+    "format": "date"
+   }
+  }
+ },
+ "GET workload": {
+  "place": {
+   "en": "Only these: `project:<ID>`, `team:<ID>` or `department:<ID>`, with commas between them.",
+   "ar": "هذه فقط: `project:<ID>` أو `team:<ID>` أو `department:<ID>`، تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "by": {
+   "en": "Whether each column is a day or a week.",
+   "ar": "هل يمثل كل عمود يومًا أم أسبوعًا."
+  },
+  "period": {
+   "en": "Which stretch of time: 0 begins now, 1 is the next one. A stretch has 14 days or 8 weeks.",
+   "ar": "أي فترة: 0 تبدأ الآن، و1 هي التالية. والفترة 14 يومًا أو 8 أسابيع."
+  },
+  "page": {
+   "en": "The number in `next` of the answer before. The first is 0.",
+   "ar": "الرقم الموجود في `next` من الإجابة السابقة. الأول هو 0."
+  }
+ },
+ "GET workload/people/{user_id}": {
+  "place": {
+   "en": "Only these: `project:<ID>`, `team:<ID>` or `department:<ID>`, with commas between them.",
+   "ar": "هذه فقط: `project:<ID>` أو `team:<ID>` أو `department:<ID>`، تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "to": {
+   "en": "The last day, so that both make at most 7 days.",
+   "ar": "آخر يوم، على ألا تزيد الفترة على 7 أيام.",
+   "schema": {
+    "type": "string",
+    "format": "date"
+   },
+   "required": true
+  },
+  "from": {
+   "en": "The first day.",
+   "ar": "أول يوم.",
+   "schema": {
+    "type": "string",
+    "format": "date"
+   },
+   "required": true
+  }
+ },
+ "GET workload/without-dates": {
+  "place": {
+   "en": "Only these: `project:<ID>`, `team:<ID>` or `department:<ID>`, with commas between them.",
+   "ar": "هذه فقط: `project:<ID>` أو `team:<ID>` أو `department:<ID>`، تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "page": {
+   "en": "The number in `next` of the answer before. The first is 0.",
+   "ar": "الرقم الموجود في `next` من الإجابة السابقة. الأول هو 0."
+  }
+ },
+ "GET workload/without-estimate": {
+  "place": {
+   "en": "Only these: `project:<ID>`, `team:<ID>` or `department:<ID>`, with commas between them.",
+   "ar": "هذه فقط: `project:<ID>` أو `team:<ID>` أو `department:<ID>`، تفصل بينها فواصل.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "page": {
+   "en": "The number in `next` of the answer before. The first is 0.",
+   "ar": "الرقم الموجود في `next` من الإجابة السابقة. الأول هو 0."
+  }
+ },
+ "GET meetings/calendar": {
+  "start": {
+   "en": "From this moment on, with its offset.",
+   "ar": "من هذه اللحظة، مع فارق التوقيت.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "required": true
+  },
+  "end": {
+   "en": "Until this moment, at most 93 days after `start`.",
+   "ar": "حتى هذه اللحظة، بعد `start` بـ 93 يومًا على الأكثر.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "required": true
+  }
+ },
+ "GET meetings/assigned": {
+  "start": {
+   "en": "From this moment on, with its offset.",
+   "ar": "من هذه اللحظة، مع فارق التوقيت.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "required": true
+  },
+  "end": {
+   "en": "Until this moment, at most 93 days after `start`.",
+   "ar": "حتى هذه اللحظة، بعد `start` بـ 93 يومًا على الأكثر.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   },
+   "required": true
+  },
+  "shared": {
+   "en": "With `1`, also the calendars that others share with you.",
+   "ar": "مع `1` تُضاف التقاويم التي يشاركها الآخرون معك."
+  },
+  "page": {
+   "en": "Starts at 1. When `has_more` is true, ask for the next one.",
+   "ar": "يبدأ من 1. إذا كانت `has_more` هي `true` تُطلب الصفحة التالية."
+  }
+ },
+ "GET meetings/people": {
+  "calendars": {
+   "en": "With `1`, you and the people who share their calendar with you.",
+   "ar": "مع `1` أنت والأشخاص الذين يشاركون تقاويمهم معك.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET access/explain": {
+  "person": {
+   "en": "The person to ask about.",
+   "ar": "الشخص الذي يُسأل عنه.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "required": true
+  },
+  "item": {
+   "en": "The ID of a work item. Either this or `place`.",
+   "ar": "معرّف عنصر عمل. إما هذا أو `place`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET places/preview": {
+  "kind": {
+   "en": "What would move.",
+   "ar": "ما سيُنقل."
+  },
+  "id": {
+   "en": "Its ID.",
+   "ar": "معرّفه.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "department": {
+   "en": "The department where it would be. Without it: out of every department.",
+   "ar": "القسم الذي سيكون فيه. ومن دونه: خارج كل الأقسام.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   },
+   "required": false
+  },
+  "folder": {
+   "en": "The folder where it would be.",
+   "ar": "المجلد الذي سيكون فيه.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "before": {
+   "en": "Before which one it would stand.",
+   "ar": "الذي سيقع قبله.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET teams/{team_id}/usage": {
+  "roles": {
+   "en": "With `1`, only the roles that the team has.",
+   "ar": "مع `1` الأدوار التي لدى الفريق فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET projects/{project_id}/members": {
+  "audiences": {
+   "en": "With any value, also the teams and departments that have a role in the project, if you may decide about roles.",
+   "ar": "مع أي قيمة تُضاف الفرق والأقسام التي لها دور في المشروع، إذا كان لك القرار في الأدوار.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET members": {
+  "include_inactive": {
+   "en": "With any value, also people who do not work here any more, if you manage people.",
+   "ar": "مع أي قيمة يُضاف من لم يعودوا يعملون هنا، إذا كانت لك إدارة الأشخاص.",
+   "schema": {
+    "type": "string"
+   }
+  }
+ },
+ "GET templates": {
+  "kind": {
+   "en": "Only this kind.",
+   "ar": "هذا النوع فقط.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "origin": {
+   "en": "Which ones: your own, shared with you, the examples, or those made for repeating work.",
+   "ar": "أي منها: قوالبك، أو المشتركة معك، أو الأمثلة، أو ما أُعدّ للعمل المتكرر.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "mine",
+     "shared",
+     "examples",
+     "repeating"
+    ]
+   }
+  },
+  "project": {
+   "en": "Templates for this project come first.",
+   "ar": "قوالب هذا المشروع تأتي أولًا.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "order": {
+   "en": "What comes first: the ones used last, by name, or the ones used most.",
+   "ar": "ما يأتي أولًا: المستخدمة حديثًا، أو حسب الاسم، أو الأكثر استخدامًا.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "recent",
+     "name",
+     "uses"
+    ]
+   }
+  }
+ },
+ "GET templates/{template_id}": {
+  "version": {
+   "en": "An earlier version by its number. Without it, the latest.",
+   "ar": "إصدار سابق برقمه. ومن دونه الأحدث.",
+   "schema": {
+    "type": "integer"
+   }
+  }
+ },
+ "DELETE templates/{template_id}": {
+  "pause_schedules": {
+   "en": "With `1`, also a template that repeating work uses, which is then paused.",
+   "ar": "مع `1` يُحذف القالب حتى إذا كان عمل متكرر يستخدمه، ويتوقف ذلك العمل مؤقتًا.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "POST templates/from": {
+  "preview": {
+   "en": "With `1`, shows what the template would hold, and makes nothing.",
+   "ar": "مع `1` يُعرض ما سيكون في القالب من دون إنشاء شيء.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET template-schedules": {
+  "project": {
+   "en": "The repeating work of this project instead of yours.",
+   "ar": "العمل المتكرر في هذا المشروع بدلًا من عملك.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "work_item": {
+   "en": "The repeating work that this work item belongs to.",
+   "ar": "العمل المتكرر الذي ينتمي إليه عنصر العمل هذا.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET automation/rules": {
+  "project": {
+   "en": "The project whose automations are meant.",
+   "ar": "المشروع المقصود بعمليات الأتمتة.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "department": {
+   "en": "The department whose automations are meant. Either this or `project`.",
+   "ar": "القسم المقصود بعمليات الأتمتة. إما هذا أو `project`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET automation/options": {
+  "project": {
+   "en": "The project whose automations are meant.",
+   "ar": "المشروع المقصود بعمليات الأتمتة.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "department": {
+   "en": "The department whose automations are meant. Either this or `project`.",
+   "ar": "القسم المقصود بعمليات الأتمتة. إما هذا أو `project`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET automation/catalogue": {
+  "project": {
+   "en": "The project whose automations are meant.",
+   "ar": "المشروع المقصود بعمليات الأتمتة.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "department": {
+   "en": "The department whose automations are meant. Either this or `project`.",
+   "ar": "القسم المقصود بعمليات الأتمتة. إما هذا أو `project`.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  }
+ },
+ "GET automation/flows/{flow_id}/runs": {
+  "status": {
+   "en": "Only runs with this status.",
+   "ar": "عمليات التشغيل بهذه الحالة فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "running",
+     "waiting",
+     "done",
+     "failed",
+     "stopped",
+     "cancelled"
+    ]
+   }
+  }
+ },
+ "GET automation/flows/{flow_id}/examples": {
+  "trigger": {
+   "en": "The `id` of a trigger in the `nodes` of the draft.",
+   "ar": "قيمة `id` لمشغّل موجود في `nodes` من المسودة.",
+   "schema": {
+    "type": "string"
+   },
+   "required": true
+  }
+ },
+ "GET clients": {
+  "archived": {
+   "en": "With `1`, also the clients in the archive.",
+   "ar": "مع `1` يُضاف العملاء الموجودون في الأرشيف.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET reports/{report_id}/file": {
+  "open": {
+   "en": "With `1`, a browser shows it instead of saving it.",
+   "ar": "مع `1` يعرضه المتصفح بدلًا من حفظه.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "1"
+    ]
+   }
+  }
+ },
+ "GET audit": {
+  "actor": {
+   "en": "Only what this person did.",
+   "ar": "ما فعله هذا الشخص فقط.",
+   "schema": {
+    "type": "string",
+    "format": "uuid"
+   }
+  },
+  "action": {
+   "en": "Only this kind of entry: a `name` from `GET /audit/actions`.",
+   "ar": "هذا النوع من السجلات فقط: قيمة `name` من `GET /audit/actions`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "target": {
+   "en": "Only what was done to this: a number such as `WEB-17`, or a kind and an ID such as `role:<ID>`.",
+   "ar": "ما حدث لهذا فقط: رقم مثل `WEB-17`، أو نوع ومعرّف مثل `role:<ID>`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "place": {
+   "en": "Only what was done at this place and below it, as JSON such as `{\"project\": \"<ID>\"}`.",
+   "ar": "ما حدث في هذا المكان وما تحته فقط، بصيغة JSON مثل `{\"project\": \"<ID>\"}`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "ip": {
+   "en": "Only from this network address.",
+   "ar": "من عنوان الشبكة هذا فقط.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "to": {
+   "en": "Until before this moment.",
+   "ar": "إلى ما قبل هذه اللحظة.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   }
+  },
+  "from": {
+   "en": "From this moment on.",
+   "ar": "من هذه اللحظة.",
+   "schema": {
+    "type": "string",
+    "format": "date-time"
+   }
+  }
+ },
+ "GET me/notifications": {
+  "type": {
+   "en": "Only notices of these kinds, with commas between them: about work items that are `assigned` to you, `created` by you or `subscribed` by you, or about `requests`.",
+   "ar": "إشعارات من هذه الأنواع فقط، تفصل بينها فواصل: عن عناصر عمل مسندة إليك `assigned` أو أنشأتها `created` أو تتابعها `subscribed`، أو عن الطلبات `requests`.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "read": {
+   "en": "Only read ones or only unread ones.",
+   "ar": "المقروءة فقط أو غير المقروءة فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "archived": {
+   "en": "With `true`, the ones in the archive.",
+   "ar": "مع `true` الموجودة في الأرشيف.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "snoozed": {
+   "en": "With `true`, the snoozed ones.",
+   "ar": "مع `true` المؤجلة.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  },
+  "mentioned": {
+   "en": "With `true`, only where somebody mentions you.",
+   "ar": "مع `true` ما فيه إشارة إليك فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true"
+    ]
+   }
+  }
+ },
+ "GET me/recent": {
+  "entity_name": {
+   "en": "Only this kind: `issue` is a work item and `page` a doc.",
+   "ar": "هذا النوع فقط: `issue` عنصر عمل و`page` مستند.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "issue",
+     "page",
+     "project"
+    ]
+   }
+  }
+ },
+ "GET me/stickies": {
+  "query": {
+   "en": "Words that the sticky has.",
+   "ar": "كلمات موجودة في الملاحظة.",
+   "schema": {
+    "type": "string"
+   }
+  },
+  "pinned": {
+   "en": "Only the pinned ones, or only the others.",
+   "ar": "المثبتة فقط، أو غيرها فقط.",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "true",
+     "false"
+    ]
+   }
+  }
+ },
+ "GET api-reference": {
+  "as": {
+   "en": "A file for tools or a text for AI agents.",
+   "ar": "ملف للأدوات أو نص لوكلاء الذكاء الاصطناعي."
+  },
+  "download": {
+   "en": "With `true`, a browser saves it.",
+   "ar": "مع `true` يحفظه المتصفح."
+  }
+ }
+}

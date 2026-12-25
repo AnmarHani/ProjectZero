@@ -1,0 +1,13 @@
+{
+  "type": "Meeting",
+  "guest": "Guest",
+  "invalid_calendar": "This calendar view is unavailable. Choose a range of up to 93 days and reopen the calendar.",
+  "too_many_ids": "The details of {limit} meetings at most can be asked for at once.",
+  "invalid_meeting": "Some details of the meeting need a correction. Each one says what to change.",
+  "set_in_calendly": "This meeting was booked in Calendly. Change its time, place and participants there.",
+  "errors.ends_before_start": "The end is before the start. Choose a later end.",
+  "errors.lasts_too_long": "A meeting can last 7 days at most.",
+  "errors.too_many": "A meeting holds 50 participants at most.",
+  "errors.not_an_email": "Enter an email address, for example name@example.org, or leave it empty.",
+  "errors.duplicate": "This email address is already in the list."
+}

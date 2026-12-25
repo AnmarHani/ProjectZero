@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}{% load pz %}
+{% block title %}{% pz_t "support.title" name=name %}{% endblock %}
+{% block body %}<p dir="auto" style="margin:0 0 16px;white-space:pre-line;">{{ text }}</p>
+<p style="margin:0;font-size:13px;line-height:20px;color:#5c5c5c;">{% pz_t "support.from" name=name address=writer %}{% if has_picture %}<br>{% pz_t "support.picture" %}{% endif %}</p>{% endblock %}
+{% block action %}{% if url %}{% pz_t "support.open" as label %}{% include "emails/_button.html" %}{% endif %}{% endblock %}
+{% block why %}{% endblock %}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "name": "Getting started",
+    "identifier": "PDP",
+    "description": "Welcome to the Getting started! This project throws you into the driver’s seat of ProjectZero, work management software. Through curated work items, you’ll uncover key features, pick up best practices, and see how ProjectZero can streamline your team’s workflow. Whether you’re a startup hungry to scale or an enterprise sharpening efficiency, this demo is your launchpad to mastering ProjectZero. Jump in and see what it can do!",
+    "network": 2,
+    "cover_image": "",
+    "logo_props": {
+      "emoji": {
+        "value": "128071"
+      },
+      "in_use": "emoji"
+    }
+  }
+]

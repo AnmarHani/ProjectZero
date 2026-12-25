@@ -1,0 +1,215 @@
+{
+  "could_not_load": "The AI settings could not be loaded",
+  "enabled": "AI help",
+  "enabled_about": "Shows the AI button wherever people write descriptions and docs. Off hides it at once and keeps the settings.",
+  "enabled_needs": "Save a server address and a model first.",
+  "server": "AI server",
+  "server_about": "Your organization's own server, such as llama.cpp, Ollama or vLLM. Changes apply at once.",
+  "address": "Server address",
+  "address_about": "Any server that uses the OpenAI format. The app's server must be able to reach it.",
+  "public": {
+    "title": "This address is on the public internet. Text people send will leave your network.",
+    "confirm": "Use it anyway",
+    "badge": "Public internet"
+  },
+  "key": "Access key",
+  "key_none": "Only if the server asks for one.",
+  "key_saved": "A key is saved. Type a new one to replace it.",
+  "key_removed": "The saved key belongs to the old address and will be deleted.",
+  "model": "Model",
+  "model_choose": "Choose a model",
+  "model_gone": "The server no longer has this model. Choose another one.",
+  "find_models": "Find models",
+  "first_word_seconds": "Stop waiting after (seconds)",
+  "first_word_seconds_about": "For the first word. A slow server needs a long wait, and people can stop sooner.",
+  "per_person_hourly": "Requests for each person in an hour",
+  "per_person_hourly_about": "Keeps one person from using up the server.",
+  "organization_daily": "Requests of the whole organization in 24 hours",
+  "organization_daily_about": "Counts everybody’s requests in the last 24 hours, at any time of day. Older ones stop counting one by one.",
+  "context_tokens": "Context size (tokens)",
+  "context_tokens_about": "As set on the AI server. Longer texts are refused with an explanation.",
+  "parallel": "Answers at the same time",
+  "parallel_about": "As many as the AI server can write at once. Others wait in line.",
+  "range": "Enter a number from {least} to {most}.",
+  "test": {
+    "start": "Test the connection",
+    "short": "Test",
+    "about": "Sends one short question to the server above, saved or not.",
+    "waiting": "Waiting for the first word… {seconds} s",
+    "writing": "Writing… {seconds} s",
+    "works": "{model} works",
+    "failed": "The test failed",
+    "speed": "The first word came after {first} s, then {speed} words a second.",
+    "plan_seconds": "A plan of five actions takes about {seconds, plural, one {# second} other {# seconds}} on this server.",
+    "plan_minutes": "A plan of five actions takes about {minutes, plural, one {# minute} other {# minutes}} on this server.",
+    "plan_slow": "You can keep working. You’ll get a notification when the plan is ready.",
+    "no_schema": "This server can’t guarantee a fixed response format. The assistant skips any actions it can’t read.",
+    "reading": "The model reads {tokens, number} tokens at once: about {lines, plural, one {# short line} other {# short lines}}.",
+    "people": "It serves {count, plural, one {# person} other {# people}} at the same time. The others wait in line.",
+    "at": "Tested {time}"
+  },
+  "tabs": {
+    "label": "AI settings",
+    "connections": "Connections",
+    "types": "What uses them",
+    "voice": "Voice",
+    "limits": "Limits"
+  },
+  "providers": {
+    "openai_compatible": "OpenAI-compatible",
+    "openai_compatible_hint": "llama.cpp, Ollama, vLLM, or LM Studio.",
+    "openai": "OpenAI",
+    "openai_hint": "Official OpenAI API.",
+    "anthropic": "Anthropic",
+    "anthropic_hint": "Claude Messages API.",
+    "gemini": "Google Gemini",
+    "gemini_hint": "Gemini API."
+  },
+  "status": {
+    "working": "Working",
+    "failed": "Failed",
+    "untested": "Not tested",
+    "off": "Off",
+    "active": "Active"
+  },
+  "connections": {
+    "title": "Saved AI connections",
+    "about": "Add local servers or cloud providers once, then assign them to any AI type. Saved connections do not have to be assigned.",
+    "add": "Add connection",
+    "edit": "Edit",
+    "delete": "Delete",
+    "empty_title": "No AI connections yet",
+    "empty_about": "Add a local model server (llama.cpp, Ollama, vLLM, LM Studio) or an external provider API key to start.",
+    "not_assigned": "Not assigned",
+    "assigned_to": "Assigned to",
+    "key_set": "Key saved",
+    "no_key": "No key"
+  },
+  "dialog": {
+    "add_title": "Add AI connection",
+    "edit_title": "Edit AI connection",
+    "name": "Connection name",
+    "name_placeholder": "For example: Local Qwen server",
+    "provider": "Provider",
+    "base_url": "Base URL",
+    "base_url_placeholder": "http://10.0.0.5:8080",
+    "base_url_about": "The app's server must be able to reach this address.",
+    "api_key": "API key",
+    "api_key_optional": "Optional for local servers. Stored encrypted and never shown again.",
+    "api_key_required_hint": "Stored encrypted and never shown again.",
+    "api_key_saved": "A key is saved. Enter a new key to replace it.",
+    "api_key_wiped": "The saved key belongs to the old address or provider and will be deleted.",
+    "model": "Model",
+    "model_placeholder": "For example: gpt-4o-mini or qwen2.5",
+    "fetch_models": "Fetch models",
+    "manual_model": "Type model name",
+    "choose_from_list": "Choose from list",
+    "save": "Save connection",
+    "name_required": "Enter a connection name.",
+    "url_required": "Enter a server address.",
+    "model_required": "Enter or select a model name."
+  },
+  "delete": {
+    "title": "Delete AI connection?",
+    "body": "Delete “{name}”? This cannot be undone.",
+    "in_use_warning": "This connection is in use. Deleting it switches off what uses it.",
+    "capabilities_heading": "Assigned AI types",
+    "loading": "Checking where this connection is used…",
+    "confirm": "Delete connection"
+  },
+  "types": {
+    "title": "What AI is used for",
+    "about": "Choose which connection each use gets, or switch the use off.",
+    "empty_connections": "There are no connections yet. Add one first.",
+    "go_to_connections": "Open connections",
+    "connection_label": "Connection",
+    "off_option": "Off",
+    "chat": {
+      "title": "Assistant",
+      "about": "Answers how-to questions, summarizes and finds work, and proposes changes that you confirm."
+    },
+    "text": {
+      "title": "Writing and translation",
+      "about": "Improves, shortens and corrects texts, summarizes descriptions and docs, and translates between English and Arabic."
+    },
+    "actions": {
+      "title": "Automations",
+      "about": "Writes texts, finds values and makes choices in the AI steps of automations."
+    },
+    "dashboards": {
+      "title": "Dashboards",
+      "about": "Turns a description into a dashboard or a card that you can edit. It reads the names of places and fields, never the data."
+    }
+  },
+  "assign_all": {
+    "title": "Use one connection for everything",
+    "about": "Sets all four uses at once, or switches them all off.",
+    "button": "Use for all",
+    "label": "Connection for all"
+  },
+  "agentic": {
+    "label": "Allow agentic actions",
+    "about_on": "The assistant can propose and run user-confirmed create or update actions.",
+    "about_off": "Read-only mode. The assistant answers questions and searches without proposing or running actions."
+  },
+  "instructions": {
+    "toggle": "Instructions",
+    "built_in": "Built-in role prompt",
+    "extra_label": "Extra organization instructions (optional)",
+    "extra_placeholder": "Add tone rules, glossary terms, or formatting constraints for this AI type.",
+    "extra_about": "Appended to the built-in prompt. Never written to the audit log.",
+    "save": "Save instructions",
+    "custom_set": "Custom added"
+  },
+  "foot": "Changes on this page go to the audit log. API keys, extra instructions, prompts, and AI answers are never logged.",
+  "voice": {
+    "title": "Voice input",
+    "about": "The microphone below the assistant, writing help and the prompt for dashboards turns speech into text.",
+    "who": "Who turns speech into text",
+    "browser": "Each person’s browser",
+    "browser_about": "Nothing to set up. It works in Chrome, Edge and Safari, which may send the recording to their maker.",
+    "server": "Your own speech server",
+    "server_about": "It works in every browser, and recordings go only to your server.",
+    "address": "Server address",
+    "address_about": "Any server that uses the OpenAI format, such as Speaches, LocalAI or whisper.cpp. The app’s server must be able to reach it.",
+    "model": "Model",
+    "model_about": "Leave it empty for whisper-1. Some servers ignore the name.",
+    "public": "This address is on the public internet. Recordings of people will leave your network.",
+    "save": "Check and save",
+    "checking": "The server gets a second of silence to see whether it answers.",
+    "saved": "The speech server works and is in use.",
+    "removed": "Browsers turn speech into text again.",
+    "load_failed": "Could not load the settings for voice input."
+  },
+  "limits": {
+    "title": "Limits",
+    "about": "How often AI may be used, and how much is sent to the AI server at once. Changes apply at once.",
+    "load_failed": "Could not load the limits.",
+    "unlimited": "Unlimited",
+    "used": "{used, plural, one {# request} other {# requests}} in the last 24 hours.",
+    "used_of": "{used, number} of {limit, number} used in the last 24 hours.",
+    "use": "Use {value, number}",
+    "use_unlimited": "Use unlimited",
+    "save": "Save limits",
+    "saved": "The limits are saved.",
+    "reason": {
+      "nothing_connected": "Connect an AI server and test it first. The recommendation comes from the test.",
+      "untested": "Test the connection “{name}” first. The recommendation comes from the test.",
+      "provider": "The outside provider does not tell the app what it can take. Its limits are in your account there.",
+      "not_told": "The AI server does not report this. Enter the number that is set on it.",
+      "slots": "In the last test, your AI server reported how many answers it can write at once: {value, number}.",
+      "context_tokens": "In the last test, your AI server reported this context size: {value, number} tokens.",
+      "speed": "One person gets one answer at a time. A plan of five actions takes about {seconds, number} s on your server, so {most, number} fit into an hour. Half of that leaves room for others.",
+      "own_server": "Your own AI server does not charge for each request, so no daily limit is needed.",
+      "cost": "An outside provider usually charges for each request, and a daily limit caps the cost. Divide what you want to spend in a day by what a request costs there.",
+      "use": "An outside provider usually charges for each request, and a daily limit caps the cost. The last 24 hours had {used, number} requests. Twice as many leaves room for a busy day."
+    },
+    "memory": {
+      "title": "Memory of the app’s server",
+      "machine": "The machine has {size} GB of memory.",
+      "container": "The app’s container may use up to {size} GB.",
+      "container_unlimited": "The app’s container has no memory limit of its own.",
+      "about": "Memory limits are set on the server, where the containers are started, not on this page."
+    }
+  }
+}

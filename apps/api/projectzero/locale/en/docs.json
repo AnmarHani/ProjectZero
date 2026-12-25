@@ -1,0 +1,5 @@
+{
+  "invalid_audience": "Choose available people, teams or departments.",
+  "shared_doc": "Shared doc",
+  "is_open": "Somebody has this doc open, and would write over the change. Try again when it has been closed for {seconds} seconds."
+}

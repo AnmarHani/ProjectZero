@@ -1,0 +1,6 @@
+{% extends "emails/base.html" %}{% load pz %}
+{% block title %}{% pz_t "forms.copy_title" name=title %}{% endblock %}
+{% block body %}{% for line in lines %}
+<p dir="auto" style="margin:0 0 2px;font-size:13px;line-height:20px;color:#5c5c5c;">{{ line.title }}</p>
+<p dir="auto" style="margin:0 0 16px;white-space:pre-line;">{{ line.text }}</p>
+{% endfor %}{% endblock %}

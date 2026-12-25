@@ -1,0 +1,20 @@
+{
+  "group.start": "للبدء",
+  "group.work": "المهام والمشاريع",
+  "group.requests": "الطلبات والموافقات",
+  "group.forms": "النماذج",
+  "group.docs": "المستندات والملاحظات اللاصقة",
+  "group.dashboards": "اللوحات",
+  "group.automations": "الأتمتة",
+  "group.time": "الاجتماعات والوقت",
+  "group.assistant": "المساعد",
+  "group.account": "حسابك وفرقك",
+  "group.setting_up": "الإعداد",
+  "group.people": "الأشخاص والأدوار",
+  "group.departments": "الأقسام وأنواع الطلبات",
+  "group.mail": "البريد وتسجيل الدخول",
+  "group.ai": "الذكاء الاصطناعي والأتمتة",
+  "group.server": "النسخ الاحتياطي والتحديثات",
+  "group.security": "الأمان",
+  "for_admins": "يتولى ذلك من يدير المؤسسة. يمكن سؤال أحد المسؤولين أو الكتابة إلى الدعم."
+}

@@ -1,0 +1,119 @@
+{
+  "kind": "work_item",
+  "name": { "en": "Monthly closing", "ar": "الإقفال الشهري" },
+  "description": {
+    "en": "The steps to close a month's books, counted in working days before and after the month's end. Made to repeat every month.",
+    "ar": "خطوات إقفال حسابات الشهر، محسوبة بأيام العمل قبل نهاية الشهر وبعدها. مُعدّ ليتكرر كل شهر."
+  },
+  "payload": {
+    "format": 1,
+    "kind": "work_item",
+    "variables": [
+      {
+        "key": "month_end",
+        "type": "date",
+        "name": { "en": "Month end", "ar": "نهاية الشهر" },
+        "help": { "en": "The last day of the month to close.", "ar": "آخر يوم في الشهر المراد إقفاله." },
+        "required": true,
+        "default": { "rule": "MONTHEND(TODAY)" }
+      },
+      { "key": "accountant", "type": "person", "name": { "en": "Accountant", "ar": "المحاسب" }, "required": true },
+      { "key": "reviewer", "type": "person", "name": { "en": "Reviewer", "ar": "المراجع" }, "required": true }
+    ],
+    "items": [
+      {
+        "n": 1,
+        "parent": null,
+        "title": {
+          "en": "Close the books for the month ending {{month_end}}",
+          "ar": "إقفال حسابات الشهر المنتهي في {{month_end}}"
+        },
+        "state": { "group": "unstarted" },
+        "priority": "high",
+        "assignees": [{ "var": "accountant" }],
+        "labels": [{ "name": { "en": "Finance", "ar": "المالية" }, "color": "#1F6FB2" }],
+        "start": "{{month_end}} - 3 working days",
+        "due": "{{month_end}} + 5 working days"
+      },
+      {
+        "n": 2,
+        "parent": 1,
+        "title": {
+          "en": "Remind departments of the cut-off for invoices and expenses",
+          "ar": "تذكير الإدارات بآخر موعد لتسليم الفواتير والمصروفات"
+        },
+        "priority": "medium",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} - 3 working days"
+      },
+      {
+        "n": 3,
+        "parent": 1,
+        "title": { "en": "Record accruals and prepayments", "ar": "قيد المستحقات والمدفوعات المقدمة" },
+        "priority": "medium",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} + 1 working day"
+      },
+      {
+        "n": 4,
+        "parent": 1,
+        "title": { "en": "Reconcile the bank accounts", "ar": "مطابقة الحسابات البنكية" },
+        "priority": "high",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} + 2 working days"
+      },
+      {
+        "n": 5,
+        "parent": 1,
+        "title": { "en": "Reconcile receivables and payables", "ar": "مطابقة الذمم المدينة والدائنة" },
+        "priority": "high",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} + 2 working days"
+      },
+      {
+        "n": 6,
+        "parent": 1,
+        "title": { "en": "Post payroll and depreciation entries", "ar": "قيد الرواتب والإهلاك" },
+        "priority": "medium",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} + 3 working days"
+      },
+      {
+        "n": 7,
+        "parent": 1,
+        "title": { "en": "Review the trial balance", "ar": "مراجعة ميزان المراجعة" },
+        "priority": "high",
+        "assignees": [{ "var": "reviewer" }],
+        "start": "{{#6.due}}",
+        "due": "{{month_end}} + 4 working days"
+      },
+      {
+        "n": 8,
+        "parent": 1,
+        "title": { "en": "Prepare the management report", "ar": "إعداد التقرير الإداري" },
+        "priority": "medium",
+        "assignees": [{ "var": "accountant" }],
+        "due": "{{month_end}} + 5 working days"
+      },
+      {
+        "n": 9,
+        "parent": 1,
+        "title": { "en": "Approve and lock the period", "ar": "اعتماد الفترة وإقفالها" },
+        "priority": "high",
+        "assignees": [{ "var": "reviewer" }],
+        "due": "{{month_end}} + 5 working days"
+      }
+    ],
+    "links": [
+      { "from": 3, "to": 7, "type": "FS", "lag_days": 0 },
+      { "from": 4, "to": 7, "type": "FS", "lag_days": 0 },
+      { "from": 5, "to": 7, "type": "FS", "lag_days": 0 },
+      { "from": 6, "to": 7, "type": "FS", "lag_days": 0 },
+      { "from": 7, "to": 8, "type": "FS", "lag_days": 0 },
+      { "from": 8, "to": 9, "type": "FS", "lag_days": 0 }
+    ],
+    "cycles": [],
+    "modules": [],
+    "project": null
+  }
+}

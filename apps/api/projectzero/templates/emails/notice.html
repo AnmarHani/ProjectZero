@@ -1,0 +1,7 @@
+{% extends "emails/base.html" %}{% load pz %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}{% for notice in notices %}
+{% if several_titles %}{% ifchanged notice.title %}<p style="margin:20px 0 4px;font-weight:600;">{{ notice.title }}</p>{% endifchanged %}{% endif %}
+<p style="margin:0 0 4px;">{{ notice.text }}</p>
+{% endfor %}{% endblock %}
+{% block action %}{% pz_t label_key as label %}{% include "emails/_button.html" %}{% endblock %}

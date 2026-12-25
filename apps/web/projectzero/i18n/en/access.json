@@ -1,0 +1,86 @@
+{
+  "everyone": "Everyone",
+  "type_a_name": "Type a name",
+  "no_match": "No person, team or department has this name.",
+  "nobody": "Nobody is in it yet.",
+  "could_not_load": "Teams and departments did not load.",
+  "remove": "Remove {name}",
+  "members_of": "Members of {name}",
+  "gone": "No longer there",
+  "by_role": {
+    "requester_manager": "Requester's manager",
+    "department_manager": "Department manager"
+  },
+  "kind": {
+    "role": "Managers",
+    "person": "People",
+    "team": "Teams",
+    "department": "Departments"
+  },
+  "reason": {
+    "title": "A reason is needed",
+    "label": "Reason",
+    "save": "Save with this reason"
+  },
+  "gains": {
+    "organization": "More rights in the whole organization",
+    "department": "Department: {name}",
+    "folder": "Folder: {name}",
+    "project": "Project: {name}",
+    "type": "Request type: {name}",
+    "team": "Team: {name}",
+    "manages": "You become the manager of {name}",
+    "stand_ins": "You stand in for {name}",
+    "looks_after": "You can read what {name} has sent",
+    "looks_after_other": "{gainer} can read what {name} has sent",
+    "resolves": "You resolve requests in {name}",
+    "views": "You can read requests in {name}",
+    "approves": "You approve requests in {name}",
+    "form_answers": "You can read the answers of {name}",
+    "unknown": "one you cannot see yet"
+  },
+  "project": {
+    "through": "through {names}",
+    "same_through": "also through {names}",
+    "also_through": "also {role} through {names}",
+    "add": "Add to the project",
+    "role_not_changed": "The role was not changed",
+    "teams": "Teams and departments",
+    "teams_about": "Everyone in them has the role, for as long as they belong to them."
+  },
+  "grants": {
+    "add": "Give a role",
+    "added_by": "Added by",
+    "nobody": "Nobody has a role here yet",
+    "could_not_load": "The list could not be loaded",
+    "roles": "Roles",
+    "remove": {
+      "title": "Take the role away",
+      "text": "“{name}” loses the role “{role}” here. Any other access stays.",
+      "button": "Take away"
+    },
+    "since": "Since",
+    "not_removed": "The role was not taken away",
+    "role": "Role",
+    "choose_role": "Choose a role",
+    "add_button": "Add",
+    "who": "Who"
+  },
+  "why": {
+    "ask": "Why does this person have access?",
+    "title": "Why does {name} have access?",
+    "by_name": "Given by name",
+    "through": {
+      "team": "Through the team “{name}”",
+      "department": "Through the department “{name}”",
+      "everyone": "Because everyone has this role"
+    },
+    "added": "Added by {name} on {date}",
+    "added_on": "Added on {date}",
+    "emergency": "Emergency access until {time}",
+    "hidden": "A project whose name you cannot see",
+    "nothing": "{name} has no access here.",
+    "could_not_load": "The reasons could not be loaded",
+    "tab": "Access"
+  }
+}

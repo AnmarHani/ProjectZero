@@ -1,0 +1,15 @@
+{
+  "estimate": "Time estimate",
+  "estimate_hours": "Time estimate (hours)",
+  "add": "Add estimate",
+  "logged": "Time logged",
+  "how": "Such as 4h or 1d 2h. A number alone is hours.",
+  "d": "{count}d",
+  "h": "{count}h",
+  "m": "{count}m",
+  "of": "of {time}",
+  "over": "{time} over",
+  "logged_of": "{logged} of {estimate}",
+  "changed": "set the time estimate to {time}",
+  "removed": "removed the time estimate"
+}

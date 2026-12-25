@@ -1,0 +1,129 @@
+{
+  "order": 2,
+  "icon": "star",
+  "name": {
+    "en": "Feedback",
+    "ar": "ملاحظات"
+  },
+  "about": {
+    "en": "Stars, a topic and what could be better",
+    "ar": "نجوم وموضوع وما يمكن تحسينه"
+  },
+  "settings": {
+    "who": "signed_in"
+  },
+  "form": {
+    "title": {
+      "en": "Your feedback",
+      "ar": "ملاحظاتك"
+    },
+    "description": {
+      "en": "Two minutes that help us do better.",
+      "ar": "دقيقتان تساعداننا على التحسين."
+    },
+    "end": {
+      "text": {
+        "en": "Thank you. We read every answer.",
+        "ar": "شكرًا. نقرأ كل إجابة."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "stars",
+        "type": "stars",
+        "title": {
+          "en": "How was it?",
+          "ar": "كيف كانت التجربة؟"
+        },
+        "high": 5,
+        "required": true
+      },
+      {
+        "id": "wrong",
+        "type": "long_text",
+        "title": {
+          "en": "What went wrong?",
+          "ar": "ما الذي لم يكن جيدًا؟"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "stars",
+              "op": "at_most",
+              "value": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "about",
+        "type": "choice",
+        "title": {
+          "en": "What is it about?",
+          "ar": "ما الموضوع؟"
+        },
+        "options": [
+          {
+            "id": "service",
+            "label": {
+              "en": "Service",
+              "ar": "الخدمة"
+            }
+          },
+          {
+            "id": "product",
+            "label": {
+              "en": "Product",
+              "ar": "المنتج"
+            }
+          },
+          {
+            "id": "website",
+            "label": {
+              "en": "Website",
+              "ar": "الموقع"
+            }
+          }
+        ],
+        "other": true
+      },
+      {
+        "id": "improve",
+        "type": "long_text",
+        "title": {
+          "en": "What could be better?",
+          "ar": "ما الذي يمكن تحسينه؟"
+        }
+      },
+      {
+        "id": "contact",
+        "type": "yes_no",
+        "title": {
+          "en": "May we contact you about it?",
+          "ar": "هل يمكننا التواصل معك بشأنه؟"
+        }
+      },
+      {
+        "id": "email",
+        "type": "email",
+        "title": {
+          "en": "Your email address",
+          "ar": "عنوان بريدك الإلكتروني"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "contact",
+              "op": "is",
+              "value": true
+            }
+          ]
+        },
+        "required": true
+      }
+    ]
+  }
+}

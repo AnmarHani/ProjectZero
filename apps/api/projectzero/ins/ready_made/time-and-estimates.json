@@ -1,0 +1,108 @@
+{
+  "order": 7,
+  "group": "time_and_money",
+  "name": {
+    "en": "Time and estimates",
+    "ar": "الوقت والتقديرات"
+  },
+  "question": {
+    "en": "Where does our time go?",
+    "ar": "أين يذهب وقتنا؟"
+  },
+  "line": {
+    "en": "Hours by person and project, next to what was estimated",
+    "ar": "الساعات حسب الشخص والمشروع مقارنةً بالتقديرات"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "logged",
+      "kind": "number",
+      "title": { "en": "Hours logged", "ar": "الساعات المسجلة" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "sum", "key": "logged_hours" }],
+        "compare": { "date_key": "entry_date", "days": 7 }
+      }
+    },
+    {
+      "key": "entries",
+      "kind": "number",
+      "title": { "en": "Time entries", "ar": "سجلات الوقت" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "count" }],
+        "compare": { "date_key": "entry_date", "days": 7 }
+      }
+    },
+    {
+      "key": "estimated",
+      "kind": "number",
+      "title": { "en": "Estimate of open tasks", "ar": "تقدير المهام المفتوحة" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "sum", "key": "estimated_hours" }],
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" }
+      }
+    },
+    {
+      "key": "time-to-finish",
+      "kind": "number",
+      "title": { "en": "Average time to finish", "ar": "متوسط مدة الإنجاز" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "avg", "key": "time_to_complete_hours" }],
+        "compare": { "date_key": "completed_at", "days": 30 }
+      }
+    },
+    {
+      "key": "workload",
+      "kind": "workload",
+      "title": { "en": "Hours logged by week", "ar": "الساعات المسجلة كل أسبوع" },
+      "at": [0, 1, 8, 3],
+      "spec": { "source": "time_entries", "measures": [{ "fn": "sum", "key": "logged_hours" }], "weeks": 4 }
+    },
+    {
+      "key": "projects",
+      "kind": "bar",
+      "title": { "en": "Hours by project", "ar": "الساعات حسب المشروع" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "sum", "key": "logged_hours" }],
+        "group_by": { "key": "project_id" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "estimates",
+      "kind": "table",
+      "title": { "en": "Estimate and hours by project", "ar": "التقدير والساعات حسب المشروع" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [
+          { "fn": "sum", "key": "estimated_hours" },
+          { "fn": "sum", "key": "logged_hours" }
+        ],
+        "group_by": { "key": "project_id" }
+      }
+    },
+    {
+      "key": "logged-weekly",
+      "kind": "line",
+      "title": { "en": "Hours each week", "ar": "الساعات كل أسبوع" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "sum", "key": "logged_hours" }],
+        "filters": { "entry_date__relative": "past:8:w" },
+        "group_by": { "key": "entry_date", "bucket": "week" }
+      }
+    }
+  ]
+}

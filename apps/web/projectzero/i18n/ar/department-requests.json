@@ -1,0 +1,34 @@
+{
+  "filter": {
+    "all": "الكل",
+    "waiting_for_approval": "بانتظار الموافقة",
+    "open": "مفتوح",
+    "in_progress": "قيد التنفيذ",
+    "resolved": "تم الحل",
+    "late": "متأخر"
+  },
+  "empty": "لا توجد طلبات هنا.",
+  "no_match": "لا توجد طلبات مطابقة.",
+  "clear": "مسح عامل التصفية",
+  "failed": "تعذّر تحميل الطلبات.",
+  "team": "الفريق",
+  "no_team": "بلا فريق",
+  "unknown": "مقدّم الطلب غير معروف",
+  "not_open": "لم يُفتح بعد",
+  "nobody": "لم يستلمه أحد بعد",
+  "step": "الخطوة {number} من {of}، {name}.",
+  "waiting": "الخطوة {number} من {of}، {name}، بانتظار قرار {names} منذ {since}.",
+  "minutes": "{n, plural, zero {0 دقيقة} one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+  "hours": "{n, plural, zero {0 ساعة} one {ساعة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+  "target": {
+    "respond": "بقيت {time} للرد",
+    "resolve": "بقيت {time} للحل",
+    "late": "متأخر {time}",
+    "step_late": "الخطوة متأخرة {time}",
+    "paused": "متوقف مؤقتًا",
+    "met": "تحقّق الهدف"
+  },
+  "calendar_about": "يظهر كل طلب في يوم انتهاء مدته المستهدفة، وإلا ففي يوم إرساله.",
+  "day": "{date}، {count, plural, zero {لا طلبات} one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+  "free_day": "لا طلبات في هذا اليوم."
+}

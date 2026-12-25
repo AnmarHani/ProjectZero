@@ -1,0 +1,27 @@
+{
+  "title": "Who can read this request",
+  "title_before": "Who will be able to read this",
+  "why": "Show each person and why",
+  "you": "Sends the request",
+  "requester": "The request is theirs",
+  "sender": "Sent it for the requester",
+  "keepers": "Looks after what the service account sends",
+  "resolvers": "Resolves requests of this type",
+  "managers": "Manages requests of the department",
+  "viewers": "May read all requests of this type",
+  "emergency": "Emergency access until {time}",
+  "approver": {
+    "approver": "{n, plural, one {Approver of step {steps}} other {Approver of steps {steps}}}",
+    "alternative": "{n, plural, one {Decides on step {steps} because its approver took too long} other {Decides on steps {steps} because their approvers took too long}}",
+    "managers": "{n, plural, one {Decides on step {steps} as a manager of the department} other {Decides on steps {steps} as a manager of the department}}",
+    "fallback": "{n, plural, one {Decides on step {steps} because nobody else could be asked} other {Decides on steps {steps} because nobody else could be asked}}",
+    "stand_in": "{n, plural, one {Stands in for an approver of step {steps}} other {Stands in for approvers of steps {steps}}}"
+  },
+  "admins": {
+    "name": "Org admins",
+    "can": "They can read it.",
+    "cannot": "They cannot read it."
+  },
+  "share": "Let org admins read it",
+  "unshare": "Stop sharing with org admins"
+}

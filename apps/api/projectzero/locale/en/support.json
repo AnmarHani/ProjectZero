@@ -1,0 +1,11 @@
+{
+  "title": "Message from {name}",
+  "from": "From {name}, {address}. A reply to this email goes to them.",
+  "picture": "A picture is attached.",
+  "open": "Open the page it is about",
+  "no_address": "This organization has no address for questions yet. An admin can set one in the organization settings.",
+  "not_sent": "The message was not sent, because the mail server did not take it. Try again later, or write to the support from your own email.",
+  "too_many": "You have sent many messages in the last hour. Try again later.",
+  "picture_too_large": "The picture is larger than 4 MB. Choose a smaller one.",
+  "picture_wrong_type": "This is not a PNG, JPG or WebP picture. Choose another one."
+}

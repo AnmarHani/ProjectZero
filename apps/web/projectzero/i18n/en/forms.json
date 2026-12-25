@@ -1,0 +1,12 @@
+{
+  "choose": "Choose one",
+  "choose_date": "Choose a date",
+  "no_answer": "No answer",
+  "error": {
+    "required": "This question needs an answer.",
+    "too_long": "This answer is too long. A short text has room for 255 characters, a long text for 10,000.",
+    "unsupported_type": "This question cannot take this kind of answer.",
+    "too_many_values": "There is room for 20 here. Remove some.",
+    "unknown_file": "This file is not there any more. Add it again."
+  }
+}

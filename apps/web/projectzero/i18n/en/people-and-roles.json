@@ -1,0 +1,86 @@
+{
+  "menu": "People and roles",
+  "title": "People and roles: {place}",
+  "done": "Done",
+  "you": "You",
+  "columns": {
+    "who": "Who",
+    "role": "Role",
+    "roles": "Roles",
+    "source": "Comes from"
+  },
+  "lead": {
+    "organization": "The organization. Whoever has a role here has it everywhere, also for what is added later.",
+    "department": "A department. Whoever has a role here has it for everything inside {place}, also for what is added later.",
+    "folder_in": "A folder in {parent}. Whoever has a role here has it for everything inside {place}, also for what is added later.",
+    "folder": "A folder. Whoever has a role here has it for everything inside {place}, also for what is added later.",
+    "project_in": "A project in {parent}. Roles here apply to its work items, docs and views.",
+    "project": "A shared project. Roles here apply to its work items, docs and views.",
+    "list_in": "A list in {parent}. Roles here apply to its work items, docs and views.",
+    "list": "A list. Roles here apply to its work items, docs and views.",
+    "type_in": "A request type in {parent}. Here the roles say who sends, decides, resolves and reads its requests.",
+    "type": "A request type. Here the roles say who sends, decides, resolves and reads its requests."
+  },
+  "add": {
+    "who": "Add a person, a team, a department or everyone",
+    "role": "Role",
+    "button": "Add",
+    "failed": "The role was not added.",
+    "admin_named_only": "Admin can be given to named people only.",
+    "approver_hint": "Approver is not in this list. It comes from the approval steps.",
+    "also_add_member": "Also add to department members",
+    "member_failed": "The role was added, but adding to department members failed: {reason}"
+  },
+  "default_bar": {
+    "title": "Default role for members",
+    "aria": "Default role for members of {place}",
+    "none": "None (no default access)",
+    "none_about": "Department members get no role here automatically."
+  },
+  "member_count": "{count, plural, =0 {0 people} one {1 person} other {# people}}",
+  "default_member_count": "{count, plural, =0 {0 members} one {1 member} other {# members}}",
+  "default_note": "A department gives its members this role unless it changes that.",
+  "relation_note": "Worked out for each request",
+  "opens_no_requests": "Opens no requests",
+  "opens_no_requests_note": "Reading a department or a folder never opens requests.",
+  "source": {
+    "here": "Given here",
+    "default": "Department default",
+    "from_place": "From {place}, the {kind}",
+    "from_organization": "From the organization",
+    "from_hidden": "From a {kind}",
+    "from_step": "From step {number}, {name}",
+    "from_step_unnamed": "From step {number}"
+  },
+  "place_kind": {
+    "organization": "organization",
+    "department": "department",
+    "folder": "folder",
+    "project": "project",
+    "type": "request type"
+  },
+  "foot": {
+    "privacy_container": "Reading {place} never opens the requests sent to its types. A request is opened by the person who sent it, the approvers of its steps, resolvers and managers.",
+    "privacy_type": "An approver opens only the requests that reach their step.",
+    "open_steps": "Open the approval steps",
+    "recorded": "Every change is recorded with your name."
+  },
+  "read_only": {
+    "organization": "Only organization admins can change roles here.",
+    "department": "Only managers of this department or organization admins can change roles here.",
+    "folder": "Only managers of this department or organization admins can change roles here.",
+    "type": "Only managers of this request type, its department or organization admins can change roles here.",
+    "project": "Only managers of this project or organization admins can change roles here."
+  },
+  "missing_permissions": "Missing: {permissions}",
+  "not_found": "This place does not exist, or you do not have access to it.",
+  "could_not_load": "People and roles could not be loaded.",
+  "empty": "Nobody has a role here yet.",
+  "change_role": "Role for {name}",
+  "remove_role": "Remove {role} from {name}",
+  "role_not_changed": "The role was not changed.",
+  "not_removed": "The role was not taken away.",
+  "remove_title": "Take the role away",
+  "remove_text": "“{name}” loses the role “{role}” here. Any other access stays.",
+  "remove_button": "Take away"
+}

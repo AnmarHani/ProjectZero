@@ -1,0 +1,34 @@
+{
+  "about": "Who changed settings, people, roles and access, and who opened or deleted what. Entries stay as they were written.",
+  "search": "Number or network address",
+  "filter": {
+    "actor": "Person",
+    "action": "Action",
+    "place": "Place",
+    "day": "Date"
+  },
+  "hidden_left_out": "Entries about items you cannot open are left out of this result.",
+  "column": {
+    "when": "When",
+    "what": "What",
+    "who": "Who",
+    "from": "Where from",
+    "open": "Open the item"
+  },
+  "details": "Details: {entry}",
+  "system": "The system",
+  "hidden": "Hidden: you cannot open this item",
+  "open": "Open",
+  "open_number": "Open {number}",
+  "open_with_emergency_access": "Open with emergency access",
+  "number": "Number",
+  "reason": "Reason",
+  "ai": "Made with AI help",
+  "changed": "Changed",
+  "before": "Before",
+  "after": "After",
+  "empty": "Nothing is recorded yet.",
+  "no_match": "No entry fits these filters.",
+  "could_not_load": "The audit log could not be loaded",
+  "not_exported": "The audit log was not exported"
+}

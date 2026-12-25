@@ -1,0 +1,191 @@
+{
+  "work_items": {
+    "crumb": "Work items",
+    "count": "{count, plural, one {There are {count} work item in this project} other {There are {count} work items in this project}}"
+  },
+  "suspended": "No access",
+  "settings": {
+    "menu": "Settings menu",
+    "back_to_project": "Back to project",
+    "project": "Project settings",
+    "feature": "Turn this part on or off",
+    "general_tab": "General settings",
+    "feature_tab": "{project} settings: {page}",
+    "webhook_tab": "Webhook",
+    "no_access": "You may not open this page.",
+    "no_projects": {
+      "title": "No projects yet",
+      "text": "A project holds the work of a team: its work items, docs and dates."
+    }
+  },
+  "me": {
+    "upload_photo": "Choose a photo",
+    "first_name_needed": "Enter a first name",
+    "first_name_hint": "First name",
+    "last_name_hint": "Last name",
+    "display_name_needed": "Enter a display name",
+    "display_name_hint": "Display name",
+    "email_needed": "Enter an email address",
+    "language_hint": "Select a language",
+    "week_start": "First day of the week",
+    "week_start_about": "Calendars and weeks start with it."
+  },
+  "filters": {
+    "access_label": "Access",
+    "access": "access",
+    "lead": "lead",
+    "members": "members",
+    "created_at": "created at",
+    "matching": "{shown} of {total} projects fit the filters.",
+    "after": "After {date}",
+    "before": "Before {date}"
+  },
+  "dates": {
+    "custom": "Custom",
+    "after": "After:",
+    "before": "Before:",
+    "choice": {
+      "before": "{property} before",
+      "after": "{property} after",
+      "range": "{property} range"
+    }
+  },
+  "project": {
+    "archive": "Archive {project}",
+    "archive_about": "The project and everything in it is put away: work items, cycles, modules and docs. Search no longer finds its work items. A project admin can restore it.",
+    "restore": "Restore {project}",
+    "restore_about": "The project is active again, and all its members see it.",
+    "leave": {
+      "title": "Leave this project?",
+      "text": "You can join {project} again when it is public or when somebody invites you.",
+      "leaving": "Leaving…"
+    },
+    "remove": {
+      "title": "Remove {person}?",
+      "text": "{person} can no longer open this project. Their work stays.",
+      "removing": "Removing…"
+    },
+    "join": {
+      "title": "Join this project?",
+      "text": "You become a member of {project}.",
+      "join": "Join project",
+      "joining": "Joining…"
+    },
+    "name_too_long": "A name has at most 255 characters",
+    "identifier": "Short code",
+    "lead": "Project lead",
+    "default_assignee": "Default assignee",
+    "guests": "Guest access",
+    "guests_about": "Guests see all work items. Otherwise they see only those that they created.",
+    "archiving_about": "An archived project leaves the sidebar and stays on the projects page. You can restore or delete it at any time.",
+    "deleting_about": "Everything in the project is deleted for good."
+  },
+  "insights": {
+    "count": "Number",
+    "work_items": "Work items",
+    "cycles": "Cycles",
+    "modules": "Modules",
+    "intake": "Intake",
+    "members": "Members",
+    "pages": "Docs",
+    "views": "Views",
+    "many_projects": "3+ projects"
+  },
+  "states": {
+    "default_stays": "The default status cannot be deleted.",
+    "last_stays": "Every group needs at least one status.",
+    "delete_title": "Delete status",
+    "delete_text": "“{state}” is deleted for good.",
+    "make_default": "Make it the default",
+    "making_default": "Saving…"
+  },
+  "labels": {
+    "delete_title": "Delete label",
+    "delete_text": "“{label}” is removed from all work items and views.",
+    "edit": "Edit label",
+    "delete": "Delete label",
+    "ungroup": "Remove from group"
+  },
+  "estimates": {
+    "own": {
+      "points": "Your own points.",
+      "categories": "Your own categories.",
+      "time": "Your own times."
+    },
+    "add": {
+      "points": "Add points",
+      "categories": "Add categories",
+      "time": "Add time"
+    },
+    "delete_title": "Delete estimates",
+    "delete_text": "“{name}” is removed from all work items for good.",
+    "delete": "Delete estimates",
+    "toggle": "Use estimates",
+    "list": "Estimates",
+    "archived": "Archived estimates",
+    "archived_about": "Estimates that this project used before."
+  },
+  "months": {
+    "needed": "Enter a number from 1 to 12.",
+    "hint": "Number of months",
+    "unit": "Months",
+    "submitting": "Saving…"
+  },
+  "exports": {
+    "on": "Exported on",
+    "status": {
+      "queued": "queued",
+      "processing": "processing",
+      "completed": "completed",
+      "failed": "failed",
+      "expired": "expired"
+    }
+  },
+  "webhooks": {
+    "delete": "Delete webhook",
+    "delete_text": "It gets no more events. This cannot be undone.",
+    "danger": "Delete",
+    "danger_about": "A deleted webhook gets no more events and cannot be restored.",
+    "enable": "Use this webhook",
+    "show_key": "Show secret key",
+    "copy_key": "Copy secret key",
+    "events": {
+      "project": "Project created, updated, or deleted",
+      "cycle": "Cycle created, updated, or deleted",
+      "issue": "Work item created, updated, deleted, added to a cycle or module",
+      "module": "Module created, updated, or deleted",
+      "comments": "Work item comments",
+      "comment": "Comment posted, updated, or deleted"
+    }
+  },
+  "theme": {
+    "mode": "Choose color mode",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "neutral": "Neutral color",
+    "neutral_needed": "Neutral color is required",
+    "brand": "Brand color",
+    "brand_needed": "Brand color is required",
+    "hex": "Enter a valid hex code",
+    "generating": "Making the theme…",
+    "download": "Save as a file",
+    "import": "Open a file"
+  },
+  "history": {
+    "state": "set the status to {state}",
+    "state_of_item": "set the status of {item} to {state}",
+    "label_added": "added a new label {label}",
+    "label_added_item": "added a new label {label} to {item}",
+    "label_removed": "removed the label {label}",
+    "label_removed_item": "removed the label {label} from {item}"
+  },
+  "number": {
+    "copy": "Copy the number",
+    "copied": "Number copied"
+  },
+  "counts": {
+    "work_items": "{count, plural, one {# work item} other {# work items}}",
+    "attachments": "{count, plural, one {# attachment} other {# attachments}}",
+    "links": "{count, plural, one {# link} other {# links}}"
+  }
+}

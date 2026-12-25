@@ -1,0 +1,107 @@
+{
+  "feature": {
+    "page": "Time tracking",
+    "about_page": "How long work takes, for each work item and each person.",
+    "title": "Enable time tracking",
+    "about": "Log time on work items with a timer or by hand, and see each person's week.",
+    "on": "Time tracking is on in this project.",
+    "off": "Time tracking is off in this project. The time logged so far stays.",
+    "not_changed": "Time tracking was not changed."
+  },
+  "duration": {
+    "hours_minutes": "{hours} h {minutes} min",
+    "hours": "{hours} h",
+    "minutes": "{minutes} min"
+  },
+  "form": {
+    "day": "Day",
+    "time": "Time spent",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "note": "Note (optional)"
+  },
+  "error": {
+    "no_day": "Choose the day.",
+    "invalid": "Enter whole numbers of hours and minutes.",
+    "out_of_range": "Enter between 1 minute and 24 hours.",
+    "too_long": "A note holds 1000 characters at most.",
+    "in_future": "Choose today or an earlier day."
+  },
+  "panel": {
+    "title": "Time",
+    "not_loaded": "The time on this work item didn't load.",
+    "cost": "Cost",
+    "total": "Logged",
+    "entries": "{count, plural, one {# entry} other {# entries}}",
+    "off": "Time tracking is off in this project, so no more time can be logged here. The time below stays.",
+    "asks_time": "{count, plural, one {Your timer ran for 12 hours and was stopped there. Check its time below.} other {# of your timers ran for 12 hours and were stopped there. Check their time below.}}",
+    "locked": "Time up to {date} is locked.",
+    "start": "Start timer",
+    "add": "Add time",
+    "added": "Time added.",
+    "list": "Time entries",
+    "show_all": "Show all {count}",
+    "show_fewer": "Show fewer",
+    "newest_only": "Only the newest {count} entries show here.",
+    "someone": "A former member",
+    "running_mark": "Running",
+    "asks_mark": "Check the time",
+    "change": "Change entry",
+    "remove": "Delete entry",
+    "paused_mark": "Paused"
+  },
+  "remove": {
+    "title": "Delete this time?",
+    "text": "{time} on {date} will be deleted. This can't be undone.",
+    "action": "Delete"
+  },
+  "bar": {
+    "on_item": "Your timer on {name}",
+    "on_hidden": "Your timer on a work item you can no longer open",
+    "stop": "Stop",
+    "stopped": "Timer stopped after {time}.",
+    "title": "Your timers",
+    "counts": "{running} running · {paused} paused",
+    "pause": "Pause",
+    "resume": "Resume",
+    "unavailable": "No actions available",
+    "overlap": "When timers overlap, the full time counts toward each work item."
+  },
+  "question": {
+    "title": "How long did you work on {key}?",
+    "text": "Your timer on {name} ran for 12 hours, so it was stopped there. Enter the time you spent. Saving 12 hours keeps it as it is.",
+    "save": "Save time",
+    "later": "Later",
+    "saved": "Time saved."
+  },
+  "tab": "Time",
+  "week": {
+    "not_loaded": "Your week didn't load.",
+    "earlier": "Earlier week",
+    "later": "Later week",
+    "this_week": "This week",
+    "total": "Week total: {time}",
+    "empty": "No time logged this week.",
+    "empty_text": "Start a timer or add time in the Time section of a work item, and it shows here by day.",
+    "caption": "Your time from {week}, by work item and day",
+    "item": "Work item",
+    "row_total": "Total",
+    "day_total": "Day total",
+    "none": "No time",
+    "hidden": "Work items you can no longer open",
+    "where": "Time is logged and changed on each work item. This week shows only your own time."
+  },
+  "lock": {
+    "title": "Locked period",
+    "open": "No period is locked. Time on any past day can be added and changed.",
+    "locked": "Time on or before {date} is locked. Nobody adds, changes or deletes it.",
+    "about": "Choose the last day to lock, today or earlier. Time on or before it can't be added, changed or deleted until a project manager moves the day back or unlocks it. The change is kept in the audit log.",
+    "day": "Lock time up to",
+    "lock": "Lock a period",
+    "change": "Change",
+    "unlock": "Unlock",
+    "save": "Lock",
+    "saved": "Time up to {date} is locked.",
+    "unlocked": "Time is unlocked."
+  }
+}

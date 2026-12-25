@@ -1,0 +1,48 @@
+{
+  "title": "How people sign in",
+  "about": "Everyone has one account. Each method opens the account with the person's email address.",
+  "could_not_load": "The sign-in settings could not be loaded",
+  "only_one": "The only way to sign in. Switch on another one first.",
+  "google": {
+    "name": "Google",
+    "about": "With the Google account from work.",
+    "test_first": "Save the settings and run the test first.",
+    "client_id": "Client ID",
+    "client_id_about": "From the Google Cloud console, under APIs and services, Credentials.",
+    "client_id_refused": "This client ID is too long.",
+    "client_secret": "Client secret",
+    "secret_about": "It stands beside the client ID.",
+    "secret_saved": "A secret is stored. Type a new one to replace it.",
+    "secret_lost": "The stored secret belongs to the old client ID and will be deleted. Enter the new one.",
+    "domains": "Approved domains",
+    "domains_about": "Only Google accounts of these domains can sign in. Separate several with a comma.",
+    "domains_refused": "Enter domains only, such as example.org.",
+    "callback": "Callback address",
+    "callback_about": "Add it at Google as an authorized redirect URI.",
+    "callback_copy": "Copy the callback address",
+    "goes_off": "Saving switches Google sign-in off until a new test has passed.",
+    "copy": "Copy"
+  },
+  "password": {
+    "name": "Password",
+    "about": "With an email address and a password."
+  },
+  "test": {
+    "start": "Test",
+    "again": "Test again",
+    "save_first": "Save your changes before the test.",
+    "waiting": "Sign in with Google in the window that opened",
+    "waiting_about": "The result appears here. The test signs nobody in and creates no account.",
+    "blocked": "The browser blocked the window for the test. Allow windows for this page and test again.",
+    "passed": "The test passed",
+    "passed_switch_on": "The test passed. Google sign-in can be switched on.",
+    "at": "Tested {time}"
+  },
+  "switch_off": {
+    "google": "Switch off Google sign-in",
+    "google_text": "People can then sign in only with a password. Those who have none set one through “Forgot password”. Whoever is signed in stays signed in.",
+    "password": "Switch off password sign-in",
+    "password_text": "People can then sign in only with a Google account of an approved domain. Whoever is signed in stays signed in.",
+    "action": "Switch off"
+  }
+}

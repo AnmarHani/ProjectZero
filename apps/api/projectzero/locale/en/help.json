@@ -1,0 +1,20 @@
+{
+  "group.start": "Start here",
+  "group.work": "Tasks and projects",
+  "group.requests": "Requests and approvals",
+  "group.forms": "Forms",
+  "group.docs": "Docs and stickies",
+  "group.dashboards": "Dashboards",
+  "group.automations": "Automations",
+  "group.time": "Meetings and time",
+  "group.assistant": "Assistant",
+  "group.account": "Your account and teams",
+  "group.setting_up": "Setting up",
+  "group.people": "People and roles",
+  "group.departments": "Departments and request types",
+  "group.mail": "Email and sign-in",
+  "group.ai": "AI and automations",
+  "group.server": "Backups and updates",
+  "group.security": "Security",
+  "for_admins": "People who run the organization do this. Ask one of them, or write to the support."
+}

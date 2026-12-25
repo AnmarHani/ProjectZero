@@ -1,0 +1,113 @@
+{
+  "order": 5,
+  "group": "requests",
+  "name": {
+    "en": "Requests desk",
+    "ar": "مكتب الطلبات"
+  },
+  "question": {
+    "en": "Are requests answered in time?",
+    "ar": "هل تُنجز الطلبات في موعدها؟"
+  },
+  "line": {
+    "en": "What came in, what is open, and how long an answer takes",
+    "ar": "ما ورد من طلبات، وما زال مفتوحًا، ومدة الإنجاز"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "open",
+      "kind": "number",
+      "title": { "en": "Open requests", "ar": "الطلبات المفتوحة" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "filters": { "status__in": "open,in_progress,waiting_for_requester" }
+      }
+    },
+    {
+      "key": "new",
+      "kind": "number",
+      "title": { "en": "New requests", "ar": "الطلبات الجديدة" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "compare": { "date_key": "submitted_at", "days": 7 }
+      }
+    },
+    {
+      "key": "time-to-resolve",
+      "kind": "number",
+      "title": { "en": "Average time to resolve", "ar": "متوسط مدة الإنجاز" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "avg", "key": "time_to_resolve_hours" }],
+        "compare": { "date_key": "resolved_at", "days": 30 }
+      }
+    },
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Past their time target", "ar": "تجاوزت المدة المستهدفة" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "service_targets",
+        "measures": [{ "fn": "count" }],
+        "filters": { "target_state__in": "late" }
+      }
+    },
+    {
+      "key": "new-weekly",
+      "kind": "line",
+      "title": { "en": "New requests each week", "ar": "الطلبات الجديدة كل أسبوع" },
+      "at": [0, 1, 8, 3],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "filters": { "submitted_at__relative": "past:3:m" },
+        "group_by": { "key": "submitted_at", "bucket": "week" }
+      }
+    },
+    {
+      "key": "status",
+      "kind": "bar",
+      "title": { "en": "Requests by status", "ar": "الطلبات حسب الحالة" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "group_by": { "key": "status" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "oldest",
+      "kind": "task_list",
+      "title": { "en": "Waiting longest", "ar": "الأطول انتظارًا" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "requests",
+        "filters": { "status__in": "open,in_progress,waiting_for_requester" },
+        "limit": 20,
+        "sort": "oldest",
+        "columns": ["ref", "name", "place", "status", "assignees"]
+      }
+    },
+    {
+      "key": "departments",
+      "kind": "bar",
+      "title": { "en": "Open requests by department", "ar": "الطلبات المفتوحة حسب القسم" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "requests",
+        "measures": [{ "fn": "count" }],
+        "filters": { "status__in": "open,in_progress,waiting_for_requester" },
+        "group_by": { "key": "department" },
+        "display": "ranked"
+      }
+    }
+  ]
+}

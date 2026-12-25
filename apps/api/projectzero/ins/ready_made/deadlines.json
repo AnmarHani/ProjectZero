@@ -1,0 +1,138 @@
+{
+  "order": 2,
+  "group": "projects",
+  "name": {
+    "en": "Deadlines",
+    "ar": "المواعيد"
+  },
+  "question": {
+    "en": "What is due, and what is late?",
+    "ar": "ما المستحق وما المتأخر؟"
+  },
+  "line": {
+    "en": "The due dates of the coming weeks, and who and where the late tasks are",
+    "ar": "تواريخ الاستحقاق في الأسابيع القادمة، ومواضع التأخر"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Late", "ar": "المتأخر" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        }
+      }
+    },
+    {
+      "key": "due-today",
+      "kind": "number",
+      "title": { "en": "Due today", "ar": "المستحق اليوم" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "target_date__relative": "today" }]
+        }
+      }
+    },
+    {
+      "key": "due-this-week",
+      "kind": "number",
+      "title": { "en": "Due this week", "ar": "المستحق هذا الأسبوع" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "target_date__relative": "this:w" }]
+        }
+      }
+    },
+    {
+      "key": "due-this-month",
+      "kind": "number",
+      "title": { "en": "Due this month", "ar": "المستحق هذا الشهر" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "target_date__relative": "this:m" }]
+        }
+      }
+    },
+    {
+      "key": "due-weekly",
+      "kind": "bar",
+      "title": { "en": "Due each week", "ar": "المستحق كل أسبوع" },
+      "at": [0, 1, 8, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "target_date__relative": "next:10:w" }]
+        },
+        "group_by": { "key": "target_date", "bucket": "week" },
+        "sort": "label"
+      }
+    },
+    {
+      "key": "late-by-person",
+      "kind": "bar",
+      "title": { "en": "Late tasks by person", "ar": "المهام المتأخرة حسب الشخص" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        },
+        "group_by": { "key": "assignees__id" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "next",
+      "kind": "task_list",
+      "title": { "en": "Next to finish", "ar": "الأقرب استحقاقًا" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "work_items",
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" },
+        "limit": 20,
+        "sort": "due",
+        "columns": ["name", "place", "status", "assignees", "due"]
+      }
+    },
+    {
+      "key": "late-by-project",
+      "kind": "bar",
+      "title": { "en": "Late tasks by project", "ar": "المهام المتأخرة حسب المشروع" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        },
+        "group_by": { "key": "project_id" },
+        "display": "ranked"
+      }
+    }
+  ]
+}

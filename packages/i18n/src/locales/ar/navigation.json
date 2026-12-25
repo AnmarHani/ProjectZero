@@ -1,0 +1,36 @@
+{
+  "command_k": {
+    "empty_state": {
+      "search": {
+        "title": "لا توجد نتائج"
+      }
+    }
+  },
+  "sidebar": {
+    "more": "المزيد",
+    "hide": "إخفاء",
+    "stickies": "الملاحظات اللاصقة",
+    "your_work": "عملك",
+    "projects": "المشاريع",
+    "pages": "الصفحات",
+    "new_work_item": "عنصر عمل جديد",
+    "home": "الرئيسية",
+    "inbox": "صندوق الوارد",
+    "workspace": "مساحة العمل",
+    "views": "طرق العرض",
+    "analytics": "التحليلات",
+    "work_items": "عناصر العمل",
+    "cycles": "الدورات",
+    "modules": "الوحدات",
+    "intake": "الاستقبال",
+    "drafts": "المسودات",
+    "favorites": "المفضلة",
+    "pro": "Pro",
+    "upgrade": "ترقية",
+    "pi_chat": "Plane AI",
+    "epics": "إبيكات",
+    "upgrade_plan": "ترقية الخطة",
+    "plane_pro": "Plane Pro",
+    "business": "Business"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Projects overview",
+  "file_name": "Projects",
+  "tab": {
+    "projects": "Projects",
+    "overview": "Overview"
+  },
+  "could_not_load": "The projects could not be loaded",
+  "empty": {
+    "title": "No projects yet",
+    "text": "Projects that you can open show up here with their health, progress and dates."
+  },
+  "nothing_found": "No project matches what you chose.",
+  "show_all": "Show all projects",
+  "search": "Find a project",
+  "sort": "Sort by",
+  "sort_by": "Sort by {name}",
+  "any_manager": "All managers",
+  "any_client": "All clients",
+  "column": {
+    "name": "Project",
+    "health": "Health",
+    "progress": "Progress",
+    "ends": "Ends",
+    "budget": "Budget",
+    "manager": "Manager",
+    "clients": "Client"
+  },
+  "health": {
+    "on_track": "On track",
+    "at_risk": "At risk",
+    "late": "Late",
+    "none": "Not known yet"
+  },
+  "why": {
+    "milestone_late": "{count, plural, one {# milestone is late.} other {# milestones are late.}}",
+    "end_passed": "The last task was due on {date}.",
+    "over_budget": "{count}% of the budget is spent.",
+    "budget_ahead": "{count}% of the budget is spent, more than the share of finished work.",
+    "tasks_late": "{count, plural, one {# task is late.} other {# tasks are late.}}",
+    "nothing_to_go_by": "The tasks have no due dates yet."
+  },
+  "no_tasks": "No tasks yet",
+  "progress": "{done} of {total} done",
+  "late": "{count} late",
+  "no_dates": "No dates yet",
+  "since": "Since {date}",
+  "spent": "{spent} of {amount}",
+  "change": {
+    "open": "Health of {name}: {health}. Change it",
+    "title": "Health of {name}",
+    "label": "How is it going?",
+    "suggestion": "Use the suggestion: {health}",
+    "all_well": "No late tasks, and the budget holds.",
+    "reason": "Why?",
+    "reason_about": "Everybody who can open the project reads this.",
+    "reason_needed": "Say why in a few words.",
+    "saved": "Health saved"
+  },
+  "views": {
+    "title": "Views",
+    "save": "Save as a view",
+    "name": "Name",
+    "name_needed": "Give the view a name.",
+    "only_you": "Only you see your views.",
+    "nothing_chosen": "Filter or sort the projects first.",
+    "delete": "Delete {name}",
+    "deleted": "{name} was deleted"
+  }
+}

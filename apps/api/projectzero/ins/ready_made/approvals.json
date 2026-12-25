@@ -1,0 +1,105 @@
+{
+  "order": 6,
+  "group": "requests",
+  "name": {
+    "en": "Approvals",
+    "ar": "الموافقات"
+  },
+  "question": {
+    "en": "Where do approvals wait?",
+    "ar": "أين تتوقف الموافقات؟"
+  },
+  "line": {
+    "en": "Which steps wait, how late they are, and how long a decision takes",
+    "ar": "الخطوات المنتظرة، ومدى تأخرها، ومدة اتخاذ القرار"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "mine",
+      "kind": "number",
+      "title": { "en": "Waiting for you", "ar": "بانتظارك" },
+      "at": [0, 0, 3, 1],
+      "spec": { "source": "pending_approvals", "measures": [{ "fn": "count" }] }
+    },
+    {
+      "key": "active",
+      "kind": "number",
+      "title": { "en": "Steps waiting for a decision", "ar": "خطوات بانتظار قرار" },
+      "at": [3, 0, 3, 1],
+      "spec": { "source": "approval_steps", "measures": [{ "fn": "count" }], "filters": { "approval_state": "active" } }
+    },
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Late steps", "ar": "الخطوات المتأخرة" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "approval_steps",
+        "measures": [{ "fn": "count" }],
+        "filters": { "approval_target_state__in": "late" }
+      }
+    },
+    {
+      "key": "time",
+      "kind": "number",
+      "title": { "en": "Average time for a decision", "ar": "متوسط مدة القرار" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "approval_steps",
+        "measures": [{ "fn": "avg", "key": "approval_elapsed_hours" }],
+        "compare": { "date_key": "approval_decided_at", "days": 30 }
+      }
+    },
+    {
+      "key": "queue",
+      "kind": "task_list",
+      "title": { "en": "Steps that wait", "ar": "الخطوات المنتظرة" },
+      "at": [0, 1, 8, 3],
+      "spec": {
+        "source": "approval_steps",
+        "filters": { "approval_state": "active" },
+        "limit": 20,
+        "sort": "due",
+        "columns": ["ref", "name", "place", "status", "due"]
+      }
+    },
+    {
+      "key": "deadlines",
+      "kind": "bar",
+      "title": { "en": "Waiting steps by deadline", "ar": "الخطوات المنتظرة حسب الموعد" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "approval_steps",
+        "measures": [{ "fn": "count" }],
+        "filters": { "approval_state": "active" },
+        "group_by": { "key": "approval_target_state" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "decided-weekly",
+      "kind": "line",
+      "title": { "en": "Decisions each week", "ar": "القرارات كل أسبوع" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "approval_steps",
+        "measures": [{ "fn": "count" }],
+        "filters": { "approval_decided_at__relative": "past:3:m" },
+        "group_by": { "key": "approval_decided_at", "bucket": "week" }
+      }
+    },
+    {
+      "key": "departments",
+      "kind": "bar",
+      "title": { "en": "Time for a decision by department", "ar": "مدة القرار حسب القسم" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "approval_steps",
+        "measures": [{ "fn": "avg", "key": "approval_elapsed_hours" }],
+        "group_by": { "key": "department" },
+        "display": "ranked"
+      }
+    }
+  ]
+}

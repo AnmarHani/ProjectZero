@@ -1,0 +1,7 @@
+{
+  "changed": "Somebody else changed these statuses. Load the page again.",
+  "standard": "Every department keeps this status. You can rename it.",
+  "too_many": "A department can have at most {most} of these statuses.",
+  "no_name": "Every status needs a name in English or Arabic.",
+  "name_twice": "Two statuses cannot have the same name."
+}

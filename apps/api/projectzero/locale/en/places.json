@@ -1,0 +1,15 @@
+{
+  "folder_not_empty": "This folder is not empty. Move what is in it to another place first, then delete the folder.",
+  "folder_looks_empty": "This folder holds projects or request types that you cannot open, so it cannot be deleted. Their managers can move them out first.",
+  "name_taken": "This department already has a folder called {name}. Choose a different name.",
+  "type_stays_in_department": "Types stay in their department. They can move between its folders.",
+  "list_has_no_cycles_or_modules": "A list has no cycles or modules. Turn it into a project first.",
+  "has_cycles_or_modules": "This project still has cycles or modules, archived ones included (cycles: {cycles}, modules: {modules}). A list has none, so delete them first, then turn the project into a list.",
+  "moved_back_title": "{project} was taken out of {department}",
+  "moved_back_text": "{project} was taken out of {department}, because under the new access rule putting it there gives it to {count} more people. It is among the shared projects again, with the same people and roles.",
+  "root_name_taken": "Choose a different name for this shared folder.",
+  "folder_holds_types": "Move the request types out of this folder before moving it to another department.",
+  "preview_changed": "Access changed. Review the new preview before moving.",
+  "moved_title": "{actor} moved a place",
+  "moved_text": "{gain} gained access and {lose} lost it."
+}

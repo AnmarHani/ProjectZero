@@ -1,0 +1,858 @@
+[
+  {
+    "key": "hr",
+    "code": "HR",
+    "name": {
+      "en": "Human resources",
+      "ar": "الموارد البشرية"
+    },
+    "color": "#b45309",
+    "types": [
+      {
+        "name": {
+          "en": "Time off",
+          "ar": "إجازة"
+        },
+        "icon": "beach_access",
+        "questions": [
+          {
+            "type": "dropdown",
+            "label": {
+              "en": "Kind of leave",
+              "ar": "نوع الإجازة"
+            },
+            "required": true,
+            "options": [
+              {
+                "en": "Annual",
+                "ar": "سنوية"
+              },
+              {
+                "en": "Sick",
+                "ar": "مرضية"
+              },
+              {
+                "en": "Unpaid",
+                "ar": "بدون راتب"
+              },
+              {
+                "en": "Other",
+                "ar": "أخرى"
+              }
+            ]
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "First day",
+              "ar": "أول يوم"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Last day",
+              "ar": "آخر يوم"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "Note",
+              "ar": "ملاحظة"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Letter or certificate",
+          "ar": "خطاب أو شهادة"
+        },
+        "icon": "contract",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Which document do you need",
+              "ar": "المستند المطلوب"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "Addressed to",
+              "ar": "الجهة الموجه إليها"
+            },
+            "required": false
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "New colleague",
+          "ar": "موظف جديد"
+        },
+        "icon": "person_add",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Position",
+              "ar": "الوظيفة"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Starts on",
+              "ar": "تاريخ البدء"
+            },
+            "required": false
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What they will do",
+              "ar": "المهام المتوقعة"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "it",
+    "code": "IT",
+    "name": {
+      "en": "IT",
+      "ar": "تقنية المعلومات"
+    },
+    "color": "#0369a1",
+    "types": [
+      {
+        "name": {
+          "en": "Something does not work",
+          "ar": "مشكلة تقنية"
+        },
+        "icon": "build",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What happens",
+              "ar": "وصف المشكلة"
+            },
+            "required": true
+          },
+          {
+            "type": "dropdown",
+            "label": {
+              "en": "Where",
+              "ar": "الموضع"
+            },
+            "required": true,
+            "options": [
+              {
+                "en": "Computer",
+                "ar": "حاسوب"
+              },
+              {
+                "en": "Phone",
+                "ar": "هاتف"
+              },
+              {
+                "en": "Printer",
+                "ar": "طابعة"
+              },
+              {
+                "en": "Network",
+                "ar": "الشبكة"
+              },
+              {
+                "en": "A program",
+                "ar": "برنامج"
+              }
+            ]
+          },
+          {
+            "type": "checkbox",
+            "label": {
+              "en": "It stops my work",
+              "ar": "المشكلة توقف العمل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Access to a system",
+          "ar": "الوصول إلى نظام"
+        },
+        "icon": "key",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Which system",
+              "ar": "النظام"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it is for",
+              "ar": "سبب الحاجة"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "New equipment",
+          "ar": "معدات جديدة"
+        },
+        "icon": "devices",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "What you need",
+              "ar": "المطلوب"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it is for",
+              "ar": "سبب الحاجة"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "finance",
+    "code": "FIN",
+    "name": {
+      "en": "Finance",
+      "ar": "المالية"
+    },
+    "color": "#15803d",
+    "types": [
+      {
+        "name": {
+          "en": "Pay an invoice",
+          "ar": "دفع فاتورة"
+        },
+        "icon": "receipt_long",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Supplier",
+              "ar": "المورّد"
+            },
+            "required": true
+          },
+          {
+            "type": "number",
+            "label": {
+              "en": "Amount",
+              "ar": "المبلغ"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Due on",
+              "ar": "تاريخ الاستحقاق"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "Invoice number",
+              "ar": "رقم الفاتورة"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Expenses to pay back",
+          "ar": "استرداد مصروفات"
+        },
+        "icon": "payments",
+        "questions": [
+          {
+            "type": "number",
+            "label": {
+              "en": "Amount",
+              "ar": "المبلغ"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Paid on",
+              "ar": "تاريخ الدفع"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it was for",
+              "ar": "سبب المصروفات"
+            },
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Purchase",
+          "ar": "شراء"
+        },
+        "icon": "shopping_cart",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "What to buy",
+              "ar": "المطلوب شراؤه"
+            },
+            "required": true
+          },
+          {
+            "type": "number",
+            "label": {
+              "en": "Expected price",
+              "ar": "السعر المتوقع"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it is for",
+              "ar": "سبب الشراء"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "facilities",
+    "code": "FAC",
+    "name": {
+      "en": "Facilities",
+      "ar": "المرافق"
+    },
+    "color": "#a16207",
+    "types": [
+      {
+        "name": {
+          "en": "Repair in the building",
+          "ar": "إصلاح في المبنى"
+        },
+        "icon": "handyman",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Where",
+              "ar": "الموقع"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What is broken",
+              "ar": "وصف العطل"
+            },
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Workplace or furniture",
+          "ar": "مكان عمل أو أثاث"
+        },
+        "icon": "chair",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What you need",
+              "ar": "المطلوب"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "Where",
+              "ar": "الموقع"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Visitor",
+          "ar": "زائر"
+        },
+        "icon": "badge",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Name of the visitor",
+              "ar": "اسم الزائر"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Date",
+              "ar": "التاريخ"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "Whom they visit",
+              "ar": "الشخص الذي ستتم زيارته"
+            },
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "legal",
+    "code": "LEG",
+    "name": {
+      "en": "Legal",
+      "ar": "الشؤون القانونية"
+    },
+    "color": "#6d28d9",
+    "types": [
+      {
+        "name": {
+          "en": "Review a contract",
+          "ar": "مراجعة عقد"
+        },
+        "icon": "gavel",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "The other side",
+              "ar": "الطرف الآخر"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it is about",
+              "ar": "موضوع العقد"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Legal question",
+          "ar": "استشارة قانونية"
+        },
+        "icon": "balance",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "Your question",
+              "ar": "السؤال"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "marketing",
+    "code": "MKT",
+    "name": {
+      "en": "Marketing",
+      "ar": "التسويق"
+    },
+    "color": "#be185d",
+    "types": [
+      {
+        "name": {
+          "en": "Design",
+          "ar": "تصميم"
+        },
+        "icon": "palette",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What it should show",
+              "ar": "المحتوى المطلوب"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "Where it will be used",
+              "ar": "مكان الاستخدام"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Text or translation",
+          "ar": "نص أو ترجمة"
+        },
+        "icon": "translate",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "The text or what it is about",
+              "ar": "النص أو موضوعه"
+            },
+            "required": true
+          },
+          {
+            "type": "dropdown",
+            "label": {
+              "en": "Language",
+              "ar": "اللغة"
+            },
+            "required": true,
+            "options": [
+              {
+                "en": "Arabic",
+                "ar": "العربية"
+              },
+              {
+                "en": "English",
+                "ar": "الإنجليزية"
+              },
+              {
+                "en": "Both",
+                "ar": "كلتاهما"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "News for the website",
+          "ar": "خبر للموقع"
+        },
+        "icon": "campaign",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What happened",
+              "ar": "تفاصيل الخبر"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Publish on",
+              "ar": "تاريخ النشر"
+            },
+            "required": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "sales",
+    "code": "SAL",
+    "name": {
+      "en": "Sales",
+      "ar": "المبيعات"
+    },
+    "color": "#c2410c",
+    "types": [
+      {
+        "name": {
+          "en": "Offer for a customer",
+          "ar": "عرض سعر لعميل"
+        },
+        "icon": "request_quote",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Customer",
+              "ar": "العميل"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What the offer contains",
+              "ar": "محتوى العرض"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Discount",
+          "ar": "خصم"
+        },
+        "icon": "percent",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Customer",
+              "ar": "العميل"
+            },
+            "required": true
+          },
+          {
+            "type": "number",
+            "label": {
+              "en": "Discount in percent",
+              "ar": "نسبة الخصم"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "Reason",
+              "ar": "السبب"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "service",
+    "code": "CS",
+    "name": {
+      "en": "Customer service",
+      "ar": "خدمة العملاء"
+    },
+    "color": "#0f766e",
+    "types": [
+      {
+        "name": {
+          "en": "Complaint",
+          "ar": "شكوى"
+        },
+        "icon": "feedback",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Customer",
+              "ar": "العميل"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What went wrong",
+              "ar": "تفاصيل الشكوى"
+            },
+            "required": true
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Question from a customer",
+          "ar": "استفسار من عميل"
+        },
+        "icon": "contact_support",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "Customer",
+              "ar": "العميل"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "The question",
+              "ar": "الاستفسار"
+            },
+            "required": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "key": "operations",
+    "code": "OPS",
+    "name": {
+      "en": "Operations",
+      "ar": "العمليات"
+    },
+    "color": "#475569",
+    "types": [
+      {
+        "name": {
+          "en": "Order supplies",
+          "ar": "طلب مستلزمات"
+        },
+        "icon": "inventory_2",
+        "questions": [
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What and how many",
+              "ar": "الأصناف والكميات"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Needed by",
+              "ar": "مطلوب قبل"
+            },
+            "required": false
+          }
+        ]
+      },
+      {
+        "name": {
+          "en": "Transport",
+          "ar": "نقل"
+        },
+        "icon": "local_shipping",
+        "questions": [
+          {
+            "type": "text",
+            "label": {
+              "en": "From",
+              "ar": "من"
+            },
+            "required": true
+          },
+          {
+            "type": "text",
+            "label": {
+              "en": "To",
+              "ar": "إلى"
+            },
+            "required": true
+          },
+          {
+            "type": "date",
+            "label": {
+              "en": "Date",
+              "ar": "التاريخ"
+            },
+            "required": true
+          },
+          {
+            "type": "long_text",
+            "label": {
+              "en": "What is transported",
+              "ar": "وصف المنقولات"
+            },
+            "required": false
+          }
+        ]
+      }
+    ]
+  }
+]

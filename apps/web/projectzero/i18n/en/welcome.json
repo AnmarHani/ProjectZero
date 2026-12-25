@@ -1,0 +1,50 @@
+{
+  "title": "Welcome to {product}",
+  "skip_all": "Skip all",
+  "start": "Start",
+  "not_saved": "The change was not saved",
+  "map": "The app in small: the menu, the inbox, the request form on your start page and the help button",
+  "language": {
+    "title": "Hello {name}. How do you like it?",
+    "about": "Language and colors change at once. Both stay in your settings.",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Like my device"
+  },
+  "you": {
+    "title": "How will your colleagues know you?",
+    "about": "Your name and photo stand beside your tasks, comments and requests.",
+    "photo": "Photo",
+    "choose_photo": "Choose a photo",
+    "other_photo": "Choose another photo",
+    "photo_about": "JPG, PNG or WebP, up to 5 MB. You can also drop it here.",
+    "photo_refused": "This file does not fit. Choose a JPG, PNG or WebP picture up to 5 MB.",
+    "photo_failed": "The photo was not saved. Check the connection and try again."
+  },
+  "places": {
+    "title": "What you find where",
+    "about": "Four places are enough to start. Press one to see it in the picture.",
+    "work": {
+      "title": "Your work",
+      "about": "The page you start on. It shows what is assigned to you, your personal tasks and your requests."
+    },
+    "requests": {
+      "title": "Requests",
+      "about": "Ask another department for something, such as a laptop or a day off. You see at every moment who has your request."
+    },
+    "inbox": {
+      "title": "Inbox",
+      "about": "What changed while you were away, and what waits for your answer."
+    },
+    "help": {
+      "title": "Help",
+      "about": "Short articles with pictures, and a way to write to the support."
+    }
+  },
+  "emails": {
+    "title": "Which emails do you want?",
+    "about": "Everything is in your inbox here either way. Your settings have a switch for each kind.",
+    "none": "This organization sends no emails yet.",
+    "picture": "An email leaves the app and arrives"
+  }
+}

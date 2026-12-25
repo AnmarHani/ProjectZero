@@ -1,0 +1,74 @@
+{
+  "tab": {
+    "overview": "Overview",
+    "assigned": "Assigned to me",
+    "drafts": "Drafts"
+  },
+  "see_all": "See all",
+  "counters": {
+    "title": "What waits for you",
+    "approvals": "{count, plural, one {Decision to make} other {Decisions to make}}",
+    "to_resolve": "{count, plural, one {Request to resolve} other {Requests to resolve}}",
+    "due": "{count, plural, one {Task due today} other {Tasks due today}}",
+    "waiting": "{count, plural, one {Waiting since {day}} other {The oldest has waited since {day}}}",
+    "not_taken": "{count, plural, one {# not taken yet} other {# not taken yet}}",
+    "overdue": "{count, plural, one {# is overdue} other {# are overdue}}",
+    "personal": "{count, plural, one {# of them is personal} other {# of them are personal}}"
+  },
+  "assigned": {
+    "empty": "Nothing is assigned to you",
+    "empty_text": "Work items that are assigned to you appear here.",
+    "could_not_load": "Your work items could not be loaded"
+  },
+  "need": {
+    "title": "What do you need, {name}?",
+    "title_without_name": "What do you need?",
+    "all": "All request types"
+  },
+  "personal": {
+    "only_you": "Only you",
+    "empty": "Nothing is due today."
+  },
+  "links": {
+    "title": "Quick links",
+    "empty": "Links you use often. Only you see them.",
+    "could_not_load": "Your quick links could not be loaded"
+  },
+  "recent": {
+    "title": "Recent",
+    "empty": "What you open appears here.",
+    "could_not_load": "What you opened could not be loaded"
+  },
+  "first_steps": {
+    "title": "First steps",
+    "hide": "Not now",
+    "done": "Done",
+    "profile": {
+      "title": "Set up your profile",
+      "text": "Your picture, your name and your job title.",
+      "action": "Open profile"
+    },
+    "organization": {
+      "title": "Set up the organization",
+      "text": "Name, logo, departments and sign-in.",
+      "action": "Open settings"
+    },
+    "people": {
+      "title": "Invite people",
+      "text": "They get an email with a link to sign in.",
+      "action": "Invite people"
+    },
+    "project": {
+      "title": "Create a project",
+      "text": "A place for work items, lists and docs.",
+      "action": "Create project"
+    }
+  },
+  "drafts": {
+    "requests": "Requests",
+    "work_items": "Work items",
+    "empty": "You have no drafts",
+    "empty_text": "Requests and work items that you begin and do not finish are kept here.",
+    "could_not_load": "Your request drafts could not be loaded"
+  }
+}

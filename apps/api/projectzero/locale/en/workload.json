@@ -1,0 +1,5 @@
+{
+  "invalid_period": "Choose up to 7 days.",
+  "stale": "Somebody changed this work item in the meantime. Look at it again before you move it.",
+  "cannot_be_assigned": "This person is not a member of the project, so the work item stays where it is."
+}

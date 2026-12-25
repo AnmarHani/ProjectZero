@@ -1,0 +1,125 @@
+{
+  "order": 0,
+  "group": "my_work",
+  "name": {
+    "en": "My week",
+    "ar": "أسبوعي"
+  },
+  "question": {
+    "en": "What do I do this week?",
+    "ar": "ما المطلوب إنجازه هذا الأسبوع؟"
+  },
+  "line": {
+    "en": "Your tasks by due date, what is late, and what you finished",
+    "ar": "مهامك حسب تاريخ الاستحقاق، وما تأخر منها، وما أُنجز"
+  },
+  "filters": {
+    "assignee_id__in": "@me"
+  },
+  "cards": [
+    {
+      "key": "due-this-week",
+      "kind": "number",
+      "title": { "en": "Due this week", "ar": "المستحق هذا الأسبوع" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "target_date__relative": "this:w" }]
+        }
+      }
+    },
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Late", "ar": "المتأخر" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        }
+      }
+    },
+    {
+      "key": "finished",
+      "kind": "number",
+      "title": { "en": "Finished", "ar": "المنجز" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "completed" },
+        "compare": { "date_key": "completed_at", "days": 7 }
+      }
+    },
+    {
+      "key": "logged",
+      "kind": "number",
+      "title": { "en": "Hours logged", "ar": "الساعات المسجلة" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "time_entries",
+        "measures": [{ "fn": "sum", "key": "logged_hours" }],
+        "filters": { "user_id__in": "@me" },
+        "compare": { "date_key": "entry_date", "days": 7 }
+      }
+    },
+    {
+      "key": "next",
+      "kind": "task_list",
+      "title": { "en": "Next tasks", "ar": "المهام التالية" },
+      "at": [0, 1, 8, 3],
+      "spec": {
+        "source": "work_items",
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" },
+        "limit": 20,
+        "sort": "due",
+        "columns": ["name", "place", "status", "due"]
+      }
+    },
+    {
+      "key": "priority",
+      "kind": "bar",
+      "title": { "en": "Open tasks by priority", "ar": "المهام المفتوحة حسب الأولوية" },
+      "at": [8, 1, 4, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" },
+        "group_by": { "key": "priority" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "timeline",
+      "kind": "timeline",
+      "title": { "en": "My tasks over the weeks", "ar": "مهامي على مدى الأسابيع" },
+      "at": [0, 4, 8, 3],
+      "spec": {
+        "source": "work_items",
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" },
+        "show": "tasks",
+        "weeks": 8,
+        "limit": 12
+      }
+    },
+    {
+      "key": "finished-weekly",
+      "kind": "line",
+      "title": { "en": "Finished each week", "ar": "المنجز كل أسبوع" },
+      "at": [8, 4, 4, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "and": [{ "state_group__in": "completed" }, { "completed_at__relative": "past:3:m" }] },
+        "group_by": { "key": "completed_at", "bucket": "week" }
+      }
+    }
+  ]
+}

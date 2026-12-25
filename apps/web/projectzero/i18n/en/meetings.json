@@ -1,0 +1,183 @@
+{
+  "notes": {
+    "title": "Meeting notes",
+    "description": "Description",
+    "agenda": "Agenda",
+    "outcomes": "Outcomes",
+    "actions": "Action items",
+    "action": "Action item {number}",
+    "remove_action": "Remove action item {number}",
+    "add_action": "Add action item",
+    "edit": "Edit notes",
+    "save": "Save notes",
+    "changed": "Someone saved newer notes. Copy any changes you want to keep, then cancel and reopen the editor.",
+    "load_error": "Could not load the meeting notes.",
+    "convert": "Create follow-up",
+    "follow_up": "Follow-up task",
+    "destination": "Project or list",
+    "select_destination": "Choose a project or list",
+    "task_title": "Task title",
+    "task_description": "Task description (optional)",
+    "create": "Create task",
+    "task_created": "Task created"
+  },
+  "ended": {
+    "title": "Did these meetings take place?",
+    "intro": "Their time has passed and their work items are still open. You are one of their assignees.",
+    "no_show_all": "Calendly: marked as a no-show",
+    "no_show_some": "Calendly: some were marked as no-shows",
+    "done": "Done",
+    "not_held": "Didn't happen",
+    "keep_open": "Keep open",
+    "later": "Ask me later",
+    "answered": {
+      "done": "Marked as done.",
+      "not_held": "Marked as cancelled.",
+      "kept": "Kept open. You won't be asked about it again."
+    },
+    "not_saved": "That wasn't saved. Check the connection and try again.",
+    "more": "{count, plural, one {# more meeting} other {# more meetings}} will be asked about next time."
+  },
+  "panel": {
+    "title": "Meeting",
+    "starts": "Starts",
+    "ends": "Ends",
+    "place": "Place",
+    "join_link": "Join link",
+    "hosts": "Hosts in Calendly",
+    "participants": "Participants",
+    "time_zone": "Times are shown in your time zone, {zone}.",
+    "join": "Join",
+    "link_pending": "The link is not ready yet. Calendly is still creating it.",
+    "link_failed": "Calendly could not create the link. The details are in Calendly.",
+    "phone": "Phone call. The number is in Calendly.",
+    "follows_calendly": "Booked in Calendly. Time, place and participants are changed there.",
+    "moved": "Moved in Calendly on {date}. It was {old}.",
+    "cancelled": {
+      "host": "Cancelled in Calendly on {date} by the host.",
+      "invitee": "Cancelled in Calendly on {date} by the person who booked.",
+      "unknown": "Cancelled in Calendly on {date}.",
+      "reason": "Reason: {reason}"
+    },
+    "answers": "Answers",
+    "outside": "Outside your organization",
+    "more": "and {count, plural, one {# more} other {# more}}",
+    "nobody": "Nobody else is listed.",
+    "answers_removed": "Answers are removed 30 days after the meeting.",
+    "people_removed": "Names and answers were removed 30 days after the meeting was cancelled.",
+    "not_loaded": "Could not load the meeting."
+  },
+  "edit": {
+    "name": "Name",
+    "email": "Email (optional)",
+    "add_person": "Add a participant",
+    "save": "Save",
+    "dates_follow": "Start date and due date follow the meeting.",
+    "outside_people": "Participants from outside get no account and no message from {product}.",
+    "not_saved": "The meeting was not saved. Check your connection and try again.",
+    "error": {
+      "required": "This needs a value.",
+      "not_a_datetime": "Choose a date and a time.",
+      "ends_before_start": "The end is before the start. Choose a later end.",
+      "lasts_too_long": "A meeting can last 7 days at most.",
+      "invalid": "This has characters that cannot be saved. Type it again.",
+      "too_long": "This is too long. A place has room for 300 characters, a name for 200 and a link for 2,000.",
+      "not_a_link": "Enter an address that begins with https:// or http://.",
+      "too_many": "A meeting holds 50 participants at most.",
+      "not_an_email": "Enter a whole email address, such as name@example.com.",
+      "duplicate": "This address is already on the list.",
+      "set_in_calendly": "This meeting was booked in Calendly. Change its time, place and participants there."
+    }
+  },
+  "problem": {
+    "refused": "Check that you copied the whole token. If it has expired or was revoked, create a new one.",
+    "personal_scope": "Create a personal token with users:read and scheduled_events:read permissions.",
+    "organization_scope": "Create a token with users:read, event_types:read and scheduled_events:read permissions.",
+    "admin": "Use a token from the owner or an admin of your Calendly organization.",
+    "different": "This token belongs to a different organization. Disconnect the current organization before switching.",
+    "unreadable": "The saved token can’t be read. Enter it again to restore the connection.",
+    "taken": "Someone else has already connected this account. Use a token from your own account.",
+    "off": "Connect Calendly before syncing.",
+    "wait": "Wait a minute before syncing again.",
+    "event": "This event type is no longer available. Read the list again.",
+    "connection": "Couldn’t reach Calendly. Try again in a few minutes. If the problem continues, contact your administrator.",
+    "retry": "Calendly didn’t return the meeting details. Try again in a few minutes.",
+    "unknown": "Couldn’t complete this step. Try again or contact your administrator.",
+    "passed": "Calendly is connected. The account can read bookings and event types."
+  },
+  "settings": {
+    "could_not_load": "The Calendly settings could not be loaded.",
+    "not_connected": "Calendly is not connected.",
+    "connected": "Connected as {name} since {date}.",
+    "before": "With this token {product} reads the upcoming meetings of your whole Calendly organization {minutes, plural, one {every minute} other {every # minutes}}. It keeps only meetings of event types that you link to a project below.",
+    "token": "Personal access token",
+    "token_help": "Create it in Calendly as an owner or admin of your Calendly organization, with the scopes users:read, event_types:read and scheduled_events:read.",
+    "token_saved": "A token is saved. Enter a new one to replace it.",
+    "connect": "Connect",
+    "replace": "Replace token",
+    "test": "Test the connection",
+    "disconnect": "Disconnect",
+    "disconnecting": "Disconnecting",
+    "read_now": "Read now",
+    "checking": "Checking the token with Calendly.",
+    "tested_at": "Tested at {time}.",
+    "status": {
+      "ok": "Calendly was last read at {time}. Meetings that follow Calendly: {count}.",
+      "not_read": "Calendly has not been read yet. Meetings that follow Calendly: {count}.",
+      "failing": "Calendly has not answered since {time}. The next try is at {next}. Meetings already here stay as they are.",
+      "refused": "Calendly refused the token on {time}. Reading has stopped. Enter a new token.",
+      "unreadable": "The saved token can no longer be read. Enter it again."
+    },
+    "reading_now": "Sync requested. This page will update when it finishes.",
+    "disconnect_dialog": {
+      "title": "Disconnect Calendly?",
+      "text": "The token and all links to projects are deleted. Meetings already created stay in their projects. They no longer follow changes made in Calendly, and their time and place can then be changed here."
+    },
+    "disconnected": "Calendly is disconnected.",
+    "foot": "Changes on this page go to the audit log. Names and addresses of people who book never do.",
+    "delayed": "No result yet. If the delay continues, ask your administrator to check the meeting sync service."
+  },
+  "links": {
+    "heading": "Where booked meetings go",
+    "about": "A booking of a linked event type becomes a Meeting in that project. Bookings of all other event types are ignored, and nothing about them is kept.",
+    "read_again": "Read the list again",
+    "columns": {
+      "type": "Event type in Calendly",
+      "owner": "Owner",
+      "project": "Project"
+    },
+    "not_linked": "Not linked",
+    "choose_for": "Project for {type}",
+    "switched_off": "Switched off in Calendly",
+    "gone": "No longer in Calendly",
+    "archived": "This project is archived. New meetings are not created.",
+    "empty": "Calendly has no event types yet. Create one in Calendly, then read the list again.",
+    "not_read": "The list could not be read from Calendly. The links below are the saved ones.",
+    "could_not_load": "The list of event types could not be loaded.",
+    "link_dialog": {
+      "title": "Link \"{type}\" to {project}?",
+      "text": "Upcoming meetings of this type, up to {days, plural, one {# day} other {# days}} ahead, appear in {project} within {minutes, plural, one {# minute} other {# minutes}}, and every new booking after that. Everyone who can open {project} will see the names, email addresses and answers of the people who booked. The project's managers are told.",
+      "moving": "Meetings already in {old} stay there."
+    },
+    "unlink_dialog": {
+      "title": "Remove the link of \"{type}\"?",
+      "text": "New bookings of this type are ignored from now on. Meetings already in {project} stay there and no longer follow Calendly. The project's managers are told."
+    },
+    "link": "Link",
+    "linking": "Linking",
+    "unlink": "Remove link",
+    "unlinking": "Removing the link"
+  },
+  "window": {
+    "kind": "What to create",
+    "work_item": "Work item",
+    "meeting": "Meeting",
+    "title": "New meeting",
+    "not_saved": "The work item was created. Its meeting time was not saved.",
+    "open": "Open"
+  },
+  "rows": {
+    "time": "{start} to {end}",
+    "cancelled": "Cancelled in Calendly"
+  }
+}

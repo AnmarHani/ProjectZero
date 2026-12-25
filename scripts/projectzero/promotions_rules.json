@@ -1,0 +1,55 @@
+{
+  "words": [
+    "(?i:\\bupgrad(?:e|es|ing)\\b)",
+    "(?i:\\bstar us\\b)",
+    "(?i:\\bwhat['’]?s new\\b)",
+    "(?i:\\bcontact sales\\b|\\btalk to sales\\b)",
+    "\\b(?:Pro|Business|Enterprise)\\b"
+  ],
+  "not_mounted": [
+    {
+      "name": "StarUsOnGitHubLink",
+      "allowed": []
+    },
+    {
+      "name": "WorkspaceEditionBadge",
+      "allowed": []
+    },
+    {
+      "name": "PaidPlanUpgradeModal",
+      "allowed": []
+    },
+    {
+      "name": "ProductUpdatesModal",
+      "allowed": []
+    },
+    {
+      "name": "BillingRoot",
+      "allowed": []
+    },
+    {
+      "name": "(workspace)/billing/page.tsx",
+      "allowed": []
+    },
+    {
+      "name": "active-cycles/page.tsx",
+      "allowed": []
+    },
+    {
+      "name": "UpgradeBadge",
+      "allowed": []
+    },
+    {
+      "name": "LatestFeatureBlock",
+      "allowed": []
+    },
+    {
+      "name": "TermsAndConditions",
+      "allowed": []
+    },
+    {
+      "name": "NotAWorkspaceMember",
+      "allowed": []
+    }
+  ]
+}

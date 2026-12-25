@@ -1,0 +1,18 @@
+{
+  "email_not_set_up": "No mail server is set. Until one is, copy invitation links and send them yourself.",
+  "email_password_unreadable": "The saved password cannot be read any more, because the server's secret key changed. Enter the password again.",
+  "login_refused": "The mail server refused the sign-in. Check the username and password.",
+  "login_needed": "The mail server wants a username and password.",
+  "login_not_offered": "The mail server does not take a username and password. Remove both.",
+  "tls_not_offered": "The mail server does not offer TLS on this port. Try another port, or turn TLS off.",
+  "tls_failed": "The secure connection failed. Check that the port fits the choice of TLS or SSL, and that the server's certificate is valid.",
+  "sender_refused": "The mail server does not accept the sender address. Use an address it may send from.",
+  "recipient_refused": "The mail server does not accept the recipient's address. Check the spelling.",
+  "message_refused": "The mail server took the addresses but refused the message. Its reply says why.",
+  "not_an_email_server": "Something answered at this address, but not like a mail server. Check the host and port.",
+  "server_not_found": "There is no server with this name. Check the host.",
+  "connection_refused": "The server is there, but nothing answers on this port. Check the port.",
+  "timeout": "The mail server did not answer in time. Check the host and port, and whether a firewall blocks them.",
+  "not_reachable": "The mail server cannot be reached. Check the host, and whether a firewall blocks it.",
+  "unknown": "The email was not sent. The reply of the mail server says why."
+}

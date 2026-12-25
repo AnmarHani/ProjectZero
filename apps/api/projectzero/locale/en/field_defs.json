@@ -1,0 +1,7 @@
+{
+  "invalid_field": "The field was not saved, because some of its settings need a correction. Each one says what to change.",
+  "type_change_loses_values": "The type stays as it is, because existing values would be lost. Work items with a value: {count}.",
+  "field_of_a_form": "This field is a question of a request form. It is changed there.",
+  "field_has_values": "This field holds values. Work items with a value: {count}. After a confirmation it is hidden at once and removed for good after 30 days.",
+  "not_hidden": "This field is not deleted, so there is nothing to restore."
+}

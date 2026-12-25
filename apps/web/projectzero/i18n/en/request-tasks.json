@@ -1,0 +1,13 @@
+{
+  "title": "Tasks",
+  "empty": "Tasks for this request appear here once they are planned in a project.",
+  "add": "Add task",
+  "new": "New task",
+  "who_sees": "Each person sees the tasks of the projects they can open.",
+  "private_task": "A private task",
+  "remove": "Remove the link to {number}",
+  "remove_private": "Remove the link to the private task",
+  "requests": "Requests",
+  "private_request": "A private request",
+  "could_not_load": "Could not load the requests."
+}

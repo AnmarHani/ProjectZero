@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ProjectZero: projects, requests and dashboards on your own server</title>
+    <meta
+      name="description"
+      content="People ask for things in one place, the right person approves, the team gets it done, and everyone can see where it stands. Free software for your own server, in English and Arabic."
+    />
+    <link rel="icon" href="images/icon.svg" />
+    <style>
+      @font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url(assets/plex-400.woff2) format("woff2"); }
+      @font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(assets/plex-600.woff2) format("woff2"); }
+      @font-face { font-family: Plex; font-weight: 400; font-display: swap; src: url(assets/plex-arabic-400.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+      @font-face { font-family: Plex; font-weight: 600; font-display: swap; src: url(assets/plex-arabic-600.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+
+      /* Teal is the place. Amber is only ever the one thing that is up now. */
+      :root {
+        --ink: #12302f;
+        --soft: #4a6564;
+        --teal: #0b6b6b;
+        --deep: #0a3b3b;
+        --mist: #e3efed;
+        --line: #c9dcd9;
+        --page: #f7fbfa;
+        --amber: #f0a92e;
+        --wide: 76rem;
+      }
+      * { box-sizing: border-box; margin: 0; }
+      html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+      body { background: var(--page); color: var(--ink); font: 400 1.0625rem/1.6 Plex, system-ui, sans-serif; }
+      :lang(ar) { letter-spacing: 0; }
+      a { color: var(--teal); text-underline-offset: 0.2em; }
+      :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+      button { font: inherit; color: inherit; cursor: pointer; }
+      h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+      h2 { font-size: clamp(1.75rem, 3.4vw, 2.625rem); line-height: 1.15; letter-spacing: -0.02em; }
+      :lang(ar) h1, :lang(ar) h2 { letter-spacing: 0; line-height: 1.35; }
+      .in { max-width: var(--wide); margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+      .skip { position: absolute; inset-inline-start: -999px; }
+      .skip:focus { inset-inline-start: 1rem; top: 1rem; background: #fff; padding: 0.5rem 1rem; z-index: 9; }
+
+      .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(8px); }
+      .top .in { display: flex; align-items: center; gap: 2rem; height: 4rem; }
+      .top img { height: 1.875rem; display: block; }
+      .top nav { display: flex; gap: 1.75rem; margin-inline-start: auto; }
+      .top nav a { color: var(--ink); text-decoration: none; }
+      .top nav a:hover { color: var(--teal); }
+      .tongue { border: 0; background: none; padding: 0.25rem 0; font-weight: 600; color: var(--teal); }
+
+      .head { padding-block: clamp(3rem, 8vw, 6.5rem) 2.5rem; }
+      h1 { font-size: clamp(2.5rem, 7vw, 5.25rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 15ch; }
+      .head p { margin-block: 1.5rem 2rem; max-width: 38rem; font-size: 1.25rem; color: var(--soft); }
+      .go { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+      .button { background: var(--teal); color: #fff; padding: 0.8rem 1.5rem; border-radius: 0.6rem; text-decoration: none; font-weight: 600; }
+      .button:hover { background: var(--deep); }
+
+      /* One request on its way. The amber piece of the logo marks whose move it is. */
+      .way { padding-block: 1rem clamp(4rem, 9vw, 7rem); }
+      .stops { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+      .stops::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 0.75rem; border-radius: 1rem; background: var(--teal); }
+      .stops::after { content: ""; position: absolute; top: 0; inset-inline-start: calc(var(--at, 0) * 25%); width: 25%; height: 0.75rem; border-radius: 1rem; background: var(--amber); transition: inset-inline-start 0.35s cubic-bezier(0.3, 0.9, 0.3, 1); }
+      .stops button { width: 100%; height: 100%; border: 0; background: none; text-align: start; padding: 1.75rem 1.25rem 1.5rem 0; }
+      [dir="rtl"] .stops button { padding: 1.75rem 0 1.5rem 1.25rem; }
+      .stops strong { display: block; font-size: 1.375rem; line-height: 1.3; }
+      .stops span { color: var(--soft); display: block; margin-top: 0.25rem; }
+      .stops [aria-selected="false"] strong { color: var(--soft); font-weight: 400; }
+      .stage { aspect-ratio: 16 / 10; width: 100%; background: var(--mist); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; }
+      .stage img, .open img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+      .all { background: #fff; border-block: 1px solid var(--line); padding-block: clamp(3.5rem, 8vw, 6rem); }
+      .areas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.75rem 2rem; }
+      .areas button { border: 1px solid var(--line); background: none; border-radius: 2rem; padding: 0.4rem 1.1rem; }
+      .areas button:hover { border-color: var(--teal); }
+      .areas [aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); grid-auto-flow: dense; gap: 2.25rem 1.5rem; list-style: none; padding: 0; }
+      .cards button { display: block; width: 100%; border: 0; background: none; padding: 0; text-align: start; }
+      .crop { display: block; aspect-ratio: 16 / 10; border-radius: 0.5rem; border: 1px solid var(--line); background: var(--mist); overflow: hidden; transition: border-color 0.15s; }
+      .crop img { display: block; max-width: none; aspect-ratio: 16 / 10; }
+      .cards button:hover .crop { border-color: var(--teal); }
+      .cards h3 { font-size: 1.1875rem; line-height: 1.35; margin-block: 0.9rem 0.25rem; }
+      .cards button:hover h3 { color: var(--teal); }
+      .cards p { color: var(--soft); }
+      @media (min-width: 62rem) {
+        .cards li.first { grid-column: span 2; }
+        .cards li.first .crop { aspect-ratio: 32.6 / 10; }
+      }
+
+      dialog { border: 0; border-radius: 0.9rem; padding: 0; width: min(66rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); color: inherit; margin: auto; }
+      dialog::backdrop { background: rgb(10 59 59 / 0.6); }
+      .open .picture { aspect-ratio: 16 / 10; background: var(--mist); border-bottom: 1px solid var(--line); }
+      .open .text { padding: 1.75rem clamp(1.25rem, 4vw, 2.5rem) 2.25rem; display: grid; gap: 0.5rem 3rem; }
+      .open ul { padding-inline-start: 1.1rem; }
+      .open li { margin-block: 0.3rem; }
+      .open li::marker { color: var(--teal); }
+      .open form { position: absolute; top: 0.75rem; inset-inline-end: 0.75rem; }
+      .open form button { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--line); background: #fff; line-height: 1; font-size: 1.25rem; }
+      @media (min-width: 52rem) { .open .text { grid-template-columns: 1fr 1.2fr; } }
+
+      .own { background: var(--deep); color: #e8f3f1; padding-block: clamp(4rem, 9vw, 7rem); }
+      .own h2 { max-width: 18ch; }
+      .own dl { margin-top: 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 2.25rem 4rem; }
+      .own dt { font-weight: 600; font-size: 1.25rem; }
+      .own dd { margin-top: 0.35rem; color: #b9d3cf; max-width: 32rem; }
+
+      .start { padding-block: clamp(4rem, 9vw, 7rem); }
+      .start .in { display: grid; gap: 2rem 4rem; }
+      .start ol { padding-inline-start: 1.25rem; margin-top: 1.25rem; }
+      .start li { margin-block: 0.6rem; }
+      .start li::marker { font-weight: 600; color: var(--teal); }
+      pre { direction: ltr; text-align: left; background: var(--ink); color: #e8f3f1; border-radius: 0.75rem; padding: 1.5rem; overflow-x: auto; font-size: 0.9rem; line-height: 1.8; align-self: start; }
+      .start > .in > div, pre { min-width: 0; }
+      @media (min-width: 62rem) { .start .in { grid-template-columns: 1fr 1.15fr; } }
+
+      footer { border-top: 1px solid var(--line); padding-block: 2.5rem; color: var(--soft); }
+      footer .in { display: grid; gap: 0.5rem; }
+      @media (max-width: 44rem) {
+        .top nav { display: none; }
+        .top .tongue { margin-inline-start: auto; }
+        .stops { grid-template-columns: 1fr; }
+        .stops::before { inset-inline: 0 auto; width: 0.5rem; height: 100%; }
+        .stops::after { inset-inline-start: 0; top: calc(var(--at, 0) * 25%); width: 0.5rem; height: 25%; transition-property: top; }
+        .stops li { height: 100%; }
+        .stops button, [dir="rtl"] .stops button { padding-block: 0.6rem; padding-inline: 1.5rem 0; min-height: 6.25rem; }
+        .stage { margin-top: 1rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#features" data-t="skip">Go to the features</a>
+    <header class="top">
+      <div class="in">
+        <a href="#top"><img src="images/logo.svg" alt="ProjectZero" /></a>
+        <nav>
+          <a href="#features" data-t="nav_features">Features</a>
+          <a href="#own" data-t="nav_own">Yours alone</a>
+          <a href="#start" data-t="nav_start">Install</a>
+          <a href="guides/en/README.md" data-t="nav_guides" data-guides>Guides</a>
+        </nav>
+        <button class="tongue" type="button" id="tongue" lang="ar">العربية</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="head">
+        <div class="in">
+          <h1 data-t="title">People ask. The right person agrees. It gets done.</h1>
+          <p data-t="lead">ProjectZero keeps the projects, requests and dashboards of your organization in one place, on your own server. In English and Arabic.</p>
+          <div class="go">
+            <a class="button" href="#start" data-t="install">Install it</a>
+            <a href="presentation/index.html" data-t="tour" data-tour>Look at the presentation</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="way" aria-labelledby="way">
+        <div class="in">
+          <h2 class="skip" id="way" data-t="way">One request on its way</h2>
+          <ol class="stops" role="tablist" id="stops"></ol>
+          <div class="stage" role="tabpanel" id="stage"><img alt="" /></div>
+        </div>
+      </section>
+
+      <section class="all" id="features">
+        <div class="in">
+          <h2 data-t="features">What is in it</h2>
+          <div class="areas" id="areas"></div>
+          <ul class="cards" id="cards"></ul>
+        </div>
+      </section>
+
+      <section class="own" id="own">
+        <div class="in">
+          <h2 data-t="own">It runs at your place, and tells nobody</h2>
+          <dl id="facts"></dl>
+        </div>
+      </section>
+
+      <section class="start" id="start">
+        <div class="in">
+          <div>
+            <h2 data-t="start">Three commands and a code</h2>
+            <ol id="steps"></ol>
+            <p style="margin-top: 1.5rem"><a href="https://github.com/AnmarHani/ProjectZero/blob/main/deployments/projectzero/README.md" data-t="guide">The whole installation guide</a></p>
+          </div>
+          <pre><code>git clone https://github.com/AnmarHani/ProjectZero.git
+cd ProjectZero
+
+deployments/projectzero/prepare.sh https://desk.example.com
+docker compose up -d --build
+
+docker compose logs api</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="in">
+        <p data-t="license">Free software under the GNU Affero General Public License v3.0.</p>
+        <p data-t="origin">A modified version of Plane Community Edition 1.5.2, copyright Plane Software, Inc. and contributors.</p>
+        <p><a href="https://github.com/AnmarHani/ProjectZero" data-t="source">Source code</a></p>
+      </div>
+    </footer>
+
+    <dialog class="open" id="open" aria-labelledby="open-title">
+      <form method="dialog"><button data-label="close" aria-label="Close">×</button></form>
+      <div class="picture"><img alt="" /></div>
+      <div class="text">
+        <div>
+          <h2 id="open-title" style="font-size: 1.75rem"></h2>
+          <p id="open-line"></p>
+        </div>
+        <ul id="open-facts"></ul>
+      </div>
+    </dialog>
+
+    <script src="features.js"></script>
+  </body>
+</html>

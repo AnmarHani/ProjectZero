@@ -1,0 +1,199 @@
+{
+  "order": 1,
+  "icon": "smile",
+  "name": {
+    "en": "Satisfaction survey",
+    "ar": "استبيان الرضا"
+  },
+  "about": {
+    "en": "Anonymous, with scales and an open question",
+    "ar": "بلا أسماء، بمقاييس وسؤال مفتوح"
+  },
+  "settings": {
+    "who": "signed_in",
+    "anonymous": true,
+    "once": true
+  },
+  "form": {
+    "title": {
+      "en": "How is work going?",
+      "ar": "كيف يسير العمل؟"
+    },
+    "description": {
+      "en": "Six questions, about three minutes.",
+      "ar": "ستة أسئلة تستغرق نحو ثلاث دقائق."
+    },
+    "paging": "one",
+    "end": {
+      "text": {
+        "en": "Thank you for your answers. The results are shared with everyone.",
+        "ar": "شكرًا على إجاباتك. ستُعرض النتائج على الجميع."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "overall",
+        "type": "scale",
+        "title": {
+          "en": "How satisfied are you with your work overall?",
+          "ar": "ما مدى رضاك عن عملك عمومًا؟"
+        },
+        "low": 1,
+        "high": 5,
+        "low_label": {
+          "en": "Not at all",
+          "ar": "غير راضٍ إطلاقًا"
+        },
+        "high_label": {
+          "en": "Very",
+          "ar": "راضٍ جدًا"
+        },
+        "required": true
+      },
+      {
+        "id": "aspects",
+        "type": "table",
+        "title": {
+          "en": "How much do you agree?",
+          "ar": "ما مدى موافقتك؟"
+        },
+        "rows": [
+          {
+            "id": "goals",
+            "label": {
+              "en": "I know what is expected of me",
+              "ar": "المطلوب مني واضح"
+            }
+          },
+          {
+            "id": "tools",
+            "label": {
+              "en": "I have the tools I need",
+              "ar": "لدي الأدوات اللازمة"
+            }
+          },
+          {
+            "id": "team",
+            "label": {
+              "en": "My team supports me",
+              "ar": "يدعمني فريقي"
+            }
+          },
+          {
+            "id": "load",
+            "label": {
+              "en": "My workload is right",
+              "ar": "حجم عملي مناسب"
+            }
+          }
+        ],
+        "columns": [
+          {
+            "id": "agree",
+            "label": {
+              "en": "Agree",
+              "ar": "أوافق"
+            }
+          },
+          {
+            "id": "partly",
+            "label": {
+              "en": "Partly",
+              "ar": "جزئيًا"
+            }
+          },
+          {
+            "id": "disagree",
+            "label": {
+              "en": "Disagree",
+              "ar": "لا أوافق"
+            }
+          }
+        ]
+      },
+      {
+        "id": "better",
+        "type": "ranking",
+        "title": {
+          "en": "What should get better first?",
+          "ar": "ما الذي يجب تحسينه أولًا؟"
+        },
+        "options": [
+          {
+            "id": "talks",
+            "label": {
+              "en": "Communication",
+              "ar": "التواصل"
+            }
+          },
+          {
+            "id": "hours",
+            "label": {
+              "en": "Working hours",
+              "ar": "ساعات العمل"
+            }
+          },
+          {
+            "id": "place",
+            "label": {
+              "en": "Workplace",
+              "ar": "مكان العمل"
+            }
+          },
+          {
+            "id": "learn",
+            "label": {
+              "en": "Training",
+              "ar": "التدريب"
+            }
+          }
+        ]
+      },
+      {
+        "id": "recommend",
+        "type": "scale",
+        "title": {
+          "en": "How likely are you to recommend us as a place to work?",
+          "ar": "ما احتمال أن توصي بالعمل لدينا؟"
+        },
+        "low": 0,
+        "high": 10,
+        "low_label": {
+          "en": "Not likely",
+          "ar": "غير محتمل"
+        },
+        "high_label": {
+          "en": "Very likely",
+          "ar": "محتمل جدًا"
+        }
+      },
+      {
+        "id": "reason",
+        "type": "long_text",
+        "title": {
+          "en": "What is the main reason for your number?",
+          "ar": "ما السبب الرئيسي لهذا الرقم؟"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "recommend",
+              "op": "answered",
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "open",
+        "type": "long_text",
+        "title": {
+          "en": "What else would you like to say?",
+          "ar": "هل هناك ما تود إضافته؟"
+        }
+      }
+    ]
+  }
+}

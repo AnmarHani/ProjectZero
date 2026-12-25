@@ -1,0 +1,126 @@
+# Local use only. Loaded on top of docker-compose.yml through COMPOSE_FILE in .env, so
+# `docker compose up -d` is enough. Only the proxy is published, and only on this machine.
+x-api-env: &api-env
+  DJANGO_SETTINGS_MODULE: projectzero.settings.production
+  WEB_URL: http://localhost:8080
+  TRUSTED_PROXIES: 127.0.0.1/32 172.16.0.0/12
+
+services:
+  web:
+    container_name: !reset null
+    environment:
+      WEB_ASSET_RATE_LIMIT: 200000
+    restart: unless-stopped
+    # Built on this machine, so a change shows without building the image again.
+    # The build replaces this folder: run `docker compose restart web` after it.
+    volumes:
+      - ./apps/web/build/client:/usr/share/caddy/html:ro
+  admin:
+    container_name: !reset null
+    environment:
+      ADMIN_ASSET_RATE_LIMIT: 200000
+    restart: unless-stopped
+    volumes:
+      - ./apps/admin/build/client:/usr/share/caddy/html/admin:ro
+  space:
+    container_name: !reset null
+    restart: unless-stopped
+  api:
+    container_name: !reset null
+    restart: unless-stopped
+    image: projectzero-api
+    command: ./bin/docker-entrypoint-api-projectzero.sh
+    environment:
+      <<: *api-env
+      GUNICORN_WORKERS: 1
+    depends_on:
+      - plane-mq
+  worker:
+    container_name: !reset null
+    # Plane starts one process per CPU core; two are plenty on a development machine
+    command: sh -c "python manage.py wait_for_db && python manage.py wait_for_migrations && exec celery -A plane worker -l info --concurrency=2"
+    restart: unless-stopped
+    image: projectzero-api
+    environment: *api-env
+    depends_on:
+      - plane-mq
+  # Opt in when running without the general workers. Does not drain unrelated mail or task queues.
+  meeting-worker:
+    profiles: ["meetings-only"]
+    image: projectzero-api
+    command: python manage.py pz_meeting_worker
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    environment: *api-env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+  # Opt in to local formula refresh when the general workers are stopped.
+  formula-worker:
+    profiles: ["formulas-only"]
+    image: projectzero-api
+    command: python manage.py pz_formula_worker --automations
+    env_file:
+      - ./apps/api/.env
+    environment: *api-env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+  # Process explicitly requested template batches without enabling unrelated queue handlers.
+  template-worker:
+    profiles: ["templates-only"]
+    image: projectzero-api
+    command: python manage.py pz_template_worker --schedules
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    environment: *api-env
+    depends_on:
+      - api
+      - plane-db
+      - plane-redis
+  beat-worker:
+    container_name: !reset null
+    restart: unless-stopped
+    image: projectzero-api
+    environment: *api-env
+    depends_on:
+      - plane-mq
+  migrator:
+    container_name: !reset null
+    image: projectzero-api
+    environment: *api-env
+  live:
+    container_name: !reset null
+    restart: unless-stopped
+    env_file:
+      - ./apps/live/.env
+    depends_on:
+      - api
+      - plane-redis
+  plane-db:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-redis:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-mq:
+    container_name: !reset null
+    restart: unless-stopped
+  plane-minio:
+    container_name: !reset null
+    restart: unless-stopped
+  proxy:
+    container_name: !reset null
+    # docker-compose.yml does not pass these, and the proxy cannot start without SITE_ADDRESS
+    environment:
+      SITE_ADDRESS: ":80"
+      TRUSTED_PROXIES: 127.0.0.1/32
+    restart: unless-stopped
+    volumes:
+      - ./apps/proxy/Caddyfile.projectzero:/etc/caddy/Caddyfile:ro
+    ports: !override
+      - "127.0.0.1:8080:80"

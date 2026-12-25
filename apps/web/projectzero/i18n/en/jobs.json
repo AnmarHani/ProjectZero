@@ -1,0 +1,60 @@
+{
+  "failed": "Failed jobs",
+  "failed_about": "What the server tried in the background and gave up. Emails are listed on the Email page.",
+  "newest": "The newest {shown} of {total}.",
+  "none": "Nothing has failed.",
+  "could_not_load": "The failed jobs could not be loaded",
+  "not_retried": "Nothing was started again",
+  "what": "What",
+  "when": "When",
+  "attempts": "Attempts",
+  "reason": "Reason",
+  "not_shown": "Not shown",
+  "private": "Not shown, because a reminder is private.",
+  "banner": {
+    "title": "Background work keeps failing",
+    "stopped_title": "Background work has stopped",
+    "stopped": "Jobs have been waiting since {time}, so emails, reminders and exports arrive late. Check that the service \"worker\" is running on the server.",
+    "failed": "{count, plural, one {One job has failed, on {time}.} other {# jobs have failed, the first on {time}.}}",
+    "tried_again": "The server still tries again by itself. A job it gives up is listed under Backups and jobs.",
+    "open": "Open Backups and jobs"
+  },
+  "backups": {
+    "title": "Backups",
+    "about": "The server saves the database and all files once a day.",
+    "could_not_load": "The status of the backups could not be loaded",
+    "last": "Last backup",
+    "last_about": "The time of the newest backup appears here.",
+    "none": "None yet",
+    "test": "Last restore test",
+    "test_about": "Shows whether a backup can be restored. Due before launch and then every three months.",
+    "not_tested": "Never tested",
+    "copy": "Copy off this server",
+    "copy_about": "Without it, the backups are lost together with the server.",
+    "copy_open": "It is not encrypted until PZ_BACKUP_KEY is set on the server.",
+    "copy_set": "Set up",
+    "copy_not_set": "Not set up",
+    "failed_badge": "Failed",
+    "failed": {
+      "title": "The last backup failed",
+      "do": "Look for the reason in the log of the backup service, then make a backup by hand."
+    },
+    "stale": {
+      "title": "The last backup is older than 26 hours",
+      "do": "Check that the backup service is running, then make a backup by hand."
+    },
+    "never": {
+      "title": "No backup has been made yet",
+      "do": "Check that the backup service is running, then make a backup by hand."
+    },
+    "no_target": {
+      "title": "No place off this server is set",
+      "do": "The backups are lost if this server is lost. Set a bucket or a network share for a copy."
+    },
+    "test_failed": {
+      "title": "The last restore test failed",
+      "do": "Make a new backup and run the test again. Until then, do not rely on the newest backup."
+    },
+    "guide": "Open the backup guide"
+  }
+}

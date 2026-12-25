@@ -1,0 +1,11 @@
+{
+  "already_taken": "{by} already has this request.",
+  "not_open": "This request is not open now. Reload the page to see where it stands.",
+  "not_yours": "Only the person who has this request can hand it back.",
+  "not_a_resolver": "This person does not resolve requests of this type. Choose someone from the list.",
+  "not_a_working_status": "By hand, the status can only change between Open, In progress, Waiting for requester and Resolved.",
+  "not_resolved": "This request is not waiting for your answer. Reload the page to see where it stands.",
+  "rating_closed": "The seven-day rating window has closed.",
+  "rating_unavailable": "You can rate this request once it’s resolved.",
+  "status_gone": "This status is not there any more. Load the page again."
+}

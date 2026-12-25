@@ -1,0 +1,67 @@
+(plane_proxy) {
+	# PROJECTZERO-PATCH(P21) begin
+	# The browser may load programs, styles, fonts, frames and data only from this address, so no page can report to anybody.
+	# No other page may show one of ours, where a click could be meant for something else.
+	# Pictures are the exception: people paste them from other websites into their texts.
+	# CONNECT_SRC adds an address, for example of a file storage outside this server.
+	# No script inside a page and none made from text, so nothing that somebody typed can run. The PDF library needs wasm.
+	header Content-Security-Policy "default-src 'self'; connect-src 'self' data: blob: {$CONNECT_SRC}; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src * data: blob:; media-src 'self' data: blob: {$CONNECT_SRC}; frame-src 'self' blob: {$CONNECT_SRC}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+	# The public pages are written by a server, with scripts inside.
+	header /spaces/* Content-Security-Policy "default-src 'self'; connect-src 'self' data: blob: {$CONNECT_SRC}; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src * data: blob:; media-src 'self' data: blob: {$CONNECT_SRC}; frame-src 'self' blob: {$CONNECT_SRC}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+	# PROJECTZERO-PATCH(P21) end
+
+	request_body {
+		max_size {$FILE_SIZE_LIMIT}
+	}
+
+  redir /spaces /spaces/ permanent
+	reverse_proxy /spaces/* space:3000
+
+	# PROJECTZERO-PATCH(A6) begin
+	redir /admin /admin/ permanent
+	reverse_proxy /admin/* admin:3000
+	redir /god-mode* /admin/
+	# PROJECTZERO-PATCH(A6) end
+	
+	reverse_proxy /live/* live:3000
+
+	reverse_proxy /api/* api:8000
+
+	reverse_proxy /auth/* api:8000
+
+	# PROJECTZERO-PATCH(P80) begin
+	# Where AI agents read how to sign in
+	reverse_proxy /.well-known/oauth-* api:8000
+	# PROJECTZERO-PATCH(P80) end
+
+	reverse_proxy /static/* api:8000
+
+	reverse_proxy /{$BUCKET_NAME}/* plane-minio:9000
+	reverse_proxy /{$BUCKET_NAME} plane-minio:9000
+
+	reverse_proxy /* web:3000
+}
+
+{
+	# PROJECTZERO-PATCH(P22) begin
+	# An address that is a secret stays out of the log: that of a webhook, of a new password, of an invitation.
+	log default {
+		format filter {
+			request>uri regexp "(automation/hooks/|reset-password/|token=|[?&]code=|[?&]state=)[^&?]+" "$1..."
+			request>headers>Referer delete
+		}
+	}
+	# PROJECTZERO-PATCH(P22) end
+	{$CERT_EMAIL}
+	acme_ca {$CERT_ACME_CA:https://acme-v02.api.letsencrypt.org/directory} 
+	{$CERT_ACME_DNS}
+	servers {
+		max_header_size 25MB
+		client_ip_headers X-Forwarded-For X-Real-IP
+		trusted_proxies static {$TRUSTED_PROXIES:0.0.0.0/0}
+	}
+}
+
+{$SITE_ADDRESS} {
+	import plane_proxy
+}

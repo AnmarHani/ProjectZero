@@ -1,0 +1,122 @@
+{
+  "order": 5,
+  "icon": "sun",
+  "name": {
+    "en": "Holiday poll",
+    "ar": "استطلاع الإجازات"
+  },
+  "about": {
+    "en": "Who is away when, before the plan is made",
+    "ar": "من في إجازة ومتى قبل وضع الخطة"
+  },
+  "settings": {
+    "who": "signed_in",
+    "once": true,
+    "change": true
+  },
+  "form": {
+    "title": {
+      "en": "Holiday wishes for next year",
+      "ar": "رغبات الإجازة للسنة القادمة"
+    },
+    "description": {
+      "en": "These are wishes. The plan follows when everyone has answered.",
+      "ar": "هذه رغبات فقط، وتُوضع الخطة بعد وصول كل الإجابات."
+    },
+    "end": {
+      "text": {
+        "en": "Thank you. You can change your wishes until the poll closes.",
+        "ar": "شكرًا. يمكنك تعديل رغباتك حتى إغلاق الاستطلاع."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "season",
+        "type": "ranking",
+        "title": {
+          "en": "When do you like to be away most?",
+          "ar": "ما أفضل وقت لإجازتك؟"
+        },
+        "help": {
+          "en": "Put the best time first.",
+          "ar": "الأفضل أولًا."
+        },
+        "options": [
+          {
+            "id": "spring",
+            "label": {
+              "en": "Spring",
+              "ar": "الربيع"
+            }
+          },
+          {
+            "id": "summer",
+            "label": {
+              "en": "Summer",
+              "ar": "الصيف"
+            }
+          },
+          {
+            "id": "autumn",
+            "label": {
+              "en": "Autumn",
+              "ar": "الخريف"
+            }
+          },
+          {
+            "id": "winter",
+            "label": {
+              "en": "Winter",
+              "ar": "الشتاء"
+            }
+          }
+        ],
+        "required": true
+      },
+      {
+        "id": "first",
+        "type": "date",
+        "title": {
+          "en": "First day of your longest holiday",
+          "ar": "أول يوم من أطول إجازة لك"
+        }
+      },
+      {
+        "id": "weeks",
+        "type": "number",
+        "title": {
+          "en": "How many weeks in a row?",
+          "ar": "كم أسبوعًا متتاليًا؟"
+        },
+        "whole": true,
+        "low": 1,
+        "high": 6
+      },
+      {
+        "id": "school",
+        "type": "yes_no",
+        "title": {
+          "en": "Do you depend on school holidays?",
+          "ar": "هل ترتبط إجازتك بالعطل المدرسية؟"
+        }
+      },
+      {
+        "id": "substitute",
+        "type": "person",
+        "title": {
+          "en": "Who can stand in for you?",
+          "ar": "من يمكنه أن ينوب عنك؟"
+        }
+      },
+      {
+        "id": "notes",
+        "type": "long_text",
+        "title": {
+          "en": "Anything else we should know?",
+          "ar": "هل هناك ما ينبغي أن نعرفه؟"
+        }
+      }
+    ]
+  }
+}

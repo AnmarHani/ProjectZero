@@ -1,0 +1,15 @@
+{
+  "project": "Example project",
+  "project_about": "Moving to the new office, as a small project to try things with. Remove it in the setup guide when you no longer need it.",
+  "request": "Example: a first request",
+  "answer": "This is only an example.",
+  "dashboard": "Example: the office move",
+  "task.choose": "Choose the new office",
+  "task.plan": "Draw the floor plan",
+  "task.furniture": "Order desks and chairs",
+  "task.network": "Set up the network",
+  "task.signs": "Order the signs for the doors",
+  "task.tell": "Tell customers the new address",
+  "task.move": "Move the furniture",
+  "task.party": "Plan a small opening party"
+}

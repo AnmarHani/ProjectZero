@@ -1,0 +1,23 @@
+{
+  "title": "The organization, counts only",
+  "numbers_only": "You see numbers, not content.",
+  "project": "Project",
+  "managers": "Managers",
+  "tasks": "Tasks",
+  "empty": "There are no projects yet.",
+  "could_not_load": "The counts could not be loaded",
+  "requests": {
+    "title": "Requests in your departments",
+    "department": "Department",
+    "type": "Request type",
+    "waiting": "Waiting",
+    "open": "Open",
+    "in_progress": "In progress",
+    "resolved": "Resolved",
+    "older": "Older than 7 days",
+    "late": "Late",
+    "longest": "Waiting longest",
+    "since": "since {since}",
+    "empty": "No requests yet."
+  }
+}

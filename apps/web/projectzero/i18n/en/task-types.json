@@ -1,0 +1,32 @@
+{
+  "label": "Type",
+  "default": "Task",
+  "create": "New type",
+  "submit": "Create type",
+  "edit": "Edit type",
+  "manage": "Manage types",
+  "edit_named": "Edit {name}",
+  "en": "English name",
+  "ar": "Arabic name",
+  "milestone": "Milestone",
+  "new_hint": "Enter a name in either language. Everyone in this project can use this type.",
+  "edit_hint": "Changes apply to all work items of this type in the project.",
+  "required": "Enter a name in English or Arabic.",
+  "taken": "That name is already in use. Choose another name.",
+  "not_saved": "The type could not be saved. Try again.",
+  "not_loaded": "Could not load the types. Try again.",
+  "not_assigned": "The work item was created. Open it to set the type.",
+  "open": "Open work item",
+  "color": "Color",
+  "page": {
+    "title": "Work item types",
+    "about": "A type says what kind of work an item is, such as a bug or a review. Everyone in this project can use these types.",
+    "default_about": "For every work item without another type",
+    "switch": "Offer the type {name}",
+    "off": "Switched off. Work items that have it keep it.",
+    "more": "More actions for {name}",
+    "empty": "There are no types of your own yet",
+    "empty_about": "Every work item is a task until you add a type, such as Bug or Review.",
+    "could_not_load": "The types could not be loaded"
+  }
+}

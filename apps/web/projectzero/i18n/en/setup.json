@@ -1,0 +1,207 @@
+{
+  "back": "Back",
+  "skip": "Skip",
+  "step_of": "Step {step} of {all}",
+  "first": {
+    "title": "Set up this server",
+    "could_not_load": "The server did not answer. It may still be starting.",
+    "done": "This server is set up. Sign in to start.",
+    "terminal": "The log of the server shows the address of this page and below it the setup code",
+    "app": "How the app will greet you, with the names you type",
+    "hello": "Hello, {name}",
+    "organization_example": "Cedar Office",
+    "finish": "Create the organization",
+    "locked": "{minutes, plural, one {Too many wrong codes. Try again in 1 minute, or make a new code on the server.} other {Too many wrong codes. Try again in # minutes, or make a new code on the server.}}",
+    "wrong_code": "This is not the setup code. A restart of the server prints a new one, and the old one ends.",
+    "has_account": "This address has an account on this server already. Use another one.",
+    "no_answer": "The server did not answer. Nothing was saved.",
+    "too_fast": "That did not work. Wait a minute, then try again.",
+    "needed": {
+      "code": "The code has twelve letters and digits.",
+      "organization": "Enter the name of the organization.",
+      "first_name": "Enter your first name.",
+      "email": "Enter an email address, for example name@example.com.",
+      "password": "Choose a stronger password: at least 8 characters with a capital letter, a digit and a special character.",
+      "timezone": "Choose a time zone from the list."
+    },
+    "code": {
+      "title": "Welcome to {product}",
+      "about": "This server is new and belongs to nobody yet. Its log shows a setup code. With it, only somebody who runs the server can take it over.",
+      "label": "Setup code",
+      "hint": "No code in the log? Run python manage.py pz_setup_code in the api container."
+    },
+    "names": {
+      "title": "Who is it for?",
+      "about": "Both names can change later.",
+      "organization": "Name of the organization",
+      "first_name": "Your first name",
+      "last_name": "Your last name"
+    },
+    "account": {
+      "title": "Your account",
+      "about": "You become the Owner: the person who decides who else may manage everything.",
+      "email": "Work email",
+      "timezone": "Time zone"
+    }
+  },
+  "add": "Add",
+  "could_not_load": "This step could not be loaded",
+  "guide": {
+    "title": "Setup guide",
+    "could_not_load": "The setup guide could not be loaded",
+    "done_of": "{done} of {all} done",
+    "steps": "Steps",
+    "close": "Close the guide and go to Your work",
+    "next": "Next: {step}",
+    "go_on": "Continue",
+    "state": {
+      "done": "{step}, done",
+      "skipped": "{step}, skipped",
+      "open": "{step}, not done yet"
+    }
+  },
+  "steps": {
+    "look": {
+      "short": "Name and logo",
+      "title": "What does it look like?",
+      "about": "The name and logo appear on every page, in emails and in the browser tab. The picture shows how.",
+      "logo": "Logo",
+      "colours": "Colors to start with"
+    },
+    "language": {
+      "short": "Language",
+      "title": "When and in which language do you work?",
+      "about": "New people start with these. Each person can change the language and time zone for themselves.",
+      "new_people": "Language for new people"
+    },
+    "people": {
+      "short": "People",
+      "title": "Who works with you?",
+      "about": "Each person gets an invitation with a link to join. Without an email server, you copy the links here and send them yourself.",
+      "emails_about": "One per line, or separated by commas. A copied column from a spreadsheet works too.",
+      "admins": "Who may manage the organization?",
+      "admins_about": "Press a name to invite that person as an Admin. Admins can change settings and invite people.",
+      "file": "Use a file instead",
+      "picture": "{count, plural, one {Your organization with # person} other {Your organization with # people}}"
+    },
+    "departments": {
+      "short": "Departments",
+      "title": "Who answers requests?",
+      "about": "A department receives requests from everybody else, such as a new laptop or a day off. Choose the ones you have.",
+      "ready": "Departments",
+      "there": "Already added",
+      "own": "Another department",
+      "with_types": "Add ready request types",
+      "with_types_about": "Each has a short form that you can change later. Without them, a department starts empty.",
+      "manager_about": "Manages the new departments. Each can get its own manager later.",
+      "add_all": "{count, plural, one {Add # department} other {Add # departments}}",
+      "nothing": "The departments you choose appear here.",
+      "picture": "{count, plural, =0 {Your organization without departments} one {Your organization with # department} other {Your organization with # departments}}"
+    },
+    "teams": {
+      "short": "Teams",
+      "title": "Who works together?",
+      "about": "A team is a group of people you can share docs, dashboards and projects with in one go.",
+      "for_each_about": "Teams often follow the departments. This makes one for each.",
+      "for_each": "{count, plural, one {Create a team for # department} other {Create a team for each of # departments}}",
+      "name": "Name of a team",
+      "example": "For example: Front desk",
+      "people": "People",
+      "drag": "Drag people into a team. Or press a person, then the team.",
+      "choose_team": "Now press the team for {name}.",
+      "nothing": "The teams you add appear here.",
+      "empty": "Nobody yet"
+    },
+    "sign_in": {
+      "short": "Sign-in",
+      "title": "How do people sign in?",
+      "about": "Everybody can have a password. If your organization uses Google, one press is enough.",
+      "password": "With a password",
+      "password_about": "Works now. Nothing to set up.",
+      "google": "With Google too",
+      "google_about": "Needs two values from the Google Cloud console. The form below says which.",
+      "picture": "A key opens the app"
+    },
+    "email": {
+      "short": "Email",
+      "title": "How does the app send email?",
+      "about": "Invitations, reminders and forgotten passwords go out through your own email server.",
+      "support": "Email for questions",
+      "support_about": "Messages from “Contact support” go to this address.",
+      "which": "Your email comes from",
+      "notices": "Choose which notices go by email",
+      "picture": "An email leaves the app and arrives",
+      "other": "Another server"
+    },
+    "ai": {
+      "short": "AI",
+      "title": "Is there an AI server?",
+      "about": "It writes drafts, sums up requests and answers questions about the app. Everything else works without it.",
+      "connect": "Connect an AI server",
+      "test": "Test",
+      "works": "The AI server answered.",
+      "sent": "What is sent to it",
+      "sent_asked": "Nothing until somebody presses an AI button or asks the assistant.",
+      "sent_only": "Then only that text, and what the person is allowed to open.",
+      "sent_own": "It goes to the address you enter here and nowhere else.",
+      "picture": "A question gets an answer"
+    },
+    "example": {
+      "short": "Example",
+      "title": "Do you want an example to try?",
+      "about": "It shows how the parts fit together. Only you see it, and it goes away with one press.",
+      "there": "The example is ready. It is marked as an example, and only you see it.",
+      "add": "Add the example",
+      "with": "Add an example",
+      "with_about": "A project with eight tasks, a dashboard, and a request if a department has a request type.",
+      "empty": "Start empty",
+      "empty_about": "You can come back to this step for as long as you like.",
+      "project": "Open the example project",
+      "dashboard": "Open the example dashboard",
+      "request": "Open the example request",
+      "remove": "Remove the example",
+      "remove_title": "Remove the example?",
+      "remove_about": "The project, the dashboard and the request are deleted, with everything that was added to them since. This cannot be undone.",
+      "not_removed": "The example was not removed",
+      "picture": "Tasks move across a board"
+    },
+    "way_back": {
+      "short": "Way back in",
+      "title": "What if nobody can sign in?",
+      "about": "One account opens the admin console even when email or Google sign-in is broken. Make it now and keep it in a safe place.",
+      "there": "The emergency account exists already. A new one can be made on the server.",
+      "email": "Email of the emergency account",
+      "email_about": "An address that no person uses here. Nothing is sent to it.",
+      "make": "Create the account",
+      "once": "This is shown only now. Print it or save it before you go on.",
+      "print": "Print",
+      "save": "Save as a file",
+      "kept": "I have put it in a safe place",
+      "sheet": "Way back in",
+      "console": "Admin console",
+      "password": "Password",
+      "key": "Key for the authenticator app",
+      "scan": "Scan it with an authenticator app, or type the key.",
+      "qr": "Code to scan with an authenticator app",
+      "codes": "Codes for one use each, if the phone is lost",
+      "picture": "A key that is kept apart"
+    }
+  },
+  "end": {
+    "title": "{product} is ready",
+    "about": "What would you like to do first?",
+    "later": "Still open. You can come back at any time:",
+    "project": {
+      "title": "Create a project",
+      "about": "A place for tasks, with the people who work on them."
+    },
+    "help": {
+      "title": "Look around the help",
+      "about": "Short articles with pictures, also for admins."
+    },
+    "home": {
+      "title": "Go to your work",
+      "about": "What waits for you, and everything assigned to you."
+    }
+  }
+}

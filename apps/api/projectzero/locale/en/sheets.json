@@ -1,0 +1,9 @@
+{
+  "too_large": "The file is larger than {limit} MB. Split it into smaller files.",
+  "too_large_unpacked": "The file holds too much to be read here. Copy the sheet you need into a new file.",
+  "too_many_rows": "The table has more than {limit} rows. Split it into smaller files.",
+  "too_many_columns": "The table has more than {limit} columns. Take out the ones you do not need.",
+  "old_excel": "This file comes from an old version of Excel or has a password. Save it as .xlsx without a password and choose it again.",
+  "unreadable": "This file could not be read as a table. It must be a CSV or an Excel (.xlsx) file.",
+  "empty": "There is no table in this file."
+}

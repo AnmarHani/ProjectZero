@@ -1,0 +1,23 @@
+{
+  "token_refused": "Calendly refused the token. Check that it was copied whole and has not been revoked.",
+  "scope_missing": "The token lacks a scope: {scopes}. Create a new token that has it.",
+  "scope_missing_unnamed": "The token lacks a scope that is needed. Create a new token with the scopes {scopes}.",
+  "not_org_admin": "This token cannot read the whole organization. Use the token of an owner or admin of your Calendly organization.",
+  "unreachable": "Calendly could not be reached from this server. Check that the server may open api.calendly.com.",
+  "no_answer": "Calendly did not give a usable answer. Try again in a few minutes.",
+  "other_organization": "This token belongs to another Calendly organization. Disconnect first, then connect the new one.",
+  "not_connected": "Calendly is not connected.",
+  "unreadable": "The saved token can no longer be read. Enter it again.",
+  "test_passed": "It works. Calendly answered as {name}, and the token can read the event types and meetings of the whole organization.",
+  "unknown_event_type": "Calendly has no such event type. Read the list again.",
+  "linked_title": "Calendly meetings now arrive in {project}.",
+  "linked_text": "{admin} linked the event type \"{type}\". Each booking becomes a Meeting in this project, with the names and email addresses of the people who booked.",
+  "unlinked_title": "Calendly meetings no longer arrive in {project}.",
+  "unlinked_text": "{admin} removed the link of the event type \"{type}\". Meetings already here stay and can be changed here.",
+  "too_soon": "Calendly was read less than a minute ago.",
+  "refused_title": "Calendly refused the token.",
+  "refused_text": "Booked meetings no longer arrive. Enter a new token in the settings, under Connected apps.",
+  "failing_title": "Calendly has not answered for an hour.",
+  "failing_text": "Meetings are not updated until it answers again. The reason is in the settings, under Connected apps.",
+  "already_connected": "This Calendly account is connected to another person. Use a token from your own Calendly account."
+}

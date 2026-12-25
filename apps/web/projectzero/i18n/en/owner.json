@@ -1,0 +1,17 @@
+{
+  "owner": "Owner",
+  "locked": "Owner · locked",
+  "about": "Only the owner can add or remove organization admins. Ownership can only be transferred to an active person.",
+  "transfer": "Transfer ownership",
+  "new_owner": "New owner",
+  "choose": "Choose a person",
+  "reason": "Reason for the transfer (optional)",
+  "impact": "The new owner will manage admins and can transfer ownership again. You’ll become an Admin and keep your other organization settings access.",
+  "privacy": "Ownership alone doesn’t grant access to private requests or project work.",
+  "confirm": "I confirm that {person} will replace me as owner.",
+  "sent": "{person} is now the owner. You’re an Admin.",
+  "empty": "There’s no other active person to transfer ownership to.",
+  "loading": "Loading active members…",
+  "failed": "Couldn’t load the active members.",
+  "uncertain": "The server didn’t confirm the transfer. Check who owns the organization before trying again."
+}

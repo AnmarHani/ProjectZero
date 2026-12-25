@@ -1,0 +1,18 @@
+{
+  "not_editable": "This request was sent or cancelled, so its answers stay as they are.",
+  "type_closed": "This request type is no longer open. Your answers are saved as a draft.",
+  "type_gone": "This request type is no longer open.",
+  "not_closed": "A request can be asked for again once it is closed.",
+  "not_for_them": "You can choose whom a request is for only before you send it, and only for types that you may send for others.",
+  "requester_left": "The person this request is for has left. Choose somebody else.",
+  "already_submitted": "This request was already sent.",
+  "cannot_cancel": "Only the person who sent a request can cancel it, and only until it is resolved.",
+  "yes": "Yes",
+  "no": "No",
+  "nobody_agrees": "Another person who manages this department must agree, and there is nobody else.",
+  "deletion_asked": "Somebody has already asked to delete this request. A manager of its department decides.",
+  "deletion_not_asked": "Nobody asks to delete this request any more.",
+  "share_reason": "The org admins will read this request. Say why. The reason is kept in its history and the audit log.",
+  "purge_not_asked": "Nobody asks to delete closed requests of this department any more.",
+  "purge_asked": "Somebody has already asked to delete closed requests of this department. Another manager or an org admin decides."
+}

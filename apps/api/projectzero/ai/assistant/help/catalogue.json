@@ -1,0 +1,664 @@
+{
+  "groups": [
+    {
+      "key": "start",
+      "articles": {
+        "take-the-tour": {
+          "picture": "search",
+          "related": ["your-work", "send-a-request", "inbox"]
+        },
+        "your-work": {
+          "picture": "board",
+          "places": ["profile/*"],
+          "related": ["personal-tasks", "inbox", "take-team-work"]
+        },
+        "inbox": {
+          "picture": "mail",
+          "places": ["notifications"],
+          "related": ["notices", "comments-and-mentions"]
+        },
+        "search-and-command-menu": {
+          "clip": "search-and-command-menu",
+          "picture": "search",
+          "related": ["keyboard-shortcuts", "views-and-filters"]
+        },
+        "contact-support": {
+          "picture": "answer",
+          "related": ["what-the-assistant-does"]
+        }
+      }
+    },
+    {
+      "key": "work",
+      "articles": {
+        "create-a-work-item": {
+          "clip": "create-a-work-item",
+          "picture": "board",
+          "places": ["projects/*/issues", "browse"],
+          "related": ["assign-someone", "set-dates", "sub-work-items"]
+        },
+        "assign-someone": {
+          "picture": "people",
+          "places": ["projects/*/issues", "browse"],
+          "related": ["take-team-work", "create-a-work-item"]
+        },
+        "set-dates": {
+          "picture": "month",
+          "places": ["projects/*/issues", "browse"],
+          "related": ["timeline", "create-a-work-item"]
+        },
+        "change-status": {
+          "picture": "board",
+          "places": ["projects/*/issues", "browse"],
+          "related": ["blocked-status", "manage-status-sets"]
+        },
+        "blocked-status": {
+          "picture": "board",
+          "related": ["change-status", "comments-and-mentions"]
+        },
+        "comments-and-mentions": {
+          "picture": "answer",
+          "places": ["browse"],
+          "related": ["inbox", "assign-someone"]
+        },
+        "sub-work-items": {
+          "picture": "board",
+          "places": ["browse"],
+          "related": ["create-a-work-item", "timeline"]
+        },
+        "timeline": {
+          "clip": "timeline",
+          "picture": "month",
+          "places": ["projects/*/issues"],
+          "related": ["set-dates", "sub-work-items"]
+        },
+        "labels": {
+          "picture": "settings",
+          "related": ["views-and-filters", "work-item-types"]
+        },
+        "views-and-filters": {
+          "picture": "search",
+          "places": ["projects/*/issues", "projects/*/views", "workspace-views"],
+          "related": ["labels", "export-work-items"]
+        },
+        "cycles": {
+          "picture": "month",
+          "places": ["projects/*/cycles"],
+          "related": ["modules", "set-dates"]
+        },
+        "modules": {
+          "picture": "board",
+          "places": ["projects/*/modules"],
+          "related": ["cycles", "sub-work-items"]
+        },
+        "create-a-place": {
+          "picture": "board",
+          "places": ["projects"],
+          "related": ["give-a-role", "templates", "move-a-place"]
+        },
+        "clients": {
+          "picture": "people",
+          "places": ["clients", "clients/*"],
+          "related": ["create-a-place", "pdf-reports", "budgets"]
+        },
+        "pdf-reports": {
+          "picture": "doc",
+          "places": ["projects/*/reports", "projects/*/reports/new"],
+          "related": ["projects-overview", "clients", "build-a-dashboard"]
+        },
+        "projects-overview": {
+          "picture": "charts",
+          "places": ["projects/overview"],
+          "related": ["pdf-reports", "budgets", "build-a-dashboard"]
+        },
+        "give-a-role": {
+          "picture": "key",
+          "related": ["create-a-place", "roles", "who-can-read-a-request"]
+        },
+        "templates": {
+          "picture": "copies",
+          "places": ["templates"],
+          "related": ["create-a-place", "repeating-work"]
+        },
+        "custom-fields": {
+          "picture": "settings",
+          "places": ["settings/projects"],
+          "related": ["work-item-types", "views-and-filters"]
+        },
+        "work-item-types": {
+          "picture": "settings",
+          "places": ["settings/projects"],
+          "related": ["custom-fields", "manage-status-sets"]
+        },
+        "manage-status-sets": {
+          "picture": "settings",
+          "places": ["settings/statuses", "settings/projects"],
+          "related": ["change-status", "blocked-status"]
+        },
+        "budgets": {
+          "picture": "charts",
+          "places": ["settings/projects"],
+          "related": ["custom-fields", "time-tracking"]
+        },
+        "time-estimates": {
+          "picture": "month",
+          "places": ["projects/*/issues", "browse"],
+          "related": ["time-tracking", "workload"]
+        },
+        "workload": {
+          "picture": "people",
+          "places": ["analytics", "projects/*/issues"],
+          "related": ["time-estimates", "timeline"]
+        },
+        "take-team-work": {
+          "picture": "people",
+          "places": ["profile/*/my-teams"],
+          "related": ["your-work", "assign-someone"]
+        },
+        "drafts": {
+          "picture": "doc",
+          "places": ["profile/*/drafts", "drafts"],
+          "related": ["create-a-work-item", "request-drafts"]
+        },
+        "personal-tasks": {
+          "picture": "month",
+          "places": ["profile/*/personal-tasks"],
+          "related": ["reminders-and-repeating-tasks", "move-a-personal-task-into-a-project"]
+        },
+        "reminders-and-repeating-tasks": {
+          "picture": "rule",
+          "places": ["profile/*/personal-tasks"],
+          "related": ["personal-tasks", "repeating-work"]
+        },
+        "move-a-personal-task-into-a-project": {
+          "picture": "route",
+          "related": ["personal-tasks", "create-a-work-item"]
+        },
+        "why-an-item-cannot-change-project": {
+          "picture": "route",
+          "related": ["create-a-work-item", "sub-work-items"]
+        },
+        "import-work-items": {
+          "picture": "copies",
+          "places": ["projects/*/issues"],
+          "related": ["export-work-items", "create-a-work-item"]
+        },
+        "export-work-items": {
+          "picture": "copies",
+          "places": ["settings/exports"],
+          "related": ["views-and-filters", "import-work-items"]
+        }
+      }
+    },
+    {
+      "key": "requests",
+      "articles": {
+        "send-a-request": {
+          "clip": "send-a-request",
+          "picture": "route",
+          "places": ["profile/*/requests"],
+          "related": ["where-is-my-request", "request-drafts", "add-a-file-to-a-request"]
+        },
+        "send-for-somebody-else": {
+          "picture": "people",
+          "related": ["send-a-request", "who-can-read-a-request"]
+        },
+        "where-is-my-request": {
+          "picture": "route",
+          "places": ["profile/*/requests"],
+          "related": ["cancel-a-request", "changes-were-asked-for"]
+        },
+        "changes-were-asked-for": {
+          "picture": "route",
+          "related": ["where-is-my-request", "approve-a-request"]
+        },
+        "request-drafts": {
+          "picture": "doc",
+          "places": ["profile/*/drafts"],
+          "related": ["send-a-request"]
+        },
+        "add-a-file-to-a-request": {
+          "picture": "doc",
+          "related": ["send-a-request", "who-can-read-a-request"]
+        },
+        "cancel-a-request": {
+          "picture": "route",
+          "related": ["where-is-my-request"]
+        },
+        "confirm-or-reopen": {
+          "picture": "answer",
+          "related": ["where-is-my-request", "resolve-a-request"]
+        },
+        "who-can-read-a-request": {
+          "picture": "key",
+          "related": ["private-notes", "send-a-request"]
+        },
+        "approve-a-request": {
+          "clip": "approve-a-request",
+          "picture": "route",
+          "places": ["profile/*/approvals"],
+          "related": ["set-approval-handover", "changes-were-asked-for"]
+        },
+        "leave-and-stand-in": {
+          "picture": "people",
+          "related": ["approve-a-request", "set-approval-handover"]
+        },
+        "resolve-a-request": {
+          "picture": "route",
+          "places": ["profile/*/to-resolve", "departments"],
+          "related": ["private-notes", "confirm-or-reopen"]
+        },
+        "link-tasks-to-a-request": {
+          "picture": "route",
+          "related": ["resolve-a-request", "who-can-read-a-request"]
+        },
+        "see-how-long-requests-wait": {
+          "picture": "board",
+          "places": ["analytics/*"],
+          "related": ["resolve-a-request", "read-a-dashboard"]
+        },
+        "private-notes": {
+          "picture": "answer",
+          "related": ["resolve-a-request", "who-can-read-a-request"]
+        }
+      }
+    },
+    {
+      "key": "forms",
+      "articles": {
+        "make-a-form": {
+          "picture": "form",
+          "places": ["forms"],
+          "related": ["share-a-form", "read-form-answers", "import-a-form"]
+        },
+        "import-a-form": {
+          "picture": "form",
+          "places": ["forms"],
+          "related": ["make-a-form", "read-form-answers"]
+        },
+        "share-a-form": {
+          "picture": "form",
+          "places": ["forms"],
+          "related": ["anonymous-forms", "read-form-answers"]
+        },
+        "read-form-answers": {
+          "picture": "charts",
+          "places": ["forms"],
+          "related": ["make-a-form", "anonymous-forms"]
+        },
+        "anonymous-forms": {
+          "picture": "key",
+          "places": ["forms"],
+          "related": ["share-a-form"]
+        }
+      }
+    },
+    {
+      "key": "docs",
+      "articles": {
+        "pages": {
+          "picture": "doc",
+          "places": ["docs", "projects/*/pages"],
+          "related": ["stickies", "writing-help"]
+        },
+        "stickies": {
+          "clip": "stickies",
+          "picture": "doc",
+          "places": ["stickies"],
+          "related": ["pin-a-sticky", "personal-tasks"]
+        },
+        "pin-a-sticky": {
+          "picture": "doc",
+          "related": ["stickies"]
+        },
+        "quick-links": {
+          "picture": "search",
+          "related": ["your-work"]
+        }
+      }
+    },
+    {
+      "key": "dashboards",
+      "articles": {
+        "build-a-dashboard": {
+          "clip": "build-a-dashboard",
+          "picture": "charts",
+          "places": ["dashboards"],
+          "related": ["read-a-dashboard", "views-and-filters"]
+        },
+        "read-a-dashboard": {
+          "picture": "charts",
+          "places": ["dashboards"],
+          "related": ["build-a-dashboard", "export-work-items"]
+        }
+      }
+    },
+    {
+      "key": "automations",
+      "articles": {
+        "automations": {
+          "clip": "automations",
+          "picture": "rule",
+          "places": ["automations", "automations/*"],
+          "related": ["edit-an-automation", "see-what-an-automation-did", "connect-another-service", "repeating-work"]
+        },
+        "edit-an-automation": {
+          "clip": "edit-an-automation",
+          "picture": "rule",
+          "places": ["automations/*"],
+          "related": ["automations", "see-what-an-automation-did"]
+        },
+        "send-requests-automatically": {
+          "clip": "send-requests-automatically",
+          "picture": "rule",
+          "places": ["automations/*"],
+          "related": ["automations", "who-an-automation-writes-as", "send-a-request"]
+        },
+        "who-an-automation-writes-as": {
+          "picture": "rule",
+          "places": ["automations/*"],
+          "related": ["automations", "see-what-an-automation-did"]
+        },
+        "call-a-web-address": {
+          "clip": "call-a-web-address",
+          "picture": "rule",
+          "places": ["automations/*"],
+          "related": ["connect-another-service", "what-automations-may-do"]
+        },
+        "see-what-an-automation-did": {
+          "picture": "charts",
+          "places": ["automations"],
+          "related": ["automations", "approve-a-request"]
+        },
+        "connect-another-service": {
+          "picture": "rule",
+          "places": ["automations/connections"],
+          "related": ["call-a-web-address", "automations", "connected-apps"]
+        },
+        "repeating-work": {
+          "picture": "rule",
+          "places": ["automations/repeating"],
+          "related": ["automations", "templates"]
+        }
+      }
+    },
+    {
+      "key": "time",
+      "articles": {
+        "meetings": {
+          "picture": "month",
+          "places": ["meetings"],
+          "related": ["connected-apps", "set-dates"]
+        },
+        "time-tracking": {
+          "picture": "charts",
+          "places": ["profile/*/time"],
+          "related": ["set-dates", "budgets"]
+        }
+      }
+    },
+    {
+      "key": "assistant",
+      "articles": {
+        "what-the-assistant-does": {
+          "picture": "answer",
+          "related": ["what-the-assistant-does-not-do", "writing-help"]
+        },
+        "writing-help": {
+          "picture": "doc",
+          "related": ["pages", "what-is-sent-to-the-ai-server"]
+        },
+        "speak-instead-of-typing": {
+          "picture": "answer",
+          "places": [],
+          "related": ["what-the-assistant-does", "what-is-sent-to-the-ai-server"]
+        },
+        "what-the-assistant-does-not-do": {
+          "picture": "answer",
+          "related": ["what-the-assistant-does"]
+        },
+        "what-is-sent-to-the-ai-server": {
+          "picture": "key",
+          "related": ["what-the-assistant-does", "ai-server"]
+        }
+      }
+    },
+    {
+      "key": "account",
+      "articles": {
+        "language": {
+          "picture": "settings",
+          "related": ["theme"]
+        },
+        "theme": {
+          "picture": "settings",
+          "related": ["language"]
+        },
+        "notices": {
+          "picture": "mail",
+          "related": ["inbox"]
+        },
+        "keyboard-shortcuts": {
+          "picture": "search",
+          "related": ["search-and-command-menu"]
+        },
+        "ask-to-join-a-team": {
+          "picture": "people",
+          "places": ["teams"],
+          "related": ["take-team-work"]
+        },
+        "review-team-join-requests": {
+          "picture": "people",
+          "places": ["teams"],
+          "related": ["invite-link-for-a-team"]
+        },
+        "invite-link-for-a-team": {
+          "picture": "people",
+          "places": ["teams"],
+          "related": ["review-team-join-requests"]
+        },
+        "connected-apps": {
+          "picture": "route",
+          "places": ["settings/connected-apps"],
+          "related": ["meetings"]
+        },
+        "access-tokens": {
+          "clip": "make-an-access-token",
+          "picture": "key",
+          "related": ["connect-an-ai-agent", "write-a-program", "service-accounts"]
+        },
+        "connect-an-ai-agent": {
+          "picture": "answer",
+          "related": ["access-tokens", "write-a-program"]
+        },
+        "write-a-program": {
+          "picture": "route",
+          "places": ["settings/api-reference"],
+          "related": ["access-tokens", "connect-an-ai-agent"]
+        }
+      }
+    },
+    {
+      "key": "setting_up",
+      "admins": true,
+      "articles": {
+        "setup-guide": {
+          "picture": "settings",
+          "places": ["setup"],
+          "related": ["name-and-logo", "invite-people", "email-server"]
+        },
+        "name-and-logo": {
+          "picture": "settings",
+          "places": ["settings"],
+          "related": ["setup-guide", "contact-support"]
+        }
+      }
+    },
+    {
+      "key": "people",
+      "admins": true,
+      "articles": {
+        "invite-people": {
+          "picture": "people",
+          "places": ["settings/members"],
+          "related": ["give-a-role", "create-a-team"]
+        },
+        "change-a-manager": {
+          "picture": "people",
+          "places": ["settings/members"],
+          "related": ["approve-a-request"]
+        },
+        "deactivate-a-person": {
+          "picture": "people",
+          "places": ["settings/members"],
+          "related": ["audit-log"]
+        },
+        "create-a-team": {
+          "picture": "people",
+          "places": ["settings/departments"],
+          "related": ["invite-link-for-a-team", "give-a-role"]
+        },
+        "roles": {
+          "picture": "key",
+          "places": ["settings/roles"],
+          "related": ["give-a-role", "audit-log"]
+        }
+      }
+    },
+    {
+      "key": "departments",
+      "admins": true,
+      "articles": {
+        "create-a-department": {
+          "picture": "people",
+          "places": ["settings/departments"],
+          "related": ["create-a-request-type", "departments-and-teams"]
+        },
+        "departments-and-teams": {
+          "picture": "people",
+          "places": ["settings/departments"],
+          "related": ["create-a-team", "create-a-department"]
+        },
+        "create-a-request-type": {
+          "clip": "create-a-request-type",
+          "picture": "route",
+          "places": ["departments/*/request-types", "settings/departments"],
+          "related": ["ask-only-when-it-matters", "set-approval-handover", "send-a-request"]
+        },
+        "copy-a-request-type": {
+          "picture": "doc",
+          "places": ["departments/*/request-types"],
+          "related": ["create-a-request-type"]
+        },
+        "ask-only-when-it-matters": {
+          "picture": "route",
+          "places": ["departments/*/request-types"],
+          "related": ["create-a-request-type", "set-approval-handover"]
+        },
+        "set-approval-handover": {
+          "picture": "route",
+          "places": ["departments/*/request-types"],
+          "related": ["create-a-request-type", "approve-a-request"]
+        },
+        "name-request-statuses": {
+          "picture": "route",
+          "places": ["settings/departments"],
+          "related": ["create-a-request-type", "manage-status-sets"]
+        },
+        "delete-closed-requests": {
+          "picture": "key",
+          "places": ["settings/departments"],
+          "related": ["delete-a-request-for-good", "audit-log"]
+        },
+        "move-a-place": {
+          "picture": "board",
+          "related": ["create-a-place"]
+        }
+      }
+    },
+    {
+      "key": "mail",
+      "admins": true,
+      "articles": {
+        "email-server": {
+          "picture": "mail",
+          "places": ["settings/email"],
+          "related": ["notices", "sign-in-with-google"]
+        },
+        "sign-in-with-google": {
+          "picture": "key",
+          "places": ["settings/sign-in"],
+          "related": ["way-back-in", "invite-people"]
+        }
+      }
+    },
+    {
+      "key": "ai",
+      "admins": true,
+      "articles": {
+        "ai-server": {
+          "picture": "answer",
+          "places": ["settings/ai"],
+          "related": ["what-is-sent-to-the-ai-server", "speak-instead-of-typing"]
+        },
+        "what-automations-may-do": {
+          "picture": "rule",
+          "places": ["settings/automations"],
+          "related": ["connect-another-service", "ai-server"]
+        }
+      }
+    },
+    {
+      "key": "server",
+      "admins": true,
+      "articles": {
+        "backups": {
+          "picture": "copies",
+          "places": ["settings/jobs"],
+          "related": ["updates", "way-back-in"]
+        },
+        "updates": {
+          "picture": "copies",
+          "places": ["settings/jobs"],
+          "related": ["backups"]
+        }
+      }
+    },
+    {
+      "key": "security",
+      "admins": true,
+      "articles": {
+        "audit-log": {
+          "picture": "search",
+          "places": ["settings/audit-log"],
+          "related": ["emergency-access", "deactivate-a-person"]
+        },
+        "emergency-access": {
+          "picture": "key",
+          "places": ["settings/emergency-access"],
+          "related": ["audit-log"]
+        },
+        "delete-a-request-for-good": {
+          "picture": "key",
+          "places": ["settings/emergency-access"],
+          "related": ["emergency-access", "audit-log"]
+        },
+        "way-back-in": {
+          "picture": "key",
+          "places": ["settings/sign-in"],
+          "related": ["sign-in-with-google", "backups"]
+        },
+        "service-accounts": {
+          "picture": "key",
+          "places": ["settings/api"],
+          "related": ["rules-for-tokens", "access-tokens", "write-a-program"]
+        },
+        "rules-for-tokens": {
+          "picture": "rule",
+          "places": ["settings/api"],
+          "related": ["service-accounts", "access-tokens", "audit-log"]
+        }
+      }
+    }
+  ]
+}

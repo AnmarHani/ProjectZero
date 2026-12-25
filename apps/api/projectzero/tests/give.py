@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+from datetime import timedelta
+
+from django.utils import timezone
+
+from projectzero.core.permissions import tier_of
+from projectzero.org import audience, changes, projector, roles
+from projectzero.org.models import Grant, ItemAccess, Role
+
+ORG = {"organization": True}
+EVERYONE = {"kind": "everyone"}
+
+
+def give(who, role, place):
+    """`give(sara, "editor", {"project": id})`: what a grant leaves, with the memberships in Plane that follow from it.
+    Nothing is asked and nothing is recorded.
+
+    Instead of a person, `who` may be the entries of an audience. Instead of the key of a built-in role, `role` may be
+    a role, or a list of permissions for a new role with exactly these.
+    """
+    entries = who if isinstance(who, list) else [{"kind": "person", "id": who.id}]
+    with changes.automatic():
+        if isinstance(role, str):
+            role = roles.builtin(role)
+        elif isinstance(role, list):
+            role = Role.objects.create(name_en="Test", permissions=role, tier=tier_of(role))
+        grant = Grant.objects.create(role=role, audience=audience.make(entries), **Grant.columns(place))
+    projector.project(audience.reached(grant.audience))
+    return grant
+
+
+def lend(who, issue_id, until=timedelta(hours=1), **values):
+    """What emergency access leaves: the right to use it, which must last as long, and the row for one item."""
+    give(who, ["org.emergency.use"], ORG)
+    with changes.automatic():
+        return ItemAccess.objects.create(
+            **{"issue_id": issue_id, "user": who, "reason": "x", "expires_at": timezone.now() + until, **values}
+        )
+
+
+def take(grant):
+    """What revoking a grant leaves."""
+    with changes.automatic():
+        Grant.objects.filter(id=grant.id).update(revoked_at=timezone.now())
+    projector.project(audience.reached(grant.audience))

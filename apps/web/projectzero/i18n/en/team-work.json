@@ -1,0 +1,15 @@
+{
+  "tab": "My teams",
+  "team": "Team",
+  "no_team": "No team",
+  "nobody": "Nobody has taken it",
+  "take": "Take it",
+  "join": "Join",
+  "leave": "Leave",
+  "taken": "{name} took it a moment ago.",
+  "empty": "Nothing waits for your teams.",
+  "empty_text": "Open tasks and requests for your teams appear here.",
+  "failed": "Couldn’t load your teams.",
+  "team_not_saved": "The work item was created. Open it to choose the team again.",
+  "retry": "Try again"
+}

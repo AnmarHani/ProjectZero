@@ -1,0 +1,135 @@
+{
+  "order": 4,
+  "icon": "cart",
+  "name": {
+    "en": "Order",
+    "ar": "طلبية"
+  },
+  "about": {
+    "en": "What, how many and by when",
+    "ar": "ماذا وكم ومتى"
+  },
+  "settings": {
+    "who": "signed_in",
+    "copy": true
+  },
+  "form": {
+    "title": {
+      "en": "Office supplies order",
+      "ar": "طلبية لوازم المكتب"
+    },
+    "description": {
+      "en": "Orders are collected every Thursday.",
+      "ar": "تُجمع الطلبيات كل يوم خميس."
+    },
+    "end": {
+      "text": {
+        "en": "Your order is in. You get an email when it arrives.",
+        "ar": "وصلت طلبيتك. ستصلك رسالة عند توفرها."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "item",
+        "type": "dropdown",
+        "title": {
+          "en": "What do you need?",
+          "ar": "ما المطلوب؟"
+        },
+        "options": [
+          {
+            "id": "paper",
+            "label": {
+              "en": "Paper",
+              "ar": "ورق"
+            }
+          },
+          {
+            "id": "pens",
+            "label": {
+              "en": "Pens",
+              "ar": "أقلام"
+            }
+          },
+          {
+            "id": "folders",
+            "label": {
+              "en": "Folders",
+              "ar": "ملفات"
+            }
+          },
+          {
+            "id": "toner",
+            "label": {
+              "en": "Toner",
+              "ar": "حبر طابعة"
+            }
+          }
+        ],
+        "other": true,
+        "required": true
+      },
+      {
+        "id": "printer",
+        "type": "short_text",
+        "title": {
+          "en": "For which printer?",
+          "ar": "لأي طابعة؟"
+        },
+        "show_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "item",
+              "op": "is",
+              "value": ["toner"]
+            }
+          ]
+        },
+        "required": true
+      },
+      {
+        "id": "count",
+        "type": "number",
+        "title": {
+          "en": "How many?",
+          "ar": "كم العدد؟"
+        },
+        "whole": true,
+        "low": 1,
+        "high": 100,
+        "required": true
+      },
+      {
+        "id": "until",
+        "type": "date",
+        "title": {
+          "en": "Needed by",
+          "ar": "مطلوب قبل"
+        }
+      },
+      {
+        "id": "where",
+        "type": "short_text",
+        "title": {
+          "en": "Where should it go?",
+          "ar": "إلى أين تُرسل؟"
+        },
+        "help": {
+          "en": "Building and room",
+          "ar": "المبنى والغرفة"
+        },
+        "required": true
+      },
+      {
+        "id": "notes",
+        "type": "long_text",
+        "title": {
+          "en": "Notes",
+          "ar": "ملاحظات"
+        }
+      }
+    ]
+  }
+}

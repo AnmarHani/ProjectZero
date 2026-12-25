@@ -1,0 +1,105 @@
+{
+  "order": 4,
+  "group": "team",
+  "name": {
+    "en": "Team workload",
+    "ar": "عبء عمل الفريق"
+  },
+  "question": {
+    "en": "Who has too much to do?",
+    "ar": "من لديه عمل أكثر من طاقته؟"
+  },
+  "line": {
+    "en": "What each person has to do in the coming weeks, against the working days",
+    "ar": "المطلوب من كل شخص في الأسابيع القادمة مقارنةً بأيام العمل"
+  },
+  "filters": {},
+  "cards": [
+    {
+      "key": "open",
+      "kind": "number",
+      "title": { "en": "Open tasks", "ar": "المهام المفتوحة" },
+      "at": [0, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" }
+      }
+    },
+    {
+      "key": "nobody",
+      "kind": "number",
+      "title": { "en": "Without an assignee", "ar": "بلا مكلَّف" },
+      "at": [3, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [{ "state_group__in": "backlog,unstarted,started,blocked" }, { "assignee_id__isnull": true }]
+        }
+      }
+    },
+    {
+      "key": "late",
+      "kind": "number",
+      "title": { "en": "Late", "ar": "المتأخر" },
+      "at": [6, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": {
+          "and": [
+            { "state_group__in": "backlog,unstarted,started,blocked" },
+            { "target_date__relative": "before_today" }
+          ]
+        }
+      }
+    },
+    {
+      "key": "finished",
+      "kind": "number",
+      "title": { "en": "Finished", "ar": "المنجز" },
+      "at": [9, 0, 3, 1],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "completed" },
+        "compare": { "date_key": "completed_at", "days": 7 }
+      }
+    },
+    {
+      "key": "workload",
+      "kind": "workload",
+      "title": { "en": "Workload by week", "ar": "عبء العمل كل أسبوع" },
+      "at": [0, 1, 12, 3],
+      "spec": { "source": "work_items", "measures": [{ "fn": "count" }], "weeks": 4, "per_day": 2 }
+    },
+    {
+      "key": "open-by-person",
+      "kind": "bar",
+      "title": { "en": "Open tasks by person", "ar": "المهام المفتوحة حسب الشخص" },
+      "at": [0, 4, 6, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [{ "fn": "count" }],
+        "filters": { "state_group__in": "backlog,unstarted,started,blocked" },
+        "group_by": { "key": "assignees__id" },
+        "display": "ranked"
+      }
+    },
+    {
+      "key": "finished-by-person",
+      "kind": "table",
+      "title": { "en": "Finished and late by person", "ar": "المنجز والمتأخر حسب الشخص" },
+      "at": [6, 4, 6, 3],
+      "spec": {
+        "source": "work_items",
+        "measures": [
+          { "fn": "sum", "key": "completed_items" },
+          { "fn": "sum", "key": "overdue_items" }
+        ],
+        "group_by": { "key": "assignees__id" }
+      }
+    }
+  ]
+}

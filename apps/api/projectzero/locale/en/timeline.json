@@ -1,0 +1,6 @@
+{
+  "invalid_schedule": "Check the dates and dependency settings. The start date must be on or before the due date.",
+  "cycle": "This dependency would create a loop. Choose a different work item.",
+  "duplicate": "These work items are already linked. Remove the existing link before adding another.",
+  "stale": "The plan changed. Refresh the timeline and review the dates before saving."
+}

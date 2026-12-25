@@ -1,0 +1,619 @@
+{
+  "say": {
+    "task_created": "When a task is created",
+    "task_status_changed": "{has_to, select, yes {{has_from, select, yes {When a task moves from {from} to {to}} other {When a task moves to {to}}}} other {{has_from, select, yes {When a task leaves {from}} other {When a task changes its status}}}}",
+    "task_field_changed": "When {key} of a task changes",
+    "task_date": "{side, select, before {{days_number, plural, one {One day} other {# days}} before the {key} of a task, at {clock}} after {{days_number, plural, one {One day} other {# days}} after the {key} of a task, at {clock}} other {On the {key} of a task, at {clock}}}",
+    "task_commented": "When somebody comments on a task",
+    "request_submitted": "{has_type, select, yes {When a request is sent: {type}} other {When a request is sent}}",
+    "form_answered": "When {form} is answered",
+    "request_approved": "{has_type, select, yes {When a request is approved: {type}} other {When a request is approved}}",
+    "request_rejected": "{has_type, select, yes {When a request is rejected: {type}} other {When a request is rejected}}",
+    "request_resolved": "{has_type, select, yes {When a request is resolved: {type}} other {When a request is resolved}}",
+    "request_reopened": "{has_type, select, yes {When a request is reopened: {type}} other {When a request is reopened}}",
+    "request_status_changed": "{has_to, select, yes {When a request moves to {to}} other {When a request changes its status}}",
+    "request_field_changed": "When {key} of a request changes",
+    "request_date": "{side, select, before {{days_number, plural, one {One day} other {# days}} before the {key} of a request, at {clock}} after {{days_number, plural, one {One day} other {# days}} after the {key} of a request, at {clock}} other {On the {key} of a request, at {clock}}}",
+    "manual": "{has_inputs, select, yes {When somebody starts it and fills in {inputs}} other {When somebody starts it}}",
+    "schedule": "{repeat}",
+    "webhook": "When another program calls its address",
+    "task_create": "{has_title, select, yes {{has_assignees, select, yes {Create “{title}” in {project} for {assignees}} other {Create “{title}” in {project}}}} other {{has_assignees, select, yes {Create {title} in {project} for {assignees}} other {Create {title} in {project}}}}}",
+    "task_update": "{changes_number, select, one {Set {change_key} to {change_value}} other {Change {changes}}}",
+    "task_assign": "{mode, select, replace {Assign only to {people}} other {Assign to {people}}}",
+    "task_status": "Move to {status}",
+    "task_comment": "Comment: {text}",
+    "task_followers": "Add {people} as followers",
+    "task_find": "{has_project, select, yes {{has_conditions, select, yes {Find tasks in {project} where {conditions}} other {Find tasks in {project}}}} other {{has_conditions, select, yes {Find tasks where {conditions}} other {Find tasks}}}}",
+    "request_assign": "Assign the request to {people}",
+    "request_status": "Move the request to {status}",
+    "request_field": "{changes_number, select, one {Set {change_key} of the request to {change_value}} other {Change {changes} of the request}}",
+    "request_note": "Private note: {text}",
+    "request_create": "{has_title, select, yes {Send a request: {type}, “{title}”} other {Send a request: {type}}}",
+    "notify": "Tell {to}: {text}",
+    "send_email": "Email {to}: {subject}",
+    "ask_approval": "Ask {people}: {title}",
+    "only_if": "{about, select, values {Only if {compare}} other {Only if {conditions}}}",
+    "if": "{about, select, values {If {compare}} other {If {conditions}}}",
+    "switch": "Depending on {value}",
+    "for_each": "For each of {list}",
+    "wait": "{mode, select, date {Wait until {date}, {time}} time {{has_workdays_only, select, yes {Wait until {time} on a working day} other {Wait until {time}}}} other {Wait {duration}}}",
+    "set_values": "Keep {rows}",
+    "stop": "{outcome, select, failed {{has_message, select, yes {Stop as failed: {message}} other {Stop as failed}}} other {{has_message, select, yes {Stop here: {message}} other {Stop here}}}}",
+    "http": "Call {url}",
+    "slack_message": "Write in {connection}: {text}",
+    "teams_message": "Write in {connection}: {text}",
+    "sheets_append": "Add a row to the sheet {sheet}",
+    "sheets_update": "Change the row of {sheet} where {column} is {is}",
+    "sheets_read": "Read rows from the sheet {sheet}",
+    "excel_append": "Add a row to the table {table}",
+    "excel_read": "Read rows from the table {table}",
+    "google_event": "Add “{title}” to the calendar",
+    "outlook_event": "Add “{title}” to the calendar",
+    "ai_write": "Write with AI: {instruction}",
+    "ai_extract": "Find {fields} in a text with AI",
+    "ai_choose": "Let AI choose between {choices}",
+    "script": "Run a script"
+  },
+  "unknown_step": "This step is no longer available",
+  "missing": "Not available",
+  "whom": "whom",
+  "nothing": "nothing",
+  "condition": "a condition",
+  "and_more": "{first} and {n} more",
+  "and_more_conditions": "{n, plural, one {{first} and # more condition} other {{first} and # more conditions}}",
+  "about": "About {item}",
+  "about_step": "With the result of “{step}”",
+  "about_entry": "For the current entry",
+  "about_where": "In {where}",
+  "people": {
+    "assignees": "the assignees",
+    "creator": "the creator",
+    "resolver": "the resolver",
+    "requester": "the requester",
+    "starter": "whoever started it",
+    "by_role": "By role",
+    "by_name": "By name",
+    "choose": "Choose people",
+    "choose_or_type": "Choose people or type an email address",
+    "pick": {
+      "assignees": "Assignees",
+      "creator": "Creator",
+      "resolver": "Resolver",
+      "requester": "Requester",
+      "starter": "Whoever started it"
+    }
+  },
+  "date": {
+    "later": "{n, plural, =0 {the day it runs} one {one day later} other {# days later}}",
+    "later_workdays": "{n, plural, =0 {the day it runs} one {the next working day} other {# working days later}}",
+    "before": "{n, plural, one {one day before {value}} other {# days before {value}}}",
+    "after": "{n, plural, =0 {{value}} one {one day after {value}} other {# days after {value}}}",
+    "before_workdays": "{n, plural, one {one working day before {value}} other {# working days before {value}}}",
+    "after_workdays": "{n, plural, =0 {{value}} one {one working day after {value}} other {# working days after {value}}}",
+    "how_many": "How many",
+    "unit": "Unit",
+    "side": "Before or after",
+    "after_it": "after it",
+    "before_it": "before it",
+    "mode": {
+      "day": "A certain day",
+      "later": "Counted from the day it runs",
+      "value": "From an earlier step"
+    },
+    "choose": "Choose a day",
+    "choose_value": "Insert a date"
+  },
+  "duration": {
+    "minutes": "{n, plural, one {# minute} other {# minutes}}",
+    "hours": "{n, plural, one {# hour} other {# hours}}",
+    "days": "{n, plural, one {# day} other {# days}}"
+  },
+  "unit": {
+    "minutes": "{n, plural, one {minute} other {minutes}}",
+    "hours": "{n, plural, one {hour} other {hours}}",
+    "days": "{n, plural, one {day} other {days}}",
+    "workdays": "{n, plural, one {working day} other {working days}}",
+    "weeks": "{n, plural, one {week} other {weeks}}",
+    "months": "{n, plural, one {month} other {months}}"
+  },
+  "repeat": {
+    "minutes": "Every {n} minutes",
+    "hour": "{n, plural, one {Every hour} other {Every # hours}}",
+    "day": "{n, plural, one {Every day at {time}} other {Every # days at {time}}}",
+    "week": "{n, plural, one {Every week on {days} at {time}} other {Every # weeks on {days} at {time}}}",
+    "month": "{n, plural, one {{day, select, last {On the last day of every month at {time}} other {On day {day} of every month at {time}}}} other {{day, select, last {On the last day, every {n} months at {time}} other {On day {day}, every {n} months at {time}}}}}",
+    "workdays": "{repeat}, only on working days",
+    "every": "Every",
+    "how_often": "How many",
+    "weekdays": "Weekdays",
+    "on_day": "On day {n}",
+    "last_day": "On the last day",
+    "time": "Time",
+    "only_workdays": "Only on working days",
+    "month_day": "Day of the month"
+  },
+  "op": {
+    "is": "is",
+    "is_not": "is not",
+    "contains": "contains",
+    "contains_not": "does not contain",
+    "starts": "starts with",
+    "more": "is more than",
+    "less": "is less than",
+    "in": "is one of",
+    "empty": "is empty",
+    "not_empty": "is not empty"
+  },
+  "value": {
+    "task": "Task",
+    "request": "Request",
+    "title": "Title",
+    "code": "Number",
+    "number": "Number",
+    "url": "Link",
+    "project": "Project",
+    "department": "Department",
+    "status": "Status",
+    "priority": "Priority",
+    "start_date": "Start date",
+    "due_date": "Due date",
+    "assignees": "Assignees",
+    "creator": "Creator",
+    "labels": "Labels",
+    "parent": "Parent task",
+    "fields": "Custom fields",
+    "text": "Text",
+    "by": "Done by",
+    "from": "Before",
+    "to": "After",
+    "key": "Field",
+    "name": "Name",
+    "email": "Email",
+    "group": "Status group",
+    "id": "ID",
+    "type": "Type",
+    "requester": "Requester",
+    "resolver": "Resolver",
+    "answers": "Answers",
+    "inputs": "Values asked for",
+    "comment": "Comment",
+    "body": "Data",
+    "headers": "Headers",
+    "query": "Address values",
+    "now": "Now",
+    "today": "Today",
+    "run": "This run",
+    "org": "Organization",
+    "item": "Entry",
+    "index": "Position",
+    "count": "How many",
+    "results": "Results",
+    "tasks": "Tasks",
+    "until": "Until",
+    "result": "Result",
+    "value": "Value",
+    "case": "Branch",
+    "approved": "Approved",
+    "answer": "Answer",
+    "note": "Note",
+    "people": "People",
+    "sent": "Emails sent",
+    "attachments": "Files",
+    "created_at": "Created on",
+    "target_date": "Due date",
+    "state_id": "Status",
+    "assignee_id": "Assignees",
+    "label_id": "Labels",
+    "told": "People told",
+    "state": "Status",
+    "message": "What went wrong"
+  },
+  "unknown_step_about": "This step is no longer available. Delete it, or put another one in its place.",
+  "loading": "Loading…",
+  "could_not_load": "Could not load this automation.",
+  "back": "All automations",
+  "name": "Name of the automation",
+  "more": "More",
+  "undo": "Undo",
+  "redo": "Redo",
+  "duplicate": "Duplicate",
+  "copy_of": "Copy of {name}",
+  "classic": "This automation was made in the earlier form and keeps running as it is. Once you publish it here, this version takes its place.",
+  "view": {
+    "list": "View as list",
+    "canvas": "View as canvas"
+  },
+  "saved": {
+    "saving": "Saving…",
+    "failed": "Not saved.",
+    "draft": "Saved as a draft",
+    "changed": "Saved, not published yet",
+    "live": "Published",
+    "reading": "You can only view this one"
+  },
+  "state": {
+    "on": "On",
+    "off": "Off",
+    "switch": "Automation on",
+    "on_about": "It runs by itself",
+    "off_about": "It does nothing until it is on"
+  },
+  "publish": {
+    "do": "Publish",
+    "done": "Published. The automation is on.",
+    "done_off": "Published. The automation is still off."
+  },
+  "take_over": {
+    "title": "Publish with your access?",
+    "text": "This automation runs with the access of {name}. Once you publish it, it runs with yours, and it can change only what you can change."
+  },
+  "remove": {
+    "title": "Delete automation",
+    "text": "The automation, its versions and its history go away for good. What it already did stays.",
+    "done": "Automation deleted"
+  },
+  "paused": {
+    "failures": "This automation failed several times and was paused. The runs show what went wrong. Turn it on again when it is fixed.",
+    "author_gone": "This automation is paused, because the person it runs for no longer has access. Publish it to run it with your access.",
+    "account_paused": "This automation is paused, because the service account it runs for is paused. It goes on when the account does. Publish it to run it with your access."
+  },
+  "conflict": {
+    "text": "Somebody else saved this automation after you opened it. Your last changes are not saved.",
+    "load": "Load their version",
+    "copy": "Keep mine as a copy"
+  },
+  "about_it": {
+    "title": "Description",
+    "label": "What it is for",
+    "help": "A sentence for the others who look after this place."
+  },
+  "begin": {
+    "title": "What starts it?"
+  },
+  "list": {
+    "title": "Add a step",
+    "search": "Search steps",
+    "nothing": "No step has this name."
+  },
+  "add": {
+    "after": "Add a step after “{port}”",
+    "between": "Add a step here"
+  },
+  "line": {
+    "remove": "Remove this line"
+  },
+  "port": {
+    "error": "On error",
+    "empty": "Still empty"
+  },
+  "canvas": {
+    "label": "Steps of the automation",
+    "keys": "Arrow keys go from step to step. Enter opens a step, plus adds one after it, Delete removes it.",
+    "keys_locked": "Arrow keys go from step to step. Enter opens a step.",
+    "map": "Overview map",
+    "count": "{n, plural, =0 {No steps} one {One step} other {# steps}}",
+    "tools": "View and order",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "zoom_reset": "Zoom {percent}, back to full size",
+    "fit": "Show everything",
+    "tidy": "Tidy up"
+  },
+  "menu": {
+    "label": "What to do here",
+    "open": "Open settings",
+    "result": "See the result",
+    "rename": "Rename",
+    "add_after": "Add a step after this one",
+    "cut": "Cut",
+    "copy": "Copy",
+    "duplicate": "Duplicate",
+    "paste": "Paste",
+    "paste_here": "Paste here",
+    "select_all": "Select all",
+    "off": "Switch off",
+    "on": "Switch on",
+    "delete": "{n, plural, one {Delete} other {Delete # steps}}"
+  },
+  "outline": {
+    "label": "Steps of the automation from top to bottom",
+    "add": "Add a step",
+    "another_trigger": "Add another start",
+    "goes_on_at": "Goes on at “{step}”"
+  },
+  "said": {
+    "copied": "{n, plural, one {One step copied} other {# steps copied}}",
+    "removed": "{n, plural, one {One step deleted} other {# steps deleted}}",
+    "position": "Step {n} of {all}",
+    "leads": "{port} leads to: {step}",
+    "next": "Then: {step}"
+  },
+  "outcome": {
+    "running": "Running",
+    "waiting": "Waiting",
+    "done": "Done",
+    "failed": "Failed",
+    "stopped": "Stopped",
+    "cancelled": "Cancelled",
+    "skipped": "Skipped",
+    "not_reached": "Not reached"
+  },
+  "problems": {
+    "title": "Before you publish",
+    "count": "{n, plural, one {One thing to fix} other {# things to fix}}"
+  },
+  "step": {
+    "role": "step",
+    "name": "Name of the step",
+    "more": "More for this step",
+    "tabs": "About this step",
+    "is_off": "Off",
+    "off": "Switch this step off",
+    "off_about": "The run goes past it to the next step.",
+    "off_trigger": "It does not start the automation any more.",
+    "further": "More settings",
+    "no_settings": "{text} There is nothing to set."
+  },
+  "tab": {
+    "settings": "Settings",
+    "input": "Input",
+    "output": "Output"
+  },
+  "on_error": {
+    "label": "If this step fails",
+    "stop": "Stop the run",
+    "continue": "Go on anyway",
+    "path": "Go on through “On error”",
+    "own": "This applies while no step follows “{port}”."
+  },
+  "retry": {
+    "label": "Try again",
+    "times": "{n, plural, =0 {Never} one {Once} two {Twice} other {# times}}",
+    "seconds": "Seconds between two attempts"
+  },
+  "note": {
+    "label": "Note",
+    "placeholder": "Why this step is here"
+  },
+  "ways": {
+    "next": "Goes on to",
+    "after": "“{port}” goes on to",
+    "end": "Ends here",
+    "also": "And also: {steps}"
+  },
+  "hook": {
+    "address": "Address to call",
+    "copy": "Copy",
+    "copied": "Copied",
+    "about": "Send a POST request with JSON or a form. Whoever knows this address can start the automation, so keep it private."
+  },
+  "data": {
+    "nothing": "Nothing",
+    "none": "None",
+    "cut": "This is only the first part, because there was too much of it.",
+    "more": "{n, plural, one {Show one more} other {Show # more}}",
+    "entry": "Entry {n}",
+    "with": "The settings as they were worked out in this run.",
+    "before": "What the steps before this one give.",
+    "nothing_before": "No step comes before this one.",
+    "nothing_in": "This step needed nothing from the others.",
+    "not_reached": "This run did not get to this step.",
+    "example": "An example of what this step gives. Test the step to see the real result.",
+    "private": "This run had the access of somebody else, so only they can see its data.",
+    "preview": "This is what would happen. Nothing was changed or sent. What only exists afterwards, such as a number, is an example.",
+    "attempt": "Attempt {n}",
+    "went": "Went on through “{port}”"
+  },
+  "runs": {
+    "title": "Runs",
+    "filter": "Result",
+    "all": "All results",
+    "none": "It has not run yet.",
+    "none_match": "No run ended like this.",
+    "older": "Older runs",
+    "could_not_load": "Could not load the runs.",
+    "could_not_open": "Could not open this run."
+  },
+  "source": {
+    "event": "By a change",
+    "schedule": "On schedule",
+    "webhook": "From another program",
+    "manual": "By hand",
+    "test": "Test"
+  },
+  "run": {
+    "of": "{outcome}, {time}",
+    "of_test": "Test: {outcome}, {time}",
+    "goes_on": "Goes on at the latest on {time}",
+    "preview": "Nothing was changed or sent.",
+    "no_graph": "Only the steps of today are shown, because this run used something that you cannot see.",
+    "cancel": "Cancel run",
+    "again": "Run again",
+    "back": "Back to editing",
+    "close": "Close this run",
+    "turn_of": "{step}, turn",
+    "turn": "{n} of {all}"
+  },
+  "test": {
+    "do": "Test",
+    "title": "Test the automation",
+    "step": "Test step",
+    "trigger": "Test this start",
+    "about": "It runs with your access. Everything up to the end is tried out now.",
+    "start": "Start test",
+    "trigger_label": "Start with",
+    "no_trigger": "Nothing leads to this step yet. Connect it with a start first.",
+    "with_task": "Task to try it with",
+    "with_request": "Request to try it with",
+    "none_recent": "Nothing recent fits. Type a number instead.",
+    "choose_task": "Choose a task to try it with.",
+    "choose_request": "Choose a request to try it with.",
+    "body": "Data that the caller sends",
+    "body_about": "As JSON.",
+    "real": "Really do it",
+    "real_about": "Tasks are changed and messages are sent, as in a real run.",
+    "preview_about": "Nothing is changed or sent. You only see what would happen.",
+    "not_reached": "The test did not get to this step, because the way went elsewhere.",
+    "needed": "Fill this in.",
+    "unfit": "This value does not fit."
+  },
+  "start": {
+    "title": "Start now",
+    "about": "This is a real run of the published version.",
+    "now": "Start"
+  },
+  "versions": {
+    "title": "Versions",
+    "about": "Each time somebody publishes, a version is kept. An older one comes back as a draft, and nothing changes until you publish it.",
+    "none": "Nothing has been published yet.",
+    "number": "Version {n}",
+    "live": "Live",
+    "by": "{name}, {time}",
+    "restore": "Restore",
+    "restore_number": "Restore version {n}",
+    "done": "Version {n} is the draft now",
+    "could_not_load": "Could not load the versions."
+  },
+  "values": {
+    "title": "Values from earlier steps",
+    "insert": "Insert a value",
+    "search": "Search values",
+    "none": "No step comes before this one yet.",
+    "nothing": "No value has this name.",
+    "entry": "Current entry",
+    "sample": "Example",
+    "from_run": "From the last test",
+    "general": "Date and time",
+    "all": "Show all values",
+    "empty_list": "Empty list",
+    "inside": "What {name} contains",
+    "write": "Write it yourself",
+    "written": "Value",
+    "unreadable": "This cannot be read. A value looks like this: trigger.task.title",
+    "sample_is": "For example: {value}",
+    "changes": "Add a change after a line, such as | upper or | default: \"none\".",
+    "chip": "Value: {name}. Change it",
+    "apply": "Apply"
+  },
+  "pick": {
+    "choose": "Choose",
+    "any": "Any",
+    "search_or_type": "Search or type",
+    "no_types": "No request type can be used here yet. The manager of a department makes and publishes them."
+  },
+  "json": {
+    "broken": "This is not complete JSON. Look for a missing bracket or quote."
+  },
+  "file": {
+    "help": "Paste the link to the file."
+  },
+  "project": {
+    "choose": "Choose a project",
+    "any": "Any project"
+  },
+  "where": {
+    "everywhere": "Everything you manage here",
+    "projects": "Only some projects",
+    "folders": "Only some folders",
+    "departments": "Only some departments"
+  },
+  "status": {
+    "of_project": "Statuses of the project",
+    "of_any": "In any project",
+    "usual": "The usual first status",
+    "any": "Any status"
+  },
+  "labels": {
+    "choose": "Choose labels"
+  },
+  "fields": {
+    "custom": "Custom fields"
+  },
+  "item": {
+    "trigger_task": "The task that started it",
+    "trigger_request": "The request that started it",
+    "step_task": "The task of: {step}",
+    "step_request": "The request of: {step}",
+    "entry": "The current entry",
+    "by_number": "A certain one, by its number",
+    "number": "Number",
+    "usual": "None",
+    "started": "What started it"
+  },
+  "connection": {
+    "none": "None",
+    "missing": "This step needs a connection, and there is none that fits yet.",
+    "optional": "Only for services that ask for a key or a password.",
+    "open": "Open {name}"
+  },
+  "changes": {
+    "field": "Field",
+    "value": "New value",
+    "choose": "Choose a field",
+    "add": "Add field",
+    "remove": "Remove this field"
+  },
+  "compare": {
+    "how": "How the rows belong together",
+    "all": "All of these",
+    "any": "Any of these",
+    "left": "Value",
+    "op": "Comparison",
+    "right": "Compared with",
+    "list": "Several, with commas between them",
+    "add": "Add comparison",
+    "remove": "Remove this comparison"
+  },
+  "conditions": {
+    "first": "Add the first condition.",
+    "none": "Without conditions, everything counts."
+  },
+  "rows": {
+    "add": "Add row",
+    "remove": "Remove this row"
+  },
+  "inputs": {
+    "name": "What to ask for",
+    "type": "Type",
+    "required": "Required",
+    "add": "Add value",
+    "remove": "Remove this value",
+    "of": {
+      "text": "Text",
+      "long_text": "Long text",
+      "number": "Number",
+      "date": "Date",
+      "switch": "Yes or no"
+    }
+  },
+  "cases": {
+    "is": "Case {n}: is",
+    "add": "Add case",
+    "remove": "Remove this case"
+  },
+  "codes": {
+    "is": "Status code {n}",
+    "add": "Add status code",
+    "remove": "Remove this status code"
+  },
+  "answers": {
+    "count": "{n, plural, one {One answer} other {# answers}}",
+    "sometimes": "Only asked with certain other answers.",
+    "no_file": "An automation cannot add files here."
+  },
+  "question": {
+    "title": "Approval",
+    "group": "Asked by automations",
+    "could_not_load": "Could not load this question.",
+    "by": "An automation asks for {name}, {time}",
+    "need_any": "{n, plural, one {You were asked.} other {# people were asked. One answer decides.}}",
+    "need_all": "{n, plural, one {You were asked.} other {# people were asked. All of them must approve.}}",
+    "until": "Answer by {date}.",
+    "note": "Note (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "You approved this, {time}",
+    "rejected": "You rejected this, {time}",
+    "closed": "This was already decided, or the time to answer is over."
+  }
+}

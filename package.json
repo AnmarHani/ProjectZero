@@ -1,0 +1,41 @@
+{
+  "name": "projectzero",
+  "version": "1.5.2",
+  "private": true,
+  "description": "Projects, requests and dashboards for one organization, on your own server",
+  "license": "AGPL-3.0",
+  "repository": "https://github.com/AnmarHani/ProjectZero.git",
+  "scripts": {
+    "build": "TURBO_TELEMETRY_DISABLED=1 turbo run build",
+    "dev": "TURBO_TELEMETRY_DISABLED=1 turbo run dev --concurrency=18",
+    "start": "TURBO_TELEMETRY_DISABLED=1 turbo run start",
+    "clean": "TURBO_TELEMETRY_DISABLED=1 turbo run clean && rm -rf .turbo && rm -rf .next && rm -rf node_modules && rm -rf dist",
+    "fix": "TURBO_TELEMETRY_DISABLED=1 turbo run fix",
+    "fix:format": "TURBO_TELEMETRY_DISABLED=1 turbo run fix:format",
+    "fix:lint": "TURBO_TELEMETRY_DISABLED=1 turbo run fix:lint",
+    "check": "TURBO_TELEMETRY_DISABLED=1 turbo run check",
+    "check:lint": "TURBO_TELEMETRY_DISABLED=1 turbo run check:lint",
+    "check:format": "TURBO_TELEMETRY_DISABLED=1 turbo run check:format",
+    "check:types": "TURBO_TELEMETRY_DISABLED=1 turbo run check:types",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "turbo": "catalog:"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,cjs,mjs,cts,mts,json,css,md}": [
+      "pnpm exec oxfmt --no-error-on-unmatched-pattern"
+    ],
+    "*.{js,jsx,ts,tsx,cjs,mjs,cts,mts}": [
+      "pnpm exec oxlint --fix --deny-warnings"
+    ]
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "packageManager": "pnpm@11.10.0+sha512.0b7f8b98060031904c017e3a41eb187a16d40eeb829b95c4f8cb03681761fc4ab53dd219115b9b447f4dce1a05a214764461e7d3703392a9f32f9511ce8c86c8"
+}

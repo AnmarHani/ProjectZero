@@ -1,0 +1,34 @@
+{
+  "filter": {
+    "all": "All",
+    "waiting_for_approval": "Waiting for approval",
+    "open": "Open",
+    "in_progress": "In progress",
+    "resolved": "Resolved",
+    "late": "Late"
+  },
+  "empty": "No requests here.",
+  "no_match": "No requests match.",
+  "clear": "Clear the filter",
+  "failed": "Could not load the requests.",
+  "team": "Team",
+  "no_team": "No team",
+  "unknown": "Unknown requester",
+  "not_open": "Not open yet",
+  "nobody": "Nobody has taken it yet",
+  "step": "Step {number} of {of}, {name}.",
+  "waiting": "Step {number} of {of}, {name}. Waiting for {names} since {since}.",
+  "minutes": "{n}m",
+  "hours": "{n}h",
+  "target": {
+    "respond": "{time} left to respond",
+    "resolve": "{time} left to resolve",
+    "late": "Late by {time}",
+    "step_late": "Step late by {time}",
+    "paused": "Paused",
+    "met": "Target met"
+  },
+  "calendar_about": "Each request is on the day its time target ends, or else on the day it was sent.",
+  "day": "{date}, {count, plural, one {# request} other {# requests}}",
+  "free_day": "No requests on this day."
+}

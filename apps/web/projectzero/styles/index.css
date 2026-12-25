@@ -1,0 +1,255 @@
+@import "./pictures.css";
+
+/* Our styles. Use logical properties only, such as margin-inline-start, so right-to-left pages work. */
+
+/* Direction */
+
+@layer base {
+  /* The side on which a page starts. The built stylesheet aligns text with these (logical-properties.js). */
+  :where(:root, [dir="ltr"]) {
+    --pz-start: left;
+    --pz-end: right;
+    --pz-inline-mirror: none;
+  }
+  :where([dir="rtl"]) {
+    --pz-start: right;
+    --pz-end: left;
+    --pz-inline-mirror: -1 1;
+  }
+  :where(body, [dir="ltr"], [dir="rtl"]) {
+    text-align: var(--pz-start);
+  }
+
+  /* Every text reads in its own direction, so an English title keeps its full stop at the right place in Arabic. */
+  :where(p, h1, h2, h3, h4, h5, h6, li, td, th, blockquote, label, span, a, input, textarea, .truncate) {
+    unicode-bidi: plaintext;
+  }
+
+  /* A field that takes the direction of its text has none while it is empty: its example reads as the page does. */
+  :where([dir="rtl"]) :where(input, textarea):where([dir="auto"]:placeholder-shown) {
+    direction: rtl;
+  }
+
+  /* Addresses keep a left-to-right input direction inside an Arabic form. */
+  :where(input[type="email"], input[type="url"]) {
+    --pz-start: left;
+    --pz-end: right;
+    direction: ltr;
+    text-align: var(--pz-start);
+  }
+
+  /* One ring for whoever moves by keyboard. A control with a ring of its own keeps that and gets no second one. */
+  :where(
+    a,
+    button,
+    summary,
+    [tabindex],
+    [role="button"],
+    input:not([type="text"], [type="email"], [type="password"])
+  ):where(:focus-visible) {
+    outline: 2px solid var(--border-color-accent-strong);
+  }
+  :where([class*="focus-visible:ring"], [class*="focus-visible:after:ring"]):where(:focus-visible) {
+    outline: none;
+  }
+
+  /* Opt in for icons that describe a direction in the interface. */
+  .pz-mirror-inline {
+    scale: var(--pz-inline-mirror);
+  }
+
+  /* Text that people write in the editor is also aligned by its own direction. */
+  :where(.ProseMirror) {
+    text-align: initial;
+  }
+  :where(.ProseMirror) :where(span, a) {
+    unicode-bidi: normal;
+  }
+}
+
+/* Arabic letters. The browser loads a file only when a page shows some. Inter's "regular" is 450. */
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 100 450;
+  font-display: swap;
+  src: url("./fonts/plex-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 451 550;
+  font-display: swap;
+  src: url("./fonts/plex-arabic-500.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-weight: 551 900;
+  font-display: swap;
+  src: url("./fonts/plex-arabic-600.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+:root {
+  --font-body:
+    "Inter Variable", "IBM Plex Sans Arabic", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-heading: var(--font-body);
+}
+
+/* Arabic is one step larger up to 20 px, never below 12 px, with taller lines. */
+:root[lang="ar"] {
+  --text-8: 0.75rem;
+  --text-9: 0.75rem;
+  --text-10: 0.75rem;
+  --text-11: 0.75rem;
+  --text-12: 0.8125rem;
+  --text-13: 0.875rem;
+  --text-14: 0.9375rem;
+  --text-15: 1rem;
+  --text-16: 1.0625rem;
+  --text-17: 1.125rem;
+  --text-18: 1.1875rem;
+  --text-19: 1.25rem;
+  --text-20: 1.3125rem;
+
+  --text-h1-regular--line-height: 1.45;
+  --text-h1-medium--line-height: 1.45;
+  --text-h1-semibold--line-height: 1.45;
+  --text-h1-bold--line-height: 1.45;
+  --text-h2-regular--line-height: 1.45;
+  --text-h2-medium--line-height: 1.45;
+  --text-h2-semibold--line-height: 1.45;
+  --text-h2-bold--line-height: 1.45;
+  --text-h3-regular--line-height: 1.45;
+  --text-h3-medium--line-height: 1.45;
+  --text-h3-semibold--line-height: 1.45;
+  --text-h3-bold--line-height: 1.45;
+  --text-h4-regular--line-height: 1.45;
+  --text-h4-medium--line-height: 1.45;
+  --text-h4-semibold--line-height: 1.45;
+  --text-h4-bold--line-height: 1.45;
+  --text-h5-regular--line-height: 1.45;
+  --text-h5-medium--line-height: 1.45;
+  --text-h5-semibold--line-height: 1.45;
+  --text-h5-bold--line-height: 1.45;
+  --text-h6-regular--line-height: 1.45;
+  --text-h6-medium--line-height: 1.45;
+  --text-h6-semibold--line-height: 1.45;
+  --text-h6-bold--line-height: 1.45;
+  --text-body-md-regular--line-height: 1.7;
+  --text-body-md-medium--line-height: 1.7;
+  --text-body-md-semibold--line-height: 1.7;
+  --text-body-md-bold--line-height: 1.7;
+  --text-body-sm-regular--line-height: 1.7;
+  --text-body-sm-medium--line-height: 1.7;
+  --text-body-sm-semibold--line-height: 1.7;
+  --text-body-sm-bold--line-height: 1.7;
+  --text-body-xs-regular--line-height: 1.7;
+  --text-body-xs-medium--line-height: 1.7;
+  --text-body-xs-semibold--line-height: 1.7;
+  --text-body-xs-bold--line-height: 1.7;
+  --text-body-2xs-regular--line-height: 1.7;
+  --text-body-2xs-medium--line-height: 1.7;
+  --text-body-2xs-semibold--line-height: 1.7;
+  --text-caption-md-regular--line-height: 1.5;
+  --text-caption-md-medium--line-height: 1.5;
+  --text-caption-md-semibold--line-height: 1.5;
+  --text-caption-md-bold--line-height: 1.5;
+  --text-caption-sm-regular--line-height: 1.5;
+  --text-caption-sm-medium--line-height: 1.5;
+  --text-caption-sm-semibold--line-height: 1.5;
+  --text-caption-sm-bold--line-height: 1.5;
+  --text-caption-xs-regular--line-height: 1.5;
+  --text-caption-xs-medium--line-height: 1.5;
+  --text-caption-xs-semibold--line-height: 1.5;
+  --text-caption-xs-bold--line-height: 1.5;
+  --text-caption-2xs-regular--line-height: 1.5;
+  --text-caption-2xs-medium--line-height: 1.5;
+  --text-caption-2xs-semibold--line-height: 1.5;
+  --text-caption-3xs-regular--line-height: 1.5;
+  --text-caption-3xs-medium--line-height: 1.5;
+  --text-caption-3xs-semibold--line-height: 1.5;
+}
+
+/* Spacing between letters breaks joined Arabic letters. */
+:root[lang="ar"] * {
+  letter-spacing: 0 !important;
+}
+
+/* The bottom corner at the end side holds the assistant's button, with the toasts above it. Both stand above the bar at
+   the bottom edge of a request and leave its buttons free. They wait a moment before they move, because the bar goes and
+   comes back when the next request opens. */
+:root {
+  --pz-corner-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pz-edge-bottom, 0px));
+}
+.assistant-corner {
+  inset-block-end: calc(1rem + var(--pz-corner-bottom));
+  transition: inset-block-end 0.2s 0.4s;
+}
+[role="region"][aria-live][aria-label="Notifications"] {
+  margin-block-end: var(--pz-corner-bottom);
+  transition: margin-block-end 0.2s 0.4s;
+}
+:root:has([data-assistant-button]) [role="region"][aria-live][aria-label="Notifications"] {
+  margin-block-end: calc(3.5rem + var(--pz-corner-bottom));
+}
+
+/* A page scrolls until what stands last is above the button. Lists that end in "New work item" need no room: that row
+   sticks to the bottom edge, and nothing stands at its end. */
+:root:has([data-assistant-button]) :is(.assistant-room, .vertical-scrollbar.scrollbar-lg:not(:has(.sticky.bottom-0))) {
+  padding-block-end: 3.5rem;
+}
+
+/* Propel's drawers come in from the right in Arabic too, which is across the page. */
+[dir="rtl"] :is([data-assistant-panel], [data-card-editor]):is([data-starting-style], [data-ending-style]) {
+  --tw-translate-x: -100%;
+}
+
+/* While the assistant's panel is open, toasts stand beside it. */
+@media (min-width: 768px) {
+  :root:has([data-assistant-panel]) [role="region"][aria-live][aria-label="Notifications"] {
+    margin-inline-end: 22.5rem;
+  }
+  :root:has([data-card-editor]) .assistant-corner {
+    inset-inline-end: 23.5rem;
+  }
+}
+
+/* On a phone the panel is the whole screen, and the button makes room for the keyboard. */
+@media (max-width: 767px) {
+  :root:has([data-assistant-in-bar]) .assistant-corner {
+    display: none;
+  }
+  :root:has([data-assistant-in-bar]) {
+    [role="region"][aria-live][aria-label="Notifications"] {
+      margin-block-end: var(--pz-corner-bottom);
+    }
+    :is(.assistant-room, .vertical-scrollbar.scrollbar-lg:not(:has(.sticky.bottom-0))) {
+      padding-block-end: 0;
+    }
+  }
+  :root:has([data-card-editor]) .assistant-corner {
+    display: none;
+  }
+  [data-card-editor],
+  [data-assistant-panel] {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    border-width: 0;
+    border-radius: 0;
+  }
+  [data-assistant-panel] textarea {
+    font-size: 1rem;
+  }
+  :root:has([data-assistant-panel]) [role="region"][aria-live][aria-label="Notifications"] {
+    margin-block-end: 8rem;
+  }
+  :root:has(:is(input, textarea, [contenteditable="true"]):focus) .assistant-corner {
+    display: none;
+  }
+}

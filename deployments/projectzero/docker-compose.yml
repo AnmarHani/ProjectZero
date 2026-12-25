@@ -1,0 +1,224 @@
+# ProjectZero in production. See README.md in this folder.
+# Services build on Plane's own docker-compose.yml, so its image updates arrive with each Plane release.
+# Plane's public "space" app is left out on purpose, and only the proxy publishes a port.
+name: projectzero
+
+# No service may use more memory than its mem_limit, so that one that runs wild cannot take the whole server with it.
+# The limits are far above normal use. prepare.sh sets them for the memory of the server. The migrator has none, because
+# a change of the database must not be broken off.
+
+# At most 100 MB of log for each container, so that logs cannot fill the disk of the database.
+x-log: &log
+  driver: json-file
+  options: { max-size: 20m, max-file: "5" }
+
+# The programs that face visitors keep only the right to open port 80.
+x-visitors: &visitors
+  container_name: !reset null
+  logging: *log
+  cap_drop: [ALL]
+  cap_add: [NET_BIND_SERVICE]
+  security_opt: ["no-new-privileges:true"]
+
+x-api: &api
+  container_name: !reset null
+  logging: *log
+  networks: [default, data]
+  pids_limit: 500
+  # The script step of an automation gives up its rights by itself, and is ended from outside. It needs these for it.
+  cap_drop: [ALL]
+  cap_add: [SETUID, SETGID, KILL]
+  security_opt: ["no-new-privileges:true"]
+  # backup/test.sh can try images under other names.
+  image: ${PZ_IMAGE_API:-projectzero-api}
+  environment: &api-env
+    DJANGO_SETTINGS_MODULE: projectzero.settings.production
+    WEB_URL: ${WEB_URL:?Set WEB_URL to the address people open, for example https://desk.example.com}
+    # The API is called by our own proxy, so the stack's network is trusted as well.
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges} ${STACK_SUBNET:-172.30.93.0/24}
+    # Only to warn org admins while no off-server target is set.
+    PZ_BACKUP_TARGET: ${PZ_BACKUP_TARGET:-}
+    # Not the key itself, only that there is one.
+    PZ_BACKUP_ENCRYPTED: ${PZ_BACKUP_KEY:+1}
+    PZ_INVITATION_DAYS: ${PZ_INVITATION_DAYS:-7}
+    PZ_EMERGENCY_HOURS: ${PZ_EMERGENCY_HOURS:-24}
+    PZ_TOKEN_CALLS_PER_MINUTE: ${PZ_TOKEN_CALLS_PER_MINUTE:-300}
+  depends_on: !override
+    - plane-db
+    - plane-redis
+    - plane-mq
+    - plane-minio
+
+x-inner: &inner
+  container_name: !reset null
+  logging: *log
+  networks: [data]
+  # All of .env, with the passwords of the others, is not for them. What they need stands under "environment".
+  env_file: !reset []
+
+services:
+  web:
+    extends: { file: ../../docker-compose.yml, service: web }
+    <<: *visitors
+    mem_limit: ${PZ_MEMORY_WEB:-512m}
+    environment:
+      # Files per minute for one address. A whole office shares one address, and a first visit takes about 400 files.
+      WEB_ASSET_RATE_LIMIT: 200000
+
+  admin:
+    extends: { file: ../../docker-compose.yml, service: admin }
+    <<: *visitors
+    mem_limit: ${PZ_MEMORY_ADMIN:-512m}
+    environment:
+      ADMIN_ASSET_RATE_LIMIT: 200000
+
+  live:
+    extends: { file: ../../docker-compose.yml, service: live }
+    container_name: !reset null
+    logging: *log
+    networks: [default, data]
+    user: node
+    pids_limit: 500
+    mem_limit: ${PZ_MEMORY_LIVE:-2g}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    env_file: ../../apps/live/.env
+    depends_on:
+      - api
+      - plane-redis
+
+  api:
+    extends: { file: ../../docker-compose.yml, service: api }
+    <<: *api
+    mem_limit: ${PZ_MEMORY_API:-3g}
+    command: ./bin/docker-entrypoint-api-projectzero.sh
+    environment:
+      <<: *api-env
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+
+  worker:
+    extends: { file: ../../docker-compose.yml, service: worker }
+    <<: *api
+    mem_limit: ${PZ_MEMORY_WORKER:-3g}
+
+  beat-worker:
+    extends: { file: ../../docker-compose.yml, service: beat-worker }
+    <<: *api
+    mem_limit: ${PZ_MEMORY_BEAT:-1g}
+
+  migrator:
+    extends: { file: ../../docker-compose.yml, service: migrator }
+    <<: *api
+
+  plane-db:
+    extends: { file: ../../docker-compose.yml, service: plane-db }
+    <<: *inner
+    mem_limit: ${PZ_MEMORY_DB:-4g}
+    # Our queries are short. Compiling them first (JIT) took up to forty times as long as running them.
+    command: postgres -c max_connections=1000 -c jit=off
+
+  plane-redis:
+    extends: { file: ../../docker-compose.yml, service: plane-redis }
+    <<: *inner
+    mem_limit: ${PZ_MEMORY_REDIS:-2g}
+    # The realtime server reads documents and pictures of everybody. It gets only the names that are its own.
+    command:
+      - valkey-server
+      # Everything, for the API.
+      - --user
+      - default
+      - "on"
+      - "~*"
+      - "&*"
+      - "+@all"
+      - ">${VALKEY_PASSWORD:?Set VALKEY_PASSWORD, see README.md}"
+      - --user
+      - live
+      - "on"
+      - "~hocuspocus:*"
+      - "&hocuspocus:*"
+      - "+@all"
+      - "-@admin"
+      - "-@dangerous"
+      - "+info"
+      - ">${VALKEY_LIVE_PASSWORD:?Set VALKEY_LIVE_PASSWORD, see README.md}"
+
+  plane-mq:
+    extends: { file: ../../docker-compose.yml, service: plane-mq }
+    <<: *inner
+    mem_limit: ${PZ_MEMORY_MQ:-1g}
+
+  plane-minio:
+    extends: { file: ../../docker-compose.yml, service: plane-minio }
+    container_name: !reset null
+    mem_limit: ${PZ_MEMORY_MINIO:-2g}
+    logging: *log
+
+  # See docs/backup-and-restore.md.
+  backup:
+    build: ./backup
+    image: ${PZ_IMAGE_BACKUP:-projectzero-backup}
+    mem_limit: ${PZ_MEMORY_BACKUP:-2g}
+    init: true
+    restart: always
+    logging: *log
+    networks: [default, data]
+    environment:
+      PGHOST: plane-db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB}
+      S3_ENDPOINT: http://plane-minio:9000
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-uploads}
+      PZ_BACKUP_TARGET: ${PZ_BACKUP_TARGET:-}
+      PZ_BACKUP_KEY: ${PZ_BACKUP_KEY:-}
+      PZ_BACKUP_KEEP_DAYS: ${PZ_BACKUP_KEEP_DAYS:-14}
+      PZ_BACKUP_HOUR: ${PZ_BACKUP_HOUR:-2}
+      PZ_BACKUP_S3_ENDPOINT: ${PZ_BACKUP_S3_ENDPOINT:-}
+      PZ_BACKUP_S3_ACCESS_KEY: ${PZ_BACKUP_S3_ACCESS_KEY:-}
+      PZ_BACKUP_S3_SECRET_KEY: ${PZ_BACKUP_S3_SECRET_KEY:-}
+    volumes:
+      - backups:/backups
+      # A network share has the same path on the server and in the container.
+      - ${PZ_BACKUP_MOUNT:-/mnt/projectzero-backup}:${PZ_BACKUP_MOUNT:-/mnt/projectzero-backup}
+    # The database image keeps a volume here. No database runs here, so it would only leave empty volumes behind.
+    tmpfs: /var/lib/postgresql/data
+    depends_on:
+      - plane-db
+      - plane-minio
+
+  proxy:
+    extends: { file: ../../docker-compose.yml, service: proxy }
+    <<: *visitors
+    mem_limit: ${PZ_MEMORY_PROXY:-1g}
+    ports: !override
+      - ${LISTEN_HTTP_PORT:-80}:80
+    environment:
+      SITE_ADDRESS: ":80"
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES to your load balancer ranges}
+      CONNECT_SRC: ${CONNECT_SRC:-}
+    volumes:
+      - ../../apps/proxy/Caddyfile.projectzero:/etc/caddy/Caddyfile:ro
+    depends_on: !override
+      - web
+      - admin
+      - api
+      - live
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  rabbitmq4_data:
+  backups:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${STACK_SUBNET:-172.30.93.0/24}
+  # The database, the queue and the cache. The web apps and the proxy do not reach it, and nothing leaves it.
+  data:
+    internal: true

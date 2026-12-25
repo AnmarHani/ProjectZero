@@ -1,0 +1,27 @@
+{% load pz %}{% pz_email %}<!doctype html>
+<html lang="{{ locale }}" dir="{{ dir }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ brand.product_name }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f2f2f2;">
+{# Mail programs drop the attributes of <html>, so the table repeats the language and direction. #}
+<table role="presentation" lang="{{ locale }}" dir="{{ dir }}" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f2f2f2;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e2e2;border-radius:8px;">
+<tr><td align="{{ align }}" style="padding:24px 32px 32px;text-align:{{ align }};font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:24px;color:#1d1d1d;">
+{% block logo %}{% if logo_cid %}<img src="cid:{{ logo_cid }}" alt="{{ brand.product_name }}" height="32" style="display:block;height:32px;width:auto;max-width:100%;margin:0 0 24px;border:0;">
+{% else %}<p style="margin:0 0 24px;font-size:13px;line-height:20px;color:#5c5c5c;">{{ brand.product_name }}</p>
+{% endif %}{% endblock %}<h1 style="margin:0 0 12px;font-size:20px;line-height:28px;font-weight:600;">{% block title %}{% endblock %}</h1>
+{% block body %}{% endblock %}
+{% block action %}{% endblock %}
+</td></tr>
+</table>
+<p style="margin:16px 0 0;max-width:560px;font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:12px;line-height:18px;color:#5c5c5c;">
+{% block why %}{% if address %}{% pz_t "emails.sent_to" address=address %} {% pz_t "emails.not_expected" %}{% endif %}{% endblock %}
+</p>
+</td></tr>
+</table>
+</body>
+</html>

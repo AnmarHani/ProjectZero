@@ -1,0 +1,119 @@
+{
+  "order": 0,
+  "icon": "calendar",
+  "name": {
+    "en": "Event sign-up",
+    "ar": "تسجيل في فعالية"
+  },
+  "about": {
+    "en": "Who comes, with how many guests and what they eat",
+    "ar": "من سيحضر وعدد الضيوف واختيار الطعام"
+  },
+  "settings": {
+    "who": "signed_in",
+    "once": true,
+    "change": true
+  },
+  "form": {
+    "title": {
+      "en": "Summer event sign-up",
+      "ar": "التسجيل في فعالية الصيف"
+    },
+    "description": {
+      "en": "Tell us by the end of the month whether you are coming, so that there is enough food for everyone.",
+      "ar": "التسجيل مفتوح حتى نهاية الشهر، ليكفي الطعام الجميع."
+    },
+    "end": {
+      "text": {
+        "en": "Thank you. You can change your answer until the sign-up closes.",
+        "ar": "شكرًا. يمكنك تعديل إجابتك حتى إغلاق التسجيل."
+      },
+      "url": ""
+    },
+    "items": [
+      {
+        "id": "coming",
+        "type": "yes_no",
+        "title": {
+          "en": "Are you coming?",
+          "ar": "هل ستكون معنا؟"
+        },
+        "required": true,
+        "end_if": {
+          "match": "all",
+          "conditions": [
+            {
+              "question": "coming",
+              "op": "is",
+              "value": false
+            }
+          ]
+        }
+      },
+      {
+        "id": "guests",
+        "type": "number",
+        "title": {
+          "en": "How many guests do you bring?",
+          "ar": "كم ضيفًا معك؟"
+        },
+        "help": {
+          "en": "Enter 0 if you come alone.",
+          "ar": "الرقم 0 إذا لم يكن معك أحد."
+        },
+        "whole": true,
+        "low": 0,
+        "high": 5,
+        "required": true
+      },
+      {
+        "id": "food",
+        "type": "choices",
+        "title": {
+          "en": "What would you like to eat?",
+          "ar": "ما الطعام المفضل؟"
+        },
+        "options": [
+          {
+            "id": "grill",
+            "label": {
+              "en": "From the grill",
+              "ar": "مشاوي"
+            }
+          },
+          {
+            "id": "veggie",
+            "label": {
+              "en": "Vegetarian",
+              "ar": "نباتي"
+            }
+          },
+          {
+            "id": "salad",
+            "label": {
+              "en": "Salads",
+              "ar": "سلطات"
+            }
+          }
+        ],
+        "other": true
+      },
+      {
+        "id": "allergy",
+        "type": "short_text",
+        "title": {
+          "en": "Is there anything you cannot eat?",
+          "ar": "هل هناك طعام يجب تجنبه؟"
+        }
+      },
+      {
+        "id": "idea",
+        "type": "long_text",
+        "title": {
+          "en": "Do you have an idea for the day?",
+          "ar": "هل لديك فكرة لهذا اليوم؟"
+        }
+      }
+    ]
+  }
+}

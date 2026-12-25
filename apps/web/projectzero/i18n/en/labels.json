@@ -1,0 +1,19 @@
+{
+  "organization": "Every project and list in the organization can use these labels.",
+  "department": "Every project and list in this department can use these labels.",
+  "empty": "No labels here yet.",
+  "add": "Add a label",
+  "edit": "Edit label",
+  "color": "Color",
+  "save": "Save",
+  "delete": "Delete label",
+  "remove": "Delete",
+  "confirm": "Delete “{name}”?",
+  "unused": "No work items use this label.",
+  "impact": "{count, plural, one {# work item will lose this label.} other {# work items will lose this label.}}",
+  "used": "{count, plural, one {# work item} other {# work items}}",
+  "from": "From {place}",
+  "from_organization": "From the organization",
+  "load_failed": "Couldn’t load labels.",
+  "retry": "Try again"
+}

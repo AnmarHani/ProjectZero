@@ -1,0 +1,619 @@
+{
+  "say": {
+    "task_created": "عند إنشاء مهمة",
+    "task_status_changed": "{has_to, select, yes {{has_from, select, yes {عند انتقال مهمة من {from} إلى {to}} other {عند انتقال مهمة إلى {to}}}} other {{has_from, select, yes {عند خروج مهمة من {from}} other {عند تغيير حالة مهمة}}}}",
+    "task_field_changed": "عند تغيير {key} في مهمة",
+    "task_date": "{side, select, before {قبل {key} للمهمة {days_number, plural, one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يومًا} other {بـ# يوم}}، الساعة {clock}} after {بعد {key} للمهمة {days_number, plural, one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يومًا} other {بـ# يوم}}، الساعة {clock}} other {في {key} للمهمة، الساعة {clock}}}",
+    "task_commented": "عند إضافة تعليق على مهمة",
+    "request_submitted": "{has_type, select, yes {عند إرسال طلب: {type}} other {عند إرسال طلب}}",
+    "form_answered": "عند وصول إجابة على {form}",
+    "request_approved": "{has_type, select, yes {عند الموافقة على طلب: {type}} other {عند الموافقة على طلب}}",
+    "request_rejected": "{has_type, select, yes {عند رفض طلب: {type}} other {عند رفض طلب}}",
+    "request_resolved": "{has_type, select, yes {عند حل طلب: {type}} other {عند حل طلب}}",
+    "request_reopened": "{has_type, select, yes {عند إعادة فتح طلب: {type}} other {عند إعادة فتح طلب}}",
+    "request_status_changed": "{has_to, select, yes {عند انتقال طلب إلى {to}} other {عند تغيير حالة طلب}}",
+    "request_field_changed": "عند تغيير {key} في طلب",
+    "request_date": "{side, select, before {قبل {key} للطلب {days_number, plural, one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يومًا} other {بـ# يوم}}، الساعة {clock}} after {بعد {key} للطلب {days_number, plural, one {بيوم واحد} two {بيومين} few {بـ# أيام} many {بـ# يومًا} other {بـ# يوم}}، الساعة {clock}} other {في {key} للطلب، الساعة {clock}}}",
+    "manual": "{has_inputs, select, yes {عند التشغيل اليدوي مع تعبئة {inputs}} other {عند التشغيل اليدوي}}",
+    "schedule": "{repeat}",
+    "webhook": "عندما يستدعي برنامج آخر عنوانها",
+    "task_create": "{has_title, select, yes {{has_assignees, select, yes {إنشاء «{title}» في {project} وتكليف {assignees} بها} other {إنشاء «{title}» في {project}}}} other {{has_assignees, select, yes {إنشاء {title} في {project} وتكليف {assignees} بها} other {إنشاء {title} في {project}}}}}",
+    "task_update": "{changes_number, select, one {تغيير {change_key} إلى {change_value}} other {تغيير {changes}}}",
+    "task_assign": "{mode, select, replace {تكليف {people} فقط} other {تكليف {people}}}",
+    "task_status": "نقل إلى {status}",
+    "task_comment": "تعليق: {text}",
+    "task_followers": "إضافة {people} إلى المتابعين",
+    "task_find": "{has_project, select, yes {{has_conditions, select, yes {البحث عن مهام في {project} بشرط {conditions}} other {البحث عن مهام في {project}}}} other {{has_conditions, select, yes {البحث عن مهام بشرط {conditions}} other {البحث عن مهام}}}}",
+    "request_assign": "تكليف {people} بالطلب",
+    "request_status": "نقل الطلب إلى {status}",
+    "request_field": "{changes_number, select, one {تغيير {change_key} في الطلب إلى {change_value}} other {تغيير {changes} في الطلب}}",
+    "request_note": "ملاحظة خاصة: {text}",
+    "request_create": "{has_title, select, yes {إرسال طلب: {type}، «{title}»} other {إرسال طلب: {type}}}",
+    "notify": "إشعار إلى {to}: {text}",
+    "send_email": "بريد إلى {to}: {subject}",
+    "ask_approval": "طلب موافقة من {people}: {title}",
+    "only_if": "{about, select, values {فقط إذا {compare}} other {فقط إذا {conditions}}}",
+    "if": "{about, select, values {إذا {compare}} other {إذا {conditions}}}",
+    "switch": "بحسب {value}",
+    "for_each": "لكل عنصر من {list}",
+    "wait": "{mode, select, date {انتظار حتى {date}، {time}} time {{has_workdays_only, select, yes {انتظار حتى {time} في يوم عمل} other {انتظار حتى {time}}}} other {انتظار {duration}}}",
+    "set_values": "حفظ {rows}",
+    "stop": "{outcome, select, failed {{has_message, select, yes {إيقاف كفاشل: {message}} other {إيقاف كفاشل}}} other {{has_message, select, yes {إيقاف هنا: {message}} other {إيقاف هنا}}}}",
+    "http": "استدعاء {url}",
+    "slack_message": "الكتابة في {connection}: {text}",
+    "teams_message": "الكتابة في {connection}: {text}",
+    "sheets_append": "إضافة صف إلى الورقة {sheet}",
+    "sheets_update": "تعديل الصف في {sheet} الذي قيمة {column} فيه {is}",
+    "sheets_read": "قراءة صفوف من الورقة {sheet}",
+    "excel_append": "إضافة صف إلى الجدول {table}",
+    "excel_read": "قراءة صفوف من الجدول {table}",
+    "google_event": "إضافة «{title}» إلى التقويم",
+    "outlook_event": "إضافة «{title}» إلى التقويم",
+    "ai_write": "الكتابة بالذكاء الاصطناعي: {instruction}",
+    "ai_extract": "استخراج {fields} من نص بالذكاء الاصطناعي",
+    "ai_choose": "اختيار الذكاء الاصطناعي بين {choices}",
+    "script": "تشغيل برنامج نصي"
+  },
+  "unknown_step": "لم تعد هذه الخطوة متاحة",
+  "missing": "غير متاح",
+  "whom": "مَن",
+  "nothing": "لا شيء",
+  "condition": "شرط",
+  "and_more": "{first} و{n} غيره",
+  "and_more_conditions": "{n, plural, one {{first} وشرط آخر} two {{first} وشرطان آخران} few {{first} و# شروط أخرى} many {{first} و# شرطًا آخر} other {{first} و# شرط آخر}}",
+  "about": "بخصوص {item}",
+  "about_step": "بنتيجة «{step}»",
+  "about_entry": "للعنصر الحالي",
+  "about_where": "في {where}",
+  "people": {
+    "assignees": "المكلَّفين",
+    "creator": "المُنشئ",
+    "resolver": "المنفّذ",
+    "requester": "مقدّم الطلب",
+    "starter": "من شغّلها",
+    "by_role": "حسب الدور",
+    "by_name": "حسب الاسم",
+    "choose": "اختيار أشخاص",
+    "choose_or_type": "اختيار أشخاص أو كتابة بريد إلكتروني",
+    "pick": {
+      "assignees": "المكلَّفون",
+      "creator": "المنشئ",
+      "resolver": "المنفّذ",
+      "requester": "مقدّم الطلب",
+      "starter": "من شغّلها"
+    }
+  },
+  "date": {
+    "later": "{n, plural, zero {يوم التشغيل} one {بعد يوم واحد} two {بعد يومين} few {بعد # أيام} many {بعد # يومًا} other {بعد # يوم}}",
+    "later_workdays": "{n, plural, zero {يوم التشغيل} one {يوم العمل التالي} two {بعد يومي عمل} few {بعد # أيام عمل} many {بعد # يوم عمل} other {بعد # يوم عمل}}",
+    "before": "{n, plural, one {قبل {value} بيوم واحد} two {قبل {value} بيومين} few {قبل {value} بـ# أيام} many {قبل {value} بـ# يومًا} other {قبل {value} بـ# يوم}}",
+    "after": "{n, plural, zero {{value}} one {بعد {value} بيوم واحد} two {بعد {value} بيومين} few {بعد {value} بـ# أيام} many {بعد {value} بـ# يومًا} other {بعد {value} بـ# يوم}}",
+    "before_workdays": "{n, plural, one {قبل {value} بيوم عمل} two {قبل {value} بيومي عمل} few {قبل {value} بـ# أيام عمل} many {قبل {value} بـ# يوم عمل} other {قبل {value} بـ# يوم عمل}}",
+    "after_workdays": "{n, plural, zero {{value}} one {بعد {value} بيوم عمل} two {بعد {value} بيومي عمل} few {بعد {value} بـ# أيام عمل} many {بعد {value} بـ# يوم عمل} other {بعد {value} بـ# يوم عمل}}",
+    "how_many": "العدد",
+    "unit": "الوحدة",
+    "side": "قبل أو بعد",
+    "after_it": "بعده",
+    "before_it": "قبله",
+    "mode": {
+      "day": "يوم محدد",
+      "later": "محسوب من يوم التشغيل",
+      "value": "من خطوة سابقة"
+    },
+    "choose": "اختيار يوم",
+    "choose_value": "إدراج تاريخ"
+  },
+  "duration": {
+    "minutes": "{n, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}",
+    "hours": "{n, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}",
+    "days": "{n, plural, one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "unit": {
+    "minutes": "{n, plural, zero {دقيقة} one {دقيقة} two {دقيقتان} few {دقائق} many {دقيقة} other {دقيقة}}",
+    "hours": "{n, plural, zero {ساعة} one {ساعة} two {ساعتان} few {ساعات} many {ساعة} other {ساعة}}",
+    "days": "{n, plural, zero {يوم} one {يوم} two {يومان} few {أيام} many {يومًا} other {يوم}}",
+    "workdays": "{n, plural, zero {يوم عمل} one {يوم عمل} two {يوما عمل} few {أيام عمل} many {يوم عمل} other {يوم عمل}}",
+    "weeks": "{n, plural, zero {أسبوع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}",
+    "months": "{n, plural, zero {شهر} one {شهر} two {شهران} few {أشهر} many {شهرًا} other {شهر}}"
+  },
+  "repeat": {
+    "minutes": "{n, plural, few {كل # دقائق} many {كل # دقيقة} other {كل # دقيقة}}",
+    "hour": "{n, plural, one {كل ساعة} two {كل ساعتين} few {كل # ساعات} many {كل # ساعة} other {كل # ساعة}}",
+    "day": "{n, plural, one {كل يوم الساعة {time}} two {كل يومين الساعة {time}} few {كل # أيام الساعة {time}} many {كل # يومًا الساعة {time}} other {كل # يوم الساعة {time}}}",
+    "week": "{n, plural, one {كل أسبوع: {days}، الساعة {time}} two {كل أسبوعين: {days}، الساعة {time}} few {كل # أسابيع: {days}، الساعة {time}} many {كل # أسبوعًا: {days}، الساعة {time}} other {كل # أسبوع: {days}، الساعة {time}}}",
+    "month": "{n, plural, one {{day, select, last {آخر يوم من كل شهر، الساعة {time}} other {يوم {day} من كل شهر، الساعة {time}}}} two {{day, select, last {آخر يوم كل شهرين، الساعة {time}} other {يوم {day} كل شهرين، الساعة {time}}}} few {{day, select, last {آخر يوم كل {n} أشهر، الساعة {time}} other {يوم {day} كل {n} أشهر، الساعة {time}}}} other {{day, select, last {آخر يوم كل {n} شهرًا، الساعة {time}} other {يوم {day} كل {n} شهرًا، الساعة {time}}}}}",
+    "workdays": "{repeat}، في أيام العمل فقط",
+    "every": "كل",
+    "how_often": "العدد",
+    "weekdays": "أيام الأسبوع",
+    "on_day": "في اليوم {n}",
+    "last_day": "في اليوم الأخير",
+    "time": "الوقت",
+    "only_workdays": "في أيام العمل فقط",
+    "month_day": "يوم الشهر"
+  },
+  "op": {
+    "is": "يساوي",
+    "is_not": "لا يساوي",
+    "contains": "يحتوي على",
+    "contains_not": "لا يحتوي على",
+    "starts": "يبدأ بـ",
+    "more": "أكبر من",
+    "less": "أصغر من",
+    "in": "أحد القيم",
+    "empty": "فارغ",
+    "not_empty": "غير فارغ"
+  },
+  "value": {
+    "task": "المهمة",
+    "request": "الطلب",
+    "title": "العنوان",
+    "code": "الرقم",
+    "number": "الرقم",
+    "url": "الرابط",
+    "project": "المشروع",
+    "department": "القسم",
+    "status": "الحالة",
+    "priority": "الأولوية",
+    "start_date": "تاريخ البدء",
+    "due_date": "تاريخ الاستحقاق",
+    "assignees": "المكلَّفون",
+    "creator": "المُنشئ",
+    "labels": "الوسوم",
+    "parent": "المهمة الأم",
+    "fields": "الحقول المخصصة",
+    "text": "النص",
+    "by": "المنفّذ للإجراء",
+    "from": "قبل التغيير",
+    "to": "بعد التغيير",
+    "key": "الحقل",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "group": "مجموعة الحالة",
+    "id": "المعرّف",
+    "type": "النوع",
+    "requester": "مقدّم الطلب",
+    "resolver": "المنفّذ",
+    "answers": "الإجابات",
+    "inputs": "القيم المطلوبة",
+    "comment": "التعليق",
+    "body": "البيانات",
+    "headers": "الترويسات",
+    "query": "قيم العنوان",
+    "now": "الوقت الحالي",
+    "today": "اليوم",
+    "run": "هذا التشغيل",
+    "org": "المؤسسة",
+    "item": "العنصر",
+    "index": "الموضع",
+    "count": "العدد",
+    "results": "النتائج",
+    "tasks": "المهام",
+    "until": "حتى",
+    "result": "النتيجة",
+    "value": "القيمة",
+    "case": "الفرع",
+    "approved": "تمت الموافقة",
+    "answer": "الرد",
+    "note": "الملاحظة",
+    "people": "الأشخاص",
+    "sent": "الرسائل المرسلة",
+    "attachments": "الملفات",
+    "created_at": "تاريخ الإنشاء",
+    "target_date": "تاريخ الاستحقاق",
+    "state_id": "الحالة",
+    "assignee_id": "المكلَّفون",
+    "label_id": "الوسوم",
+    "told": "الأشخاص الذين أُخطروا",
+    "state": "الحالة",
+    "message": "سبب الفشل"
+  },
+  "unknown_step_about": "لم تعد هذه الخطوة متاحة. يمكن حذفها أو وضع خطوة أخرى مكانها.",
+  "loading": "جارٍ التحميل…",
+  "could_not_load": "تعذّر تحميل هذه الأتمتة.",
+  "back": "كل الأتمتة",
+  "name": "اسم الأتمتة",
+  "more": "المزيد",
+  "undo": "تراجع",
+  "redo": "إعادة",
+  "duplicate": "إنشاء نسخة",
+  "copy_of": "نسخة من {name}",
+  "classic": "أُنشئت هذه الأتمتة بالنموذج السابق وما زالت تعمل كما هي. بعد نشرها من هنا يحل هذا الإصدار محلها.",
+  "view": {
+    "list": "عرض كقائمة",
+    "canvas": "عرض كلوحة خطوات"
+  },
+  "saved": {
+    "saving": "جارٍ الحفظ…",
+    "failed": "لم تُحفظ التغييرات.",
+    "draft": "محفوظة كمسودة",
+    "changed": "محفوظة ولم تُنشر بعد",
+    "live": "منشورة",
+    "reading": "للعرض فقط"
+  },
+  "state": {
+    "on": "مفعّلة",
+    "off": "معطّلة",
+    "switch": "تفعيل الأتمتة",
+    "on_about": "تعمل تلقائيًا",
+    "off_about": "لا تفعل شيئًا حتى تفعيلها"
+  },
+  "publish": {
+    "do": "نشر",
+    "done": "تم النشر، والأتمتة مفعّلة الآن.",
+    "done_off": "تم النشر، وما زالت الأتمتة معطّلة."
+  },
+  "take_over": {
+    "title": "النشر بصلاحياتك؟",
+    "text": "تعمل هذه الأتمتة بصلاحيات {name}. بعد النشر تعمل بصلاحياتك أنت، ولا تغيّر إلا ما يمكنك تغييره."
+  },
+  "remove": {
+    "title": "حذف الأتمتة",
+    "text": "تُحذف الأتمتة وإصداراتها وسجلها نهائيًا. ويبقى كل ما نفّذته من قبل.",
+    "done": "حُذفت الأتمتة"
+  },
+  "paused": {
+    "failures": "فشلت هذه الأتمتة عدة مرات فتوقفت مؤقتًا. يوضح سجل التشغيل سبب المشكلة، ويمكن تشغيلها من جديد بعد إصلاحها.",
+    "author_gone": "توقفت هذه الأتمتة مؤقتًا لأن الشخص الذي تعمل بصلاحياته لم يعد لديه وصول. بعد نشرها تعمل بصلاحياتك أنت.",
+    "account_paused": "توقفت هذه الأتمتة مؤقتًا لأن حساب الخدمة الذي تعمل بصلاحياته موقوف مؤقتًا، وتُستأنف مع استئنافه. بعد نشرها تعمل بصلاحياتك أنت."
+  },
+  "conflict": {
+    "text": "حفظ شخص آخر هذه الأتمتة بعد أن فتحتها. تغييراتك الأخيرة غير محفوظة.",
+    "load": "تحميل النسخة الأخرى",
+    "copy": "الاحتفاظ بنسختي منفصلة"
+  },
+  "about_it": {
+    "title": "الوصف",
+    "label": "الغرض منها",
+    "help": "جملة قصيرة لبقية من يديرون هذا المكان."
+  },
+  "begin": {
+    "title": "ما الذي يشغّلها؟"
+  },
+  "list": {
+    "title": "إضافة خطوة",
+    "search": "البحث في الخطوات",
+    "nothing": "لا توجد خطوة بهذا الاسم."
+  },
+  "add": {
+    "after": "إضافة خطوة بعد «{port}»",
+    "between": "إضافة خطوة هنا"
+  },
+  "line": {
+    "remove": "إزالة هذا الخط"
+  },
+  "port": {
+    "error": "عند الخطأ",
+    "empty": "لم يُحدد بعد"
+  },
+  "canvas": {
+    "label": "خطوات الأتمتة",
+    "keys": "تنقل مفاتيح الأسهم من خطوة إلى أخرى. يفتح Enter الخطوة، وتضيف علامة + خطوة بعدها، ويحذفها Delete.",
+    "keys_locked": "تنقل مفاتيح الأسهم من خطوة إلى أخرى. يفتح Enter الخطوة.",
+    "map": "خريطة مصغّرة",
+    "count": "{n, plural, =0 {لا توجد خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}",
+    "tools": "العرض والترتيب",
+    "zoom_out": "تصغير",
+    "zoom_in": "تكبير",
+    "zoom_reset": "التكبير {percent}، العودة إلى الحجم الأصلي",
+    "fit": "إظهار الكل",
+    "tidy": "ترتيب الخطوات"
+  },
+  "menu": {
+    "label": "الإجراءات المتاحة هنا",
+    "open": "فتح الإعدادات",
+    "result": "عرض النتيجة",
+    "rename": "إعادة التسمية",
+    "add_after": "إضافة خطوة بعد هذه الخطوة",
+    "cut": "قص",
+    "copy": "نسخ",
+    "duplicate": "إنشاء نسخة",
+    "paste": "لصق",
+    "paste_here": "لصق هنا",
+    "select_all": "تحديد الكل",
+    "off": "تعطيل",
+    "on": "تفعيل",
+    "delete": "{n, plural, zero {حذف} one {حذف} two {حذف خطوتين} few {حذف # خطوات} many {حذف # خطوة} other {حذف # خطوة}}"
+  },
+  "outline": {
+    "label": "خطوات الأتمتة من الأعلى إلى الأسفل",
+    "add": "إضافة خطوة",
+    "another_trigger": "إضافة مشغِّل آخر",
+    "goes_on_at": "تتابع عند «{step}»"
+  },
+  "said": {
+    "copied": "{n, plural, zero {لم تُنسخ أي خطوة} one {نُسخت خطوة واحدة} two {نُسخت خطوتان} few {نُسخت # خطوات} many {نُسخت # خطوة} other {نُسخت # خطوة}}",
+    "removed": "{n, plural, zero {لم تُحذف أي خطوة} one {حُذفت خطوة واحدة} two {حُذفت خطوتان} few {حُذفت # خطوات} many {حُذفت # خطوة} other {حُذفت # خطوة}}",
+    "position": "الخطوة {n} من {all}",
+    "leads": "«{port}» تؤدي إلى: {step}",
+    "next": "ثم: {step}"
+  },
+  "outcome": {
+    "running": "قيد التشغيل",
+    "waiting": "في الانتظار",
+    "done": "اكتمل",
+    "failed": "فشل",
+    "stopped": "توقّف",
+    "cancelled": "أُلغي",
+    "skipped": "تم تخطيه",
+    "not_reached": "لم يصل إليها"
+  },
+  "problems": {
+    "title": "قبل النشر",
+    "count": "{n, plural, zero {لا شيء يحتاج إلى إصلاح} one {أمر واحد يحتاج إلى إصلاح} two {أمران يحتاجان إلى إصلاح} few {# أمور تحتاج إلى إصلاح} many {# أمرًا يحتاج إلى إصلاح} other {# أمر يحتاج إلى إصلاح}}"
+  },
+  "step": {
+    "role": "خطوة",
+    "name": "اسم الخطوة",
+    "more": "المزيد لهذه الخطوة",
+    "tabs": "عن هذه الخطوة",
+    "is_off": "معطّلة",
+    "off": "تعطيل هذه الخطوة",
+    "off_about": "يتجاوزها التشغيل إلى الخطوة التالية.",
+    "off_trigger": "لا تعود تشغّل الأتمتة.",
+    "further": "إعدادات إضافية",
+    "no_settings": "{text} لا توجد إعدادات."
+  },
+  "tab": {
+    "settings": "الإعدادات",
+    "input": "المدخلات",
+    "output": "المخرجات"
+  },
+  "on_error": {
+    "label": "عند فشل هذه الخطوة",
+    "stop": "إيقاف التشغيل",
+    "continue": "المتابعة رغم ذلك",
+    "path": "المتابعة عبر «عند الخطأ»",
+    "own": "يسري هذا ما دام لا توجد خطوة بعد «{port}»."
+  },
+  "retry": {
+    "label": "إعادة المحاولة",
+    "times": "{n, plural, =0 {أبدًا} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}}",
+    "seconds": "الثواني بين كل محاولتين"
+  },
+  "note": {
+    "label": "ملاحظة",
+    "placeholder": "سبب وجود هذه الخطوة"
+  },
+  "ways": {
+    "next": "تتابع إلى",
+    "after": "«{port}» تتابع إلى",
+    "end": "تنتهي هنا",
+    "also": "وأيضًا: {steps}"
+  },
+  "hook": {
+    "address": "العنوان المطلوب استدعاؤه",
+    "copy": "نسخ",
+    "copied": "نُسخ",
+    "about": "يُرسل إليه طلب POST ببيانات JSON أو نموذج. كل من يعرف هذا العنوان يستطيع تشغيل الأتمتة، لذا يجب أن يبقى سريًا."
+  },
+  "data": {
+    "nothing": "لا شيء",
+    "none": "لا يوجد",
+    "cut": "هذا الجزء الأول فقط، لأن البيانات كثيرة.",
+    "more": "{n, plural, zero {لا يوجد المزيد} one {إظهار عنصر آخر} two {إظهار عنصرين آخرين} few {إظهار # عناصر أخرى} many {إظهار # عنصرًا آخر} other {إظهار # عنصر آخر}}",
+    "entry": "العنصر {n}",
+    "with": "الإعدادات كما حُسبت في هذا التشغيل.",
+    "before": "ما تعطيه الخطوات التي تسبق هذه الخطوة.",
+    "nothing_before": "لا توجد خطوة قبل هذه الخطوة.",
+    "nothing_in": "لم تحتج هذه الخطوة إلى شيء من غيرها.",
+    "not_reached": "لم يصل هذا التشغيل إلى هذه الخطوة.",
+    "example": "مثال على ما تعطيه هذه الخطوة. يُظهر اختبار الخطوة النتيجة الفعلية.",
+    "private": "عمل هذا التشغيل بصلاحيات شخص آخر، لذا لا يرى بياناته أحد غيره.",
+    "preview": "هذا ما كان سيحدث. لم يتغير شيء ولم يُرسل شيء. أما ما لا يوجد إلا بعد التنفيذ، مثل الرقم، فهو مثال.",
+    "attempt": "المحاولة {n}",
+    "went": "تابعت عبر «{port}»"
+  },
+  "runs": {
+    "title": "سجل التشغيل",
+    "filter": "النتيجة",
+    "all": "كل النتائج",
+    "none": "لم تعمل بعد.",
+    "none_match": "لا يوجد تشغيل بهذه النتيجة.",
+    "older": "عمليات تشغيل أقدم",
+    "could_not_load": "تعذّر تحميل سجل التشغيل.",
+    "could_not_open": "تعذّر فتح هذا التشغيل."
+  },
+  "source": {
+    "event": "بسبب تغيير",
+    "schedule": "حسب الجدول",
+    "webhook": "من برنامج آخر",
+    "manual": "يدويًا",
+    "test": "اختبار"
+  },
+  "run": {
+    "of": "{outcome}، {time}",
+    "of_test": "اختبار: {outcome}، {time}",
+    "goes_on": "تستمر في موعد أقصاه {time}",
+    "preview": "لم يتغير شيء ولم يُرسل شيء.",
+    "no_graph": "تظهر الخطوات الحالية فقط، لأن هذا التشغيل استخدم شيئًا لا يمكنك رؤيته.",
+    "cancel": "إلغاء التشغيل",
+    "again": "تشغيل مرة أخرى",
+    "back": "العودة إلى التعديل",
+    "close": "إغلاق هذا التشغيل",
+    "turn_of": "{step}، الدورة",
+    "turn": "{n} من {all}"
+  },
+  "test": {
+    "do": "اختبار",
+    "title": "اختبار الأتمتة",
+    "step": "اختبار الخطوة",
+    "trigger": "اختبار هذا المشغِّل",
+    "about": "يعمل الاختبار بصلاحياتك، ويجرّب الخطوات الآن.",
+    "start": "بدء الاختبار",
+    "trigger_label": "البدء بـ",
+    "no_trigger": "لا شيء يؤدي إلى هذه الخطوة بعد. يجب ربطها بمشغِّل أولًا.",
+    "with_task": "المهمة المستخدمة في الاختبار",
+    "with_request": "الطلب المستخدم في الاختبار",
+    "none_recent": "لا يوجد شيء حديث مناسب. يمكن كتابة رقم بدلًا من ذلك.",
+    "choose_task": "يجب اختيار مهمة للاختبار.",
+    "choose_request": "يجب اختيار طلب للاختبار.",
+    "body": "البيانات التي يرسلها البرنامج الآخر",
+    "body_about": "بصيغة JSON.",
+    "real": "التنفيذ الفعلي",
+    "real_about": "تتغير المهام وتُرسل الرسائل كما في التشغيل الفعلي.",
+    "preview_about": "لا يتغير شيء ولا يُرسل شيء. يظهر فقط ما كان سيحدث.",
+    "not_reached": "لم يصل الاختبار إلى هذه الخطوة لأنه سلك مسارًا آخر.",
+    "needed": "هذا الحقل مطلوب.",
+    "unfit": "هذه القيمة غير مناسبة."
+  },
+  "start": {
+    "title": "التشغيل الآن",
+    "about": "هذا تشغيل فعلي للإصدار المنشور.",
+    "now": "تشغيل"
+  },
+  "versions": {
+    "title": "الإصدارات",
+    "about": "يُحفظ إصدار عند كل نشر. يعود الإصدار الأقدم كمسودة، ولا يتغير شيء حتى نشرها.",
+    "none": "لم يُنشر شيء بعد.",
+    "number": "الإصدار {n}",
+    "live": "الحالي",
+    "by": "{name}، {time}",
+    "restore": "استعادة",
+    "restore_number": "استعادة الإصدار {n}",
+    "done": "أصبح الإصدار {n} هو المسودة",
+    "could_not_load": "تعذّر تحميل الإصدارات."
+  },
+  "values": {
+    "title": "قيم من الخطوات السابقة",
+    "insert": "إدراج قيمة",
+    "search": "البحث في القيم",
+    "none": "لا توجد خطوة قبل هذه الخطوة بعد.",
+    "nothing": "لا توجد قيمة بهذا الاسم.",
+    "entry": "العنصر الحالي",
+    "sample": "مثال",
+    "from_run": "من آخر اختبار",
+    "general": "التاريخ والوقت",
+    "all": "إظهار كل القيم",
+    "empty_list": "قائمة فارغة",
+    "inside": "محتويات {name}",
+    "write": "كتابتها يدويًا",
+    "written": "القيمة",
+    "unreadable": "تتعذّر قراءة هذه القيمة. تُكتب القيمة هكذا: trigger.task.title",
+    "sample_is": "مثلًا: {value}",
+    "changes": "يمكن إضافة تغيير بعد الخط، مثل | upper أو | default: \"none\".",
+    "chip": "القيمة: {name}. تغييرها",
+    "apply": "تطبيق"
+  },
+  "pick": {
+    "choose": "اختيار",
+    "any": "أي قيمة",
+    "search_or_type": "بحث أو كتابة",
+    "no_types": "لا يوجد نوع طلب يمكن استخدامه هنا حتى الآن. مدير القسم ينشئ الأنواع وينشرها."
+  },
+  "json": {
+    "broken": "صيغة JSON غير مكتملة. قد يكون هناك قوس أو علامة اقتباس ناقصة."
+  },
+  "file": {
+    "help": "يوضع هنا رابط الملف."
+  },
+  "project": {
+    "choose": "اختيار مشروع",
+    "any": "أي مشروع"
+  },
+  "where": {
+    "everywhere": "كل ما هو ضمن إدارتك هنا",
+    "projects": "مشاريع محددة فقط",
+    "folders": "مجلدات محددة فقط",
+    "departments": "أقسام محددة فقط"
+  },
+  "status": {
+    "of_project": "حالات المشروع",
+    "of_any": "في أي مشروع",
+    "usual": "الحالة الأولى المعتادة",
+    "any": "أي حالة"
+  },
+  "labels": {
+    "choose": "اختيار وسوم"
+  },
+  "fields": {
+    "custom": "الحقول المخصصة"
+  },
+  "item": {
+    "trigger_task": "المهمة التي شغّلتها",
+    "trigger_request": "الطلب الذي شغّلها",
+    "step_task": "المهمة من: {step}",
+    "step_request": "الطلب من: {step}",
+    "entry": "العنصر الحالي",
+    "by_number": "عنصر محدد برقمه",
+    "number": "الرقم",
+    "usual": "بدون",
+    "started": "ما بدأ به التشغيل"
+  },
+  "connection": {
+    "none": "بدون",
+    "missing": "تحتاج هذه الخطوة إلى اتصال، ولا يوجد اتصال مناسب بعد.",
+    "optional": "فقط للخدمات التي تطلب مفتاحًا أو كلمة مرور.",
+    "open": "فتح {name}"
+  },
+  "changes": {
+    "field": "الحقل",
+    "value": "القيمة الجديدة",
+    "choose": "اختيار حقل",
+    "add": "إضافة حقل",
+    "remove": "إزالة هذا الحقل"
+  },
+  "compare": {
+    "how": "طريقة جمع الصفوف",
+    "all": "كل ما يلي",
+    "any": "أي مما يلي",
+    "left": "القيمة",
+    "op": "المقارنة",
+    "right": "المقارنة مع",
+    "list": "عدة قيم تفصل بينها فواصل",
+    "add": "إضافة مقارنة",
+    "remove": "إزالة هذه المقارنة"
+  },
+  "conditions": {
+    "first": "يمكن إضافة الشرط الأول.",
+    "none": "بدون شروط يُحسب كل شيء."
+  },
+  "rows": {
+    "add": "إضافة صف",
+    "remove": "إزالة هذا الصف"
+  },
+  "inputs": {
+    "name": "المطلوب إدخاله",
+    "type": "النوع",
+    "required": "مطلوب",
+    "add": "إضافة قيمة",
+    "remove": "إزالة هذه القيمة",
+    "of": {
+      "text": "نص",
+      "long_text": "نص طويل",
+      "number": "رقم",
+      "date": "تاريخ",
+      "switch": "نعم أو لا"
+    }
+  },
+  "cases": {
+    "is": "الحالة {n}: تساوي",
+    "add": "إضافة حالة",
+    "remove": "إزالة هذه الحالة"
+  },
+  "codes": {
+    "is": "رمز الحالة {n}",
+    "add": "إضافة رمز حالة",
+    "remove": "إزالة رمز الحالة هذا"
+  },
+  "answers": {
+    "count": "{n, plural, zero {لا إجابات} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
+    "sometimes": "لا يُطرح هذا السؤال إلا مع إجابات أخرى معينة.",
+    "no_file": "لا يمكن للأتمتة إضافة ملفات هنا."
+  },
+  "question": {
+    "title": "طلب موافقة",
+    "group": "طلبات موافقة من الأتمتة",
+    "could_not_load": "تعذّر تحميل طلب الموافقة.",
+    "by": "أتمتة تعمل بصلاحيات {name}، {time}",
+    "need_any": "{n, plural, zero {لم يُسأل أحد.} one {سُئلت وحدك.} two {سُئل شخصان. رد واحد يحسم الأمر.} few {سُئل # أشخاص. رد واحد يحسم الأمر.} many {سُئل # شخصًا. رد واحد يحسم الأمر.} other {سُئل # شخص. رد واحد يحسم الأمر.}}",
+    "need_all": "{n, plural, zero {لم يُسأل أحد.} one {سُئلت وحدك.} two {سُئل شخصان. تلزم موافقة الجميع.} few {سُئل # أشخاص. تلزم موافقة الجميع.} many {سُئل # شخصًا. تلزم موافقة الجميع.} other {سُئل # شخص. تلزم موافقة الجميع.}}",
+    "until": "آخر موعد للرد {date}.",
+    "note": "ملاحظة (اختيارية)",
+    "approve": "موافقة",
+    "reject": "رفض",
+    "approved": "وافقت على هذا الطلب، {time}",
+    "rejected": "رفضت هذا الطلب، {time}",
+    "closed": "حُسم هذا الطلب من قبل أو انتهى وقت الرد."
+  }
+}
