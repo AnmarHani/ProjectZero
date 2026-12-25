@@ -5,6 +5,7 @@ name: projectzero-pictures
 services:
   api:
     environment: &addresses
+      APP_VERSION: v1.0.0
       SECRET_KEY: disposable-key-of-the-made-up-company
       WEB_URL: http://127.0.0.1:18090
       APP_BASE_URL: http://127.0.0.1:18090

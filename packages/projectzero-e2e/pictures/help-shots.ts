@@ -650,7 +650,14 @@ export const helpShots: HelpShot[] = [
   { name: "ai-server", who: "omar", path: () => "/settings/ai/" },
   { name: "what-automations-may-do", who: "omar", path: () => "/settings/automations/" },
   { name: "backups", who: "omar", path: () => "/settings/jobs/" },
-  { name: "updates", who: "omar", path: () => "/settings/jobs/", act: (page) => scroll(page, 900) },
+  // The article names a button that asks another server, and nobody presses it here.
+  { name: "updates", who: "omar", path: () => "/settings/server/", act: async () => {} },
+  {
+    name: "address-and-https",
+    who: "omar",
+    path: () => "/settings/server/",
+    act: (page) => scroll(page, 330),
+  },
   { name: "audit-log", who: "layla", path: () => "/settings/audit-log/" },
   {
     name: "emergency-access",

@@ -66,7 +66,10 @@ def test_nobody_is_sent_to_an_article_that_is_not_theirs(sara):
     [
         (ORG_PEOPLE_MANAGE, {"invite-people", "change-a-manager", "deactivate-a-person"}),
         (ORG_AUDIT_READ, {"audit-log"}),
-        (ORG_SETTINGS_MANAGE, {"setup-guide", "name-and-logo", "what-automations-may-do"}),
+        (
+            ORG_SETTINGS_MANAGE,
+            {"setup-guide", "name-and-logo", "what-automations-may-do", "updates", "address-and-https"},
+        ),
     ],
 )
 def test_whoever_runs_something_reads_about_that(sara, permission, theirs):

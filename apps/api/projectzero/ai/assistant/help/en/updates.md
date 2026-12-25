@@ -1,15 +1,16 @@
 ---
 title: Update the app
-words: install, new, update, updates, upgrade, new version, version, release, newer version, which version
-page: /{workspace}/settings/jobs
-permission: org.jobs.read
+words: install, new, update, updates, upgrade, new version, version, release, newer version, which version, check for updates
+page: /{workspace}/settings/server
+permission: org.settings.manage
 ---
 
-A new version is installed on the server, by whoever runs it. The app never asks another server whether there is one.
+This page says which version runs and whether there is a newer one.
 
-1. Open **Settings**, then **Backups and jobs**, and check that the **Last backup** is from today.
-2. On the server, get the new version of the source code.
-3. Build and start it again, with the two commands under "Start and update" in the guide of the deployment.
-4. Open the app and look at the version, under **Help** and **About**.
+1. Open **Settings**, then **Server**, and press **Check now**. Or switch on **Look for updates every day**: the admins then get a notice about each new version.
+2. Read the **Release notes**.
+3. Press **Update to** with the number of the version, and confirm. If a command is shown instead, run it on the server.
 
-The app is away for a few minutes while it starts. Choose an hour when few people work, and tell them before.
+A backup is made first. Then the app is closed for some minutes, so choose an hour when few people work. If the new version does not start, the server goes back to the earlier one.
+
+The check is off until an admin switches it on. It sends nothing about your server.

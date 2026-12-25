@@ -619,8 +619,13 @@
         },
         "updates": {
           "picture": "copies",
-          "places": ["settings/jobs"],
-          "related": ["backups"]
+          "places": ["settings/server"],
+          "related": ["backups", "address-and-https"]
+        },
+        "address-and-https": {
+          "picture": "copies",
+          "places": ["settings/server"],
+          "related": ["updates"]
         }
       }
     },
