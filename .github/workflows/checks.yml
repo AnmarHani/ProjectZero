@@ -38,6 +38,12 @@ jobs:
         run: '! grep -nE "^  axios@" pnpm-lock.yaml'
       - name: The guides say what Help says
         run: python3 scripts/projectzero/make_guides.py --check
+      - name: Every setting of a server is explained
+        run: python3 scripts/projectzero/make_settings.py --check
+      - name: The version is the same everywhere
+        run: python3 deployments/projectzero/release/version.py --check
+      - name: The updater does only what it is there for
+        run: python3 deployments/projectzero/updater/test.py
 
   web:
     name: Web apps

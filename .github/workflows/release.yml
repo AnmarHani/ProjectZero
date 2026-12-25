@@ -1,0 +1,215 @@
+name: Release
+
+# A tag such as v1.2.3 makes a release: an image of every part for both kinds of processors, the files for a server, and
+# the page with the notes. docs/development/releases.md says what to do before and after.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never two at once for one version, and never one that is broken off half way.
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DO_NOT_TRACK: 1
+  REGISTRY: ghcr.io/anmarhani
+
+jobs:
+  version:
+    name: The version is the one in the files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        env:
+          TAG: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 deployments/projectzero/release/version.py --check
+          version=$(cat VERSION)
+          [ "$TAG" = "v$version" ] || { echo "::error::The tag is $TAG, and the file VERSION says $version."; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::The tag is not on main."; exit 1; }
+          ! gh release view "$TAG" >/dev/null 2>&1 || { echo "::error::$TAG is released already. Raise the version."; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.image.name }}, ${{ matrix.machine.arch }}
+    needs: version
+    runs-on: ${{ matrix.machine.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image:
+          - { name: api, context: apps/api, file: apps/api/Dockerfile.api }
+          - { name: web, context: ., file: apps/web/Dockerfile.web }
+          - { name: admin, context: ., file: apps/admin/Dockerfile.admin }
+          - { name: live, context: ., file: apps/live/Dockerfile.live }
+          - { name: proxy, context: apps/proxy, file: apps/proxy/Dockerfile.ce }
+          - { name: backup, context: deployments/projectzero/backup, file: deployments/projectzero/backup/Dockerfile }
+          - {
+              name: updater,
+              context: deployments/projectzero/updater,
+              file: deployments/projectzero/updater/Dockerfile,
+            }
+        # Each on a processor of its own kind. To imitate one would take hours.
+        machine:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.image.context }}
+          file: ${{ matrix.image.file }}
+          platforms: linux/${{ matrix.machine.arch }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-only
+          # Without a name of its own, because the image for both processors gets the name.
+          outputs: type=image,name=${{ env.REGISTRY }}/projectzero-${{ matrix.image.name }},push-by-digest=true,name-canonical=true,push=true
+          # Said once for the whole image, further down.
+          provenance: false
+      - name: Keep its checksum
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: mkdir digests && echo "$DIGEST" > "digests/${{ matrix.image.name }}-${{ matrix.machine.arch }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: digest-${{ matrix.image.name }}-${{ matrix.machine.arch }}
+          path: digests
+          retention-days: 1
+
+  image:
+    name: One image for both, ${{ matrix.name }}
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      matrix:
+        name: [api, web, admin, live, proxy, backup, updater]
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: digest-${{ matrix.name }}-*
+          merge-multiple: true
+          path: digests
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - id: image
+        env:
+          IMAGE: ${{ env.REGISTRY }}/projectzero-${{ matrix.name }}
+          VERSION: ${{ needs.version.outputs.version }}
+          NAME: ${{ matrix.name }}
+        run: |
+          mapfile -t parts < <(sed "s|^|$IMAGE@|" digests/*)
+          docker buildx imagetools create --tag "$IMAGE:$VERSION" "${parts[@]}"
+          digest=$(docker buildx imagetools inspect "$IMAGE:$VERSION" --format '{{json .Manifest}}' | jq -r .digest)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          mkdir images && echo "$NAME $digest" > "images/$NAME"
+      # Anybody can then check that an image comes from this workflow: gh attestation verify
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/projectzero-${{ matrix.name }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-${{ matrix.name }}
+          path: images
+          retention-days: 1
+
+  release:
+    name: Files, a last try, and the page
+    needs: [version, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      packages: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: image-*
+          merge-multiple: true
+          path: images
+      - name: Everybody can get the images
+        # GitHub keeps a new package private until its owner opens it. A server could not install the release.
+        run: |
+          for file in images/*; do
+            name=${file#images/}
+            token=$(curl -fsS "https://ghcr.io/token?scope=repository:${REGISTRY#*/}/projectzero-$name:pull" | jq -r .token)
+            curl -fsS -o /dev/null -H "Authorization: Bearer $token" -H 'Accept: application/vnd.oci.image.index.v1+json' \
+              "https://ghcr.io/v2/${REGISTRY#*/}/projectzero-$name/manifests/$VERSION" || closed="${closed:-} projectzero-$name"
+          done
+          [ -z "${closed:-}" ] || {
+            echo "::error::These packages are private:$closed. Make them public in their settings, then run this job again."
+            exit 1
+          }
+      - name: The files for a server
+        run: |
+          cat images/* > images.txt
+          python3 deployments/projectzero/release/bundle.py images.txt files
+          python3 -c "import sys; sys.path.insert(0, 'deployments/projectzero/release'); import version; print(version.notes('$VERSION'))" > notes.md
+      - name: Install it, as on a new server
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          mkdir open && tar -xzf "files/projectzero-$VERSION.tar.gz" -C open
+          "open/projectzero-$VERSION/projectzero" install --yes --dir "$RUNNER_TEMP/server" --domain desk.example.com \
+            --https proxy --balancer 127.0.0.1/32 --set LISTEN_HTTP_PORT=8080 --set PZ_UPDATE_HEALTH_SECONDS=600
+          "$RUNNER_TEMP/server/projectzero" config check
+          "$RUNNER_TEMP/server/projectzero" status
+          "$RUNNER_TEMP/server/projectzero" backup
+          curl -fsS http://localhost:8080/api/pz/health/ready
+      - name: What the parts said
+        if: failure()
+        run: |
+          cat "$RUNNER_TEMP/server/state/install.log" || true
+          "$RUNNER_TEMP/server/projectzero" logs || true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: files/*
+      - name: The page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "v$VERSION" --verify-tag --title "ProjectZero $VERSION" --notes-file notes.md files/*
