@@ -48,7 +48,14 @@ deployments/projectzero/prepare.sh
 docker compose up -d --build
 ```
 
-Open http://localhost:8080 and enter the setup code that `docker compose logs api` shows. A guide leads through the rest. For a real server, give `prepare.sh` its address and that of your load balancer, and read the [installation guide](deployments/projectzero/README.md).
+Open http://localhost:8080 and enter the setup code that `docker compose logs api` shows. A guide leads through the rest.
+
+For a real server, no source code is needed: [install a release](docs/self-hosting/install.md) with one command. It asks for your address and can get the certificate for HTTPS by itself. Then read about:
+
+- [HTTPS and your domain](docs/self-hosting/https-and-domain.md)
+- [Updates](docs/self-hosting/updates.md), which make a backup first and go back by themselves when something is wrong
+- [Backups and restoring](docs/backup-and-restore.md)
+- [All settings](docs/self-hosting/configuration.md)
 
 ## Guides
 

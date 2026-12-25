@@ -61,7 +61,7 @@ def refuse_known_secrets(settings):
     if known := [name for name, values in used.items() if set(values) & set(KNOWN_SECRETS[name])]:
         raise ImproperlyConfigured(
             f"The server does not start, because everybody can read these values: {', '.join(known)}. They come from "
-            "the example files or are old defaults. Set your own, as deployments/projectzero/README.md describes."
+            "the example files or are old defaults. Set your own, as docs/self-hosting/install.md describes."
         )
 
 

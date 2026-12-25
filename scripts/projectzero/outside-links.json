@@ -140,11 +140,16 @@
     "reason": "Comments and licence texts inside the service worker library."
   },
   {
-    "file": "deployments/projectzero/README.md",
+    "file": "docs/self-hosting/*",
     "match": {
-      "desk.example.com": "any"
+      "s3.amazonaws.com": "any",
+      "gitlab.com": "any",
+      "letsencrypt.org": "any",
+      "acme-v02.api.letsencrypt.org": "any",
+      "cli.github.com": "any",
+      "docs.docker.com": "any"
     },
-    "reason": "A made-up address of a server."
+    "reason": "Services that the owner of a server may choose, and how to get Docker and the program of GitHub."
   },
   {
     "file": "docs/*",

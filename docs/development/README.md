@@ -20,6 +20,7 @@ deployments/projectzero/test-api.sh ours                        # our server tes
 pnpm --filter web run check:types                           # types of the web app
 python3 scripts/projectzero/check_patches.py                    # changes in Plane's files are listed
 python3 scripts/projectzero/make_guides.py                      # guides after a change in a help article
+python3 scripts/projectzero/make_settings.py                    # page about the settings of a server
 ```
 
 The same checks run on GitHub for every change. The [browser tests](../../packages/projectzero-e2e/README.md) start a small installation of their own.
@@ -33,3 +34,4 @@ The same checks run on GitHub for every change. The [browser tests](../../packag
 - [Linting and formatting](linting.md)
 - [Background workers on a small computer](local-workers.md)
 - [Load test](load-test.md)
+- [How to release a version](releases.md)
