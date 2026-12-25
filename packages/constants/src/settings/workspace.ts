@@ -82,6 +82,7 @@ export const WORKSPACE_SETTINGS: Record<TWorkspaceSettingsTabs, TWorkspaceSettin
   "audit-log": projectZeroPage("audit-log"),
   "emergency-access": projectZeroPage("emergency-access"),
   api: projectZeroPage("api"),
+  server: projectZeroPage("server"),
   jobs: projectZeroPage("jobs"),
   // PROJECTZERO-PATCH(W15) end
 };
@@ -112,6 +113,10 @@ export const GROUPED_WORKSPACE_SETTINGS: Record<WORKSPACE_SETTINGS_CATEGORY, TWo
     WORKSPACE_SETTINGS["audit-log"],
     WORKSPACE_SETTINGS["emergency-access"],
   ],
-  [WORKSPACE_SETTINGS_CATEGORY.DATA]: [WORKSPACE_SETTINGS["export"], WORKSPACE_SETTINGS["jobs"]],
+  [WORKSPACE_SETTINGS_CATEGORY.DATA]: [
+    WORKSPACE_SETTINGS["export"],
+    WORKSPACE_SETTINGS["server"],
+    WORKSPACE_SETTINGS["jobs"],
+  ],
 };
 // PROJECTZERO-PATCH(W15) end

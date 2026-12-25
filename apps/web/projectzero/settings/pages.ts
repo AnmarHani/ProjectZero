@@ -7,6 +7,7 @@ import {
   AutomationsOutline,
   CheckDoneOutline,
   CodeOutline,
+  CopyOutline,
   HierarchyOutline,
   IntegrationsOutline,
   LabelsOutline,
@@ -36,7 +37,8 @@ export const PROJECTZERO_SETTINGS_ICONS: Record<TProjectZeroSettingsPage, IconGl
   "audit-log": AuditLogsOutline,
   "emergency-access": UnlockedOutline,
   api: CodeOutline,
-  jobs: ServerOutline,
+  server: ServerOutline,
+  jobs: CopyOutline,
 };
 
 /** A page joins this list together with its route, so that nobody opens an empty one. */
@@ -54,6 +56,7 @@ const BUILT = new Set<TWorkspaceSettingsTabs>([
   "audit-log",
   "emergency-access",
   "api",
+  "server",
   "jobs",
 ]);
 

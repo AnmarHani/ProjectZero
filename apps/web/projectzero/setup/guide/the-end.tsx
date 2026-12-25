@@ -8,6 +8,8 @@ import { useTranslation } from "@plane/i18n";
 import { useBrand } from "@plane/utils";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import type { TSetupGuide, TSetupStep } from "@/projectzero/services/setup.service";
+import { DailyCheckOffer } from "@/projectzero/server/daily-check";
+import { useAccess } from "@/projectzero/store/use-access";
 import { ProgressRing } from "./progress-ring";
 
 const COLOURS = ["#f0a92e", "var(--bg-accent-primary)", "#58c4bc"];
@@ -26,6 +28,7 @@ export const TheEnd = observer(function TheEnd({ slug, steps, onStep }: Props) {
   const { t } = useTranslation();
   const { product_name } = useBrand();
   const { toggleCreateProjectModal } = useCommandPalette();
+  const { me } = useAccess();
   const open = steps.filter(({ state }) => state !== "done");
   const card =
     "flex min-w-0 flex-1 flex-col items-start gap-3 rounded-lg border border-subtle bg-surface-1 p-5 text-start transition-colors hover:border-accent-strong";
@@ -68,6 +71,7 @@ export const TheEnd = observer(function TheEnd({ slug, steps, onStep }: Props) {
             );
           })}
         </div>
+        {me?.settings_pages.includes("server") && <DailyCheckOffer />}
         {open.length > 0 && (
           <div className="flex flex-col items-center gap-3">
             <p className="text-body-xs-regular text-secondary">{t("pz-setup:end.later")}</p>

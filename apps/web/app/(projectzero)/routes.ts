@@ -91,6 +91,7 @@ export const projectZeroRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/settings/emergency-access", "./(projectzero)/settings/emergency-access/page.tsx"),
           route(":workspaceSlug/settings/api", "./(projectzero)/settings/api/page.tsx"),
           route(":workspaceSlug/settings/api/:accountId", "./(projectzero)/settings/api/account/page.tsx"),
+          route(":workspaceSlug/settings/server", "./(projectzero)/settings/server/page.tsx"),
           route(":workspaceSlug/settings/jobs", "./(projectzero)/settings/jobs/page.tsx"),
         ]),
         layout("./(all)/[workspaceSlug]/(settings)/settings/projects/layout.tsx", [

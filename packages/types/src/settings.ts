@@ -32,6 +32,7 @@ export type TProjectZeroSettingsPage =
   | "audit-log"
   | "emergency-access"
   | "api"
+  | "server"
   | "jobs";
 export type TWorkspaceSettingsTabs = "general" | "members" | "export" | "webhooks" | TProjectZeroSettingsPage;
 // PROJECTZERO-PATCH(W15) end
