@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 """The server calls nobody but the email relay, the sign-in provider, the backup target, the AI server and the apps an
-admin has connected.
+admin has connected, and the list of our versions when an admin asks for it (`org/server/releases.py`).
 
 Plane's usage metrics, its performance tracking and its check for a new version are not switched off but removed.
 `tests/unit/test_no_telemetry.py` fails when a new release of Plane brings one of them back.

@@ -7,8 +7,9 @@ from pathlib import Path
 
 from projectzero.ai import config
 from projectzero.ai.connection_models import CAPABILITIES
+from projectzero.core import machine
 
-MEMINFO, CONTAINER = Path("/proc/meminfo"), Path("/sys/fs/cgroup/memory.max")
+CONTAINER = Path("/sys/fs/cgroup/memory.max")
 # Fewer requests than this in 24 hours say nothing about a usual day.
 ENOUGH_USE = 20
 # What the settings accept.
@@ -71,17 +72,7 @@ def _none(reason, **more):
 def memory():
     """The bytes of this machine and those that the app's container may use, 0 when it has no limit of its own. None is
     for what cannot be read here."""
-    return {"machine": _machine(), "container": _container()}
-
-
-def _machine():
-    try:
-        for line in MEMINFO.read_text().splitlines():
-            if line.startswith("MemTotal:"):
-                return int(line.split()[1]) * 1024
-    except (OSError, ValueError, IndexError):
-        pass
-    return None
+    return {"machine": machine.memory()["total"], "container": _container()}
 
 
 def _container():

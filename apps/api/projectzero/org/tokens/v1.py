@@ -806,6 +806,12 @@ LEFT_OUT = {
             },
         ),
     ],
+    "The server itself, which a program neither looks after nor changes": [
+        (
+            PZ + "settings/server/",
+            {"": "GET", "releases/": "GET PUT POST", "update/": "GET POST"},
+        ),
+    ],
     "Secrets of connections to other services": [
         (
             PZ,

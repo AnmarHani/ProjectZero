@@ -34,6 +34,7 @@ SETTINGS_PAGES = {
     "api": {p.ORG_TOKENS_MANAGE, p.ORG_SERVICE_ACCOUNTS_MANAGE},
     "audit-log": {p.ORG_AUDIT_READ},
     "emergency-access": {p.ORG_EMERGENCY_USE},
+    "server": {p.ORG_SETTINGS_MANAGE},
     "jobs": {p.ORG_JOBS_READ},
 }
 

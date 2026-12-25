@@ -31,6 +31,7 @@
   "kind.forms.upkeep": "صيانة النماذج",
   "kind.forms.google": "نماذج من Google Forms",
   "kind.org.person_left": "متابعة بعد تعطيل حساب",
+  "kind.org.releases": "التحقق من وجود إصدار جديد",
   "kind.emergency_access.expire": "انتهاء وصول طارئ",
   "kind.meetings.tick": "صيانة الاجتماعات",
   "kind.req.close_resolved": "إغلاق الطلبات المحلولة",

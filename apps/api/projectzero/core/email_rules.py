@@ -35,7 +35,7 @@ GROUPS = {
     "automations": ("template", "auto"),
     "teams": ("team",),
     "forms": ("forms",),
-    "access": ("access", "places", "org", "signin", "token", "service_account", "emergency_access"),
+    "access": ("access", "places", "org", "signin", "token", "service_account", "emergency_access", "server"),
     "account": ("account",),
 }
 

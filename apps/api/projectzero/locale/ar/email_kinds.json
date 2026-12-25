@@ -57,6 +57,7 @@
   "signin.identity_reused": "ربط حساب بحساب Google آخر",
   "emergency_access.granted": "فتح طلب خاص عبر الوصول الطارئ",
   "emergency_access.no_manager": "استخدام الوصول الطارئ في قسم بلا مدير",
+  "server.new_version": "يتوفر إصدار جديد من التطبيق (للمسؤولين)",
   "account.invitation": "الدعوات",
   "account.password": "روابط تعيين كلمة مرور جديدة",
   "account.address": "تأكيد عنوان بريد جديد",

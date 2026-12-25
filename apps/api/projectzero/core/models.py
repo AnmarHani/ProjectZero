@@ -43,6 +43,9 @@ class OrgSettings(PzModel):
     personal_token_days = models.PositiveSmallIntegerField(null=True, blank=True)
     # Whether AI agents may be let in by signing in. It needs `personal_tokens`, see `projectzero.org.connect`.
     agent_sign_in = models.BooleanField(default=True)
+    # Whether the server asks once a day for a newer version, and what it was told last, see `projectzero.org.server`.
+    check_releases = models.BooleanField(default=False)
+    release = models.JSONField(default=dict, blank=True)
 
     class Meta:
         db_table = "pz_core_org_settings"

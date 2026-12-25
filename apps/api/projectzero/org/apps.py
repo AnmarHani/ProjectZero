@@ -11,7 +11,7 @@ class OrgConfig(PzAppConfig):
     def ready(self):
         super().ready()
 
-        from celery.schedules import schedule
+        from celery.schedules import crontab, schedule
         from django.db.models.signals import post_migrate
 
         from projectzero.core import hooks
@@ -62,5 +62,10 @@ class OrgConfig(PzAppConfig):
                 "task": "projectzero.org.projector_tasks.reconcile",
                 "schedule": schedule(run_every=60),
                 "options": {"expire_seconds": 60},
+            },
+            # It asks nobody while the check is switched off, as it is from the start.
+            "pz-check-releases": {
+                "task": "projectzero.org.server_tasks.check_releases",
+                "schedule": crontab(hour=6, minute=20),
             },
         }

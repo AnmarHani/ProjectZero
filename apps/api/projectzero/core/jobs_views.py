@@ -180,37 +180,40 @@ def _waiting_since():
     return Job.objects.filter(state=Job.State.QUEUED, run_at__lt=earlier).aggregate(at=Min("run_at"))["at"]
 
 
+def backups():
+    """How old the last backup is and what is wrong with the backups, also for the page about the server."""
+    now = timezone.now()
+
+    def last(kind, **only):
+        runs = BackupRun.objects.filter(kind=kind, finished_at__isnull=False, **only)
+        return runs.order_by("-finished_at").first()
+
+    def shown(run):
+        if run is None:
+            return None
+        hours = (now - run.finished_at) // timedelta(hours=1)
+        return {"finished_at": run.finished_at, "ok": run.ok, "age_hours": hours}
+
+    newest, newest_good = last(BackupRun.Kind.BACKUP), last(BackupRun.Kind.BACKUP, ok=True)
+    # The most urgent one. `last_backup` and `target_set` tell the rest.
+    warning = None
+    if newest and not newest.ok:
+        warning = "failed"
+    elif newest_good is None or now - newest_good.finished_at > BACKUP_IS_OLD:
+        warning = "stale"
+    elif not settings.PZ_BACKUP_TARGET:
+        warning = "no_target"
+    return {
+        "last_backup": shown(newest),
+        "last_restore_test": shown(last(BackupRun.Kind.RESTORE_TEST)),
+        "target_set": bool(settings.PZ_BACKUP_TARGET),
+        "encrypted": settings.PZ_BACKUP_ENCRYPTED,
+        "warning": warning,
+    }
+
+
 class BackupsView(PzAPIView):
     access_rule = ORG_JOBS_READ
 
     def get(self, request):
-        now = timezone.now()
-
-        def last(kind, **only):
-            runs = BackupRun.objects.filter(kind=kind, finished_at__isnull=False, **only)
-            return runs.order_by("-finished_at").first()
-
-        def shown(run):
-            if run is None:
-                return None
-            hours = (now - run.finished_at) // timedelta(hours=1)
-            return {"finished_at": run.finished_at, "ok": run.ok, "age_hours": hours}
-
-        newest, newest_good = last(BackupRun.Kind.BACKUP), last(BackupRun.Kind.BACKUP, ok=True)
-        # The most urgent one. `last_backup` and `target_set` tell the rest.
-        warning = None
-        if newest and not newest.ok:
-            warning = "failed"
-        elif newest_good is None or now - newest_good.finished_at > BACKUP_IS_OLD:
-            warning = "stale"
-        elif not settings.PZ_BACKUP_TARGET:
-            warning = "no_target"
-        return Response(
-            {
-                "last_backup": shown(newest),
-                "last_restore_test": shown(last(BackupRun.Kind.RESTORE_TEST)),
-                "target_set": bool(settings.PZ_BACKUP_TARGET),
-                "encrypted": settings.PZ_BACKUP_ENCRYPTED,
-                "warning": warning,
-            }
-        )
+        return Response(backups())

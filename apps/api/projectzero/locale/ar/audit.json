@@ -660,5 +660,10 @@
   "key.ended_before": "انتهت قبل",
   "key.requests": "الطلبات المحذوفة",
   "sentence.department.purge_kept": "{actor}: إبقاء الطلبات المغلقة في {target} التي انتهت قبل {ended_before}.",
-  "action.department.purge_asked": "طلب حذف طلبات مغلقة نهائيًا"
+  "action.department.purge_asked": "طلب حذف طلبات مغلقة نهائيًا",
+  "action.server.settings_changed": "تغيير التحقق من الإصدارات الجديدة",
+  "action.server.update_asked": "بدء تحديث التطبيق",
+  "sentence.server.settings_changed": "{actor}: تغيير التحقق اليومي من الإصدارات الجديدة.",
+  "sentence.server.update_asked": "{actor}: بدء التحديث إلى الإصدار {version}.",
+  "key.check_releases": "التحقق اليومي من الإصدارات الجديدة"
 }

@@ -2,6 +2,7 @@
 
 import socket
 
+import httpx
 import pytest
 import requests
 from django.core.management import call_command
@@ -9,7 +10,10 @@ from django.test import Client
 from django.utils import timezone
 from django_celery_beat.models import IntervalSchedule, PeriodicTask
 
-from projectzero.core import hooks, privacy
+from projectzero.core import hooks, jobs, privacy
+from projectzero.core.models import OrgSettings
+from projectzero.org import server_tasks
+from projectzero.org.server import releases
 from plane.celery import app
 from plane.db.models import Issue, IssueLink, Project, ProjectMember, State
 from plane.license.models import Instance
@@ -64,6 +68,15 @@ def test_starting_the_server_asks_nobody_for_a_newer_version(offline, monkeypatc
         instance = Instance.objects.get()
         assert (instance.latest_version, instance.is_telemetry_enabled) == ("1.5.2", False)
         Instance.objects.update(is_telemetry_enabled=True)
+
+
+def test_nobody_is_asked_for_a_release_until_an_admin_wants_it(offline, monkeypatch):
+    asked = []
+    monkeypatch.setattr(releases, "transport", httpx.MockTransport(asked.append))
+    monkeypatch.setattr(app.conf, "task_always_eager", True)
+    server_tasks.check_releases.delay()
+    jobs.run_due()
+    assert asked == [] and not OrgSettings.get().check_releases
 
 
 def test_the_schedule_of_an_earlier_release_is_removed():

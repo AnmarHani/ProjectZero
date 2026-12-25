@@ -54,6 +54,7 @@ def test_an_org_admin(me, sara):
         "api",
         "audit-log",
         "emergency-access",
+        "server",
         "jobs",
     ]
     assert answer["general_editable"] and answer["members_manage"]
@@ -79,7 +80,7 @@ def test_structure_only_opens_the_departments_section(me, sara, department):
 
 def test_general_settings_include_the_guide_statuses_and_labels(me, sara):
     give(sara, ["org.settings.manage"], ORG)
-    assert me()["settings_pages"] == ["setup-guide", "statuses", "labels", "automations"]
+    assert me()["settings_pages"] == ["setup-guide", "statuses", "labels", "automations", "server"]
 
 
 @pytest.mark.parametrize(

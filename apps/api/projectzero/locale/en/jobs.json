@@ -31,6 +31,7 @@
   "kind.forms.upkeep": "Upkeep of forms",
   "kind.forms.google": "Forms from Google Forms",
   "kind.org.person_left": "Follow-up to a deactivation",
+  "kind.org.releases": "Check for a new version",
   "kind.emergency_access.expire": "End of an emergency access",
   "kind.meetings.tick": "Upkeep of meetings",
   "kind.req.close_resolved": "Closing of resolved requests",

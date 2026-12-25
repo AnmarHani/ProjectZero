@@ -242,6 +242,7 @@ class TestCelery:
             "pz-request-files",
             "pz-forms-upkeep",
             "pz-forms-google",
+            "pz-check-releases",
         }
         for name, entry in ours.items():
             assert entry["task"] in app.tasks

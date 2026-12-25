@@ -202,7 +202,7 @@ def test_a_provider_that_costs_money(call):
 
 def test_the_memory_is_shown_where_it_can_be_read(call, monkeypatch, tmp_path):
     machine, container = tmp_path / "meminfo", tmp_path / "memory.max"
-    monkeypatch.setattr(advice, "MEMINFO", machine)
+    monkeypatch.setattr("projectzero.core.machine.MEMINFO", machine)
     monkeypatch.setattr(advice, "CONTAINER", container)
     assert call("GET", URL).json()["memory"] == {"machine": None, "container": None}
     machine.write_text("MemTotal:       2048 kB\nMemFree:         100 kB\n")

@@ -57,6 +57,7 @@
   "signin.identity_reused": "An account is connected to another Google account",
   "emergency_access.granted": "Somebody opens a private request with emergency access",
   "emergency_access.no_manager": "Emergency access is used in a department without a manager",
+  "server.new_version": "A new version of the app is available (admins)",
   "account.invitation": "Invitations",
   "account.password": "Links for a new password",
   "account.address": "Confirmation of a new email address",

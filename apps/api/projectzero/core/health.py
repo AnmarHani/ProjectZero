@@ -49,14 +49,14 @@ class Ready(Live):
     """Everything a request needs can be reached. Send no visitors here while it cannot."""
 
     def get(self, request):
-        checks = {name: _passes(name, check) for name, check in CHECKS.items()}
+        checks = {name: passes(name, check) for name, check in CHECKS.items()}
         ready = all(checks.values())
         # A missing backup target is a warning: visitors can still be served.
         checks["backup_target"] = bool(settings.PZ_BACKUP_TARGET)
         return Response({"status": "ok" if ready else "unavailable", "checks": checks}, status=200 if ready else 503)
 
 
-def _passes(name, check):
+def passes(name, check):
     try:
         check()
     except Exception:

@@ -660,5 +660,10 @@
   "key.ended_before": "Ended before",
   "action.department.purged": "Closed requests deleted for good",
   "action.department.purge_asked": "Asked to delete closed requests for good",
-  "sentence.department.purge_asked": "{actor} asked to delete the closed requests of {target} that ended before {ended_before}."
+  "sentence.department.purge_asked": "{actor} asked to delete the closed requests of {target} that ended before {ended_before}.",
+  "action.server.settings_changed": "Check for new versions changed",
+  "action.server.update_asked": "Update of the app started",
+  "sentence.server.settings_changed": "{actor} changed the daily check for new versions.",
+  "sentence.server.update_asked": "{actor} started an update to version {version}.",
+  "key.check_releases": "Daily check for new versions"
 }

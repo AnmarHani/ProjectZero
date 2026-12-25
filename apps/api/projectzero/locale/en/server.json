@@ -1,0 +1,12 @@
+{
+  "check_not_reachable": "The list of versions could not be reached from this server.",
+  "check_not_found": "No published version was found. If the code is in a private place, set PZ_RELEASES_TOKEN on the server.",
+  "check_refused": "The list of versions was refused. Try again in an hour. If the code is in a private place, check PZ_RELEASES_TOKEN on the server.",
+  "check_not_understood": "The answer was not the description of a version, so it was not used.",
+  "update_running": "An update is running already.",
+  "no_updater": "The updater does not answer, so nothing was started. Use the command on the server.",
+  "other_version": "This is no longer the version to install. Reload the page to see which one it is.",
+  "not_handed_over": "The request could not be handed to the updater, so nothing was started. Check that the folder it shares with the app can be written.",
+  "new_title": "Version {version} is available",
+  "new_text": "You can read what is new and install it in the settings, under Server."
+}

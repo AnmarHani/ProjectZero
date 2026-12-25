@@ -15,6 +15,7 @@ DEEP_JSON = "projectzero.core.middleware.DeepJsonMiddleware"
 ROUTE_GATE = "projectzero.org.gate.middleware.RouteGateMiddleware"
 PUBLIC_FORM = "projectzero.org.tokens.outside.PublicFormMiddleware"
 JSON_ONLY = "django_redis.serializers.json.JSONSerializer"
+RELEASES = "https://api.github.com/repos/AnmarHani/ProjectZero/releases/latest"
 
 
 # The values in the example files, and old defaults. Everybody can read them. `apps/live/src/env.ts` refuses its own.
@@ -127,3 +128,9 @@ def extend(settings):
     settings["PZ_INVITATION_DAYS"] = int(os.environ.get("PZ_INVITATION_DAYS") or 7)
     settings["PZ_EMERGENCY_HOURS"] = int(os.environ.get("PZ_EMERGENCY_HOURS") or 24)
     settings["PZ_TOKEN_CALLS_PER_MINUTE"] = int(os.environ.get("PZ_TOKEN_CALLS_PER_MINUTE") or 300)
+    settings["PZ_TLS"] = os.environ.get("PZ_TLS") or "proxy"
+    settings["PZ_RELEASES_URL"] = os.environ.get("PZ_RELEASES_URL") or RELEASES
+    settings["PZ_RELEASES_TOKEN"] = os.environ.get("PZ_RELEASES_TOKEN", "")
+    # The updater, a service of its own, and the folder where the app leaves it a request and reads how it goes.
+    settings["PZ_UPDATER"] = os.environ.get("PZ_UPDATER") == "1"
+    settings["PZ_UPDATES_FOLDER"] = "/updates"
