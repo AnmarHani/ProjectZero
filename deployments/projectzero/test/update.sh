@@ -59,10 +59,11 @@ runs() { # The app answers, in this version, and the command and Docker agree.
     [ "$(readlink "$home/projectzero")" = "releases/$1/projectzero" ]
 }
 state() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$home/state/update.json" "$1"; }
-# All data, with one line for each table and each file, except what the server writes about itself when it starts.
+# All data, with one line for each table and each file, except what the server writes about itself, when it
+# starts and when its timetable says so.
 data() {
   dc exec -T plane-db sh -c 'pg_dump --data-only --disable-triggers -U "$POSTGRES_USER" "$POSTGRES_DB" 2>/dev/null \
-    -T pz_core_backup_run -T pz_core_setup_code -T "instance*" -T sessions -T "django_celery*"' </dev/null | python3 -c '
+    -T pz_core_backup_run -T pz_core_setup_code -T pz_core_job -T pz_core_org_settings -T "instance*" -T sessions -T "django_celery*"' </dev/null | python3 -c '
 import hashlib, sys
 tables, name = {}, None
 for line in sys.stdin.buffer:

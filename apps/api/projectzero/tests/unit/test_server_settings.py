@@ -191,6 +191,13 @@ def test_the_message_queue_accepts_what_celery_makes_for_itself():
         assert queue.durable and not queue.exclusive and queue.expires
 
 
+def test_the_message_queue_keeps_its_work_in_a_new_container():
+    # RabbitMQ stores the queues under the name of the computer, and a new container otherwise gets a new name.
+    compose = (REPO / "deployments/projectzero/docker-compose.yml").read_text()
+    [queue] = re.findall(r"^  plane-mq:\n((?:    .*\n)+)", compose, re.M)
+    assert "    hostname: plane-mq\n" in queue
+
+
 def test_what_the_proxy_allows():
     proxy = (REPO / "apps/proxy/Caddyfile.projectzero").read_text()
     [policy] = re.findall(r'Content-Security-Policy "([^"]+)"', proxy)

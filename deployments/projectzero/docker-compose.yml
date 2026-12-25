@@ -162,6 +162,8 @@ services:
 
   plane-mq:
     extends: { file: ../../docker-compose.yml, service: plane-mq }
+    # RabbitMQ keeps the queues under this name. Without it each new container gets another one, and starts empty.
+    hostname: plane-mq
     <<: *inner
     mem_limit: ${PZ_MEMORY_MQ:-1g}
 
