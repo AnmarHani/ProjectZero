@@ -38,6 +38,13 @@ There is more: [all features](https://anmarhani.github.io/ProjectZero/) and [the
 
 The data stays on your server, and the app sends no usage data to anybody. Private requests stay private, also for admins: emergency access needs a reason, ends by itself, and the department is told. AI is optional, and can run on a server of your own.
 
+## Before you use it
+
+> [!IMPORTANT]
+> **Use this software with your own caution, and review it first.** ProjectZero is developed with AI tools and extends [Plane](https://github.com/makeplane/plane), which other people make. It comes without any warranty.
+>
+> Before you host it or use it at work, check for yourself that it meets the policies, security requirements and laws that apply to your organization. [SECURITY.md](SECURITY.md) says what the owner of a server should do.
+
 ## Try it
 
 You need [Docker](https://docs.docker.com/get-docker/) and about 8 GB of memory.

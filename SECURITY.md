@@ -1,5 +1,10 @@
 # Security
 
+> [!IMPORTANT]
+> **Use this software with your own caution, and review it first.** ProjectZero is developed with AI tools and extends [Plane](https://github.com/makeplane/plane), which other people make. It comes without any warranty.
+>
+> Before you host it or use it at work, check for yourself that it meets the policies, security requirements and laws that apply to your organization.
+
 ## Report a problem
 
 Found a way to see, change or stop something you should not be able to? Tell us privately, not in an issue that everybody can read:
@@ -8,7 +13,7 @@ Found a way to see, change or stop something you should not be able to? Tell us 
 2. Choose **Report a vulnerability**.
 3. Write which version you used, what you did, and what happened. A short list of steps helps most.
 
-You get an answer within a week. Once it is repaired, the notes of the change say what was wrong and thank you by name, if you like.
+We will try to fix it. There is no promise of an answer, a repair or a date, and no liability, as sections 15 and 16 of the [license](LICENSE.txt) say.
 
 Try it only on a server of your own, never on somebody else's, and never with the data of real people.
 

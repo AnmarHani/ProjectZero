@@ -224,7 +224,9 @@ def test_logged_hours_by_week(tasks, ask):
     found = ask("Sara", "workload", **body)
     assert [week["from"] for week in found["weeks"]] == ["2026-12-06", "2026-12-13"]
     assert found["unit"] == "hours"
-    assert all("600" not in json.dumps(row) and "10" not in row["cells"][1]["value"] for row in found["people"])
+    # Only the numbers, because the ID of a person can have any digits in it.
+    values = [cell["value"] for row in found["people"] for cell in row["cells"]]
+    assert values and all("600" not in value and "10" not in value for value in values)
 
 
 def test_a_pin_is_the_readers_own(org):  # noqa: F811

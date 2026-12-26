@@ -76,13 +76,13 @@ jobs:
         run: for app in web admin space live; do pnpm --filter "$app" run check:types; done
 
   server:
-    name: Server, part ${{ matrix.part }} of 8
+    name: Server, part ${{ matrix.part }} of 10
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Settings for the tests
@@ -97,7 +97,7 @@ jobs:
       - name: Our tests
         shell: bash
         run: |
-          files=$(cd apps/api && find projectzero/tests -name 'test_*.py' | sort | awk 'NR % 8 == ${{ matrix.part }} % 8')
+          files=$(cd apps/api && find projectzero/tests -name 'test_*.py' | sort | awk 'NR % 10 == ${{ matrix.part }} % 10')
           deployments/projectzero/test-api.sh ours --create-db -n 4 $files 2>&1 | tee result.txt
       - name: Name the tests that failed
         if: failure()

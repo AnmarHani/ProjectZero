@@ -66,6 +66,9 @@ def steady(body, call=None):
     if call and call.name == "POST api/pz/requests/<uuid:request_id>/files/":
         # A new file, with a new place in the storage.
         body = re.sub(r'"id":"[0-9a-f-]{36}"(?=,"name":"x.pdf")|"key":"[^"]*"', '"id":"new"', body)
+    if call and call.name == "GET api/pz/settings/server/":
+        # The free memory and disk of the machine change from one moment to the next. Everything else is compared.
+        body = re.sub(r'("(?:memory|disk)":\{"total":\d+,"(?:available|free)":)\d+', r"\g<1>0", body)
     if call and call.name in NEW_EACH_TIME:
         body = re.sub(NEW_EACH_TIME[call.name], "new", body)
     if call and call.name == "POST api/pz/setup/example/":
