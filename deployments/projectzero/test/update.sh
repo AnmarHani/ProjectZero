@@ -38,6 +38,7 @@ check() { # <what is expected> <command that is true when it holds>
   if "${@:2}"; then echo "ok    $1"; else
     echo "WRONG $1"
     failures=$((failures + 1))
+    [ ! -e "$home/state/update.log" ] || tail -n 25 "$home/state/update.log" | sed 's/^/      > /'
   fi
 }
 run() {
