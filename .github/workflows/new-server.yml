@@ -107,6 +107,6 @@ jobs:
           docker compose ps --all || true; docker compose logs --no-color --tail 60 > log.txt 2>&1 || true; cat log.txt
           df -h / | tail -1
           # The backup test says "failed" on purpose, so only what does not hold counts there.
-          said=$(grep -h '^WRONG' backup.txt update.txt 2>/dev/null; tail -n 25 update.txt 2>/dev/null; grep -h -iE 'error|refus|invalid' log.txt | head -15)
+          said=$(grep -h '^WRONG' backup.txt update.txt 2>/dev/null; tail -n 25 update.txt 2>/dev/null; grep -h -iE 'error|refus|invalid' log.txt | head -15) || true
           said=$(cut -c1-250 <<< "$said" | head -c 3900)
           echo "::error title=New server::${said//$'\n'/%0A}"
