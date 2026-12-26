@@ -1,5 +1,19 @@
 [
   {
+    "file": "docs/index.html",
+    "match": {
+      "anmarhani.github.io": 1
+    },
+    "reason": "The picture that other sites show beside a link to this page."
+  },
+  {
+    "file": "docs/presentation/index.html",
+    "match": {
+      "anmarhani.github.io": 1
+    },
+    "reason": "The picture that other sites show beside a link to this page."
+  },
+  {
     "file": "SECURITY.md",
     "match": {
       "github.com": "any"
