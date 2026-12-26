@@ -44,6 +44,15 @@ jobs:
         run: python3 deployments/projectzero/release/version.py --check
       - name: The updater does only what it is there for
         run: python3 deployments/projectzero/updater/test.py
+      - name: A release fits the oldest Docker Compose that we name
+        run: |
+          mkdir -p old/.docker/cli-plugins
+          curl -fsSL --retry 3 -o old/.docker/cli-plugins/docker-compose https://github.com/docker/compose/releases/download/v2.26.1/docker-compose-linux-x86_64
+          echo "2f61856d1b8c9de29ffdaedaa1c6d0a5fc5c79da45068f1f4310feed8d3a3f61  old/.docker/cli-plugins/docker-compose" | sha256sum -c
+          chmod +x old/.docker/cli-plugins/docker-compose
+          for name in api web admin live proxy backup updater; do echo "$name sha256:$(printf 0%.0s {1..64})"; done > images.txt
+          [ "$(HOME=$PWD/old docker compose version --short)" = 2.26.1 ]
+          HOME=$PWD/old python3 deployments/projectzero/release/bundle.py images.txt files
 
   web:
     name: Web apps

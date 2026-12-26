@@ -79,7 +79,8 @@ def contents(version, release):
     made = {
         "Caddyfile": (ROOT / "apps/proxy/Caddyfile.projectzero").read_text(),
         "docker-compose.yml": with_images(compose((HERE / "docker-compose.yml").read_text(), version, ""), version),
-        "plane.yml": plane.replace("./apps/", "../../apps/"),
+        # Docker Compose before 5.3 looks for these files also where docker-compose.yml takes them back.
+        "plane.yml": plane.replace("- ./apps/", "- ../../apps/").replace("- .env\n", "- ../../.env\n"),
         "release.json": release,
         **{
             f"https/{path.name}": compose(path.read_text(), version, "../")
@@ -122,7 +123,10 @@ def settled(folder, file, mode):
         "--format",
         "json",
     ]
-    told = json.loads(subprocess.run(command, cwd=folder, env=env, check=True, capture_output=True, text=True).stdout)
+    done = subprocess.run(command, cwd=folder, env=env, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(f"Docker Compose does not take {file} with PZ_TLS={mode}: {done.stderr.strip()}")
+    told = json.loads(done.stdout)
     told, images = {name: part for name, part in told.items() if not name.startswith("x-")}, {}
     for name, service in told["services"].items():
         images[name] = service.pop("image", None)
